@@ -30,7 +30,9 @@ export function PatientHeader({ user }: { user?: PortalUser }) {
             aria-label="Breadcrumb"
             className="flex min-w-0 items-center gap-1.5 text-xs"
           >
-            <span className="truncate text-muted-foreground">Patient Portal</span>
+            <span className="truncate text-muted-foreground">
+              Patient Portal
+            </span>
             <ChevronRightIcon
               className="size-3.5 shrink-0 text-muted-foreground"
               aria-hidden="true"

@@ -81,13 +81,13 @@ function BrandLockup({
     >
       <BrandMark
         title=""
-        className={cn("size-8 shrink-0 text-foreground lg:size-9", markClassName)}
+        className={cn(
+          "size-8 shrink-0 text-foreground lg:size-9",
+          markClassName
+        )}
       />
       <span
-        className={cn(
-          "flex min-w-0 flex-col leading-tight",
-          textClassName
-        )}
+        className={cn("flex min-w-0 flex-col leading-tight", textClassName)}
       >
         <span className="block truncate text-sm font-bold tracking-tight text-foreground sm:text-base">
           {brand}

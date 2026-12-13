@@ -61,7 +61,9 @@ export function PublicSidebar() {
         <nav aria-label="Primary" className="grid gap-1 px-4">
           <Link
             href={routes.discovery.search}
-            aria-current={pathname === routes.discovery.search ? "page" : undefined}
+            aria-current={
+              pathname === routes.discovery.search ? "page" : undefined
+            }
             className={
               pathname === routes.discovery.search
                 ? "rounded-lg bg-accent px-3 py-2.5 text-sm font-semibold text-accent-foreground"
