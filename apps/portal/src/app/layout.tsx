@@ -4,7 +4,7 @@ import { MotionProvider } from "@swastholink/ui/lib/motion"
 import { ThemeProvider } from "@swastholink/ui/components/theme-provider"
 import "./globals.css"
 import { appConfig } from "@/config/app"
-import type { Metadata } from "next"
+import type { Metadata, Viewport } from "next"
 import type { ReactNode } from "react"
 
 export const metadata: Metadata = {
@@ -14,6 +14,10 @@ export const metadata: Metadata = {
   },
   description: appConfig.description,
   robots: { index: appConfig.indexable, follow: appConfig.indexable },
+}
+
+export const viewport: Viewport = {
+  themeColor: "#18181B",
 }
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" })

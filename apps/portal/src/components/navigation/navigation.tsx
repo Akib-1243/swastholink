@@ -34,7 +34,7 @@ export const navigation = {
     },
     {
       title: "Consultations",
-      href: routes.appointments.upcoming,
+      href: routes.consultations.index,
       icon: "video",
     },
     {

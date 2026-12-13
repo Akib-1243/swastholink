@@ -17,7 +17,6 @@ export const routes = {
   },
 
   onboarding: {
-    index: "/onboarding/account-type",
     accountType: "/onboarding/account-type",
     patient: "/onboarding/patient",
     professional: "/onboarding/professional",

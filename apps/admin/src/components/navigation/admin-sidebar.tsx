@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import { BrandLockup } from "@swastholink/ui/components/brand"
 import { icons } from "@swastholink/ui/icons"
 import { isHrefNavigationActive } from "@swastholink/ui/lib/navigation"
 import {
@@ -19,7 +20,7 @@ import {
   navigation,
   type NavigationItem,
 } from "@/components/navigation/navigation"
-import { appConfig } from "@/config/app"
+import { siteConfig } from "@/config/site"
 import { routes } from "@/lib/routes"
 
 const groups: readonly { label: string; items: readonly NavigationItem[] }[] = [
@@ -42,12 +43,12 @@ export function AdminSidebar() {
           href={routes.home}
           className="flex items-center gap-2.5 text-sm font-semibold tracking-tight"
         >
-          <span className="flex size-7 shrink-0 items-center justify-center bg-primary text-xs font-bold text-primary-foreground">
-            SL
-          </span>
-          <span className="truncate group-data-[collapsible=icon]:hidden">
-            {appConfig.productName}
-          </span>
+          <BrandLockup
+            brand={siteConfig.name}
+            product="Admin Console"
+            markClassName="size-7"
+            textClassName="group-data-[collapsible=icon]:hidden"
+          />
         </Link>
       </SidebarHeader>
       <SidebarContent>

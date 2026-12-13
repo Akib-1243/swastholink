@@ -18,6 +18,7 @@ export const routes = {
   },
 
   consultations: {
+    index: "/consultations",
     detail: (consultationId: string) =>
       `/consultations/${encodeURIComponent(consultationId)}` as const,
   },
@@ -38,6 +39,7 @@ export const routes = {
   },
 
   health: {
+    index: "/health",
     overview: "/health/overview",
     allergies: "/health/allergies",
     diagnoses: "/health/diagnoses",

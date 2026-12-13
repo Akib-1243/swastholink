@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="./apps/web/src/app/icon.svg" alt="SwasthoLink brand icon" width="72">
+
 # SwasthoLink
 
 **Your Health, Connected. Your Care, Simplified.**

@@ -2,7 +2,7 @@
 
 import { Button } from "@swastholink/ui/components/button"
 import { buildLoginRedirectUrl } from "@swastholink/auth"
-import { LogOutIcon } from "lucide-react"
+import { icons } from "@swastholink/ui/icons"
 import { useState } from "react"
 import { siteConfig } from "@/config/site"
 
@@ -19,6 +19,7 @@ export function SignOutButton({
   iconOnly = false,
 }: SignOutButtonProps) {
   const [pending, setPending] = useState(false)
+  const LogOutIcon = icons["log-out"]
 
   async function handleSignOut() {
     setPending(true)

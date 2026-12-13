@@ -1,3 +1,4 @@
+import { BrandLockup } from "@swastholink/ui/components/brand"
 import { ThemeToggle } from "@swastholink/ui/components/theme-toggle"
 import { siteConfig } from "@/config/site"
 
@@ -6,12 +7,13 @@ export function AuthHeader() {
     <header className="flex h-14 shrink-0 items-center justify-between px-4 sm:px-6">
       <a
         href={siteConfig.webUrl}
-        className="inline-flex items-center gap-2 text-xs font-semibold tracking-tight text-foreground"
+        className="inline-flex min-w-0 items-center rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
       >
-        <span className="flex size-6 shrink-0 items-center justify-center bg-primary text-[11px] font-bold text-primary-foreground">
-          SL
-        </span>
-        <span>SwasthoLink</span>
+        <BrandLockup
+          brand={siteConfig.name}
+          product="Account"
+          markClassName="size-6"
+        />
       </a>
       <div className="flex items-center gap-3">
         <ThemeToggle />

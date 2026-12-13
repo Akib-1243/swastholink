@@ -1,6 +1,7 @@
 "use client"
 
 import { Avatar, AvatarFallback } from "@swastholink/ui/components/avatar"
+import { BrandLockup } from "@swastholink/ui/components/brand"
 import {
   Sidebar,
   SidebarContent,
@@ -86,15 +87,12 @@ export function PatientSidebar({ user }: { user?: PortalUser }) {
           href={routes.dashboard}
           className="flex items-center gap-2.5 text-sm font-semibold tracking-tight"
         >
-          <div className="flex size-7 shrink-0 items-center justify-center bg-primary text-xs font-bold text-primary-foreground">
-            SL
-          </div>
-          <div className="min-w-0 truncate group-data-[collapsible=icon]:hidden">
-            <p className="truncate leading-tight">{siteConfig.name}</p>
-            <p className="truncate text-[11px] font-normal text-muted-foreground">
-              Patient Portal
-            </p>
-          </div>
+          <BrandLockup
+            brand={siteConfig.name}
+            product="Patient Portal"
+            markClassName="size-7"
+            textClassName="group-data-[collapsible=icon]:hidden"
+          />
         </Link>
       </SidebarHeader>
 
