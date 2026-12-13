@@ -1,11 +1,11 @@
 "use client"
 
 import { Badge } from "@swastholink/ui/components/badge"
-import { Button } from "@swastholink/ui/components/button"
+import { ButtonLink } from "@swastholink/ui/components/button"
 import { Separator } from "@swastholink/ui/components/separator"
 import { SidebarTrigger } from "@swastholink/ui/components/sidebar"
 import { ThemeToggle } from "@swastholink/ui/components/theme-toggle"
-import { ChevronRightIcon, ExternalLinkIcon } from "lucide-react"
+import { icons } from "@swastholink/ui/icons"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { findActiveHrefNavigationItem } from "@swastholink/ui/lib/navigation"
@@ -19,6 +19,8 @@ import { siteConfig } from "@/config/site"
 export function AccountHeader({ user }: { user?: AccountUser }) {
   const pathname = usePathname()
   const activeItem = findActiveHrefNavigationItem(pathname, navigation.main)
+  const ChevronRightIcon = icons["chevron-right"]
+  const ExternalLinkIcon = icons["external-link"]
 
   return (
     <header className="sticky top-0 z-20 flex h-12 shrink-0 items-center justify-between gap-2 border-b bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/80">
@@ -46,25 +48,20 @@ export function AccountHeader({ user }: { user?: AccountUser }) {
           </nav>
         ) : (
           <span className="truncate text-xs font-medium text-muted-foreground">
-            {siteConfig.name}
+            Account
           </span>
         )}
       </div>
       <div className="flex shrink-0 items-center gap-2">
-        <Button
+        <ButtonLink
           variant="ghost"
           size="xs"
-          nativeButton={false}
-          render={
-            <a
-              href={`${siteConfig.webUrl}/dashboard`}
-              rel="noopener noreferrer"
-            />
-          }
+          href={`${siteConfig.webUrl}/dashboard`}
+          rel="noopener noreferrer"
         >
           <span>Patient App</span>
           <ExternalLinkIcon className="size-3" aria-hidden="true" />
-        </Button>
+        </ButtonLink>
         {user ? (
           <Badge variant="secondary" className="capitalize">
             {user.role.replaceAll("_", " ")}

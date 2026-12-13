@@ -1,3 +1,6 @@
+import { redirect } from "next/navigation"
+import { routes } from "@/lib/routes"
+
 export default function ProviderHomePage() {
-  return null
+  redirect(routes.workspaces)
 }

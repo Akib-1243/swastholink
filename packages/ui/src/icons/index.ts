@@ -40,6 +40,9 @@ import {
   FileTextIcon,
   TestTubeIcon,
   SparklesIcon,
+  ChevronRightIcon,
+  ExternalLinkIcon,
+  LogOutIcon,
 } from "lucide-react"
 
 export const icons = {
@@ -88,5 +91,8 @@ export const icons = {
   sparkles: SparklesIcon,
   "bar-chart": ChartNoAxesCombinedIcon,
   layers: LayoutGridIcon,
+  "chevron-right": ChevronRightIcon,
+  "external-link": ExternalLinkIcon,
+  "log-out": LogOutIcon,
 } as const
 export type IconName = keyof typeof icons
