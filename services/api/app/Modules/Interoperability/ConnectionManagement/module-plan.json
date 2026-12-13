@@ -1,0 +1,22 @@
+{
+  "domain": "Interoperability",
+  "module": "ConnectionManagement",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/RotateIntegrationCredential.php",
+    "Controllers/IntegrationConnectionController.php",
+    "Events/IntegrationConnected.php",
+    "Events/IntegrationDisconnected.php",
+    "Models/IntegrationConnection.php",
+    "Policies/IntegrationConnectionPolicy.php",
+    "Resources/IntegrationConnectionResource.php",
+    "Services/IntegrationCredentialService.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

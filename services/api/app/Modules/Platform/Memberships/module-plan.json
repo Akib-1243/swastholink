@@ -1,0 +1,33 @@
+{
+  "domain": "Platform",
+  "module": "Memberships",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/AcceptOrganizationInvitation.php",
+    "Actions/InviteOrganizationMember.php",
+    "Actions/RemoveOrganizationMember.php",
+    "Actions/SuspendOrganizationMembership.php",
+    "Controllers/MembershipController.php",
+    "Enums/MembershipStatus.php",
+    "Events/OrganizationMemberAdded.php",
+    "Events/OrganizationMemberRemoved.php",
+    "Events/OrganizationMembershipSuspended.php",
+    "Exceptions/OrganizationMembershipConflictException.php",
+    "Jobs/ExpireOrganizationInvitations.php",
+    "Listeners/NotifyOrganizationMembershipChanged.php",
+    "Models/Membership.php",
+    "Models/OrganizationInvitation.php",
+    "Policies/MembershipPolicy.php",
+    "Queries/OrganizationMembershipQuery.php",
+    "Requests/InviteMemberRequest.php",
+    "Resources/MembershipResource.php",
+    "Services/OrganizationMembershipService.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

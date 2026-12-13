@@ -1,0 +1,27 @@
+{
+  "name": "@swastholink/contracts",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./common/*": "./src/common/*.ts",
+    "./types/*": "./src/types/*.ts",
+    "./generated/*": "./src/generated/*.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "catalog:",
+    "eslint": "catalog:",
+    "vitest": "catalog:",
+    "@types/node": "catalog:",
+    "@swastholink/typescript-config": "workspace:*",
+    "@swastholink/eslint-config": "workspace:*"
+  }
+}

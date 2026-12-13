@@ -1,0 +1,41 @@
+{
+  "domain": "HealthcareNetwork",
+  "module": "ProfessionalCredentials",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/RejectCredential.php",
+    "Actions/RevokeCredentialVerification.php",
+    "Actions/SubmitCredential.php",
+    "Actions/UpdateProfessionalRegistration.php",
+    "Actions/VerifyCredential.php",
+    "Controllers/CredentialController.php",
+    "Controllers/ProfessionalVerificationController.php",
+    "Enums/CredentialStatus.php",
+    "Events/ProfessionalCredentialExpired.php",
+    "Events/ProfessionalCredentialRejected.php",
+    "Events/ProfessionalCredentialSubmitted.php",
+    "Events/ProfessionalCredentialVerified.php",
+    "Exceptions/CredentialVerificationException.php",
+    "Jobs/CheckProfessionalCredentialExpiry.php",
+    "Listeners/NotifyCredentialStatusChanged.php",
+    "Models/Credential.php",
+    "Models/ProfessionalRegistration.php",
+    "Models/ProfessionalVerification.php",
+    "Models/Qualification.php",
+    "Policies/CredentialPolicy.php",
+    "Policies/ProfessionalVerificationPolicy.php",
+    "Requests/StoreCredentialRequest.php",
+    "Requests/VerifyCredentialRequest.php",
+    "Resources/CredentialResource.php",
+    "Resources/ProfessionalVerificationResource.php",
+    "Resources/QualificationResource.php",
+    "Services/ProfessionalVerificationService.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "domain": "HealthcareNetwork",
+  "module": "HealthcareFacilities",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateFacility.php",
+    "Controllers/FacilityController.php",
+    "Models/Facility.php",
+    "Policies/FacilityPolicy.php",
+    "Requests/StoreFacilityRequest.php",
+    "Resources/FacilityResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

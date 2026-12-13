@@ -1,0 +1,19 @@
+{
+  "domain": "HealthcareNetwork",
+  "module": "Patients",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Controllers/PatientIdentifierController.php",
+    "Models/PatientIdentifier.php",
+    "Policies/PatientIdentifierPolicy.php",
+    "Requests/StorePatientIdentifierRequest.php",
+    "Resources/PatientIdentifierResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

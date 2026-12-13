@@ -1,0 +1,42 @@
+{
+  "domain": "Platform",
+  "module": "Audit",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/ExportAuditTrail.php",
+    "Actions/RecordAuditEvent.php",
+    "Contracts/AuditLogger.php",
+    "Controllers/AuditLogController.php",
+    "Controllers/SecurityEventController.php",
+    "DTOs/AuditEventData.php",
+    "Enums/AuditAction.php",
+    "Events/AuditIntegrityViolationDetected.php",
+    "Exceptions/AuditIntegrityException.php",
+    "Jobs/ArchiveAuditLogs.php",
+    "Jobs/VerifyAuditIntegrity.php",
+    "Listeners/RecordAuthenticationEvent.php",
+    "Listeners/RecordAuthorizationEvent.php",
+    "Listeners/RecordClinicalAccessEvent.php",
+    "Listeners/RecordFinancialEvent.php",
+    "Models/AuditLog.php",
+    "Models/SecurityEvent.php",
+    "Policies/AuditLogPolicy.php",
+    "Policies/SecurityEventPolicy.php",
+    "Providers/AuditServiceProvider.php",
+    "Queries/AuditLogQuery.php",
+    "Queries/RecordAccessHistoryQuery.php",
+    "Requests/FilterAuditLogsRequest.php",
+    "Resources/AuditLogResource.php",
+    "Resources/SecurityEventResource.php",
+    "Services/AuditIntegrityService.php",
+    "Services/AuditRetentionService.php",
+    "Services/AuditService.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

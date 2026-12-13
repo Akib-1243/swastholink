@@ -1,0 +1,31 @@
+{
+  "domain": "Clinical",
+  "module": "PatientRecords",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/AmendClinicalRecord.php",
+    "Actions/RecordClinicalCorrection.php",
+    "Actions/RecordProcedure.php",
+    "Actions/SignClinicalRecord.php",
+    "Contracts/ClinicalRecordReader.php",
+    "Enums/ClinicalRecordStatus.php",
+    "Events/ClinicalRecordAccessed.php",
+    "Events/ClinicalRecordAmended.php",
+    "Events/ClinicalRecordSigned.php",
+    "Exceptions/ClinicalRecordLockedException.php",
+    "Listeners/RecordClinicalProvenance.php",
+    "Models/ClinicalRecordAmendment.php",
+    "Models/ClinicalRecordSignature.php",
+    "Providers/ClinicalServiceProvider.php",
+    "Queries/LongitudinalClinicalRecordQuery.php",
+    "Requests/AmendClinicalRecordRequest.php",
+    "Services/ClinicalRecordIntegrityService.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "domain": "Clinical",
+  "module": "Diagnoses",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/RecordDiagnosis.php",
+    "Controllers/DiagnosisController.php",
+    "Models/Diagnosis.php",
+    "Policies/DiagnosisPolicy.php",
+    "Requests/StoreDiagnosisRequest.php",
+    "Resources/DiagnosisResource.php",
+    "Services/DiagnosisService.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

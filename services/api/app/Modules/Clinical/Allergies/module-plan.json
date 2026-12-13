@@ -1,0 +1,20 @@
+{
+  "domain": "Clinical",
+  "module": "Allergies",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/RecordAllergy.php",
+    "Controllers/AllergyController.php",
+    "Models/Allergy.php",
+    "Policies/AllergyPolicy.php",
+    "Requests/StoreAllergyRequest.php",
+    "Resources/AllergyResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

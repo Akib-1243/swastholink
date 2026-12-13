@@ -1,0 +1,38 @@
+{
+  "domain": "PersonalHealth",
+  "module": "HealthProfiles",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/UpdateHealthGoal.php",
+    "Actions/UpdateHealthProfile.php",
+    "Controllers/HealthMeasurementController.php",
+    "Controllers/HealthProfileController.php",
+    "Enums/HealthGoalStatus.php",
+    "Enums/MeasurementType.php",
+    "Events/HealthProfileUpdated.php",
+    "Exceptions/InvalidHealthMeasurementException.php",
+    "Jobs/GeneratePersonalHealthSummary.php",
+    "Listeners/RefreshHealthSummary.php",
+    "Models/HealthGoal.php",
+    "Models/HealthMeasurement.php",
+    "Models/HealthProfile.php",
+    "Policies/HealthMeasurementPolicy.php",
+    "Policies/HealthProfilePolicy.php",
+    "Providers/HealthServiceProvider.php",
+    "Queries/HealthMeasurementTrendQuery.php",
+    "Queries/HealthSummaryQuery.php",
+    "Requests/StoreHealthMeasurementRequest.php",
+    "Requests/UpdateHealthProfileRequest.php",
+    "Resources/HealthMeasurementResource.php",
+    "Resources/HealthProfileResource.php",
+    "Services/HealthMeasurementService.php",
+    "Services/HealthProfileService.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

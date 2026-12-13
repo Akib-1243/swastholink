@@ -1,0 +1,28 @@
+{
+  "domain": "Diagnostics",
+  "module": "DiagnosticOrders",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateDiagnosticOrder.php",
+    "Controllers/DiagnosticOrderController.php",
+    "Controllers/LaboratoryOrderController.php",
+    "Enums/DiagnosticOrderStatus.php",
+    "Jobs/CheckPendingDiagnosticOrders.php",
+    "Listeners/NotifyOrderingProfessional.php",
+    "Models/DiagnosticOrder.php",
+    "Models/LaboratoryOrder.php",
+    "Policies/DiagnosticOrderPolicy.php",
+    "Policies/LaboratoryOrderPolicy.php",
+    "Providers/DiagnosticsServiceProvider.php",
+    "Requests/StoreDiagnosticOrderRequest.php",
+    "Resources/DiagnosticOrderResource.php",
+    "Resources/LaboratoryOrderResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

@@ -1,0 +1,74 @@
+openapi: 3.1.0
+info:
+  title: SwasthoLink API
+  version: 1.0.0
+  description: Authoritative business API contracts for SwasthoLink.
+paths:
+  /api/health:
+    get:
+      operationId: getProcessHealth
+      summary: Process liveness check
+      responses:
+        "200":
+          description: Service is alive
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+  /api/v1/health:
+    get:
+      operationId: getV1Health
+      summary: Versioned API liveness check
+      responses:
+        "200":
+          description: API v1 is alive
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+  /api/health/ai:
+    get:
+      operationId: getAiHealth
+      summary: Private AI service reachability probe
+      responses:
+        "200":
+          description: AI service is reachable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+        "503":
+          description: AI service is unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+components:
+  schemas:
+    HealthResponse:
+      type: object
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          enum:
+            - ok
+            - unavailable
+    ProblemDetails:
+      type: object
+      required:
+        - type
+        - title
+        - status
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        request_id:
+          type: string

@@ -1,0 +1,30 @@
+{
+  "domain": "Clinical",
+  "module": "Observations",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/AmendObservation.php",
+    "Actions/RecordAssessment.php",
+    "Actions/RecordObservation.php",
+    "Controllers/AssessmentController.php",
+    "Controllers/ObservationController.php",
+    "Models/Assessment.php",
+    "Models/Observation.php",
+    "Policies/AssessmentPolicy.php",
+    "Policies/ObservationPolicy.php",
+    "Requests/RecordObservationRequest.php",
+    "Requests/StoreAssessmentRequest.php",
+    "Requests/StoreObservationRequest.php",
+    "Resources/AssessmentResource.php",
+    "Resources/ObservationResource.php",
+    "Services/AssessmentService.php",
+    "Services/ObservationService.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

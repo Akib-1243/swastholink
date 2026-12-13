@@ -1,0 +1,13 @@
+name: Setup php
+description: Install locked php dependencies
+runs:
+  using: composite
+  steps:
+    - uses: shivammathur/setup-php@v2
+      with:
+        php-version: "8.5"
+        extensions: pdo_pgsql, pdo_sqlite, mbstring, zip, dom, xml, xmlwriter
+        tools: composer:v2
+    - shell: bash
+      run: test -f services/api/composer.lock && composer --working-dir=services/api
+        install --no-interaction --prefer-dist

@@ -1,0 +1,42 @@
+{
+  "name": "@swastholink/admin",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --port 3004",
+    "build": "next build",
+    "typecheck": "tsc --noEmit",
+    "start": "next start --port 3004",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage"
+  },
+  "dependencies": {
+    "next": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "@swastholink/api-client": "workspace:*",
+    "@swastholink/contracts": "workspace:*",
+    "@swastholink/ui": "workspace:*",
+    "server-only": "catalog:",
+    "@swastholink/auth": "workspace:*",
+    "@swastholink/permissions": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "eslint": "catalog:",
+    "@tailwindcss/postcss": "catalog:",
+    "tailwindcss": "catalog:",
+    "vitest": "catalog:",
+    "@vitest/coverage-v8": "catalog:",
+    "@testing-library/react": "catalog:",
+    "@testing-library/dom": "catalog:",
+    "jsdom": "catalog:",
+    "msw": "catalog:",
+    "@swastholink/typescript-config": "workspace:*",
+    "@swastholink/eslint-config": "workspace:*"
+  }
+}

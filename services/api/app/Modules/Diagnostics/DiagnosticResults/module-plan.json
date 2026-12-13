@@ -1,0 +1,34 @@
+{
+  "domain": "Diagnostics",
+  "module": "DiagnosticResults",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CorrectDiagnosticResult.php",
+    "Actions/RecordDiagnosticResult.php",
+    "Actions/ReleaseDiagnosticReport.php",
+    "Actions/VerifyDiagnosticResult.php",
+    "Controllers/DiagnosticReportController.php",
+    "Controllers/DiagnosticResultController.php",
+    "Enums/DiagnosticResultStatus.php",
+    "Events/CriticalResultRecorded.php",
+    "Events/DiagnosticReportReleased.php",
+    "Events/DiagnosticResultVerified.php",
+    "Listeners/NotifyCriticalResult.php",
+    "Models/DiagnosticReport.php",
+    "Models/DiagnosticResult.php",
+    "Policies/DiagnosticReportPolicy.php",
+    "Policies/DiagnosticResultPolicy.php",
+    "Requests/StoreDiagnosticResultRequest.php",
+    "Requests/VerifyDiagnosticResultRequest.php",
+    "Resources/DiagnosticReportResource.php",
+    "Resources/DiagnosticResultResource.php",
+    "Services/DiagnosticResultIntegrityService.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

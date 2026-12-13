@@ -1,0 +1,37 @@
+{
+  "domain": "HealthcareNetwork",
+  "module": "PatientConnections",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/AcceptConnection.php",
+    "Actions/RejectConnection.php",
+    "Actions/RemoveConnection.php",
+    "Actions/RequestConnection.php",
+    "Controllers/CollaborationController.php",
+    "Controllers/ConnectionController.php",
+    "Enums/ConnectionStatus.php",
+    "Events/ConnectionAccepted.php",
+    "Events/ConnectionRemoved.php",
+    "Events/ConnectionRequested.php",
+    "Exceptions/ConnectionConflictException.php",
+    "Listeners/NotifyConnectionParticipants.php",
+    "Models/Collaboration.php",
+    "Models/Connection.php",
+    "Policies/CollaborationPolicy.php",
+    "Policies/ConnectionPolicy.php",
+    "Providers/ConnectServiceProvider.php",
+    "Queries/ProfessionalConnectionQuery.php",
+    "Requests/StoreCollaborationRequest.php",
+    "Requests/StoreConnectionRequest.php",
+    "Resources/CollaborationResource.php",
+    "Resources/ConnectionResource.php",
+    "Services/CollaborationService.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

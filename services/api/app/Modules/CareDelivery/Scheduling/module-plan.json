@@ -1,0 +1,37 @@
+{
+  "domain": "CareDelivery",
+  "module": "Scheduling",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/ReserveTimeSlot.php",
+    "Contracts/AvailabilityReader.php",
+    "Controllers/AvailabilityController.php",
+    "Controllers/ScheduleController.php",
+    "Controllers/TimeSlotController.php",
+    "Enums/TimeSlotStatus.php",
+    "Jobs/ExpireTimeSlotReservations.php",
+    "Listeners/SendBookingConfirmation.php",
+    "Models/Availability.php",
+    "Models/Schedule.php",
+    "Models/TimeSlot.php",
+    "Models/TimeSlotReservation.php",
+    "Policies/AvailabilityPolicy.php",
+    "Policies/SchedulePolicy.php",
+    "Policies/TimeSlotPolicy.php",
+    "Providers/SchedulingServiceProvider.php",
+    "Queries/AvailableTimeSlotQuery.php",
+    "Requests/StoreAvailabilityRequest.php",
+    "Resources/AvailabilityResource.php",
+    "Resources/ScheduleResource.php",
+    "Resources/TimeSlotResource.php",
+    "Services/AvailabilityService.php",
+    "Services/ScheduleService.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

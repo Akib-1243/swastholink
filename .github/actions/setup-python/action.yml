@@ -1,0 +1,13 @@
+name: Setup python
+description: Install locked python dependencies
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version-file: services/ai/.python-version
+    - uses: astral-sh/setup-uv@v5
+      with:
+        version: "0.8.22"
+    - shell: bash
+      run: uv sync --project services/ai --extra dev

@@ -1,0 +1,27 @@
+{
+  "domain": "HealthcareAccess",
+  "module": "ServiceCatalog",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/PublishHealthcareService.php",
+    "Actions/UnpublishHealthcareService.php",
+    "Controllers/HealthcareServiceController.php",
+    "Controllers/ServiceAvailabilityController.php",
+    "Models/HealthcareService.php",
+    "Models/ServiceAvailability.php",
+    "Models/ServiceCategory.php",
+    "Policies/HealthcareServicePolicy.php",
+    "Policies/ServiceAvailabilityPolicy.php",
+    "Providers/CommercialServiceProvider.php",
+    "Requests/StoreHealthcareServiceRequest.php",
+    "Resources/HealthcareServiceResource.php",
+    "Resources/ServiceAvailabilityResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

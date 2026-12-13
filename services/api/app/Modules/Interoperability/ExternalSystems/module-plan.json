@@ -1,0 +1,25 @@
+{
+  "domain": "Interoperability",
+  "module": "ExternalSystems",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/DisableIntegration.php",
+    "Actions/RegisterIntegration.php",
+    "Controllers/IntegrationController.php",
+    "Enums/IntegrationStatus.php",
+    "Exceptions/IntegrationUnavailableException.php",
+    "Listeners/NotifyIntegrationFailure.php",
+    "Policies/IntegrationPolicy.php",
+    "Providers/IntegrationServiceProvider.php",
+    "Requests/StoreIntegrationRequest.php",
+    "Resources/IntegrationResource.php",
+    "Services/IntegrationService.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

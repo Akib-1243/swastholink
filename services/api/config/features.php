@@ -1,0 +1,27 @@
+<?php
+
+return [
+    App\Modules\Analytics\Dashboards\Providers\AnalyticsServiceProvider::class,
+    App\Modules\CareDelivery\Consultations\Providers\CareServiceProvider::class,
+    App\Modules\CareDelivery\Scheduling\Providers\SchedulingServiceProvider::class,
+    App\Modules\Clinical\PatientRecords\Providers\ClinicalServiceProvider::class,
+    App\Modules\Diagnostics\DiagnosticOrders\Providers\DiagnosticsServiceProvider::class,
+    App\Modules\HealthcareAccess\Discovery\Providers\AccessServiceProvider::class,
+    App\Modules\HealthcareAccess\ServiceCatalog\Providers\CommercialServiceProvider::class,
+    App\Modules\HealthcareNetwork\HealthcareOrganizations\Providers\ProviderServiceProvider::class,
+    App\Modules\HealthcareNetwork\PatientConnections\Providers\ConnectServiceProvider::class,
+    App\Modules\HealthcareNetwork\PatientRelationships\Providers\NetworkServiceProvider::class,
+    App\Modules\HealthcareNetwork\Professionals\Providers\ProfessionalServiceProvider::class,
+    App\Modules\Intelligence\Assistance\Providers\IntelligenceServiceProvider::class,
+    App\Modules\Interoperability\ExternalSystems\Providers\IntegrationServiceProvider::class,
+    App\Modules\MedicationManagement\Prescriptions\Providers\MedicationServiceProvider::class,
+    App\Modules\PersonalHealth\HealthProfiles\Providers\HealthServiceProvider::class,
+    App\Modules\Platform\Audit\Providers\AuditServiceProvider::class,
+    App\Modules\Platform\Authorization\Providers\AccessControlServiceProvider::class,
+    App\Modules\Platform\Identity\Providers\IdentityServiceProvider::class,
+    App\Modules\Platform\Organizations\Providers\OrganizationServiceProvider::class,
+    App\Modules\Platform\Verification\Providers\AdministrationServiceProvider::class,
+    App\Modules\Platform\Workspaces\Providers\StructureServiceProvider::class,
+    App\Modules\Privacy\ConsentManagement\Providers\ConsentServiceProvider::class,
+    App\Modules\SharedServices\DocumentManagement\Providers\DocumentsServiceProvider::class,
+];

@@ -1,0 +1,9 @@
+name: Bug report
+description: Report a bug
+body:
+  - type: textarea
+    attributes:
+      label: Bug and steps to reproduce
+      description: Do not include patient data or secrets.
+    validations:
+      required: true

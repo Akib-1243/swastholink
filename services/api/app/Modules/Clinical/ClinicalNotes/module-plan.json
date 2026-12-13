@@ -1,0 +1,20 @@
+{
+  "domain": "Clinical",
+  "module": "ClinicalNotes",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/RecordClinicalNote.php",
+    "Controllers/ClinicalNoteController.php",
+    "Models/ClinicalNote.php",
+    "Policies/ClinicalNotePolicy.php",
+    "Requests/StoreClinicalNoteRequest.php",
+    "Resources/ClinicalNoteResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

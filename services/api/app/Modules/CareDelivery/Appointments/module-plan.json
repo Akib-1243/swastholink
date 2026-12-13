@@ -1,0 +1,41 @@
+{
+  "domain": "CareDelivery",
+  "module": "Appointments",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/BookAppointment.php",
+    "Actions/CancelAppointment.php",
+    "Actions/CompleteAppointment.php",
+    "Actions/ConfirmAppointment.php",
+    "Actions/MarkAppointmentNoShow.php",
+    "Actions/RescheduleAppointment.php",
+    "Controllers/AppointmentController.php",
+    "Enums/AppointmentStatus.php",
+    "Events/AppointmentBooked.php",
+    "Events/AppointmentCancelled.php",
+    "Events/AppointmentCompleted.php",
+    "Events/AppointmentConfirmed.php",
+    "Events/AppointmentNoShowRecorded.php",
+    "Events/AppointmentRescheduled.php",
+    "Exceptions/AppointmentConflictException.php",
+    "Jobs/SendAppointmentReminder.php",
+    "Listeners/NotifyAppointmentCancellation.php",
+    "Listeners/NotifyAppointmentRescheduled.php",
+    "Models/Appointment.php",
+    "Notifications/AppointmentConfirmation.php",
+    "Notifications/AppointmentReminder.php",
+    "Policies/AppointmentPolicy.php",
+    "Requests/RescheduleAppointmentRequest.php",
+    "Requests/StoreAppointmentRequest.php",
+    "Requests/UpdateAppointmentRequest.php",
+    "Resources/AppointmentResource.php",
+    "Services/AppointmentConflictService.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

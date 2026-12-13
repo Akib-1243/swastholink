@@ -1,0 +1,19 @@
+{
+  "domain": "HealthcareNetwork",
+  "module": "Specialties",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Controllers/SpecialtyController.php",
+    "Models/ProfessionalSpecialty.php",
+    "Models/Specialty.php",
+    "Policies/SpecialtyPolicy.php",
+    "Resources/SpecialtyResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

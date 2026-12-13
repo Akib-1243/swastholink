@@ -1,0 +1,36 @@
+# Dependencies & Package Managers
+node_modules/
+.pnpm-store/
+pnpm-lock.yaml
+
+# Build & Cache Outputs
+.next/
+out/
+dist/
+build/
+.turbo/
+.vercel/
+coverage/
+
+# Generated & Tool-Managed Files
+packages/contracts/src/generated/
+AGENTS.md
+apps/*/AGENTS.md
+*.min.js
+*.min.css
+.githooks/
+packages/ui/src/styles/typeset.css
+
+**/vendor/
+**/.venv/
+**/storage/
+**/bootstrap/cache/
+**/composer.lock
+**/uv.lock
+**/next-env.d.ts
+**/package-lock.json
+**/.env*
+
+services/api/
+services/ai/
+FILE-STRUCTURE.txt

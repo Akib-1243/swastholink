@@ -1,41 +1,39 @@
-# dependencies
 node_modules/
-.pnp
-.pnp.js
-
-# testing
-coverage/
-
-# next.js
 .next/
-out/
-build/
-dist/
-
-# pnpm
-.pnpm-store/
-
-# turbo
-.turbo/
-
-# misc
-.DS_Store
-*.pem
-
-# debug
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-
-# env files
+vendor/
+.venv/
+__pycache__/
 .env
-.env*.local
-
-# typescript
-*.tsbuildinfo
+.env.*
+!.env.example
 next-env.d.ts
+*.tsbuildinfo
+tsconfig.lint.json
 
-# editors
-.vscode/
-.idea/
+.turbo/
+dist/
+coverage/
+playwright-report/
+test-results/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+!.env.testing.example
+!.env.test.example
+
+/FILE-STRUCTURE.txt
+
+/services/api/database/database.sqlite
+/services/api/database/database.sqlite-*
+
+# Keep local documentation and infrastructure trees out of commits.
+/docs/
+/infrastructure/
+
+# Shared infrastructure storage: keep the directory structure, never the contents.
+/infrastructure/storage/logs/*
+!/infrastructure/storage/logs/.gitkeep
+/infrastructure/storage/certificates/*
+!/infrastructure/storage/certificates/.gitkeep
+/infrastructure/storage/nginx/*
+!/infrastructure/storage/nginx/.gitkeep

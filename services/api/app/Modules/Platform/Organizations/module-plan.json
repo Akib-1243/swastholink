@@ -1,0 +1,35 @@
+{
+  "domain": "Platform",
+  "module": "Organizations",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateOrganization.php",
+    "Actions/TransferOrganizationOwnership.php",
+    "Contracts/OrganizationReader.php",
+    "Controllers/DepartmentController.php",
+    "Controllers/OrganizationController.php",
+    "Enums/OrganizationType.php",
+    "Events/OrganizationCreated.php",
+    "Events/OrganizationOwnershipTransferred.php",
+    "Exceptions/OrganizationOwnershipException.php",
+    "Listeners/InvalidateOrganizationAccessCache.php",
+    "Models/Department.php",
+    "Models/Organization.php",
+    "Policies/DepartmentPolicy.php",
+    "Policies/OrganizationPolicy.php",
+    "Providers/OrganizationServiceProvider.php",
+    "Requests/StoreDepartmentRequest.php",
+    "Requests/StoreOrganizationRequest.php",
+    "Requests/UpdateOrganizationRequest.php",
+    "Resources/DepartmentResource.php",
+    "Resources/OrganizationResource.php",
+    "Services/OrganizationContextService.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

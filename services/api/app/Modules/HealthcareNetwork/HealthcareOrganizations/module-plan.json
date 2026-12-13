@@ -1,0 +1,22 @@
+{
+  "domain": "HealthcareNetwork",
+  "module": "HealthcareOrganizations",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Controllers/ProviderProfileController.php",
+    "Jobs/CheckProviderAccreditationExpiry.php",
+    "Models/ProviderAccreditation.php",
+    "Models/ProviderProfile.php",
+    "Policies/ProviderProfilePolicy.php",
+    "Providers/ProviderServiceProvider.php",
+    "Resources/ProviderAccreditationResource.php",
+    "Resources/ProviderProfileResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

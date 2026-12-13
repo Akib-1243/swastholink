@@ -1,0 +1,6 @@
+.next/
+coverage/
+.env*
+!.env.example
+next-env.d.ts
+*.tsbuildinfo

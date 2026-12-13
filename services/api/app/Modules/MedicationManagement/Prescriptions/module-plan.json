@@ -1,0 +1,29 @@
+{
+  "domain": "MedicationManagement",
+  "module": "Prescriptions",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/AmendPrescription.php",
+    "Actions/CreatePrescription.php",
+    "Actions/SignPrescription.php",
+    "Controllers/PrescriptionController.php",
+    "Enums/PrescriptionStatus.php",
+    "Events/PrescriptionAmended.php",
+    "Events/PrescriptionSigned.php",
+    "Exceptions/PrescriptionLockedException.php",
+    "Listeners/NotifyPrescriptionUpdate.php",
+    "Models/Prescription.php",
+    "Models/PrescriptionItem.php",
+    "Policies/PrescriptionPolicy.php",
+    "Providers/MedicationServiceProvider.php",
+    "Requests/StorePrescriptionRequest.php",
+    "Resources/PrescriptionResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

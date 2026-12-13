@@ -1,0 +1,3 @@
+<?php
+
+// PLANNED: implementation pending.

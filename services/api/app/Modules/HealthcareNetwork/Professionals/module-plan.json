@@ -1,0 +1,29 @@
+{
+  "domain": "HealthcareNetwork",
+  "module": "Professionals",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateProfessionalProfile.php",
+    "Actions/UpdateProfessionalStatus.php",
+    "Controllers/ProfessionalController.php",
+    "Controllers/ProfessionalProfileController.php",
+    "Enums/ProfessionalStatus.php",
+    "Models/ProfessionalProfile.php",
+    "Policies/ProfessionalPolicy.php",
+    "Policies/ProfessionalProfilePolicy.php",
+    "Providers/ProfessionalServiceProvider.php",
+    "Queries/VerifiedProfessionalQuery.php",
+    "Requests/StoreProfessionalProfileRequest.php",
+    "Requests/UpdateProfessionalProfileRequest.php",
+    "Resources/ProfessionalProfileResource.php",
+    "Resources/ProfessionalResource.php",
+    "Services/ProfessionalEligibilityService.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

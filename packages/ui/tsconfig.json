@@ -1,0 +1,10 @@
+{
+  "extends": "@swastholink/typescript-config/react-library.json",
+  "compilerOptions": {
+    "paths": {
+      "@swastholink/ui/*": ["./src/*"]
+    }
+  },
+  "include": ["."],
+  "exclude": ["node_modules", "dist"]
+}

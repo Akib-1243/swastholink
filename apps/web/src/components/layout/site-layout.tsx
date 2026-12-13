@@ -1,0 +1,13 @@
+import type { ReactNode } from "react"
+import { PublicFooter } from "@/components/navigation/footer"
+import { PublicHeader } from "@/components/navigation/navbar"
+
+export function PublicSiteLayout({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex min-h-svh flex-col">
+      <PublicHeader />
+      <main className="min-w-0 flex-1">{children}</main>
+      <PublicFooter />
+    </div>
+  )
+}

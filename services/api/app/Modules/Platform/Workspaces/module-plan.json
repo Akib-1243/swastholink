@@ -1,0 +1,19 @@
+{
+  "domain": "Platform",
+  "module": "Workspaces",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Controllers/OperatingStructureController.php",
+    "Models/OperatingStructure.php",
+    "Policies/OperatingStructurePolicy.php",
+    "Providers/StructureServiceProvider.php",
+    "Resources/OperatingStructureResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

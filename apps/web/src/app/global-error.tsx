@@ -1,0 +1,22 @@
+"use client"
+
+export default function GlobalError({
+  reset,
+}: {
+  error: Error & { digest?: string }
+  reset: () => void
+}) {
+  return (
+    <html lang="en">
+      <body style={{ fontFamily: "system-ui, sans-serif", padding: 32 }}>
+        <main role="alert">
+          <h1>Something went wrong</h1>
+          <p>The application could not load. Please try again.</p>
+          <button type="button" onClick={reset}>
+            Try again
+          </button>
+        </main>
+      </body>
+    </html>
+  )
+}

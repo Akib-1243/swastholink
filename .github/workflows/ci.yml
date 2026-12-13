@@ -1,0 +1,43 @@
+name: CI
+"on":
+  push:
+    branches:
+      - main
+      - develop
+  pull_request: {}
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-node
+      - run: pnpm format:check
+      - run: pnpm check
+      - run: pnpm build
+      - run: pnpm test
+  api:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-php
+      - run: composer --working-dir=services/api exec -- pint --test
+      - run: composer --working-dir=services/api test
+      - name: Required static analysis gate
+        run: |
+          if [ ! -x services/api/vendor/bin/phpstan ]; then
+            echo "PHPStan/Larastan dependency and configuration are not resolved" >&2
+            exit 1
+          fi
+          cd services/api
+          vendor/bin/phpstan analyse --no-progress
+  ai:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-python
+      - run: uv run --project services/ai --extra dev ruff check services/ai
+      - run: uv run --project services/ai --extra dev mypy services/ai/app
+      - run: uv run --project services/ai --extra dev pytest services/ai/tests

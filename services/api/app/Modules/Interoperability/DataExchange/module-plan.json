@@ -1,0 +1,33 @@
+{
+  "domain": "Interoperability",
+  "module": "DataExchange",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/RegisterWebhook.php",
+    "Actions/ReplayFailedWebhook.php",
+    "Actions/RetryWebhookDelivery.php",
+    "Controllers/WebhookController.php",
+    "Controllers/WebhookDeliveryController.php",
+    "Enums/WebhookDeliveryStatus.php",
+    "Events/WebhookDeliveryFailed.php",
+    "Exceptions/InvalidWebhookSignatureException.php",
+    "Jobs/DeliverWebhook.php",
+    "Jobs/RetryFailedWebhookDeliveries.php",
+    "Models/Webhook.php",
+    "Models/WebhookDelivery.php",
+    "Models/WebhookSubscription.php",
+    "Policies/WebhookPolicy.php",
+    "Requests/StoreWebhookRequest.php",
+    "Resources/WebhookDeliveryResource.php",
+    "Resources/WebhookResource.php",
+    "Services/WebhookService.php",
+    "Services/WebhookSignatureService.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

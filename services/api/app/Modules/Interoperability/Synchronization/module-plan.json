@@ -1,0 +1,20 @@
+{
+  "domain": "Interoperability",
+  "module": "Synchronization",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Controllers/SynchronizationController.php",
+    "Jobs/SynchronizeIntegration.php",
+    "Models/Synchronization.php",
+    "Models/SynchronizationRun.php",
+    "Policies/SynchronizationPolicy.php",
+    "Resources/SynchronizationResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

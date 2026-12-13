@@ -1,0 +1,29 @@
+{
+  "domain": "Clinical",
+  "module": "Encounters",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/AmendEncounter.php",
+    "Actions/CompleteEncounter.php",
+    "Actions/CreateEncounter.php",
+    "Actions/StartEncounter.php",
+    "Controllers/EncounterController.php",
+    "Enums/EncounterStatus.php",
+    "Events/EncounterCompleted.php",
+    "Events/EncounterCreated.php",
+    "Models/Encounter.php",
+    "Policies/EncounterPolicy.php",
+    "Queries/EncounterQuery.php",
+    "Requests/StoreEncounterRequest.php",
+    "Requests/UpdateEncounterRequest.php",
+    "Resources/EncounterResource.php",
+    "Services/EncounterService.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

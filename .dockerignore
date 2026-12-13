@@ -1,0 +1,16 @@
+**/node_modules
+**/.env
+**/vendor
+.git
+
+**/.env.*
+!**/.env.example
+**/.next
+**/.turbo
+**/dist
+**/__pycache__
+**/.venv
+
+**/database/database.sqlite
+**/database/database.sqlite-*
+**/.git

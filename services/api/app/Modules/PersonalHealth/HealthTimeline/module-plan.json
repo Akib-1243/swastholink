@@ -1,0 +1,35 @@
+{
+  "domain": "PersonalHealth",
+  "module": "HealthTimeline",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/RecordHealthGoal.php",
+    "Actions/RecordHealthMeasurement.php",
+    "Actions/RecordPersonalHealthEntry.php",
+    "Contracts/HealthRecordReader.php",
+    "Controllers/FamilyHistoryController.php",
+    "Controllers/HealthRecordController.php",
+    "Controllers/MedicalHistoryController.php",
+    "Enums/HealthEntrySource.php",
+    "Events/HealthMeasurementRecorded.php",
+    "Models/FamilyHistory.php",
+    "Models/HealthRecord.php",
+    "Models/MedicalHistory.php",
+    "Models/PersonalHealthEntry.php",
+    "Policies/FamilyHistoryPolicy.php",
+    "Policies/HealthRecordPolicy.php",
+    "Policies/MedicalHistoryPolicy.php",
+    "Queries/HealthTimelineQuery.php",
+    "Resources/FamilyHistoryResource.php",
+    "Resources/HealthRecordResource.php",
+    "Resources/MedicalHistoryResource.php",
+    "Services/HealthTimelineService.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

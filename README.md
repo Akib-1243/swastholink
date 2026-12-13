@@ -4,10 +4,8 @@
 
 **Your Health, Connected. Your Care, Simplified.**
 
-A unified personal health platform for medical records, prescriptions, lab
-reports, medications, appointments, and AI-assisted understanding.
-Patients can browse clinician suggestions, while hospital teams use a
-separate workspace for appointment queues and clinician rosters.
+A connected healthcare platform for personal health records, appointments,
+care relationships and private AI-assisted understanding.
 
 `Aethermind 2026` · UN SDG 3 — Good Health & Well-Being
 
@@ -15,182 +13,236 @@ separate workspace for appointment queues and clinician rosters.
 
 ---
 
-## The Problem
+## The problem
 
-In Bangladesh, a patient's health record lives **everywhere except in one place**.
+A patient's health information is often split across paper prescriptions,
+lab reports, discharge summaries, camera rolls, inboxes and memory.
+Important details can disappear between providers, missed medications can
+become hidden adherence problems, and emergency responders may have no quick
+way to find blood group, allergies or current conditions.
 
-A single patient managing a chronic condition typically holds:
+The result is repeated tests, incomplete clinical context, fragmented
+care coordination and avoidable stress for patients and caregivers.
 
-- a **paper prescription** from their physician,
-- **lab reports** as printed sheets or camera-roll photos,
-- **discharge summaries** buried in email or lost after discharge,
-- **medication schedules** memorised — and therefore forgotten,
-- and **no emergency card** when it matters most.
+## The vision
 
-The consequences are not cosmetic. Patients repeat tests they have already
-done. Doctors make decisions without history. Doses get missed. Follow-ups
-slip. And in an emergency, no one can find the patient's blood group,
-allergies, or current medications in seconds.
+SwasthoLink aims to bring the patient journey into one organised,
+consent-oriented experience:
 
-> Most patients manage their care across inboxes, camera rolls, paper
-> folders, and memory — and the cost is measured in worse health outcomes.
+- maintain health profiles and family health information;
+- connect medical records, prescriptions, lab reports and medications;
+- view appointments, consultations and chronological health activity;
+- share relevant information with healthcare professionals;
+- surface emergency information quickly;
+- provide AI explanations that remain private, sourced and clearly
+  distinct from professional medical advice.
 
-## The Solution
+The product is designed around the patient, with separate account,
+provider and administrative experiences for the people and organizations
+around that patient.
 
-**SwasthoLink is one calm, organised place for a patient's entire health life.**
+## Repository status
 
-A patient-facing personal health platform that centralises:
+This repository is a structural monorepo for a multi-application healthcare
+platform. It includes the public web experience, account and patient portals,
+provider workspace, administration workspace, Laravel business API and private
+FastAPI AI service.
 
-| | | |
-|---|---|---|
-| **Medical records** — searchable library with preview & metadata | **Prescriptions** — doctor, dosage, frequency | **Lab reports** — results with reference ranges |
-| **Medications** — schedules, reminders, adherence tracking | **Appointments** — upcoming & past, with booking | **Health timeline** — one chronological story |
-| **Family health** — hereditary history by relationship | **Emergency card** — blood group, allergies, contacts | **AI assistant** — understands your records, cites sources |
+The implementation is an ongoing foundation rather than a complete clinical
+system. Use only fictional and synthetic data. Authentication, authorization,
+clinical workflows and AI business capabilities must not be treated as
+production-ready until they are implemented and verified through the repository's
+security and integration gates.
 
-### What makes it different
+## Applications
 
-1. **AI that knows its limits.** Every AI answer cites the records it used and
-   carries an explicit "not a diagnosis" disclaimer. Source data from the lab
-   is always visually separated from AI interpretation. No fabricated results.
-2. **Emergency-ready by design.** Blood group, allergies, conditions, and
-   current medications are one tap away on any phone — sized for a first
-   responder, not for a filing cabinet.
-3. **Patient-first, not hospital-first.** Built around the patient's journey —
-   from building a profile, to tracking care, to walking into an appointment
-   with everything a doctor needs.
+| Application     | Responsibility                                                             | Local URL               |
+| --------------- | -------------------------------------------------------------------------- | ----------------------- |
+| `apps/web`      | Public website, healthcare discovery and entry points                      | `http://localhost:3000` |
+| `apps/account`  | Identity, authentication, onboarding and account security                  | `http://localhost:3001` |
+| `apps/portal`   | Patient records, appointments, consultations, consent and care connections | `http://localhost:3002` |
+| `apps/provider` | Professional workspaces for patients, appointments and clinical operations | `http://localhost:3003` |
+| `apps/admin`    | Platform governance, operations, integrations and administration           | `http://localhost:3004` |
 
-## Target Audience & Market
+The applications are independently deployable Next.js workspaces. An application
+must not import source code from another application. Shared behavior belongs
+in an approved shared package or the Laravel API.
 
-**Primary user.** The **chronic-condition patient and their caregiver** in
-urban and semi-urban Bangladesh — typically managing 2+ conditions,
-3+ medications, and multiple providers (BIRDEM, Square, Evercare, Popular,
-local diagnostic centres). This is the segment with the highest record
-fragmentation and the highest cost of that fragmentation.
+## Architecture
 
-**Secondary user.** Family caregivers (often an adult child) coordinating
-care for a parent — a rapidly growing group as Bangladesh's elderly
-population rises.
+```text
+swastholink/
+├── apps/                 # 5 independently deployable Next.js applications
+├── packages/             # Shared UI, API client, contracts, config, auth and permissions
+├── services/
+│   ├── api/              # Laravel business authority
+│   └── ai/               # Private FastAPI supporting service
+├── infrastructure/       # Cross-service Redis, proxy, monitoring and storage configuration
+├── tests/                # E2E, integration, contract, security and fixture workspaces
+├── docs/                 # Architecture and operational documentation
+├── .github/              # CI workflows and setup actions
+├── compose.yaml          # Local multi-service runtime
+├── pnpm-workspace.yaml   # Approved workspace boundaries
+├── package.json          # Root Turborepo and pnpm commands
+└── turbo.json            # Task graph and caching policy
+```
 
-**Tertiary.** GPs and specialists who receive a patient with an organised,
-shareable record instead of a stack of paper.
+### Shared ownership
 
-**Why now.** Smartphone penetration and digital-lab adoption in Bangladesh
-have crossed the threshold where a patient-side health record is finally
-usable at scale — while the care system itself remains fragmented.
+- `@swastholink/ui` — shared design system and reusable interface components.
+- `@swastholink/api-client` — typed browser/server HTTP transport.
+- `@swastholink/contracts` — shared schemas, types and generated API artifacts.
+- `@swastholink/config` — TypeScript and ESLint presets.
+- `@swastholink/auth` — authentication integration boundary.
+- `@swastholink/permissions` — display-only permission types and helpers.
 
-## Business Model
+The auth and permissions packages are foundations, not authorization
+boundaries. Authorization belongs in the Laravel API and must be enforced
+server-side.
 
-| Stream | Description |
-|---|---|
-| **Free core** | Records, profile, emergency card, 1 family member — free forever. This drives adoption and is the trust-builder. |
-| **SwasthoLink Plus** (BDT ~300/mo) | Unlimited family members, document OCR upload, AI report explanations, trends & insights, appointment reminders. |
-| **Provider plans** | Clinics and diagnostic centres pay for a read-side dashboard — patients share their record with the clinic via granular consent. |
-| **B2B2C integrations** | Labs and telehealth platforms integrate record delivery, paying per active linked patient. |
+### Backend ownership
 
-**Scalability.** The architecture is deliberately patient-side and
-consent-based, so it scales horizontally across any number of providers
-without requiring them to change systems first. Phase 2 roadmap: backend
-services, OCR document ingestion, lab integrations, and provider dashboards.
+`services/api` is the Laravel business authority for identity, organization
+scope, authorization, domain rules, persistence and API operations.
 
-## UN SDG Alignment
+`services/ai` is a private supporting intelligence service. Frontend
+applications must not call it directly. Laravel is the trusted integration
+point, and AI business execution is disabled by default.
 
-**SDG 3 — Good Health and Well-Being**, targets 3.4 (reduce burden of
-non-communicable diseases through better management) and 3.8 (access to
-safe, effective, quality healthcare):
+## Technology
 
-- **Better continuity of care** for chronic patients → fewer repeat tests,
-  fewer missed medications, better adherence.
-- **Emergency information access** → faster, safer triage when seconds matter.
-- **Health literacy** → plain-language AI explanations of lab results, with
-  clear provenance, for patients who have never had that.
-- **Family health visibility** → hereditary risk becomes discussable with a
-  doctor instead of invisible.
+- Next.js 16 and React 19
+- TypeScript
+- pnpm and Turborepo
+- Tailwind CSS
+- Laravel API with PostgreSQL and Redis
+- FastAPI AI service
+- Docker Compose for the complete local stack
+- Vitest, Playwright and repository-wide contract/security checks
 
-## Technical Implementation
+## Local development
 
-**Phase 1 — frontend prototype** (this repository), with patient and hospital
-workspaces.
+### Runtime requirements
 
-- **Next.js 16** (App Router) · **React 19** · **TypeScript**
-- **pnpm workspace + Turborepo** — `frontend/` today; `services/*` and `packages/*` reserved for Phase 2
-- **Tailwind CSS v4** — oklch healthcare-green design tokens, full light/dark
-- **shadcn/ui** (base-vega, Base UI primitives) — 32 components
-- **Lucide** icons · **next-themes** for light / dark / system
+- Node.js `>=24 <27` (`24` is the repository default)
+- pnpm `10.12.1`
+- Docker Compose
+- PHP and Composer for API development outside Compose
+- Python `>=3.14,<3.15` and `uv` for AI development outside Compose
 
-**Engineering choices that matter:**
-
-- **Clean separation for Phase 2.** No UI component fetches data directly.
-  All access flows through `src/lib/api.ts`, which exposes one async function
-  per resource. Replacing its internals with real `fetch()` calls to a future
-  backend requires **zero component changes**.
-- **Design system, not pages.** Semantic colour tokens (`bg-background`,
-  `text-muted-foreground`) everywhere — no hardcoded hex — so theming,
-  rebranding, and dark mode are one-file changes.
-- **Accessible by default.** Keyboard-visible focus, `aria-*` on interactive
-  controls, labelled form fields via `Field`/`FieldLabel`, semantic tables,
-  and ripple press feedback that respects `prefers-reduced-motion`.
-- **Realistic interconnected data.** One fictional patient (Ayesha Rahman)
-  appears consistently across the dashboard, records, prescriptions,
-  medications, timeline, and insights — the demo reads as a coherent person,
-  not random fixtures.
-
-## Screens
-
-| Area | Routes |
-|---|---|
-| Public | `/` · `/about` · `/contact` · `/faq` |
-| Auth | `/login` · `/register` · `/forgot-password` |
-| Patient | `/dashboard` · `/health-profile` · `/medical-records` · `/prescriptions` · `/lab-reports` · `/appointments` · `/find-doctor` · `/medications` · `/health-timeline` · `/family-health` · `/ai-assistant` · `/health-insights` · `/emergency` · `/settings` |
-| Hospital workspace | `/hospital` · `/hospital/appointments` · `/hospital/clinicians` |
-
-## Running locally
-
-**Prerequisites:** Node ≥ 20 and [pnpm](https://pnpm.io) (see `packageManager`
-in the root `package.json`).
+### Install dependencies
 
 ```bash
-pnpm install       # installs all workspace packages
-pnpm dev           # runs frontend → http://localhost:3000
+corepack enable
+corepack prepare pnpm@10.12.1 --activate
+pnpm install --frozen-lockfile
+composer --working-dir=services/api install
+uv sync --project services/ai --locked --extra dev
 ```
 
-Task orchestation is handled by **Turborepo**:
+### Configure secrets
+
+Copy `.env.example` to `.env`. Set `POSTGRES_PASSWORD` and a Laravel-compatible
+`APP_KEY`; leave AI disabled until both independent AI tokens are configured.
+Never commit real secrets or patient data.
+
+Generate a Laravel key:
 
 ```bash
-pnpm build         # production build (cached)
-pnpm typecheck     # tsc --noEmit across the workspace
-pnpm lint          # eslint across the workspace
-pnpm clean         # removes build caches + node_modules
+php -r "echo 'base64:'.base64_encode(random_bytes(32)), PHP_EOL;"
 ```
 
-Or target a single package:
+### Start the complete stack
 
 ```bash
-pnpm turbo build --filter=swastholink-web
+docker compose config
+docker compose up --build
 ```
 
-**Demo access** — `demo@swastholink.com` / `demo1234`
-(all patient screens are also reachable without signing in)
+Compose starts PostgreSQL, Redis, migration and worker processes, the Laravel
+API, private AI service and all five frontend applications.
 
-## Project structure
+To run frontend applications through the pnpm workspace:
 
+```bash
+pnpm dev
 ```
-swastholink/                    # pnpm workspace
-├── frontend/                   # swastholink-web — Next.js frontend
-│   └── src/
-│       ├── app/                # public, auth, patient, hospital, API routes
-│       ├── components/         # UI, marketing, reveal, portal shells
-│       ├── data/               # fictional patient, clinician, and queue data
-│       └── lib/api.ts          # abstracted data layer ← Phase 2 hook
-├── services/                   # reserved — future backend (empty)
-└── packages/                   # reserved — future shared code (empty)
+
+Or start one application:
+
+```bash
+pnpm --filter @swastholink/web dev
+pnpm --filter @swastholink/account dev
+pnpm --filter @swastholink/portal dev
+pnpm --filter @swastholink/provider dev
+pnpm --filter @swastholink/admin dev
 ```
+
+## Validation
+
+```bash
+pnpm check
+pnpm lint
+pnpm typecheck
+pnpm build
+pnpm test
+pnpm test:api
+pnpm test:ai
+docker compose config
+```
+
+The repository includes cross-application tests and repository tooling under
+`tests/`. The testing and validation documentation records what is currently
+implemented and what remains incomplete; see
+[Testing](./docs/testing/TESTING.md) for the exact status.
+
+## UN SDG alignment
+
+SwasthoLink supports **UN SDG 3 — Good Health and Well-Being**, particularly:
+
+- target 3.4 through better management of long-term and non-communicable conditions;
+- target 3.8 through safer, more organized access to health information;
+- continuity of care through structured records and patient-provider sharing;
+- health literacy through clearly sourced, plain-language explanations;
+- family health visibility through hereditary history and caregiver support.
+
+Emergency information, lab context and medication history can help patients
+prepare for urgent care, but they do not replace professional triage or
+clinical decision-making.
+
+## Product and market direction
+
+The primary audience is people in Bangladesh managing chronic conditions,
+caregivers coordinating care for family members and healthcare professionals
+who need a clearer, consent-based view of a patient's relevant history.
+
+Potential future monetization should remain secondary to trust and adoption:
+
+- a free core for personal records and an emergency card;
+- enhanced family, document, reminder and insight capabilities;
+- provider plans for controlled record access and practice workflows;
+- integrations for laboratories and telehealth providers.
+
+These are product directions, not claims that the corresponding systems or
+subscriptions are implemented in this repository.
+
+## Documentation
+
+- [Architecture](./docs/architecture/ARCHITECTURE.md)
+- [Deployment setup](./docs/deployment/SETUP.md)
+- [API contract](./docs/api/api-contract.md)
+- [Database schema](./docs/database/SCHEMA.md)
+- [Security](./docs/security/SECURITY.md)
+- [Testing](./docs/testing/TESTING.md)
+- [Architecture decisions](./docs/decisions/DECISIONS.md)
 
 ## Safety statement
 
-SwasthoLink is a demonstration prototype using **fictional data only**. It is
-not a medical device and does not diagnose, prescribe, or replace
-professional medical advice. AI output is informational and always cites its
-sources.
+SwasthoLink is a demonstration and platform foundation for healthcare
+software. It is not a medical device and must not be used to diagnose,
+prescribe or replace professional medical advice. AI responses must remain
+informational, cite the source records used and clearly state their limitations.
+The repository's synthetic fixtures must never contain real patient data.
 
 ## License
 
@@ -201,5 +253,5 @@ MIT — see [LICENSE](./LICENSE).
 <div align="center">
 Built for Aethermind 2026 · BRAC University Computer Club
 
-*চিন্তা · সৃষ্টি · পরিবর্তন*
+_চিন্তা · সৃষ্টি · পরিবর্তন_
 </div>

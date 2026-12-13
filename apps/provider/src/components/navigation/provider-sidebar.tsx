@@ -1,0 +1,96 @@
+"use client"
+
+import Link from "next/link"
+import { usePathname } from "next/navigation"
+import { icons } from "@swastholink/ui/icons"
+import { isHrefNavigationActive } from "@swastholink/ui/lib/navigation"
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+} from "@swastholink/ui/components/sidebar"
+import {
+  buildWorkspaceNavigation,
+  type NavigationItem,
+} from "@/components/navigation/navigation"
+import { appConfig } from "@/config/app"
+import { routes } from "@/lib/routes"
+
+function NavigationGroup({
+  label,
+  items,
+  pathname,
+}: {
+  label: string
+  items: readonly NavigationItem[]
+  pathname: string
+}) {
+  return (
+    <SidebarGroup>
+      <SidebarGroupLabel>{label}</SidebarGroupLabel>
+      <SidebarGroupContent>
+        <SidebarMenu>
+          {items.map((item) => {
+            const Icon = item.icon
+              ? icons[item.icon]
+              : icons["layout-dashboard"]
+
+            return (
+              <SidebarMenuItem key={item.href}>
+                <SidebarMenuButton
+                  isActive={isHrefNavigationActive(pathname, item.href)}
+                  tooltip={item.title}
+                  render={<Link href={item.href} />}
+                >
+                  <Icon className="size-4 shrink-0" aria-hidden="true" />
+                  <span>{item.title}</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            )
+          })}
+        </SidebarMenu>
+      </SidebarGroupContent>
+    </SidebarGroup>
+  )
+}
+
+export function ProviderSidebar({ workspaceId }: { workspaceId: string }) {
+  const pathname = usePathname()
+  const navigation = buildWorkspaceNavigation(workspaceId)
+
+  return (
+    <Sidebar collapsible="icon">
+      <SidebarHeader className="border-b border-sidebar-border px-3 py-3">
+        <Link
+          href={routes.workspaceScoped.dashboard(workspaceId)}
+          className="flex items-center gap-2.5 text-sm font-semibold tracking-tight"
+        >
+          <span className="flex size-7 shrink-0 items-center justify-center bg-primary text-xs font-bold text-primary-foreground">
+            SL
+          </span>
+          <span className="truncate group-data-[collapsible=icon]:hidden">
+            {appConfig.productName}
+          </span>
+        </Link>
+      </SidebarHeader>
+      <SidebarContent>
+        <NavigationGroup
+          label="Care"
+          items={navigation.main}
+          pathname={pathname}
+        />
+        <NavigationGroup
+          label="Organization"
+          items={navigation.organization}
+          pathname={pathname}
+        />
+      </SidebarContent>
+    </Sidebar>
+  )
+}
