@@ -2,6 +2,9 @@
 
 use App\Http\Middleware\AddSecurityHeaders;
 use App\Http\Middleware\AssignRequestId;
+use App\Http\Middleware\EnforceIdempotency;
+use App\Http\Middleware\EnsureAccountIsActive;
+use App\Http\Middleware\ValidateOrigin;
 use App\Shared\Http\ProblemDetailsRenderer;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -16,7 +19,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->append([AssignRequestId::class, AddSecurityHeaders::class]);
+        $middleware->append([AssignRequestId::class, AddSecurityHeaders::class, ValidateOrigin::class]);
+        $middleware->alias([
+            'account.active' => EnsureAccountIsActive::class,
+            'idempotent' => EnforceIdempotency::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->render(ProblemDetailsRenderer::render(...));

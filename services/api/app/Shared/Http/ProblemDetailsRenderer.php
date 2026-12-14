@@ -6,8 +6,10 @@ namespace App\Shared\Http;
 
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Session\TokenMismatchException;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
@@ -19,11 +21,27 @@ final class ProblemDetailsRenderer
         if (! $request->is('api/*')) {
             return null;
         }
+
         $status = match (true) {
-            $e instanceof ValidationException => 422, $e instanceof AuthenticationException => 401, $e instanceof AuthorizationException => 403, $e instanceof HttpExceptionInterface => $e->getStatusCode(), default => 500
+            $e instanceof ValidationException => 422,
+            $e instanceof AuthenticationException => 401,
+            $e instanceof AuthorizationException => 403,
+            $e instanceof TokenMismatchException => 419,
+            $e instanceof ModelNotFoundException => 404,
+            $e instanceof HttpExceptionInterface => $e->getStatusCode(),
+            default => 500,
         };
+
         $id = (string) ($request->attributes->get('request_id') ?? Str::uuid());
-        $headers = ['Content-Type' => 'application/problem+json', 'Cache-Control' => 'no-store, private', 'X-Request-ID' => $id, 'X-Content-Type-Options' => 'nosniff', 'X-Frame-Options' => 'DENY', 'Referrer-Policy' => 'no-referrer'];
+        $headers = [
+            'Content-Type' => 'application/problem+json',
+            'Cache-Control' => 'no-store, private',
+            'X-Request-ID' => $id,
+            'X-Content-Type-Options' => 'nosniff',
+            'X-Frame-Options' => 'DENY',
+            'Referrer-Policy' => 'no-referrer',
+        ];
+
         if ($e instanceof HttpExceptionInterface) {
             foreach ($e->getHeaders() as $key => $value) {
                 if (in_array(strtolower($key), ['retry-after', 'allow', 'www-authenticate'], true)) {
@@ -32,6 +50,15 @@ final class ProblemDetailsRenderer
             }
         }
 
-        return response()->json(ProblemDetails::payload($status, $id), $status, $headers);
+        $payload = ProblemDetails::payload($status, $id);
+
+        if ($e instanceof ValidationException) {
+            $payload['message'] = $e->getMessage();
+            $payload['errors'] = $e->errors();
+        } elseif ($status >= 400 && $status < 500 && $e->getMessage() !== '') {
+            $payload['detail'] = $e->getMessage();
+        }
+
+        return response()->json($payload, $status, $headers);
     }
 }

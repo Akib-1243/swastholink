@@ -1,3 +1,6 @@
 <?php
 
-return ['default_deny' => true, 'enabled' => false];
+return [
+    'default_deny' => true,
+    'enabled' => true,
+];

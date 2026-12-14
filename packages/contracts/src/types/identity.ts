@@ -1,7 +1,11 @@
 import type { AccountId, UserId } from "../common/identifiers"
 import type { IsoTimestamp } from "../common/timestamps"
 
-export type AccountStatus = "active" | "pending_verification" | "suspended"
+export type AccountStatus =
+  | "active"
+  | "pending_verification"
+  | "suspended"
+  | "closed"
 
 export type ParticipationType =
   "patient" | "professional" | "organization_member" | "platform_admin"

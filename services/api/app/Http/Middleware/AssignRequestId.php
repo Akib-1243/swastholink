@@ -13,7 +13,8 @@ final class AssignRequestId
 {
     public function handle(Request $request, Closure $next): Response
     {
-        $id = (string) Str::uuid();
+        $incoming = $request->header('X-Request-ID');
+        $id = is_string($incoming) && Str::isUuid($incoming) ? $incoming : (string) Str::uuid();
         $request->attributes->set('request_id', $id);
         $response = $next($request);
         $response->headers->set('X-Request-ID', $id);

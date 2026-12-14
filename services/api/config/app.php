@@ -55,6 +55,8 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    'account_url' => env('ACCOUNT_APP_URL', 'http://localhost:3001'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone
