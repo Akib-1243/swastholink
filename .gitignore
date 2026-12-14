@@ -5,10 +5,6 @@ vendor/
 __pycache__/
 .env
 .env.*
-.dev.vars
-.dev.vars.*
-!.dev.vars.example
-.wrangler/
 !.env.example
 next-env.d.ts
 *.tsbuildinfo
@@ -32,7 +28,6 @@ test-results/
 
 
 .puku-cli/
-/plan/
 /system-design/
 *.log
 .phpunit.result.cache

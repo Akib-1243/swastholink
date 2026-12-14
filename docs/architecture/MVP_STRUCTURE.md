@@ -1,5 +1,7 @@
 # SwasthoLink — Mvp Structure
 
+**Current target:** Vercel native routing, Render services, external Neon PostgreSQL + pgvector, private R2 and native local development. See [current deployment and release gates](../development/DEPLOYMENT_GUIDE.md). Earlier Worker, Supabase and Compose descriptions below are legacy/rollback or historical specifications, not active implementation instructions. Production cutover remains blocked.
+
 **Status:** Proposed implementation specification, not proof of implementation. Existing approved decisions take precedence; unresolved items require reconciliation before release.
 
 ## Inventory and target conventions
@@ -1036,7 +1038,6 @@ apps/web/tests/unit/.gitkeep
 apps/web/tsconfig.json
 apps/web/tsconfig.tsbuildinfo
 apps/web/vitest.config.ts
-compose.yaml
 docs/PACKAGE-REFACTOR.md
 docs/api/api-contract.md
 docs/applications/README.md

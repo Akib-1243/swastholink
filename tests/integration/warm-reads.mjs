@@ -2,7 +2,10 @@
 import assert from "node:assert/strict"
 import { setTimeout as delay } from "node:timers/promises"
 
-const origin = "http://localhost:8080"
+const origin = process.env.TEST_ORIGIN || "http://localhost:3000"
+if (!["http://localhost:3000"].includes(origin)) {
+  throw new Error("Use only a disposable local synthetic-data test stack")
+}
 const headers = {
   accept: "application/json",
   origin,

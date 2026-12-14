@@ -1,5 +1,7 @@
 # SwasthoLink — Master Documentation
 
+**Current target:** Vercel native routing, Render services, external Neon PostgreSQL + pgvector, private R2 and native local development. See [current deployment and release gates](development/DEPLOYMENT_GUIDE.md). Earlier Worker, Supabase and Compose descriptions below are legacy/rollback or historical specifications, not active implementation instructions. Production cutover remains blocked.
+
 37 core Markdown documents plus this navigation README and the JSON manifest. This edition is a documentation-only revision of the supplied archive. Existing scope and inventories are preserved. D01–D20 engineering direction approved 2026-12-14; conditional choices remain gated, not verified implementation.
 
 ## Source authority and scope lock
@@ -104,9 +106,9 @@ This revision applies the approved [D01–D20 engineering baseline](architecture
 - Historical full archive is reference only; infrastructure removal is target, not an executed change.
 - No dependency installation, runtime validation, legal/compliance review or source code change performed.
 
-## Approved deployment summary
+## Historical deployment summary — superseded
 
-Canonical origin `https://app.swastholink.workers.dev`: Web `/`, Account `/account`, Portal `/portal`, Provider `/provider`, Admin `/admin`, Laravel `/api/*` (existing `/api/v1` preserved); FastAPI not browser-routed. One Cloudflare Worker, five Vercel projects, two Render services, one Supabase PostgreSQL/private storage project, GitHub, local Compose fallback. Single primary, shared schema/logical isolation, no initial sharding, replicas or partitioning. See [deployment guide](development/DEPLOYMENT_GUIDE.md).
+Canonical target origin `https://swastholink.vercel.app`: Web `/`, Account `/account`, Portal `/portal`, Provider `/provider`, Admin `/admin`, Laravel `/api/*` (including `/api/v1`); FastAPI is not browser-routed. Five Vercel projects, two Render services, external Neon PostgreSQL + pgvector, private R2. Native local development only in this archive. Production migration is blocked pending the origin security gate.
 
 | Outstanding gate | Evidence required                                                                                                  |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------ |
@@ -144,4 +146,4 @@ Closure requires source revision, exact affected path/operation, environment, ac
 
 ## Approved MVP refinement (2026-12-14)
 
-The latest approved scope is exactly 190 frontend page files (179 original + 11 approved R01–R10 additions), original 13 Laravel domains / 47 modules, 8 FastAPI features, 62 business-table definitions and 190 Laravel + 9 FastAPI business-operation baseline. Backend supporting operations may be retained when necessary; see root API_INVENTORY.md. Dedicated demo endpoints, pages, Compose overlay and default demo accounts are excluded. Historical full-project inventories are reference only. This approved change supersedes conflicting earlier demo or blanket no-removal instructions for the explicitly reconciled files. Consult FIXING_REPORT.md, ROUTE_INVENTORY.md and VERIFICATION_REPORT.md for actual evidence; planned or scaffolded functionality is not complete.
+The protected business inventory is exactly 190 frontend page files (179 original + 11 approved R01–R10 additions), original 13 Laravel domains / 47 modules, 8 FastAPI features, 62 business-table definitions and 190 Laravel + 9 FastAPI business-operation baseline. Backend supporting operations may be retained when necessary; see [MVP routes](api/MVP_ROUTES.md). Dedicated demo endpoints, pages, Compose overlay and default demo accounts are excluded. Historical full-project inventories are reference only. This approved change supersedes conflicting earlier demo or blanket no-removal instructions for the explicitly reconciled files. Consult [actual verification](development/VERIFICATION_REPORT.md) for evidence; planned or scaffolded functionality is not complete.

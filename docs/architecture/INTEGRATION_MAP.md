@@ -29,7 +29,7 @@ Backend route registry -> OpenAPI approved payload -> contracts -> endpoint SDK 
 
 ## Gateway integration
 
-All browser paths enter the one Worker at `https://app.swastholink.workers.dev`; `/api/*` retains the original Laravel path including `/api/v1`. Next server requests use trusted configured upstream or canonical gateway; forward only needed credentials and context. FastAPI is never browser-routed. Fixed upstream allowlist, authenticated origin transport, normalized forwarded headers and no private caching. Existing handoff remains supported, not replaced by an invented endpoint.
+Target browser paths enter native Web rewrites at `https://swastholink.vercel.app` (legacy Worker remains until security tests pass); `/api/*` retains the original Laravel path including `/api/v1`. Next server requests use trusted configured upstream or canonical gateway; forward only needed credentials and context. FastAPI is never browser-routed. Fixed upstream allowlist, authenticated origin transport, normalized forwarded headers and no private caching. Existing handoff remains supported, not replaced by an invented endpoint.
 
 ## v1.1 engineering alignment
 

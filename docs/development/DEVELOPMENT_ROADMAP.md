@@ -27,7 +27,7 @@ The phase labels here are the supplied roadmap labels; this revision does not re
 
 ## D16/D20 — engineering gates before hosted demo
 
-Follow existing roadmap and scope. Audit source and lockfiles, run local Compose, establish Supabase/Laravel, Account and Worker, prove a second app's login/logout and mount compatibility, then remaining apps and AI; run existing vertical-slice acceptance, recovery and local demo fallback. Prioritization does not remove other MVP inventory.
+Follow existing roadmap and scope. Audit source and lockfiles, run native local servers, establish Neon/Laravel and Account with Web rewrites, prove a second app's login/logout and mount compatibility, then remaining apps and AI; run existing vertical-slice acceptance, recovery and local demo fallback. Prioritization does not remove other MVP inventory.
 
 ## v1.1 engineering alignment
 

@@ -1,36 +1,28 @@
 # SwasthoLink — Configuration
 
-**Status:** Proposed implementation specification, not proof of implementation. Existing approved decisions take precedence; unresolved items require reconciliation before release.
+Use the repository templates. Never commit real `.env` files, tokens, database URLs or credentials. This table describes the native candidate and existing compatibility configuration; see [deployment gates](DEPLOYMENT_GUIDE.md).
 
-**Scope guard:** This guideline elaborates the supplied [master documentation](../../README.md). It does not authorize changes to existing routes, features, schemas or architecture. Unresolved choices require explicit reconciliation.
+## Frontends
 
-## Ownership and environment matrix
+| Variable | Scope / meaning |
+|---|---|
+| `NEXT_PUBLIC_APP_URL` | Same root public origin in all apps (`http://localhost:3000` locally). |
+| `ACCOUNT_ORIGIN`, `PORTAL_ORIGIN`, `PROVIDER_ORIGIN`, `ADMIN_ORIGIN`, `API_ORIGIN` | Web build only; fixed trusted origins without paths, actual local ports 3001–3004/8000 or actual HTTPS cloud endpoints. |
+| `API_INTERNAL_URL` | Server-side API origin; no `/api/v1` suffix. |
+| `REQUIRE_GATEWAY`, `GATEWAY_SHARED_SECRET`, `SESSION_COOKIE` | Existing server-only origin verification and SSR integration. Local native development uses false; hosted protections remain mandatory pending tests. |
 
-| Variable                                                                  | Owner                                | Exposure                                                                               |
-| ------------------------------------------------------------------------- | ------------------------------------ | -------------------------------------------------------------------------------------- |
-| NEXT_PUBLIC_API_URL                                                       | apps                                 | Public origin only                                                                     |
-| NEXT_PUBLIC_WEB_URL / ACCOUNT_URL / PORTAL_URL / PROVIDER_URL / ADMIN_URL | apps (each with NEXT_PUBLIC_ prefix) | Public origins                                                                         |
-| NEXT_PUBLIC_APP_URL                                                       | each app                             | Public                                                                                 |
-| API_INTERNAL_URL                                                          | app server                           | Server only                                                                            |
-| APP_ENV, APP_DEBUG                                                        | Laravel                              | Debug false in release                                                                 |
-| APP_KEY                                                                   | Laravel                              | Secret                                                                                 |
-| DB_CONNECTION, DB_HOST, DB_DATABASE, DB_USERNAME, DB_PASSWORD             | Laravel                              | Credentials private                                                                    |
-| REDIS_HOST                                                                | Laravel                              | Internal                                                                               |
-| AI_SERVICE_URL, AI_SERVICE_TOKEN, AI_ENABLED                              | Laravel/AI                           | Token secret                                                                           |
-| AI_HEALTH_PROBE_TOKEN                                                     | Laravel                              | Separate secret                                                                        |
-| ALLOW_ISOLATED_TESTS                                                      | Local integration harness            | Explicit opt-in for disposable local test stack only; not a public application feature |
-| CORS_ALLOWED_ORIGINS                                                      | Laravel                              | Exact allowed origins                                                                  |
+The app configurations now read only the single public URL. The shared resolver retains compatibility for existing internal callers. Native builds derive mounts automatically. Browser SDK already appends `/api/v1`; its base is the origin. No secrets in `NEXT_PUBLIC_*` or public build output. Set and validate build environment before deployment. Production HTTPS requirements remain in the existing SDK. `pnpm dev` is the intended native local mode; do not assume an HTTP production build is supported.
 
-Names above follow guide/archive; inspect actual templates before use. Proposed ports web 3000, account 3001, portal 3002, provider 3003, admin 3004, API 8000, AI 8001 private. Compose postgres:5432/redis:6379 internal; localhost differs inside container. Do not put credentials in NEXT_PUBLIC variables. Build-time public env must be set before Next build. Separate dev/test/release environment and keys. Validate required variables on startup; exclude dedicated demo functionality from public release. Do not copy real .env into ZIP or image. Root config includes pnpm-workspace.yaml, turbo.json, compose.yaml, prettier; nested config packages own TS/ESLint. Check manifests and lockfiles with actual installed toolchain. Do not silently bypass frozen locks.
+## Laravel
 
-## Application of this guideline
+Use actual `services/api/.env.example` and `render.yaml`. `APP_URL` is the public origin, `ACCOUNT_APP_URL` includes `/account`; `APP_KEY` must remain stable within an environment. `APP_DEBUG=false` hosted. `DB_CONNECTION=pgsql`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`; hosted `DB_SSLMODE=verify-full`, `DB_SSLROOTCERT=/etc/ssl/certs/ca-certificates.crt` in the backend image. Do not set a conflicting `DB_URL`. Use controlled direct migration connection and restricted runtime role. `SESSION_DRIVER=database`, `CACHE_STORE=database`, `QUEUE_CONNECTION=sync`, `SESSION_ENCRYPT=true`, `SESSION_COOKIE=swastholink-session`, `SESSION_PATH=/`, `SESSION_DOMAIN` unset/null, `SESSION_SECURE_COOKIE=true` hosted, `SESSION_HTTP_ONLY=true`, `SESSION_SAME_SITE=lax`. `CORS_ALLOWED_ORIGINS` exact canonical origin. Local HTTP uses secure-cookie false only in local env. Preserve CSRF, policy and request guards.
 
-The variable matrix is a documented candidate, not a verified environment template. Compare existing manifests before using it; do not introduce or rename variables solely to match this document.
+`DOCUMENT_DISK=local` for development or `r2` hosted; `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_ENDPOINT` server-only, `auto` region. Legacy AWS credentials remain necessary only for existing legacy-disk records. `MAIL_MAILER=log` local, array in current Render Blueprint; configure actual mail if required. `AI_SERVICE_URL`, `AI_SERVICE_TOKEN`, `AI_HEALTH_PROBE_TOKEN` remain distinct server-only settings; `AI_ENABLED=false` until verified. `ALLOW_ISOLATED_TESTS=true` only in a disposable test environment. Root `.env.example` is informational; copy the per-app and per-service templates.
 
-## D15 — canonical environment and secrets
+## FastAPI
 
-Hosted public origin `https://app.swastholink.workers.dev`; existing NEXT_PUBLIC_WEB_URL = origin, ACCOUNT/PORTAL/PROVIDER/ADMIN URLs = origin plus respective mount. NEXT_PUBLIC_APP_URL = each app's canonical mounted URL; NEXT_PUBLIC_API_URL follows the existing SDK's prefix convention (avoid duplicate `/api/v1`). Existing variable names are retained. API_INTERNAL_URL is server-only trusted upstream or canonical gateway. CORS exact canonical origin, no wildcard credentials. Cookie host-only, path `/`, Secure for hosted HTTPS. Stable Laravel APP_KEY across replicas, separate local/test/demo keys; no secrets in public build env. Worker stores fixed upstreams and gateway secret in server configuration; Laravel verifies trusted gateway credential independently of user authorization. AI service token separate from gateway/probe token; model key only FastAPI; DB/storage credentials only Laravel. Exact new binding names require source reconciliation; no actual env files or keys created. Database/cache/queue drivers depend on verified existing implementation. Hosted release excludes dedicated demo functionality. AI synthetic evaluation is local/testing only.
+Current `AI_ENV`, `AI_MODE`, `AI_SERVICE_TOKEN`, timeouts, concurrency and `RELEASE_SHA` follow the actual Settings model. Production AI remains disabled. Do not add misleading active database or model env variables before a locked driver and actual model adapter are wired. The pgvector adapter accepts a DB-API connection, not a public request; a separate least-privilege role, verified TLS connection and explicit document-version authorization are required. See [AI architecture](../integrations/AI_ARCHITECTURE.md).
 
-## F07 — environment reconciliation worksheet
+## Native testing
 
-For each existing key record actual consumer path, template path, owner, build-time/runtime, visibility, local/test/hosted value class, requiredness and startup validation outcome. Use redacted values only. Public URLs must use the canonical origin and approved mounts; internal URLs use fixed trusted upstreams. Do not copy secrets into public build variables, logs, artifacts or example files. Verify cookie/CSRF settings, stable per-environment APP_KEY, database TLS and driver choices, gateway token distinct from AI token and probe token, model key restricted to FastAPI. Isolated test fixtures are not authorization bypass. Exact names and values remain pending source reconciliation.
+`TEST_ORIGIN` defaults to `http://localhost:3000` and only that local origin is accepted for synthetic registrations. Start all native servers with local isolated database `swastholink_test`, local Mailpit for identity, and set `ALLOW_ISOLATED_TESTS=true` only in the isolated environment. The recovery script needs local PostgreSQL CLI tools and explicit `PGUSER`, `PGDATABASE=swastholink_test`, `PGHOST=127.0.0.1`. Native identity/recovery adaptations are unverified. Do not execute against live patients or production databases.

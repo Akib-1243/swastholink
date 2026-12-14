@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Integrations\Storage;
 
 use Illuminate\Contracts\Filesystem\Filesystem;
+use Illuminate\Filesystem\AwsS3V3Adapter;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -44,7 +45,19 @@ final class DocumentStorage
             return;
         }
 
-        if (! $store->put($key, $bytes, ['visibility' => 'private', 'ContentType' => $mime])) {
+        // R2 does not implement S3 object ACLs; Flysystem's put adds an ACL.
+        // Use the locked AWS SDK client for R2 writes without ACL headers.
+        if ($disk === 'r2') {
+            if (! $store instanceof AwsS3V3Adapter) {
+                throw new LogicException('Invalid R2 storage adapter.');
+            }
+            $store->getClient()->putObject([
+                'Bucket' => config('filesystems.disks.r2.bucket'),
+                'Key' => $key,
+                'Body' => $bytes,
+                'ContentType' => $mime,
+            ]);
+        } elseif (! $store->put($key, $bytes, ['visibility' => 'private', 'ContentType' => $mime])) {
             throw new RuntimeException('Document write pending reconciliation.');
         }
         $this->reconcile($operationId);
@@ -79,7 +92,14 @@ final class DocumentStorage
 
     private function disk(string $name): Filesystem
     {
-        if ($name === 'supabase') {
+        if ($name === 'r2') {
+            $config = config('filesystems.disks.r2');
+            if (! preg_match('#\Ahttps://[a-f0-9]{32}(?:\.(?:eu|fedramp))?\.r2\.cloudflarestorage\.com/?\z#i', (string) $config['endpoint'])
+                || ! preg_match('/\A[a-z0-9][a-z0-9-]{1,61}[a-z0-9]\z/', (string) $config['bucket'])
+                || ! $config['key'] || ! $config['secret'] || $config['region'] !== 'auto') {
+                throw new LogicException('Private R2 storage is not configured.');
+            }
+        } elseif ($name === 'supabase') {
             $config = config('filesystems.disks.supabase');
             if (! preg_match('#\Ahttps://[a-z0-9.-]+/storage/v1/s3/?\z#i', (string) $config['endpoint'])
                 || ! $config['key'] || ! $config['secret'] || ! $config['region']) {

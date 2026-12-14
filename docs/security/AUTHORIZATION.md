@@ -36,3 +36,7 @@ RBAC capabilities plus ABAC current attributes and ReBAC relationships; consent 
 ## v1.1 engineering alignment
 
 Follow the [F01–F12 gate register](../../README.md) and approved D01–D20 baseline. Preserve the existing specification above, including all feature, route, schema and design boundaries. Reconcile actual consumers and contracts before changes; unresolved compatibility is a blocker, not authority to expand scope. No implementation evidence is asserted by this refinement.
+
+## Deployment migration and AI scope
+
+Same-origin routing is not authorization. Laravel remains authority for every business operation; UI guards and CORS are not access control. Do not retire the existing direct-origin protection until end-to-end security tests pass. The pgvector adapter requires explicit patient and document-version scope from an authorized Laravel caller, filters before ranking, and does not establish consent by itself. Recheck access before disclosing results; no browser route to FastAPI.

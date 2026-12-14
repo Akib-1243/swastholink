@@ -11,28 +11,18 @@
     "lint:fix": "turbo lint:fix",
     "format": "prettier --write --ignore-unknown .",
     "format:check": "prettier --check --ignore-unknown .",
-    "docker:validate": "docker compose config --quiet",
-    "docker:build": "docker compose build",
-    "docker:up": "docker compose up -d --no-build --wait",
-    "docker:dev": "docker compose up --build",
-    "docker:down": "docker compose down",
-    "docker:logs": "docker compose logs -f",
-    "docker:ps": "docker compose ps",
-    "test": "pnpm test:gateway && turbo test",
-    "test:gateway": "tsc --noEmit --strict --target es2023 --module nodenext gateway.ts && node --test tests/integration/gateway.test.mjs",
+    "test": "pnpm test:native && turbo test",
     "test:stack": "node --test tests/e2e/stack.test.mjs",
     "test:browser": "playwright test --config tests/e2e/playwright.config.ts",
     "test:warm": "node tests/integration/warm-reads.mjs",
     "test:identity": "node --test tests/integration/identity-platform.mjs",
     "test:recovery": "node tests/integration/recovery.mjs",
-    "deploy:gateway": "wrangler deploy",
-    "deploy:gateway:dry": "wrangler deploy --dry-run",
-    "secrets:gateway": "wrangler secret put GATEWAY_SHARED_SECRET",
     "check": "pnpm lint && pnpm typecheck",
     "test:unit": "turbo test",
     "test:api": "composer --working-dir=services/api test",
     "test:ai": "uv run --locked --project services/ai --extra dev pytest services/ai/tests",
-    "contracts:check": "pnpm --filter @swastholink/contracts test"
+    "contracts:check": "pnpm --filter @swastholink/contracts test",
+    "test:native": "node --test tests/integration/native-routing.test.mjs tests/integration/mvp-inventory.test.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.66.0",
@@ -40,8 +30,7 @@
     "prettier": "^3.10.2",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "turbo": "^2.11.14",
-    "typescript": "catalog:",
-    "wrangler": "4.173.1"
+    "typescript": "catalog:"
   },
   "engines": {
     "node": ">=24.0.0 <27.0.0",

@@ -40,7 +40,7 @@ describe("protected frontend origins", () => {
   })
 
   it("keeps browser links and manifests inside the account mount", async () => {
-    vi.stubEnv("NEXT_PUBLIC_BASE_PATH", "/account")
+    vi.stubEnv("NEXT_PUBLIC_APP_URL", "http://localhost:3000")
     const { accountPath, routes } = await import("@/lib/routes")
     const { default: manifest } = await import("@/app/manifest")
     expect(accountPath(routes.account.overview)).toBe("/account/overview")

@@ -1,13 +1,23 @@
-// Isolated Compose tests only. Mailpit must be running with local SMTP enabled.
+// Isolated native tests only. Run a local disposable PostgreSQL database and local Mailpit.
+import { fileURLToPath } from "node:url"
 import test from "node:test"
 import { execFileSync } from "node:child_process"
 import assert from "node:assert/strict"
 import { randomUUID } from "node:crypto"
 import { setTimeout as delay } from "node:timers/promises"
 
-const origin = "http://localhost:8080"
+const origin = "http://localhost:3000"
 const mailbox = "http://localhost:8025/api/v1"
 const emailAddress = () => randomUUID() + "@example.test"
+
+// Check the actual local Laravel config before synthetic HTTP mutations.
+execFileSync("php", ["-r", String.raw`
+require 'vendor/autoload.php';
+$app = require 'bootstrap/app.php';
+$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+if (!app()->environment('local','testing') || !filter_var(env('ALLOW_ISOLATED_TESTS', false), FILTER_VALIDATE_BOOLEAN) || config('database.default') !== 'pgsql' || config('database.connections.pgsql.url') || !in_array(Illuminate\Support\Facades\DB::connection()->getConfig('host'), ['localhost','127.0.0.1'], true) || Illuminate\Support\Facades\DB::connection()->getDatabaseName() !== 'swastholink_test' || !in_array(config('mail.mailers.smtp.host'), ['localhost','127.0.0.1'], true) || config('app.url') !== 'http://localhost:3000') exit(2);
+`], {cwd: fileURLToPath(new URL("../../services/api/", import.meta.url)), timeout:15000})
+
 
 async function message(email, pattern) {
   for (let i = 0; i < 20; i++) {
@@ -76,7 +86,7 @@ async function register() {
   await client.call("auth/email/resend", {}, 202)
   const link = await message(
     email,
-    /(http:\/\/localhost:8080\/account\/verify-email\?[^\s)<>]+)/
+    /(http:\/\/localhost:3000\/account\/verify-email\?[^\s)<>]+)/
   )
   const challenge = Object.fromEntries(new URL(link).searchParams)
   await client.call("auth/email/verify", challenge)
@@ -196,25 +206,21 @@ test("simultaneous administrator suspensions preserve one active administrator a
   // Only the disposable local test stack may provision these two freshly registered fixtures.
   function fixture(operation) {
     execFileSync(
-      "docker",
+      "php",
       [
-        "compose",
-        "exec",
-        "-T",
-        "api",
-        "php",
         "--",
         operation,
         left.email,
         right.email,
       ],
       {
+        cwd: fileURLToPath(new URL("../../services/api/", import.meta.url)),
         timeout: 15000,
         input: String.raw`<?php
       require 'vendor/autoload.php';
       $app=require 'bootstrap/app.php';
       $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
-      if (getenv('ALLOW_ISOLATED_TESTS')!=='true' || getenv('DB_HOST')!=='postgres' || getenv('MAIL_HOST')!=='mailpit') exit(2);
+      if (!app()->environment('local', 'testing') || !filter_var(env('ALLOW_ISOLATED_TESTS', false), FILTER_VALIDATE_BOOLEAN) || config('database.default') !== 'pgsql' || config('database.connections.pgsql.url') || !in_array(Illuminate\Support\Facades\DB::connection()->getConfig('host'), ['localhost','127.0.0.1'], true) || Illuminate\Support\Facades\DB::connection()->getDatabaseName() !== 'swastholink_test' || !in_array(config('mail.mailers.smtp.host'), ['localhost','127.0.0.1'], true)) exit(2);
       $role=App\Modules\Platform\Authorization\Models\Role::where('code','platform_admin')->firstOrFail();
       $users=App\Modules\Platform\Identity\Models\User::whereIn('email',array_slice($argv,2))->where('name','Synthetic User')->where('created_at','>',now()->subMinutes(5))->get();
       if ($users->count()!==2) exit(3);

@@ -78,6 +78,24 @@ final class DocumentStorageTest extends TestCase
         (new DocumentStorage)->write((string) Str::uuid(), self::PDF);
     }
 
+    #[TestWith(['http://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.r2.cloudflarestorage.com', 'private-bucket'])]
+    #[TestWith(['https://example.com', 'private-bucket'])]
+    #[TestWith(['https://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.r2.cloudflarestorage.com/other', 'private-bucket'])]
+    #[TestWith(['https://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.r2.cloudflarestorage.com', ''])]
+    public function test_rejects_invalid_r2_configuration(string $endpoint, string $bucket): void
+    {
+        config([
+            'filesystems.documents' => 'r2',
+            'filesystems.disks.r2.endpoint' => $endpoint,
+            'filesystems.disks.r2.bucket' => $bucket,
+            'filesystems.disks.r2.key' => 'synthetic-key',
+            'filesystems.disks.r2.secret' => 'synthetic-secret',
+        ]);
+        $this->expectException(LogicException::class);
+        $this->expectExceptionMessage('Private R2 storage is not configured.');
+        (new DocumentStorage)->write((string) Str::uuid(), self::PDF);
+    }
+
     public function test_forbids_io_in_database_transactions(): void
     {
         $this->expectException(LogicException::class);

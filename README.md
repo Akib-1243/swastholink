@@ -45,7 +45,7 @@ around that patient.
 
 ## Repository status
 
-See the [Phase 00 evidence and open gates](tests/integration/PHASE-00.md) for the current local verification scope and release blockers.
+See the [verification report](docs/development/VERIFICATION_REPORT.md) for the current local verification scope and release blockers.
 
 This repository is a structural monorepo for a multi-application healthcare
 platform. It includes the public web experience, account and patient portals,
@@ -63,16 +63,21 @@ security and integration gates.
 | Application     | Responsibility                                                             | Local URL               |
 | --------------- | -------------------------------------------------------------------------- | ----------------------- |
 | `apps/web`      | Public website, healthcare discovery and entry points                      | `http://localhost:3000` |
-| `apps/account`  | Identity, authentication, onboarding and account security                  | `http://localhost:3001` |
-| `apps/portal`   | Patient records, appointments, consultations, consent and care connections | `http://localhost:3002` |
-| `apps/provider` | Professional workspaces for patients, appointments and clinical operations | `http://localhost:3003` |
-| `apps/admin`    | Platform governance, operations, integrations and administration           | `http://localhost:3004` |
+| `apps/account`  | Identity, authentication, onboarding and account security                  | `http://localhost:3000/account` |
+| `apps/portal`   | Patient records, appointments, consultations, consent and care connections | `http://localhost:3000/portal` |
+| `apps/provider` | Professional workspaces for patients, appointments and clinical operations | `http://localhost:3000/provider` |
+| `apps/admin`    | Platform governance, operations, integrations and administration           | `http://localhost:3000/admin` |
 
 The applications are independently deployable Next.js workspaces. An application
 must not import source code from another application. Shared behavior belongs
 in an approved shared package or the Laravel API.
 
 ## Architecture
+
+**Target (not a verified release):** GitHub → five Vercel projects under `https://swastholink.vercel.app` using native Next.js base paths and Web rewrites → Laravel and FastAPI on Render → external Neon PostgreSQL + pgvector and private Cloudflare R2. Local development uses native servers. Sessions/cache use PostgreSQL, jobs are synchronous initially. No new gateway, dedicated vector database or mandatory Redis. See [deployment](docs/development/DEPLOYMENT_GUIDE.md), [configuration](docs/development/CONFIGURATION.md) and [actual status](docs/mvp/IMPLEMENTATION_STATUS.md).
+
+**Migration state:** native routing configuration and a private R2 transport are implemented in source; pgvector SQL and a scoped adapter exist but are not connected to a live AI workflow. Legacy deploy/orchestration files are excluded from this native-only candidate; the original archive is the rollback source. Production origin enforcement remains fail-closed pending a verified replacement. Do not deploy this as an all-functional healthcare platform.
+
 
 ```text
 swastholink/
@@ -81,12 +86,8 @@ swastholink/
 ├── services/
 │   ├── api/              # Laravel business authority
 │   └── ai/               # Private FastAPI supporting service
-├── gateway.ts            # Cloudflare Worker for the public origin
-├── Caddyfile             # Local single-origin routing
 ├── tests/                # E2E, integration, contract, security and fixture workspaces
 ├── docs/                 # Architecture and operational documentation
-├── .github/              # CI workflows and setup actions
-├── compose.yaml          # Local multi-service runtime
 ├── pnpm-workspace.yaml   # Approved workspace boundaries
 ├── package.json          # Root Turborepo and pnpm commands
 └── turbo.json            # Task graph and caching policy
@@ -122,107 +123,52 @@ point, and AI business execution is disabled by default.
 - Tailwind CSS
 - Laravel API with PostgreSQL sessions and cache, optional Redis
 - FastAPI AI service
-- Docker Compose for the complete local stack
+- Native development servers; backend Dockerfiles for Render
 - Vitest, Playwright and repository-wide contract/security checks
 
 ## Local development
 
-### Runtime requirements
-
-- Node.js `>=24 <27` (`24` is the repository default)
-- pnpm `10.12.1`
-- Docker Compose
-- PHP and Composer for API development outside Compose
-- Python `>=3.14,<3.15` and `uv` for AI development outside Compose
-
-### Install dependencies
+Use Node 24+, pnpm 10.12.1, PHP 8.5 with Composer and required PostgreSQL extensions, and Python 3.14 with uv. Do not bypass the repository locks. Copy each app `.env.example` to its own `.env.local` and the API/AI templates to their own `.env`; configure an isolated synthetic-data database and a stable Laravel key. Only native development servers are configured in this archive.
 
 ```bash
 corepack enable
-corepack prepare pnpm@10.12.1 --activate
 pnpm install --frozen-lockfile
 composer --working-dir=services/api install
 uv sync --project services/ai --locked --extra dev
-```
-
-### Configure secrets
-
-Use `.env.example` as the template for the root `.env`. Preserve any existing
-database password and Laravel key. Set different random values for
-`POSTGRES_PASSWORD`, `DB_RUNTIME_PASSWORD` and `GATEWAY_SHARED_SECRET`.
-Generate each new value separately with `openssl rand -hex 32`. For the
-isolated AI evaluation, also generate separate `AI_SERVICE_TOKEN` and
-`AI_HEALTH_PROBE_TOKEN` values. Never commit secrets or patient data.
-
-Generate a Laravel key:
-
-```bash
-php -r "echo 'base64:'.base64_encode(random_bytes(32)), PHP_EOL;"
-```
-
-### Start the complete stack
-
-```bash
-docker compose config --quiet
-docker compose build
-docker compose up -d --no-build --wait
-```
-
-Open [localhost:8080](http://localhost:8080). Caddy preserves the application
-paths. Two Laravel replicas share PostgreSQL sessions, cache and a private
-volume. A single migration task precedes the runtime grants. Queues run
-synchronously. Email delivery is disabled by default. Set `MAIL_MAILER=smtp`
-and use the `mail` profile for local Mailpit.
-
-For isolated integration tests use a separate disposable local database/Compose project, set `ALLOW_ISOLATED_TESTS=true` only in that environment, and never use patient data.
-
-For direct port development use
-`docker compose -f compose.yaml -f compose.dev.yaml up --build api ai`
-with the default local environment and run the frontend workspaces separately.
-
-To run frontend applications through the pnpm workspace:
-
-```bash
 pnpm dev
 ```
 
-Or start one application:
+In separate terminals:
 
 ```bash
-pnpm --filter @swastholink/web dev
-pnpm --filter @swastholink/account dev
-pnpm --filter @swastholink/portal dev
-pnpm --filter @swastholink/provider dev
-pnpm --filter @swastholink/admin dev
+cd services/api
+php artisan key:generate # new local environment only
+php artisan migrate
+php artisan serve --host=localhost --port=8000
 ```
+
+```bash
+cd services/ai
+uv run --locked uvicorn app.main:app --env-file .env --host 127.0.0.1 --port 8001
+```
+
+Open `http://localhost:3000`; the Web rewrites use mounted Account, Portal, Provider and Admin origins on ports 3001–3004 and Laravel on 8000. AI remains disabled until integration is verified. Use a separate disposable database for tests. See the [native development guide](docs/development/DEVELOPMENT_GUIDE.md) for details and the [deployment guide](docs/development/DEPLOYMENT_GUIDE.md) for release blockers.
 
 ## Validation
 
 ```bash
+pnpm test:native
 pnpm check
-pnpm lint
-pnpm typecheck
 pnpm build
 pnpm test
 pnpm test:api
 pnpm test:ai
-docker compose config --quiet
-```
-
-Run database tests only against an isolated test database. With the
-isolated test stack running, these commands create disposable test accounts
-and one private fixture. Recovery uses a temporary database on the local
-PostgreSQL service. The load test creates ten accounts, so allow a quiet
-minute after other registration tests before running it.
-
-```bash
-docker compose exec -T api php artisan ai:evaluate
-pnpm test:recovery
+pnpm contracts:check
 pnpm test:stack
-pnpm exec playwright install chromium --only-shell
 pnpm test:browser
-pnpm test:warm
 ```
+
+The identity and recovery scripts are adapted to native local tools and a disposable PostgreSQL database named `swastholink_test`; identity additionally requires local Mailpit. These adaptations have not been executed end to end. Run neither synthetic registration nor migration tests against production data. The [verification report](docs/development/VERIFICATION_REPORT.md) records the exact checks completed and blocked in this delivery.
 
 ## UN SDG alignment
 
@@ -280,4 +226,4 @@ _চিন্তা · সৃষ্টি · পরিবর্তন_
 
 ## Approved MVP refinement (2026-12-14)
 
-The latest approved scope is exactly 190 frontend page files (179 original + 11 approved R01–R10 additions), original 13 Laravel domains / 47 modules, 8 FastAPI features, 62 business-table definitions and 190 Laravel + 9 FastAPI business-operation baseline. Backend supporting operations may be retained when necessary; see root API_INVENTORY.md. Dedicated demo endpoints, pages, Compose overlay and default demo accounts are excluded. Historical full-project inventories are reference only. This approved change supersedes conflicting earlier demo or blanket no-removal instructions for the explicitly reconciled files. Consult FIXING_REPORT.md, ROUTE_INVENTORY.md and VERIFICATION_REPORT.md for actual evidence; planned or scaffolded functionality is not complete.
+The latest approved scope is exactly 190 frontend page files (179 original + 11 approved R01–R10 additions), original 13 Laravel domains / 47 modules, 8 FastAPI features, 62 business-table definitions and 190 Laravel + 9 FastAPI business-operation baseline. Backend supporting operations may be retained when necessary; see [MVP routes](docs/api/MVP_ROUTES.md). Dedicated demo endpoints, pages, Compose overlay and default demo accounts are excluded. Historical full-project inventories are reference only. This approved change supersedes conflicting earlier demo or blanket no-removal instructions for the explicitly reconciled files. Consult the [verification report](docs/development/VERIFICATION_REPORT.md) for actual evidence; planned or scaffolded functionality is not complete.

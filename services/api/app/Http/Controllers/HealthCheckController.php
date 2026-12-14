@@ -29,10 +29,10 @@ final class HealthCheckController extends Controller
             if (config('app.env') === 'production') {
                 app('encrypter');
                 $url = (string) config('app.url');
-                $localDemo = in_array($url, ['http://localhost:8080', 'http://127.0.0.1:8080'], true);
-                if ((! $localDemo && (! str_starts_with($url, 'https://') || ! config('session.secure')))
+                if ((! str_starts_with($url, 'https://') || ! config('session.secure'))
                     || ! config('session.http_only') || ! config('session.encrypt') || config('session.domain')
-                    || config('session.driver') !== 'database' || DB::getDriverName() !== 'pgsql') {
+                    || config('session.driver') !== 'database' || DB::getDriverName() !== 'pgsql'
+                    || DB::connection()->getConfig('sslmode') !== 'verify-full') {
                     return response()->json(['status' => 'unavailable'], 503);
                 }
             }

@@ -51,6 +51,21 @@ final class GatewayTest extends TestCase
         $this->getJson('/ready')->assertServiceUnavailable()->assertExactJson(['status' => 'unavailable']);
     }
 
+    public function test_hosted_readiness_rejects_insecure_database_tls(): void
+    {
+        config([
+            'app.env' => 'production',
+            'app.url' => 'https://demo.example.test',
+            'session.secure' => true,
+            'session.http_only' => true,
+            'session.encrypt' => true,
+            'session.domain' => null,
+            'session.driver' => 'database',
+            'database.connections.pgsql.sslmode' => 'prefer',
+        ]);
+        $this->getJson('/ready')->assertServiceUnavailable()->assertExactJson(['status' => 'unavailable']);
+    }
+
     public function test_gateway_credentials_are_consumed_and_do_not_confer_user_authority(): void
     {
         Route::get('/api/probe', static fn () => [

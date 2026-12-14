@@ -28,7 +28,7 @@ Contain affected service, revoke credentials and sessions, preserve evidence saf
 
 ## D09/D11 — gateway and documents
 
-Require TLS, exact-origin CSRF/CORS, server-held secrets and authenticated upstreams; direct origin access must not bypass policy. Private Supabase object storage with Laravel-controlled metadata and access; candidate PDF/JPEG/PNG, 10 MiB, 60s signed URL only if compatible with existing document contracts. Validate content and size; opaque filenames and keys; no public evidence bucket, no raw logs. Signed URLs remain usable until expiry; use mediated access for immediate revocation. No new storage fields or types authorized. Synthetic-only hosted demo; MFA before real privileged production use.
+Require TLS, exact-origin CSRF/CORS, server-held secrets and authenticated upstreams; direct origin access must not bypass policy. Private R2 object storage with Laravel-controlled metadata and access; candidate PDF/JPEG/PNG, 10 MiB, 60s signed URL only if compatible with existing document contracts. Validate content and size; opaque filenames and keys; no public evidence bucket, no raw logs. Signed URLs remain usable until expiry; use mediated access for immediate revocation. No new storage fields or types authorized. Synthetic-only hosted demo; MFA before real privileged production use.
 
 ## F03/F07 — origin and secrets verification
 

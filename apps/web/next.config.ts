@@ -1,4 +1,5 @@
 import type { NextConfig } from "next"
+import { nativeRewrites } from "./native-routing"
 
 const isProduction = process.env.NODE_ENV === "production"
 const config: NextConfig = {
@@ -11,6 +12,9 @@ const config: NextConfig = {
     "@swastholink/auth",
     "@swastholink/permissions",
   ],
+  async rewrites() {
+    return { beforeFiles: nativeRewrites(process.env), afterFiles: [], fallback: [] }
+  },
   async headers() {
     return [
       {

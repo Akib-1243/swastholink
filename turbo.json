@@ -1,12 +1,34 @@
 {
   "$schema": "https://turbo.build/schema.json",
   "ui": "stream",
-  "globalEnv": ["CI", "NODE_ENV"],
+  "globalEnv": [
+    "CI",
+    "NODE_ENV"
+  ],
   "tasks": {
     "build": {
-      "dependsOn": ["^build"],
-      "outputs": [".next/**", "!.next/cache/**", "dist/**"],
-      "env": ["NEXT_PUBLIC_*", "API_INTERNAL_URL"]
+      "dependsOn": [
+        "^build"
+      ],
+      "outputs": [
+        ".next/**",
+        "!.next/cache/**",
+        "dist/**"
+      ],
+      "env": [
+        "NEXT_PUBLIC_*",
+        "API_INTERNAL_URL",
+        "ACCOUNT_ORIGIN",
+        "PORTAL_ORIGIN",
+        "PROVIDER_ORIGIN",
+        "ADMIN_ORIGIN",
+        "API_ORIGIN"
+      ],
+      "passThroughEnv": [
+        "REQUIRE_GATEWAY",
+        "GATEWAY_SHARED_SECRET",
+        "SESSION_COOKIE"
+      ]
     },
     "dev": {
       "passThroughEnv": [
@@ -14,28 +36,45 @@
         "REQUIRE_GATEWAY",
         "GATEWAY_SHARED_SECRET",
         "SESSION_COOKIE",
-        "NEXT_PUBLIC_*"
+        "NEXT_PUBLIC_*",
+        "ACCOUNT_ORIGIN",
+        "PORTAL_ORIGIN",
+        "PROVIDER_ORIGIN",
+        "ADMIN_ORIGIN",
+        "API_ORIGIN"
       ],
       "cache": false,
       "persistent": true
     },
     "lint": {
-      "dependsOn": ["^lint"]
+      "dependsOn": [
+        "^lint"
+      ]
     },
     "lint:fix": {
       "cache": false
     },
     "typecheck": {
-      "dependsOn": ["^typecheck"]
+      "dependsOn": [
+        "^typecheck"
+      ]
     },
     "test": {
-      "dependsOn": ["^typecheck"],
-      "outputs": ["coverage/**"],
+      "dependsOn": [
+        "^typecheck"
+      ],
+      "outputs": [
+        "coverage/**"
+      ],
       "cache": false
     },
     "test:coverage": {
-      "dependsOn": ["^typecheck"],
-      "outputs": ["coverage/**"],
+      "dependsOn": [
+        "^typecheck"
+      ],
+      "outputs": [
+        "coverage/**"
+      ],
       "cache": false
     }
   }

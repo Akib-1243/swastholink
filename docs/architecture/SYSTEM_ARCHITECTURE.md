@@ -37,7 +37,7 @@ flowchart TD
 
 ## Deployment and data flow
 
-Browser uses the canonical HTTPS origin app.swastholink.workers.dev. Prefer a centralized Laravel opaque session with host-only cookie; retain existing handoff behavior and contracts pending compatibility verification. Authenticate every protected API request. Service credentials are scoped and distinct from browser tokens. Cache public catalogue separately from private data. Use request IDs across services; log metadata only. Reject unknown external mappings. Full products remain modular extensions of the same deployment topology; Finance, Supply and Response deferred until dedicated controls approved.
+Target browser origin is `https://swastholink.vercel.app`; native production cutover remains unverified. Prefer a centralized Laravel opaque session with host-only cookie; retain existing handoff behavior and contracts pending compatibility verification. Authenticate every protected API request. Service credentials are scoped and distinct from browser tokens. Cache public catalogue separately from private data. Use request IDs across services; log metadata only. Reject unknown external mappings. Full products remain modular extensions of the same deployment topology; Finance, Supply and Response deferred until dedicated controls approved.
 
 ## Nonfunctional requirements
 
@@ -47,20 +47,20 @@ Set latency and capacity budgets after measuring synthetic workload; no invented
 
 ```mermaid
 flowchart TD
- Browser --> Worker[app.swastholink.workers.dev]
- Worker --> Web[Web /]
- Worker --> Account[Account /account]
- Worker --> Portal[Portal /portal]
- Worker --> Provider[Provider /provider]
- Worker --> Admin[Admin /admin]
- Worker --> API[Laravel /api/*]
+ Browser --> Entry[Web native rewrites target]
+ Entry --> Web[Web /]
+ Entry --> Account[Account /account]
+ Entry --> Portal[Portal /portal]
+ Entry --> Provider[Provider /provider]
+ Entry --> Admin[Admin /admin]
+ Entry --> API[Laravel /api/*]
  API --> PG[(Single PostgreSQL primary)]
- API --> Storage[Private Supabase Storage]
+ API --> Storage[Private Cloudflare R2]
  API --> AI[Service-authenticated FastAPI]
  API --> State[Shared state; Redis conditional]
 ```
 
-The five frontends are separate Vercel deployments; Laravel and AI are separate Render services. Worker is transport only, not a new product service or policy authority. Shared packages are libraries, not network hops. See [Deployment](../development/DEPLOYMENT_GUIDE.md) for mount compatibility gates.
+The five frontends are separate Vercel deployments; Laravel and AI are separate Render services. Native Web routing is transport only, not a policy authority. Existing Worker remains as a verified-migration prerequisite/rollback candidate; no live replacement has been verified. Shared packages are libraries, not network hops. See [Deployment](../development/DEPLOYMENT_GUIDE.md) for mount compatibility gates.
 
 Shared PostgreSQL schema and logical organization/workspace isolation; canonical patient identity spans organizations with explicit relationships and consent. Scope before filters/counts/pagination. PostgreSQL RLS is optional defense in depth after role/pool compatibility tests, never a substitute for resource policies. Preserve UUIDs, existing constraints and table inventory. Use TLS verified connections, compatible direct or session pooler, separate migration authority and bounded connection budget across replicas. Optimize query plans, indexes and N+1 queries first. Vertical scale next; read replicas only for suitable stale-tolerant reads, partition large tables only after measurement, sharding only after a separate design approval. No initial replicas, partitioning, tenant databases or shard key. Current consent, revocation and critical writes use primary authority. No multi-region or Kubernetes initially.
 
@@ -71,3 +71,5 @@ Stateless Laravel and FastAPI; initially one instance each, provider-managed loa
 Confirm PostgreSQL actual major and align local/test to hosted compatibility; preserve existing schema and keys. Use verified TLS and a compatible direct/session pooler connection. Inventory per-process connection pools, replica counts, jobs and migration/maintenance connections; reserve administrative headroom and keep the sum within the verified provider budget. Do not assign invented capacity limits. Verify transaction semantics, prepared statements and migration connectivity before choosing a pool mode. Current authorization/consent and writes use primary authority. No initial sharding, replicas, tenant DBs or partitioning.
 
 Inventory actual session, cache, lock, rate limiter, queue, scheduler and failed-job consumers. Database-first is conditional on existing schema/driver support; Redis remains when required. Do not drop existing scheduled jobs or silently introduce tables to enable a driver. Only run workers for actual jobs; prove retry/idempotency, failure visibility and shared state across processes. Record unresolved driver dependencies in the README register.
+
+Target database: external Neon PostgreSQL (business data and database sessions/cache); pgvector in a restricted intelligence schema. FastAPI never reads arbitrary business tables. See [deployment gates](../development/DEPLOYMENT_GUIDE.md).
