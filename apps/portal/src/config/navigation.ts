@@ -32,8 +32,17 @@ export const navigation = {
       href: routes.appointments.index,
       icon: "calendar",
     },
-    { title: "Consultations", href: routes.consultations.index, icon: "stethoscope" },
-    { title: "Health", href: routes.health.index, icon: "activity", match: "exact" },
+    {
+      title: "Consultations",
+      href: routes.consultations.index,
+      icon: "stethoscope",
+    },
+    {
+      title: "Health",
+      href: routes.health.index,
+      icon: "activity",
+      match: "exact",
+    },
     { title: "Providers", href: routes.providers.index, icon: "users" },
     { title: "Healthcare", href: routes.healthcare.index, icon: "building" },
     {

@@ -9,11 +9,11 @@
     "enabled": true,
     "logs": {
       "enabled": true,
-      "invocation_logs": false
+      "invocation_logs": false,
     },
     "traces": {
-      "enabled": false
-    }
+      "enabled": false,
+    },
   },
   "vars": {
     "PUBLIC_ORIGIN": "https://app.swastholink.workers.dev",
@@ -22,6 +22,6 @@
     "PORTAL_ORIGIN": "https://swastholink-portal.vercel.app",
     "PROVIDER_ORIGIN": "https://swastholink-provider.vercel.app",
     "ADMIN_ORIGIN": "https://swastholink-admin.vercel.app",
-    "API_ORIGIN": "https://swastholink-api.onrender.com"
-  }
+    "API_ORIGIN": "https://swastholink-api.onrender.com",
+  },
 }

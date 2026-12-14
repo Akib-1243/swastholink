@@ -58,44 +58,44 @@ Six top-level package directories, seven actual workspace packages; config is gr
 
 ## 5. Technology stack and version policy
 
-| Area | Recommended stack | Existing declaration / decision |
-|---|---|---|
-| JavaScript runtime | Node.js | root >=24 <27; choose a supported version satisfying resolved dependencies |
-| Workspace | pnpm, Turborepo | pnpm 10.12.1; Turbo ^2.11.14 |
-| Frontend | Next.js App Router, React, TypeScript | Next ^16.4.0, React ^19, TS ^5.8.0 in catalogue |
-| UI | Tailwind CSS, accessible React primitives, Lucide | Tailwind ^4; inspect actual UI manifest before adding libraries |
-| HTTP | native fetch, typed wrappers | no Axios required |
-| Server state | Server Components / TanStack Query when needed | TanStack Query optional proposal; add only with actual use |
-| Forms | native forms or React Hook Form + Zod | optional recommendations; verify existing dependencies |
-| Client state | local React state; scoped store only for genuinely shared UI state | no global store for clinical data |
-| Backend | Laravel, PHP, Composer, Eloquent | framework ^13.17, PHP ^8.3 declared; resolve actual minimum across lockfile and dev tools |
-| Data | PostgreSQL 16, Redis 7 | Compose images postgres:16, redis:7-alpine |
-| AI | Python, FastAPI, Uvicorn, Pydantic 2, HTTPX | Python >=3.14,<3.15, FastAPI >=0.115,<1; inspect wheel compatibility |
-| AI package management | uv | pyproject exists; verify/generate uv.lock before reproducible release |
-| Interoperability | limited FHIR R4 mapping | Patient, Observation, DiagnosticReport, Bundle |
-| Frontend tests | Vitest, Testing Library, MSW | catalogue contains these; Playwright proposed for E2E |
-| Backend tests | PHPUnit via Laravel tests, Pint | Composer declares PHPUnit ^12.5.12 and Pint ^1.27 |
-| AI tests | pytest, Ruff, mypy | pyproject dev extras |
-| Deployment | Docker Compose for local/demo; CI via GitHub Actions | present, runtime unverified |
-| Documentation | Markdown, OpenAPI, ADRs | contracts aligned to actual routes |
+| Area                  | Recommended stack                                                  | Existing declaration / decision                                                           |
+| --------------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
+| JavaScript runtime    | Node.js                                                            | root >=24 <27; choose a supported version satisfying resolved dependencies                |
+| Workspace             | pnpm, Turborepo                                                    | pnpm 10.12.1; Turbo ^2.11.14                                                              |
+| Frontend              | Next.js App Router, React, TypeScript                              | Next ^16.4.0, React ^19, TS ^5.8.0 in catalogue                                           |
+| UI                    | Tailwind CSS, accessible React primitives, Lucide                  | Tailwind ^4; inspect actual UI manifest before adding libraries                           |
+| HTTP                  | native fetch, typed wrappers                                       | no Axios required                                                                         |
+| Server state          | Server Components / TanStack Query when needed                     | TanStack Query optional proposal; add only with actual use                                |
+| Forms                 | native forms or React Hook Form + Zod                              | optional recommendations; verify existing dependencies                                    |
+| Client state          | local React state; scoped store only for genuinely shared UI state | no global store for clinical data                                                         |
+| Backend               | Laravel, PHP, Composer, Eloquent                                   | framework ^13.17, PHP ^8.3 declared; resolve actual minimum across lockfile and dev tools |
+| Data                  | PostgreSQL 16, Redis 7                                             | Compose images postgres:16, redis:7-alpine                                                |
+| AI                    | Python, FastAPI, Uvicorn, Pydantic 2, HTTPX                        | Python >=3.14,<3.15, FastAPI >=0.115,<1; inspect wheel compatibility                      |
+| AI package management | uv                                                                 | pyproject exists; verify/generate uv.lock before reproducible release                     |
+| Interoperability      | limited FHIR R4 mapping                                            | Patient, Observation, DiagnosticReport, Bundle                                            |
+| Frontend tests        | Vitest, Testing Library, MSW                                       | catalogue contains these; Playwright proposed for E2E                                     |
+| Backend tests         | PHPUnit via Laravel tests, Pint                                    | Composer declares PHPUnit ^12.5.12 and Pint ^1.27                                         |
+| AI tests              | pytest, Ruff, mypy                                                 | pyproject dev extras                                                                      |
+| Deployment            | Docker Compose for local/demo; CI via GitHub Actions               | present, runtime unverified                                                               |
+| Documentation         | Markdown, OpenAPI, ADRs                                            | contracts aligned to actual routes                                                        |
 
 Do not blindly upgrade to latest. Verify registry availability, runtime compatibility, platform wheels and locked versions using package managers; resolve inconsistencies (including PHP minimum vs framework/test dependencies) before coding. Pin resolved lockfiles and CI images; do not bypass platform checks. Choose native PostgreSQL for integration tests; SQLite is not proof of PostgreSQL behavior. Existing Supabase-related environment variables do not establish an approved or functioning authentication integration. Choose one authoritative authentication mechanism before implementing sessions; approved MVP direction is centralized Laravel opaque sessions on the canonical single origin, with physical storage and existing handoff compatibility gated by ADR-011. Avoid adding a second identity provider unless explicitly selected.
 
 ## 6. Development order and gates
 
-| Phase | Work | Exit gate |
-|---|---|---|
-| 00 Baseline | inventory archive, manifests, routes, duplicate configs, disabled modules; record ADRs | clean reproducible dependency resolution and baseline report |
-| 01 Foundation | workspace links, exports, shared UI tokens, API transport, contracts, env, DB and CI | all apps compile or blockers recorded; health checks work |
-| 02 Identity & trust | users, participants, memberships, workspaces, sessions, authorization, audit | login/logout and wrong-role/wrong-workspace denial tested |
-| 03 Discovery | public catalogue, search filters, sort, pagination, profile links | six categories and public-only responses, no protected leakage |
-| 04 Connections & consent | requests, acceptance, revocation, scoped grants | accepted connection still denied until consent; revoke denies |
-| 05 Clinical & personal health | encounter, observation, notes, authorized projections | same persisted data appears in Profile, Timeline, Graph, Passport |
-| 06 Interoperability | synthetic system, mapping, validation, exchange, deduplication | valid import, invalid/duplicate handling and provenance tested |
-| 07 AI | report explanation, internal auth, source attribution, safety | model/demo status visible, unauthorized context never forwarded |
-| 08 Admin & UX | verification, audit, responsive UI, errors, loading, navigation | complete demo across five apps, negative paths included |
-| 09 Stabilize | integration/E2E, fresh seed, build, smoke, secret scan, rehearsal | P0 acceptance checklist passed or exceptions documented |
-| 10 Extend | P1 appointments, family, orders; P2 full portfolio | approved scope/route/contract changes; no regression |
+| Phase                         | Work                                                                                   | Exit gate                                                         |
+| ----------------------------- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| 00 Baseline                   | inventory archive, manifests, routes, duplicate configs, disabled modules; record ADRs | clean reproducible dependency resolution and baseline report      |
+| 01 Foundation                 | workspace links, exports, shared UI tokens, API transport, contracts, env, DB and CI   | all apps compile or blockers recorded; health checks work         |
+| 02 Identity & trust           | users, participants, memberships, workspaces, sessions, authorization, audit           | login/logout and wrong-role/wrong-workspace denial tested         |
+| 03 Discovery                  | public catalogue, search filters, sort, pagination, profile links                      | six categories and public-only responses, no protected leakage    |
+| 04 Connections & consent      | requests, acceptance, revocation, scoped grants                                        | accepted connection still denied until consent; revoke denies     |
+| 05 Clinical & personal health | encounter, observation, notes, authorized projections                                  | same persisted data appears in Profile, Timeline, Graph, Passport |
+| 06 Interoperability           | synthetic system, mapping, validation, exchange, deduplication                         | valid import, invalid/duplicate handling and provenance tested    |
+| 07 AI                         | report explanation, internal auth, source attribution, safety                          | model/demo status visible, unauthorized context never forwarded   |
+| 08 Admin & UX                 | verification, audit, responsive UI, errors, loading, navigation                        | complete demo across five apps, negative paths included           |
+| 09 Stabilize                  | integration/E2E, fresh seed, build, smoke, secret scan, rehearsal                      | P0 acceptance checklist passed or exceptions documented           |
+| 10 Extend                     | P1 appointments, family, orders; P2 full portfolio                                     | approved scope/route/contract changes; no regression              |
 
 Work on one vertical slice at a time. Within each: acceptance criteria → route/contract → migration → policy/query/service → controller/resource → tests → shared client → feature UI → browser E2E → docs/status. A failing security or data-integrity gate blocks feature promotion. Suggested team lanes: backend/data, frontend/design, AI/interoperability, integration/testing; assign owners for every contract and migration. Merge small reviewable changes, not competing full-repo rewrites.
 
@@ -127,27 +127,27 @@ apps/<app>/src/
 
 Do not create empty layers by default. Prefer server rendering for public profiles and authorized server reads; client components only for interaction. Avoid passing sensitive credentials to client props or public env. Keep sensitive pages and API responses out of shared caches; use explicit no-store behavior where needed. Route-level guards improve UX but never replace Laravel policies. Use route groups for layouts without changing URLs. Keep canonical route paths from the registries; no locale prefixes. Do not introduce Next.js API route handlers duplicating Laravel; use narrowly scoped server adapters/BFF only where needed for secure session handling.
 
-| App | Feature priorities | Ownership |
-|---|---|---|
-| Web | home, discovery, six catalogue categories, profiles | public-only data; login handoff |
-| Account | authentication, registration, identity, onboarding, participation, security | single identity and session UI |
-| Portal | health profile/timeline/graph/passport, connections, consent, sharing, documents, intelligence | patient and delegated access |
-| Provider | workspace, patient connections, encounters, notes, observations, diagnostics, interoperability, intelligence | scoped clinical workflow |
-| Admin | verification, governance, users, organizations, audit, integration monitoring | platform authority; no default blanket PHI access |
+| App      | Feature priorities                                                                                           | Ownership                                         |
+| -------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------- |
+| Web      | home, discovery, six catalogue categories, profiles                                                          | public-only data; login handoff                   |
+| Account  | authentication, registration, identity, onboarding, participation, security                                  | single identity and session UI                    |
+| Portal   | health profile/timeline/graph/passport, connections, consent, sharing, documents, intelligence               | patient and delegated access                      |
+| Provider | workspace, patient connections, encounters, notes, observations, diagnostics, interoperability, intelligence | scoped clinical workflow                          |
+| Admin    | verification, governance, users, organizations, audit, integration monitoring                                | platform authority; no default blanket PHI access |
 
 Use the 90 proposed frontend feature boundaries from MVP_SCOPE, but implement only what the P0 flows require. Page-specific components stay local; reusable UI primitives go to UI package. Keep approved homepage Premium B visual direction (deep forest #073C37, teal #087E70, mint #B7EBD2); other concepts remain pending approval. For each visual design provide inline preview plus editable SVG and high-resolution PNG; obtain approval before advancing. Ensure keyboard access, focus indication, readable contrast, labels, screen-reader status, responsive layout, touch targets, meaningful empty/error states. Aim for WCAG 2.2 AA; do not claim compliance without audit. No fake ratings, provider availability, verification or counts in live screens. Label synthetic content.
 
 ## 8. Shared package architecture
 
-| Package | Owns | Must not own |
-|---|---|---|
-| ui | primitives, tokens, styles, generic layouts | app-specific clinical features, network requests |
-| contracts | wire schemas, types, OpenAPI | runtime transport, database models |
-| api-client | transport, endpoint wrappers, errors, serialization | React state, authorization decisions |
-| auth | session helpers, redirects, server/client boundaries | independent identity authority |
-| permissions | capability checks and UI gates | record access enforcement |
-| typescript-config | base, Next.js and library tsconfigs | runtime settings |
-| eslint-config | shared flat lint configs | business code |
+| Package           | Owns                                                 | Must not own                                     |
+| ----------------- | ---------------------------------------------------- | ------------------------------------------------ |
+| ui                | primitives, tokens, styles, generic layouts          | app-specific clinical features, network requests |
+| contracts         | wire schemas, types, OpenAPI                         | runtime transport, database models               |
+| api-client        | transport, endpoint wrappers, errors, serialization  | React state, authorization decisions             |
+| auth              | session helpers, redirects, server/client boundaries | independent identity authority                   |
+| permissions       | capability checks and UI gates                       | record access enforcement                        |
+| typescript-config | base, Next.js and library tsconfigs                  | runtime settings                                 |
+| eslint-config     | shared flat lint configs                             | business code                                    |
 
 Dependency direction: apps → functional packages; auth → api-client/contracts; api-client → contracts; permissions → contracts; contracts independent at runtime. UI may consume engineering config at development time. No cycles or app imports. Source-consumed packages need explicit exports, compatible TypeScript/Next transpilation and separate server-only entry points; verify builds. Export only stable public APIs, no wildcard private imports. Use `workspace:*` for local dependencies and workspace catalogue for shared external versions. Root workspace globs: `apps/*`, `packages/*`, `packages/config/*`.
 
@@ -184,21 +184,21 @@ Controller: resolve authenticated context, authorize, call service/query, return
 
 ### MVP module inventory (47 boundaries)
 
-| Domain | Modules |
-|---|---|
-| Platform | Identity, Authentication, Authorization, Organizations, Memberships, Workspaces, Verification, Audit |
-| HealthcareNetwork | Patients, PatientRelationships, PatientConnections, Professionals, ProfessionalCredentials, HealthcareOrganizations, HealthcareFacilities, Specialties |
-| PersonalHealth | HealthProfiles, HealthTimeline, HealthGraph, HealthPassport, FamilyHealth |
-| Clinical | PatientRecords, Encounters, ClinicalNotes, Diagnoses, Allergies, Observations |
-| CareDelivery | Appointments, Scheduling, Consultations |
-| Diagnostics | TestCatalog, DiagnosticOrders, DiagnosticResults |
-| MedicationManagement | Prescriptions |
-| HealthcareAccess | ServiceCatalog, HealthcarePackages, Discovery |
-| Interoperability | ExternalSystems, ConnectionManagement, DataExchange, DataTransformation, Synchronization |
-| Intelligence | Assistance |
-| Privacy | ConsentManagement, RecordSharing |
-| Analytics | Dashboards |
-| SharedServices | DocumentManagement |
+| Domain               | Modules                                                                                                                                                |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Platform             | Identity, Authentication, Authorization, Organizations, Memberships, Workspaces, Verification, Audit                                                   |
+| HealthcareNetwork    | Patients, PatientRelationships, PatientConnections, Professionals, ProfessionalCredentials, HealthcareOrganizations, HealthcareFacilities, Specialties |
+| PersonalHealth       | HealthProfiles, HealthTimeline, HealthGraph, HealthPassport, FamilyHealth                                                                              |
+| Clinical             | PatientRecords, Encounters, ClinicalNotes, Diagnoses, Allergies, Observations                                                                          |
+| CareDelivery         | Appointments, Scheduling, Consultations                                                                                                                |
+| Diagnostics          | TestCatalog, DiagnosticOrders, DiagnosticResults                                                                                                       |
+| MedicationManagement | Prescriptions                                                                                                                                          |
+| HealthcareAccess     | ServiceCatalog, HealthcarePackages, Discovery                                                                                                          |
+| Interoperability     | ExternalSystems, ConnectionManagement, DataExchange, DataTransformation, Synchronization                                                               |
+| Intelligence         | Assistance                                                                                                                                             |
+| Privacy              | ConsentManagement, RecordSharing                                                                                                                       |
+| Analytics            | Dashboards                                                                                                                                             |
+| SharedServices       | DocumentManagement                                                                                                                                     |
 
 Full-project extensions add HealthcareOperations, MedicalResponse, Finance, SupplyChain, Governance and ContentManagement (19 domains total). Implement only after approved product scope, migration, contracts and policies. Do not force a public endpoint for every internal module.
 
@@ -240,7 +240,7 @@ services/ai/app/
 └── main.py
 ```
 
-Feature files: router.py, schemas.py, service.py, prompts.py and __init__.py where needed. Keep provider adapters separate from feature logic. Laravel selects authorized minimal context and calls private service using internal authentication. AI validates caller, schema, limits and correlation ID; never grants clinical access. Use timeouts, bounded concurrency, structured output validation, safe failure and explicit model/demo status. Do not send real patient data to model services in hackathon. Treat retrieved documents and prompts as untrusted content; no instruction override, secret disclosure or tool execution based on record text. Source references must correspond to authorized input; missing evidence is uncertainty, not invention. Clinical review required; no autonomous diagnosis/prescribing. Use deterministic labelled synthetic response if model unavailable. Evaluate source grounding, omissions, misleading claims, injection resistance, unavailable provider and unauthorized request rejection. Keep evaluation fixtures fictional. No direct AI clinical writes. Full-project AI expands only after approved evaluation and privacy requirements; follow the 17-feature target registry, not a promise of deployment.
+Feature files: router.py, schemas.py, service.py, prompts.py and **init**.py where needed. Keep provider adapters separate from feature logic. Laravel selects authorized minimal context and calls private service using internal authentication. AI validates caller, schema, limits and correlation ID; never grants clinical access. Use timeouts, bounded concurrency, structured output validation, safe failure and explicit model/demo status. Do not send real patient data to model services in hackathon. Treat retrieved documents and prompts as untrusted content; no instruction override, secret disclosure or tool execution based on record text. Source references must correspond to authorized input; missing evidence is uncertainty, not invention. Clinical review required; no autonomous diagnosis/prescribing. Use deterministic labelled synthetic response if model unavailable. Evaluate source grounding, omissions, misleading claims, injection resistance, unavailable provider and unauthorized request rejection. Keep evaluation fixtures fictional. No direct AI clinical writes. Full-project AI expands only after approved evaluation and privacy requirements; follow the 17-feature target registry, not a promise of deployment.
 
 ## 15. Local development and environment setup
 
@@ -262,17 +262,17 @@ uv sync --project services/ai --extra dev --locked
 
 If lockfile missing/out-of-sync, intentionally resolve and review changes in a dedicated branch, then commit new locks. Do not silently drop --frozen-lockfile/--locked in CI. Copy environment templates locally (do not overwrite existing secrets). Root Compose requires POSTGRES_PASSWORD and APP_KEY; generate a fresh Laravel key with `php artisan key:generate --show` from services/api after dependencies are installed. Set explicit AI service token if AI enabled, and probe token if the implementation requires it. Inspect health endpoints and service auth before exposing ports. Example names from archive: API_INTERNAL_URL, NEXT_PUBLIC_API_URL, NEXT_PUBLIC_WEB_URL, NEXT_PUBLIC_ACCOUNT_URL, NEXT_PUBLIC_PORTAL_URL, NEXT_PUBLIC_PROVIDER_URL, NEXT_PUBLIC_ADMIN_URL, NEXT_PUBLIC_APP_URL, APP_ENV, APP_DEBUG, DB_CONNECTION, DB_HOST, DB_DATABASE, DB_USERNAME, DB_PASSWORD, REDIS_HOST, AI_SERVICE_URL, AI_SERVICE_TOKEN, AI_ENABLED, AI_HEALTH_PROBE_TOKEN, ALLOW_ISOLATED_TESTS, CORS_ALLOWED_ORIGINS. Never put secrets in NEXT_PUBLIC variables. Next public env may be embedded at build time; verify Docker build args and runtime behavior.
 
-| Surface | Host local port | Container service |
-|---|---:|---|
-| Web | 3000 | web |
-| Account | 3001 | account |
-| Portal | 3002 | portal |
-| Provider | 3003 | provider |
-| Admin | 3004 | admin |
-| Laravel | 8000 | api |
-| FastAPI | 8001 internal | ai |
-| PostgreSQL | not published in base Compose | postgres:5432 |
-| Redis | not published in base Compose | redis:6379 |
+| Surface    |               Host local port | Container service |
+| ---------- | ----------------------------: | ----------------- |
+| Web        |                          3000 | web               |
+| Account    |                          3001 | account           |
+| Portal     |                          3002 | portal            |
+| Provider   |                          3003 | provider          |
+| Admin      |                          3004 | admin             |
+| Laravel    |                          8000 | api               |
+| FastAPI    |                 8001 internal | ai                |
+| PostgreSQL | not published in base Compose | postgres:5432     |
+| Redis      | not published in base Compose | redis:6379        |
 
 ```bash
 # Compose route: configure root .env first
@@ -290,16 +290,16 @@ Compose includes migrate job before API and internal AI health probe `/v1/health
 
 ## 16. Testing strategy and acceptance matrix
 
-| Layer | Minimum tests |
-|---|---|
-| Contracts | malformed payload, missing required fields, invalid enum, normalized errors |
-| API client | URL/query encoding, timeout, abort, HTTP errors, invalid response, credential isolation |
-| Auth/permissions | expired session, wrong workspace, missing capability, unsafe redirect |
-| Laravel | request validation, object access, consent, transactions, dedup, audit, scoped queries |
-| AI | internal auth, schema, grounded output, failure, injection resistance |
-| UI | accessible form, filters, pending/error/empty, correct route and visibility |
-| E2E | complete synthetic multi-role journey, denied then granted then revoked access |
-| Deployment | clean migration, lockfile install, all apps build, health, restore/reset rehearsal |
+| Layer            | Minimum tests                                                                           |
+| ---------------- | --------------------------------------------------------------------------------------- |
+| Contracts        | malformed payload, missing required fields, invalid enum, normalized errors             |
+| API client       | URL/query encoding, timeout, abort, HTTP errors, invalid response, credential isolation |
+| Auth/permissions | expired session, wrong workspace, missing capability, unsafe redirect                   |
+| Laravel          | request validation, object access, consent, transactions, dedup, audit, scoped queries  |
+| AI               | internal auth, schema, grounded output, failure, injection resistance                   |
+| UI               | accessible form, filters, pending/error/empty, correct route and visibility             |
+| E2E              | complete synthetic multi-role journey, denied then granted then revoked access          |
+| Deployment       | clean migration, lockfile install, all apps build, health, restore/reset rehearsal      |
 
 Use MSW for isolated frontend tests, not proof of integration. Integration tests use real Laravel/DB and synthetic fixtures; AI model calls mocked or deterministic for CI with separate explicitly labelled live integration test if enabled. Use Playwright or equivalent for real browser journey; record browser/version and avoid screenshots/logs containing credentials. Test concurrency on grants and duplicate imports. Verify filtering does not leak hidden counts or fields. Test unauthenticated, other patient, wrong tenant, expired consent, revoked link, invalid payload and service timeout. Include accessible keyboard and mobile layout checks.
 
@@ -368,6 +368,7 @@ Official documentation to consult during implementation: https://nextjs.org/docs
 Current archive has a structural foundation and selected rewritten packages; prior documents report disabled/reserved business routes, fail-closed authentication, synthetic discovery and unverified live clinical/FHIR/AI integration. Full dependency installation, actual route registration, production builds and runtime tests are not verified here. Existing Compose infrastructure and framework locale defaults may differ from target cleanup policy; reconcile references first. Versions in section 5 may be unavailable or incompatible, and AI lockfile status needs inspection. Authentication transport, wire error envelope, exact database schema, model provider, deployment environment and production compliance are recommendations or unresolved decisions, not established implementation. No code or ZIP was changed by this guide.
 
 ## Approved D01–D20 implementation baseline (2026-12-14)
+
 The [decision register](../architecture/ARCHITECTURE_DECISIONS.md) indexes all twenty approved engineering categories. Earlier archive declarations in section 5 are historical inputs, not verified dependency versions. Retain Node LTS/pnpm/Turbo, Next App Router/React/TS/Tailwind, existing shadcn/Radix/Lucide, optional RHF/Zod/TanStack Query as needed, native fetch, Laravel/Eloquent/FormRequest, FastAPI/Pydantic/HTTPX/uv, PostgreSQL, conditional Redis, Docker Compose, GitHub Actions. Verify and lock exact versions; no unnecessary upgrades. Existing five apps and six package directories (seven workspace packages) remain; no cross-app imports, cycles, secret-bearing browser exports, developer/n8n/i18n/locale additions. Existing module and file trees are preserved. Progressive native layers only; no mandatory repositories or empty scaffolds.
 
 Frontend: preserve canonical routes; app mount compatibility is an acceptance gate, not authorization to rename routes. Server-validated protected pages and explicit no-store, request-bound workspace context, UI permission hints only. Backend: Policies and scoped queries before filters, Resources allowlist fields, independent consent; Laravel owns persistence, identity and business invariants. Preserve existing REST methods, paths, request/response fields and API envelopes; candidate standardized errors/pagination/idempotency apply only where compatible. Do not invent OpenAPI operations. See [System architecture](../architecture/SYSTEM_ARCHITECTURE.md), [Authentication](../security/AUTHENTICATION.md), [Configuration](CONFIGURATION.md), [Deployment](DEPLOYMENT_GUIDE.md), [Testing](TESTING_STRATEGY.md).
@@ -375,6 +376,7 @@ Frontend: preserve canonical routes; app mount compatibility is an acceptance ga
 Storage: private Supabase object storage via Laravel; local private adapter; validated PDF/JPEG/PNG, candidate 10 MiB and signed access 60s only if existing contract permits. Opaque keys, no public bucket; immediate revocation requires mediated access. Interoperability: existing limited FHIR R4, validated mapping, provenance and duplicate prevention, synthetic data only. AI: protected FastAPI, Gemini candidate and labelled deterministic fallback; no autonomous writes. Preserve all current feature scope. Design: existing light/dark and Homepage Premium B, Search A still pending, responsive/accessibility WCAG 2.2 AA target. No actual implementation or compliance certification.
 
 ## v1.1 F06/F07/F08 — source reconciliation procedure
+
 Historical technology ranges above are retained as archive evidence, not recommended upgrades or resolved versions. Inspect actual root/app manifests, pnpm lock, Composer manifest/lock, Python pyproject/uv lock, Docker images and CI runtime declarations. For each runtime record declared constraint, resolved version, actual executable version, compatibility finding and install/build output; use frozen/locked installs and do not bypass platform checks. Missing locks or incompatible requirements block release until intentionally reconciled. No new exact versions are established in this edition.
 
 Map every environment variable from actual consumers and templates to owner, build/runtime phase, public/private visibility, environment, requiredness and validation. Do not create or rename env keys purely to match prose. Compare SDK endpoints and payloads with existing API_CONTRACTS, MVP_ROUTES, actual route registration, validation, Policies, Resources and frontend consumers. Record operation ID/method/path, input/output/error contract, scope, implementation evidence and discrepancy. Preserve all contract rows; proposed placeholders remain unverified, not permission to invent routes or payloads. Obtain approval for any protected contract change. See the README F01–F12 gate register.

@@ -39,7 +39,7 @@ jobs:
           NEXT_PUBLIC_ADMIN_URL: http://localhost:8080/admin
           NEXT_PUBLIC_API_URL: http://localhost:8080
           API_INTERNAL_URL: http://localhost:8000
-          REQUIRE_GATEWAY: 'false'
+          REQUIRE_GATEWAY: "false"
         shell: bash
         run: |
           for app in web account portal provider admin; do
@@ -58,7 +58,7 @@ jobs:
           POSTGRES_USER: swastholink_test
           POSTGRES_PASSWORD: ci-only-disposable
           POSTGRES_DB: swastholink_test
-        ports: ['5432:5432']
+        ports: ["5432:5432"]
         options: >-
           --health-cmd pg_isready
           --health-interval 5s
@@ -71,17 +71,17 @@ jobs:
       APP_ENV: testing
       DB_CONNECTION: pgsql
       DB_HOST: 127.0.0.1
-      DB_PORT: '5432'
+      DB_PORT: "5432"
       DB_DATABASE: swastholink_test
       DB_USERNAME: swastholink_test
       DB_PASSWORD: ci-only-disposable
       DB_SSLMODE: disable
-      REQUIRE_GATEWAY: 'false'
+      REQUIRE_GATEWAY: "false"
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.5'
+          php-version: "8.5"
           extensions: pdo_pgsql, pdo_sqlite, mbstring, dom, xml, xmlwriter, zip
           tools: composer:v2
           coverage: none
