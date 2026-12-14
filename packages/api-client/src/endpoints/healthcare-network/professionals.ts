@@ -13,21 +13,42 @@ export function createNetworkProfessionalsEndpoints(transport: Transport) {
     ): Promise<T> {
       const page = params.page ?? 1
       const perPage = params.perPage ?? 20
-      if (!Number.isSafeInteger(page) || page < 1 || !Number.isSafeInteger(perPage) || perPage < 1 || perPage > 50) {
+      if (
+        !Number.isSafeInteger(page) ||
+        page < 1 ||
+        !Number.isSafeInteger(perPage) ||
+        perPage < 1 ||
+        perPage > 50
+      ) {
         throw new Error("Invalid pagination")
       }
-      return transport.get<T>(BASE_PATH, { ...options, query: { page, per_page: perPage } })
+      return transport.get<T>(BASE_PATH, {
+        ...options,
+        query: { page, per_page: perPage },
+      })
     },
-    getById<T = unknown>(id: string, options: TransportRequestOptions<T> = {}): Promise<T> {
-      return transport.get<T>(`${BASE_PATH}/${encodeURIComponent(assertIdentifier(id))}`, options)
+    getById<T = unknown>(
+      id: string,
+      options: TransportRequestOptions<T> = {}
+    ): Promise<T> {
+      return transport.get<T>(
+        `${BASE_PATH}/${encodeURIComponent(assertIdentifier(id))}`,
+        options
+      )
     },
     update<TResponse = unknown, TInput = Readonly<Record<string, unknown>>>(
-      id: string, payload: TInput, options: Omit<TransportRequestOptions<TResponse>, "body"> = {}
+      id: string,
+      payload: TInput,
+      options: Omit<TransportRequestOptions<TResponse>, "body"> = {}
     ): Promise<TResponse> {
-      return transport.patch<TResponse>(`${BASE_PATH}/${encodeURIComponent(assertIdentifier(id))}`, { ...options, body: payload })
+      return transport.patch<TResponse>(
+        `${BASE_PATH}/${encodeURIComponent(assertIdentifier(id))}`,
+        { ...options, body: payload }
+      )
     },
     create<TResponse = unknown, TInput = Readonly<Record<string, unknown>>>(
-      payload: TInput, options: Omit<TransportRequestOptions<TResponse>, "body"> = {}
+      payload: TInput,
+      options: Omit<TransportRequestOptions<TResponse>, "body"> = {}
     ): Promise<TResponse> {
       return transport.post<TResponse>(BASE_PATH, { ...options, body: payload })
     },

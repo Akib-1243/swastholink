@@ -6,7 +6,10 @@ import { parseConsultationList } from "../schemas/consultation-list"
 export async function listConsultations(page: number) {
   const perPage = 20
   const client = await createServerApiClient()
-  return client.careDelivery.consultations.list({ page, perPage }, {
-    validate: payload => parseConsultationList(payload, page, perPage),
-  })
+  return client.careDelivery.consultations.list(
+    { page, perPage },
+    {
+      validate: (payload) => parseConsultationList(payload, page, perPage),
+    }
+  )
 }

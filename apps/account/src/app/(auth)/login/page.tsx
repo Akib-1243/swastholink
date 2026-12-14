@@ -48,8 +48,12 @@ function LoginForm() {
       const invitation = fragment.get("invitation")
       const replacement = fragment.get("email")
       if (Boolean(invitation) !== Boolean(replacement)) {
-        const action = new URLSearchParams(invitation ? { invitation } : { email: replacement ?? "" })
-        window.location.assign(`${accountPath(routes.account.overview)}#${action}`)
+        const action = new URLSearchParams(
+          invitation ? { invitation } : { email: replacement ?? "" }
+        )
+        window.location.assign(
+          `${accountPath(routes.account.overview)}#${action}`
+        )
       } else {
         window.location.assign(returnTo)
       }

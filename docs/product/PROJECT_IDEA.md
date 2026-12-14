@@ -17,14 +17,14 @@ The full vision combines a healthcare discovery gateway, patient-owned experienc
 
 The product addresses fragmentation as a design problem: disconnected records, repeated information collection, difficulty finding suitable providers, fragmented referrals, limited visibility of patient history, and inconsistent exchange between institutions. These are problem hypotheses for discovery and user research, not quantified findings about Bangladesh.
 
-| Problem | Proposed response |
-|---|---|
-| Fragmented healthcare discovery | Search across professionals, organizations, specialties, services, tests and packages |
-| Discontinuous patient information | Longitudinal Health Profile, Timeline, Graph and Passport |
-| Weak continuity between providers | Explicit patient connections and controlled record sharing |
-| Disconnected institutional systems | Consent-aware interoperability adapters and exchange workflows |
-| Difficult-to-understand records | Assistive summaries and explanations with source references |
-| Unclear responsibility and trust | Verification, scoped workspaces, audit and governance |
+| Problem                            | Proposed response                                                                     |
+| ---------------------------------- | ------------------------------------------------------------------------------------- |
+| Fragmented healthcare discovery    | Search across professionals, organizations, specialties, services, tests and packages |
+| Discontinuous patient information  | Longitudinal Health Profile, Timeline, Graph and Passport                             |
+| Weak continuity between providers  | Explicit patient connections and controlled record sharing                            |
+| Disconnected institutional systems | Consent-aware interoperability adapters and exchange workflows                        |
+| Difficult-to-understand records    | Assistive summaries and explanations with source references                           |
+| Unclear responsibility and trust   | Verification, scoped workspaces, audit and governance                                 |
 
 ## 3. Mission, principles and boundaries
 
@@ -39,59 +39,66 @@ The product addresses fragmentation as a design problem: disconnected records, r
 
 ## 4. Users and participants
 
-| Participant | Primary goals |
-|---|---|
-| Individuals and patients | Discover care, manage health information, connect with providers, control sharing |
-| Authorized family members and caregivers | Support care within delegated authority |
-| Healthcare professionals | Manage professional identity, patients, encounters and authorized clinical information |
-| Healthcare organizations and facilities | Manage teams, services, workspaces, operations and integrations |
-| Diagnostics and pharmacy participants | Coordinate tests, results, medication and related services where authorized |
-| External health systems and partners | Exchange approved data through governed integrations |
-| Platform administrators | Verify participants, manage catalogues and monitor platform operations without blanket clinical access |
-| Public health and institutional stakeholders | Future approved reporting and coordination with appropriate governance |
+| Participant                                  | Primary goals                                                                                          |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Individuals and patients                     | Discover care, manage health information, connect with providers, control sharing                      |
+| Authorized family members and caregivers     | Support care within delegated authority                                                                |
+| Healthcare professionals                     | Manage professional identity, patients, encounters and authorized clinical information                 |
+| Healthcare organizations and facilities      | Manage teams, services, workspaces, operations and integrations                                        |
+| Diagnostics and pharmacy participants        | Coordinate tests, results, medication and related services where authorized                            |
+| External health systems and partners         | Exchange approved data through governed integrations                                                   |
+| Platform administrators                      | Verify participants, manage catalogues and monitor platform operations without blanket clinical access |
+| Public health and institutional stakeholders | Future approved reporting and coordination with appropriate governance                                 |
 
 ## 5. Full product portfolio
 
 The following twelve named product areas form the conceptual portfolio. Descriptions below are consolidated working definitions; they are not a verbatim reconstruction of every historical decision register. Products are capability boundaries, not twelve deployable applications.
 
-| Product | Long-term purpose | Representative capabilities |
-|---|---|---|
-| SwasthoLink Health | Personal and family health continuity | Profile, timeline, graph, passport, records, family access, sharing |
-| SwasthoLink Professional | Professional identity and participation | Professional profiles, credentials, verification, practice affiliation |
-| SwasthoLink Structure | Healthcare organizational structure | Organizations, facilities, departments, memberships, workspaces and organizational relationships |
-| SwasthoLink Provider | Provider-side healthcare operations | Patient directory, encounters, clinical records, diagnostics, prescriptions and practice workflows |
-| SwasthoLink Care | Coordinated delivery of care | Appointments, consultations, referrals, care coordination and follow-up |
-| SwasthoLink Response | Coordinated urgent and emergency response | Emergency assistance pathways, response coordination and appropriate escalation; future validated integrations |
-| SwasthoLink Access | Healthcare discovery and access | Directories, search, services, tests, packages and navigation to care |
-| SwasthoLink Finance | Healthcare financial workflows | Billing, payments, coverage and claims coordination, subject to applicable rules and partner contracts |
-| SwasthoLink Supply | Healthcare supply ecosystem | Product and supplier discovery, procurement, inventory and supply coordination |
-| SwasthoLink Connect | Governed health information exchange | External systems, connections, transformation, synchronization and exchange monitoring |
-| SwasthoLink Intelligence | Assistive healthcare intelligence | Record explanation, summaries, retrieval, document processing and reviewed clinical assistance |
-| SwasthoLink Network | Cross-participant ecosystem foundation | Trusted relationships, participation, network coordination and shared ecosystem capabilities |
+| Product                  | Long-term purpose                         | Representative capabilities                                                                                    |
+| ------------------------ | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| SwasthoLink Health       | Personal and family health continuity     | Profile, timeline, graph, passport, records, family access, sharing                                            |
+| SwasthoLink Professional | Professional identity and participation   | Professional profiles, credentials, verification, practice affiliation                                         |
+| SwasthoLink Structure    | Healthcare organizational structure       | Organizations, facilities, departments, memberships, workspaces and organizational relationships               |
+| SwasthoLink Provider     | Provider-side healthcare operations       | Patient directory, encounters, clinical records, diagnostics, prescriptions and practice workflows             |
+| SwasthoLink Care         | Coordinated delivery of care              | Appointments, consultations, referrals, care coordination and follow-up                                        |
+| SwasthoLink Response     | Coordinated urgent and emergency response | Emergency assistance pathways, response coordination and appropriate escalation; future validated integrations |
+| SwasthoLink Access       | Healthcare discovery and access           | Directories, search, services, tests, packages and navigation to care                                          |
+| SwasthoLink Finance      | Healthcare financial workflows            | Billing, payments, coverage and claims coordination, subject to applicable rules and partner contracts         |
+| SwasthoLink Supply       | Healthcare supply ecosystem               | Product and supplier discovery, procurement, inventory and supply coordination                                 |
+| SwasthoLink Connect      | Governed health information exchange      | External systems, connections, transformation, synchronization and exchange monitoring                         |
+| SwasthoLink Intelligence | Assistive healthcare intelligence         | Record explanation, summaries, retrieval, document processing and reviewed clinical assistance                 |
+| SwasthoLink Network      | Cross-participant ecosystem foundation    | Trusted relationships, participation, network coordination and shared ecosystem capabilities                   |
 
 The conceptual portfolio is retained in full even when particular products are deferred from the hackathon. Historical blueprint consolidation and approval status should be reconciled against original decision records before formal product sign-off.
 
 ## 6. Signature capabilities
 
 ### Health Profile
+
 A structured personal health overview, with source and freshness context, not a substitute for a clinical assessment. Separate self-reported information from clinician-authored and imported records.
 
 ### Health Timeline
+
 A chronological view of encounters, diagnostic results, observations, prescriptions and other authorized events. Preserve clinical event dates separately from ingestion and update timestamps.
 
 ### Health Graph
+
 A navigable view of relationships among authorized health entities and records. Graph edges represent documented relationships; they do not establish causation or diagnosis. A graph visualization does not require a separate graph database for the MVP.
 
 ### Health Passport
+
 A portable, purpose-specific summary of selected health information. Sharing requires appropriate access authorization, expiry, revocation and audit. It is not a government identity document or universal medical certification.
 
 ### Connections
+
 Explicit relationships between patients, professionals, organizations and authorized participants. Requests, acceptance and disconnection are distinct from grants of record access. External system connections are a separate interoperability concept.
 
 ### Interoperability
+
 System registration, authorized connections, exchange, mapping, validation, provenance and synchronization. FHIR is an exchange representation, not necessarily the internal business model. Support for a format must not be advertised as full standards conformance without testing.
 
 ### AI Copilot
+
 Assistive explanations, summaries and retrieval over explicitly authorized context; source-aware outputs, uncertainty, safe refusals and human review. No autonomous medical decisions.
 
 ## 7. Illustrative end-to-end journeys
@@ -103,13 +110,13 @@ Assistive explanations, summaries and retrieval over explicitly authorized conte
 
 ## 8. Application experiences
 
-| App | Audience and ownership |
-|---|---|
-| `web` | Public website, six-category discovery, profiles, platform information and ecosystem entry |
-| `account` | Central login, registration, identity, onboarding, account security and participation |
-| `portal` | Personal and family health, appointments, connections, consent, sharing and intelligence |
+| App        | Audience and ownership                                                                             |
+| ---------- | -------------------------------------------------------------------------------------------------- |
+| `web`      | Public website, six-category discovery, profiles, platform information and ecosystem entry         |
+| `account`  | Central login, registration, identity, onboarding, account security and participation              |
+| `portal`   | Personal and family health, appointments, connections, consent, sharing and intelligence           |
 | `provider` | Professional and organization workspaces, patients, clinical workflows, integrations and analytics |
-| `admin` | Restricted platform governance, verification, catalogues, audit and operational monitoring |
+| `admin`    | Restricted platform governance, verification, catalogues, audit and operational monitoring         |
 
 Public discovery does not expose private clinical records. Protected actions require server-validated identity, relevant workspace or patient scope and appropriate authority. Admin access is not unrestricted access to medical records.
 
@@ -132,13 +139,13 @@ The full vision does not mandate additional microservices or infrastructure sole
 
 ## 11. Long-term roadmap (proposed, not a delivery promise)
 
-| Stage | Outcome |
-|---|---|
-| Hackathon | Demonstrate a synthetic connected-care vertical slice with meaningful consent and interoperability |
-| Pilot readiness | Complete authentication, data model, security tests, clinical review and limited approved integrations |
-| Connected provider operations | Expand clinical, diagnostic and care coordination workflows with validated participants |
-| Ecosystem expansion | Add finance, supply, response and broader network capabilities after governance and partner validation |
-| Continuous improvement | Assess quality, accessibility, interoperability, reliability and user outcomes |
+| Stage                         | Outcome                                                                                                |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Hackathon                     | Demonstrate a synthetic connected-care vertical slice with meaningful consent and interoperability     |
+| Pilot readiness               | Complete authentication, data model, security tests, clinical review and limited approved integrations |
+| Connected provider operations | Expand clinical, diagnostic and care coordination workflows with validated participants                |
+| Ecosystem expansion           | Add finance, supply, response and broader network capabilities after governance and partner validation |
+| Continuous improvement        | Assess quality, accessibility, interoperability, reliability and user outcomes                         |
 
 ## 12. Success measures and business assumptions
 

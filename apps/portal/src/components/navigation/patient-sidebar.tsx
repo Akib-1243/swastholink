@@ -55,7 +55,11 @@ function NavGroup({
             const Icon = item.icon
               ? icons[item.icon]
               : icons["layout-dashboard"]
-            const active = isHrefNavigationActive(pathname, item.href, item.match)
+            const active = isHrefNavigationActive(
+              pathname,
+              item.href,
+              item.match
+            )
 
             return (
               <SidebarMenuItem key={item.href}>

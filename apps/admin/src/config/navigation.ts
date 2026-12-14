@@ -21,7 +21,12 @@ export const navigation = {
   ],
 
   organizations: [
-    { title: "Overview", href: routes.organizations.index, icon: "building", match: "exact" },
+    {
+      title: "Overview",
+      href: routes.organizations.index,
+      icon: "building",
+      match: "exact",
+    },
     {
       title: "Pending",
       href: routes.organizations.pending,
@@ -40,7 +45,12 @@ export const navigation = {
   ],
 
   professionals: [
-    { title: "Overview", href: routes.professionals.index, icon: "stethoscope", match: "exact" },
+    {
+      title: "Overview",
+      href: routes.professionals.index,
+      icon: "stethoscope",
+      match: "exact",
+    },
     {
       title: "Pending",
       href: routes.professionals.pending,

@@ -12,25 +12,25 @@ Build a convincing, synthetic-data demonstration of healthcare continuity: disco
 
 P0 = required for the recommended demo; P1 = supporting capability if the P0 slice is stable; P2 = reserved/deferred for later implementation. Priorities are planning recommendations, not proof of delivery.
 
-| Capability | Priority | Minimum demonstration |
-|---|---|---|
-| Identity and workspace access | P0 | Synthetic patient/provider/admin accounts, validated sessions and scoped access |
-| Public discovery | P0 | Search, category, filter, sort, pagination and detail views using synthetic catalogue |
-| Professional and organization profiles | P0 | View public profile and verification state; initiate connection |
-| Health Profile | P0 | Authorized summary of selected health records |
-| Health Timeline | P0 | Chronological events with source and timestamps |
-| Health Graph | P0 | Deterministic relationship visualization based on authorized records |
-| Health Passport | P0 | Selected summary with restricted, expiring, revocable sharing |
-| Patient Connections | P0 | Request, accept, list and disconnect; no implicit record access |
-| Consent and record sharing | P0 | Grant, deny, revoke and enforce scope server-side |
-| Provider clinical workspace | P0 | Authorized patient review, one encounter and observations/notes |
-| Diagnostic result exchange | P0 | Import synthetic FHIR payload, validate, map, persist and show provenance |
-| AI assistance | P0 | Source-aware report explanation or record summary; explicit demo mode if no real model |
-| Admin verification and audit | P0 minimal / P1 expanded | Review synthetic participants and see key demo audit events |
-| Appointments and scheduling | P1 | Minimal booking and status workflow |
-| Family health | P1 | Explicit delegated access; no assumed family authority |
-| Prescriptions and diagnostic orders | P1 | Basic records and selected provider workflows; no real prescribing |
-| Advanced analytics | P2 | Reserved boundaries; basic demo counts only if useful |
+| Capability                             | Priority                 | Minimum demonstration                                                                  |
+| -------------------------------------- | ------------------------ | -------------------------------------------------------------------------------------- |
+| Identity and workspace access          | P0                       | Synthetic patient/provider/admin accounts, validated sessions and scoped access        |
+| Public discovery                       | P0                       | Search, category, filter, sort, pagination and detail views using synthetic catalogue  |
+| Professional and organization profiles | P0                       | View public profile and verification state; initiate connection                        |
+| Health Profile                         | P0                       | Authorized summary of selected health records                                          |
+| Health Timeline                        | P0                       | Chronological events with source and timestamps                                        |
+| Health Graph                           | P0                       | Deterministic relationship visualization based on authorized records                   |
+| Health Passport                        | P0                       | Selected summary with restricted, expiring, revocable sharing                          |
+| Patient Connections                    | P0                       | Request, accept, list and disconnect; no implicit record access                        |
+| Consent and record sharing             | P0                       | Grant, deny, revoke and enforce scope server-side                                      |
+| Provider clinical workspace            | P0                       | Authorized patient review, one encounter and observations/notes                        |
+| Diagnostic result exchange             | P0                       | Import synthetic FHIR payload, validate, map, persist and show provenance              |
+| AI assistance                          | P0                       | Source-aware report explanation or record summary; explicit demo mode if no real model |
+| Admin verification and audit           | P0 minimal / P1 expanded | Review synthetic participants and see key demo audit events                            |
+| Appointments and scheduling            | P1                       | Minimal booking and status workflow                                                    |
+| Family health                          | P1                       | Explicit delegated access; no assumed family authority                                 |
+| Prescriptions and diagnostic orders    | P1                       | Basic records and selected provider workflows; no real prescribing                     |
+| Advanced analytics                     | P2                       | Reserved boundaries; basic demo counts only if useful                                  |
 
 ## 3. Full vision vs MVP
 
@@ -38,15 +38,15 @@ Health, Professional, Structure, Provider, Care, Access, Connect, Intelligence a
 
 ## 4. Fixed project topology
 
-| Layer | Count | Components |
-|---|---:|---|
-| Next.js apps | 5 | web, account, portal, provider, admin |
-| Top-level package directories | 6 | ui, api-client, auth, permissions, contracts, config |
-| Actual shared workspace packages | 7 | five functional packages plus typescript-config and eslint-config |
-| Backend services | 2 | Laravel API, private FastAPI AI |
-| Laravel domain boundaries | 13 | Listed below |
-| Laravel module boundaries | 47 | Listed below |
-| AI feature boundaries | 8 | Listed below |
+| Layer                            | Count | Components                                                        |
+| -------------------------------- | ----: | ----------------------------------------------------------------- |
+| Next.js apps                     |     5 | web, account, portal, provider, admin                             |
+| Top-level package directories    |     6 | ui, api-client, auth, permissions, contracts, config              |
+| Actual shared workspace packages |     7 | five functional packages plus typescript-config and eslint-config |
+| Backend services                 |     2 | Laravel API, private FastAPI AI                                   |
+| Laravel domain boundaries        |    13 | Listed below                                                      |
+| Laravel module boundaries        |    47 | Listed below                                                      |
+| AI feature boundaries            |     8 | Listed below                                                      |
 
 ```text
 swastholink/
@@ -85,25 +85,25 @@ Target excludes developer app, n8n, locale/i18n packages and locale route prefix
 
 The following are proposed feature boundaries, not a verified inventory or a requirement to implement every feature for the demo.
 
-| App | Proposed features | Count |
-|---|---|---:|
-| Web | home, discovery, professionals, organizations, specialties, services, tests, packages, platform, partnerships, company, support, legal | 13 |
-| Account | authentication, registration, password-recovery, email-verification, onboarding, identity, profile, participation, organizations, memberships, verification, security | 12 |
-| Portal | dashboard, healthcare, appointments, consultations, health-profile, health-timeline, health-graph, health-passport, medical-records, medical-history, diagnoses, allergies, prescriptions, diagnostics, vitals, connections, family, documents, intelligence, consent, record-sharing, settings | 22 |
-| Provider | onboarding, dashboard, workspaces, practice, credentials, patients, patient-connections, appointments, scheduling, consultations, encounters, clinical-notes, diagnoses, allergies, observations, prescriptions, diagnostics, interoperability, documents, intelligence, analytics, settings | 22 |
-| Admin | dashboard, users, professionals, organizations, verification, governance, professions, organization-types, specialties, services, tests, packages, appointments, diagnostics, interoperability, monitoring, roles, permissions, audit-logs, analytics, settings | 21 |
+| App      | Proposed features                                                                                                                                                                                                                                                                               | Count |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----: |
+| Web      | home, discovery, professionals, organizations, specialties, services, tests, packages, platform, partnerships, company, support, legal                                                                                                                                                          |    13 |
+| Account  | authentication, registration, password-recovery, email-verification, onboarding, identity, profile, participation, organizations, memberships, verification, security                                                                                                                           |    12 |
+| Portal   | dashboard, healthcare, appointments, consultations, health-profile, health-timeline, health-graph, health-passport, medical-records, medical-history, diagnoses, allergies, prescriptions, diagnostics, vitals, connections, family, documents, intelligence, consent, record-sharing, settings |    22 |
+| Provider | onboarding, dashboard, workspaces, practice, credentials, patients, patient-connections, appointments, scheduling, consultations, encounters, clinical-notes, diagnoses, allergies, observations, prescriptions, diagnostics, interoperability, documents, intelligence, analytics, settings    |    22 |
+| Admin    | dashboard, users, professionals, organizations, verification, governance, professions, organization-types, specialties, services, tests, packages, appointments, diagnostics, interoperability, monitoring, roles, permissions, audit-logs, analytics, settings                                 |    21 |
 
 Total proposed frontend feature boundaries: 90. Previous planning used 100 prioritized pages; the original structural revision reported 179 page files; the approved v1.2 revision contains 190. Neither number is the P0 delivery requirement. Reconcile individual routes before implementation; do not delete existing pages merely to meet a count.
 
 ### P0 screen families (recommended)
 
-| App | Screens / workflows |
-|---|---|
-| Web | Homepage, universal search, six discovery directories and detail patterns |
-| Account | Login, registration/onboarding, active participation and identity |
-| Portal | Dashboard, profile, timeline, graph, passport, records, diagnostic results, connections, consent/share, assistant |
+| App      | Screens / workflows                                                                                                                        |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Web      | Homepage, universal search, six discovery directories and detail patterns                                                                  |
+| Account  | Login, registration/onboarding, active participation and identity                                                                          |
+| Portal   | Dashboard, profile, timeline, graph, passport, records, diagnostic results, connections, consent/share, assistant                          |
 | Provider | Workspace selection, dashboard, patient directory/detail, connection requests, encounter, diagnostics, system connections, exchange status |
-| Admin | Dashboard, participant verification, integration monitoring, audit view |
+| Admin    | Dashboard, participant verification, integration monitoring, audit view                                                                    |
 
 Web homepage Premium Concept B was explicitly approved in conversation. Search concept is proposed, not approved. Public profile routes: professionals/[profession]/[slug], organizations/[organizationType]/[slug], specialties/[slug], services/[slug], tests/[slug], packages/[slug]. Directory and search routes should be reconciled with existing App Router pages. No locale prefixes.
 
@@ -136,14 +136,14 @@ Create folders only when useful. Shared transport and API DTOs must not be dupli
 
 ## 6. Shared packages
 
-| Package | Ownership |
-|---|---|
-| ui | Shared accessible primitives, forms, navigation, feedback, data display, styles and design tokens |
-| api-client | Typed endpoints, transport, request options, normalized errors, query serialization and server/browser entry points |
-| contracts | Shared request/response schemas, types and versioned OpenAPI artifacts aligned with real routes |
-| auth | Session integration, safe redirects, guards and request-scoped identity helpers |
-| permissions | Display-only capability checks and shared identifiers; not authoritative authorization |
-| config | Grouping only; nested TypeScript and ESLint workspaces |
+| Package     | Ownership                                                                                                           |
+| ----------- | ------------------------------------------------------------------------------------------------------------------- |
+| ui          | Shared accessible primitives, forms, navigation, feedback, data display, styles and design tokens                   |
+| api-client  | Typed endpoints, transport, request options, normalized errors, query serialization and server/browser entry points |
+| contracts   | Shared request/response schemas, types and versioned OpenAPI artifacts aligned with real routes                     |
+| auth        | Session integration, safe redirects, guards and request-scoped identity helpers                                     |
+| permissions | Display-only capability checks and shared identifiers; not authoritative authorization                              |
+| config      | Grouping only; nested TypeScript and ESLint workspaces                                                              |
 
 ```text
 packages/api-client/src/
@@ -164,22 +164,22 @@ Dependencies: contracts has no runtime workspace dependency; api-client depends 
 
 ## 7. Laravel API — 13 domains / 47 modules
 
-| Domain | Modules | Count |
-|---|---|---:|
-| Platform | Identity, Authentication, Authorization, Organizations, Memberships, Workspaces, Verification, Audit | 8 |
-| HealthcareNetwork | Patients, PatientRelationships, PatientConnections, Professionals, ProfessionalCredentials, HealthcareOrganizations, HealthcareFacilities, Specialties | 8 |
-| PersonalHealth | HealthProfiles, HealthTimeline, HealthGraph, HealthPassport, FamilyHealth | 5 |
-| Clinical | PatientRecords, Encounters, ClinicalNotes, Diagnoses, Allergies, Observations | 6 |
-| CareDelivery | Appointments, Scheduling, Consultations | 3 |
-| Diagnostics | TestCatalog, DiagnosticOrders, DiagnosticResults | 3 |
-| MedicationManagement | Prescriptions | 1 |
-| HealthcareAccess | ServiceCatalog, HealthcarePackages, Discovery | 3 |
-| Interoperability | ExternalSystems, ConnectionManagement, DataExchange, DataTransformation, Synchronization | 5 |
-| Intelligence | Assistance | 1 |
-| Privacy | ConsentManagement, RecordSharing | 2 |
-| Analytics | Dashboards | 1 |
-| SharedServices | DocumentManagement | 1 |
-| **Total** | | **47** |
+| Domain               | Modules                                                                                                                                                |  Count |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | -----: |
+| Platform             | Identity, Authentication, Authorization, Organizations, Memberships, Workspaces, Verification, Audit                                                   |      8 |
+| HealthcareNetwork    | Patients, PatientRelationships, PatientConnections, Professionals, ProfessionalCredentials, HealthcareOrganizations, HealthcareFacilities, Specialties |      8 |
+| PersonalHealth       | HealthProfiles, HealthTimeline, HealthGraph, HealthPassport, FamilyHealth                                                                              |      5 |
+| Clinical             | PatientRecords, Encounters, ClinicalNotes, Diagnoses, Allergies, Observations                                                                          |      6 |
+| CareDelivery         | Appointments, Scheduling, Consultations                                                                                                                |      3 |
+| Diagnostics          | TestCatalog, DiagnosticOrders, DiagnosticResults                                                                                                       |      3 |
+| MedicationManagement | Prescriptions                                                                                                                                          |      1 |
+| HealthcareAccess     | ServiceCatalog, HealthcarePackages, Discovery                                                                                                          |      3 |
+| Interoperability     | ExternalSystems, ConnectionManagement, DataExchange, DataTransformation, Synchronization                                                               |      5 |
+| Intelligence         | Assistance                                                                                                                                             |      1 |
+| Privacy              | ConsentManagement, RecordSharing                                                                                                                       |      2 |
+| Analytics            | Dashboards                                                                                                                                             |      1 |
+| SharedServices       | DocumentManagement                                                                                                                                     |      1 |
+| **Total**            |                                                                                                                                                        | **47** |
 
 ```text
 services/api/app/Modules/<Domain>/<Module>/
@@ -226,18 +226,18 @@ Local proposed ports: web 3000, account 3001, portal 3002, provider 3003, admin 
 
 ## 12. Hackathon demonstration script
 
-| Step | Expected observable outcome |
-|---|---|
-| 1. Search synthetic catalogue | Six categories supported; public profile visible |
-| 2. Login as synthetic patient | Validated session and correct portal access |
-| 3. Connect to synthetic provider | Pending then accepted relationship |
-| 4. Provider tries to read record before grant | Access denied despite accepted connection |
-| 5. Patient grants limited access | Authorized provider can read selected data only |
-| 6. Provider creates an encounter/observation | Patient timeline reflects persisted, sourced entry |
+| Step                                                 | Expected observable outcome                                 |
+| ---------------------------------------------------- | ----------------------------------------------------------- |
+| 1. Search synthetic catalogue                        | Six categories supported; public profile visible            |
+| 2. Login as synthetic patient                        | Validated session and correct portal access                 |
+| 3. Connect to synthetic provider                     | Pending then accepted relationship                          |
+| 4. Provider tries to read record before grant        | Access denied despite accepted connection                   |
+| 5. Patient grants limited access                     | Authorized provider can read selected data only             |
+| 6. Provider creates an encounter/observation         | Patient timeline reflects persisted, sourced entry          |
 | 7. Simulated external system sends diagnostic bundle | Valid import shown with provenance; invalid import rejected |
-| 8. View profile, graph and passport | Consistent authorized record projections |
-| 9. Ask assistant to explain the result | Source-aware response with limitations and review guidance |
-| 10. Revoke grant and review audit | Subsequent provider read denied; audit records outcomes |
+| 8. View profile, graph and passport                  | Consistent authorized record projections                    |
+| 9. Ask assistant to explain the result               | Source-aware response with limitations and review guidance  |
+| 10. Revoke grant and review audit                    | Subsequent provider read denied; audit records outcomes     |
 
 ## 13. Definition of done
 
@@ -266,4 +266,5 @@ Inspected `swastholink-mvp-complete-structure.zip` documentation: README, archit
 No source code was changed by authoring this scope document. Historical decision-register completeness and regulatory conformance are not verified.
 
 ## Revised MVP scope v1.2 — R01–R10
+
 190 frontend routes (179 original plus 11 approved entries); ten navigation hubs and a scoped consultation list. No new business API, domain, module, AI feature or business table. Existing API contract remains authoritative; consultation SDK aligned to `/api/v1/consultations` and documented complete action. Backend route registration, policy, DTO and integration tests remain open. No dedicated demo functionality.

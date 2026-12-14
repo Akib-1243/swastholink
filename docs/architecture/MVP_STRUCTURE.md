@@ -3,11 +3,13 @@
 **Status:** Proposed implementation specification, not proof of implementation. Existing approved decisions take precedence; unresolved items require reconciliation before release.
 
 ## Inventory and target conventions
+
 Source: latest complete-structure archive. The following 2789 file paths are archive entries, not working-feature assertions. The historical full archive is reference only and must not replace the MVP. Canonical top-level architecture: five apps (web, account, portal, provider, admin), packages/ui, api-client, auth, permissions, contracts, config/typescript-config, config/eslint-config, and services/api and ai. No developer, locale, i18n or n8n. Root infrastructure removal is a requested target; preserve useful deployment configuration by relocating it before deleting obsolete paths. No source files changed by this documentation.
 
 Feature convention: `components/`, `api/`, `hooks/`, `schemas/`, `types/`, `utils/`, optional `services/` for genuine orchestration, optional `stores/`, selective `index.ts`. Avoid empty boilerplate. API client uses `endpoints/`, `transport/`, `errors/`, optional query utilities. Laravel uses `Modules/<Domain>/<Module>` with layers only when needed. FastAPI uses `features/<feature>`.
 
 ## Complete source path inventory
+
 ```text
 .dockerignore
 .editorconfig
@@ -2801,4 +2803,5 @@ turbo.json
 ```
 
 ## Revised MVP scope v1.2 — R01–R10
+
 190 frontend routes (179 original plus 11 approved entries); ten navigation hubs and a scoped consultation list. No new business API, domain, module, AI feature or business table. Existing API contract remains authoritative; consultation SDK aligned to `/api/v1/consultations` and documented complete action. Backend route registration, policy, DTO and integration tests remain open. No dedicated demo functionality.
