@@ -1,4 +1,7 @@
 <?php
+
 namespace App\Modules\Platform\Verification\Providers;
 
-final class AdministrationServiceProvider extends \Illuminate\Support\ServiceProvider {}
+use Illuminate\Support\ServiceProvider;
+
+final class AdministrationServiceProvider extends ServiceProvider {}

@@ -19,9 +19,10 @@ final class SyntheticCatalogue
         $result = [];
         foreach ($examples as $i => [$type, $title, $description]) {
             if (($category === null || $type === $category) && ($query === '' || stripos($title.' '.$description, $query) !== false)) {
-                $result[] = ['id' => 'demo-'.($i+1), 'category' => $type, 'title' => $title, 'description' => $description];
+                $result[] = ['id' => 'demo-'.($i + 1), 'category' => $type, 'title' => $title, 'description' => $description];
             }
         }
+
         return $result;
     }
 }

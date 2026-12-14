@@ -1,6 +1,9 @@
 from secrets import compare_digest
+
 from fastapi import Header, HTTPException
+
 from app.core.config import settings
+
 
 def require_service_token(authorization: str = Header(default="")) -> None:
     if not settings.service_token:

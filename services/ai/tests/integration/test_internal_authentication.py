@@ -1,5 +1,6 @@
 from fastapi import Depends, FastAPI
 from fastapi.testclient import TestClient
+
 from app.core.config import settings
 from app.core.security import require_service_token
 

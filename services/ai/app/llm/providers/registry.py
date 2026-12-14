@@ -1,5 +1,6 @@
 from app.llm.providers.base import LanguageProvider
 
+
 class ProviderRegistry:
     def __init__(self):
         self._providers: dict[str, LanguageProvider] = {}

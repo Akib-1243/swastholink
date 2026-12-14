@@ -1,2 +1,3 @@
 <?php
-return ['enabled'=>false];
+
+return ['enabled' => false];

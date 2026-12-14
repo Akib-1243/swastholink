@@ -1,10 +1,12 @@
-from fastapi.testclient import TestClient
-from app.main import app
-from app.core.security import require_service_token
-from app.core import security
 from types import SimpleNamespace
+
 import pytest
 from fastapi import HTTPException
+from fastapi.testclient import TestClient
+
+from app.core import security
+from app.core.security import require_service_token
+from app.main import app
 
 
 def test_health_headers():

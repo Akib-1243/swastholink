@@ -1,3 +1,7 @@
 <?php
+
 namespace App\Modules\Platform\Identity\Providers;
-class IdentityServiceProvider extends \Illuminate\Support\ServiceProvider {}
+
+use Illuminate\Support\ServiceProvider;
+
+class IdentityServiceProvider extends ServiceProvider {}
