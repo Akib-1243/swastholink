@@ -1,3 +1,96 @@
 <?php
 
-// Planned scaffold; not implemented.
+declare(strict_types=1);
+
+namespace App\Modules\Platform\Authentication\Services;
+
+use App\Modules\Platform\Authentication\Enums\AccountRecoveryStatus;
+use App\Modules\Platform\Identity\Models\User;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Str;
+
+/**
+ * Orchestrates password recovery.
+ *
+ * Recovery responses are enumeration-safe: the caller cannot distinguish an
+ * unknown address from an inactive account, and the same response is returned
+ * in both cases.
+ */
+final class AccountRecoveryService
+{
+    /**
+     * Issue a recovery token when the address maps to an active account.
+     *
+     * @return bool True when a token was actually issued.
+     */
+    public function requestRecovery(string $email): bool
+    {
+        $normalizedEmail = $this->normalize($email);
+        $user = User::query()->whereRaw('LOWER(email) = ?', [$normalizedEmail])->first();
+
+        if (! $user instanceof User) {
+            return false;
+        }
+
+        if ($user->status !== 'active') {
+            return false;
+        }
+
+        Password::broker()->createToken($user);
+
+        return true;
+    }
+
+    /**
+     * Consume a recovery token and rotate the password.
+     *
+     * Every persisted session for the account is invalidated by bumping the
+     * session epoch, so a token reset also revokes previously issued sessions.
+     */
+    public function resetPassword(string $email, string $token, string $password): bool
+    {
+        $normalizedEmail = $this->normalize($email);
+        $user = User::query()->whereRaw('LOWER(email) = ?', [$normalizedEmail])->first();
+
+        if (! $user instanceof User) {
+            return false;
+        }
+
+        if (! Password::broker()->tokenExists($user, $token)) {
+            return false;
+        }
+
+        $nextEpoch = ((int) $user->session_epoch) + 1;
+
+        DB::transaction(function () use ($user, $password, $nextEpoch): void {
+            $user->update([
+                'password' => $password,
+                'session_epoch' => $nextEpoch,
+            ]);
+
+            Password::broker()->deleteToken($user);
+
+            if (config('session.driver') === 'database') {
+                DB::table((string) config('session.table', 'sessions'))
+                    ->where('user_id', $user->id)
+                    ->delete();
+            }
+        });
+
+        return true;
+    }
+
+    /**
+     * The status a recovery attempt will report to the caller.
+     */
+    public function statusFor(bool $succeeded): AccountRecoveryStatus
+    {
+        return $succeeded ? AccountRecoveryStatus::Completed : AccountRecoveryStatus::Failed;
+    }
+
+    private function normalize(string $email): string
+    {
+        return Str::lower(trim($email));
+    }
+}

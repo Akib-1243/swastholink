@@ -5,17 +5,19 @@ declare(strict_types=1);
 namespace App\Modules\Platform\Authentication\Controllers;
 
 use App\Modules\Platform\Audit\Services\AuditService;
+use App\Modules\Platform\Authentication\Actions\CompleteAccountRecovery;
+use App\Modules\Platform\Authentication\Actions\RequestAccountRecovery;
 use App\Modules\Platform\Authentication\Requests\ForgotPasswordRequest;
 use App\Modules\Platform\Authentication\Requests\ResetPasswordRequest;
 use App\Modules\Platform\Identity\Models\User;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 
 final class RecoveryController
 {
     public function __construct(
+        private readonly RequestAccountRecovery $requestRecovery,
+        private readonly CompleteAccountRecovery $completeRecovery,
         private readonly AuditService $audit,
     ) {}
 
@@ -25,8 +27,9 @@ final class RecoveryController
         $normalizedEmail = Str::lower(trim((string) $validated['email']));
         $user = User::query()->whereRaw('LOWER(email) = ?', [$normalizedEmail])->first();
 
-        if ($user instanceof User && $user->status === 'active') {
-            Password::broker()->createToken($user);
+        $issued = $this->requestRecovery->handle((string) $validated['email']);
+
+        if ($issued && $user instanceof User) {
             $this->audit->record($request, 'auth.password.forgot', 'user', (string) $user->id, 'success', $user->id);
         } else {
             $this->audit->record($request, 'auth.password.forgot', 'user', null, 'ignored', null, null, 'nonexistent_or_inactive');
@@ -44,7 +47,15 @@ final class RecoveryController
         $normalizedEmail = Str::lower(trim((string) $validated['email']));
         $user = User::query()->whereRaw('LOWER(email) = ?', [$normalizedEmail])->first();
 
-        if (! $user instanceof User || ! Password::broker()->tokenExists($user, (string) $validated['token'])) {
+        $status = $this->completeRecovery->handle(
+            (string) $validated['email'],
+            (string) $validated['token'],
+            (string) $validated['password'],
+        );
+
+        $reset = $status->isCompleted();
+
+        if (! $reset) {
             $this->audit->record($request, 'auth.password.reset', 'user', $user instanceof User ? (string) $user->id : null, 'denied', null, null, 'invalid_token');
 
             return response()->json([
@@ -56,21 +67,7 @@ final class RecoveryController
             ], 422);
         }
 
-        $nextEpoch = ((int) $user->session_epoch) + 1;
-        $user->update([
-            'password' => (string) $validated['password'],
-            'session_epoch' => $nextEpoch,
-        ]);
-
-        Password::broker()->deleteToken($user);
-
-        if (config('session.driver') === 'database') {
-            DB::table((string) config('session.table', 'sessions'))
-                ->where('user_id', $user->id)
-                ->delete();
-        }
-
-        $this->audit->record($request, 'auth.password.reset', 'user', (string) $user->id, 'success', $user->id);
+        $this->audit->record($request, 'auth.password.reset', 'user', $user instanceof User ? (string) $user->id : null, 'success', $user?->id);
 
         return response()->json(['status' => 'ok']);
     }

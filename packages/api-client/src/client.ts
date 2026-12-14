@@ -73,9 +73,9 @@ export function createClient(config: ApiClientConfig) {
     platform: {
       auth: createPlatformAuthEndpoints(transport, csrf),
       identity: createPlatformIdentityEndpoints(transport, csrf),
-      organizations: createPlatformOrganizationsEndpoints(transport),
+      organizations: createPlatformOrganizationsEndpoints(transport, csrf),
       memberships: createPlatformMembershipsEndpoints(transport, csrf),
-      workspaces: createPlatformWorkspacesEndpoints(transport),
+      workspaces: createPlatformWorkspacesEndpoints(transport, csrf),
       verification: createPlatformVerificationEndpoints(transport, csrf),
       audit: createPlatformAuditEndpoints(transport),
     },

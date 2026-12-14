@@ -4,14 +4,23 @@ declare(strict_types=1);
 
 namespace App\Modules\Platform\Organizations\Controllers;
 
+use App\Modules\Platform\Audit\Services\AuditService;
 use App\Modules\Platform\Identity\Models\User;
 use App\Modules\Platform\Organizations\Models\Organization;
+use App\Modules\Platform\Organizations\Policies\OrganizationPolicy;
+use App\Modules\Platform\Organizations\Requests\UpdateOrganizationRequest;
 use App\Modules\Platform\Organizations\Resources\OrganizationResource;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 final class OrganizationController
 {
+    public function __construct(
+        private readonly OrganizationPolicy $policy,
+        private readonly AuditService $audit,
+    ) {}
+
     public function index(Request $request): JsonResponse
     {
         /** @var User $user */
@@ -33,5 +42,53 @@ final class OrganizationController
                 'total' => $paginator->total(),
             ],
         ]);
+    }
+
+    public function show(Request $request, string $id): JsonResponse
+    {
+        $organization = $this->findOrFail($id);
+
+        /** @var User $user */
+        $user = $request->user();
+
+        if (! $this->policy->view($user, $organization)) {
+            abort(403, 'Not authorized to view this organization.');
+        }
+
+        return response()->json((new OrganizationResource($organization))->resolve($request));
+    }
+
+    public function update(UpdateOrganizationRequest $request, string $id): JsonResponse
+    {
+        $organization = $this->findOrFail($id);
+        $validated = $request->validated();
+
+        /** @var User $user */
+        $user = $request->user();
+
+        if (! $this->policy->update($user, $organization)) {
+            abort(403, 'Not authorized to manage this organization.');
+        }
+
+        $organization->update(['name' => trim((string) $validated['name'])]);
+
+        $this->audit->record($request, 'organization.update', 'organization', $organization->id, 'success', $user->id);
+
+        return response()->json((new OrganizationResource($organization->refresh()))->resolve($request));
+    }
+
+    private function findOrFail(string $id): Organization
+    {
+        if (! Str::isUuid($id)) {
+            abort(404, 'Organization not found.');
+        }
+
+        $organization = Organization::query()->find($id);
+
+        if (! $organization instanceof Organization) {
+            abort(404, 'Organization not found.');
+        }
+
+        return $organization;
     }
 }

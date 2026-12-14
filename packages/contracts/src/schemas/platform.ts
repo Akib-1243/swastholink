@@ -85,3 +85,22 @@ export const enrollOrganizationInputSchema = z.object({
     })
     .optional(),
 })
+
+export const updateOrganizationInputSchema = z.object({
+  name: z.string().trim().min(1).max(150),
+})
+
+export const updateWorkspaceInputSchema = z.object({
+  name: z.string().trim().min(1).max(150),
+})
+
+export const createMembershipInputSchema = z.object({
+  workspaceId: z.string().trim().uuid(),
+  userId: z.coerce.number().int().positive(),
+  roleCode: z.string().trim().min(1).max(64),
+})
+
+export const revokeMembershipInputSchema = z.object({
+  reasonCode: z.string().trim().min(1).max(64),
+})
+
