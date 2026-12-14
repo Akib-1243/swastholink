@@ -41,6 +41,25 @@ final class DocumentStorageTest extends TestCase
         $storage->write($id, "%PDF-1.7\nother\n%%EOF");
     }
 
+    public function test_replay_keeps_recorded_disk_after_default_changes(): void
+    {
+        $id = (string) Str::uuid();
+        $storage = new DocumentStorage;
+        $storage->write($id, self::PDF);
+        DB::table('private_object_writes')->where('id', $id)->update(['finalized_at' => null]);
+        config(['filesystems.documents' => 'r2', 'filesystems.disks.r2.endpoint' => null]);
+        $storage->write($id, self::PDF);
+        $this->assertSame(self::PDF, $storage->read($id));
+        $this->assertDatabaseHas('private_object_writes', ['id' => $id, 'disk' => 'local']);
+    }
+
+    public function test_legacy_disk_cannot_receive_new_objects(): void
+    {
+        config(['filesystems.documents' => 'supabase']);
+        $this->expectException(LogicException::class);
+        (new DocumentStorage)->write((string) Str::uuid(), self::PDF);
+    }
+
     public function test_interrupted_finalization_only_recovers_verified_bytes(): void
     {
         $id = (string) Str::uuid();

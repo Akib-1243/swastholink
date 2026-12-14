@@ -115,3 +115,162 @@ Input files: 2816; delivered files: 2803; modified: 54; added: 0; removed: 13. O
 | Modified | `tests/integration/native-routing.test.mjs` |
 | Modified | `tests/integration/recovery.mjs` |
 | Modified | `tests/integration/warm-reads.mjs` |
+
+## Historical developer tooling and CI revision (superseded)
+
+Baseline: `swastholink-hackathon-mvp-clean.zip`. Merged the five files from the final GitHub CI archive; added restricted OAuth `.mcp.json`, `NEON_AGENT_SETUP.md`, and AI runtime-grants SQL. Updated the existing README, AGENTS, configuration/deployment/development/architecture/status guides and native routing tests. No application page, business module, existing migration, lockfile or API contract was changed in this delivery. No separate planning directory or legacy orchestration was added. The CLI and agent skills are deliberately not application dependencies.
+
+| Check | Result in this delivery |
+|---|---|
+| Official Neon setup instructions | Retrieved and reviewed |
+| `neon --version` | Not installed |
+| `npm install -g neon@latest` | Failed: EAI_AGAIN registry.npmjs.org |
+| Neon browser sign-in | Not started: CLI unavailable |
+| Official plugin/skills and MCP installation | Blocked; client must authenticate and load the prepared project config |
+| MCP JSON configuration and static restrictions | Passed; real project ID and reader role still required |
+| Native routing/inventory/MCP/extension SDK checks | 22 passed, 0 failed |
+| pgvector adapter unit checks | 9 passed, 0 failed (mock database) |
+| JSON, YAML and Python AST | Parsed successfully |
+| Existing pages | 190/190 byte-identical |
+| Existing lockfiles | Unchanged |
+| pnpm availability | Blocked: package registry DNS failure; Node 22.16.0 instead of required 24+ |
+| Composer / Python 3.14 | Unavailable; framework checks blocked |
+| GitHub Actions execution and full application builds | Not executed |
+| Live Neon, pgvector SQL, R2, AI, authentication and cloud deployment | Not verified |
+
+The optional developer tooling described in this historical section was never authenticated and has been removed in the latest revision. No credentials were requested or included. The original production-origin guard remains enforced; do not enable production deployment yet. The existing pgvector adapter still needs a locked driver and authorized workflow integration. Rollback: restore the unchanged clean input archive or previous tested Git revision, not a destructive database rollback. This delivery preserves the earlier release blockers.
+
+## Historical R2 S3 compatibility revision
+
+Baseline: `SwasthoLink-Hackathon-MVP-Neon.zip` (the immediately preceding full archive). This revision changes storage transport and its verification, not the unverified production-origin boundary or AI features.
+
+- R2 uploads use the existing AWS SDK and the account S3 endpoint, with create-only `IfNoneMatch`, private/no-store metadata, and supported Content-MD5. The existing SHA-256 read verification remains. No ACL or object-lock headers, Worker bindings, Wrangler or additional runtime services are introduced.
+- New document writes allow local or R2 only; existing legacy disk records remain readable through their recorded disk. Replays resolve the recorded operation before validating a newly selected default disk. The ledger schema and HTTP contracts are unchanged.
+- Added an opt-in `storage:r2-check --confirm-synthetic` Artisan command that writes, reads and deletes only a randomly named synthetic smoke object. It does not exercise patient authorization, and was not executed against a live bucket. Review the deployment guide for cleanup of uncertain synthetic writes.
+- Added a dependency-independent R2 contract test in the Laravel CI job and framework regression cases for disk migration/replay. No dependency or lockfile changes were necessary.
+
+| Check executed this revision | Result |
+|---|---|
+| `php tests/integration/r2-contract.php` | 19 checks passed (configuration and request arguments, no network/SDK serialization) |
+| Native routing, inventory and SDK Node tests | 22 passed |
+| pgvector adapter unittest | 9 passed (mocked DB) |
+| PHP syntax | 1,005 files passed |
+| CI/Render YAML and MCP JSON | Parsed |
+| Laravel `artisan test --filter=DocumentStorageTest` | Failed to start: missing vendor/autoload.php and Composer |
+| Full framework builds/tests and GitHub Actions | Not run; required dependencies/toolchain remain unavailable |
+| Live R2, Neon, and AI/RAG | Not verified; credentials not provided, AI integration incomplete |
+| Production cutover | Blocked by existing origin guard and unverified authentication/security integration |
+
+Use the preceding unchanged ZIP for source rollback; no cloud operations, bucket changes, migrations or live deployment were performed. Do not disable existing security checks. Use synthetic data only. Official references: https://developers.cloudflare.com/r2/api/s3/api/ and https://developers.cloudflare.com/r2/get-started/s3/ .
+
+Archive comparison: 2811 baseline files; 2813 final files; 11 modified, 2 added, 0 removed; 190 page files byte-identical. All dependency lockfiles byte-identical.
+
+Modified:
+- `.github/workflows/ci.yml`
+- `AGENTS.md`
+- `README.md`
+- `docs/development/CONFIGURATION.md`
+- `docs/development/DEPLOYMENT_GUIDE.md`
+- `docs/development/VERIFICATION_REPORT.md`
+- `docs/mvp/IMPLEMENTATION_STATUS.md`
+- `services/api/.env.example`
+- `services/api/app/Integrations/Storage/DocumentStorage.php`
+- `services/api/routes/console.php`
+- `services/api/tests/Feature/Storage/DocumentStorageTest.php`
+
+Added:
+- `services/api/app/Integrations/Storage/R2Settings.php`
+- `tests/integration/r2-contract.php`
+
+
+---
+
+# SwasthoLink — Neon configuration fix verification
+
+## Scope
+Baseline: `SwasthoLink-Hackathon-MVP-R2-Fixed.zip`. The screenshot identifies the default `production` branch, Primary compute, `neondb` database and `neondb_owner` role. It does not identify a connection endpoint, password, project ID, current schema or privileges. This change is a repository configuration/setup revision, not a live deployment or database migration. Use only isolated synthetic data.
+
+## Changes
+- Render defaults to `neondb` and `swastholink_api`; provider-issued direct host and runtime password remain unset, verified TLS retained. Local defaults and CI database unchanged.
+- Added one-time SQL role bootstrap (no credentials) and read-only runtime check. Grant scripts reject elevated/login-owner targets, direct role membership, ownership of application objects and public schema CREATE privileges. AI role receives schema USAGE for the vector extension without a general public-table grant. These checks are selected safeguards, not a complete authorization audit. SQL was not executed against PostgreSQL.
+- Existing deployment/configuration/agent guides updated for owner-only migrations, separate runtime roles, direct connection and explicit setup. No new planning hierarchy or gateway infrastructure.
+- Added configuration regression test; R2 adapter, GitHub CI, existing migrations, dependency locks and page source preserved.
+
+## Actual checks
+| Check | Outcome |
+|---|---|
+| Node standalone routing, inventory, SDK and config tests | 23 passed with `node --experimental-strip-types --test ...` (Node 22.16.0). Initial run without flag failed on .ts loader; rerun passed. Node 24+ remains required for project builds. |
+| R2 contract PHP checks | 19 passed |
+| pgvector adapter unit checks | 9 passed (mock connections; 7 subtests), using pytest without unrelated conftest |
+| Render YAML parsing and target database values | Passed |
+| Page inventory | 190 original page files byte-identical |
+| Database role SQL, vector SQL and TLS connection | Not executed: no psql, no credentials or live connection |
+| Full frontend builds, Laravel/FastAPI framework tests | Not executed in this change; existing toolchain/dependency blockers remain |
+| Live R2, Neon OAuth/skills, RAG, Vercel/Render deployment | Not verified |
+| Production origin guard migration | Blocked; existing enforcement retained |
+
+The new SQL files require owner review and execution only in the synthetic database. The one-time bootstrap deliberately fails on duplicate roles; review existing roles rather than resetting them. Do not deploy by weakening origin authentication. Keep the known working prior archive/deployment for rollback; do not destructively roll back a database or delete storage objects. No credentials were embedded or requested.
+
+## File inventory
+
+Modified (before this report):
+- `AGENTS.md`
+- `README.md`
+- `docs/development/CONFIGURATION.md`
+- `docs/development/DEPLOYMENT_GUIDE.md`
+- `docs/development/NEON_AGENT_SETUP.md`
+- `docs/mvp/IMPLEMENTATION_STATUS.md`
+- `render.yaml`
+- `services/ai/scripts/pgvector-runtime-grants.sql`
+- `services/api/.env.example`
+- `services/api/database/runtime-grants.sql`
+- `tests/integration/native-routing.test.mjs`
+
+Added:
+- `services/api/database/neon-roles.sql`
+- `services/api/database/neon-runtime-check.sql`
+
+No existing files removed. The existing verification report is also appended with this revision.
+
+
+---
+
+# Final MVP cleanup — verification
+
+Baseline: `SwasthoLink-Hackathon-MVP-Neon-DB-Fixed.zip`.
+
+Removed optional developer database tooling only. Neon PostgreSQL, pgvector, restricted Laravel and FastAPI runtime roles, private R2 integration, CI, existing business features and standard AGENTS/CLAUDE guidance remain. The database bootstrap now creates only the two runtime roles. Existing cloud roles or account permissions were not modified; if a redundant role was previously provisioned, review its dependencies and privileges separately before revoking or deleting it. No cloud credentials are included in these changes.
+
+## Tests executed
+
+| Check | Result |
+|---|---|
+| Node routing, inventory, SDK and configuration tests (Node 22.16.0 with experimental type stripping) | 23 passed |
+| PHP standalone R2 contract checks | 19 passed |
+| Python vector adapter tests (mock connections; isolated from project conftest) | 9 passed, 7 subtests passed |
+| Archive integrity, preservation and active developer-tool reference checks | Passed |
+| Full framework builds, locked dependency installation and CI execution | Not executed in this revision |
+| Actual Neon SQL/TLS, R2 operations and full RAG | Not verified |
+| Production native routing and origin-security migration | Blocked; existing guard retained |
+
+The repository remains a hackathon MVP candidate, not a verified deployment. Previous historical test evidence is retained and does not represent current live verification. Do not enable production deployment until the existing security and integration gates pass. Use synthetic data only. Restore the baseline ZIP for source rollback; no database or storage rollback was performed.
+
+## Changed-file inventory
+
+Removed (2):
+- `.mcp.json`
+- `docs/development/NEON_AGENT_SETUP.md`
+
+Modified (10):
+- `AGENTS.md`
+- `README.md`
+- `docs/architecture/ARCHITECTURE_DECISIONS.md`
+- `docs/development/CONFIGURATION.md`
+- `docs/development/DEPLOYMENT_GUIDE.md`
+- `docs/development/DEVELOPMENT_GUIDE.md`
+- `docs/development/VERIFICATION_REPORT.md`
+- `docs/mvp/IMPLEMENTATION_STATUS.md`
+- `services/api/database/neon-roles.sql`
+- `tests/integration/native-routing.test.mjs`
+
+All 190 page files and existing dependency lockfiles are byte-identical to the baseline. No new files were added inside the repository.

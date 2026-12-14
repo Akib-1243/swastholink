@@ -56,7 +56,7 @@ swastholink/
 └── README.md
 ```
 
-Six top-level package directories, seven actual workspace packages; config is grouping only. Supporting Postgres, Redis, queue worker, scheduler and migration jobs are not additional product services. Keep service Dockerfiles with owners and shared Compose at root. No cross-app imports. Preserve unrelated implemented source and route history; remove obsolete code only after consumers and tests have been reconciled.
+Six top-level package directories, seven actual workspace packages; config is grouping only. Supporting Postgres, Redis, queue worker, scheduler and migration jobs are not additional product services. Keep only backend service Dockerfiles; use native development servers. No cross-app imports. Preserve unrelated implemented source and route history; remove obsolete code only after consumers and tests have been reconciled.
 
 ## 5. Technology stack and version policy
 
@@ -347,7 +347,7 @@ Official documentation to consult during implementation: https://nextjs.org/docs
 
 ## 23. Known blockers and decisions requiring verification
 
-Current archive has a structural foundation and selected rewritten packages; prior documents report disabled/reserved business routes, fail-closed authentication, synthetic discovery and unverified live clinical/FHIR/AI integration. Full dependency installation, actual route registration, production builds and runtime tests are not verified here. Existing Compose infrastructure and framework locale defaults may differ from target cleanup policy; reconcile references first. Versions in section 5 may be unavailable or incompatible, and AI lockfile status needs inspection. Authentication transport, wire error envelope, exact database schema, model provider, deployment environment and production compliance are recommendations or unresolved decisions, not established implementation. No code or ZIP was changed by this guide.
+Current archive has a structural foundation and selected rewritten packages; prior documents report disabled/reserved business routes, fail-closed authentication, synthetic discovery and unverified live clinical/FHIR/AI integration. Full dependency installation, actual route registration, production builds and runtime tests are not verified here. Legacy orchestration files are excluded from the current candidate; framework locale defaults are not product localization. Versions in section 5 may be unavailable or incompatible, and AI lockfile status needs inspection. Authentication transport, wire error envelope, exact database schema, model provider, deployment environment and production compliance are recommendations or unresolved decisions, not established implementation. No code or ZIP was changed by this guide.
 
 ## Approved D01–D20 implementation baseline (2026-12-14)
 

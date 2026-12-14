@@ -22,9 +22,19 @@ final class DocumentStorage
     {
         $this->checkOperation($operationId);
         $mime = $this->validateContent($bytes);
-        $disk = config('filesystems.documents');
-        $store = $this->disk($disk);
         $digest = hash('sha256', $bytes);
+        // Replays use the recorded disk even after a deployment changes the default.
+        $existing = DB::table('private_object_writes')->where('id', $operationId)->first();
+        if ($existing) {
+            $this->replay($operationId, $existing, $digest);
+
+            return;
+        }
+        $disk = config('filesystems.documents');
+        if (! in_array($disk, ['local', 'r2'], true)) {
+            throw new LogicException('Unsupported private disk.');
+        }
+        $store = $this->disk($disk);
         $key = 'versions/'.Str::uuid();
         $created = DB::table('private_object_writes')->insertOrIgnore([
             'id' => $operationId, 'disk' => $disk, 'object_key' => $key,
@@ -34,13 +44,7 @@ final class DocumentStorage
 
         if ($created !== 1) {
             $existing = DB::table('private_object_writes')->where('id', $operationId)->first();
-            if (! $existing || ! hash_equals($existing->sha256, $digest)) {
-                throw new LogicException('Conflicting document version.');
-            }
-            // A replay must never overwrite an object after an uncertain outcome.
-            if ($existing->finalized_at === null) {
-                $this->reconcile($operationId);
-            }
+            $this->replay($operationId, $existing, $digest);
 
             return;
         }
@@ -51,12 +55,9 @@ final class DocumentStorage
             if (! $store instanceof AwsS3V3Adapter) {
                 throw new LogicException('Invalid R2 storage adapter.');
             }
-            $store->getClient()->putObject([
-                'Bucket' => config('filesystems.disks.r2.bucket'),
-                'Key' => $key,
-                'Body' => $bytes,
-                'ContentType' => $mime,
-            ]);
+            $store->getClient()->putObject(R2Settings::putArguments(
+                config('filesystems.disks.r2.bucket'), $key, $bytes, $mime,
+            ));
         } elseif (! $store->put($key, $bytes, ['visibility' => 'private', 'ContentType' => $mime])) {
             throw new RuntimeException('Document write pending reconciliation.');
         }
@@ -83,6 +84,17 @@ final class DocumentStorage
         return $this->verifiedBytes($row);
     }
 
+    private function replay(string $operationId, ?object $existing, string $digest): void
+    {
+        if (! $existing || ! hash_equals($existing->sha256, $digest)) {
+            throw new LogicException('Conflicting document version.');
+        }
+        // Never overwrite after an uncertain outcome.
+        if ($existing->finalized_at === null) {
+            $this->reconcile($operationId);
+        }
+    }
+
     private function checkOperation(string $id): void
     {
         if (! Str::isUuid($id) || DB::transactionLevel() !== 0) {
@@ -93,12 +105,7 @@ final class DocumentStorage
     private function disk(string $name): Filesystem
     {
         if ($name === 'r2') {
-            $config = config('filesystems.disks.r2');
-            if (! preg_match('#\Ahttps://[a-f0-9]{32}(?:\.(?:eu|fedramp))?\.r2\.cloudflarestorage\.com/?\z#i', (string) $config['endpoint'])
-                || ! preg_match('/\A[a-z0-9][a-z0-9-]{1,61}[a-z0-9]\z/', (string) $config['bucket'])
-                || ! $config['key'] || ! $config['secret'] || $config['region'] !== 'auto') {
-                throw new LogicException('Private R2 storage is not configured.');
-            }
+            R2Settings::validate(config('filesystems.disks.r2', []));
         } elseif ($name === 'supabase') {
             $config = config('filesystems.disks.supabase');
             if (! preg_match('#\Ahttps://[a-z0-9.-]+/storage/v1/s3/?\z#i', (string) $config['endpoint'])

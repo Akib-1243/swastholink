@@ -227,3 +227,15 @@ _চিন্তা · সৃষ্টি · পরিবর্তন_
 ## Approved MVP refinement (2026-12-14)
 
 The latest approved scope is exactly 190 frontend page files (179 original + 11 approved R01–R10 additions), original 13 Laravel domains / 47 modules, 8 FastAPI features, 62 business-table definitions and 190 Laravel + 9 FastAPI business-operation baseline. Backend supporting operations may be retained when necessary; see [MVP routes](docs/api/MVP_ROUTES.md). Dedicated demo endpoints, pages, Compose overlay and default demo accounts are excluded. Historical full-project inventories are reference only. This approved change supersedes conflicting earlier demo or blanket no-removal instructions for the explicitly reconciled files. Consult the [verification report](docs/development/VERIFICATION_REPORT.md) for actual evidence; planned or scaffolded functionality is not complete.
+
+## Native CI/CD
+
+The included `.github/workflows/ci.yml` runs frontend, Laravel and FastAPI checks with disposable test settings. Vercel and Render handle native Git deployments. No separate deploy/release workflow is required. Production auto-deploy must remain disabled until the [release gates](docs/development/VERIFICATION_REPORT.md) pass.
+
+### R2 storage verification
+
+Private document storage uses the existing S3-compatible Laravel adapter. No Worker binding or Wrangler is required. See [R2 deployment instructions](docs/development/DEPLOYMENT_GUIDE.md#2-private-r2). From `services/api`, after setting isolated bucket credentials, run `php artisan storage:r2-check --confirm-synthetic`. This is a transport-only smoke check; the full release remains gated by the verification report.
+
+### Neon Database
+
+**Neon setup:** supplied synthetic branch `production`, primary compute, database `neondb`. Use `neondb_owner` for controlled migrations only and `swastholink_api` for Laravel runtime. See the [deployment guide](docs/development/DEPLOYMENT_GUIDE.md) for direct TLS connection, role setup and read-only checks. Actual connection and credentials remain unverified.

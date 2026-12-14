@@ -14,3 +14,11 @@ KISS, YAGNI, Free-First. Five existing Next.js Vercel apps under `https://swasth
 - Use separate restricted database roles, verified TLS, controlled migrations, private storage, and authorized AI retrieval. FastAPI must not read arbitrary clinical tables. Do not enable AI until the actual end-to-end workflow and model are verified. Synthetic data only; no browser AI secrets, real clinical records, autonomous clinical decisions or public medical files.
 - Use the declared compatible toolchain and locked installs. Do not bypass tests, invent verification or remove product functionality to make builds pass. Update existing documentation wherever needed, not another hierarchy.
 - Report changed files, actual checks, failures, blockers and rollback. Only claim completion after all release gates pass. Keep secrets out of archives, logs and public build variables.
+
+## Neon database baseline
+
+The supplied Neon connection shows `production` / `Primary` / `neondb`. Use only an isolated synthetic project. Render defaults to `neondb` and `swastholink_api`; use direct host and verified TLS initially. `neondb_owner` is setup/migration only. Follow the deployment guide for one-time role creation, controlled migrations, grants and read-only checks. Never embed actual credentials or assume a console screenshot proves database connectivity.
+
+## R2 document transport
+
+Use the existing Laravel S3-compatible R2 transport, never a Worker binding. Keep the general filesystem local; set `DOCUMENT_DISK=r2` for hosted private documents. Preserve create-only uploads, SHA-256 ledger checks, and recorded-disk replay. Do not introduce public access or direct browser storage credentials. Follow the R2 section in [deployment](docs/development/DEPLOYMENT_GUIDE.md); the opt-in synthetic transport check is not evidence of authorization or a live deployment.

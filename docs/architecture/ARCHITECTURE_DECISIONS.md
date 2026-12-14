@@ -70,3 +70,7 @@ Approved 2026-12-14 as documentation-only refinements to D01–D20. The canonica
 ## Current engineering revision — deployment and storage
 
 D02, D11 and D16 now target native Web rewrites, external Neon PostgreSQL + pgvector and private R2. No extra gateway, Redis or separate vector DB is required initially. The source contains the native routing candidate, R2 transport, scoped pgvector adapter and schema SQL. Full production migration is unverified and blocked; retain legacy origin enforcement; use the unchanged input archive for rollback. Existing business inventory, contracts, migrations and authorization remain authoritative. See [deployment](../development/DEPLOYMENT_GUIDE.md) and [verification](../development/VERIFICATION_REPORT.md).
+
+## Native CI/CD
+
+GitHub Actions handles CI; native Vercel/Render Git integrations handle deployment after release acceptance.

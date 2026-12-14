@@ -75,3 +75,37 @@ test("unverified production origin protection is retained", async () => {
   assert.match(read("render.yaml"), /key: REQUIRE_GATEWAY\s+value: "true"/)
   assert.doesNotMatch(read("services/api/app/Http/Controllers/HealthCheckController.php"), /localDemo|localhost:8080/)
 })
+
+test("optional developer database tooling is absent from the MVP", async () => {
+  const { existsSync, readFileSync } = await import("node:fs")
+  const root = new URL("../../", import.meta.url)
+  for (const path of [".mcp.json", "docs/development/NEON_AGENT_SETUP.md"]) {
+    assert.equal(existsSync(new URL(path, root)), false, path)
+  }
+  const roles = readFileSync(new URL("services/api/database/neon-roles.sql", root), "utf8")
+  assert.deepEqual([...roles.matchAll(/^CREATE ROLE (\w+) /gm)].map(m => m[1]), ["swastholink_api", "swastholink_ai"])
+})
+
+test("Neon hosted database uses the restricted runtime identity and verified TLS", async () => {
+  const { readFileSync } = await import("node:fs")
+  const read = path => readFileSync(new URL("../../" + path, import.meta.url), "utf8")
+  const blueprint = read("render.yaml")
+  assert.match(blueprint, /key: DB_DATABASE\s+value: neondb/)
+  assert.match(blueprint, /key: DB_USERNAME\s+value: swastholink_api/)
+  assert.match(blueprint, /key: DB_SSLMODE\s+value: verify-full/)
+  assert.match(blueprint, /key: DB_PASSWORD\s+sync: false/)
+  assert.match(blueprint, /key: DB_HOST\s+sync: false/)
+  assert.doesNotMatch(blueprint, /key: DB_USERNAME\s+value: neondb_owner/)
+  assert.match(read("services/api/.env.example"), /^DB_DATABASE=swastholink$/m)
+  const roles = read("services/api/database/neon-roles.sql")
+  for (const role of ["swastholink_api", "swastholink_ai"]) {
+    assert.match(roles, new RegExp(`CREATE ROLE ${role} LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;`))
+  }
+  assert.doesNotMatch(roles, /^GRANT\s+neon_superuser/im)
+  assert.doesNotMatch(roles, /PASSWORD\s+['"]/i)
+  const check = read("services/api/database/neon-runtime-check.sql")
+  assert.match(check, /BEGIN READ ONLY;/)
+  assert.match(check, /pg_auth_members/)
+  assert.match(check, /OPERATOR\(public\.<=>\)/)
+  assert.match(read("services/ai/scripts/pgvector-runtime-grants.sql"), /GRANT USAGE ON SCHEMA public/)
+})
