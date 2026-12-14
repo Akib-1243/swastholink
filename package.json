@@ -1,6 +1,7 @@
 {
   "name": "swastholink",
   "private": true,
+  "type": "module",
   "packageManager": "pnpm@10.12.1",
   "scripts": {
     "dev": "turbo dev",
@@ -10,6 +11,13 @@
     "lint:fix": "turbo lint:fix",
     "format": "prettier --write --ignore-unknown .",
     "format:check": "prettier --check --ignore-unknown .",
+    "docker:validate": "docker compose config --quiet",
+    "docker:build": "docker compose build",
+    "docker:up": "docker compose up -d --no-build --wait",
+    "docker:dev": "docker compose up --build",
+    "docker:down": "docker compose down",
+    "docker:logs": "docker compose logs -f",
+    "docker:ps": "docker compose ps",
     "test": "pnpm test:gateway && turbo test",
     "test:gateway": "tsc --noEmit --strict --target es2023 --module nodenext gateway.ts && node --test tests/integration/gateway.test.mjs",
     "test:stack": "node --test tests/e2e/stack.test.mjs",

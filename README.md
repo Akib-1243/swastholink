@@ -45,6 +45,8 @@ around that patient.
 
 ## Repository status
 
+See the [Phase 00 evidence and open gates](tests/integration/PHASE-00.md) for the current local verification scope and release blockers.
+
 This repository is a structural monorepo for a multi-application healthcare
 platform. It includes the public web experience, account and patient portals,
 provider workspace, administration workspace, Laravel business API and private
@@ -79,7 +81,8 @@ swastholink/
 ├── services/
 │   ├── api/              # Laravel business authority
 │   └── ai/               # Private FastAPI supporting service
-├── infrastructure/       # Cross-service Redis, proxy, monitoring and storage configuration
+├── gateway.ts            # Cloudflare Worker for the public origin
+├── Caddyfile             # Local single-origin routing
 ├── tests/                # E2E, integration, contract, security and fixture workspaces
 ├── docs/                 # Architecture and operational documentation
 ├── .github/              # CI workflows and setup actions
@@ -117,7 +120,7 @@ point, and AI business execution is disabled by default.
 - TypeScript
 - pnpm and Turborepo
 - Tailwind CSS
-- Laravel API with PostgreSQL and Redis
+- Laravel API with PostgreSQL sessions and cache, optional Redis
 - FastAPI AI service
 - Docker Compose for the complete local stack
 - Vitest, Playwright and repository-wide contract/security checks
@@ -144,9 +147,12 @@ uv sync --project services/ai --locked --extra dev
 
 ### Configure secrets
 
-Copy `.env.example` to `.env`. Set `POSTGRES_PASSWORD` and a Laravel-compatible
-`APP_KEY`; leave AI disabled until both independent AI tokens are configured.
-Never commit real secrets or patient data.
+Use `.env.example` as the template for the root `.env`. Preserve any existing
+database password and Laravel key. Set different random values for
+`POSTGRES_PASSWORD`, `DB_RUNTIME_PASSWORD` and `GATEWAY_SHARED_SECRET`.
+Generate each new value separately with `openssl rand -hex 32`. For the
+synthetic AI rehearsal, also generate separate `AI_SERVICE_TOKEN` and
+`AI_HEALTH_PROBE_TOKEN` values. Never commit secrets or patient data.
 
 Generate a Laravel key:
 
@@ -157,12 +163,27 @@ php -r "echo 'base64:'.base64_encode(random_bytes(32)), PHP_EOL;"
 ### Start the complete stack
 
 ```bash
-docker compose config
-docker compose up --build
+docker compose config --quiet
+docker compose build
+docker compose up -d --no-build --wait
 ```
 
-Compose starts PostgreSQL, Redis, migration and worker processes, the Laravel
-API, private AI service and all five frontend applications.
+Open [localhost:8080](http://localhost:8080). Caddy preserves the application
+paths. Two Laravel replicas share PostgreSQL sessions, cache and a private
+volume. A single migration task precedes the runtime grants. Queues run
+synchronously. Email delivery is disabled by default. Set `MAIL_MAILER=smtp`
+and use the `mail` profile for local Mailpit.
+
+For the production-mode synthetic rehearsal use a separate project. Set
+`COMPOSE_PROJECT_NAME=sl-demo` and `COMPOSE_FILE=compose.yaml:compose.demo.yaml`
+in the shell before running the commands above. Use a semicolon between the
+two filenames on Windows. Stop the other local stack first to free port 8080.
+Keep both variables set for the integration commands. `docker compose down`
+stops the selected stack and preserves its volumes.
+
+For direct port development use
+`docker compose -f compose.yaml -f compose.dev.yaml up --build api ai`
+with the default local environment and run the frontend workspaces separately.
 
 To run frontend applications through the pnpm workspace:
 
@@ -190,13 +211,23 @@ pnpm build
 pnpm test
 pnpm test:api
 pnpm test:ai
-docker compose config
+docker compose config --quiet
 ```
 
-The repository includes cross-application tests and repository tooling under
-`tests/`. The testing and validation documentation records what is currently
-implemented and what remains incomplete; see
-[Testing](./docs/testing/TESTING.md) for the exact status.
+Run database tests only against an isolated test database. With the
+synthetic rehearsal running, these commands create disposable test accounts
+and one private fixture. Recovery uses a temporary database on the local
+PostgreSQL service. The load test creates ten accounts, so allow a quiet
+minute after other registration tests before running it.
+
+```bash
+docker compose exec -T api php artisan ai:evaluate
+pnpm test:recovery
+pnpm test:stack
+pnpm exec playwright install chromium --only-shell
+pnpm test:browser
+pnpm test:warm
+```
 
 ## UN SDG alignment
 
