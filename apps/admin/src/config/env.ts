@@ -46,6 +46,8 @@ export const env = {
     DEFAULT_ORIGINS.admin
   ),
   apiUrl: normalizeOrigin(process.env.NEXT_PUBLIC_API_URL, DEFAULT_ORIGINS.api),
+  /** Optional Next.js basePath when mounted behind a single-origin gateway. */
+  basePath: (process.env.NEXT_PUBLIC_BASE_PATH ?? "").trim().replace(/\/+$/, ""),
 } as const
 
 export type Env = typeof env

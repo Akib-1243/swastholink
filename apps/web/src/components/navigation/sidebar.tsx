@@ -1,7 +1,11 @@
 "use client"
 
+import {
+  ACCOUNT_LOGIN_PATH,
+  ACCOUNT_REGISTER_PATH,
+} from "@swastholink/api-client"
 import { BrandLockup } from "@swastholink/ui/components/brand"
-import { Button } from "@swastholink/ui/components/button"
+import { Button, ButtonLink } from "@swastholink/ui/components/button"
 import {
   Sheet,
   SheetContent,
@@ -15,7 +19,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useState } from "react"
 import { icons } from "@swastholink/ui/icons"
-import { navigation } from "@/components/navigation/navigation"
+import { navigation } from "@/config/navigation"
 import { routes } from "@/lib/routes"
 import { siteConfig } from "@/config/site"
 
@@ -93,6 +97,25 @@ export function PublicSidebar() {
             )
           })}
         </nav>
+        <div className="mt-4 grid gap-2 border-t px-4 pt-4">
+          <ButtonLink
+            variant="outline"
+            size="sm"
+            href={`${siteConfig.accountUrl}${ACCOUNT_LOGIN_PATH}`}
+            rel="noopener noreferrer"
+            onClick={() => setOpen(false)}
+          >
+            Log in
+          </ButtonLink>
+          <ButtonLink
+            size="sm"
+            href={`${siteConfig.accountUrl}${ACCOUNT_REGISTER_PATH}`}
+            rel="noopener noreferrer"
+            onClick={() => setOpen(false)}
+          >
+            Get started
+          </ButtonLink>
+        </div>
         <div className="mt-auto flex items-center justify-between border-t px-5 py-4">
           <span className="text-sm text-muted-foreground">Appearance</span>
           <ThemeToggle />

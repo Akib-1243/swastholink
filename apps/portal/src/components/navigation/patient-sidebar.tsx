@@ -23,7 +23,7 @@ import {
   navigation,
   type NavigationItem,
   type PortalUser,
-} from "@/components/navigation/navigation"
+} from "@/config/navigation"
 import { routes } from "@/lib/routes"
 import { siteConfig } from "@/config/site"
 

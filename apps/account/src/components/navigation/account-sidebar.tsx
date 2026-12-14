@@ -25,7 +25,7 @@ import { SignOutButton } from "@/components/shared"
 import {
   navigation,
   type AccountUser,
-} from "@/components/navigation/navigation"
+} from "@/config/navigation"
 import { routes } from "@/lib/routes"
 import { siteConfig } from "@/config/site"
 

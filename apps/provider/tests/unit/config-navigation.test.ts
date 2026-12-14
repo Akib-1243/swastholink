@@ -1,6 +1,6 @@
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
-import { buildWorkspaceNavigation } from "@/components/navigation/navigation"
+import { buildWorkspaceNavigation } from "@/config/navigation"
 import { routes } from "@/lib/routes"
 import {
   matches,

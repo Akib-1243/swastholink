@@ -1,8 +1,16 @@
 import "server-only"
-import { notFound } from "next/navigation"
+import { redirect } from "next/navigation"
+import type { AuthSession } from "@swastholink/contracts"
+import { routes } from "@/lib/routes"
 import { getSession } from "./session"
-export async function requireAuth() {
+
+export async function requireAuth(returnTo?: string): Promise<AuthSession> {
   const session = await getSession()
-  if (!session) notFound()
+  if (!session) {
+    const target = returnTo
+      ? `${routes.auth.login}?returnTo=${encodeURIComponent(returnTo)}`
+      : routes.auth.login
+    redirect(target)
+  }
   return session
 }

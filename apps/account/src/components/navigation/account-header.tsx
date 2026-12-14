@@ -12,7 +12,7 @@ import { findActiveHrefNavigationItem } from "@swastholink/ui/lib/navigation"
 import {
   navigation,
   type AccountUser,
-} from "@/components/navigation/navigation"
+} from "@/config/navigation"
 import { routes } from "@/lib/routes"
 import { siteConfig } from "@/config/site"
 
@@ -53,15 +53,17 @@ export function AccountHeader({ user }: { user?: AccountUser }) {
         )}
       </div>
       <div className="flex shrink-0 items-center gap-2">
-        <ButtonLink
-          variant="ghost"
-          size="xs"
-          href={`${siteConfig.portalUrl}/dashboard`}
-          rel="noopener noreferrer"
-        >
-          <span>Patient App</span>
-          <ExternalLinkIcon className="size-3" aria-hidden="true" />
-        </ButtonLink>
+        {user?.hasPatientAccess ? (
+          <ButtonLink
+            variant="ghost"
+            size="xs"
+            href={`${siteConfig.portalUrl}/dashboard`}
+            rel="noopener noreferrer"
+          >
+            <span>Patient App</span>
+            <ExternalLinkIcon className="size-3" aria-hidden="true" />
+          </ButtonLink>
+        ) : null}
         {user ? (
           <Badge variant="secondary" className="capitalize">
             {user.role.replaceAll("_", " ")}

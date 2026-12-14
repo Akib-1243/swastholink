@@ -64,7 +64,7 @@ describe("application navigation configuration", () => {
       const appDir = join(REPO, "apps", app)
       const real = realRoutes(appDir)
       const navigationConfig = await import(
-        join(appDir, "src", "components", "navigation", "navigation.tsx")
+        join(appDir, "src", "config", "navigation.ts")
       )
 
       const broken = navigationHrefs(navigationConfig.navigation).filter(

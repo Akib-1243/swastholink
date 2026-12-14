@@ -1,5 +1,5 @@
-import { routes } from "@/lib/routes"
 import type { HrefNavigationItem } from "@swastholink/ui/lib/navigation"
+import { routes } from "./routes"
 
 export type NavigationItem = HrefNavigationItem
 
