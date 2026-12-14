@@ -1,10 +1,6 @@
-**/vendor
-**/.venv
-**/node_modules
-**/.env
-**/.env.*
-!**/.env.example
-**/__pycache__
-**/*.pyc
-**/database/database.sqlite
-**/storage/logs/*
+# The build context is the monorepo root. Only Python source and locked
+# dependency metadata are needed in the service image.
+**
+!services/ai/pyproject.toml
+!services/ai/uv.lock
+!services/ai/app/**/*.py

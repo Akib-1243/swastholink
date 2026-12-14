@@ -3,7 +3,7 @@ description: Install locked php dependencies
 runs:
   using: composite
   steps:
-    - uses: shivammathur/setup-php@v2
+    - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
       with:
         php-version: "8.5"
         extensions: pdo_pgsql, pdo_sqlite, mbstring, zip, dom, xml, xmlwriter

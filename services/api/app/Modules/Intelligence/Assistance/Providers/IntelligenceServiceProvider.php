@@ -1,5 +1,15 @@
 <?php
+
 namespace App\Modules\Intelligence\Assistance\Providers;
-class IntelligenceServiceProvider extends \Illuminate\Support\ServiceProvider {
-    public function register(): void { $this->app->bind(\App\Modules\Intelligence\Assistance\Contracts\IntelligenceGateway::class, \App\Integrations\AI\AiClient::class); }
+
+use App\Integrations\AI\AiClient;
+use App\Modules\Intelligence\Assistance\Contracts\IntelligenceGateway;
+use Illuminate\Support\ServiceProvider;
+
+class IntelligenceServiceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        $this->app->bind(IntelligenceGateway::class, AiClient::class);
+    }
 }

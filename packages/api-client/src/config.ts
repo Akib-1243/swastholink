@@ -1,6 +1,7 @@
 export interface ApiClientConfig {
   readonly baseUrl: string
   readonly timeoutMs?: number
+  readonly csrfProtection?: boolean
   readonly requireHttps?: boolean
   readonly credentials?: RequestCredentials
   readonly allowMutations?: boolean

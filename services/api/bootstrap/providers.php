@@ -1,8 +1,9 @@
 <?php
 
 use App\Providers\AppServiceProvider;
+use App\Providers\FeatureServiceProvider;
 
 return [
     AppServiceProvider::class,
-    \App\Providers\FeatureServiceProvider::class,
+    FeatureServiceProvider::class,
 ];

@@ -1,0 +1,157 @@
+import { z } from "zod"
+import type { IsoTimestamp } from "../common/timestamps"
+
+export type AccountParticipationKind =
+  "patient" | "professional" | "organization"
+
+export interface AccountIdentity {
+  readonly id: string
+  readonly name: string
+  readonly email: string
+  readonly emailVerified: boolean
+  readonly status: "active" | "suspended" | "closed"
+}
+
+export interface AccountParticipation {
+  readonly id: string
+  readonly kind: AccountParticipationKind
+  readonly status: string
+  readonly workspaceId?: string
+}
+
+export interface AccountMembershipSummary {
+  readonly id: string
+  readonly workspaceId: string
+  readonly workspaceName: string
+  readonly organizationId: string | null
+  readonly status: string
+  readonly roles: readonly string[]
+}
+
+export interface AccountCapability {
+  readonly code: string
+  readonly scope: "platform" | "workspace"
+  readonly workspaceId?: string
+}
+
+export interface AccountSessionResponse {
+  readonly sessionId: string
+  readonly identity: AccountIdentity
+  readonly participations: readonly AccountParticipation[]
+  readonly memberships: readonly AccountMembershipSummary[]
+  readonly capabilities: readonly AccountCapability[]
+  readonly expiresAt: IsoTimestamp
+}
+
+export interface AccountOrganization {
+  readonly id: string
+  readonly name: string
+  readonly slug: string
+  readonly status: string
+}
+
+export interface AccountWorkspace {
+  readonly id: string
+  readonly name: string
+  readonly status: string
+  readonly organizationId: string | null
+}
+
+export interface AccountMembershipItem {
+  readonly organizationId?: string | null
+  readonly id: string
+  readonly workspaceId: string
+  readonly workspaceName: string
+  readonly userId: string
+  readonly status: string
+  readonly roles: readonly string[]
+}
+
+export interface AccountVerificationRequest {
+  readonly id: string
+  readonly subjectType: "professional" | "organization"
+  readonly subjectId: string
+  readonly professionalCredentialId: string | null
+  readonly status: "draft" | "submitted" | "approved" | "rejected"
+  readonly reasonCode: string | null
+  readonly decisionAt: string | null
+  readonly createdAt: string | null
+}
+
+export interface AccountSessionSummary {
+  readonly revocationHandle: string
+  readonly deviceLabel: string
+  readonly lastActiveAt: string
+  readonly isCurrent: boolean
+}
+
+export interface AccountAuditSummary {
+  readonly id: string
+  readonly action: string
+  readonly outcome: string
+  readonly occurredAt: string
+  readonly reasonCode: string | null
+  readonly targetType?: string
+  readonly targetId?: string | null
+}
+
+export interface OffsetPageMeta {
+  readonly page: number
+  readonly perPage: number
+  readonly total: number
+}
+
+export interface OffsetPage<T> {
+  readonly data: readonly T[]
+  readonly meta: OffsetPageMeta
+}
+
+// Preserve Laravel's existing camelCase response, including capability scope.
+const id = z.string().trim().min(1)
+const accountSession = z.object({
+  sessionId: id,
+  expiresAt: z.iso.datetime({ offset: true }),
+  identity: z.object({
+    id,
+    name: z.string(),
+    email: z.string(),
+    emailVerified: z.boolean(),
+    status: z.enum(["active", "suspended", "closed"]),
+  }),
+  participations: z.array(
+    z.object({
+      id,
+      kind: z.enum(["patient", "professional", "organization"]),
+      status: z.string(),
+      workspaceId: id.optional(),
+    })
+  ),
+  memberships: z.array(
+    z.object({
+      id,
+      workspaceId: id,
+      workspaceName: z.string(),
+      organizationId: id.nullable(),
+      status: z.string(),
+      roles: z.array(id),
+    })
+  ),
+  capabilities: z.array(
+    z.discriminatedUnion("scope", [
+      z.object({
+        scope: z.literal("platform"),
+        code: id,
+        workspaceId: z.never().optional(),
+      }),
+      z.object({ scope: z.literal("workspace"), code: id, workspaceId: id }),
+    ])
+  ),
+})
+
+export function parseAccountSessionResponse(
+  payload: unknown
+): AccountSessionResponse {
+  const parsed = accountSession.safeParse(payload)
+  if (!parsed.success) throw new Error("Invalid account session payload")
+  return parsed.data
+}

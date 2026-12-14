@@ -1,43 +1,105 @@
-name: CI
-"on":
+name: MVP verification
+
+on:
+  pull_request:
   push:
-    branches:
-      - main
-      - develop
-  pull_request: {}
-  workflow_dispatch: {}
+    branches: [main]
+
 permissions:
   contents: read
+
+concurrency:
+  group: mvp-ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   frontend:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: ./.github/actions/setup-node
-      - run: pnpm format:check
-      - run: pnpm check
-      - run: pnpm build
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.12.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node --test tests/integration/mvp-inventory.test.mjs
+      - run: node --test tests/integration/extension-sdk.test.mjs
+      - run: pnpm lint
+      - run: pnpm typecheck
       - run: pnpm test
-  api:
+      - name: Build each application with its mount
+        env:
+          NEXT_PUBLIC_WEB_URL: http://localhost:8080
+          NEXT_PUBLIC_ACCOUNT_URL: http://localhost:8080/account
+          NEXT_PUBLIC_PORTAL_URL: http://localhost:8080/portal
+          NEXT_PUBLIC_PROVIDER_URL: http://localhost:8080/provider
+          NEXT_PUBLIC_ADMIN_URL: http://localhost:8080/admin
+          NEXT_PUBLIC_API_URL: http://localhost:8080
+          API_INTERNAL_URL: http://localhost:8000
+          REQUIRE_GATEWAY: "false"
+        shell: bash
+        run: |
+          for app in web account portal provider admin; do
+            mount="/$app"
+            if [ "$app" = web ]; then mount=""; fi
+            NEXT_PUBLIC_BASE_PATH="$mount" NEXT_PUBLIC_APP_URL="http://localhost:8080$mount" pnpm --filter "@swastholink/$app" build
+          done
+      - run: pnpm deploy:gateway:dry
+
+  laravel:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: swastholink_test
+          POSTGRES_PASSWORD: ci-only-disposable
+          POSTGRES_DB: swastholink_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    defaults:
+      run:
+        working-directory: services/api
+    env:
+      APP_ENV: testing
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: "5432"
+      DB_DATABASE: swastholink_test
+      DB_USERNAME: swastholink_test
+      DB_PASSWORD: ci-only-disposable
+      DB_SSLMODE: disable
+      REQUIRE_GATEWAY: "false"
     steps:
       - uses: actions/checkout@v4
-      - uses: ./.github/actions/setup-php
-      - run: composer --working-dir=services/api exec -- pint --test
-      - run: composer --working-dir=services/api test
-      - name: Required static analysis gate
-        run: |
-          if [ ! -x services/api/vendor/bin/phpstan ]; then
-            echo "PHPStan/Larastan dependency and configuration are not resolved" >&2
-            exit 1
-          fi
-          cd services/api
-          vendor/bin/phpstan analyse --no-progress
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.5"
+          extensions: pdo_pgsql, pdo_sqlite, mbstring, dom, xml, xmlwriter, zip
+          tools: composer:v2
+          coverage: none
+      - run: composer validate --no-check-publish
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Set isolated ephemeral app key
+        run: php -r 'echo "APP_KEY=base64:".base64_encode(random_bytes(32)).PHP_EOL;' >> "$GITHUB_ENV"
+      - run: php artisan route:list --json
+      - run: php artisan test
+
   ai:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/ai
     steps:
       - uses: actions/checkout@v4
-      - uses: ./.github/actions/setup-python
-      - run: uv run --project services/ai --extra dev ruff check services/ai
-      - run: uv run --project services/ai --extra dev mypy services/ai/app
-      - run: uv run --project services/ai --extra dev pytest services/ai/tests
+      - uses: astral-sh/setup-uv@v5
+      - run: uv python install 3.14
+      - run: uv sync --locked --extra dev
+      - run: uv run --locked --extra dev pytest

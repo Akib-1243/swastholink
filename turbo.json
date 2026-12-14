@@ -9,6 +9,13 @@
       "env": ["NEXT_PUBLIC_*", "API_INTERNAL_URL"]
     },
     "dev": {
+      "passThroughEnv": [
+        "API_INTERNAL_URL",
+        "REQUIRE_GATEWAY",
+        "GATEWAY_SHARED_SECRET",
+        "SESSION_COOKIE",
+        "NEXT_PUBLIC_*"
+      ],
       "cache": false,
       "persistent": true
     },

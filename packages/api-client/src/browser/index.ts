@@ -15,6 +15,7 @@ export function createBrowserClient(
     ...options,
     baseUrl: parseApplicationOrigin(origin, production),
     requireHttps: production,
-    timeoutMs: options.timeoutMs ?? 5000,
+    credentials: options.credentials ?? "include",
+    csrfProtection: true,
   })
 }

@@ -1,9 +1,0 @@
-name: Deploy
-"on": workflow_dispatch
-permissions:
-  contents: read
-jobs:
-  pending:
-    runs-on: ubuntu-latest
-    steps:
-      - run: exit 1 # Deployment is not implemented.

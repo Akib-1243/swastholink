@@ -1,67 +1,38 @@
-import {
-  assertIdentifier,
-  clampPageSize,
-  type CursorPaginationParams,
-} from "@swastholink/contracts"
-import type { Transport, TransportRequestOptions } from "../../transport/fetch"
+import { clampPageSize } from "@swastholink/contracts"
+import type { AccountOrganization, OffsetPage } from "@swastholink/contracts"
+import { updateOrganizationInputSchema } from "@swastholink/contracts/schemas/platform"
+import type { CsrfHelper } from "../../transport/csrf"
+import type { Transport } from "../../transport/fetch"
 
-const BASE_PATH = "/api/v1/platform/organizations"
-
-export function createPlatformOrganizationsEndpoints(transport: Transport) {
+export function createPlatformOrganizationsEndpoints(
+  transport: Transport,
+  csrf: CsrfHelper
+) {
   return {
-    list<T = unknown>(
-      params: CursorPaginationParams = {},
-      options: Omit<TransportRequestOptions<T>, "query"> = {}
-    ): Promise<T> {
-      return transport.get<T>(BASE_PATH, {
-        ...options,
-        query: {
-          cursor: params.cursor,
-          limit: clampPageSize(params.limit),
-        },
-      })
-    },
-    getById<T = unknown>(
-      id: string,
-      options: TransportRequestOptions<T> = {}
-    ): Promise<T> {
-      const safeId = assertIdentifier(id)
-      return transport.get<T>(
-        `${BASE_PATH}/${encodeURIComponent(safeId)}`,
-        options
+    list(page = 1, perPage = 20): Promise<OffsetPage<AccountOrganization>> {
+      return transport.get<OffsetPage<AccountOrganization>>(
+        "/api/v1/platform/organizations",
+        { query: { page, perPage: clampPageSize(perPage) } }
       )
     },
-    create<TResponse = unknown, TInput = Readonly<Record<string, unknown>>>(
-      payload: TInput,
-      options: Omit<TransportRequestOptions<TResponse>, "body"> = {}
-    ): Promise<TResponse> {
-      return transport.post<TResponse>(BASE_PATH, {
-        ...options,
-        body: payload,
-      })
-    },
-    update<TResponse = unknown, TInput = Readonly<Record<string, unknown>>>(
-      id: string,
-      payload: TInput,
-      options: Omit<TransportRequestOptions<TResponse>, "body"> = {}
-    ): Promise<TResponse> {
-      const safeId = assertIdentifier(id)
-      return transport.patch<TResponse>(
-        `${BASE_PATH}/${encodeURIComponent(safeId)}`,
-        {
-          ...options,
-          body: payload,
-        }
+
+    getById(id: string): Promise<AccountOrganization> {
+      return transport.get<AccountOrganization>(
+        `/api/v1/platform/organizations/${encodeURIComponent(id)}`
       )
     },
-    remove<TResponse = void>(
-      id: string,
-      options: TransportRequestOptions<TResponse> = {}
-    ): Promise<TResponse> {
-      const safeId = assertIdentifier(id)
-      return transport.delete<TResponse>(
-        `${BASE_PATH}/${encodeURIComponent(safeId)}`,
-        options
+
+    update(id: string, name: string): Promise<AccountOrganization> {
+      const body = updateOrganizationInputSchema.parse({ name })
+
+      return csrf.withCsrf((token) =>
+        transport.patch<AccountOrganization>(
+          `/api/v1/platform/organizations/${encodeURIComponent(id)}`,
+          {
+            headers: { "X-CSRF-TOKEN": token },
+            body,
+          }
+        )
       )
     },
   }

@@ -8,3 +8,10 @@
 **/*.pyc
 **/database/database.sqlite
 **/storage/logs/*
+**/.dev.vars*
+**/.git
+**/storage/app/**
+**/storage/framework/**
+**/bootstrap/cache/*.php
+**/database/*.sqlite*
+**/.phpunit.result.cache

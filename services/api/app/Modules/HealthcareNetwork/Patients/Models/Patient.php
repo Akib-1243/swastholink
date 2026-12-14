@@ -1,0 +1,44 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\HealthcareNetwork\Patients\Models;
+
+use App\Modules\Platform\Identity\Models\User;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
+
+/**
+ * @property string $id
+ * @property int|null $user_id
+ * @property string $display_name
+ * @property Carbon|null $birth_date
+ * @property string|null $administrative_gender
+ * @property string $status
+ */
+class Patient extends Model
+{
+    use HasUuids;
+
+    protected $fillable = ['user_id', 'display_name', 'birth_date', 'administrative_gender', 'status'];
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'birth_date' => 'date',
+        ];
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+}

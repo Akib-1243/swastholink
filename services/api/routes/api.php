@@ -7,7 +7,6 @@ use Illuminate\Support\Facades\Route;
 Route::get('/health', [HealthCheckController::class, 'health']);
 Route::get('/health/live', [HealthCheckController::class, 'live']);
 Route::get('/health/ready', [HealthCheckController::class, 'ready']);
-// No business routes enabled.
 
 Route::get('/health/ai', function () {
     $probe = config('intelligence.probe_token');
@@ -32,5 +31,5 @@ Route::prefix('v1')->group(function (): void {
     require __DIR__.'/modules/clinical.php';
     require __DIR__.'/modules/personal-health.php';
     require __DIR__.'/modules/healthcare-network.php';
-    require __DIR__.'/modules/platform.php';
+    // Platform browser-session routes live in routes/modules/platform.php and are mounted under web middleware in routes/web.php.
 });

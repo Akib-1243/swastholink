@@ -18,6 +18,7 @@ export { requireGuestSession } from "./guards/require-guest"
 export { requireWorkspaceAccess } from "./guards/require-workspace"
 export {
   resolveApplicationOrigin,
+  resolvePublicUrls,
   type ApplicationUrlMap,
   type SwasthoLinkAppKey,
 } from "./redirects/application-url"

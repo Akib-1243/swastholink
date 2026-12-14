@@ -1,17 +1,39 @@
+import { can, canAccessWorkspace } from "@swastholink/permissions"
+import { notFound } from "next/navigation"
 import type { ReactNode } from "react"
 import { ProviderWorkspaceShell } from "@/components/layout/provider-workspace-shell"
+import { requireAuth } from "@/lib/auth/require-auth"
+
+export const dynamic = "force-dynamic"
+
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 export default async function Layout({
   children,
   params,
 }: {
-  children: ReactNode
-  params: Promise<{ workspaceId: string }>
+  readonly children: ReactNode
+  readonly params: Promise<{ workspaceId: string }>
 }) {
   const { workspaceId } = await params
+  if (!UUID_REGEX.test(workspaceId)) {
+    notFound()
+  }
+
+  const session = await requireAuth(`/w/${workspaceId}`)
+  if (
+    !canAccessWorkspace(session, workspaceId) ||
+    !can(session, workspaceId, "provider.enter")
+  ) {
+    notFound()
+  }
 
   return (
-    <ProviderWorkspaceShell workspaceId={workspaceId}>
+    <ProviderWorkspaceShell
+      key={JSON.stringify([session.identity.userId, workspaceId])}
+      workspaceId={workspaceId}
+    >
       {children}
     </ProviderWorkspaceShell>
   )

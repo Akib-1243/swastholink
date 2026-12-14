@@ -1,3 +1,6 @@
+import { redirect } from "next/navigation"
+import { routes } from "@/lib/routes"
+
 export default function AdminHomePage() {
-  return null
+  redirect(routes.dashboard)
 }

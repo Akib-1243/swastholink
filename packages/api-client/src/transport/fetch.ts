@@ -89,7 +89,6 @@ function buildSafeUrl(
 export function createTransport(config: ApiClientConfig): Transport {
   const origin = parseApplicationOrigin(config.baseUrl, config.requireHttps)
   const fetcher = config.fetcher ?? fetch
-  const defaultTimeoutMs = config.timeoutMs ?? 5000
   const allowMutations = config.allowMutations ?? true
 
   async function request<T = unknown>(
@@ -112,7 +111,9 @@ export function createTransport(config: ApiClientConfig): Transport {
     })
 
     const timeoutSignal = AbortSignal.timeout(
-      options.timeoutMs ?? defaultTimeoutMs
+      options.timeoutMs ??
+        config.timeoutMs ??
+        (path.startsWith("/api/v1/intelligence/") ? 30000 : 15000)
     )
     const signal = options.signal
       ? AbortSignal.any([options.signal, timeoutSignal])

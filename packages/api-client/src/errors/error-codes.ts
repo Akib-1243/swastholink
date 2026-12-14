@@ -4,6 +4,7 @@ export type ApiErrorCode =
   | "FORBIDDEN"
   | "NOT_FOUND"
   | "CONFLICT"
+  | "CSRF_MISMATCH"
   | "UNPROCESSABLE_ENTITY"
   | "RATE_LIMITED"
   | "SERVER_ERROR"
@@ -24,6 +25,8 @@ export function statusToErrorCode(status: number): ApiErrorCode {
       return "NOT_FOUND"
     case 409:
       return "CONFLICT"
+    case 419:
+      return "CSRF_MISMATCH"
     case 422:
       return "UNPROCESSABLE_ENTITY"
     case 429:

@@ -1,5 +1,7 @@
 import pytest
+
 from app.features.retrieval.knowledge.chunking import chunk_text
+
 
 def test_offsets():
     text = "abcdefghi"

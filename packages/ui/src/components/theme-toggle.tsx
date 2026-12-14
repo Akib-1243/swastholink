@@ -23,11 +23,7 @@ export function ThemeToggle() {
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label="Change theme"
-          />
+          <Button variant="ghost" size="icon" aria-label="Change theme" />
         }
       >
         <SunIcon className="dark:hidden" aria-hidden="true" />

@@ -1,3 +1,7 @@
 <?php
+
 namespace App\Modules\CareDelivery\Scheduling\Providers;
-class SchedulingServiceProvider extends \Illuminate\Support\ServiceProvider {}
+
+use Illuminate\Support\ServiceProvider;
+
+class SchedulingServiceProvider extends ServiceProvider {}

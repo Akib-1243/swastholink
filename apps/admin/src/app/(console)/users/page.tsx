@@ -1,3 +1,16 @@
-export default function UsersPage() {
-  return null
+import { notFound } from "next/navigation"
+import { canPlatform } from "@swastholink/permissions"
+import { RestrictedDirectory } from "@/components/restricted-directory"
+import { requireAdminAccess } from "@/lib/auth/require-auth"
+
+export default async function Page() {
+  const session = await requireAdminAccess("/users")
+  if (!canPlatform(session, "account.manage")) notFound()
+  return (
+    <RestrictedDirectory
+      view="accounts"
+      actorId={session.identity.userId}
+      key={session.identity.userId}
+    />
+  )
 }

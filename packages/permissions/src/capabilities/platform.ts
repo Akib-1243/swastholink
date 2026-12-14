@@ -1,10 +1,20 @@
 export const platformCapabilities = [
-  "platform:identity.read",
-  "platform:organizations.manage",
-  "platform:memberships.manage",
-  "platform:workspaces.manage",
-  "platform:verification.review",
-  "platform:audit.read",
+  "account.manage",
+  "account.read",
+  "role.manage",
+  "organization.lifecycle",
+  "admin.enter",
+  "verification.review",
+  "verification.read.scoped",
+  "audit.read.scoped",
+  "provider.enter",
+  "audit.read.workspace",
+  "workspace.read",
+  "workspace.manage",
+  "organization.manage",
+  "membership.read.self",
+  "membership.manage",
+  "patient.self.access",
 ] as const
 
 export type PlatformCapability = (typeof platformCapabilities)[number]

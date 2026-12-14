@@ -1,3 +1,7 @@
 <?php
+
 namespace App\Modules\MedicationManagement\Prescriptions\Providers;
-class MedicationServiceProvider extends \Illuminate\Support\ServiceProvider {}
+
+use Illuminate\Support\ServiceProvider;
+
+class MedicationServiceProvider extends ServiceProvider {}

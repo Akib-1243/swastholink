@@ -54,4 +54,27 @@ function Button({
   )
 }
 
-export { Button, buttonVariants }
+/**
+ * An anchor that carries button styling.
+ *
+ * `Button` renders button semantics, so rendering it as an anchor still
+ * exposes `role="button"`. That mislabels navigation as an action and drops
+ * link affordances such as the context menu and "open in new tab". Use this
+ * component whenever a styled element navigates.
+ */
+function ButtonLink({
+  className,
+  variant = "default",
+  size = "default",
+  ...props
+}: React.ComponentProps<"a"> & VariantProps<typeof buttonVariants>) {
+  return (
+    <a
+      data-slot="button-link"
+      className={cn(buttonVariants({ variant, size, className }))}
+      {...props}
+    />
+  )
+}
+
+export { Button, ButtonLink, buttonVariants }

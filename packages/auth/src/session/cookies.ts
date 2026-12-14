@@ -1,4 +1,4 @@
-export const SESSION_COOKIE_NAME = "swastholink_session"
+export const SESSION_COOKIE_NAME = "swastholink-session"
 export const CSRF_COOKIE_NAME = "XSRF-TOKEN"
 
 function hasInvalidCookieChar(value: string): boolean {

@@ -1,33 +1,36 @@
-import {
-  assertIdentifier,
-  clampPageSize,
-  type CursorPaginationParams,
-} from "@swastholink/contracts"
+import { assertIdentifier } from "@swastholink/contracts"
 import type { Transport, TransportRequestOptions } from "../../transport/fetch"
 
-const BASE_PATH = "/api/v1/care-delivery/consultations"
+const BASE_PATH = "/api/v1/consultations"
 
 export function createCareConsultationsEndpoints(transport: Transport) {
   return {
     list<T = unknown>(
-      params: CursorPaginationParams = {},
+      params: { readonly page?: number; readonly perPage?: number } = {},
       options: Omit<TransportRequestOptions<T>, "query"> = {}
     ): Promise<T> {
+      const page = params.page ?? 1
+      const perPage = params.perPage ?? 20
+      if (
+        !Number.isSafeInteger(page) ||
+        page < 1 ||
+        !Number.isSafeInteger(perPage) ||
+        perPage < 1 ||
+        perPage > 50
+      ) {
+        throw new Error("Invalid consultation pagination")
+      }
       return transport.get<T>(BASE_PATH, {
         ...options,
-        query: {
-          cursor: params.cursor,
-          limit: clampPageSize(params.limit),
-        },
+        query: { page, per_page: perPage },
       })
     },
     getById<T = unknown>(
       id: string,
       options: TransportRequestOptions<T> = {}
     ): Promise<T> {
-      const safeId = assertIdentifier(id)
       return transport.get<T>(
-        `${BASE_PATH}/${encodeURIComponent(safeId)}`,
+        `${BASE_PATH}/${encodeURIComponent(assertIdentifier(id))}`,
         options
       )
     },
@@ -35,33 +38,16 @@ export function createCareConsultationsEndpoints(transport: Transport) {
       payload: TInput,
       options: Omit<TransportRequestOptions<TResponse>, "body"> = {}
     ): Promise<TResponse> {
-      return transport.post<TResponse>(BASE_PATH, {
-        ...options,
-        body: payload,
-      })
+      return transport.post<TResponse>(BASE_PATH, { ...options, body: payload })
     },
-    update<TResponse = unknown, TInput = Readonly<Record<string, unknown>>>(
+    complete<TResponse = unknown, TInput = Readonly<Record<string, unknown>>>(
       id: string,
       payload: TInput,
       options: Omit<TransportRequestOptions<TResponse>, "body"> = {}
     ): Promise<TResponse> {
-      const safeId = assertIdentifier(id)
-      return transport.patch<TResponse>(
-        `${BASE_PATH}/${encodeURIComponent(safeId)}`,
-        {
-          ...options,
-          body: payload,
-        }
-      )
-    },
-    remove<TResponse = void>(
-      id: string,
-      options: TransportRequestOptions<TResponse> = {}
-    ): Promise<TResponse> {
-      const safeId = assertIdentifier(id)
-      return transport.delete<TResponse>(
-        `${BASE_PATH}/${encodeURIComponent(safeId)}`,
-        options
+      return transport.post<TResponse>(
+        `${BASE_PATH}/${encodeURIComponent(assertIdentifier(id))}/complete`,
+        { ...options, body: payload }
       )
     },
   }

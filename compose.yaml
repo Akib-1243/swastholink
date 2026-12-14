@@ -1,6 +1,77 @@
+x-public: &public
+  NEXT_PUBLIC_API_URL: http://localhost:8080
+  NEXT_PUBLIC_WEB_URL: http://localhost:8080
+  NEXT_PUBLIC_ACCOUNT_URL: http://localhost:8080/account
+  NEXT_PUBLIC_PORTAL_URL: http://localhost:8080/portal
+  NEXT_PUBLIC_PROVIDER_URL: http://localhost:8080/provider
+  NEXT_PUBLIC_ADMIN_URL: http://localhost:8080/admin
+
+x-gateway: &gateway
+  REQUIRE_GATEWAY: "true"
+  GATEWAY_SHARED_SECRET: ${GATEWAY_SHARED_SECRET:?Generate a separate random gateway credential}
+
+x-api-env: &api-env
+  <<: *gateway
+  APP_NAME: SwasthoLink
+  APP_ENV: ${APP_ENV:-local}
+  APP_DEBUG: "false"
+  APP_KEY: ${APP_KEY:?Set Laravel key}
+  APP_URL: http://localhost:8080
+  ACCOUNT_APP_URL: http://localhost:8080/account
+  CORS_ALLOWED_ORIGINS: http://localhost:8080
+  LOG_CHANNEL: stderr
+  DB_CONNECTION: pgsql
+  DB_HOST: postgres
+  DB_DATABASE: swastholink
+  DB_USERNAME: swastholink_runtime
+  DB_PASSWORD: ${DB_RUNTIME_PASSWORD:?Set a separate runtime password}
+  DB_SSLMODE: prefer
+  REDIS_HOST: redis
+  CACHE_STORE: database
+  QUEUE_CONNECTION: sync
+  SESSION_DRIVER: database
+  SESSION_ENCRYPT: "true"
+  SESSION_COOKIE: swastholink-session
+  SESSION_SECURE_COOKIE: "false" # Loopback HTTP only
+  MAIL_MAILER: ${MAIL_MAILER:-array}
+  MAIL_HOST: mailpit
+  MAIL_PORT: "1025"
+  AI_SERVICE_URL: http://ai:8001
+  AI_SERVICE_TOKEN: ${AI_SERVICE_TOKEN:-}
+  AI_HEALTH_PROBE_TOKEN: ${AI_HEALTH_PROBE_TOKEN:-}
+  AI_ENABLED: ${AI_ENABLED:-false}
+  ALLOW_ISOLATED_TESTS: ${ALLOW_ISOLATED_TESTS:-false}
+
+x-api-image: &api-image
+  image: ${COMPOSE_PROJECT_NAME}-laravel:local
+  pull_policy: never
+
+x-api: &api
+  <<: *api-image
+  networks: [backend-internal, frontend-edge]
+  environment: *api-env
+  volumes:
+    - private-files:/app/storage/app/private
+  depends_on:
+    grants:
+      condition: service_completed_successfully
+  healthcheck:
+    test:
+      [
+        "CMD",
+        "php",
+        "-r",
+        "exit(@file_get_contents('http://127.0.0.1:8000/api/health/ready') === false ? 1 : 0);",
+      ]
+    interval: 5s
+    timeout: 3s
+    retries: 15
+    start_period: 20s
+
 services:
   postgres:
-    image: postgres:16
+    image: postgres:16-alpine
+    networks: [backend-internal]
     environment:
       POSTGRES_DB: swastholink
       POSTGRES_USER: swastholink
@@ -8,262 +79,171 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test:
-        - CMD-SHELL
-        - pg_isready -U swastholink
+      test: [CMD-SHELL, pg_isready -U swastholink]
       interval: 5s
       timeout: 3s
       retries: 20
+
   redis:
     image: redis:7-alpine
-    healthcheck:
-      test: [CMD, redis-cli, ping]
-      interval: 5s
-      timeout: 3s
-      retries: 20
+    profiles: [redis]
+    networks: [backend-internal]
+
+  mailpit:
+    image: axllent/mailpit:v1.24
+    profiles: [mail]
+    networks: [backend-internal, mail-preview]
+    ports: ["127.0.0.1:8025:8025"]
+
   ai:
     build:
       context: .
       dockerfile: services/ai/Dockerfile
+    networks: [backend-internal]
     environment:
       AI_ENV: production
+      AI_MODE: ${AI_MODE:-disabled}
       AI_SERVICE_TOKEN: ${AI_SERVICE_TOKEN:-}
     healthcheck:
       test:
-        - CMD
-        - python
-        - -c
-        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health/ready', timeout=2)
-      interval: 10s
-      timeout: 3s
-      retries: 5
-      start_period: 10s
-  migrate:
-    build:
-      context: .
-      dockerfile: services/api/Dockerfile
-    environment:
-      APP_ENV: local
-      APP_DEBUG: "false"
-      APP_KEY: ${APP_KEY:?Set Laravel key}
-      DB_CONNECTION: pgsql
-      DB_HOST: postgres
-      DB_DATABASE: swastholink
-      DB_USERNAME: swastholink
-      DB_PASSWORD: ${POSTGRES_PASSWORD:?Set local password}
-      DB_SSLMODE: prefer
-    depends_on:
-      postgres:
-        condition: service_healthy
-    command:
-      - php
-      - artisan
-      - migrate
-      - --force
-    restart: "no"
-  api:
-    build:
-      context: .
-      dockerfile: services/api/Dockerfile
-    ports:
-      - 127.0.0.1:8000:8000
-    environment:
-      APP_ENV: local
-      APP_DEBUG: "false"
-      APP_KEY: ${APP_KEY:?Set Laravel key}
-      DB_CONNECTION: pgsql
-      DB_HOST: postgres
-      DB_DATABASE: swastholink
-      DB_USERNAME: swastholink
-      DB_PASSWORD: ${POSTGRES_PASSWORD:?Set local password}
-      DB_SSLMODE: prefer
-      REDIS_HOST: redis
-      CACHE_STORE: redis
-      QUEUE_CONNECTION: redis
-      AI_SERVICE_URL: http://ai:8001
-      AI_SERVICE_TOKEN: ${AI_SERVICE_TOKEN:-}
-      DEMO_ENABLED: ${DEMO_ENABLED:-false}
-      AI_ENABLED: ${AI_ENABLED:-false}
-      AI_HEALTH_PROBE_TOKEN: ${AI_HEALTH_PROBE_TOKEN:-}
-      CORS_ALLOWED_ORIGINS: http://localhost:3000,http://localhost:3001,http://localhost:3002,http://localhost:3003,http://localhost:3004
-    depends_on:
-      postgres:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-      ai:
-        condition: service_healthy
-      migrate:
-        condition: service_completed_successfully
-    healthcheck:
-      test:
-        - CMD-SHELL
-        - >-
-          php -r '$$body = @file_get_contents("http://127.0.0.1:8000/api/health/ready"); $$data = $$body === false ? null : json_decode($$body, true); if (($$data["status"] ?? null) !== "ready") { exit(1); }'
-      interval: 10s
+        [
+          CMD,
+          python,
+          -c,
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health/ready', timeout=2)",
+        ]
+      interval: 5s
       timeout: 3s
       retries: 10
-      start_period: 20s
+
+  migrate:
+    <<: *api-image
+    networks: [backend-internal]
+    environment:
+      <<: *api-env
+      DB_USERNAME: swastholink
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?Set local password}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: [php, artisan, migrate, --force]
+    restart: "no"
+
+  grants:
+    image: postgres:16-alpine
+    networks: [backend-internal]
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set local password}
+      DB_RUNTIME_PASSWORD: ${DB_RUNTIME_PASSWORD:?Set a separate runtime password}
+    volumes:
+      - ./services/api/docker/grant-runtime.sql:/grant-runtime.sql:ro
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    command: [psql, -X, -h, postgres, -U, swastholink, -d, swastholink, -f, /grant-runtime.sql]
+    restart: "no"
+
+  api:
+    <<: *api
+    build:
+      context: .
+      dockerfile: services/api/Dockerfile
+  api2: *api
+
+  gateway:
+    image: caddy:2-alpine
+    networks: [frontend-edge]
+    ports: ["127.0.0.1:8080:8080"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+    environment: *gateway
+    depends_on:
+      api: { condition: service_healthy }
+      api2: { condition: service_healthy }
+      web: { condition: service_started }
+      account: { condition: service_started }
+      portal: { condition: service_started }
+      provider: { condition: service_started }
+      admin: { condition: service_started }
+
   web:
     build:
       context: .
       dockerfile: apps/web/Dockerfile
-    ports:
-      - 127.0.0.1:3000:3000
+      args: &web-build
+        <<: *public
+        NEXT_PUBLIC_APP_URL: http://localhost:8080
+        NEXT_PUBLIC_BASE_PATH: ""
+    networks: [frontend-edge]
     environment:
+      <<: [*web-build, *gateway]
       API_INTERNAL_URL: http://api:8000
-      NEXT_PUBLIC_API_URL: http://localhost:8000
-      NEXT_PUBLIC_WEB_URL: http://localhost:3000
-      NEXT_PUBLIC_ACCOUNT_URL: http://localhost:3001
-      NEXT_PUBLIC_PORTAL_URL: http://localhost:3002
-      NEXT_PUBLIC_ADMIN_URL: http://localhost:3004
-      NEXT_PUBLIC_APP_URL: http://localhost:3000
-      NEXT_PUBLIC_PROVIDER_URL: http://localhost:3003
-    depends_on:
-      api:
-        condition: service_healthy
+      SESSION_COOKIE: swastholink-session
+
   account:
     build:
       context: .
       dockerfile: apps/account/Dockerfile
-    ports:
-      - 127.0.0.1:3001:3001
+      args: &account-build
+        <<: *public
+        NEXT_PUBLIC_APP_URL: http://localhost:8080/account
+        NEXT_PUBLIC_BASE_PATH: "/account"
+    networks: [frontend-edge]
     environment:
+      <<: [*account-build, *gateway]
       API_INTERNAL_URL: http://api:8000
-      NEXT_PUBLIC_API_URL: http://localhost:8000
-      NEXT_PUBLIC_WEB_URL: http://localhost:3000
-      NEXT_PUBLIC_ACCOUNT_URL: http://localhost:3001
-      NEXT_PUBLIC_PORTAL_URL: http://localhost:3002
-      NEXT_PUBLIC_ADMIN_URL: http://localhost:3004
-      NEXT_PUBLIC_APP_URL: http://localhost:3001
-      NEXT_PUBLIC_PROVIDER_URL: http://localhost:3003
-    depends_on:
-      api:
-        condition: service_healthy
+      SESSION_COOKIE: swastholink-session
+
   portal:
     build:
       context: .
       dockerfile: apps/portal/Dockerfile
-    ports:
-      - 127.0.0.1:3002:3002
+      args: &portal-build
+        <<: *public
+        NEXT_PUBLIC_APP_URL: http://localhost:8080/portal
+        NEXT_PUBLIC_BASE_PATH: "/portal"
+    networks: [frontend-edge]
     environment:
+      <<: [*portal-build, *gateway]
       API_INTERNAL_URL: http://api:8000
-      NEXT_PUBLIC_API_URL: http://localhost:8000
-      NEXT_PUBLIC_WEB_URL: http://localhost:3000
-      NEXT_PUBLIC_ACCOUNT_URL: http://localhost:3001
-      NEXT_PUBLIC_PORTAL_URL: http://localhost:3002
-      NEXT_PUBLIC_ADMIN_URL: http://localhost:3004
-      NEXT_PUBLIC_APP_URL: http://localhost:3002
-      NEXT_PUBLIC_PROVIDER_URL: http://localhost:3003
-    depends_on:
-      api:
-        condition: service_healthy
-  admin:
-    build:
-      context: .
-      dockerfile: apps/admin/Dockerfile
-    ports:
-      - 127.0.0.1:3004:3004
-    environment:
-      API_INTERNAL_URL: http://api:8000
-      NEXT_PUBLIC_API_URL: http://localhost:8000
-      NEXT_PUBLIC_WEB_URL: http://localhost:3000
-      NEXT_PUBLIC_ACCOUNT_URL: http://localhost:3001
-      NEXT_PUBLIC_PORTAL_URL: http://localhost:3002
-      NEXT_PUBLIC_ADMIN_URL: http://localhost:3004
-      NEXT_PUBLIC_APP_URL: http://localhost:3004
-      NEXT_PUBLIC_PROVIDER_URL: http://localhost:3003
-    depends_on:
-      api:
-        condition: service_healthy
-  worker:
-    build:
-      context: .
-      dockerfile: services/api/Dockerfile
-    environment:
-      APP_ENV: local
-      APP_DEBUG: "false"
-      APP_KEY: ${APP_KEY:?Set Laravel key}
-      DB_CONNECTION: pgsql
-      DB_HOST: postgres
-      DB_DATABASE: swastholink
-      DB_USERNAME: swastholink
-      DB_PASSWORD: ${POSTGRES_PASSWORD:?Set local password}
-      DB_SSLMODE: prefer
-      REDIS_HOST: redis
-      CACHE_STORE: redis
-      QUEUE_CONNECTION: redis
-      AI_SERVICE_URL: http://ai:8001
-      AI_SERVICE_TOKEN: ${AI_SERVICE_TOKEN:-}
-      DEMO_ENABLED: ${DEMO_ENABLED:-false}
-      AI_ENABLED: ${AI_ENABLED:-false}
-      AI_HEALTH_PROBE_TOKEN: ${AI_HEALTH_PROBE_TOKEN:-}
-    depends_on:
-      postgres:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-      ai:
-        condition: service_healthy
-      migrate:
-        condition: service_completed_successfully
-    command:
-      - php
-      - artisan
-      - queue:work
-      - --timeout=90
-  scheduler:
-    build:
-      context: .
-      dockerfile: services/api/Dockerfile
-    environment:
-      APP_ENV: local
-      APP_DEBUG: "false"
-      APP_KEY: ${APP_KEY:?Set Laravel key}
-      DB_CONNECTION: pgsql
-      DB_HOST: postgres
-      DB_DATABASE: swastholink
-      DB_USERNAME: swastholink
-      DB_PASSWORD: ${POSTGRES_PASSWORD:?Set local password}
-      DB_SSLMODE: prefer
-      REDIS_HOST: redis
-      CACHE_STORE: redis
-      QUEUE_CONNECTION: redis
-      AI_SERVICE_URL: http://ai:8001
-      AI_SERVICE_TOKEN: ${AI_SERVICE_TOKEN:-}
-      DEMO_ENABLED: ${DEMO_ENABLED:-false}
-      AI_ENABLED: ${AI_ENABLED:-false}
-      AI_HEALTH_PROBE_TOKEN: ${AI_HEALTH_PROBE_TOKEN:-}
-    depends_on:
-      postgres:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-      ai:
-        condition: service_healthy
-      migrate:
-        condition: service_completed_successfully
-    command:
-      - php
-      - artisan
-      - schedule:work
+      SESSION_COOKIE: swastholink-session
+
   provider:
     build:
       context: .
       dockerfile: apps/provider/Dockerfile
-    ports:
-      - 127.0.0.1:3003:3003
+      args: &provider-build
+        <<: *public
+        NEXT_PUBLIC_APP_URL: http://localhost:8080/provider
+        NEXT_PUBLIC_BASE_PATH: "/provider"
+    networks: [frontend-edge]
     environment:
+      <<: [*provider-build, *gateway]
       API_INTERNAL_URL: http://api:8000
-      NEXT_PUBLIC_API_URL: http://localhost:8000
-      NEXT_PUBLIC_WEB_URL: http://localhost:3000
-      NEXT_PUBLIC_ACCOUNT_URL: http://localhost:3001
-      NEXT_PUBLIC_PORTAL_URL: http://localhost:3002
-      NEXT_PUBLIC_ADMIN_URL: http://localhost:3004
-      NEXT_PUBLIC_APP_URL: http://localhost:3003
-      NEXT_PUBLIC_PROVIDER_URL: http://localhost:3003
-    depends_on:
-      api:
-        condition: service_healthy
+      SESSION_COOKIE: swastholink-session
+
+  admin:
+    build:
+      context: .
+      dockerfile: apps/admin/Dockerfile
+      args: &admin-build
+        <<: *public
+        NEXT_PUBLIC_APP_URL: http://localhost:8080/admin
+        NEXT_PUBLIC_BASE_PATH: "/admin"
+    networks: [frontend-edge]
+    environment:
+      <<: [*admin-build, *gateway]
+      API_INTERNAL_URL: http://api:8000
+      SESSION_COOKIE: swastholink-session
+
+networks:
+  backend-internal:
+    internal: true
+  mail-preview:
+    driver: bridge
+  frontend-edge:
+    driver: bridge
+
 volumes:
   pgdata: {}
+  private-files: {}

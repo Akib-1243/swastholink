@@ -6,7 +6,14 @@ import {
 } from "@swastholink/contracts"
 import { parseApplicationOrigin, type ApiClientConfig } from "./config"
 import { ApiError } from "./errors/api-error"
-import { createTransport } from "./transport/fetch"
+import { createCsrfHelper } from "./transport/csrf"
+import {
+  createTransport,
+  type Transport,
+  type HttpMethod,
+  type TransportRequestOptions,
+} from "./transport/fetch"
+import { createGovernanceEndpoints } from "./endpoints/platform/governance"
 import { createPlatformAuthEndpoints } from "./endpoints/platform/auth"
 import { createPlatformIdentityEndpoints } from "./endpoints/platform/identity"
 import { createPlatformOrganizationsEndpoints } from "./endpoints/platform/organizations"
@@ -55,7 +62,37 @@ import { createSharedDocumentsEndpoints } from "./endpoints/shared-services/docu
 export { ApiError, parseApplicationOrigin }
 
 export function createClient(config: ApiClientConfig) {
-  const transport = createTransport(config)
+  const raw = createTransport(config)
+  const csrf = createCsrfHelper(raw)
+
+  // Generic endpoints share the same token as platform-specific mutations.
+  // Explicitly protected requests already have their token and 419 handling.
+  function request<T>(
+    method: HttpMethod,
+    path: string,
+    options: TransportRequestOptions<T> = {}
+  ) {
+    if (method === "GET" || new Headers(options.headers).has("X-CSRF-TOKEN")) {
+      return raw.request<T>(method, path, options)
+    }
+    return csrf.withCsrf((token) =>
+      raw.request<T>(method, path, {
+        ...options,
+        headers: { ...options.headers, "X-CSRF-TOKEN": token },
+      })
+    )
+  }
+
+  const transport: Transport = config.csrfProtection
+    ? {
+        request,
+        get: raw.get,
+        post: (path, options) => request("POST", path, options),
+        put: (path, options) => request("PUT", path, options),
+        patch: (path, options) => request("PATCH", path, options),
+        delete: (path, options) => request("DELETE", path, options),
+      }
+    : raw
   const healthcareDiscovery = createHealthcareDiscoveryEndpoints(transport)
 
   return {
@@ -69,12 +106,13 @@ export function createClient(config: ApiClientConfig) {
       return healthcareDiscovery.search(query)
     },
     platform: {
-      auth: createPlatformAuthEndpoints(transport),
-      identity: createPlatformIdentityEndpoints(transport),
-      organizations: createPlatformOrganizationsEndpoints(transport),
-      memberships: createPlatformMembershipsEndpoints(transport),
-      workspaces: createPlatformWorkspacesEndpoints(transport),
-      verification: createPlatformVerificationEndpoints(transport),
+      governance: createGovernanceEndpoints(transport, csrf),
+      auth: createPlatformAuthEndpoints(transport, csrf),
+      identity: createPlatformIdentityEndpoints(transport, csrf),
+      organizations: createPlatformOrganizationsEndpoints(transport, csrf),
+      memberships: createPlatformMembershipsEndpoints(transport, csrf),
+      workspaces: createPlatformWorkspacesEndpoints(transport, csrf),
+      verification: createPlatformVerificationEndpoints(transport, csrf),
       audit: createPlatformAuditEndpoints(transport),
     },
     healthcareNetwork: {

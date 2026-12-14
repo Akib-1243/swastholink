@@ -1,3 +1,7 @@
 <?php
+
 namespace App\Modules\CareDelivery\Consultations\Providers;
-class CareServiceProvider extends \Illuminate\Support\ServiceProvider {}
+
+use Illuminate\Support\ServiceProvider;
+
+class CareServiceProvider extends ServiceProvider {}

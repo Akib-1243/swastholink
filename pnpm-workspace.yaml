@@ -28,3 +28,4 @@ onlyBuiltDependencies:
   - "@scarf/scarf"
   - esbuild
   - msw
+  - workerd

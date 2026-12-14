@@ -1,0 +1,92 @@
+# SwasthoLink Render Blueprint (Card-Free Managed Baseline)
+# See docs/development/DEPLOYMENT_GUIDE.md
+services:
+  - type: web
+    name: swastholink-api
+    autoDeploy: false
+    runtime: docker
+    dockerfilePath: ./services/api/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health/ready
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_NAME
+        value: SwasthoLink
+      - key: REQUIRE_GATEWAY
+        value: "true"
+      - key: GATEWAY_SHARED_SECRET
+        sync: false
+      - key: SESSION_COOKIE
+        value: swastholink-session
+      - key: MAIL_MAILER
+        value: array
+      - key: DOCUMENT_DISK
+        value: supabase
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      - key: AWS_DEFAULT_REGION
+        sync: false
+      - key: AWS_ENDPOINT
+        sync: false
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_KEY
+        sync: false
+      - key: APP_URL
+        sync: false
+      - key: ACCOUNT_APP_URL
+        sync: false
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "5432"
+      - key: DB_DATABASE
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_SSLMODE
+        value: verify-full
+      - key: DB_SSLROOTCERT
+        sync: false
+      - key: SESSION_DRIVER
+        value: database
+      - key: SESSION_ENCRYPT
+        value: "true"
+      - key: SESSION_SECURE_COOKIE
+        value: "true"
+      - key: CACHE_STORE
+        value: database
+      - key: QUEUE_CONNECTION
+        value: sync
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+      - key: AI_SERVICE_URL
+        sync: false
+      - key: AI_SERVICE_TOKEN
+        sync: false
+      - key: AI_HEALTH_PROBE_TOKEN
+        sync: false
+      - key: AI_ENABLED
+        value: "false"
+
+  - type: web
+    name: swastholink-ai
+    autoDeploy: false
+    runtime: docker
+    dockerfilePath: ./services/ai/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health/ready
+    envVars:
+      - key: AI_ENV
+        value: production
+      - key: AI_MODE
+        value: disabled
+      - key: AI_SERVICE_TOKEN
+        sync: false

@@ -3,5 +3,12 @@
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return view('welcome');
+    return response()->json([
+        'service' => 'swastholink-api',
+        'status' => 'ok',
+    ]);
+});
+
+Route::prefix('api/v1')->group(function (): void {
+    require __DIR__.'/modules/platform.php';
 });

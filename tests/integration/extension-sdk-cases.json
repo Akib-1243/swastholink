@@ -1,0 +1,254 @@
+[
+  {
+    "family": "care-delivery/appointments",
+    "method": "list",
+    "http": "GET",
+    "path": "/api/v1/appointments"
+  },
+  {
+    "family": "care-delivery/appointments",
+    "method": "getById",
+    "http": "GET",
+    "path": "/api/v1/appointments/{id}"
+  },
+  {
+    "family": "care-delivery/appointments",
+    "method": "create",
+    "http": "POST",
+    "path": "/api/v1/appointments"
+  },
+  {
+    "family": "care-delivery/appointments",
+    "method": "cancel",
+    "http": "POST",
+    "path": "/api/v1/appointments/{id}/cancel"
+  },
+  {
+    "family": "care-delivery/appointments",
+    "method": "confirm",
+    "http": "POST",
+    "path": "/api/v1/appointments/{id}/confirm"
+  },
+  {
+    "family": "care-delivery/appointments",
+    "method": "reschedule",
+    "http": "POST",
+    "path": "/api/v1/appointments/{id}/reschedule"
+  },
+  {
+    "family": "healthcare-network/patients",
+    "method": "list",
+    "http": "GET",
+    "path": "/api/v1/patients"
+  },
+  {
+    "family": "healthcare-network/patients",
+    "method": "getById",
+    "http": "GET",
+    "path": "/api/v1/patients/{id}"
+  },
+  {
+    "family": "healthcare-network/patients",
+    "method": "update",
+    "http": "PATCH",
+    "path": "/api/v1/patients/{id}"
+  },
+  {
+    "family": "healthcare-network/patients",
+    "method": "create",
+    "http": "POST",
+    "path": "/api/v1/patients"
+  },
+  {
+    "family": "healthcare-network/professionals",
+    "method": "list",
+    "http": "GET",
+    "path": "/api/v1/professionals"
+  },
+  {
+    "family": "healthcare-network/professionals",
+    "method": "getById",
+    "http": "GET",
+    "path": "/api/v1/professionals/{id}"
+  },
+  {
+    "family": "healthcare-network/professionals",
+    "method": "update",
+    "http": "PATCH",
+    "path": "/api/v1/professionals/{id}"
+  },
+  {
+    "family": "healthcare-network/professionals",
+    "method": "create",
+    "http": "POST",
+    "path": "/api/v1/professionals"
+  },
+  {
+    "family": "healthcare-network/organizations",
+    "method": "list",
+    "http": "GET",
+    "path": "/api/v1/healthcare-organizations"
+  },
+  {
+    "family": "healthcare-network/organizations",
+    "method": "getById",
+    "http": "GET",
+    "path": "/api/v1/healthcare-organizations/{id}"
+  },
+  {
+    "family": "healthcare-network/organizations",
+    "method": "update",
+    "http": "PATCH",
+    "path": "/api/v1/healthcare-organizations/{id}"
+  },
+  {
+    "family": "healthcare-network/organizations",
+    "method": "create",
+    "http": "POST",
+    "path": "/api/v1/healthcare-organizations"
+  },
+  {
+    "family": "healthcare-network/connections",
+    "method": "list",
+    "http": "GET",
+    "path": "/api/v1/patient-connections"
+  },
+  {
+    "family": "healthcare-network/connections",
+    "method": "getById",
+    "http": "GET",
+    "path": "/api/v1/patient-connections/{id}"
+  },
+  {
+    "family": "healthcare-network/connections",
+    "method": "create",
+    "http": "POST",
+    "path": "/api/v1/patient-connections"
+  },
+  {
+    "family": "healthcare-network/connections",
+    "method": "accept",
+    "http": "POST",
+    "path": "/api/v1/patient-connections/{id}/accept"
+  },
+  {
+    "family": "healthcare-network/connections",
+    "method": "disconnect",
+    "http": "POST",
+    "path": "/api/v1/patient-connections/{id}/disconnect"
+  },
+  {
+    "family": "healthcare-network/connections",
+    "method": "reject",
+    "http": "POST",
+    "path": "/api/v1/patient-connections/{id}/reject"
+  },
+  {
+    "family": "clinical/encounters",
+    "method": "list",
+    "http": "GET",
+    "path": "/api/v1/encounters"
+  },
+  {
+    "family": "clinical/encounters",
+    "method": "getById",
+    "http": "GET",
+    "path": "/api/v1/encounters/{id}"
+  },
+  {
+    "family": "clinical/encounters",
+    "method": "create",
+    "http": "POST",
+    "path": "/api/v1/encounters"
+  },
+  {
+    "family": "clinical/encounters",
+    "method": "amendments",
+    "http": "POST",
+    "path": "/api/v1/encounters/{id}/amendments"
+  },
+  {
+    "family": "clinical/encounters",
+    "method": "complete",
+    "http": "POST",
+    "path": "/api/v1/encounters/{id}/complete"
+  },
+  {
+    "family": "diagnostics/orders",
+    "method": "list",
+    "http": "GET",
+    "path": "/api/v1/diagnostic-orders"
+  },
+  {
+    "family": "diagnostics/orders",
+    "method": "getById",
+    "http": "GET",
+    "path": "/api/v1/diagnostic-orders/{id}"
+  },
+  {
+    "family": "diagnostics/orders",
+    "method": "create",
+    "http": "POST",
+    "path": "/api/v1/diagnostic-orders"
+  },
+  {
+    "family": "diagnostics/orders",
+    "method": "cancel",
+    "http": "POST",
+    "path": "/api/v1/diagnostic-orders/{id}/cancel"
+  },
+  {
+    "family": "diagnostics/results",
+    "method": "list",
+    "http": "GET",
+    "path": "/api/v1/diagnostic-results"
+  },
+  {
+    "family": "diagnostics/results",
+    "method": "getById",
+    "http": "GET",
+    "path": "/api/v1/diagnostic-results/{id}"
+  },
+  {
+    "family": "diagnostics/results",
+    "method": "create",
+    "http": "POST",
+    "path": "/api/v1/diagnostic-results"
+  },
+  {
+    "family": "diagnostics/results",
+    "method": "amendments",
+    "http": "POST",
+    "path": "/api/v1/diagnostic-results/{id}/amendments"
+  },
+  {
+    "family": "personal-health/profile",
+    "method": "getById",
+    "http": "GET",
+    "path": "/api/v1/patients/{patientId}/health-profile"
+  },
+  {
+    "family": "personal-health/timeline",
+    "method": "getById",
+    "http": "GET",
+    "path": "/api/v1/patients/{patientId}/health-timeline"
+  },
+  {
+    "family": "personal-health/graph",
+    "method": "getById",
+    "http": "GET",
+    "path": "/api/v1/patients/{patientId}/health-graph"
+  },
+  {
+    "family": "personal-health/passport",
+    "method": "getById",
+    "http": "GET",
+    "path": "/api/v1/patients/{patientId}/health-passport"
+  },
+  {
+    "family": "personal-health/passport",
+    "method": "generate",
+    "http": "POST",
+    "path": "/api/v1/patients/{patientId}/health-passport/generate"
+  }
+]

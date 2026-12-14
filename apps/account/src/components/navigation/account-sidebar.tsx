@@ -5,6 +5,7 @@ import {
   AvatarFallback,
   AvatarImage,
 } from "@swastholink/ui/components/avatar"
+import { BrandLockup } from "@swastholink/ui/components/brand"
 import {
   Sidebar,
   SidebarContent,
@@ -21,10 +22,7 @@ import { usePathname } from "next/navigation"
 import { icons } from "@swastholink/ui/icons"
 import { isHrefNavigationActive } from "@swastholink/ui/lib/navigation"
 import { SignOutButton } from "@/components/shared"
-import {
-  navigation,
-  type AccountUser,
-} from "@/components/navigation/navigation"
+import { navigation, type AccountUser } from "@/config/navigation"
 import { routes } from "@/lib/routes"
 import { siteConfig } from "@/config/site"
 
@@ -49,15 +47,12 @@ export function AccountSidebar({ user }: { user?: AccountUser }) {
           href={routes.home}
           className="flex items-center gap-2.5 text-sm font-semibold tracking-tight"
         >
-          <div className="flex size-7 shrink-0 items-center justify-center bg-primary text-xs font-bold text-primary-foreground">
-            SL
-          </div>
-          <div className="min-w-0 truncate group-data-[collapsible=icon]:hidden">
-            <p className="truncate leading-tight">{siteConfig.name}</p>
-            <p className="truncate text-[11px] font-normal text-muted-foreground">
-              Identity &amp; Security
-            </p>
-          </div>
+          <BrandLockup
+            brand={siteConfig.name}
+            product="Account"
+            markClassName="size-7"
+            textClassName="group-data-[collapsible=icon]:hidden"
+          />
         </Link>
       </SidebarHeader>
 

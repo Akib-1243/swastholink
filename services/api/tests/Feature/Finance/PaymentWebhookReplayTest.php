@@ -1,2 +1,15 @@
 <?php
-// Planned scaffold; not implemented.
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Finance;
+
+use Tests\TestCase;
+
+final class PaymentWebhookReplayTest extends TestCase
+{
+    public function test_planned_scaffold_is_skipped(): void
+    {
+        $this->markTestSkipped('Planned scaffold; not implemented.');
+    }
+}
