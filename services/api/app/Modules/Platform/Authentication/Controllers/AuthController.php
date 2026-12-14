@@ -12,6 +12,7 @@ use App\Modules\Platform\Authentication\Requests\LoginRequest;
 use App\Modules\Platform\Authentication\Requests\RegisterRequest;
 use App\Modules\Platform\Authentication\Services\SessionService;
 use App\Modules\Platform\Identity\Models\User;
+use App\Modules\Platform\Identity\Services\AccountService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -21,6 +22,7 @@ use Illuminate\Support\Str;
 final class AuthController
 {
     public function __construct(
+        private readonly AccountService $accounts,
         private readonly SessionService $sessions,
         private readonly AuditService $audit,
         private readonly UpdateUserPassword $updatePassword,
@@ -36,40 +38,18 @@ final class AuthController
     public function register(RegisterRequest $request): JsonResponse
     {
         $validated = $request->validated();
-        $normalizedEmail = Str::lower(trim((string) $validated['email']));
-
-        if (User::query()->whereRaw('LOWER(email) = ?', [$normalizedEmail])->exists()) {
-            return response()->json([
-                'type' => 'about:blank',
-                'title' => 'Validation failed',
-                'status' => 422,
-                'message' => 'The given data was invalid.',
-                'errors' => ['email' => ['The email has already been taken.']],
-            ], 422);
-        }
-
-        $user = User::query()->create([
-            'name' => trim((string) $validated['name']),
-            'email' => $normalizedEmail,
-            'password' => (string) $validated['password'],
-            'status' => 'active',
-            'session_epoch' => 1,
-        ]);
+        $user = $this->accounts->initialize($validated['name'], $validated['email'], $validated['password']);
 
         $this->audit->record($request, 'auth.register', 'user', (string) $user->id, 'success', $user->id);
 
-        $request->session()->flush();
-        Auth::guard('web')->login($user);
-        $request->session()->put('session_epoch', $user->session_epoch);
-
-        return response()->json($this->sessions->build($request, $user));
+        return $this->establish($request, $user);
     }
 
     public function login(LoginRequest $request): JsonResponse
     {
         $validated = $request->validated();
         $normalizedEmail = Str::lower(trim((string) $validated['email']));
-        $user = User::query()->whereRaw('LOWER(email) = ?', [$normalizedEmail])->first();
+        $user = User::query()->whereRaw('LOWER(email) = ?', [$normalizedEmail])->lockForUpdate()->first();
 
         if (! $user instanceof User || ! Hash::check((string) $validated['password'], $user->password)) {
             $this->audit->record($request, 'auth.login', 'user', $user instanceof User ? (string) $user->id : null, 'denied', null, null, 'invalid_credentials');
@@ -93,11 +73,25 @@ final class AuthController
             ], 403);
         }
 
+        if (Hash::needsRehash($user->password)) {
+            $user->update(['password' => Hash::make($validated['password'])]);
+        }
         $this->audit->record($request, 'auth.login', 'user', (string) $user->id, 'success', $user->id);
 
+        return $this->establish($request, $user);
+    }
+
+    private function establish(Request $request, User $user): JsonResponse
+    {
         $request->session()->flush();
         Auth::guard('web')->login($user);
-        $request->session()->put('session_epoch', $user->session_epoch);
+        $now = now()->timestamp;
+        $request->session()->put([
+            'session_epoch' => $user->session_epoch,
+            'authenticated_at' => $now,
+            'last_authenticated_activity' => $now,
+            'auth.password_confirmed_at' => $now,
+        ]);
 
         return response()->json($this->sessions->build($request, $user));
     }

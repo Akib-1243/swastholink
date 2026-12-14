@@ -28,6 +28,7 @@ export const routes = {
     overview: "/overview",
     identity: "/identity",
     memberships: "/memberships",
+    confirmAction: "/confirm-action",
     organizations: "/organizations",
     participation: "/participation",
     profile: "/profile",

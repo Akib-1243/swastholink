@@ -35,7 +35,7 @@ final class ScopedResourceEndpointsTest extends TestCase
     {
         [$user, $organization] = $this->organizationWithMember();
 
-        $this->actingAs($user, 'web');
+        $this->actingAs($user, 'web')->withSession(['auth.password_confirmed_at' => now()->timestamp]);
 
         $this->getJson("/api/v1/platform/organizations/{$organization->id}")
             ->assertOk()
@@ -73,7 +73,7 @@ final class ScopedResourceEndpointsTest extends TestCase
     {
         [$user, $organization] = $this->organizationWithMember('workspace_owner');
 
-        $this->actingAs($user, 'web');
+        $this->actingAs($user, 'web')->withSession(['auth.password_confirmed_at' => now()->timestamp]);
         $csrf = (string) $this->getJson('/api/v1/auth/csrf')->json('token');
 
         $this->withHeader('X-CSRF-TOKEN', $csrf)
@@ -86,7 +86,7 @@ final class ScopedResourceEndpointsTest extends TestCase
     {
         [$user, $organization] = $this->organizationWithMember('workspace_member');
 
-        $this->actingAs($user, 'web');
+        $this->actingAs($user, 'web')->withSession(['auth.password_confirmed_at' => now()->timestamp]);
         $csrf = (string) $this->getJson('/api/v1/auth/csrf')->json('token');
 
         $this->withHeader('X-CSRF-TOKEN', $csrf)
@@ -98,7 +98,7 @@ final class ScopedResourceEndpointsTest extends TestCase
     {
         [$user, , $workspace] = $this->organizationWithMember();
 
-        $this->actingAs($user, 'web');
+        $this->actingAs($user, 'web')->withSession(['auth.password_confirmed_at' => now()->timestamp]);
 
         $this->getJson("/api/v1/workspaces/{$workspace->id}")
             ->assertOk()
@@ -119,7 +119,7 @@ final class ScopedResourceEndpointsTest extends TestCase
     {
         [$user, , $workspace] = $this->organizationWithMember('workspace_owner');
 
-        $this->actingAs($user, 'web');
+        $this->actingAs($user, 'web')->withSession(['auth.password_confirmed_at' => now()->timestamp]);
         $csrf = (string) $this->getJson('/api/v1/auth/csrf')->json('token');
 
         $this->withHeader('X-CSRF-TOKEN', $csrf)
@@ -132,7 +132,7 @@ final class ScopedResourceEndpointsTest extends TestCase
     {
         [$user, , , $membership] = $this->organizationWithMember();
 
-        $this->actingAs($user, 'web');
+        $this->actingAs($user, 'web')->withSession(['auth.password_confirmed_at' => now()->timestamp]);
 
         $this->getJson("/api/v1/memberships/{$membership->id}")
             ->assertOk()
@@ -155,7 +155,7 @@ final class ScopedResourceEndpointsTest extends TestCase
         [$user, , $workspace] = $this->organizationWithMember('workspace_owner');
         $invitee = User::factory()->create();
 
-        $this->actingAs($user, 'web');
+        $this->actingAs($user, 'web')->withSession(['auth.password_confirmed_at' => now()->timestamp]);
         $csrf = (string) $this->getJson('/api/v1/auth/csrf')->json('token');
 
         $this->withHeader('X-CSRF-TOKEN', $csrf)
@@ -174,7 +174,7 @@ final class ScopedResourceEndpointsTest extends TestCase
         [$user, , $workspace] = $this->organizationWithMember('workspace_member');
         $invitee = User::factory()->create();
 
-        $this->actingAs($user, 'web');
+        $this->actingAs($user, 'web')->withSession(['auth.password_confirmed_at' => now()->timestamp]);
         $csrf = (string) $this->getJson('/api/v1/auth/csrf')->json('token');
 
         $this->withHeader('X-CSRF-TOKEN', $csrf)
@@ -191,7 +191,7 @@ final class ScopedResourceEndpointsTest extends TestCase
         [$user, , $workspace] = $this->organizationWithMember('workspace_owner');
         $invitee = User::factory()->create();
 
-        $this->actingAs($user, 'web');
+        $this->actingAs($user, 'web')->withSession(['auth.password_confirmed_at' => now()->timestamp]);
         $csrf = (string) $this->getJson('/api/v1/auth/csrf')->json('token');
 
         $this->withHeader('X-CSRF-TOKEN', $csrf)
@@ -208,7 +208,7 @@ final class ScopedResourceEndpointsTest extends TestCase
     {
         [$owner, , $workspace] = $this->organizationWithMember('workspace_owner');
         $invitee = User::factory()->create();
-        $this->actingAs($owner)->postJson('/api/v1/memberships', [
+        $this->actingAs($owner)->withSession(['auth.password_confirmed_at' => now()->timestamp])->postJson('/api/v1/memberships', [
             'workspaceId' => $workspace->id,
             'userId' => (string) $invitee->id,
             'roleCode' => 'platform_admin',
@@ -221,7 +221,7 @@ final class ScopedResourceEndpointsTest extends TestCase
         [$user, , $workspace] = $this->organizationWithMember('workspace_owner');
         $invitee = User::factory()->create();
 
-        $this->actingAs($user, 'web');
+        $this->actingAs($user, 'web')->withSession(['auth.password_confirmed_at' => now()->timestamp]);
         $csrf = (string) $this->getJson('/api/v1/auth/csrf')->json('token');
 
         $this->withHeader('X-CSRF-TOKEN', $csrf)

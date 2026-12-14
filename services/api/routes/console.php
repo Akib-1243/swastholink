@@ -1,7 +1,9 @@
 <?php
 
 use App\Integrations\AI\SyntheticEvaluation;
+use App\Modules\Platform\Audit\Services\AuditRetentionService;
 use Illuminate\Foundation\Inspiring;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
 
 Artisan::command('inspire', function () {
@@ -14,3 +16,8 @@ Artisan::command('ai:evaluate', function (SyntheticEvaluation $evaluation): int 
 
     return $passed ? 0 : 1;
 })->purpose('Check the private synthetic AI adapter and source validation');
+
+Artisan::command('audit:review {demoEnd}', function (): void {
+    $end = Carbon::createFromFormat('!Y-m-d', $this->argument('demoEnd'), 'UTC');
+    $this->line(json_encode(app(AuditRetentionService::class)->review($end), JSON_THROW_ON_ERROR));
+})->purpose('Report held synthetic audit evidence without removing records');

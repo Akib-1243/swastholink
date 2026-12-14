@@ -27,7 +27,7 @@ final class AccountLifecycleTest extends TestCase
         $adminRole = Role::query()->where('code', 'platform_admin')->firstOrFail();
         $reviewer->roles()->attach($adminRole->id);
 
-        $this->actingAs($user, 'web');
+        $this->actingAs($user, 'web')->withSession(['auth.password_confirmed_at' => now()->timestamp]);
         $csrf = (string) $this->getJson('/api/v1/auth/csrf')->json('token');
 
         // 1. Patient enrollment + duplicate 409
@@ -99,7 +99,7 @@ final class AccountLifecycleTest extends TestCase
         $this->getJson('/api/v1/audit-events')->assertStatus(403);
 
         // 6. Authorized reviewer approves -> second approval returns 409
-        $this->actingAs($reviewer, 'web');
+        $this->actingAs($reviewer, 'web')->withSession(['auth.password_confirmed_at' => now()->timestamp]);
         $reviewerCsrf = (string) $this->getJson('/api/v1/auth/csrf')->json('token');
 
         $this->withHeader('X-CSRF-TOKEN', $reviewerCsrf)

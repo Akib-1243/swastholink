@@ -67,7 +67,7 @@ export default function SecurityPasswordPage() {
         <CardHeader>
           <CardTitle className="text-base">Update password</CardTitle>
           <CardDescription>
-            Choose a strong password between 12 and 72 characters.
+            Use at least 15 characters and at most 72 bytes.
           </CardDescription>
         </CardHeader>
         <form
@@ -105,7 +105,7 @@ export default function SecurityPasswordPage() {
               <PasswordInput
                 id="new-password"
                 autoComplete="new-password"
-                minLength={12}
+                minLength={15}
                 maxLength={72}
                 required
                 disabled={pending}
@@ -123,7 +123,7 @@ export default function SecurityPasswordPage() {
               <PasswordInput
                 id="confirm-password"
                 autoComplete="new-password"
-                minLength={12}
+                minLength={15}
                 maxLength={72}
                 required
                 disabled={pending}

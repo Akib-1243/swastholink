@@ -1,5 +1,7 @@
 "use client"
 
+import { VerifiedAction } from "@/components/verified-action"
+
 import type { AccountMembershipItem } from "@swastholink/contracts"
 import { Badge } from "@swastholink/ui/components/badge"
 import {
@@ -85,6 +87,20 @@ export default function MembershipsPage() {
                   </Badge>
                 </div>
               </CardHeader>
+              {item.organizationId &&
+                item.status === "active" &&
+                item.roles.includes("workspace_owner") && (
+                  <CardContent>
+                    <details>
+                      <summary className="cursor-pointer text-sm font-medium">
+                        Invite a workspace member
+                      </summary>
+                      <div className="mt-4 max-w-md">
+                        <VerifiedAction workspaceId={item.workspaceId} />
+                      </div>
+                    </details>
+                  </CardContent>
+                )}
             </Card>
           ))}
         </div>

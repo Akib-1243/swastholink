@@ -79,6 +79,7 @@ describe("gateway and server session", () => {
       "swastholink-session=first",
       "swastholink-session=second",
     ])
+    expect(result[0]?.activeWorkspaceId).toBeNull()
     expect(result[0]?.capabilities).toEqual(["account.read"])
     expect(result[0]?.memberships.map((m) => m.capabilities)).toEqual([
       ["provider.enter"],
@@ -88,6 +89,23 @@ describe("gateway and server session", () => {
     expect(calls[0]?.get("X-Request-ID")).toBe(
       "40871151-72b9-46ad-b481-faa695b26d49"
     )
+  })
+
+  it("distinguishes an outage from a confirmed guest", async () => {
+    const options = { apiUrl, cookieHeader: "swastholink-session=fixture" }
+    const fetcher = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(null, { status: 401 }))
+      .mockResolvedValueOnce(new Response(null, { status: 503 }))
+      .mockRejectedValueOnce(new TypeError("fetch failed"))
+    vi.stubGlobal("fetch", fetcher)
+    expect(await getSession(options)).toBeNull()
+    await expect(getSession(options)).rejects.toMatchObject({
+      code: "SESSION_UNAVAILABLE",
+    })
+    await expect(getSession(options)).rejects.toMatchObject({
+      code: "SESSION_UNAVAILABLE",
+    })
   })
 
   it("rejects ambiguous credentials and inactive, expired or malformed sessions", async () => {

@@ -26,21 +26,13 @@ final class AccountPolicy
         return $actor->id === $subject->id;
     }
 
-    /**
-     * Administrative account lifecycle changes require a platform capability.
-     */
-    public function suspend(User $actor, User $subject): bool
+    public function directory(User $actor): bool
     {
-        return $this->capabilities->hasPlatformCapability($actor, 'admin.enter');
+        return $this->capabilities->hasPlatformCapability($actor, 'account.read');
     }
 
-    public function reactivate(User $actor, User $subject): bool
+    public function manage(User $actor, User $subject): bool
     {
-        return $this->capabilities->hasPlatformCapability($actor, 'admin.enter');
-    }
-
-    public function close(User $actor, User $subject): bool
-    {
-        return $this->capabilities->hasPlatformCapability($actor, 'admin.enter');
+        return $actor->id !== $subject->id && $this->capabilities->hasPlatformCapability($actor, 'account.manage');
     }
 }

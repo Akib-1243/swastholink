@@ -13,11 +13,16 @@ class RoleSeeder extends Seeder
     public function run(): void
     {
         $capabilities = [
+            'role.manage' => 'Delegate platform roles',
+            'organization.lifecycle' => 'Suspend and restore organizations and workspaces',
+            'account.manage' => 'Suspend and restore accounts',
+            'account.read' => 'Inspect the account directory',
             'admin.enter' => 'Enter the platform administration console',
             'verification.review' => 'Approve or reject verification requests',
             'verification.read.scoped' => 'Read verification requests within authorized scope',
             'audit.read.scoped' => 'Read platform audit events',
             'provider.enter' => 'Enter the provider clinical workspace',
+            'audit.read.workspace' => 'Read governance events for this workspace',
             'workspace.read' => 'Read workspace metadata and overview',
             'workspace.manage' => 'Update workspace configuration',
             'organization.manage' => 'Manage organization profile and settings',
@@ -39,7 +44,7 @@ class RoleSeeder extends Seeder
             'platform_admin' => [
                 'name' => 'Platform Administrator',
                 'scope' => 'platform',
-                'capabilities' => ['admin.enter', 'verification.review', 'verification.read.scoped', 'audit.read.scoped'],
+                'capabilities' => ['role.manage', 'organization.lifecycle', 'account.manage', 'account.read', 'admin.enter', 'verification.review', 'verification.read.scoped', 'audit.read.scoped'],
             ],
             'platform_reviewer' => [
                 'name' => 'Verification Reviewer',
@@ -59,7 +64,7 @@ class RoleSeeder extends Seeder
             'workspace_owner' => [
                 'name' => 'Workspace Owner',
                 'scope' => 'workspace',
-                'capabilities' => ['provider.enter', 'workspace.read', 'workspace.manage', 'organization.manage', 'membership.read.self', 'membership.manage'],
+                'capabilities' => ['audit.read.workspace', 'provider.enter', 'workspace.read', 'workspace.manage', 'organization.manage', 'membership.read.self', 'membership.manage'],
             ],
             'workspace_member' => [
                 'name' => 'Workspace Member',
@@ -83,7 +88,7 @@ class RoleSeeder extends Seeder
                 static fn (string $capCode): string => $capModels[$capCode]->id,
                 $def['capabilities'],
             );
-            $role->capabilities()->syncWithoutDetaching($capIds);
+            $role->capabilities()->sync($capIds);
         }
     }
 }

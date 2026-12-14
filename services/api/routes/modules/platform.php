@@ -2,11 +2,15 @@
 
 use App\Modules\Platform\Audit\Controllers\AuditController;
 use App\Modules\Platform\Authentication\Controllers\AuthController;
+use App\Modules\Platform\Authentication\Controllers\EmailChangeController;
 use App\Modules\Platform\Authentication\Controllers\EmailVerificationController;
 use App\Modules\Platform\Authentication\Controllers\RecoveryController;
 use App\Modules\Platform\Authentication\Controllers\SessionController;
 use App\Modules\Platform\Authorization\Controllers\CapabilityController;
+use App\Modules\Platform\Authorization\Controllers\RoleController;
+use App\Modules\Platform\Identity\Controllers\AccountAdministrationController;
 use App\Modules\Platform\Identity\Controllers\AccountController;
+use App\Modules\Platform\Memberships\Controllers\InvitationController;
 use App\Modules\Platform\Memberships\Controllers\MembershipController;
 use App\Modules\Platform\Organizations\Controllers\OrganizationController;
 use App\Modules\Platform\Verification\Controllers\VerificationController;
@@ -15,26 +19,37 @@ use Illuminate\Support\Facades\Route;
 
 // Public / guest auth & recovery endpoints (session + CSRF via web middleware)
 Route::get('/auth/csrf', [AuthController::class, 'csrf'])->middleware('throttle:60,1,csrf:');
-Route::post('/auth/register', [AuthController::class, 'register'])->middleware(['throttle:10,1,register:', 'transactional']);
-Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:5,1,login:');
-Route::post('/auth/password/forgot', [RecoveryController::class, 'forgot'])->middleware('throttle:10,1,forgot:');
-Route::post('/auth/password/reset', [RecoveryController::class, 'reset'])->middleware(['throttle:10,1,reset:', 'transactional:audit-denials']);
+Route::post('/auth/register', [AuthController::class, 'register'])->middleware(['throttle:credentials', 'transactional']);
+Route::post('/auth/login', [AuthController::class, 'login'])->middleware(['throttle:credentials', 'transactional:audit-denials']);
+Route::post('/auth/password/forgot', [RecoveryController::class, 'forgot'])->middleware(['throttle:credentials', 'transactional']);
+Route::post('/auth/password/reset', [RecoveryController::class, 'reset'])->middleware(['throttle:credentials', 'transactional:audit-denials']);
 
 // Authenticated browser-session endpoints
 Route::middleware(['auth:web', 'account.active', 'throttle:api'])->group(function (): void {
     Route::get('/auth/session', [AuthController::class, 'session']);
     Route::patch('/auth/profile', [AccountController::class, 'updateProfile'])->middleware('transactional');
     Route::put('/auth/password', [AuthController::class, 'updatePassword'])->middleware(['throttle:10,1,password:', 'transactional']);
-    Route::post('/auth/confirm-password', [AuthController::class, 'confirmPassword'])->middleware('throttle:10,1');
-    Route::post('/auth/logout', [AuthController::class, 'logout']);
+    Route::post('/auth/confirm-password', [AuthController::class, 'confirmPassword'])->middleware(['throttle:10,1', 'transactional']);
+    Route::post('/auth/logout', [AuthController::class, 'logout'])->middleware('transactional');
 
-    Route::post('/auth/email/resend', [EmailVerificationController::class, 'resend'])->middleware('throttle:6,1');
+    Route::post('/auth/email/resend', [EmailVerificationController::class, 'resend'])->middleware(['throttle:6,1', 'transactional']);
     Route::post('/auth/email/verify', [EmailVerificationController::class, 'verify'])->middleware(['throttle:15,1,verify:', 'transactional:audit-denials']);
 
     Route::get('/auth/sessions', [SessionController::class, 'index']);
     Route::delete('/auth/sessions/{id}', [SessionController::class, 'destroy'])->middleware('transactional');
     Route::post('/auth/sessions/revoke-others', [SessionController::class, 'revokeOthers'])->middleware('transactional');
     Route::get('/account/security-activity', [SessionController::class, 'securityActivity']);
+
+    Route::middleware('fresh')->group(function (): void {
+        Route::post('/authorization/accounts/{id}/roles/grant', [RoleController::class, 'change'])->middleware('transactional')->name('roles.grant');
+        Route::post('/authorization/accounts/{id}/roles/revoke', [RoleController::class, 'change'])->middleware('transactional')->name('roles.revoke');
+        Route::get('/identity/accounts', [AccountAdministrationController::class, 'index']);
+        Route::get('/identity/accounts/{id}', [AccountAdministrationController::class, 'show']);
+        Route::post('/identity/accounts/{id}/suspend', [AccountAdministrationController::class, 'transition'])->middleware('transactional')->name('accounts.suspend');
+        Route::post('/identity/accounts/{id}/restore', [AccountAdministrationController::class, 'transition'])->middleware('transactional')->name('accounts.restore');
+        Route::post('/auth/email/change', [EmailChangeController::class, 'start'])->middleware(['throttle:5,15', 'transactional']);
+        Route::post('/auth/email/change/confirm', [EmailChangeController::class, 'confirm'])->middleware(['throttle:5,15', 'transactional']);
+    });
 
     Route::get('/identity/me', [AccountController::class, 'me']);
     Route::get('/identity/participations', [AccountController::class, 'participations']);
@@ -48,22 +63,36 @@ Route::middleware(['auth:web', 'account.active', 'throttle:api'])->group(functio
 
     Route::get('/platform/organizations', [OrganizationController::class, 'index']);
     Route::get('/platform/organizations/{id}', [OrganizationController::class, 'show']);
-    Route::patch('/platform/organizations/{id}', [OrganizationController::class, 'update'])->middleware('transactional');
+    Route::patch('/platform/organizations/{id}', [OrganizationController::class, 'update'])->middleware(['fresh', 'transactional']);
 
     Route::get('/workspaces', [WorkspaceController::class, 'index']);
     Route::get('/workspaces/{id}', [WorkspaceController::class, 'show']);
-    Route::patch('/workspaces/{id}', [WorkspaceController::class, 'update'])->middleware('transactional');
+    Route::patch('/workspaces/{id}', [WorkspaceController::class, 'update'])->middleware(['fresh', 'transactional']);
 
     Route::get('/memberships', [MembershipController::class, 'index']);
     Route::get('/memberships/{id}', [MembershipController::class, 'show']);
-    Route::post('/memberships', [MembershipController::class, 'store'])->middleware('idempotent');
-    Route::post('/memberships/{id}/revoke', [MembershipController::class, 'revoke'])->middleware('idempotent');
+    Route::post('/memberships', [MembershipController::class, 'store'])->middleware(['fresh', 'idempotent']);
+    Route::post('/memberships/{id}/revoke', [MembershipController::class, 'transition'])->middleware(['fresh', 'idempotent'])->name('memberships.revoke');
+    Route::post('/memberships/invitations/accept', [InvitationController::class, 'accept'])->middleware(['throttle:5,15,accept:', 'transactional']);
+    Route::middleware('fresh')->group(function (): void {
+        Route::post('/memberships/invitations', [InvitationController::class, 'issue'])->middleware(['throttle:5,15,issue:', 'transactional']);
+        Route::post('/memberships/invitations/{id}/revoke', [InvitationController::class, 'revoke'])->middleware('transactional');
+        Route::post('/platform/organizations/{id}/workspaces', [WorkspaceController::class, 'create'])->middleware('idempotent');
+        Route::post('/memberships/{id}/suspend', [MembershipController::class, 'transition'])->middleware('transactional')->name('memberships.suspend');
+        Route::post('/memberships/{id}/reactivate', [MembershipController::class, 'transition'])->middleware('transactional')->name('memberships.reactivate');
+        Route::post('/memberships/{id}/leave', [MembershipController::class, 'transition'])->middleware('transactional')->name('memberships.leave');
+        Route::post('/platform/organizations/{id}/suspend', [OrganizationController::class, 'transition'])->middleware('transactional')->name('organizations.suspend');
+        Route::post('/platform/organizations/{id}/restore', [OrganizationController::class, 'transition'])->middleware('transactional')->name('organizations.restore');
+        Route::post('/workspaces/{id}/suspend', [WorkspaceController::class, 'transition'])->middleware('transactional')->name('workspaces.suspend');
+        Route::post('/workspaces/{id}/restore', [WorkspaceController::class, 'transition'])->middleware('transactional')->name('workspaces.restore');
+    });
 
     Route::get('/verification-requests', [VerificationController::class, 'index']);
     Route::get('/verification-requests/{id}', [VerificationController::class, 'show']);
     Route::post('/verification-requests', [VerificationController::class, 'store'])->middleware('idempotent');
-    Route::post('/verification-requests/{id}/approve', [VerificationController::class, 'approve'])->middleware('idempotent');
-    Route::post('/verification-requests/{id}/reject', [VerificationController::class, 'reject'])->middleware('idempotent');
+    Route::post('/verification-requests/{id}/approve', [VerificationController::class, 'approve'])->middleware(['fresh', 'idempotent']);
+    Route::post('/verification-requests/{id}/reject', [VerificationController::class, 'reject'])->middleware(['fresh', 'idempotent']);
 
-    Route::get('/audit-events', [AuditController::class, 'index']);
+    Route::get('/audit-events', [AuditController::class, 'index'])->middleware(['fresh', 'transactional']);
+    Route::get('/audit-events/{id}', [AuditController::class, 'show'])->middleware(['fresh', 'transactional']);
 });

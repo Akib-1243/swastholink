@@ -1,6 +1,9 @@
 # Use with compose.yaml for direct, loopback-only backend development with pnpm dev.
+# postgres and ai also join frontend-edge: Docker does not publish ports for
+# services attached only to the internal backend-internal network.
 services:
   postgres:
+    networks: [backend-internal, frontend-edge]
     ports: ["127.0.0.1:5432:5432"]
   api:
     ports: ["127.0.0.1:8000:8000"]
@@ -10,4 +13,5 @@ services:
       ACCOUNT_APP_URL: http://localhost:3001
       CORS_ALLOWED_ORIGINS: http://localhost:3000,http://localhost:3001,http://localhost:3002,http://localhost:3003,http://localhost:3004
   ai:
+    networks: [backend-internal, frontend-edge]
     ports: ["127.0.0.1:8001:8001"]

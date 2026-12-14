@@ -5,14 +5,17 @@ use App\Http\Middleware\AddSecurityHeaders;
 use App\Http\Middleware\AssignRequestId;
 use App\Http\Middleware\EnforceIdempotency;
 use App\Http\Middleware\EnsureAccountIsActive;
+use App\Http\Middleware\RequireFreshCredentials;
 use App\Http\Middleware\TransactionalWrite;
 use App\Http\Middleware\ValidateOrigin;
 use App\Http\Middleware\VerifyGateway;
 use App\Shared\Http\ProblemDetailsRenderer;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -29,12 +32,16 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prepend([AddSecurityHeaders::class, VerifyGateway::class, AssignRequestId::class]);
         $middleware->append(ValidateOrigin::class);
         $middleware->alias([
+            'fresh' => RequireFreshCredentials::class,
             'account.active' => EnsureAccountIsActive::class,
             'transactional' => TransactionalWrite::class,
         ]);
         $middleware->group('idempotent', [TransactionalWrite::class, EnforceIdempotency::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->report(function (QueryException $error): void {
+            Log::error('database.operation_failed', ['sqlstate' => $error->getCode()]);
+        })->stop();
         $exceptions->render(ProblemDetailsRenderer::render(...));
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),

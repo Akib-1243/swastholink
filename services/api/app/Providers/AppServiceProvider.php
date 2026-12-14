@@ -53,6 +53,17 @@ class AppServiceProvider extends ServiceProvider
             }
         });
 
+        RateLimiter::for('credentials', static function (Request $request): array {
+            $email = $request->input('email');
+            $identity = is_string($email) ? mb_strtolower(trim($email)) : '';
+            $prefix = $request->path().':';
+
+            return [
+                Limit::perMinute(20)->by($prefix.'network:'.$request->ip()),
+                Limit::perMinute(5)->by($prefix.hash_hmac('sha256', $identity, (string) config('app.key'))),
+            ];
+        });
+
         RateLimiter::for('api', static function (Request $request): Limit {
             $key = $request->user()?->getAuthIdentifier() ?? $request->ip() ?? 'anonymous';
 

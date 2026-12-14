@@ -31,10 +31,10 @@ final class SessionService
      */
     public function participationsFor(User $user): array
     {
-        $user->loadMissing([
+        $user->load([
             'patient',
             'professional',
-            'memberships' => fn ($query) => $query->where('status', 'active')->with('workspace.organization'),
+            'memberships' => fn ($query) => $query->eligible()->with('workspace.organization', 'roles'),
         ]);
 
         $participations = [];
@@ -62,8 +62,10 @@ final class SessionService
             $participations[] = $item;
         }
 
+        $organizations = [];
         foreach ($user->memberships as $membership) {
-            if ($membership->workspace !== null && $membership->workspace->organization_id !== null) {
+            if ($membership->workspace !== null && $membership->workspace->organization_id !== null && ! isset($organizations[$membership->workspace->organization_id])) {
+                $organizations[$membership->workspace->organization_id] = true;
                 $participations[] = [
                     'id' => $membership->workspace->organization_id,
                     'kind' => 'organization',
@@ -82,11 +84,6 @@ final class SessionService
     public function build(Request $request, User $user): array
     {
         $handle = $this->ensureRevocationHandle($request);
-        $user->loadMissing([
-            'memberships' => fn ($query) => $query->where('status', 'active')->with('roles', 'workspace'),
-        ]);
-
-        $lifetimeMinutes = (int) config('session.lifetime', 120);
 
         return [
             'sessionId' => $handle,
@@ -107,7 +104,7 @@ final class SessionService
                 'roles' => $m->roles->pluck('code')->values()->all(),
             ])->values()->all(),
             'capabilities' => $this->capabilities->forUser($user),
-            'expiresAt' => now()->addMinutes($lifetimeMinutes)->toIso8601ZuluString(),
+            'expiresAt' => SessionPolicy::expiry($request, $user)->toIso8601ZuluString(),
         ];
     }
 }

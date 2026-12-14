@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Tests\Feature\Platform;
 
 use App\Modules\Platform\Audit\Models\AuditEvent;
+use App\Modules\Platform\Authorization\Models\Role;
 use App\Modules\Platform\Identity\Enums\AccountStatus;
 use App\Modules\Platform\Identity\Models\User;
 use App\Modules\Platform\Identity\Services\AccountService;
+use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -15,13 +17,22 @@ final class AccountLifecycleTest extends TestCase
 {
     use RefreshDatabase;
 
+    private function transition(User $user, AccountStatus $next): User
+    {
+        $this->seed(RoleSeeder::class);
+        $actor = User::factory()->create();
+        $actor->roles()->attach(Role::query()->where('code', 'platform_admin')->firstOrFail());
+        request()->setUserResolver(fn (): User => $actor);
+
+        return app(AccountService::class)->transition(request(), $user->id, $next, 'policy_violation');
+    }
+
     public function test_suspending_an_account_sets_status_bumps_epoch_and_writes_an_audit_event(): void
     {
         $user = User::factory()->create(['status' => AccountStatus::Active->value]);
         $originalEpoch = (int) $user->session_epoch;
 
-        $service = app(AccountService::class);
-        $updated = $service->suspend($user, 'policy_violation');
+        $updated = $this->transition($user, AccountStatus::Suspended);
 
         $this->assertSame(AccountStatus::Suspended->value, $updated->status);
         $this->assertSame($originalEpoch + 1, (int) $updated->session_epoch);
@@ -42,7 +53,7 @@ final class AccountLifecycleTest extends TestCase
         $user = User::factory()->create(['status' => AccountStatus::Suspended->value]);
         $epoch = (int) $user->session_epoch;
 
-        $updated = app(AccountService::class)->reactivate($user);
+        $updated = $this->transition($user, AccountStatus::Active);
 
         $this->assertSame(AccountStatus::Active->value, $updated->status);
         $this->assertSame($epoch, (int) $updated->session_epoch);
@@ -52,7 +63,7 @@ final class AccountLifecycleTest extends TestCase
     {
         $user = User::factory()->create(['status' => AccountStatus::Active->value]);
 
-        $updated = app(AccountService::class)->close($user);
+        $updated = $this->transition($user, AccountStatus::Closed);
 
         $this->assertSame(AccountStatus::Closed->value, $updated->status);
         $this->assertTrue(AccountStatus::Closed->isTerminal());

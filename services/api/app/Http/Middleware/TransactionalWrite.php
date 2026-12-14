@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Modules\Platform\Authorization\Services\AuthorityLock;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -17,6 +18,11 @@ final class TransactionalWrite
         $level = DB::transactionLevel();
         DB::beginTransaction();
         try {
+            AuthorityLock::acquire($request->is('api/v1/memberships*', 'api/v1/authorization/*', 'api/v1/platform/*',
+                'api/v1/workspaces*', 'api/v1/verification-requests/*', 'api/v1/identity/accounts/*'));
+            if (! $request->is('api/v1/auth/register', 'api/v1/auth/login', 'api/v1/auth/password/*')) {
+                AuthorityLock::revalidate($request);
+            }
             $response = $next($request);
             // Laravel's routing pipeline can render exceptions before returning to middleware.
             if ($response->isSuccessful() || ($mode === 'audit-denials' && $response->isClientError() && ! isset($response->exception))) {

@@ -1,5 +1,7 @@
 "use client"
 
+import { VerifiedAction } from "@/components/verified-action"
+
 import { ApiError } from "@swastholink/api-client"
 import { Button } from "@swastholink/ui/components/button"
 import {
@@ -79,7 +81,7 @@ export default function ProfilePage() {
     <div className="mx-auto max-w-2xl space-y-6">
       <PageHeader
         title="Profile"
-        description="Update your display name. Email changes are currently read-only."
+        description="Manage your display name and verified login address."
       />
       {loading ? (
         <Skeleton className="h-56 w-full rounded-xl" />
@@ -125,6 +127,20 @@ export default function ProfilePage() {
               </Button>
             </CardFooter>
           </form>
+        </Card>
+      )}
+      {!loading && !loadError && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Change login email</CardTitle>
+            <CardDescription>
+              Verify the new address before switching. Confirmation signs you
+              out on all devices.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <VerifiedAction />
+          </CardContent>
         </Card>
       )}
     </div>

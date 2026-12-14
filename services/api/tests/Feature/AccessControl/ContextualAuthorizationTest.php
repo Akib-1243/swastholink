@@ -50,7 +50,7 @@ final class ContextualAuthorizationTest extends TestCase
             ->all();
         $this->assertNotContains('provider.enter', $capsBefore);
 
-        $this->actingAs($reviewer, 'web');
+        $this->actingAs($reviewer, 'web')->withSession(['auth.password_confirmed_at' => now()->timestamp]);
         $revCsrf = (string) $this->getJson('/api/v1/auth/csrf')->json('token');
         $this->withHeader('X-CSRF-TOKEN', $revCsrf)
             ->postJson("/api/v1/verification-requests/{$vrId}/approve")

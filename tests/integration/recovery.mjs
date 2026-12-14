@@ -52,6 +52,19 @@ function snapshot(bytes) {
   }
 }
 
+const evidenceCount = (database) =>
+  pg([
+    "psql",
+    "-XAt",
+    "-d",
+    database,
+    "-c",
+    "SELECT count(*) FROM audit_events",
+  ])
+    .toString()
+    .trim()
+const before = evidenceCount("swastholink")
+assert.ok(Number(before) > 0, "Run the synthetic account test before recovery")
 const database = snapshot(
   pg(["pg_dump", "-Fc", "--no-owner", "--no-privileges", "swastholink"])
 )
@@ -78,8 +91,18 @@ try {
     "-d",
     restoreDB,
     "-c",
-    "GRANT SELECT ON private_object_writes TO swastholink_runtime",
+    "GRANT SELECT ON private_object_writes, audit_events TO swastholink_runtime",
   ])
+  assert.equal(evidenceCount(restoreDB), before)
+  const grants = pg([
+    "psql",
+    "-XAt",
+    "-d",
+    restoreDB,
+    "-c",
+    "SELECT has_table_privilege('swastholink_runtime','audit_events','UPDATE,DELETE,TRUNCATE')",
+  ])
+  assert.equal(grants.toString().trim(), "f")
   const recovered = php(
     "api2",
     String.raw`

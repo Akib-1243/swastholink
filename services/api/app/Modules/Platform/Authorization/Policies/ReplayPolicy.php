@@ -25,6 +25,9 @@ final class ReplayPolicy
             return false;
         }
 
+        if ($route === 'api/v1/platform/organizations/{id}/workspaces') {
+            return $this->memberships->isActiveMember($actor, $id) && $this->memberships->ownsOrganization($actor, $body['organizationId']);
+        }
         if ($route === 'api/v1/onboarding/patient') {
             return $actor->hasVerifiedEmail() && $actor->patient()->whereKey($id)->exists();
         }

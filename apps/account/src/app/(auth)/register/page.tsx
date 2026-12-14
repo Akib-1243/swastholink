@@ -105,7 +105,7 @@ export default function RegisterPage() {
             <PasswordInput
               id="register-password"
               autoComplete="new-password"
-              minLength={12}
+              minLength={15}
               maxLength={72}
               required
               disabled={pending}
@@ -113,7 +113,7 @@ export default function RegisterPage() {
               onChange={(e) => setPassword(e.target.value)}
             />
             <p className="text-xs text-muted-foreground">
-              Use at least 12 characters (maximum 72).
+              Use at least 15 characters (maximum 72 bytes).
             </p>
             {fieldErrors.password?.[0] ? (
               <p className="text-xs text-destructive">
@@ -126,7 +126,7 @@ export default function RegisterPage() {
             <PasswordInput
               id="register-confirm"
               autoComplete="new-password"
-              minLength={12}
+              minLength={15}
               maxLength={72}
               required
               disabled={pending}

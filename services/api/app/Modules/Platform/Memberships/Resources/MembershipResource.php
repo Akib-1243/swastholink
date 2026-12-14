@@ -24,6 +24,7 @@ final class MembershipResource extends JsonResource
         return [
             'id' => $membership->id,
             'workspaceId' => $membership->workspace_id,
+            'organizationId' => $membership->workspace?->organization_id,
             'workspaceName' => $membership->workspace !== null ? $membership->workspace->name : '',
             'userId' => (string) $membership->user_id,
             'status' => $membership->status,

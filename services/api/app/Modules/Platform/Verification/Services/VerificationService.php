@@ -7,6 +7,7 @@ namespace App\Modules\Platform\Verification\Services;
 use App\Modules\Platform\Authorization\Services\CapabilityResolver;
 use App\Modules\Platform\Identity\Models\User;
 use App\Modules\Platform\Memberships\Services\OrganizationMembershipService;
+use App\Modules\Platform\Organizations\Models\Organization;
 use App\Modules\Platform\Verification\Events\VerificationDecided;
 use App\Modules\Platform\Verification\Models\VerificationRequest;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -104,6 +105,9 @@ final class VerificationService
                 abort(404, 'Verification request not found.');
             }
 
+            if ($vr->organization_id !== null) {
+                abort_unless(Organization::query()->whereKey($vr->organization_id)->where('status', 'active')->exists(), 409);
+            }
             if ($vr->requested_by === $reviewer->id) {
                 abort(403, 'Self-approval of verification requests is forbidden.');
             }

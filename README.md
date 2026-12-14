@@ -261,13 +261,7 @@ subscriptions are implemented in this repository.
 
 ## Documentation
 
-- [Architecture](./docs/architecture/ARCHITECTURE.md)
-- [Deployment setup](./docs/deployment/SETUP.md)
-- [API contract](./docs/api/api-contract.md)
-- [Database schema](./docs/database/SCHEMA.md)
-- [Security](./docs/security/SECURITY.md)
-- [Testing](./docs/testing/TESTING.md)
-- [Architecture decisions](./docs/decisions/DECISIONS.md)
+- [Documentation index](./docs/README.md)
 
 ## Safety statement
 

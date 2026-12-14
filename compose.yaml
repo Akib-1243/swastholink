@@ -92,7 +92,7 @@ services:
   mailpit:
     image: axllent/mailpit:v1.24
     profiles: [mail]
-    networks: [backend-internal]
+    networks: [backend-internal, mail-preview]
     ports: ["127.0.0.1:8025:8025"]
 
   ai:
@@ -239,6 +239,8 @@ services:
 networks:
   backend-internal:
     internal: true
+  mail-preview:
+    driver: bridge
   frontend-edge:
     driver: bridge
 

@@ -7,9 +7,11 @@ namespace App\Modules\Platform\Authentication\Services;
 use App\Modules\Platform\Authentication\Enums\AccountRecoveryStatus;
 use App\Modules\Platform\Identity\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
-use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
+use Throwable;
 
 /**
  * Orchestrates password recovery.
@@ -28,23 +30,18 @@ final class AccountRecoveryService
     public function requestRecovery(string $email): bool
     {
         $normalizedEmail = $this->normalize($email);
-        $user = User::query()->whereRaw('LOWER(email) = ?', [$normalizedEmail])->first();
+        $user = User::query()->whereRaw('LOWER(email) = ?', [$normalizedEmail])->lockForUpdate()->first();
+        $credentials = ['email' => $user->email ?? $normalizedEmail, 'status' => 'active'];
 
-        if (! $user instanceof User) {
-            return false;
-        }
-
-        if ($user->status !== 'active') {
-            return false;
-        }
-
-        try {
-            return Password::broker()->sendResetLink(['email' => $user->email]) === Password::RESET_LINK_SENT;
-        } catch (TransportExceptionInterface $error) {
-            report($error);
-
-            return false;
-        }
+        return Password::broker()->sendResetLink($credentials, static function (User $recipient, string $token): void {
+            DB::afterCommit(static function () use ($recipient, $token): void {
+                try {
+                    $recipient->sendPasswordResetNotification($token);
+                } catch (Throwable) {
+                    Log::warning('recovery.delivery_failed');
+                }
+            });
+        }) === Password::RESET_LINK_SENT;
     }
 
     /**
@@ -62,12 +59,12 @@ final class AccountRecoveryService
             if (! $user instanceof User || $user->status !== 'active' || ! Password::broker()->tokenExists($user, $token)) {
                 return false;
             }
+            $user->pending_email = $user->email_change_digest = $user->email_change_expires_at = null;
+            Password::broker()->deleteToken($user);
             $user->update([
-                'password' => $password,
+                'password' => Hash::make($password),
                 'session_epoch' => $user->session_epoch + 1,
             ]);
-
-            Password::broker()->deleteToken($user);
 
             if (config('session.driver') === 'database') {
                 DB::table((string) config('session.table', 'sessions'))

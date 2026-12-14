@@ -58,6 +58,7 @@ export interface AccountWorkspace {
 }
 
 export interface AccountMembershipItem {
+  readonly organizationId?: string | null
   readonly id: string
   readonly workspaceId: string
   readonly workspaceName: string

@@ -12,6 +12,7 @@ import {
   type WorkspaceMembership,
 } from "@swastholink/contracts"
 
+import { AuthError } from "../errors"
 import { serverRequestContext, type ServerRequestOptions } from "./gateway"
 import { isSessionExpired } from "../session/expiration"
 
@@ -37,9 +38,12 @@ export async function getSession(
       signal: AbortSignal.timeout(options.timeoutMs ?? 3000),
     })
 
-    if (!response.ok) {
-      return null
-    }
+    if (response.status === 401 || response.status === 403) return null
+    if (!response.ok)
+      throw new AuthError(
+        "SESSION_UNAVAILABLE",
+        "Session service is unavailable."
+      )
 
     const raw: unknown = await response.json()
     const parsed = parseAccountSessionResponse(raw)
@@ -102,9 +106,7 @@ export async function getSession(
         status: parsed.identity.status,
         participations,
       },
-      activeWorkspaceId:
-        memberships.find((entry) => entry.status === "active")?.workspace
-          .workspaceId ?? null,
+      activeWorkspaceId: null,
       memberships,
       capabilities: parsed.capabilities
         .filter((c) => c.scope === "platform")
@@ -113,7 +115,18 @@ export async function getSession(
       issuedAt: new Date().toISOString() as IsoTimestamp,
       expiresAt: parsed.expiresAt,
     }
-  } catch {
+  } catch (error) {
+    if (error instanceof AuthError) throw error
+    if (
+      error instanceof TypeError ||
+      error instanceof DOMException ||
+      error instanceof SyntaxError
+    ) {
+      throw new AuthError(
+        "SESSION_UNAVAILABLE",
+        "Session service is unavailable."
+      )
+    }
     return null
   }
 }

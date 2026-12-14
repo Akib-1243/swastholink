@@ -40,6 +40,20 @@ test("a synthetic user can sign in through the mounted account application", asy
   ).toBeVisible()
   await page.reload()
   await expect(page).toHaveURL(origin + "/account/overview")
+  await page.goto("/account/profile")
+  await expect(
+    page.getByText("Change login email", { exact: true })
+  ).toBeVisible()
+  await page.goto("/account/memberships")
+  await expect(page.getByText("No workspace memberships found.")).toBeVisible()
+  await page.goto("/provider/workspaces")
+  await expect(
+    page.getByText("Your account has no eligible workspaces.")
+  ).toBeVisible()
+  expect((await page.goto("/portal/dashboard"))?.status()).toBe(200)
+  await expect(page).toHaveURL(origin + "/portal/dashboard")
+  await page.goto("/admin/users")
+  await expect(page.getByText("User accounts", { exact: true })).toHaveCount(0)
   expect(errors).toEqual([])
 })
 

@@ -32,6 +32,7 @@ class AuditEvent extends Model
     protected $fillable = [
         'actor_user_id',
         'workspace_id',
+        'role_code',
         'action',
         'target_type',
         'target_id',

@@ -31,7 +31,6 @@ test-results/
 /services/api/database/database.sqlite-*
 
 # Keep local documentation and infrastructure trees out of commits.
-/docs/
 /infrastructure/
 
 # Shared infrastructure storage: keep the directory structure, never the contents.
@@ -42,3 +41,5 @@ test-results/
 /infrastructure/storage/nginx/*
 !/infrastructure/storage/nginx/.gitkeep
 .puku-cli/*
+system-design/*
+plan/*

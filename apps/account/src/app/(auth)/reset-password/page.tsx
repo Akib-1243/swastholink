@@ -90,7 +90,7 @@ function ResetPasswordForm() {
                 <PasswordInput
                   id="reset-password"
                   autoComplete="new-password"
-                  minLength={12}
+                  minLength={15}
                   maxLength={72}
                   required
                   disabled={pending}
@@ -103,7 +103,7 @@ function ResetPasswordForm() {
                 <PasswordInput
                   id="reset-confirm"
                   autoComplete="new-password"
-                  minLength={12}
+                  minLength={15}
                   maxLength={72}
                   required
                   disabled={pending}

@@ -30,7 +30,10 @@ export default async function Layout({
   }
 
   return (
-    <ProviderWorkspaceShell workspaceId={workspaceId}>
+    <ProviderWorkspaceShell
+      key={JSON.stringify([session.identity.userId, workspaceId])}
+      workspaceId={workspaceId}
+    >
       {children}
     </ProviderWorkspaceShell>
   )

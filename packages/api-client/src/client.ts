@@ -13,6 +13,7 @@ import {
   type HttpMethod,
   type TransportRequestOptions,
 } from "./transport/fetch"
+import { createGovernanceEndpoints } from "./endpoints/platform/governance"
 import { createPlatformAuthEndpoints } from "./endpoints/platform/auth"
 import { createPlatformIdentityEndpoints } from "./endpoints/platform/identity"
 import { createPlatformOrganizationsEndpoints } from "./endpoints/platform/organizations"
@@ -105,6 +106,7 @@ export function createClient(config: ApiClientConfig) {
       return healthcareDiscovery.search(query)
     },
     platform: {
+      governance: createGovernanceEndpoints(transport, csrf),
       auth: createPlatformAuthEndpoints(transport, csrf),
       identity: createPlatformIdentityEndpoints(transport, csrf),
       organizations: createPlatformOrganizationsEndpoints(transport, csrf),
