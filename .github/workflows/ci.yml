@@ -30,6 +30,11 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: ./.github/actions/setup-php
+      - name: Prepare test environment
+        shell: bash
+        run: |
+          # Keep CI isolated from local defaults and production credentials.
+          printf 'APP_ENV=testing\n' > services/api/.env
       - run: composer --working-dir=services/api exec -- pint --test
       - run: composer --working-dir=services/api test
       - name: Required static analysis gate
