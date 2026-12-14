@@ -1,5 +1,5 @@
 # SwasthoLink Render Blueprint (Card-Free Managed Baseline)
-# See docs/system-design/DEPLOYMENT_ARCHITECTURE.md
+# See docs/development/DEPLOYMENT_GUIDE.md
 services:
   - type: web
     name: swastholink-api

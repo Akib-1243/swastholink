@@ -77,7 +77,7 @@ def create_app(config: Settings) -> FastAPI:
     )
     instance.state.settings = config
     instance.include_router(router)
-    if config.mode == "synthetic":
+    if config.mode == "synthetic" and config.environment in {"local", "testing"}:
         instance.include_router(evaluations, prefix="/v1")
     instance.exception_handler(HTTPException)(http_error)
     instance.exception_handler(RequestValidationError)(validation_error)

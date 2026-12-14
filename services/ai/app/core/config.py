@@ -39,6 +39,8 @@ class Settings(BaseSettings):
     def validate_runtime(self) -> Settings:
         if not self.connect_timeout < self.provider_timeout < self.request_timeout:
             raise ValueError("Connect, provider and processing deadlines must increase")
+        if self.environment == "production" and self.mode == "synthetic":
+            raise ValueError("Synthetic processing is restricted to local/testing")
         if self.mode != "disabled" and not (
             32 <= len(self.service_token) <= 512
             and self.service_token.isascii()

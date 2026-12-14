@@ -40,7 +40,7 @@ final class SyntheticEvaluation
                             throw new \LengthException;
                         }
                     }])
-                    ->post($url.'/v1/evaluations', ['fixture' => 'synthetic-source-check']);
+                    ->post($url.'/v1/evaluation/evaluate', ['fixture' => 'synthetic-source-check']);
 
                 if (! $response->ok() || $response->header('X-Request-ID') !== $id
                     || ! str_starts_with($response->header('Content-Type'), 'application/json')

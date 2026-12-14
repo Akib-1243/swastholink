@@ -2,7 +2,7 @@
 
 **Status:** Proposed implementation specification, not proof of implementation. Existing approved decisions take precedence; unresolved items require reconciliation before release.
 
-**Scope guard:** This guideline elaborates the supplied [master documentation](../README.md). It does not authorize changes to existing routes, features, schemas or architecture. Unresolved choices require explicit reconciliation.
+**Scope guard:** This guideline elaborates the supplied [master documentation](../../README.md). It does not authorize changes to existing routes, features, schemas or architecture. Unresolved choices require explicit reconciliation.
 
 ## Decision register
 | ID | Decision | Status |
@@ -57,4 +57,7 @@ All entries below are approved planning direction, not tested implementation. Co
 | D20 | Scope-locked vertical slices and evidence-driven agents | [AGENTS](../../AGENTS.md) |
 
 ## v1.1 — F01–F12 refinement approval
-Approved 2026-12-14 as documentation-only refinements to D01–D20. The canonical origin, engineering direction and protected registries are unchanged. The [README gate register](../README.md) tracks F01–F12 evidence and unresolved implementation blockers. ADR-011 selects the centralized direction but not a verified physical session adapter; existing schema and handoff contracts are preserved. Historical alternatives remain evidence, not parallel approved implementations. No exact dependency version, provider capacity or runtime result is established by this revision. Separate approval is required for any protected inventory change.
+Approved 2026-12-14 as documentation-only refinements to D01–D20. The canonical origin, engineering direction and protected registries are unchanged. The [README gate register](../../README.md) tracks F01–F12 evidence and unresolved implementation blockers. ADR-011 selects the centralized direction but not a verified physical session adapter; existing schema and handoff contracts are preserved. Historical alternatives remain evidence, not parallel approved implementations. No exact dependency version, provider capacity or runtime result is established by this revision. Separate approval is required for any protected inventory change.
+
+## Revised MVP scope v1.2 — R01–R10
+190 frontend routes (179 original plus 11 approved entries); ten navigation hubs and a scoped consultation list. No new business API, domain, module, AI feature or business table. Existing API contract remains authoritative; consultation SDK aligned to `/api/v1/consultations` and documented complete action. Backend route registration, policy, DTO and integration tests remain open. No dedicated demo functionality.

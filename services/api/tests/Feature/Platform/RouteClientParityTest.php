@@ -39,7 +39,7 @@ final class RouteClientParityTest extends TestCase
             ['POST', '/api/v1/auth/password/forgot'],
             ['POST', '/api/v1/auth/password/reset'],
             ['GET', '/api/v1/auth/session'],
-            ['PATCH', '/api/v1/auth/profile'],
+            ['PATCH', '/api/v1/identity/me'],
             ['PUT', '/api/v1/auth/password'],
             ['POST', '/api/v1/auth/confirm-password'],
             ['POST', '/api/v1/auth/logout'],

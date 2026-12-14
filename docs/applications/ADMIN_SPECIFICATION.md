@@ -6,7 +6,7 @@
 Platform verification, catalogues and operational governance; no default clinical access.
 Use approved Premium Homepage Concept B styling as visual direction, not proof of implemented UI. Search concept is pending approval. Responsive layout: desktop navigation, mobile drawer or compact navigation, visible focus, readable labels, keyboard access. Every page has loading, empty, denied, error and success states where applicable. Clinical data must not be cached publicly. All write actions require API validation and permission; no fake success. The following are page-level design requirements, not approved final field inventories. Exact page-specific DTOs and actions need review against API_CONTRACTS and schema.
 
-## MVP page specification (33 routes)
+## MVP page specification (35 routes)
 
 ### `/`
 - Access: Explicit platform capability; P0 candidate.
@@ -345,3 +345,17 @@ Use approved Premium Homepage Concept B styling as visual direction, not proof o
 | `/users/identities` | Explicit platform capability | Admin shell, governance table, filters, status, review panel and audit context | Inspect/review/update approved governance fields; require reason for consequential decisions | Platform/governance module appropriate to route; no blanket clinical access |
 | `/users/participation` | Explicit platform capability | Admin shell, governance table, filters, status, review panel and audit context | Inspect/review/update approved governance fields; require reason for consequential decisions | Platform/governance module appropriate to route; no blanket clinical access |
 | `/users/verification` | Explicit platform capability | Admin shell, governance table, filters, status, review panel and audit context | Inspect/review/update approved governance fields; require reason for consequential decisions | Platform/governance module appropriate to route; no blanket clinical access |
+
+## Approved R01–R10 additions (v1.2)
+
+### `/professionals`
+- Purpose: Navigate professional governance.
+- Source: `apps/admin/src/app/(console)/professionals/page.tsx`.
+- Access: existing protected layout; destination policies remain authoritative.
+- Navigation: Pending, Verification, Verified. No additional data or API contract.
+
+### `/organizations`
+- Purpose: Navigate organization governance.
+- Source: `apps/admin/src/app/(console)/organizations/page.tsx`.
+- Access: existing protected layout; destination policies remain authoritative.
+- Navigation: Pending, Verification, Verified. No additional data or API contract.

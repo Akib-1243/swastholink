@@ -19,3 +19,8 @@ Read [D01–D20 register](docs/architecture/ARCHITECTURE_DECISIONS.md), [deploym
 
 ## v1.1 F01–F12 execution guard
 Read the [central gate register](docs/README.md) before work. Audit actual source before selecting session adapter, mount behavior, origin security, pool/driver, versions, env keys, contracts or AI model. Do not treat a documentation proposal as implemented. Preserve existing route/feature/module/schema/file inventories; do not import earlier phase plans or add/remove scope. Record exact conflicts, affected consumers, evidence and blockers; stop affected work if protected changes are necessary. No fabricated test results, versions, deployment or compliance claims. Use approved synthetic data only. Runtime verification requires actual commands and outputs.
+
+
+## Approved MVP refinement (2026-12-14)
+
+The latest approved scope is exactly 190 frontend page files (179 original + 11 approved R01–R10 additions), original 13 Laravel domains / 47 modules, 8 FastAPI features, 62 business-table definitions and 190 Laravel + 9 FastAPI business-operation baseline. Backend supporting operations may be retained when necessary; see root API_INVENTORY.md. Dedicated demo endpoints, pages, Compose overlay and default demo accounts are excluded. Historical full-project inventories are reference only. This approved change supersedes conflicting earlier demo or blanket no-removal instructions for the explicitly reconciled files. Consult FIXING_REPORT.md, ROUTE_INVENTORY.md and VERIFICATION_REPORT.md for actual evidence; planned or scaffolded functionality is not complete.

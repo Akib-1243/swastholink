@@ -2799,3 +2799,6 @@ services/api/tests/foundation-smoke.php
 services/api/vite.config.js
 turbo.json
 ```
+
+## Revised MVP scope v1.2 — R01–R10
+190 frontend routes (179 original plus 11 approved entries); ten navigation hubs and a scoped consultation list. No new business API, domain, module, AI feature or business table. Existing API contract remains authoritative; consultation SDK aligned to `/api/v1/consultations` and documented complete action. Backend route registration, policy, DTO and integration tests remain open. No dedicated demo functionality.

@@ -8,6 +8,7 @@ WORKDIR /app
 COPY pnpm-lock.yaml pnpm-workspace.yaml package.json turbo.json ./
 COPY packages ./packages
 COPY apps/web ./apps/web
+COPY tests/shared/config-test-helpers.ts ./tests/shared/
 RUN pnpm install --frozen-lockfile
 
 ARG NEXT_PUBLIC_BASE_PATH=""

@@ -62,7 +62,7 @@ export function AdminSidebar() {
                   return (
                     <SidebarMenuItem key={item.href}>
                       <SidebarMenuButton
-                        isActive={isHrefNavigationActive(pathname, item.href)}
+                        isActive={isHrefNavigationActive(pathname, item.href, item.match)}
                         tooltip={item.title}
                         render={<Link href={item.href} />}
                       >

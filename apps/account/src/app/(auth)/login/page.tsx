@@ -44,7 +44,15 @@ function LoginForm() {
 
     try {
       await apiClient.platform.auth.login({ email, password })
-      window.location.assign(returnTo)
+      const fragment = new URLSearchParams(window.location.hash.slice(1))
+      const invitation = fragment.get("invitation")
+      const replacement = fragment.get("email")
+      if (Boolean(invitation) !== Boolean(replacement)) {
+        const action = new URLSearchParams(invitation ? { invitation } : { email: replacement ?? "" })
+        window.location.assign(`${accountPath(routes.account.overview)}#${action}`)
+      } else {
+        window.location.assign(returnTo)
+      }
     } catch (err) {
       if (err instanceof ApiError) {
         if (err.fieldErrors) setFieldErrors(err.fieldErrors)

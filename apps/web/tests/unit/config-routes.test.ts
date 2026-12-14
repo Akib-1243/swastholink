@@ -6,7 +6,7 @@ import {
   matches,
   navigationHrefs,
   realRoutes,
-} from "./config-test-helpers"
+} from "../../../../tests/shared/config-test-helpers"
 
 const REPO = findRepoRoot()
 const APPS = ["web", "account", "portal", "provider", "admin"] as const

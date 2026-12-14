@@ -69,7 +69,7 @@
         }
       }
     },
-    "/v1/evaluations": {
+    "/v1/evaluation/evaluate": {
       "post": {
         "summary": "Run Evaluation",
         "description": "Check a fixed synthetic fixture, without accepting prompts or patient data.",

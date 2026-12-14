@@ -6,7 +6,7 @@
 Patient and explicitly delegated family health experience.
 Use approved Premium Homepage Concept B styling as visual direction, not proof of implemented UI. Search concept is pending approval. Responsive layout: desktop navigation, mobile drawer or compact navigation, visible focus, readable labels, keyboard access. Every page has loading, empty, denied, error and success states where applicable. Clinical data must not be cached publicly. All write actions require API validation and permission; no fake success. The following are page-level design requirements, not approved final field inventories. Exact page-specific DTOs and actions need review against API_CONTRACTS and schema.
 
-## MVP page specification (48 routes)
+## MVP page specification (53 routes)
 
 ### `/`
 - Access: Patient / delegated scope; P0 candidate.
@@ -441,3 +441,35 @@ Use approved Premium Homepage Concept B styling as visual direction, not proof o
 | `/share` | Patient / delegated scope | Application shell, breadcrumb, feature-specific list/detail or settings panel, action area | Read or update allowlisted fields; confirm consequential action | Owning module from route registry; finalize exact operation mapping before coding |
 | `/support` | Patient / delegated scope | Application shell, breadcrumb, feature-specific list/detail or settings panel, action area | Read or update allowlisted fields; confirm consequential action | Owning module from route registry; finalize exact operation mapping before coding |
 | `/support/[requestId]` | Patient / delegated scope | Application shell, breadcrumb, feature-specific list/detail or settings panel, action area | Read or update allowlisted fields; confirm consequential action | Owning module from route registry; finalize exact operation mapping before coding |
+
+## Approved R01–R10 additions (v1.2)
+
+### `/health`
+- Purpose: Explore your personal health information.
+- Source: `apps/portal/src/app/(patient)/health/page.tsx`.
+- Access: existing protected layout; destination policies remain authoritative.
+- Navigation: Health overview, Timeline, Health graph, Health passport, Medical records, Prescriptions, Lab reports, Vitals, Allergies, Diagnoses. No additional data or API contract.
+
+### `/appointments`
+- Purpose: Manage scheduled care.
+- Source: `apps/portal/src/app/(patient)/appointments/page.tsx`.
+- Access: existing protected layout; destination policies remain authoritative.
+- Navigation: Upcoming appointments, Past appointments, Book an appointment. No additional data or API contract.
+
+### `/providers`
+- Purpose: Manage your healthcare connections.
+- Source: `apps/portal/src/app/(patient)/providers/page.tsx`.
+- Access: existing protected layout; destination policies remain authoritative.
+- Navigation: Connected providers, Connection requests, Connect to a provider. No additional data or API contract.
+
+### `/healthcare`
+- Purpose: Explore healthcare resources.
+- Source: `apps/portal/src/app/(patient)/healthcare/page.tsx`.
+- Access: existing protected layout; destination policies remain authoritative.
+- Navigation: Professionals, Organizations, Specialties, Services, Tests, Packages. No additional data or API contract.
+
+### `/consultations`
+- Purpose: Authorized consultation list; unavailable until backend and DTO verified.
+- Source: `apps/portal/src/app/(patient)/consultations/page.tsx`.
+- Access: existing protected layout; destination policies remain authoritative.
+- Integration: existing GET `/api/v1/consultations`; own verified patient scope, candidate envelope validation, safe unavailable state. Backend implementation, policy, DTO and detail view remain blocked.

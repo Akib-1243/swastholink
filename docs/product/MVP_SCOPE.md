@@ -93,7 +93,7 @@ The following are proposed feature boundaries, not a verified inventory or a req
 | Provider | onboarding, dashboard, workspaces, practice, credentials, patients, patient-connections, appointments, scheduling, consultations, encounters, clinical-notes, diagnoses, allergies, observations, prescriptions, diagnostics, interoperability, documents, intelligence, analytics, settings | 22 |
 | Admin | dashboard, users, professionals, organizations, verification, governance, professions, organization-types, specialties, services, tests, packages, appointments, diagnostics, interoperability, monitoring, roles, permissions, audit-logs, analytics, settings | 21 |
 
-Total proposed frontend feature boundaries: 90. Previous planning used 100 prioritized pages; the latest structural revision reports 179 page files. Neither number is the P0 delivery requirement. Reconcile individual routes before implementation; do not delete existing pages merely to meet a count.
+Total proposed frontend feature boundaries: 90. Previous planning used 100 prioritized pages; the original structural revision reported 179 page files; the approved v1.2 revision contains 190. Neither number is the P0 delivery requirement. Reconcile individual routes before implementation; do not delete existing pages merely to meet a count.
 
 ### P0 screen families (recommended)
 
@@ -264,3 +264,6 @@ Inspected `swastholink-mvp-complete-structure.zip` documentation: README, archit
 7. Add P1 only after P0 is stable; preserve P2 source separately or explicitly mark it deferred.
 
 No source code was changed by authoring this scope document. Historical decision-register completeness and regulatory conformance are not verified.
+
+## Revised MVP scope v1.2 — R01–R10
+190 frontend routes (179 original plus 11 approved entries); ten navigation hubs and a scoped consultation list. No new business API, domain, module, AI feature or business table. Existing API contract remains authoritative; consultation SDK aligned to `/api/v1/consultations` and documented complete action. Backend route registration, policy, DTO and integration tests remain open. No dedicated demo functionality.

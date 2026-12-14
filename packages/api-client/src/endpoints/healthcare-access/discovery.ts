@@ -14,7 +14,7 @@ export function createHealthcareDiscoveryEndpoints(transport: Transport) {
         "query" | "validate"
       > = {}
     ): Promise<DiscoveryResponse> {
-      return transport.get<DiscoveryResponse>("/api/v1/demo/discovery", {
+      return transport.get<DiscoveryResponse>("/api/v1/discovery", {
         ...options,
         query: {
           q: query.q,

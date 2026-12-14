@@ -40,7 +40,7 @@ x-api-env: &api-env
   AI_SERVICE_TOKEN: ${AI_SERVICE_TOKEN:-}
   AI_HEALTH_PROBE_TOKEN: ${AI_HEALTH_PROBE_TOKEN:-}
   AI_ENABLED: ${AI_ENABLED:-false}
-  DEMO_ENABLED: ${DEMO_ENABLED:-false}
+  ALLOW_ISOLATED_TESTS: ${ALLOW_ISOLATED_TESTS:-false}
 
 x-api-image: &api-image
   image: ${COMPOSE_PROJECT_NAME}-laravel:local

@@ -2,9 +2,9 @@
 
 **Status:** Proposed implementation specification, not proof of implementation. Existing approved decisions take precedence; unresolved items require reconciliation before release.
 
-**Scope guard:** This guideline elaborates the supplied [master documentation](../README.md). It does not authorize changes to existing routes, features, schemas or architecture. Unresolved choices require explicit reconciliation.
+**Scope guard:** This guideline elaborates the supplied [master documentation](../../README.md). It does not authorize changes to existing routes, features, schemas or architecture. Unresolved choices require explicit reconciliation.
 
-## Local/demo deployment
+## Local development and acceptance testing
 Inspect Dockerfiles, compose.yaml, root env templates and lockfiles. Set fresh APP_KEY and POSTGRES_PASSWORD; configure private AI token and probe token; no real data. Use isolated environment. Commands are proposed and not executed here:
 ```sh
 pnpm install --frozen-lockfile
@@ -18,7 +18,7 @@ docker compose exec api php artisan route:list --path=api
 docker compose exec api php artisan migrate:status
 curl --fail http://localhost:8000/api/health
 ```
-If uv.lock missing or dependency resolution fails, fix intentionally; never claim successful build. Verify migration job before serving requests. Seed approved synthetic fixtures only after implementation. AI and database not publicly exposed. Do not expose local demo flag in production.
+If uv.lock missing or dependency resolution fails, fix intentionally; never claim successful build. Verify migration job before serving requests. Seed approved synthetic fixtures only after implementation. AI and database not publicly exposed. No dedicated demo flag or public demo endpoint is deployed.
 
 ## Release checklist
 CI installs pinned dependencies; lint/typecheck/test all layers; build images; scan dependencies/images; deploy immutable image revision; backup database, review migrations and rollback compatibility; run health and smoke tests; enable TLS, secure cookies, exact CORS, secret injection, rate limits and private network; monitor request IDs, error rates and queues without PHI. Publish no sensitive logs. Roll back application only if schema compatible; otherwise approved forward fix/restore procedure. Test restore and incident response before real data. Hosting provider, DNS ownership and production SLO are not verified. No real deployment authorized by this guide.
@@ -53,7 +53,7 @@ Match exact mount or slash-delimited descendants, route API first, root fallback
 5. Create Worker `app`; connect fixed Account/API upstreams; validate cookies, CSRF, redirects and direct-origin rejection.
 6. Deploy a second app (Portal) and prove shared session, logout and revocation across apps before other mounts.
 7. Deploy Web, Provider, Admin, then FastAPI; verify all assets, routes and failure isolation.
-8. Run CI, contract, E2E, security and recovery gates; prepare synthetic demo and tested local fallback.
+8. Run CI, contract, E2E, security and recovery gates; prepare isolated acceptance tests and tested local fallback.
 
 Local equivalent: reverse proxy at localhost:8080, candidate ports Web 3000, Account 3001, Portal 3002, Provider 3003, Admin 3004, Laravel 8000, FastAPI 8001, PostgreSQL 5432 internal. Preserve actual Compose service names and ports if different. No migration at replica startup; release exact tested revision, backward-compatible schema, backup before migration and smoke test after. No deployment performed by this documentation update.
 

@@ -31,6 +31,8 @@ export const routes = {
       `/w/${encodeURIComponent(workspaceId)}/settings`,
 
     appointments: {
+      index: (workspaceId: string) =>
+        `/w/${encodeURIComponent(workspaceId)}/appointments`,
       availability: (workspaceId: string) =>
         `/w/${encodeURIComponent(workspaceId)}/appointments/availability`,
       calendar: (workspaceId: string) =>
@@ -44,6 +46,8 @@ export const routes = {
     },
 
     clinical: {
+      index: (workspaceId: string) =>
+        `/w/${encodeURIComponent(workspaceId)}/clinical`,
       allergies: (workspaceId: string) =>
         `/w/${encodeURIComponent(workspaceId)}/clinical/allergies`,
       diagnoses: (workspaceId: string) =>
@@ -59,6 +63,8 @@ export const routes = {
     },
 
     diagnostics: {
+      index: (workspaceId: string) =>
+        `/w/${encodeURIComponent(workspaceId)}/diagnostics`,
       orders: (workspaceId: string) =>
         `/w/${encodeURIComponent(workspaceId)}/diagnostics/orders`,
       order: (workspaceId: string, orderId: string) =>
@@ -96,6 +102,8 @@ export const routes = {
     },
 
     patients: {
+      index: (workspaceId: string) =>
+        `/w/${encodeURIComponent(workspaceId)}/patients`,
       connect: (workspaceId: string) =>
         `/w/${encodeURIComponent(workspaceId)}/patients/connect`,
       directory: (workspaceId: string) =>

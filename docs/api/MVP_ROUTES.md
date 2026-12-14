@@ -2,25 +2,25 @@
 
 Revision: 2026-12-14 | Status: proposed route contract + static source inventory; not a runtime route list.
 
-Sources: PROJECT_IDEA.md, MVP_SCOPE.md, swastholink-mvp-complete-structure.zip (current MVP), swastholink-complete-full-and-mvp.zip (historical full scaffold and full-inventory.json). No repository code changed. Full scaffold is not an approved replacement for the current MVP.
+Sources: PROJECT_IDEA.md, MVP_SCOPE.md, swastholink-mvp-complete-structure.zip (current MVP), swastholink-complete-full-and-mvp.zip (historical full scaffold and full-inventory.json). Historical source references retained. Active scope: verified 190 page paths after the approved eleven additions; full scaffold is not an approved replacement.
 
 ## 1. Topology and routing rules
 
 | Surface | Proposed origin | Purpose |
 | --- | --- | --- |
-| web | https://swastholink.com | Next.js pages |
-| account | https://account.swastholink.com | Next.js pages |
-| portal | https://portal.swastholink.com | Next.js pages |
-| provider | https://provider.swastholink.com | Next.js pages |
-| admin | https://admin.swastholink.com | Next.js pages |
-| API | https://api.swastholink.com | Laravel /api/v1 |
+| web | https://app.swastholink.workers.dev | Next.js pages |
+| account | https://app.swastholink.workers.dev/account | Next.js pages |
+| portal | https://app.swastholink.workers.dev/portal | Next.js pages |
+| provider | https://app.swastholink.workers.dev/provider | Next.js pages |
+| admin | https://app.swastholink.workers.dev/admin | Next.js pages |
+| API | https://app.swastholink.workers.dev/api | Laravel /api/v1 |
 | AI | Private service origin | FastAPI /v1 |
 
 Origins are illustrative, not verified DNS. No locale prefix, developer app, or n8n. Next.js route groups are omitted from URLs. `[param]` is App Router notation; `{param}` is API notation. Pages use GET navigation (HEAD handled by framework where supported); form actions call API methods, not POST page URLs. All paths below are relative to their own origin.
 
 ## 2. Application route inventory
 
-MVP source page paths are verified by archive filename only. Full registry unions the historical full scaffold and current MVP; a source file does not prove usable UI or authorization. P0 candidate is a recommendation, not a commitment that every screen is needed in the demo.
+MVP page paths are verified against the current source inventory. A source file does not prove usable UI or authorization. P0 candidate denotes planned prioritization, not dedicated demo functionality.
 
 ### Web — 23 page paths
 
@@ -75,7 +75,7 @@ MVP source page paths are verified by archive filename only. Full registry union
 | GET | `/verification` | Own identity / session | P0 candidate | `apps/account/src/app/(account)/verification/page.tsx` |
 | GET | `/verify-email` | Guest / challenge or callback token | P0 candidate | `apps/account/src/app/(auth)/verify-email/page.tsx` |
 
-### Portal — 48 page paths
+### Portal — 53 page paths
 
 | Method | URL | Access target | Priority / scope | Source file |
 | --- | --- | --- | --- | --- |
@@ -127,8 +127,13 @@ MVP source page paths are verified by archive filename only. Full registry union
 | GET | `/settings/privacy` | Patient / delegated scope | P0 candidate | `apps/portal/src/app/(patient)/settings/privacy/page.tsx` |
 | GET | `/settings/profile` | Patient / delegated scope | P0 candidate | `apps/portal/src/app/(patient)/settings/profile/page.tsx` |
 | GET | `/share/[token]` | Share token + policy; no shared caching | P0 candidate | `apps/portal/src/app/(sharing)/share/[token]/page.tsx` |
+| GET | `/health` | Patient / delegated scope (consultation list: verified patient session only) | R01–R10 approved addition | `apps/portal/src/app/(patient)/health/page.tsx` |
+| GET | `/appointments` | Patient / delegated scope (consultation list: verified patient session only) | R01–R10 approved addition | `apps/portal/src/app/(patient)/appointments/page.tsx` |
+| GET | `/providers` | Patient / delegated scope (consultation list: verified patient session only) | R01–R10 approved addition | `apps/portal/src/app/(patient)/providers/page.tsx` |
+| GET | `/healthcare` | Patient / delegated scope (consultation list: verified patient session only) | R01–R10 approved addition | `apps/portal/src/app/(patient)/healthcare/page.tsx` |
+| GET | `/consultations` | Patient / delegated scope (consultation list: verified patient session only) | R01–R10 approved addition | `apps/portal/src/app/(patient)/consultations/page.tsx` |
 
-### Provider — 55 page paths
+### Provider — 59 page paths
 
 | Method | URL | Access target | Priority / scope | Source file |
 | --- | --- | --- | --- | --- |
@@ -187,8 +192,12 @@ MVP source page paths are verified by archive filename only. Full registry union
 | GET | `/w/[workspaceId]/workspace/members` | Workspace membership + capability | P0 candidate | `apps/provider/src/app/(provider)/w/[workspaceId]/workspace/members/page.tsx` |
 | GET | `/w/[workspaceId]/workspace/profile` | Workspace membership + capability | P0 candidate | `apps/provider/src/app/(provider)/w/[workspaceId]/workspace/profile/page.tsx` |
 | GET | `/workspaces` | Identity / workspace entry | P0 candidate | `apps/provider/src/app/(provider)/workspaces/page.tsx` |
+| GET | `/w/[workspaceId]/patients` | Workspace membership + capability | R01–R10 approved addition | `apps/provider/src/app/(provider)/w/[workspaceId]/patients/page.tsx` |
+| GET | `/w/[workspaceId]/appointments` | Workspace membership + capability | R01–R10 approved addition | `apps/provider/src/app/(provider)/w/[workspaceId]/appointments/page.tsx` |
+| GET | `/w/[workspaceId]/clinical` | Workspace membership + capability | R01–R10 approved addition | `apps/provider/src/app/(provider)/w/[workspaceId]/clinical/page.tsx` |
+| GET | `/w/[workspaceId]/diagnostics` | Workspace membership + capability | R01–R10 approved addition | `apps/provider/src/app/(provider)/w/[workspaceId]/diagnostics/page.tsx` |
 
-### Admin — 33 page paths
+### Admin — 35 page paths
 
 | Method | URL | Access target | Priority / scope | Source file |
 | --- | --- | --- | --- | --- |
@@ -225,6 +234,8 @@ MVP source page paths are verified by archive filename only. Full registry union
 | GET | `/settings` | Explicit platform capability | P0 candidate | `apps/admin/src/app/(console)/settings/page.tsx` |
 | GET | `/users` | Explicit platform capability | P0 candidate | `apps/admin/src/app/(console)/users/page.tsx` |
 | GET | `/users/[userId]` | Explicit platform capability | P0 candidate | `apps/admin/src/app/(console)/users/[userId]/page.tsx` |
+| GET | `/professionals` | Admin governance access | R01–R10 approved addition | `apps/admin/src/app/(console)/professionals/page.tsx` |
+| GET | `/organizations` | Admin governance access | R01–R10 approved addition | `apps/admin/src/app/(console)/organizations/page.tsx` |
 
 ### Other Next.js routes and metadata
 
@@ -245,22 +256,26 @@ Recommended additional handlers only if required: Account `GET /callback` (one-t
 
 | Surface | Method | Path | Status / access |
 | --- | --- | --- | --- |
-| Laravel | GET | / | Welcome view; source-declared |
+| Laravel | GET | / | JSON service status; source-declared |
 | Laravel | GET | /up | Framework health; source-declared |
+| Laravel | GET | /ready | Readiness; source-declared |
 | Laravel | GET | /api/health | Health; source-declared |
+| Laravel | GET | /api/health/live | Liveness; source-declared |
+| Laravel | GET | /api/health/ready | Readiness; source-declared |
 | Laravel | GET | /api/v1/health | Health; source-declared |
 | Laravel | GET | /api/health/ai | Distinct probe bearer token; throttle 10/min |
-| Laravel | GET | /api/v1/demo/discovery | Only local/testing with MVP_DEMO_ENABLED; synthetic; throttle 30/min |
-| AI | GET | /v1/health | Source-declared; private network |
+| AI | GET | /v1/health | Source-declared; protected service |
+| AI | GET | /health/live | Source-declared; operational probe |
+| AI | GET | /health/ready | Source-declared; operational probe |
 | AI | GET | /docs | Local only |
 | AI | GET | /openapi.json | Local only |
 | AI | GET | /docs/oauth2-redirect | Framework-generated if docs enabled; runtime verify |
 
-Laravel business routes are disabled except the conditional demo discovery route. `routes/console.php` declares Artisan `inspire` (CLI, not HTTP). Full scaffold itself declares Laravel GET /api/v1/health and FastAPI GET /health only in its main API/main.py files; verify runtime registration separately. HEAD/OPTIONS framework behavior is not counted as independent business operations.
+Platform browser-session routes are implemented in part; remaining business route files are intentionally disabled pending implementation. See API_INVENTORY.md at repository root for static reconciliation. `routes/console.php` declares Artisan `inspire` (CLI, not HTTP). Full scaffold itself declares Laravel GET /api/v1/health and FastAPI GET /health only in its main API/main.py files; verify runtime registration separately. HEAD/OPTIONS framework behavior is not counted as independent business operations.
 
 ## 4. Proposed Laravel business API — methods and paths
 
-All operations in this section are **proposed**, not currently registered. Module route ownership is `services/api/routes/modules/<domain-kebab>.php`; implementation belongs to `app/Modules/<Domain>/<Module>`. IDs must be validated and scoped; `{id}` means the module-owned identifier. Each row is a distinct method/path. Reads do not mutate state. No unrestricted delete or arbitrary status updates.
+All 190 operations in this section are the original business contract baseline. Some have source implementations; consult the root API_INVENTORY.md for direct matches, supporting operations and unimplemented contracts. Static declarations are not runtime evidence. Module route ownership is `services/api/routes/modules/<domain-kebab>.php`; implementation belongs to `app/Modules/<Domain>/<Module>`. IDs must be validated and scoped; `{id}` means the module-owned identifier. Each row is a distinct method/path. Reads do not mutate state. No unrestricted delete or arbitrary status updates.
 
 ### Platform — 8 modules, 30 operations
 
@@ -570,10 +585,10 @@ Feature-level api/ contains query keys/cache invalidation and calls shared endpo
 | --- | --- |
 | web | 23 |
 | account | 20 |
-| portal | 48 |
-| provider | 55 |
-| admin | 33 |
-| Total | 179 |
+| portal | 53 |
+| provider | 59 |
+| admin | 35 |
+| Total | 190 |
 
 | API domain | Module boundaries | Proposed HTTP operations |
 | --- | --- | --- |

@@ -2,7 +2,7 @@
 
 **Status:** Proposed implementation specification, not proof of implementation. Existing approved decisions take precedence; unresolved items require reconciliation before release.
 
-**Scope guard:** This guideline elaborates the supplied [master documentation](../README.md). It does not authorize changes to existing routes, features, schemas or architecture. Unresolved choices require explicit reconciliation.
+**Scope guard:** This guideline elaborates the supplied [master documentation](../../README.md). It does not authorize changes to existing routes, features, schemas or architecture. Unresolved choices require explicit reconciliation.
 
 ## Eight MVP features
 | Feature | Responsibility | Deliverable |

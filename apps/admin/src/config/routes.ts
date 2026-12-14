@@ -21,10 +21,12 @@ export const routePatterns = [
   "/integrations/transactions",
   "/operations/appointments",
   "/operations/diagnostics",
+  "/organizations",
   "/organizations/[organizationId]",
   "/organizations/pending",
   "/organizations/verification",
   "/organizations/verified",
+  "/professionals",
   "/professionals/[professionalId]",
   "/professionals/pending",
   "/professionals/verification",
@@ -79,6 +81,7 @@ export const routes = {
   },
 
   organizations: {
+    index: "/organizations",
     pending: "/organizations/pending",
     verification: "/organizations/verification",
     verified: "/organizations/verified",
@@ -87,6 +90,7 @@ export const routes = {
   },
 
   professionals: {
+    index: "/professionals",
     pending: "/professionals/pending",
     verification: "/professionals/verification",
     verified: "/professionals/verified",

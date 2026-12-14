@@ -27,9 +27,9 @@ describe("@swastholink/api-client", () => {
     const client = createClient({
       baseUrl: "https://example.test",
       fetcher: async (url) => {
-        if (String(url).includes("demo/discovery")) {
+        if (String(url).includes("/api/v1/discovery")) {
           expect(String(url)).toContain("q=a%26b")
-          return Response.json({ mode: "synthetic", items: [] })
+          return Response.json({ mode: "live", items: [] })
         }
         return Response.json(
           {
@@ -47,7 +47,7 @@ describe("@swastholink/api-client", () => {
     })
 
     await expect(client.discovery({ q: "a&b" })).resolves.toEqual({
-      mode: "synthetic",
+      mode: "live",
       items: [],
     })
 

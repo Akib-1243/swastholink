@@ -71,7 +71,7 @@ Product -> MVP scope -> architecture -> routes -> schemas -> contracts -> securi
 - [MVP_DEMO_GUIDE.md](mvp/MVP_DEMO_GUIDE.md) — proposed specification
 - [IMPLEMENTATION_STATUS.md](mvp/IMPLEMENTATION_STATUS.md) — proposed specification
 
-- [AGENTS.md](../AGENTS.md) — coding agent instructions
+- [AGENTS.md](AGENTS.md) — coding agent instructions
 
 ## Documentation revision and verification
 
@@ -128,3 +128,8 @@ Approval: 2026-12-14. This edition refines engineering instructions only. The D0
 | F12 | Documentation authority | Maintainer | Resolve exact conflicting passages through recorded approval; verify protected inventory and links; no runtime status promotion. | Open — not tested |
 
 Closure requires source revision, exact affected path/operation, environment, actual command or observation, expected and actual result, evidence reference, reviewer and outcome. Use Open, Blocked, Not run, Failed or Passed only with appropriate evidence. A protected schema/route/feature conflict requires separate approval, not a workaround. No current runtime, provider or dependency verification was performed in v1.1.
+
+
+## Approved MVP refinement (2026-12-14)
+
+The latest approved scope is exactly 190 frontend page files (179 original + 11 approved R01–R10 additions), original 13 Laravel domains / 47 modules, 8 FastAPI features, 62 business-table definitions and 190 Laravel + 9 FastAPI business-operation baseline. Backend supporting operations may be retained when necessary; see root API_INVENTORY.md. Dedicated demo endpoints, pages, Compose overlay and default demo accounts are excluded. Historical full-project inventories are reference only. This approved change supersedes conflicting earlier demo or blanket no-removal instructions for the explicitly reconciled files. Consult FIXING_REPORT.md, ROUTE_INVENTORY.md and VERIFICATION_REPORT.md for actual evidence; planned or scaffolded functionality is not complete.

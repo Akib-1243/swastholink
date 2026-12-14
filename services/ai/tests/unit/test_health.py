@@ -35,4 +35,4 @@ async def test_readiness_fails_without_initialized_resources():
 
 async def test_unimplemented_endpoint_not_exposed(client):
     assert (await client.get("/v1/assistant")).status_code == 404
-    assert (await client.post("/v1/evaluations")).status_code == 404
+    assert (await client.post("/v1/evaluation/evaluate")).status_code == 404

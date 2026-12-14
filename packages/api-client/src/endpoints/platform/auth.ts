@@ -80,7 +80,7 @@ export function createPlatformAuthEndpoints(
 
     updateProfile(name: string): Promise<AccountSessionResponse> {
       return csrf.withCsrf((token) =>
-        transport.patch<AccountSessionResponse>("/api/v1/auth/profile", {
+        transport.patch<AccountSessionResponse>("/api/v1/identity/me", {
           headers: { "X-CSRF-TOKEN": token },
           body: { name },
           validate: parseAccountSessionResponse,

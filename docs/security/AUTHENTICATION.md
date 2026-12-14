@@ -2,7 +2,7 @@
 
 **Status:** Proposed implementation specification, not proof of implementation. Existing approved decisions take precedence; unresolved items require reconciliation before release.
 
-**Scope guard:** This guideline elaborates the supplied [master documentation](../README.md). It does not authorize changes to existing routes, features, schemas or architecture. Unresolved choices require explicit reconciliation.
+**Scope guard:** This guideline elaborates the supplied [master documentation](../../README.md). It does not authorize changes to existing routes, features, schemas or architecture. Unresolved choices require explicit reconciliation.
 
 ## Approved direction; physical mechanism gated
 Laravel is identity authority. Use one centralized Laravel-owned opaque server-side session at app.swastholink.workers.dev; PostgreSQL-backed compatible session storage, Secure HttpOnly host-only cookie with path / and SameSite Lax candidate. Existing user_sessions digest contract and account_tokens handoff remain intact. Native framework session storage versus existing custom digest mechanism must be reconciled against actual source and schema before implementation; do not add duplicate stores or remove handoff routes/workflows. Server adapters/BFF may remain where existing functionality requires them. Avoid broad parent-domain cookies and browser localStorage tokens. Account login verifies password with Laravel-supported adaptive hash; rotate session at login and privilege change. CSRF protection required for cookie-authenticated writes, exact-origin checks and SameSite appropriate to flow. No second auth provider without ADR.

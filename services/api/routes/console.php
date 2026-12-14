@@ -11,6 +11,12 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Artisan::command('ai:evaluate', function (SyntheticEvaluation $evaluation): int {
+    if (! app()->environment('local', 'testing')) {
+        $this->error('Evaluation is restricted to isolated local/testing environments.');
+
+        return 1;
+    }
+
     $passed = $evaluation->run();
     $this->line($passed ? 'Synthetic evaluation passed.' : 'Synthetic evaluation unavailable.');
 

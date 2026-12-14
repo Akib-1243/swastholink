@@ -42,7 +42,7 @@ router = APIRouter(route_class=ProcessingRoute, dependencies=[Depends(HTTPBearer
 
 
 @router.post(
-    "/evaluations",
+    "/evaluation/evaluate",
     operation_id="evaluateSyntheticSource",
     max_body_size=256 * 1024,
     responses={

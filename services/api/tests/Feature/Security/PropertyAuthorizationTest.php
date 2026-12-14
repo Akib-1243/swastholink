@@ -15,7 +15,7 @@ final class PropertyAuthorizationTest extends TestCase
     public function test_profile_cannot_change_authority_or_return_password_fields(): void
     {
         $user = User::factory()->unverified()->create();
-        $this->actingAs($user)->patchJson('/api/v1/auth/profile', [
+        $this->actingAs($user)->patchJson('/api/v1/identity/me', [
             'name' => 'Synthetic', 'status' => 'closed', 'session_epoch' => 99, 'email_verified_at' => now()->toISOString(),
         ])->assertOk()->assertJsonPath('identity.name', 'Synthetic')
             ->assertJsonPath('identity.emailVerified', false)->assertJsonMissingPath('identity.password');

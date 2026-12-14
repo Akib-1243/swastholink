@@ -889,3 +889,9 @@ Consent request; validate record ownership and grantor, atomic event, deny by de
 | evaluation | POST | /v1/evaluation/evaluate | Service token + purpose; safety/size limits | Optional / deferred |
 
 AI request includes task ID, purpose, minimal authorized sources, bounded input and model/demo selection controlled by server; response includes status, output, warnings and validated source references. See AI_ARCHITECTURE.md.
+
+## Revised MVP scope v1.2 — R01–R10
+190 frontend routes (179 original plus 11 approved entries); ten navigation hubs and a scoped consultation list. No new business API, domain, module, AI feature or business table. Existing API contract remains authoritative; consultation SDK aligned to `/api/v1/consultations` and documented complete action. Backend route registration, policy, DTO and integration tests remain open. No dedicated demo functionality.
+
+## Approved extension API reconciliation
+The 190 original Laravel and nine FastAPI contracts remain intact. For the 30 retained supporting operations and twelve corrected SDK resource families, consult the root API_INVENTORY.md. Existing self-enrollment and invitation contracts remain distinct from generic administrative creation. Pagination on corrected list clients uses page/per_page; proposed filters, sorting, exact DTO and policy acceptance remain open. No new dashboard endpoints or dedicated demo endpoints.

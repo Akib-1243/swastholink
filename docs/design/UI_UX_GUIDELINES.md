@@ -2,7 +2,7 @@
 
 **Status:** Proposed implementation specification, not proof of implementation. Existing approved decisions take precedence; unresolved items require reconciliation before release.
 
-**Scope guard:** This guideline elaborates the supplied [master documentation](../README.md). It does not authorize changes to existing routes, features, schemas or architecture. Unresolved choices require explicit reconciliation.
+**Scope guard:** This guideline elaborates the supplied [master documentation](../../README.md). It does not authorize changes to existing routes, features, schemas or architecture. Unresolved choices require explicit reconciliation.
 
 ## Interaction standards
 Web discovery-first; Account single-purpose identity flow; Portal calm personal-health navigation; Provider dense workspace with persistent context; Admin review queues and audit. Public pages may index published content; protected pages noindex plus authentication (robots is not security). Use plain language, consistent labels and explicit active patient/workspace. On mobile collapse filter sidebar into drawer; keep search accessible. Use responsive tables/cards without hiding critical actions. Never render placeholder PHI.
@@ -21,4 +21,4 @@ Design approval and page-specific acceptance requirements apply to new UI work, 
 Preserve approved page content and layouts, canonical navigation, loading/empty/error states, keyboard and responsive behavior. Test cross-app navigation and session expiry at the single origin. No new pages or redesign implied.
 
 ## v1.1 engineering alignment
-Follow the [F01–F12 gate register](../README.md) and approved D01–D20 baseline. Preserve the existing specification above, including all feature, route, schema and design boundaries. Reconcile actual consumers and contracts before changes; unresolved compatibility is a blocker, not authority to expand scope. No implementation evidence is asserted by this refinement.
+Follow the [F01–F12 gate register](../../README.md) and approved D01–D20 baseline. Preserve the existing specification above, including all feature, route, schema and design boundaries. Reconcile actual consumers and contracts before changes; unresolved compatibility is a blocker, not authority to expand scope. No implementation evidence is asserted by this refinement.

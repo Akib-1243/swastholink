@@ -1,5 +1,6 @@
 "use client"
 
+import { AccountActionConfirmation } from "@/components/account-action-confirmation"
 import type { AccountSessionResponse } from "@swastholink/contracts"
 import { Badge } from "@swastholink/ui/components/badge"
 import { ButtonLink } from "@swastholink/ui/components/button"
@@ -81,6 +82,7 @@ export default function OverviewPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
+      <AccountActionConfirmation />
       <PageHeader
         title={`Welcome back, ${session.identity.name}`}
         description="Manage your SwasthoLink identity, participations, workspaces, and security."

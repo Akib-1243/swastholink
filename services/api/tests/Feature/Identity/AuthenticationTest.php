@@ -46,7 +46,7 @@ final class AuthenticationTest extends TestCase
 
         $token = (string) session()->token();
         $this->withHeader('X-CSRF-TOKEN', $token)
-            ->patchJson('/api/v1/auth/profile', ['name' => 'Amina R.'])
+            ->patchJson('/api/v1/identity/me', ['name' => 'Amina R.'])
             ->assertOk()
             ->assertJsonPath('identity.name', 'Amina R.');
 

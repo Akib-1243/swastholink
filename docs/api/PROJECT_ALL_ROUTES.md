@@ -16,7 +16,7 @@ Sources: PROJECT_IDEA.md, MVP_SCOPE.md, swastholink-mvp-complete-structure.zip (
 | API | https://api.swastholink.com | Laravel /api/v1 |
 | AI | Private service origin | FastAPI /v1 |
 
-Origins are illustrative, not verified DNS. No locale prefix, developer app, or n8n. Next.js route groups are omitted from URLs. `[param]` is App Router notation; `{param}` is API notation. Pages use GET navigation (HEAD handled by framework where supported); form actions call API methods, not POST page URLs. All paths below are relative to their own origin.
+Full-project origins below are historical illustrative topology; the active MVP uses the single origin `https://app.swastholink.workers.dev` with application mounts. See MVP_ROUTES.md for active routing. Origins are illustrative, not verified DNS. No locale prefix, developer app, or n8n. Next.js route groups are omitted from URLs. `[param]` is App Router notation; `{param}` is API notation. Pages use GET navigation (HEAD handled by framework where supported); form actions call API methods, not POST page URLs. All paths below are relative to their own origin.
 
 ## 2. Application route inventory
 
@@ -106,7 +106,7 @@ MVP source page paths are verified by archive filename only. Full registry union
 | Method | URL | Access target | Priority / scope | Source file |
 | --- | --- | --- | --- | --- |
 | GET | `/` | Patient / delegated scope | MVP P0 candidate | `apps/portal/src/app/page.tsx` |
-| GET | `/appointments` | Patient / delegated scope | Full only | `swastholink-complete/apps/portal/src/app/(patient)/appointments/page.tsx` |
+| GET | `/appointments` | Patient / delegated scope | MVP v1.2 — approved | `apps/portal/src/app/(patient)/appointments/page.tsx` |
 | GET | `/appointments/[appointmentId]` | Patient / delegated scope | MVP P1 | `apps/portal/src/app/(patient)/appointments/[appointmentId]/page.tsx` |
 | GET | `/appointments/book` | Patient / delegated scope | MVP P1 | `apps/portal/src/app/(patient)/appointments/book/page.tsx` |
 | GET | `/appointments/past` | Patient / delegated scope | MVP P1 | `apps/portal/src/app/(patient)/appointments/past/page.tsx` |
@@ -117,7 +117,7 @@ MVP source page paths are verified by archive filename only. Full registry union
 | GET | `/bookings` | Patient / delegated scope | Full only | `swastholink-complete/apps/portal/src/app/(patient)/bookings/page.tsx` |
 | GET | `/bookings/[bookingId]` | Patient / delegated scope | Full only | `swastholink-complete/apps/portal/src/app/(patient)/bookings/[bookingId]/page.tsx` |
 | GET | `/bookings/new` | Patient / delegated scope | Full only | `swastholink-complete/apps/portal/src/app/(patient)/bookings/new/page.tsx` |
-| GET | `/consultations` | Patient / delegated scope | Full only | `swastholink-complete/apps/portal/src/app/(patient)/consultations/page.tsx` |
+| GET | `/consultations` | Patient / delegated scope | MVP v1.2 — approved | `apps/portal/src/app/(patient)/consultations/page.tsx` |
 | GET | `/consultations/[consultationId]` | Patient / delegated scope | MVP P1 | `apps/portal/src/app/(patient)/consultations/[consultationId]/page.tsx` |
 | GET | `/consultations/[consultationId]/session` | Patient / delegated scope | Full only | `swastholink-complete/apps/portal/src/app/(patient)/consultations/[consultationId]/session/page.tsx` |
 | GET | `/dashboard` | Patient / delegated scope | MVP P0 candidate | `apps/portal/src/app/(patient)/dashboard/page.tsx` |
@@ -132,7 +132,7 @@ MVP source page paths are verified by archive filename only. Full registry union
 | GET | `/family/invitations` | Patient / delegated scope | Full only | `swastholink-complete/apps/portal/src/app/(patient)/family/invitations/page.tsx` |
 | GET | `/family/members` | Patient / delegated scope | MVP P1 | `apps/portal/src/app/(patient)/family/members/page.tsx` |
 | GET | `/family/members/[memberId]` | Patient / delegated scope | MVP P1 | `apps/portal/src/app/(patient)/family/members/[memberId]/page.tsx` |
-| GET | `/health` | Patient / delegated scope | Full only | `swastholink-complete/apps/portal/src/app/(patient)/health/page.tsx` |
+| GET | `/health` | Patient / delegated scope | MVP v1.2 — approved | `apps/portal/src/app/(patient)/health/page.tsx` |
 | GET | `/health-tracking` | Patient / delegated scope | Full only | `swastholink-complete/apps/portal/src/app/(patient)/health-tracking/page.tsx` |
 | GET | `/health-tracking/maternal` | Patient / delegated scope | Full only | `swastholink-complete/apps/portal/src/app/(patient)/health-tracking/maternal/page.tsx` |
 | GET | `/health-tracking/maternal/[episodeId]` | Patient / delegated scope | Full only | `swastholink-complete/apps/portal/src/app/(patient)/health-tracking/maternal/[episodeId]/page.tsx` |
@@ -164,7 +164,7 @@ MVP source page paths are verified by archive filename only. Full registry union
 | GET | `/health/records/[recordId]` | Patient / delegated scope | MVP P0 candidate | `apps/portal/src/app/(patient)/health/records/[recordId]/page.tsx` |
 | GET | `/health/timeline` | Patient / delegated scope | MVP P0 candidate | `apps/portal/src/app/(patient)/health/timeline/page.tsx` |
 | GET | `/health/vitals` | Patient / delegated scope | MVP P0 candidate | `apps/portal/src/app/(patient)/health/vitals/page.tsx` |
-| GET | `/healthcare` | Patient / delegated scope | Full only | `swastholink-complete/apps/portal/src/app/(patient)/healthcare/page.tsx` |
+| GET | `/healthcare` | Patient / delegated scope | MVP v1.2 — approved | `apps/portal/src/app/(patient)/healthcare/page.tsx` |
 | GET | `/healthcare/organizations` | Patient / delegated scope | MVP P0 candidate | `apps/portal/src/app/(patient)/healthcare/organizations/page.tsx` |
 | GET | `/healthcare/packages` | Patient / delegated scope | MVP P0 candidate | `apps/portal/src/app/(patient)/healthcare/packages/page.tsx` |
 | GET | `/healthcare/professionals` | Patient / delegated scope | MVP P0 candidate | `apps/portal/src/app/(patient)/healthcare/professionals/page.tsx` |
@@ -183,7 +183,7 @@ MVP source page paths are verified by archive filename only. Full registry union
 | GET | `/orders/[orderId]` | Patient / delegated scope | Full only | `swastholink-complete/apps/portal/src/app/(patient)/orders/[orderId]/page.tsx` |
 | GET | `/payments` | Patient / delegated scope | Full only | `swastholink-complete/apps/portal/src/app/(patient)/payments/page.tsx` |
 | GET | `/payments/[paymentId]` | Patient / delegated scope | Full only | `swastholink-complete/apps/portal/src/app/(patient)/payments/[paymentId]/page.tsx` |
-| GET | `/providers` | Patient / delegated scope | Full only | `swastholink-complete/apps/portal/src/app/(patient)/providers/page.tsx` |
+| GET | `/providers` | Patient / delegated scope | MVP v1.2 — approved | `apps/portal/src/app/(patient)/providers/page.tsx` |
 | GET | `/providers/[connectionId]` | Patient / delegated scope | MVP P0 candidate | `apps/portal/src/app/(patient)/providers/[connectionId]/page.tsx` |
 | GET | `/providers/connect` | Patient / delegated scope | MVP P0 candidate | `apps/portal/src/app/(patient)/providers/connect/page.tsx` |
 | GET | `/providers/connected` | Patient / delegated scope | MVP P0 candidate | `apps/portal/src/app/(patient)/providers/connected/page.tsx` |
@@ -215,7 +215,7 @@ MVP source page paths are verified by archive filename only. Full registry union
 | GET | `/w/[workspaceId]/admissions` | Workspace membership + capability | Full only | `swastholink-complete/apps/provider/src/app/(provider)/w/[workspaceId]/(facility-operations)/admissions/page.tsx` |
 | GET | `/w/[workspaceId]/admissions/[admissionId]` | Workspace membership + capability | Full only | `swastholink-complete/apps/provider/src/app/(provider)/w/[workspaceId]/(facility-operations)/admissions/[admissionId]/page.tsx` |
 | GET | `/w/[workspaceId]/analytics` | Workspace membership + capability | MVP P2 | `apps/provider/src/app/(provider)/w/[workspaceId]/analytics/page.tsx` |
-| GET | `/w/[workspaceId]/appointments` | Workspace membership + capability | Full only | `swastholink-complete/apps/provider/src/app/(provider)/w/[workspaceId]/appointments/page.tsx` |
+| GET | `/w/[workspaceId]/appointments` | Workspace membership + capability | MVP v1.2 — approved | `apps/provider/src/app/(provider)/w/[workspaceId]/appointments/page.tsx` |
 | GET | `/w/[workspaceId]/appointments/[appointmentId]` | Workspace membership + capability | MVP P1 | `apps/provider/src/app/(provider)/w/[workspaceId]/appointments/[appointmentId]/page.tsx` |
 | GET | `/w/[workspaceId]/appointments/availability` | Workspace membership + capability | MVP P1 | `apps/provider/src/app/(provider)/w/[workspaceId]/appointments/availability/page.tsx` |
 | GET | `/w/[workspaceId]/appointments/calendar` | Workspace membership + capability | MVP P1 | `apps/provider/src/app/(provider)/w/[workspaceId]/appointments/calendar/page.tsx` |
@@ -249,7 +249,7 @@ MVP source page paths are verified by archive filename only. Full registry union
 | GET | `/w/[workspaceId]/care/tasks` | Workspace membership + capability | Full only | `swastholink-complete/apps/provider/src/app/(provider)/w/[workspaceId]/care/tasks/page.tsx` |
 | GET | `/w/[workspaceId]/care/transitions` | Workspace membership + capability | Full only | `swastholink-complete/apps/provider/src/app/(provider)/w/[workspaceId]/care/transitions/page.tsx` |
 | GET | `/w/[workspaceId]/care/visits` | Workspace membership + capability | Full only | `swastholink-complete/apps/provider/src/app/(provider)/w/[workspaceId]/care/visits/page.tsx` |
-| GET | `/w/[workspaceId]/clinical` | Workspace membership + capability | Full only | `swastholink-complete/apps/provider/src/app/(provider)/w/[workspaceId]/clinical/page.tsx` |
+| GET | `/w/[workspaceId]/clinical` | Workspace membership + capability | MVP v1.2 — approved | `apps/provider/src/app/(provider)/w/[workspaceId]/clinical/page.tsx` |
 | GET | `/w/[workspaceId]/clinical/allergies` | Workspace membership + capability | MVP P0 candidate | `apps/provider/src/app/(provider)/w/[workspaceId]/clinical/allergies/page.tsx` |
 | GET | `/w/[workspaceId]/clinical/care-plans` | Workspace membership + capability | Full only | `swastholink-complete/apps/provider/src/app/(provider)/w/[workspaceId]/clinical/care-plans/page.tsx` |
 | GET | `/w/[workspaceId]/clinical/collaboration` | Workspace membership + capability | Full only | `swastholink-complete/apps/provider/src/app/(provider)/w/[workspaceId]/clinical/collaboration/page.tsx` |
@@ -263,7 +263,7 @@ MVP source page paths are verified by archive filename only. Full registry union
 | GET | `/w/[workspaceId]/clinical/referrals` | Workspace membership + capability | Full only | `swastholink-complete/apps/provider/src/app/(provider)/w/[workspaceId]/clinical/referrals/page.tsx` |
 | GET | `/w/[workspaceId]/critical-care` | Workspace membership + capability | Full only | `swastholink-complete/apps/provider/src/app/(provider)/w/[workspaceId]/(facility-operations)/critical-care/page.tsx` |
 | GET | `/w/[workspaceId]/dashboard` | Workspace membership + capability | MVP P0 candidate | `apps/provider/src/app/(provider)/w/[workspaceId]/dashboard/page.tsx` |
-| GET | `/w/[workspaceId]/diagnostics` | Workspace membership + capability | Full only | `swastholink-complete/apps/provider/src/app/(provider)/w/[workspaceId]/diagnostics/page.tsx` |
+| GET | `/w/[workspaceId]/diagnostics` | Workspace membership + capability | MVP v1.2 — approved | `apps/provider/src/app/(provider)/w/[workspaceId]/diagnostics/page.tsx` |
 | GET | `/w/[workspaceId]/diagnostics/imaging` | Workspace membership + capability | Full only | `swastholink-complete/apps/provider/src/app/(provider)/w/[workspaceId]/diagnostics/imaging/page.tsx` |
 | GET | `/w/[workspaceId]/diagnostics/laboratory` | Workspace membership + capability | Full only | `swastholink-complete/apps/provider/src/app/(provider)/w/[workspaceId]/diagnostics/laboratory/page.tsx` |
 | GET | `/w/[workspaceId]/diagnostics/orders` | Workspace membership + capability | MVP P1 | `apps/provider/src/app/(provider)/w/[workspaceId]/diagnostics/orders/page.tsx` |
@@ -319,7 +319,7 @@ MVP source page paths are verified by archive filename only. Full registry union
 | GET | `/w/[workspaceId]/orders` | Workspace membership + capability | Full only | `swastholink-complete/apps/provider/src/app/(provider)/w/[workspaceId]/(service-operations)/orders/page.tsx` |
 | GET | `/w/[workspaceId]/orders/[orderId]` | Workspace membership + capability | Full only | `swastholink-complete/apps/provider/src/app/(provider)/w/[workspaceId]/(service-operations)/orders/[orderId]/page.tsx` |
 | GET | `/w/[workspaceId]/outpatient` | Workspace membership + capability | Full only | `swastholink-complete/apps/provider/src/app/(provider)/w/[workspaceId]/(facility-operations)/outpatient/page.tsx` |
-| GET | `/w/[workspaceId]/patients` | Workspace membership + capability | Full only | `swastholink-complete/apps/provider/src/app/(provider)/w/[workspaceId]/patients/page.tsx` |
+| GET | `/w/[workspaceId]/patients` | Workspace membership + capability | MVP v1.2 — approved | `apps/provider/src/app/(provider)/w/[workspaceId]/patients/page.tsx` |
 | GET | `/w/[workspaceId]/patients/[patientId]` | Workspace membership + capability | Full only | `swastholink-complete/apps/provider/src/app/(provider)/w/[workspaceId]/patients/[patientId]/page.tsx` |
 | GET | `/w/[workspaceId]/patients/[patientId]/access` | Workspace membership + capability | MVP P0 candidate | `apps/provider/src/app/(provider)/w/[workspaceId]/patients/[patientId]/access/page.tsx` |
 | GET | `/w/[workspaceId]/patients/[patientId]/care-plans` | Workspace membership + capability | Full only | `swastholink-complete/apps/provider/src/app/(provider)/w/[workspaceId]/patients/[patientId]/care-plans/page.tsx` |
@@ -462,7 +462,7 @@ MVP source page paths are verified by archive filename only. Full registry union
 | GET | `/operations/marketplace` | Explicit platform capability | Full only | `swastholink-complete/apps/admin/src/app/(console)/operations/marketplace/page.tsx` |
 | GET | `/operations/response` | Explicit platform capability | Full only | `swastholink-complete/apps/admin/src/app/(console)/operations/response/page.tsx` |
 | GET | `/operations/telemedicine` | Explicit platform capability | Full only | `swastholink-complete/apps/admin/src/app/(console)/operations/telemedicine/page.tsx` |
-| GET | `/organizations` | Explicit platform capability | Full only | `swastholink-complete/apps/admin/src/app/(console)/organizations/page.tsx` |
+| GET | `/organizations` | Explicit platform capability | MVP v1.2 — approved | `apps/admin/src/app/(console)/organizations/page.tsx` |
 | GET | `/organizations/[organizationId]` | Explicit platform capability | MVP P0 candidate | `apps/admin/src/app/(console)/organizations/[organizationId]/page.tsx` |
 | GET | `/organizations/locations` | Explicit platform capability | Full only | `swastholink-complete/apps/admin/src/app/(console)/organizations/locations/page.tsx` |
 | GET | `/organizations/members` | Explicit platform capability | Full only | `swastholink-complete/apps/admin/src/app/(console)/organizations/members/page.tsx` |
@@ -477,7 +477,7 @@ MVP source page paths are verified by archive filename only. Full registry union
 | GET | `/platform/maintenance` | Explicit platform capability | Full only | `swastholink-complete/apps/admin/src/app/(console)/platform/maintenance/page.tsx` |
 | GET | `/platform/system-health` | Explicit platform capability | Full only | `swastholink-complete/apps/admin/src/app/(console)/platform/system-health/page.tsx` |
 | GET | `/privacy` | Explicit platform capability | Full only | `swastholink-complete/apps/admin/src/app/(console)/privacy/page.tsx` |
-| GET | `/professionals` | Explicit platform capability | Full only | `swastholink-complete/apps/admin/src/app/(console)/professionals/page.tsx` |
+| GET | `/professionals` | Explicit platform capability | MVP v1.2 — approved | `apps/admin/src/app/(console)/professionals/page.tsx` |
 | GET | `/professionals/[professionalId]` | Explicit platform capability | MVP P0 candidate | `apps/admin/src/app/(console)/professionals/[professionalId]/page.tsx` |
 | GET | `/professionals/credentials` | Explicit platform capability | Full only | `swastholink-complete/apps/admin/src/app/(console)/professionals/credentials/page.tsx` |
 | GET | `/professionals/pending` | Explicit platform capability | MVP P0 candidate | `apps/admin/src/app/(console)/professionals/pending/page.tsx` |
@@ -1475,3 +1475,6 @@ Feature-level api/ contains query keys/cache invalidation and calls shared endpo
 AI feature boundaries: 17; proposed AI operations: 18. Counts exclude framework metadata, health, optional callbacks and CLI. Full registry includes MVP route families; proposed API operations are not a claim of an exhaustive final business contract. Some full modules have conservative read/list or create-request interfaces pending workflow approval.
 
 Acceptance: reconcile Laravel `php artisan route:list`, FastAPI OpenAPI in local environment, Next.js build route manifest, package exports, schema and policy tests. Test unauthorized cross-workspace access, revoked consent, public field leakage, malformed/duplicate exchange, session expiry and AI source grounding. Full dependency/runtime builds were not executed for this documentation task. Historical routes and old naming require migration review; no automatic deletion or redirection.
+
+## Active MVP inclusion revision v1.2
+All eleven approved additions were already represented in this full-project registry. Their inclusion is now MVP v1.2; the historical full-project count remains 465, and the active MVP count is 190 (23/20/53/59/35). No new full-project path or business API contract. Supporting API dispositions are in the repository API_INVENTORY.md.

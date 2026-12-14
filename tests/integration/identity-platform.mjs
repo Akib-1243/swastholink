@@ -1,4 +1,4 @@
-// Isolated Compose demo only. Mailpit must be running with local SMTP enabled.
+// Isolated Compose tests only. Mailpit must be running with local SMTP enabled.
 import test from "node:test"
 import { execFileSync } from "node:child_process"
 import assert from "node:assert/strict"
@@ -193,7 +193,7 @@ test("concurrent recovery consumes the broker token once and revokes prior sessi
 test("simultaneous administrator suspensions preserve one active administrator and invalidate old sessions", async () => {
   const left = await register()
   const right = await register()
-  // Only the disposable local demo may provision these two freshly registered fixtures.
+  // Only the disposable local test stack may provision these two freshly registered fixtures.
   function fixture(operation) {
     execFileSync(
       "docker",
@@ -214,7 +214,7 @@ test("simultaneous administrator suspensions preserve one active administrator a
       require 'vendor/autoload.php';
       $app=require 'bootstrap/app.php';
       $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
-      if (getenv('DEMO_ENABLED')!=='true' || getenv('DB_HOST')!=='postgres' || getenv('MAIL_HOST')!=='mailpit') exit(2);
+      if (getenv('ALLOW_ISOLATED_TESTS')!=='true' || getenv('DB_HOST')!=='postgres' || getenv('MAIL_HOST')!=='mailpit') exit(2);
       $role=App\Modules\Platform\Authorization\Models\Role::where('code','platform_admin')->firstOrFail();
       $users=App\Modules\Platform\Identity\Models\User::whereIn('email',array_slice($argv,2))->where('name','Synthetic User')->where('created_at','>',now()->subMinutes(5))->get();
       if ($users->count()!==2) exit(3);

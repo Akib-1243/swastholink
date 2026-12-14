@@ -2,7 +2,7 @@
 
 **Status:** Proposed implementation specification, not proof of implementation. Existing approved decisions take precedence; unresolved items require reconciliation before release.
 
-**Scope guard:** This guideline elaborates the supplied [master documentation](../README.md). It does not authorize changes to existing routes, features, schemas or architecture. Unresolved choices require explicit reconciliation.
+**Scope guard:** This guideline elaborates the supplied [master documentation](../../README.md). It does not authorize changes to existing routes, features, schemas or architecture. Unresolved choices require explicit reconciliation.
 
 ## MVP scope
 FHIR R4 limited demonstration: Patient, Observation, DiagnosticReport and Bundle. Not a general FHIR server or formal conformance statement. External system and system connection differ from patient connection. Laravel owns validation, authorization, transformation and persistence; AI does not import records.
@@ -27,4 +27,4 @@ Valid synthetic report appears once in authorized Timeline; duplicate receipt do
 Keep existing limited FHIR R4 resource and operation inventory. Laravel owns mapping, source-qualified identifiers, provenance, idempotent imports, restricted egress and authorization; synthetic external records only. No new connector, external live data integration or conformance claim.
 
 ## v1.1 engineering alignment
-Follow the [F01–F12 gate register](../README.md) and approved D01–D20 baseline. Preserve the existing specification above, including all feature, route, schema and design boundaries. Reconcile actual consumers and contracts before changes; unresolved compatibility is a blocker, not authority to expand scope. No implementation evidence is asserted by this refinement.
+Follow the [F01–F12 gate register](../../README.md) and approved D01–D20 baseline. Preserve the existing specification above, including all feature, route, schema and design boundaries. Reconcile actual consumers and contracts before changes; unresolved compatibility is a blocker, not authority to expand scope. No implementation evidence is asserted by this refinement.

@@ -24,7 +24,7 @@ final class ActionLink extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         $title = $this->purpose === 'invitation' ? 'Accept workspace invitation' : 'Confirm new email';
-        $url = rtrim(config('app.account_url'), '/').'/confirm-action#'.$this->purpose.'='.$this->token;
+        $url = rtrim(config('app.account_url'), '/').'/login#'.$this->purpose.'='.$this->token;
 
         return (new MailMessage)->subject($title)->line('Sign in with your existing SwasthoLink account to continue.')
             ->action($title, $url)->line('If you did not expect this message, ignore it.');

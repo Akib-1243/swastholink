@@ -2,7 +2,7 @@
 
 **Status:** Proposed implementation specification, not proof of implementation. Existing approved decisions take precedence; unresolved items require reconciliation before release.
 
-**Scope guard:** This guideline elaborates the supplied [master documentation](../README.md). It does not authorize changes to existing routes, features, schemas or architecture. Unresolved choices require explicit reconciliation.
+**Scope guard:** This guideline elaborates the supplied [master documentation](../../README.md). It does not authorize changes to existing routes, features, schemas or architecture. Unresolved choices require explicit reconciliation.
 
 ## Architecture decisions
 SwasthoLink is a connected healthcare ecosystem, not a collection of microservices. Five Next.js apps consume five functional shared packages and two engineering configuration packages. Laravel owns persistence, identity, policy and workflows. FastAPI is private and receives only authorized context. PostgreSQL is authoritative; Database-backed shared state is preferred; Redis remains conditional where existing jobs/cache require it. Private object storage holds documents; database stores references. FHIR adapter belongs to Laravel. A connection is not permission or consent.

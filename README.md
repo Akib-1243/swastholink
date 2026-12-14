@@ -151,7 +151,7 @@ Use `.env.example` as the template for the root `.env`. Preserve any existing
 database password and Laravel key. Set different random values for
 `POSTGRES_PASSWORD`, `DB_RUNTIME_PASSWORD` and `GATEWAY_SHARED_SECRET`.
 Generate each new value separately with `openssl rand -hex 32`. For the
-synthetic AI rehearsal, also generate separate `AI_SERVICE_TOKEN` and
+isolated AI evaluation, also generate separate `AI_SERVICE_TOKEN` and
 `AI_HEALTH_PROBE_TOKEN` values. Never commit secrets or patient data.
 
 Generate a Laravel key:
@@ -174,12 +174,7 @@ volume. A single migration task precedes the runtime grants. Queues run
 synchronously. Email delivery is disabled by default. Set `MAIL_MAILER=smtp`
 and use the `mail` profile for local Mailpit.
 
-For the production-mode synthetic rehearsal use a separate project. Set
-`COMPOSE_PROJECT_NAME=sl-demo` and `COMPOSE_FILE=compose.yaml:compose.demo.yaml`
-in the shell before running the commands above. Use a semicolon between the
-two filenames on Windows. Stop the other local stack first to free port 8080.
-Keep both variables set for the integration commands. `docker compose down`
-stops the selected stack and preserves its volumes.
+For isolated integration tests use a separate disposable local database/Compose project, set `ALLOW_ISOLATED_TESTS=true` only in that environment, and never use patient data.
 
 For direct port development use
 `docker compose -f compose.yaml -f compose.dev.yaml up --build api ai`
@@ -215,7 +210,7 @@ docker compose config --quiet
 ```
 
 Run database tests only against an isolated test database. With the
-synthetic rehearsal running, these commands create disposable test accounts
+isolated test stack running, these commands create disposable test accounts
 and one private fixture. Recovery uses a temporary database on the local
 PostgreSQL service. The load test creates ten accounts, so allow a quiet
 minute after other registration tests before running it.
@@ -265,7 +260,7 @@ subscriptions are implemented in this repository.
 
 ## Safety statement
 
-SwasthoLink is a demonstration and platform foundation for healthcare
+SwasthoLink is an MVP platform foundation for healthcare
 software. It is not a medical device and must not be used to diagnose,
 prescribe or replace professional medical advice. AI responses must remain
 informational, cite the source records used and clearly state their limitations.
@@ -282,3 +277,8 @@ Built for Aethermind 2026 · BRAC University Computer Club
 
 _চিন্তা · সৃষ্টি · পরিবর্তন_
 </div>
+
+
+## Approved MVP refinement (2026-12-14)
+
+The latest approved scope is exactly 190 frontend page files (179 original + 11 approved R01–R10 additions), original 13 Laravel domains / 47 modules, 8 FastAPI features, 62 business-table definitions and 190 Laravel + 9 FastAPI business-operation baseline. Backend supporting operations may be retained when necessary; see root API_INVENTORY.md. Dedicated demo endpoints, pages, Compose overlay and default demo accounts are excluded. Historical full-project inventories are reference only. This approved change supersedes conflicting earlier demo or blanket no-removal instructions for the explicitly reconciled files. Consult FIXING_REPORT.md, ROUTE_INVENTORY.md and VERIFICATION_REPORT.md for actual evidence; planned or scaffolded functionality is not complete.

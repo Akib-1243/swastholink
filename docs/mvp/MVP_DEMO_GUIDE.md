@@ -1,24 +1,7 @@
-# SwasthoLink — Mvp Demo Guide
+# MVP acceptance walkthrough (no dedicated demo functionality)
 
-**Status:** Proposed implementation specification, not proof of implementation. Existing approved decisions take precedence; unresolved items require reconciliation before release.
+This historical filename is retained for existing documentation links. The dedicated demo overlay, demo discovery endpoint and normal-deployment synthetic accounts are excluded from the approved MVP. The original guide is preserved separately in the historical planning archive.
 
-## Preparation
-Use fictional patient, clinician, unauthorized second clinician, administrator, synthetic organization and lab system. Reset isolated demo database via approved seed command only; no destructive commands against shared environments. Confirm app ports, login, health, FHIR fixture, AI mode and audit. Hide secrets and do not disclose real patient data. Keep offline screenshots labelled as fallback, not live proof.
+Use existing approved frontend routes and real application workflows in a disposable test environment only. Synthetic fixtures are test data, never public demo functionality. Record exact test commands, expected and observed results, authorization/consent failures, and evidence. Verify identity, public catalogue, connections, consent, clinical records, health views, exchange, AI, revocation, audit and release gates against MVP_ACCEPTANCE_CRITERIA.md. Do not treat unimplemented pages or APIs as passing. Do not expose real patient data or credentials.
 
-## Suggested walkthrough
-1. Web: search cardiology; show six categories and profile.
-2. Account: sign in as synthetic patient; enter Portal.
-3. Portal: request connection. Provider accepts in own workspace.
-4. Demonstrate denied record read before consent; patient grants limited access.
-5. Provider opens allowed record and creates authorized encounter.
-6. Import simulated FHIR diagnostic report; show provenance and duplicate receipt handling.
-7. Portal: Timeline, Profile, Graph, Passport reflect authorized records.
-8. Explain report with AI, display sources and demo/model label.
-9. Revoke consent; show provider denied.
-10. Admin: verification/audit metadata, not clinical contents.
-
-## Fallback and claims
-If dependency unavailable, display error and explain limitation. If using deterministic response, say synthetic demo, not live LLM. If no real API, call screen prototype only. Do not claim FHIR certification, production readiness or national integration. Judges should see continuity, trust and interoperability rather than count of routes. Record which acceptance gates actually passed.
-
-## v1.1 hosted/local readiness (F10/F11)
-Use `https://app.swastholink.workers.dev` only after gateway and hosting gates pass; Web `/`, Account `/account`, Portal `/portal`, Provider `/provider`, Admin `/admin`, existing API `/api/*`. Preserve the walkthrough above exactly. Verify links, assets, login/logout and synthetic fixtures before judging. Prepare tested local Compose fallback at its actual configured origin; do not imply it proves hosted deployment. Clearly distinguish live model, deterministic demo and prototype. Do not show private tokens, real patients or unsupported claims. Record actual acceptance results and recovery rehearsal before presentation.
+Local fallback: ordinary Compose and Caddy, with isolated test fixtures; no separate demo Compose file. Hosted use requires validated upstreams, gateway protection and integration tests. The AI evaluation fixture is restricted to local/testing; live provider processing is not implemented.

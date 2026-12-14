@@ -1,4 +1,4 @@
-// Isolated synthetic demo rehearsal. Never replace the running database or its files.
+// Isolated synthetic integration test. Never replace the running database or its files.
 import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
 import {
@@ -28,7 +28,7 @@ const app = String.raw`
 require "vendor/autoload.php";
 $app = require "bootstrap/app.php";
 $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
-if (getenv("DEMO_ENABLED") !== "true" || getenv("DB_HOST") !== "postgres" || config("filesystems.documents") !== "local") exit(2);
+if (getenv("ALLOW_ISOLATED_TESTS") !== "true" || getenv("DB_HOST") !== "postgres" || config("filesystems.documents") !== "local") exit(2);
 $store = new App\Integrations\Storage\DocumentStorage;
 `
 const php = (service, code, input) =>

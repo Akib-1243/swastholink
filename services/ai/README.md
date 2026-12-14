@@ -18,7 +18,7 @@ Settings come from the process environment. For a local file, pass `--env-file .
 | `GET /v1/health` | Existing Laravel health probe |
 | `GET /health/live` | Process liveness |
 | `GET /health/ready` | HTTP client, execution slots and any enabled adapter have initialized |
-| `POST /v1/evaluations` | Only in explicit synthetic mode |
+| `POST /v1/evaluation/evaluate` | Only in explicit synthetic mode |
 
 To exercise the adapter, set `AI_MODE=synthetic` and inject a random `AI_SERVICE_TOKEN` of at least 32 printable ASCII characters without spaces. Share this credential only with Laravel. Send a bearer token, `Content-Type: application/json` and an optional UUID `X-Request-ID`. The only accepted fixture is `{"fixture":"synthetic-source-check"}`. Success returns `{"mode":"synthetic","result":"passed","sources":["synthetic:alpha"]}`. This checks transport, validation and source handling. It does not measure a model's clinical quality.
 

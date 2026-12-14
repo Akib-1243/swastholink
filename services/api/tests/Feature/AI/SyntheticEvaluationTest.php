@@ -22,7 +22,7 @@ final class SyntheticEvaluationTest extends TestCase
 
     public function test_proves_the_fixture_and_releases_capacity(): void
     {
-        Http::fake(['http://ai:8001/v1/evaluations' => static fn (Request $request) => Http::response([
+        Http::fake(['http://ai:8001/v1/evaluation/evaluate' => static fn (Request $request) => Http::response([
             'mode' => 'synthetic', 'result' => 'passed', 'sources' => ['synthetic:alpha'],
         ], 200, ['X-Request-ID' => $request->header('X-Request-ID')[0]])]);
         $this->artisan('ai:evaluate')->assertSuccessful();

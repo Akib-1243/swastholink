@@ -6,7 +6,7 @@
 Workspace-scoped professional and organization operations.
 Use approved Premium Homepage Concept B styling as visual direction, not proof of implemented UI. Search concept is pending approval. Responsive layout: desktop navigation, mobile drawer or compact navigation, visible focus, readable labels, keyboard access. Every page has loading, empty, denied, error and success states where applicable. Clinical data must not be cached publicly. All write actions require API validation and permission; no fake success. The following are page-level design requirements, not approved final field inventories. Exact page-specific DTOs and actions need review against API_CONTRACTS and schema.
 
-## MVP page specification (55 routes)
+## MVP page specification (59 routes)
 
 ### `/`
 - Access: Identity / workspace entry; P0 candidate.
@@ -595,3 +595,29 @@ Use approved Premium Homepage Concept B styling as visual direction, not proof o
 | `/w/[workspaceId]/workspace/resources` | Workspace membership + capability | Application shell, breadcrumb, feature-specific list/detail or settings panel, action area | Read or update allowlisted fields; confirm consequential action | Owning module from route registry; finalize exact operation mapping before coding |
 | `/w/[workspaceId]/workspace/roles` | Workspace membership + capability | Application shell, breadcrumb, feature-specific list/detail or settings panel, action area | Read or update allowlisted fields; confirm consequential action | Owning module from route registry; finalize exact operation mapping before coding |
 | `/w/[workspaceId]/workspace/services` | Workspace membership + capability | Application shell, breadcrumb, feature-specific list/detail or settings panel, action area | Read or update allowlisted fields; confirm consequential action | Owning module from route registry; finalize exact operation mapping before coding |
+
+## Approved R01–R10 additions (v1.2)
+
+### `/w/[workspaceId]/patients`
+- Purpose: Navigate patient management in this workspace.
+- Source: `apps/provider/src/app/(provider)/w/[workspaceId]/patients/page.tsx`.
+- Access: existing protected layout; destination policies remain authoritative.
+- Navigation: Patient directory, Search patients, Registration, Connect patients, Requests. No additional data or API contract.
+
+### `/w/[workspaceId]/appointments`
+- Purpose: Navigate scheduling in this workspace.
+- Source: `apps/provider/src/app/(provider)/w/[workspaceId]/appointments/page.tsx`.
+- Access: existing protected layout; destination policies remain authoritative.
+- Navigation: Calendar, Upcoming appointments, Requests, Availability. No additional data or API contract.
+
+### `/w/[workspaceId]/clinical`
+- Purpose: Navigate clinical resources in this workspace.
+- Source: `apps/provider/src/app/(provider)/w/[workspaceId]/clinical/page.tsx`.
+- Access: existing protected layout; destination policies remain authoritative.
+- Navigation: Encounters, Notes, Observations, Diagnoses, Allergies. No additional data or API contract.
+
+### `/w/[workspaceId]/diagnostics`
+- Purpose: Navigate diagnostic operations in this workspace.
+- Source: `apps/provider/src/app/(provider)/w/[workspaceId]/diagnostics/page.tsx`.
+- Access: existing protected layout; destination policies remain authoritative.
+- Navigation: Orders, Results, Reports. No additional data or API contract.

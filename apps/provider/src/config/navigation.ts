@@ -1,5 +1,7 @@
 import type { HrefNavigationItem } from "@swastholink/ui/lib/navigation"
 
+import { routes } from "./routes"
+
 export type NavigationItem = HrefNavigationItem
 
 export interface WorkspaceNavigation {
@@ -27,17 +29,17 @@ export function buildWorkspaceNavigation(
       },
       {
         title: "Appointments",
-        href: `${scope}/appointments/calendar`,
+        href: routes.workspaceScoped.appointments.index(workspaceId),
         icon: "calendar",
       },
       {
         title: "Patients",
-        href: `${scope}/patients/directory`,
+        href: routes.workspaceScoped.patients.index(workspaceId),
         icon: "users",
       },
       {
         title: "Clinical",
-        href: `${scope}/clinical/encounters`,
+        href: routes.workspaceScoped.clinical.index(workspaceId),
         icon: "stethoscope",
       },
       {
@@ -47,7 +49,7 @@ export function buildWorkspaceNavigation(
       },
       {
         title: "Diagnostics",
-        href: `${scope}/diagnostics/results`,
+        href: routes.workspaceScoped.diagnostics.index(workspaceId),
         icon: "test-tube",
       },
       {

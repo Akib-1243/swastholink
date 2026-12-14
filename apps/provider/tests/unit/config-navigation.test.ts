@@ -6,7 +6,7 @@ import {
   matches,
   navigationHrefs,
   realRoutes,
-} from "../../../web/tests/unit/config-test-helpers"
+} from "../../../../tests/shared/config-test-helpers"
 
 const APP_DIR = join(process.cwd())
 
@@ -24,4 +24,12 @@ describe("provider navigation configuration", () => {
     expect(routes.workspace("ws_1")).toBe("/w/ws_1")
     expect(routes.workspaceScoped.dashboard("ws_1")).toBe("/w/ws_1/dashboard")
   })
+})
+
+it("exposes approved v1.2 section entries", () => {
+  const hrefs = navigationHrefs(buildWorkspaceNavigation("ws_1"))
+  expect(hrefs).toContain(routes.workspaceScoped.patients.index("ws_1"))
+  expect(hrefs).toContain(routes.workspaceScoped.appointments.index("ws_1"))
+  expect(hrefs).toContain(routes.workspaceScoped.clinical.index("ws_1"))
+  expect(hrefs).toContain(routes.workspaceScoped.diagnostics.index("ws_1"))
 })

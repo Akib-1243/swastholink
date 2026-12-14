@@ -28,6 +28,6 @@ def test_invalid_configuration(values):
 
 def test_token_is_not_serialized():
     token = "unit-test" * 4
-    settings = Settings(mode="synthetic", service_token=token)
+    settings = Settings(environment="testing", mode="synthetic", service_token=token)
     assert token not in repr(settings)
     assert token not in settings.model_dump_json()

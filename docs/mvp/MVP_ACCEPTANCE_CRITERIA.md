@@ -21,3 +21,6 @@ P1 appointments, family, prescriptions and diagnostic orders require separate ac
 
 ## v1.1 verification alignment (F11)
 The original acceptance IDs, capability descriptions and priorities above remain unchanged. Use the existing route and schema registries for traceability. AC-01/09 require cross-app session and revocation evidence; AC-11 includes actual gateway mount, origin security, database/driver compatibility, frozen builds and hosted smoke evidence for hosted release. Test local fallback separately. Record actual results using the evidence format in [Testing Strategy](../development/TESTING_STRATEGY.md). No gate is marked Passed by this documentation revision.
+
+## Revised MVP scope v1.2 — R01–R10
+190 frontend routes (179 original plus 11 approved entries); ten navigation hubs and a scoped consultation list. No new business API, domain, module, AI feature or business table. Existing API contract remains authoritative; consultation SDK aligned to `/api/v1/consultations` and documented complete action. Backend route registration, policy, DTO and integration tests remain open. No dedicated demo functionality.

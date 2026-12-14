@@ -27,7 +27,7 @@ Route::post('/auth/password/reset', [RecoveryController::class, 'reset'])->middl
 // Authenticated browser-session endpoints
 Route::middleware(['auth:web', 'account.active', 'throttle:api'])->group(function (): void {
     Route::get('/auth/session', [AuthController::class, 'session']);
-    Route::patch('/auth/profile', [AccountController::class, 'updateProfile'])->middleware('transactional');
+    Route::patch('/identity/me', [AccountController::class, 'updateProfile'])->middleware('transactional');
     Route::put('/auth/password', [AuthController::class, 'updatePassword'])->middleware(['throttle:10,1,password:', 'transactional']);
     Route::post('/auth/confirm-password', [AuthController::class, 'confirmPassword'])->middleware(['throttle:10,1', 'transactional']);
     Route::post('/auth/logout', [AuthController::class, 'logout'])->middleware('transactional');

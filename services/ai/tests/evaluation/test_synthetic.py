@@ -11,7 +11,7 @@ from app.main import create_app
 
 TOKEN = "test-only-synthetic-evaluation-token"
 AUTH = {"Authorization": "Bearer " + TOKEN}
-PATH = "/v1/evaluations"
+PATH = "/v1/evaluation/evaluate"
 PAYLOAD = {"fixture": "synthetic-source-check"}
 pytestmark = pytest.mark.asyncio
 
@@ -19,7 +19,7 @@ pytestmark = pytest.mark.asyncio
 @pytest.fixture
 def service():
     return create_app(
-        Settings(environment="production", mode="synthetic", service_token=TOKEN)
+        Settings(environment="testing", mode="synthetic", service_token=TOKEN)
     )
 
 

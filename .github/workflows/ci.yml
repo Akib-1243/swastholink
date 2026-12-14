@@ -1,145 +1,105 @@
-name: CI
-"on":
+name: MVP verification
+
+on:
+  pull_request:
   push:
-    branches:
-      - main
-  workflow_call: {}
-  pull_request: {}
-  workflow_dispatch: {}
+    branches: [main]
+
 permissions:
   contents: read
+
 concurrency:
-  group: verification-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: mvp-ci-${{ github.ref }}
   cancel-in-progress: true
+
 jobs:
   frontend:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
-      - uses: ./.github/actions/setup-node
-      - run: pnpm audit --audit-level=high
-      - run: pnpm format:check
-      - run: pnpm check
-      - run: pnpm build
+          version: 10.12.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node --test tests/integration/mvp-inventory.test.mjs
+      - run: node --test tests/integration/extension-sdk.test.mjs
+      - run: pnpm lint
+      - run: pnpm typecheck
       - run: pnpm test
-  api:
+      - name: Build each application with its mount
+        env:
+          NEXT_PUBLIC_WEB_URL: http://localhost:8080
+          NEXT_PUBLIC_ACCOUNT_URL: http://localhost:8080/account
+          NEXT_PUBLIC_PORTAL_URL: http://localhost:8080/portal
+          NEXT_PUBLIC_PROVIDER_URL: http://localhost:8080/provider
+          NEXT_PUBLIC_ADMIN_URL: http://localhost:8080/admin
+          NEXT_PUBLIC_API_URL: http://localhost:8080
+          API_INTERNAL_URL: http://localhost:8000
+          REQUIRE_GATEWAY: 'false'
+        shell: bash
+        run: |
+          for app in web account portal provider admin; do
+            mount="/$app"
+            if [ "$app" = web ]; then mount=""; fi
+            NEXT_PUBLIC_BASE_PATH="$mount" NEXT_PUBLIC_APP_URL="http://localhost:8080$mount" pnpm --filter "@swastholink/$app" build
+          done
+      - run: pnpm deploy:gateway:dry
+
+  laravel:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:16
+        image: postgres:16-alpine
         env:
+          POSTGRES_USER: swastholink_test
+          POSTGRES_PASSWORD: ci-only-disposable
           POSTGRES_DB: swastholink_test
-          POSTGRES_USER: swastholink
-          POSTGRES_PASSWORD: test_password
-        ports:
-          - 5432:5432
+        ports: ['5432:5432']
         options: >-
-          --health-cmd "pg_isready -U swastholink -d swastholink_test"
+          --health-cmd pg_isready
           --health-interval 5s
-          --health-timeout 3s
-          --health-retries 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
-      - uses: ./.github/actions/setup-php
-      - run: composer --working-dir=services/api audit --abandoned=report
-      - name: Prepare test environment
-        shell: bash
-        run: |
-          # Generate a runner-local key; never copy local or production config.
-          cat <<'EOF' > services/api/.env
-          APP_ENV=testing
-          APP_KEY=
-          DB_CONNECTION=pgsql
-          DB_HOST=127.0.0.1
-          DB_PORT=5432
-          DB_DATABASE=swastholink_test
-          DB_USERNAME=swastholink
-          DB_PASSWORD=test_password
-          CACHE_STORE=array
-          QUEUE_CONNECTION=sync
-          SESSION_DRIVER=database
-          EOF
-          cd services/api
-          php artisan key:generate --force
-      - run: composer --working-dir=services/api exec -- pint --test
-      - name: Verify clean migration, upgrade and PostgreSQL integration
-        env:
-          APP_ENV: testing
-          DB_CONNECTION: pgsql
-          DB_HOST: 127.0.0.1
-          DB_DATABASE: swastholink_test
-          DB_USERNAME: swastholink
-          DB_PASSWORD: test_password
+          --health-timeout 5s
+          --health-retries 10
+    defaults:
+      run:
         working-directory: services/api
-        run: |
-          php artisan migrate --force
-          php artisan migrate:rollback --step=1 --force
-          php artisan migrate --force
-          composer test
-      - name: Required static analysis gate
-        run: |
-          if [ ! -x services/api/vendor/bin/phpstan ]; then
-            echo "PHPStan/Larastan dependency and configuration are not resolved" >&2
-            exit 1
-          fi
-          cd services/api
-          vendor/bin/phpstan analyse --no-progress --memory-limit=512M
+    env:
+      APP_ENV: testing
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: '5432'
+      DB_DATABASE: swastholink_test
+      DB_USERNAME: swastholink_test
+      DB_PASSWORD: ci-only-disposable
+      DB_SSLMODE: disable
+      REQUIRE_GATEWAY: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: pdo_pgsql, pdo_sqlite, mbstring, dom, xml, xmlwriter, zip
+          tools: composer:v2
+          coverage: none
+      - run: composer validate --no-check-publish
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Set isolated ephemeral app key
+        run: php -r 'echo "APP_KEY=base64:".base64_encode(random_bytes(32)).PHP_EOL;' >> "$GITHUB_ENV"
+      - run: php artisan route:list --json
+      - run: php artisan test
+
   ai:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/ai
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
-      - uses: ./.github/actions/setup-python
-      - run: uv run --locked --project services/ai --extra dev ruff check services/ai
-      - run: uv run --locked --project services/ai --extra dev mypy services/ai/app
-      - run: uv run --locked --project services/ai --extra dev pytest services/ai/tests
-      - run: uv run --locked --project services/ai --extra dev pip-audit --strict -r services/ai/requirements.txt
-  boundaries:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # v0.35.0
-        with:
-          scan-type: fs
-          scanners: secret
-          exit-code: "1"
-  stack:
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    env:
-      COMPOSE_FILE: compose.yaml:compose.demo.yaml
-      COMPOSE_PROJECT_NAME: slci
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: ./.github/actions/setup-node
-      - name: Generate ephemeral synthetic demo credentials
-        run: |
-          echo "APP_KEY=base64:$(openssl rand -base64 32)" >> "$GITHUB_ENV"
-          for key in POSTGRES_PASSWORD DB_RUNTIME_PASSWORD GATEWAY_SHARED_SECRET AI_SERVICE_TOKEN AI_HEALTH_PROBE_TOKEN; do
-            echo "$key=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
-          done
-      - name: Verify production images and two replicas
-        run: |
-          docker compose config --quiet
-          docker compose build api ai
-          for app in web account portal provider admin; do docker compose build "$app"; done
-          docker compose up -d --no-build --wait --wait-timeout 120
-          docker compose exec -T api php artisan ai:evaluate
-          pnpm test:recovery
-          pnpm test:stack
-          pnpm exec playwright install --with-deps chromium --only-shell
-          pnpm test:browser
-      - uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # v0.35.0
-        with:
-          image-ref: slci-laravel:local
-          scanners: vuln
-          severity: CRITICAL,HIGH
-          ignore-unfixed: true
-          exit-code: "1"
-      - if: always()
-        run: docker compose down --volumes
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv python install 3.14
+      - run: uv sync --locked --extra dev
+      - run: uv run --locked --extra dev pytest

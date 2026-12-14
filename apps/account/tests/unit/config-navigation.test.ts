@@ -6,7 +6,7 @@ import {
   matches,
   navigationHrefs,
   realRoutes,
-} from "../../../web/tests/unit/config-test-helpers"
+} from "../../../../tests/shared/config-test-helpers"
 
 const APP_DIR = join(process.cwd())
 

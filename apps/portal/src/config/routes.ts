@@ -10,6 +10,7 @@ export const routes = {
   dashboard: "/dashboard",
 
   appointments: {
+    index: "/appointments",
     book: "/appointments/book",
     upcoming: "/appointments/upcoming",
     past: "/appointments/past",
@@ -62,6 +63,7 @@ export const routes = {
   },
 
   healthcare: {
+    index: "/healthcare",
     organizations: "/healthcare/organizations",
     packages: "/healthcare/packages",
     professionals: "/healthcare/professionals",
@@ -71,6 +73,7 @@ export const routes = {
   },
 
   providers: {
+    index: "/providers",
     connect: "/providers/connect",
     connected: "/providers/connected",
     requests: "/providers/requests",
