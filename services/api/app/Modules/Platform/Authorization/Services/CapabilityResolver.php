@@ -4,11 +4,16 @@ declare(strict_types=1);
 
 namespace App\Modules\Platform\Authorization\Services;
 
+use App\Modules\Platform\Authorization\Contracts\CredentialStatusReader;
 use App\Modules\Platform\Identity\Models\User;
 use App\Modules\Platform\Memberships\Models\Membership;
 
 final class CapabilityResolver
 {
+    public function __construct(
+        private readonly CredentialStatusReader $credentials,
+    ) {}
+
     /**
      * @return list<array{code: string, scope: string, workspaceId?: string}>
      */
@@ -19,8 +24,10 @@ final class CapabilityResolver
 
         $user->loadMissing([
             'roles.capabilities',
-            'memberships' => fn ($query) => $query->where('status', 'active')->with('roles.capabilities'),
+            'memberships' => fn ($query) => $query->where('status', 'active')->with(['roles.capabilities', 'workspace']),
         ]);
+
+        $hasVerifiedCredential = $this->credentials->hasVerifiedProfessionalCredential($user->id);
 
         foreach ($user->roles as $role) {
             foreach ($role->capabilities as $capability) {
@@ -36,8 +43,16 @@ final class CapabilityResolver
         }
 
         foreach ($user->memberships as $membership) {
+            $isPersonalPractice = $membership->workspace !== null
+                && $membership->workspace->organization_id === null
+                && $membership->workspace->owner_user_id === $user->id;
+
             foreach ($membership->roles as $role) {
                 foreach ($role->capabilities as $capability) {
+                    if ($isPersonalPractice && $capability->code === 'provider.enter' && ! $hasVerifiedCredential) {
+                        continue;
+                    }
+
                     $key = "workspace:{$membership->workspace_id}:{$capability->code}";
                     if (! isset($seen[$key])) {
                         $seen[$key] = true;
@@ -63,18 +78,27 @@ final class CapabilityResolver
             ->where('user_id', $user->id)
             ->where('workspace_id', $workspaceId)
             ->where('status', 'active')
-            ->with('roles.capabilities')
+            ->with(['roles.capabilities', 'workspace'])
             ->first();
 
         if (! $membership instanceof Membership) {
             return [];
         }
 
+        $hasVerifiedCredential = $this->credentials->hasVerifiedProfessionalCredential($user->id);
+        $isPersonalPractice = $membership->workspace !== null
+            && $membership->workspace->organization_id === null
+            && $membership->workspace->owner_user_id === $user->id;
+
         $resolved = [];
         $seen = [];
 
         foreach ($membership->roles as $role) {
             foreach ($role->capabilities as $capability) {
+                if ($isPersonalPractice && $capability->code === 'provider.enter' && ! $hasVerifiedCredential) {
+                    continue;
+                }
+
                 if (! isset($seen[$capability->code])) {
                     $seen[$capability->code] = true;
                     $resolved[] = [

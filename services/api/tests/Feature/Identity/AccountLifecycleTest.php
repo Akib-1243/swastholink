@@ -114,4 +114,36 @@ final class AccountLifecycleTest extends TestCase
         // Reviewer with platform_admin can read audit events
         $this->getJson('/api/v1/audit-events')->assertOk()->assertJsonStructure(['data', 'meta']);
     }
+
+    public function test_unverified_user_cannot_onboard_and_pending_professional_lacks_provider_enter_until_approved(): void
+    {
+        $unverified = User::factory()->unverified()->create(['email' => 'unverified@example.test']);
+        $this->actingAs($unverified, 'web');
+        $csrf = (string) $this->getJson('/api/v1/auth/csrf')->json('token');
+
+        $this->withHeader('X-CSRF-TOKEN', $csrf)
+            ->postJson('/api/v1/onboarding/patient', ['displayName' => 'Blocked Patient'])
+            ->assertStatus(403);
+
+        $unverified->markEmailAsVerified();
+
+        $prof = $this->withHeader('X-CSRF-TOKEN', (string) session()->token())
+            ->postJson('/api/v1/onboarding/professional', [
+                'publicName' => 'Dr. Pending',
+                'professionCode' => 'physician',
+                'credential' => [
+                    'issuer' => 'BMDC',
+                    'credentialType' => 'medical_license',
+                    'identifier' => 'SYNTH-PENDING-01',
+                ],
+            ])
+            ->assertStatus(201);
+
+        $wsId = (string) $prof->json('workspaceId');
+        $capsBefore = collect($this->getJson("/api/v1/authorization/workspaces/{$wsId}/capabilities")->assertOk()->json())
+            ->pluck('code')
+            ->all();
+
+        $this->assertNotContains('provider.enter', $capsBefore);
+    }
 }

@@ -1,67 +1,73 @@
-import {
-  assertIdentifier,
-  clampPageSize,
-  type CursorPaginationParams,
+import type {
+  AccountVerificationRequest,
+  OffsetPage,
 } from "@swastholink/contracts"
-import type { Transport, TransportRequestOptions } from "../../transport/fetch"
+import type { CsrfHelper } from "../../transport/csrf"
+import type { Transport } from "../../transport/fetch"
 
-const BASE_PATH = "/api/v1/platform/verification"
-
-export function createPlatformVerificationEndpoints(transport: Transport) {
+export function createPlatformVerificationEndpoints(
+  transport: Transport,
+  csrf: CsrfHelper
+) {
   return {
-    list<T = unknown>(
-      params: CursorPaginationParams = {},
-      options: Omit<TransportRequestOptions<T>, "query"> = {}
-    ): Promise<T> {
-      return transport.get<T>(BASE_PATH, {
-        ...options,
-        query: {
-          cursor: params.cursor,
-          limit: clampPageSize(params.limit),
-        },
-      })
-    },
-    getById<T = unknown>(
-      id: string,
-      options: TransportRequestOptions<T> = {}
-    ): Promise<T> {
-      const safeId = assertIdentifier(id)
-      return transport.get<T>(
-        `${BASE_PATH}/${encodeURIComponent(safeId)}`,
-        options
+    list(
+      page = 1,
+      perPage = 20
+    ): Promise<OffsetPage<AccountVerificationRequest>> {
+      return transport.get<OffsetPage<AccountVerificationRequest>>(
+        "/api/v1/verification-requests",
+        { query: { page, perPage } }
       )
     },
-    create<TResponse = unknown, TInput = Readonly<Record<string, unknown>>>(
-      payload: TInput,
-      options: Omit<TransportRequestOptions<TResponse>, "body"> = {}
-    ): Promise<TResponse> {
-      return transport.post<TResponse>(BASE_PATH, {
-        ...options,
-        body: payload,
-      })
-    },
-    update<TResponse = unknown, TInput = Readonly<Record<string, unknown>>>(
-      id: string,
-      payload: TInput,
-      options: Omit<TransportRequestOptions<TResponse>, "body"> = {}
-    ): Promise<TResponse> {
-      const safeId = assertIdentifier(id)
-      return transport.patch<TResponse>(
-        `${BASE_PATH}/${encodeURIComponent(safeId)}`,
-        {
-          ...options,
-          body: payload,
-        }
+
+    getById(id: string): Promise<AccountVerificationRequest> {
+      return transport.get<AccountVerificationRequest>(
+        `/api/v1/verification-requests/${encodeURIComponent(id)}`
       )
     },
-    remove<TResponse = void>(
+
+    submit(
+      subjectType: "professional" | "organization",
+      subjectId: string
+    ): Promise<AccountVerificationRequest> {
+      return csrf.withCsrf((token) =>
+        transport.post<AccountVerificationRequest>(
+          "/api/v1/verification-requests",
+          {
+            headers: { "X-CSRF-TOKEN": token },
+            body: { subjectType, subjectId },
+          }
+        )
+      )
+    },
+
+    approve(
       id: string,
-      options: TransportRequestOptions<TResponse> = {}
-    ): Promise<TResponse> {
-      const safeId = assertIdentifier(id)
-      return transport.delete<TResponse>(
-        `${BASE_PATH}/${encodeURIComponent(safeId)}`,
-        options
+      reasonCode?: string
+    ): Promise<AccountVerificationRequest> {
+      return csrf.withCsrf((token) =>
+        transport.post<AccountVerificationRequest>(
+          `/api/v1/verification-requests/${encodeURIComponent(id)}/approve`,
+          {
+            headers: { "X-CSRF-TOKEN": token },
+            body: reasonCode ? { reasonCode } : {},
+          }
+        )
+      )
+    },
+
+    reject(
+      id: string,
+      reasonCode: string
+    ): Promise<AccountVerificationRequest> {
+      return csrf.withCsrf((token) =>
+        transport.post<AccountVerificationRequest>(
+          `/api/v1/verification-requests/${encodeURIComponent(id)}/reject`,
+          {
+            headers: { "X-CSRF-TOKEN": token },
+            body: { reasonCode },
+          }
+        )
       )
     },
   }

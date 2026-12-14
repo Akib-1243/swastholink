@@ -6,6 +6,7 @@ namespace App\Modules\HealthcareNetwork\HealthcareOrganizations\Models;
 
 use App\Modules\HealthcareNetwork\HealthcareFacilities\Models\HealthcareFacility;
 use App\Modules\Platform\Organizations\Models\Organization;
+use App\Shared\Concerns\BelongsToOrganization;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -19,7 +20,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class HealthcareOrganization extends Model
 {
-    use HasUuids;
+    use BelongsToOrganization, HasUuids;
 
     protected $fillable = ['organization_id', 'organization_type', 'publication_status'];
 

@@ -32,5 +32,5 @@ Route::prefix('v1')->group(function (): void {
     require __DIR__.'/modules/clinical.php';
     require __DIR__.'/modules/personal-health.php';
     require __DIR__.'/modules/healthcare-network.php';
-    require __DIR__.'/modules/platform.php';
+    // Platform browser-session routes live in routes/modules/platform.php and are mounted under web middleware in routes/web.php.
 });

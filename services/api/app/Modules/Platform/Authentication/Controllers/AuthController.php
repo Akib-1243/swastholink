@@ -5,7 +5,11 @@ declare(strict_types=1);
 namespace App\Modules\Platform\Authentication\Controllers;
 
 use App\Modules\Platform\Audit\Services\AuditService;
-use App\Modules\Platform\Authentication\Services\SessionPayloadService;
+use App\Modules\Platform\Authentication\Requests\ChangePasswordRequest;
+use App\Modules\Platform\Authentication\Requests\ConfirmPasswordRequest;
+use App\Modules\Platform\Authentication\Requests\LoginRequest;
+use App\Modules\Platform\Authentication\Requests\RegisterRequest;
+use App\Modules\Platform\Authentication\Services\SessionService;
 use App\Modules\Platform\Identity\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -17,7 +21,7 @@ use Illuminate\Support\Str;
 final class AuthController
 {
     public function __construct(
-        private readonly SessionPayloadService $sessions,
+        private readonly SessionService $sessions,
         private readonly AuditService $audit,
     ) {}
 
@@ -30,15 +34,11 @@ final class AuthController
         ]);
     }
 
-    public function register(Request $request): JsonResponse
+    public function register(RegisterRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:150'],
-            'email' => ['required', 'string', 'email', 'max:254'],
-            'password' => ['required', 'string', 'min:12', 'max:72', 'confirmed'],
-        ]);
-
+        $validated = $request->validated();
         $normalizedEmail = Str::lower(trim((string) $validated['email']));
+
         if (User::query()->whereRaw('LOWER(email) = ?', [$normalizedEmail])->exists()) {
             return response()->json([
                 'type' => 'about:blank',
@@ -67,13 +67,9 @@ final class AuthController
         return response()->json($this->sessions->build($request, $user));
     }
 
-    public function login(Request $request): JsonResponse
+    public function login(LoginRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'email' => ['required', 'string', 'email', 'max:254'],
-            'password' => ['required', 'string', 'max:72'],
-        ]);
-
+        $validated = $request->validated();
         $normalizedEmail = Str::lower(trim((string) $validated['email']));
         $user = User::query()->whereRaw('LOWER(email) = ?', [$normalizedEmail])->first();
 
@@ -117,27 +113,9 @@ final class AuthController
         return response()->json($this->sessions->build($request, $user));
     }
 
-    public function updateProfile(Request $request): JsonResponse
+    public function updatePassword(ChangePasswordRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:150'],
-        ]);
-
-        /** @var User $user */
-        $user = $request->user();
-        $user->update(['name' => trim((string) $validated['name'])]);
-
-        $this->audit->record($request, 'account.profile.update', 'user', (string) $user->id, 'success', $user->id);
-
-        return response()->json($this->sessions->build($request, $user->refresh()));
-    }
-
-    public function updatePassword(Request $request): JsonResponse
-    {
-        $validated = $request->validate([
-            'current_password' => ['required', 'string', 'max:72'],
-            'password' => ['required', 'string', 'min:12', 'max:72', 'confirmed'],
-        ]);
+        $validated = $request->validated();
 
         /** @var User $user */
         $user = $request->user();
@@ -177,11 +155,9 @@ final class AuthController
         ]);
     }
 
-    public function confirmPassword(Request $request): JsonResponse
+    public function confirmPassword(ConfirmPasswordRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'password' => ['required', 'string', 'max:72'],
-        ]);
+        $validated = $request->validated();
 
         /** @var User $user */
         $user = $request->user();

@@ -21,22 +21,27 @@ final class EnsureAccountIsActive
         }
 
         if ($user->status !== 'active') {
-            Auth::guard('web')->logout();
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
-
+            $this->terminateSession($request);
             abort(403, 'Account is not active.');
         }
 
-        $sessionEpoch = (int) $request->session()->get('session_epoch', 0);
-        if ($sessionEpoch > 0 && $sessionEpoch !== (int) $user->session_epoch) {
-            Auth::guard('web')->logout();
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
-
-            abort(401, 'Session has been revoked.');
+        if ($request->hasSession()) {
+            $sessionEpoch = (int) $request->session()->get('session_epoch', 0);
+            if ($sessionEpoch > 0 && $sessionEpoch !== (int) $user->session_epoch) {
+                $this->terminateSession($request);
+                abort(401, 'Session has been revoked.');
+            }
         }
 
         return $next($request);
+    }
+
+    private function terminateSession(Request $request): void
+    {
+        if ($request->hasSession()) {
+            Auth::guard('web')->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+        }
     }
 }

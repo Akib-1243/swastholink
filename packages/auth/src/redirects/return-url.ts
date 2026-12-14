@@ -10,11 +10,11 @@ function hasAsciiControlOrSpace(value: string): boolean {
 
 export function sanitizeReturnUrl(
   value: string | null | undefined,
-  fallback = "/"
+  fallback = "/",
+  allowedOrigins: readonly string[] = []
 ): string {
   if (
     !value ||
-    !value.startsWith("/") ||
     value.startsWith("//") ||
     value.includes("\\") ||
     hasAsciiControlOrSpace(value)
@@ -22,12 +22,42 @@ export function sanitizeReturnUrl(
     return fallback
   }
 
-  try {
-    const parsed = new URL(value, "https://return.swastholink.invalid")
-    if (parsed.origin !== "https://return.swastholink.invalid") {
+  if (value.startsWith("/")) {
+    try {
+      const parsed = new URL(value, "https://return.swastholink.invalid")
+      if (parsed.origin !== "https://return.swastholink.invalid") {
+        return fallback
+      }
+      return `${parsed.pathname}${parsed.search}${parsed.hash}`
+    } catch {
       return fallback
     }
-    return `${parsed.pathname}${parsed.search}${parsed.hash}`
+  }
+
+  if (allowedOrigins.length === 0) {
+    return fallback
+  }
+
+  try {
+    const parsed = new URL(value)
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      return fallback
+    }
+    const normalizedAllowed = allowedOrigins
+      .map((origin) => {
+        try {
+          return new URL(origin).origin
+        } catch {
+          return null
+        }
+      })
+      .filter((origin): origin is string => origin !== null)
+
+    if (!normalizedAllowed.includes(parsed.origin)) {
+      return fallback
+    }
+
+    return `${parsed.origin}${parsed.pathname}${parsed.search}${parsed.hash}`
   } catch {
     return fallback
   }

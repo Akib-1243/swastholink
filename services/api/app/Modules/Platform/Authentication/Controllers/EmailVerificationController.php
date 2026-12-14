@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Modules\Platform\Authentication\Controllers;
 
 use App\Modules\Platform\Audit\Services\AuditService;
+use App\Modules\Platform\Authentication\Notifications\VerifyEmailNotification;
+use App\Modules\Platform\Authentication\Requests\VerifyEmailRequest;
 use App\Modules\Platform\Identity\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -27,6 +29,7 @@ final class EmailVerificationController
             ]);
         }
 
+        $user->notify(new VerifyEmailNotification);
         $this->audit->record($request, 'auth.email.resend', 'user', (string) $user->id, 'success', $user->id);
 
         return response()->json([
@@ -36,14 +39,9 @@ final class EmailVerificationController
         ], 202);
     }
 
-    public function verify(Request $request): JsonResponse
+    public function verify(VerifyEmailRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'id' => ['required', 'string'],
-            'hash' => ['required', 'string'],
-            'expires' => ['required', 'integer'],
-            'signature' => ['required', 'string'],
-        ]);
+        $validated = $request->validated();
 
         /** @var User $user */
         $user = $request->user();

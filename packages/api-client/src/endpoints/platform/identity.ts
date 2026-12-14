@@ -1,67 +1,117 @@
-import {
-  assertIdentifier,
-  clampPageSize,
-  type CursorPaginationParams,
+import type {
+  AccountCapability,
+  AccountIdentity,
+  AccountParticipation,
 } from "@swastholink/contracts"
-import type { Transport, TransportRequestOptions } from "../../transport/fetch"
+import type { CsrfHelper } from "../../transport/csrf"
+import type { Transport } from "../../transport/fetch"
 
-const BASE_PATH = "/api/v1/platform/identity"
+export interface EnrollPatientPayload {
+  readonly displayName: string
+  readonly birthDate?: string | null
+  readonly administrativeGender?: "female" | "male" | "other" | "unknown" | null
+}
 
-export function createPlatformIdentityEndpoints(transport: Transport) {
+export interface EnrollProfessionalPayload {
+  readonly publicName: string
+  readonly professionCode:
+    | "physician"
+    | "nurse"
+    | "pharmacist"
+    | "dentist"
+    | "lab_specialist"
+    | "allied_health"
+  readonly credential: {
+    readonly issuer: string
+    readonly credentialType:
+      | "medical_license"
+      | "nursing_license"
+      | "pharmacy_license"
+      | "specialty_board"
+    readonly identifier: string
+  }
+}
+
+export interface EnrollOrganizationPayload {
+  readonly name: string
+  readonly slug: string
+  readonly organizationType:
+    | "hospital"
+    | "clinic"
+    | "diagnostic_center"
+    | "pharmacy"
+    | "telehealth"
+  readonly facility?: {
+    readonly name: string
+    readonly city?: string | null
+  }
+}
+
+export function createPlatformIdentityEndpoints(
+  transport: Transport,
+  csrf: CsrfHelper
+) {
   return {
-    list<T = unknown>(
-      params: CursorPaginationParams = {},
-      options: Omit<TransportRequestOptions<T>, "query"> = {}
-    ): Promise<T> {
-      return transport.get<T>(BASE_PATH, {
-        ...options,
-        query: {
-          cursor: params.cursor,
-          limit: clampPageSize(params.limit),
-        },
-      })
+    me(): Promise<AccountIdentity> {
+      return transport.get<AccountIdentity>("/api/v1/identity/me")
     },
-    getById<T = unknown>(
-      id: string,
-      options: TransportRequestOptions<T> = {}
-    ): Promise<T> {
-      const safeId = assertIdentifier(id)
-      return transport.get<T>(
-        `${BASE_PATH}/${encodeURIComponent(safeId)}`,
-        options
+
+    participations(): Promise<readonly AccountParticipation[]> {
+      return transport.get<readonly AccountParticipation[]>(
+        "/api/v1/identity/participations"
       )
     },
-    create<TResponse = unknown, TInput = Readonly<Record<string, unknown>>>(
-      payload: TInput,
-      options: Omit<TransportRequestOptions<TResponse>, "body"> = {}
-    ): Promise<TResponse> {
-      return transport.post<TResponse>(BASE_PATH, {
-        ...options,
-        body: payload,
-      })
-    },
-    update<TResponse = unknown, TInput = Readonly<Record<string, unknown>>>(
-      id: string,
-      payload: TInput,
-      options: Omit<TransportRequestOptions<TResponse>, "body"> = {}
-    ): Promise<TResponse> {
-      const safeId = assertIdentifier(id)
-      return transport.patch<TResponse>(
-        `${BASE_PATH}/${encodeURIComponent(safeId)}`,
-        {
-          ...options,
+
+    enrollPatient(
+      payload: EnrollPatientPayload
+    ): Promise<AccountParticipation> {
+      return csrf.withCsrf((token) =>
+        transport.post<AccountParticipation>("/api/v1/onboarding/patient", {
+          headers: { "X-CSRF-TOKEN": token },
           body: payload,
-        }
+        })
       )
     },
-    remove<TResponse = void>(
-      id: string,
-      options: TransportRequestOptions<TResponse> = {}
-    ): Promise<TResponse> {
-      const safeId = assertIdentifier(id)
-      return transport.delete<TResponse>(
-        `${BASE_PATH}/${encodeURIComponent(safeId)}`,
-        options
+
+    enrollProfessional(
+      payload: EnrollProfessionalPayload
+    ): Promise<AccountParticipation> {
+      return csrf.withCsrf((token) =>
+        transport.post<AccountParticipation>(
+          "/api/v1/onboarding/professional",
+          {
+            headers: { "X-CSRF-TOKEN": token },
+            body: payload,
+          }
+        )
+      )
+    },
+
+    enrollOrganization(
+      payload: EnrollOrganizationPayload
+    ): Promise<AccountParticipation> {
+      return csrf.withCsrf((token) =>
+        transport.post<AccountParticipation>(
+          "/api/v1/onboarding/organization",
+          {
+            headers: { "X-CSRF-TOKEN": token },
+            body: payload,
+          }
+        )
+      )
+    },
+
+    capabilities(): Promise<readonly AccountCapability[]> {
+      return transport.get<readonly AccountCapability[]>(
+        "/api/v1/authorization/capabilities"
+      )
+    },
+
+    workspaceCapabilities(
+      workspaceId: string
+    ): Promise<readonly AccountCapability[]> {
+      return transport.get<readonly AccountCapability[]>(
+        `/api/v1/authorization/workspaces/${encodeURIComponent(workspaceId)}/capabilities`
       )
     },
   }

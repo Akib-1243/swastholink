@@ -1,9 +1,14 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Integrations\AI;
 
 use App\Modules\Intelligence\Assistance\Contracts\IntelligenceGateway;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 final class AiClient implements IntelligenceGateway
 {
@@ -19,7 +24,12 @@ final class AiClient implements IntelligenceGateway
             return false;
         }
         try {
-            $client = Http::connectTimeout((float) config('intelligence.connect_timeout'))->timeout((float) config('intelligence.timeout'))->withToken($token)->acceptJson()->withoutRedirecting()->withOptions(['stream' => true]);
+            $client = Http::connectTimeout((float) config('intelligence.connect_timeout'))
+                ->timeout((float) config('intelligence.timeout'))
+                ->withToken($token)
+                ->acceptJson()
+                ->withoutRedirecting()
+                ->withOptions(['stream' => true]);
             if ($requestId && preg_match('/^[0-9a-f-]{36}$/iD', $requestId)) {
                 $client = $client->withHeaders(['X-Request-ID' => $requestId]);
             }
@@ -34,14 +44,20 @@ final class AiClient implements IntelligenceGateway
                     $chunk = $body->read(4097 - strlen($data));
                     if ($chunk === '') {
                         break;
-                    } $data .= $chunk;
+                    }
+                    $data .= $chunk;
                 }
 
                 return $body->eof() && strlen($data) <= 4096 && json_decode($data, true, 8, JSON_THROW_ON_ERROR) === ['status' => 'ok'];
             } finally {
                 $body->close();
             }
-        } catch (\Throwable) {
+        } catch (ConnectionException|RequestException|\JsonException|\RuntimeException $e) {
+            Log::warning('ai.health_probe_failed', [
+                'request_id' => $requestId,
+                'exception' => $e::class,
+            ]);
+
             return false;
         }
     }

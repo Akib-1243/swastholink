@@ -6,6 +6,7 @@ namespace App\Modules\Platform\Workspaces\Controllers;
 
 use App\Modules\Platform\Identity\Models\User;
 use App\Modules\Platform\Workspaces\Models\Workspace;
+use App\Modules\Platform\Workspaces\Resources\WorkspaceResource;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -22,11 +23,6 @@ final class WorkspaceController
             ->orderBy('id')
             ->get();
 
-        return response()->json($workspaces->map(static fn (Workspace $ws): array => [
-            'id' => $ws->id,
-            'name' => $ws->name,
-            'status' => $ws->status,
-            'organizationId' => $ws->organization_id,
-        ])->values()->all());
+        return response()->json(WorkspaceResource::collection($workspaces)->resolve($request));
     }
 }

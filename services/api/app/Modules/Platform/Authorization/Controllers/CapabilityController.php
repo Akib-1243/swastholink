@@ -6,7 +6,7 @@ namespace App\Modules\Platform\Authorization\Controllers;
 
 use App\Modules\Platform\Authorization\Services\CapabilityResolver;
 use App\Modules\Platform\Identity\Models\User;
-use App\Modules\Platform\Memberships\Models\Membership;
+use App\Modules\Platform\Memberships\Services\OrganizationMembershipService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -15,6 +15,7 @@ final class CapabilityController
 {
     public function __construct(
         private readonly CapabilityResolver $capabilities,
+        private readonly OrganizationMembershipService $memberships,
     ) {}
 
     public function index(Request $request): JsonResponse
@@ -34,13 +35,7 @@ final class CapabilityController
         /** @var User $user */
         $user = $request->user();
 
-        $isMember = Membership::query()
-            ->where('user_id', $user->id)
-            ->where('workspace_id', $workspaceId)
-            ->where('status', 'active')
-            ->exists();
-
-        if (! $isMember) {
+        if (! $this->memberships->isActiveMember($user, $workspaceId)) {
             abort(403, 'Access denied for this workspace.');
         }
 

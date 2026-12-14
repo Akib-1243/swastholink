@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from "vitest"
 import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { PasswordInput } from "../src/components/password-input"
-import { ErrorState } from "../src/components/error-state"
-import { PageHeader } from "../src/components/page-header"
-import { StatusBanner } from "../src/components/status-banner"
+import { PasswordInput } from "../components/password-input"
+import { ErrorState } from "../components/error-state"
+import { PageHeader } from "../components/page-header"
+import { StatusBanner } from "../components/status-banner"
 
 describe("Account UI primitives", () => {
   it("toggles password visibility with accessible button state", async () => {

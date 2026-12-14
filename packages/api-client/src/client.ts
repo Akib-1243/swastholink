@@ -6,6 +6,7 @@ import {
 } from "@swastholink/contracts"
 import { parseApplicationOrigin, type ApiClientConfig } from "./config"
 import { ApiError } from "./errors/api-error"
+import { createCsrfHelper } from "./transport/csrf"
 import { createTransport } from "./transport/fetch"
 import { createPlatformAuthEndpoints } from "./endpoints/platform/auth"
 import { createPlatformIdentityEndpoints } from "./endpoints/platform/identity"
@@ -56,6 +57,7 @@ export { ApiError, parseApplicationOrigin }
 
 export function createClient(config: ApiClientConfig) {
   const transport = createTransport(config)
+  const csrf = createCsrfHelper(transport)
   const healthcareDiscovery = createHealthcareDiscoveryEndpoints(transport)
 
   return {
@@ -69,12 +71,12 @@ export function createClient(config: ApiClientConfig) {
       return healthcareDiscovery.search(query)
     },
     platform: {
-      auth: createPlatformAuthEndpoints(transport),
-      identity: createPlatformIdentityEndpoints(transport),
+      auth: createPlatformAuthEndpoints(transport, csrf),
+      identity: createPlatformIdentityEndpoints(transport, csrf),
       organizations: createPlatformOrganizationsEndpoints(transport),
-      memberships: createPlatformMembershipsEndpoints(transport),
+      memberships: createPlatformMembershipsEndpoints(transport, csrf),
       workspaces: createPlatformWorkspacesEndpoints(transport),
-      verification: createPlatformVerificationEndpoints(transport),
+      verification: createPlatformVerificationEndpoints(transport, csrf),
       audit: createPlatformAuditEndpoints(transport),
     },
     healthcareNetwork: {

@@ -7,8 +7,12 @@
   "exports": {
     ".": "./src/index.ts",
     "./common/*": "./src/common/*.ts",
+    "./schemas/*": "./src/schemas/*.ts",
     "./types/*": "./src/types/*.ts",
     "./generated/*": "./src/generated/*.ts"
+  },
+  "dependencies": {
+    "zod": "catalog:"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

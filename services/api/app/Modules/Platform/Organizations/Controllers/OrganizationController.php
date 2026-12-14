@@ -6,6 +6,7 @@ namespace App\Modules\Platform\Organizations\Controllers;
 
 use App\Modules\Platform\Identity\Models\User;
 use App\Modules\Platform\Organizations\Models\Organization;
+use App\Modules\Platform\Organizations\Resources\OrganizationResource;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -25,12 +26,7 @@ final class OrganizationController
             ->paginate($perPage, ['*'], 'page', $page);
 
         return response()->json([
-            'data' => collect($paginator->items())->map(static fn (Organization $org): array => [
-                'id' => $org->id,
-                'name' => $org->name,
-                'slug' => $org->slug,
-                'status' => $org->status,
-            ])->values()->all(),
+            'data' => OrganizationResource::collection($paginator->items())->resolve($request),
             'meta' => [
                 'page' => $paginator->currentPage(),
                 'perPage' => $paginator->perPage(),
