@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Middleware\VerifyGateway;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Redis;
@@ -23,14 +22,13 @@ final class HealthCheckController extends Controller
     public function ready(): JsonResponse
     {
         try {
-            if (config('app.require_gateway') && VerifyGateway::configuredSecret() === null) {
-                return response()->json(['status' => 'unavailable'], 503);
-            }
             if (config('app.env') === 'production') {
                 app('encrypter');
                 $url = (string) config('app.url');
                 if ((! str_starts_with($url, 'https://') || ! config('session.secure'))
                     || ! config('session.http_only') || ! config('session.encrypt') || config('session.domain')
+                    || config('session.path') !== '/' || config('session.same_site') !== 'lax'
+                    || config('session.partitioned')
                     || config('session.driver') !== 'database' || DB::getDriverName() !== 'pgsql'
                     || DB::connection()->getConfig('sslmode') !== 'verify-full') {
                     return response()->json(['status' => 'unavailable'], 503);

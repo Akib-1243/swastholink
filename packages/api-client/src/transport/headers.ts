@@ -2,6 +2,7 @@ const FORBIDDEN_HEADER_PREFIXES = [
   "x-forwarded-",
   "x-original-",
   "x-authenticated-",
+  "x-auth-",
   "x-internal-",
   "x-user-",
   "x-account-",

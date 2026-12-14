@@ -1,6 +1,5 @@
 <div align="center">
-
-<img src="./apps/web/src/app/icon.svg" alt="SwasthoLink brand icon" width="72">
+  <img src="apps/web/src/app/icon.svg" alt="SwasthoLink" width="72">
 
 # SwasthoLink
 
@@ -60,182 +59,122 @@ security and integration gates.
 
 ## Applications
 
-| Application     | Responsibility                                                             | Local URL               |
-| --------------- | -------------------------------------------------------------------------- | ----------------------- |
-| `apps/web`      | Public website, healthcare discovery and entry points                      | `http://localhost:3000` |
-| `apps/account`  | Identity, authentication, onboarding and account security                  | `http://localhost:3000/account` |
-| `apps/portal`   | Patient records, appointments, consultations, consent and care connections | `http://localhost:3000/portal` |
-| `apps/provider` | Professional workspaces for patients, appointments and clinical operations | `http://localhost:3000/provider` |
-| `apps/admin`    | Platform governance, operations, integrations and administration           | `http://localhost:3000/admin` |
+| Application | Responsibility                         | Public path | Local port |
+| ----------- | -------------------------------------- | ----------- | ---------- |
+| Web         | Public discovery and entry points      | `/`         | 3000       |
+| Account     | Identity, sign-in and account security | `/account`  | 3001       |
+| Portal      | Patient health and care                | `/portal`   | 3002       |
+| Provider    | Professional and clinical workspaces   | `/provider` | 3003       |
+| Admin       | Platform governance and operations     | `/admin`    | 3004       |
 
-The applications are independently deployable Next.js workspaces. An application
-must not import source code from another application. Shared behavior belongs
-in an approved shared package or the Laravel API.
+All public paths use the canonical origin `https://swastholink.vercel.app` when hosted, or `http://localhost:3000` locally.
 
 ## Architecture
 
-**Target (not a verified release):** GitHub → five Vercel projects under `https://swastholink.vercel.app` using native Next.js base paths and Web rewrites → Laravel and FastAPI on Render → external Neon PostgreSQL + pgvector and private Cloudflare R2. Local development uses native servers. Sessions/cache use PostgreSQL, jobs are synchronous initially. No new gateway, dedicated vector database or mandatory Redis. See [deployment](docs/development/DEPLOYMENT_GUIDE.md), [configuration](docs/development/CONFIGURATION.md) and [actual status](docs/mvp/IMPLEMENTATION_STATUS.md).
-
-**Migration state:** native routing configuration and a private R2 transport are implemented in source; pgvector SQL and a scoped adapter exist but are not connected to a live AI workflow. Legacy deploy/orchestration files are excluded from this native-only candidate; the original archive is the rollback source. Production origin enforcement remains fail-closed pending a verified replacement. Do not deploy this as an all-functional healthcare platform.
-
-
-```text
-swastholink/
-├── apps/                 # 5 independently deployable Next.js applications
-├── packages/             # Shared UI, API client, contracts, config, auth and permissions
-├── services/
-│   ├── api/              # Laravel business authority
-│   └── ai/               # Private FastAPI supporting service
-├── tests/                # E2E, integration, contract, security and fixture workspaces
-├── docs/                 # Architecture and operational documentation
-├── pnpm-workspace.yaml   # Approved workspace boundaries
-├── package.json          # Root Turborepo and pnpm commands
-└── turbo.json            # Task graph and caching policy
+```mermaid
+graph TD
+  B[Browser] --> W[Web / Vercel]
+  W --> A[Account]
+  W --> P[Portal]
+  W --> R[Provider]
+  W --> D[Admin]
+  W --> L[Laravel API / Render]
+  A & P & R & D --> L
+  L --> N[(Neon PostgreSQL)]
+  L --> S[Private Cloudflare R2]
+  L --> AI[FastAPI / Render]
+  AI -. planned scoped retrieval .-> N
 ```
 
-### Shared ownership
+Five Next.js applications use native `basePath` and Web rewrites. Laravel owns business logic, authorization, database-backed sessions and persistence; FastAPI is a supporting service, not browser-routed. AI is disabled by default. A scoped pgvector adapter exists, but live RAG is not implemented or verified.
 
-- `@swastholink/ui` — shared design system and reusable interface components.
-- `@swastholink/api-client` — typed browser/server HTTP transport.
-- `@swastholink/contracts` — shared schemas, types and generated API artifacts.
-- `@swastholink/config` — TypeScript and ESLint presets.
-- `@swastholink/auth` — authentication integration boundary.
-- `@swastholink/permissions` — display-only permission types and helpers.
+| Layer        | Stack                                                  |
+| ------------ | ------------------------------------------------------ |
+| Frontend     | Next.js 16, React 19, TypeScript, Tailwind CSS         |
+| Workspace    | pnpm, Turborepo                                        |
+| Backend      | Laravel, PHP 8.5                                       |
+| Intelligence | FastAPI, Python 3.14, uv                               |
+| Data         | PostgreSQL, pgvector, private R2                       |
+| Delivery     | GitHub Actions CI, Vercel and Render native deployment |
 
-The auth and permissions packages are foundations, not authorization
-boundaries. Authorization belongs in the Laravel API and must be enforced
-server-side.
+## Repository
 
-### Backend ownership
+```text
+apps/          web, account, portal, provider, admin
+packages/      ui, api-client, contracts, auth, permissions, config
+services/      api (Laravel), ai (FastAPI)
+docs/          product, architecture, engineering and reference specifications
+system-design/ detailed system design
+tests/         integration, contracts, security and E2E
+.github/       CI and repository templates
+render.yaml    backend deployment blueprint
+```
 
-`services/api` is the Laravel business authority for identity, organization
-scope, authorization, domain rules, persistence and API operations.
+## Getting started
 
-`services/ai` is a private supporting intelligence service. Frontend
-applications must not call it directly. Laravel is the trusted integration
-point, and AI business execution is disabled by default.
+Requirements: Node.js 24 (see `.node-version`), pnpm 10.12.1, PHP 8.5 and Composer 2, PostgreSQL, Python 3.14 and uv. Use the committed lockfiles.
 
-## Technology
-
-- Next.js 16 and React 19
-- TypeScript
-- pnpm and Turborepo
-- Tailwind CSS
-- Laravel API with PostgreSQL sessions and cache, optional Redis
-- FastAPI AI service
-- Native development servers; backend Dockerfiles for Render
-- Vitest, Playwright and repository-wide contract/security checks
-
-## Local development
-
-Use Node 24+, pnpm 10.12.1, PHP 8.5 with Composer and required PostgreSQL extensions, and Python 3.14 with uv. Do not bypass the repository locks. Copy each app `.env.example` to its own `.env.local` and the API/AI templates to their own `.env`; configure an isolated synthetic-data database and a stable Laravel key. Only native development servers are configured in this archive.
+1. Copy each `apps/*/.env.example` to the corresponding `.env.local`; copy each backend `.env.example` to `.env`. Configure an isolated local PostgreSQL database and credentials in `services/api/.env`.
+2. Install dependencies from the repository root:
 
 ```bash
-corepack enable
 pnpm install --frozen-lockfile
 composer --working-dir=services/api install
 uv sync --project services/ai --locked --extra dev
-pnpm dev
 ```
 
-In separate terminals:
+3. In a separate terminal, initialize the new local API environment and start Laravel:
 
 ```bash
 cd services/api
-php artisan key:generate # new local environment only
+php artisan key:generate
 php artisan migrate
 php artisan serve --host=localhost --port=8000
 ```
 
+Generate the key only for a new environment; never rotate an existing key casually.
+
+4. From the root, run `pnpm dev` and open [localhost:3000](http://localhost:3000). For the optional disabled-mode AI service, run from `services/ai`:
+
 ```bash
-cd services/ai
 uv run --locked uvicorn app.main:app --env-file .env --host 127.0.0.1 --port 8001
 ```
 
-Open `http://localhost:3000`; the Web rewrites use mounted Account, Portal, Provider and Admin origins on ports 3001–3004 and Laravel on 8000. AI remains disabled until integration is verified. Use a separate disposable database for tests. See the [native development guide](docs/development/DEVELOPMENT_GUIDE.md) for details and the [deployment guide](docs/development/DEPLOYMENT_GUIDE.md) for release blockers.
+See the [development guide](docs/development/DEVELOPMENT_GUIDE.md) and [configuration](docs/development/CONFIGURATION.md) for testing and environment setup.
 
-## Validation
+## Quality checks
 
 ```bash
-pnpm test:native
 pnpm check
-pnpm build
 pnpm test
+pnpm contracts:check
+pnpm build
 pnpm test:api
 pnpm test:ai
-pnpm contracts:check
-pnpm test:stack
-pnpm test:browser
 ```
 
-The identity and recovery scripts are adapted to native local tools and a disposable PostgreSQL database named `swastholink_test`; identity additionally requires local Mailpit. These adaptations have not been executed end to end. Run neither synthetic registration nor migration tests against production data. The [verification report](docs/development/VERIFICATION_REPORT.md) records the exact checks completed and blocked in this delivery.
+For running-stack and browser tests, use `pnpm test:stack` and `pnpm test:browser` with isolated fixtures. See the [testing strategy](docs/development/TESTING_STRATEGY.md) for prerequisites and release gates. Passing a build is not proof of authorization or clinical workflow correctness.
 
-## UN SDG alignment
+## Deployment
 
-SwasthoLink supports **UN SDG 3 — Good Health and Well-Being**, particularly:
-
-- target 3.4 through better management of long-term and non-communicable conditions;
-- target 3.8 through safer, more organized access to health information;
-- continuity of care through structured records and patient-provider sharing;
-- health literacy through clearly sourced, plain-language explanations;
-- family health visibility through hereditary history and caregiver support.
-
-Emergency information, lab context and medication history can help patients
-prepare for urgent care, but they do not replace professional triage or
-clinical decision-making.
-
-## Product and market direction
-
-The primary audience is people in Bangladesh managing chronic conditions,
-caregivers coordinating care for family members and healthcare professionals
-who need a clearer, consent-based view of a patient's relevant history.
-
-Potential future monetization should remain secondary to trust and adoption:
-
-- a free core for personal records and an emergency card;
-- enhanced family, document, reminder and insight capabilities;
-- provider plans for controlled record access and practice workflows;
-- integrations for laboratories and telehealth providers.
-
-These are product directions, not claims that the corresponding systems or
-subscriptions are implemented in this repository.
+Use the [deployment guide](docs/development/DEPLOYMENT_GUIDE.md) for Neon, R2, Render and Vercel setup. Web supports staged deployment; configure actual HTTPS upstream origins and rebuild as services become available. CI uses disposable settings; no production credentials are required in GitHub Secrets for the supplied workflow. Keep credentials in server-side environment settings and keep production promotion gated by verified integration and security tests.
 
 ## Documentation
 
-- [Documentation index](./docs/README.md)
+| Topic         | Guide                                                                                                           |
+| ------------- | --------------------------------------------------------------------------------------------------------------- |
+| Product       | [MVP scope](docs/product/MVP_SCOPE.md)                                                                          |
+| Architecture  | [System architecture](docs/architecture/SYSTEM_ARCHITECTURE.md)                                                 |
+| Development   | [Local development](docs/development/DEVELOPMENT_GUIDE.md) · [Configuration](docs/development/CONFIGURATION.md) |
+| Deployment    | [Hosting and setup](docs/development/DEPLOYMENT_GUIDE.md)                                                       |
+| Security      | [Authentication](docs/security/AUTHENTICATION.md) · [Security and privacy](docs/security/SECURITY_PRIVACY.md)   |
+| Release       | [Status](docs/mvp/IMPLEMENTATION_STATUS.md) · [Acceptance](docs/mvp/MVP_ACCEPTANCE_CRITERIA.md)                 |
+| All documents | [Documentation index](docs/README.md)                                                                           |
 
-## Safety statement
+## Safety and license
 
-SwasthoLink is an MVP platform foundation for healthcare
-software. It is not a medical device and must not be used to diagnose,
-prescribe or replace professional medical advice. AI responses must remain
-informational, cite the source records used and clearly state their limitations.
-The repository's synthetic fixtures must never contain real patient data.
-
-## License
-
-MIT — see [LICENSE](./LICENSE).
+Synthetic data only. SwasthoLink is not a substitute for medical advice, diagnosis or treatment. Do not use real patient records or enable unverified AI or private healthcare workflows for public use. Licensed under [MIT](LICENSE).
 
 ---
 
-<div align="center">
 Built for Aethermind 2026 · BRAC University Computer Club
-
-_চিন্তা · সৃষ্টি · পরিবর্তন_
-</div>
-
-## Approved MVP refinement (2026-12-14)
-
-The latest approved scope is exactly 190 frontend page files (179 original + 11 approved R01–R10 additions), original 13 Laravel domains / 47 modules, 8 FastAPI features, 62 business-table definitions and 190 Laravel + 9 FastAPI business-operation baseline. Backend supporting operations may be retained when necessary; see [MVP routes](docs/api/MVP_ROUTES.md). Dedicated demo endpoints, pages, Compose overlay and default demo accounts are excluded. Historical full-project inventories are reference only. This approved change supersedes conflicting earlier demo or blanket no-removal instructions for the explicitly reconciled files. Consult the [verification report](docs/development/VERIFICATION_REPORT.md) for actual evidence; planned or scaffolded functionality is not complete.
-
-## Native CI/CD
-
-The included `.github/workflows/ci.yml` runs frontend, Laravel and FastAPI checks with disposable test settings. Vercel and Render handle native Git deployments. No separate deploy/release workflow is required. Production auto-deploy must remain disabled until the [release gates](docs/development/VERIFICATION_REPORT.md) pass.
-
-### R2 storage verification
-
-Private document storage uses the existing S3-compatible Laravel adapter. No Worker binding or Wrangler is required. See [R2 deployment instructions](docs/development/DEPLOYMENT_GUIDE.md#2-private-r2). From `services/api`, after setting isolated bucket credentials, run `php artisan storage:r2-check --confirm-synthetic`. This is a transport-only smoke check; the full release remains gated by the verification report.
-
-### Neon Database
-
-**Neon setup:** supplied synthetic branch `production`, primary compute, database `neondb`. Use `neondb_owner` for controlled migrations only and `swastholink_api` for Laravel runtime. See the [deployment guide](docs/development/DEPLOYMENT_GUIDE.md) for direct TLS connection, role setup and read-only checks. Actual connection and credentials remain unverified.

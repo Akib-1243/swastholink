@@ -9,28 +9,73 @@ const zones = [
 
 type Environment = Record<string, string | undefined>
 
-function origin(value: string, allowLoopback: boolean): string {
-  const url = new URL(value)
-  const local = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)
+const loopbackHosts = ["localhost", "127.0.0.1", "[::1]"]
+
+function isLoopbackOrigin(value: string | undefined): boolean {
+  try {
+    return loopbackHosts.includes(new URL(value || "").hostname)
+  } catch {
+    return false
+  }
+}
+
+function origin(value: string, key: string, allowLoopback: boolean): string {
+  let url: URL
+  try {
+    url = new URL(value)
+  } catch {
+    throw new Error(`Invalid ${key}: expected an absolute origin`)
+  }
+  const local = loopbackHosts.includes(url.hostname)
   if (
-    url.username || url.password || url.pathname !== "/" || url.search ||
-    url.hash || !(url.protocol === "https:" ||
-      (allowLoopback && local && url.protocol === "http:"))
-  ) throw new Error("Invalid native routing origin")
+    url.username ||
+    url.password ||
+    url.pathname !== "/" ||
+    url.search ||
+    url.hash ||
+    (!allowLoopback && local) ||
+    !(
+      url.protocol === "https:" ||
+      (allowLoopback && local && url.protocol === "http:")
+    )
+  )
+    throw new Error(`Invalid ${key}: expected a trusted origin without a path`)
   return url.origin
 }
 
 export function nativeRewrites(env: Environment) {
-  const local = env.NODE_ENV !== "production"
-  const canonical = origin(env.NEXT_PUBLIC_APP_URL || (local ? "http://localhost:3000" : ""), local)
+  // A local `next build` also sets NODE_ENV=production. Only allow loopback
+  // there when the canonical URL explicitly selects local development.
+  const hosted =
+    env.VERCEL === "1" ||
+    Boolean(env.VERCEL_ENV && env.VERCEL_ENV !== "development")
+  const local =
+    !hosted &&
+    (env.NODE_ENV !== "production" ||
+      isLoopbackOrigin(env.NEXT_PUBLIC_APP_URL?.trim()))
+  const canonical = origin(
+    env.NEXT_PUBLIC_APP_URL?.trim() ||
+      (local ? "http://localhost:3000" : "https://swastholink.vercel.app"),
+    "NEXT_PUBLIC_APP_URL",
+    local
+  )
   const seen = new Set([canonical])
-  return zones.map(([zone, key, port]) => {
-    const destination = origin(env[key] || (local ? `http://localhost:${port}` : ""), local)
-    if (seen.has(destination)) throw new Error(`Duplicate or self-referencing ${key}`)
+  const rewrites: { source: string; destination: string }[] = []
+  for (const [zone, key, port] of zones) {
+    const configured = env[key]?.trim()
+    if (!configured && !local) continue
+    const destination = origin(
+      configured || `http://localhost:${port}`,
+      key,
+      local
+    )
+    if (seen.has(destination))
+      throw new Error(`Duplicate or self-referencing ${key}`)
     seen.add(destination)
-    return {
+    rewrites.push({
       source: `/${zone}/:path*`,
       destination: `${destination}/${zone}/:path*`,
-    }
-  })
+    })
+  }
+  return rewrites
 }

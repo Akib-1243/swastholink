@@ -81,16 +81,13 @@ export function resolvePublicUrls(app: SwasthoLinkAppKey, values: PublicUrls) {
     mounted && key !== "web" && key !== "api" ? "/" + key : ""
   if (basePath !== mount(app)) throw new Error("Incorrect public base path")
 
-  const webUrl = validatePublicUrl(
-    values.web || "http://localhost:3000",
-    ""
-  )
+  const webUrl = validatePublicUrl(values.web || "http://localhost:3000", "")
   function resolve(key: keyof typeof localPorts) {
     const expected = webUrl + mount(key)
     const fallback = mounted ? expected : "http://localhost:" + localPorts[key]
     const url = validatePublicUrl(values[key] || fallback, mount(key))
     if (mounted && url !== expected)
-      throw new Error("Inconsistent gateway origins")
+      throw new Error("Inconsistent public application origins")
     return url
   }
 

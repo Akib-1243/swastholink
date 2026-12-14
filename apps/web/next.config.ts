@@ -13,7 +13,11 @@ const config: NextConfig = {
     "@swastholink/permissions",
   ],
   async rewrites() {
-    return { beforeFiles: nativeRewrites(process.env), afterFiles: [], fallback: [] }
+    return {
+      beforeFiles: nativeRewrites(process.env),
+      afterFiles: [],
+      fallback: [],
+    }
   },
   async headers() {
     return [

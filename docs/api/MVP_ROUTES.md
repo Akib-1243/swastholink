@@ -6,15 +6,15 @@ Sources: PROJECT_IDEA.md, MVP_SCOPE.md, swastholink-mvp-complete-structure.zip (
 
 ## 1. Topology and routing rules
 
-| Surface  | Proposed origin                              | Purpose         |
-| -------- | -------------------------------------------- | --------------- |
+| Surface  | Proposed origin                         | Purpose         |
+| -------- | --------------------------------------- | --------------- |
 | web      | https://swastholink.vercel.app          | Next.js pages   |
 | account  | https://swastholink.vercel.app/account  | Next.js pages   |
 | portal   | https://swastholink.vercel.app/portal   | Next.js pages   |
 | provider | https://swastholink.vercel.app/provider | Next.js pages   |
 | admin    | https://swastholink.vercel.app/admin    | Next.js pages   |
 | API      | https://swastholink.vercel.app/api      | Laravel /api/v1 |
-| AI       | Private service origin                       | FastAPI /v1     |
+| AI       | Private service origin                  | FastAPI /v1     |
 
 Origins are illustrative, not verified DNS. No locale prefix, developer app, or n8n. Next.js route groups are omitted from URLs. `[param]` is App Router notation; `{param}` is API notation. Pages use GET navigation (HEAD handled by framework where supported); form actions call API methods, not POST page URLs. All paths below are relative to their own origin.
 

@@ -1,22 +1,22 @@
 # SwasthoLink — Deployment Guide
 
-**Target architecture; production cutover is blocked.** See [verification evidence](VERIFICATION_REPORT.md). The current native rewrite candidate does not replace legacy origin credential injection. Do not disable gateway checks or point the live public domain at unverified upstreams.
+**Native routing candidate; full release verification remains pending.** See [verification evidence](VERIFICATION_REPORT.md). The custom shared origin credential has been removed. Direct upstream requests must pass the same application authentication, CSRF and authorization as requests through Web. Do not publish private workflows until tested in an isolated environment.
 
 ## Target resources
 
-| Platform | Resource |
-|---|---|
-| GitHub | One monorepo |
-| Vercel | Five projects from apps/web, apps/account, apps/portal, apps/provider, apps/admin |
-| Render | Existing Laravel and FastAPI Docker services using render.yaml |
-| Neon | One external PostgreSQL database with separate migration/runtime and AI roles, pgvector |
-| Cloudflare R2 | One private bucket, scoped server-only credentials |
+| Platform      | Resource                                                                                |
+| ------------- | --------------------------------------------------------------------------------------- |
+| GitHub        | One monorepo                                                                            |
+| Vercel        | Five projects from apps/web, apps/account, apps/portal, apps/provider, apps/admin       |
+| Render        | Existing Laravel and FastAPI Docker services using render.yaml                          |
+| Neon          | One external PostgreSQL database with separate migration/runtime and AI roles, pgvector |
+| Cloudflare R2 | One private bucket, scoped server-only credentials                                      |
 
 Canonical browser origin: `https://swastholink.vercel.app`. Web `/`; Account `/account`; Portal `/portal`; Provider `/provider`; Admin `/admin`. Laravel retains `/api/*`, including `/api/v1`; FastAPI is not browser-routed. A separate gateway service is not part of the target. Free-first is conditional on account eligibility, quotas, cold starts, storage and model-provider costs. Use synthetic data only. Check actual provider terms: [Vercel](https://vercel.com/docs/plans), [Render](https://render.com/docs/free), [Neon](https://neon.com/pricing), [R2](https://developers.cloudflare.com/r2/pricing/).
 
 ## 1. Neon and restricted database access
 
-The supplied Neon console shows branch `production` (default), compute `Primary`, database `neondb` and owner `neondb_owner`. Use that branch only if it is an isolated synthetic hackathon project. The branch name is not a connection parameter: choose it in the Connect dialog and copy its **direct** endpoint hostname (pooling off initially). Idle compute is expected; reconnect on wakeup. Do not create a second database merely to match the local default name.
+The previously supplied Neon console showed branch `production` (default), compute `Primary`, database `neondb` and owner `neondb_owner`. Use that branch only if it is an isolated synthetic hackathon project. The branch name is not a connection parameter: choose it in the Connect dialog and copy its **direct** endpoint hostname (pooling off initially). Idle compute is expected; reconnect on wakeup. Do not create a second database merely to match the local default name.
 
 The Render Blueprint now defaults to `DB_DATABASE=neondb` and `DB_USERNAME=swastholink_api`. Set `DB_HOST` to the actual direct host, `DB_PASSWORD` to the runtime role password; keep `DB_URL` unset, `DB_PORT=5432`, `DB_SSLMODE=verify-full`, and `DB_SSLROOTCERT=/etc/ssl/certs/ca-certificates.crt`. Local defaults remain separate. Never put the owner password in the HTTP service.
 
@@ -68,13 +68,25 @@ Official references: [S3 setup](https://developers.cloudflare.com/r2/get-started
 
 ## 3. Render
 
-Use the repository `render.yaml` and backend Dockerfiles, repository root as Docker context. It configures external PostgreSQL, `verify-full`, CA path, database sessions/cache, sync jobs, R2 and distinct service credentials. No Render PostgreSQL resource is provisioned. The existing `REQUIRE_GATEWAY=true` and secret remain mandatory for safe rollout. Keep `AI_ENABLED=false` and `AI_MODE=disabled` until the real AI integration passes. Ensure APP_KEY is stable and secrets are server-only. Verify `/api/health/live`, `/api/health/ready`, and private AI `/health/ready`; health alone is not proof that R2, AI or business flows work. Provision a mail transport if verification/recovery must send real email; array mail is not a real delivery service.
+Use the repository `render.yaml` and backend Dockerfiles, repository root as Docker context. It configures external PostgreSQL, `verify-full`, CA path, database sessions/cache, sync jobs, R2 and distinct service credentials. No Render PostgreSQL resource is provisioned. No shared routing credential is required; Laravel is an independently secured public HTTP origin. The Blueprint sets `APP_URL=https://swastholink.vercel.app`, `ACCOUNT_APP_URL=https://swastholink.vercel.app/account` and `CORS_ALLOWED_ORIGINS=https://swastholink.vercel.app`. Session flags are explicit: database, encrypted, Secure, HttpOnly, SameSite=Lax, path `/`, non-partitioned. Remove any old `SESSION_DOMAIN` setting in Render so cookies stay host-only. Keep the same `SESSION_COOKIE=swastholink-session` across services. `TRUSTED_PROXY_IPS` is deliberately unset; configure only verified ingress ranges and verify header sanitization before trusting client IPs. See CONFIGURATION.md. The actual application uses Laravel's web guard and CSRF middleware, not Sanctum; no new auth dependency is needed. Keep `AI_ENABLED=false` and `AI_MODE=disabled` until the real AI integration passes. Ensure APP_KEY is stable and secrets are server-only. Verify `/api/health/live`, `/api/health/ready`, and private AI `/health/ready`; health alone is not proof that R2, AI or business flows work. Provision a mail transport if verification/recovery must send real email; array mail is not a real delivery service.
 
-## 4. Vercel native routing candidate
+## 4. Vercel native routing
 
-Each app has its own Vercel project. Use actual repository runtime versions and workspace lockfile. Set `NEXT_PUBLIC_APP_URL=https://swastholink.vercel.app` for all five candidate builds. Native routing is the sole configured mode. Four mounted apps choose fixed base paths. Web requires `ACCOUNT_ORIGIN`, `PORTAL_ORIGIN`, `PROVIDER_ORIGIN`, `ADMIN_ORIGIN`, `API_ORIGIN` with actual upstream HTTPS origins (no paths, credentials, query strings, fragments or loops); `API_INTERNAL_URL` is server-side only. Build-time public settings require rebuild. The native rewrite code preserves mounted path and `/api` prefix; actual Vercel route behavior has not been verified.
+Each app has its own Vercel project. Use repository runtime versions and lockfile. Set `NEXT_PUBLIC_APP_URL=https://swastholink.vercel.app` for all five production builds (this is also the hosted default). Four mounted apps have fixed base paths. Web can build before other deployments exist: optional `ACCOUNT_ORIGIN`, `PORTAL_ORIGIN`, `PROVIDER_ORIGIN`, `ADMIN_ORIGIN`, `API_ORIGIN` are omitted from routing when unset/blank in production. Set each to its actual HTTPS origin (no paths, credentials, query strings, fragments or loops), then redeploy Web. Set `API_INTERNAL_URL` in each app to the actual Laravel origin for SSR authentication. Never point previews to live data; use isolated origins. Invalid configured URLs report the variable name. Missing zones are unavailable, not redirected to guessed endpoints. Actual Vercel runtime behavior has not been verified.
 
-**Critical release gate:** existing origin authentication uses a trusted secret injected by the Worker, and Laravel forces it in production. Ordinary external rewrites do not establish that security contract. Native routing currently works as an intended local-development configuration, not a proven secure hosted replacement. Prove a supported trusted forwarding solution or equivalent direct-origin authorization in isolated staging. Do not set `APP_ENV=local`, remove `VerifyGateway`, or set cloud gateway checks false to make production work. Preserve existing deployment until tested. Confirm query, body, methods, separate Set-Cookie headers, redirects, server actions, static/image/manifest paths, full-document cross-app navigation and private caching. Deny direct upstream bypass, spoofed headers, invalid CSRF, missing/revoked sessions, unauthorized patient/workspace access and Admin access. The old deployment/orchestration files have been excluded from this native-only candidate. This is not evidence that their production role has been replaced. Only after successful staging security tests retire the origin gate and finalize the release. Verify the offline-pruned pnpm lock using a real frozen installation.
+### Environment checklist
+
+| Setting                                                              | Projects           | Value                                          |
+| -------------------------------------------------------------------- | ------------------ | ---------------------------------------------- |
+| `NEXT_PUBLIC_APP_URL`                                                | All five           | `https://swastholink.vercel.app`               |
+| `SESSION_COOKIE`                                                     | All five           | `swastholink-session`                          |
+| `API_INTERNAL_URL`                                                   | Apps using SSR/API | Actual Laravel HTTPS origin                    |
+| `ACCOUNT_ORIGIN`, `PORTAL_ORIGIN`, `PROVIDER_ORIGIN`, `ADMIN_ORIGIN` | Web                | Actual mounted app HTTPS origins, without path |
+| `API_ORIGIN`                                                         | Web                | Actual Laravel HTTPS origin, without path      |
+
+Enable Vercel's system environment variables so the routing code can distinguish hosted builds. Blank optional upstreams are skipped; do not use example domains as live service destinations. Rebuild Web after changes. Production promotion remains gated even when an independent build succeeds.
+
+**Critical release gate:** test direct-origin anonymous/unauthorized requests, valid and revoked sessions, CSRF, spoofed identity/IP headers, rate limits, patient/workspace/Admin restrictions, private cache behavior, independent AI service credentials, mounted assets and redirects, SSR session-cookie forwarding and multiple Set-Cookie fields. Public health and guest auth bootstrap are intentionally reachable; protected data must never be accessible without application authorization. Do not use local environment settings in hosted services. Run the full frozen dependency installation and application/browser tests before enabling private workflows. No claim of equivalent runtime security is made until these checks pass.
 
 ## 5. Release and rollback
 
@@ -84,8 +96,8 @@ Each app has its own Vercel project. Use actual repository runtime versions and 
 4. Deploy mounted Vercel candidates, then Web candidate; prove routing and security before production cutover.
 5. Run all [release checks](VERIFICATION_REPORT.md) with synthetic accounts, rehearse the actual demo, and retain the known working deployment/DB backup.
 
-If any acceptance gate fails, retain the existing Worker-based deployment and its exact environment, restore the previous tested Git revision/deployment, and do not perform destructive schema or storage rollback. Use the unchanged input archive or prior tested Git revision for that purpose; the old orchestration files are not in this distribution. Rebuild the prior revision with its original configuration; restore only an isolated, verified snapshot if data rollback is required. No live deployment or provisioning was executed in this delivery.
+If any acceptance gate fails, restore the previous tested Git revision/deployment and its exact environment, and do not perform destructive schema or storage rollback. Use the unchanged input archive or prior tested Git revision for that purpose; the old orchestration files are not in this distribution. Rebuild the prior revision with its original configuration; restore only an isolated, verified snapshot if data rollback is required. No live deployment or provisioning was executed in this delivery.
 
 ## 6. CI and native deployment
 
-Use `.github/workflows/ci.yml` (Frontend, Laravel, FastAPI) with required PR checks. CI uses an isolated disposable PostgreSQL database, not Neon credentials. Vercel/Render provide native Git deployment. Enable automatic production deployment only after the existing production-origin gate and other release checks pass. The workflow has not been executed on GitHub in this delivery.
+Use `.github/workflows/ci.yml` (Frontend, Laravel, FastAPI) with required PR checks. CI uses an isolated disposable PostgreSQL database, not Neon credentials. Vercel/Render provide native Git deployment. Enable automatic production deployment only after direct-origin and other release checks pass. GitHub execution has not been verified in this repository revision.

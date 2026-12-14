@@ -1,5 +1,7 @@
 # SwasthoLink — Full Project Route Registry
 
+**Historical full-project reference:** not the MVP runtime inventory or a deployment requirement. Use the corresponding MVP document and actual source for current implementation.
+
 Revision: 2026-12-14 | Status: proposed route contract + static source inventory; not a runtime route list.
 
 Sources: PROJECT_IDEA.md, MVP_SCOPE.md, swastholink-mvp-complete-structure.zip (current MVP), swastholink-complete-full-and-mvp.zip (historical full scaffold and full-inventory.json). No repository code changed. Full scaffold is not an approved replacement for the current MVP.

@@ -1,8 +1,6 @@
 # SwasthoLink — UI/UX Guidelines
 
-**Status:** Proposed implementation specification, not proof of implementation. Existing approved decisions take precedence; unresolved items require reconciliation before release.
-
-**Scope guard:** This guideline elaborates the supplied [master documentation](../../README.md). It does not authorize changes to existing routes, features, schemas or architecture. Unresolved choices require explicit reconciliation.
+**Status:** Specification; implementation and release evidence are tracked separately.
 
 ## Interaction standards
 
@@ -23,7 +21,3 @@ Design approval and page-specific acceptance requirements apply to new UI work, 
 ## D19 — mounted application UX
 
 Preserve approved page content and layouts, canonical navigation, loading/empty/error states, keyboard and responsive behavior. Test cross-app navigation and session expiry at the single origin. No new pages or redesign implied.
-
-## v1.1 engineering alignment
-
-Follow the [F01–F12 gate register](../../README.md) and approved D01–D20 baseline. Preserve the existing specification above, including all feature, route, schema and design boundaries. Reconcile actual consumers and contracts before changes; unresolved compatibility is a blocker, not authority to expand scope. No implementation evidence is asserted by this refinement.

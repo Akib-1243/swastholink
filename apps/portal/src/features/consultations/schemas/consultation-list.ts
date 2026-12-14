@@ -37,7 +37,7 @@ export function parseConsultationList(
   })
   if (new Set(data.map((item) => item.id)).size !== data.length)
     throw new Error("Duplicate consultation")
-  let hasNext = false
+  let hasNext: boolean
   if (value.meta !== undefined) {
     if (
       !record(value.meta) ||

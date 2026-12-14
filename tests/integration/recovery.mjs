@@ -12,13 +12,30 @@ import {
 const cwd = fileURLToPath(new URL("../../services/api/", import.meta.url))
 const host = process.env.PGHOST || "127.0.0.1"
 const databaseName = process.env.PGDATABASE
-if (process.env.ALLOW_ISOLATED_TESTS !== "true" || !["localhost", "127.0.0.1"].includes(host) || databaseName !== "swastholink_test" || !process.env.PGUSER || process.env.PGSERVICE || process.env.PGSERVICEFILE || process.env.PGHOSTADDR) {
-  throw new Error("Recovery requires an explicitly isolated local swastholink_test database; set PGUSER, PGDATABASE and ALLOW_ISOLATED_TESTS")
+if (
+  process.env.ALLOW_ISOLATED_TESTS !== "true" ||
+  !["localhost", "127.0.0.1"].includes(host) ||
+  databaseName !== "swastholink_test" ||
+  !process.env.PGUSER ||
+  process.env.PGSERVICE ||
+  process.env.PGSERVICEFILE ||
+  process.env.PGHOSTADDR
+) {
+  throw new Error(
+    "Recovery requires an explicitly isolated local swastholink_test database; set PGUSER, PGDATABASE and ALLOW_ISOLATED_TESTS"
+  )
 }
 function execute(command, args, input) {
-  const result = spawnSync(command, args, {cwd, input, env: {...process.env, PGHOST: host, PGDATABASE: databaseName}, maxBuffer: 64 * 1024 * 1024, timeout: 60000})
+  const result = spawnSync(command, args, {
+    cwd,
+    input,
+    env: { ...process.env, PGHOST: host, PGDATABASE: databaseName },
+    maxBuffer: 64 * 1024 * 1024,
+    timeout: 60000,
+  })
   if (result.error) throw result.error
-  if (result.status !== 0) throw new Error(command + " failed, exit " + result.status)
+  if (result.status !== 0)
+    throw new Error(command + " failed, exit " + result.status)
   return result.stdout
 }
 const id = randomUUID()
@@ -31,7 +48,8 @@ $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
 if (!app()->environment('local','testing') || !filter_var(env('ALLOW_ISOLATED_TESTS', false), FILTER_VALIDATE_BOOLEAN) || config('database.default') !== 'pgsql' || config('database.connections.pgsql.url') || !in_array(Illuminate\Support\Facades\DB::connection()->getConfig('host'), ['localhost','127.0.0.1'], true) || Illuminate\Support\Facades\DB::connection()->getDatabaseName() !== 'swastholink_test' || config('filesystems.documents') !== 'local') exit(2);
 $store = new App\Integrations\Storage\DocumentStorage;
 `
-const php = (code, input) => execute("php", ["-r", app + code, id, restoreDB], input)
+const php = (code, input) =>
+  execute("php", ["-r", app + code, id, restoreDB], input)
 const sample = "%PDF-1.4\nsynthetic " + id + "\n%%EOF"
 php("$store->write($argv[1], stream_get_contents(STDIN));", sample)
 const bytes = php("echo $store->read($argv[1]);")

@@ -1,5 +1,7 @@
 # SwasthoLink — Full Project Database Schema
 
+**Historical full-project reference:** not the MVP runtime inventory or a deployment requirement. Use the corresponding MVP document and actual source for current implementation.
+
 **Revision:** Proposed v1.0 | 2026-12-14
 **Status:** Target architecture, pending approval and implementation.
 **Coverage:** 19 API domains, 215 route-registry modules, 240 proposed business tables. Counts exclude framework tables and nonmaterialized projections.

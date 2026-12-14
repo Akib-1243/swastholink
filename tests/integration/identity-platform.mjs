@@ -11,13 +11,22 @@ const mailbox = "http://localhost:8025/api/v1"
 const emailAddress = () => randomUUID() + "@example.test"
 
 // Check the actual local Laravel config before synthetic HTTP mutations.
-execFileSync("php", ["-r", String.raw`
+execFileSync(
+  "php",
+  [
+    "-r",
+    String.raw`
 require 'vendor/autoload.php';
 $app = require 'bootstrap/app.php';
 $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
 if (!app()->environment('local','testing') || !filter_var(env('ALLOW_ISOLATED_TESTS', false), FILTER_VALIDATE_BOOLEAN) || config('database.default') !== 'pgsql' || config('database.connections.pgsql.url') || !in_array(Illuminate\Support\Facades\DB::connection()->getConfig('host'), ['localhost','127.0.0.1'], true) || Illuminate\Support\Facades\DB::connection()->getDatabaseName() !== 'swastholink_test' || !in_array(config('mail.mailers.smtp.host'), ['localhost','127.0.0.1'], true) || config('app.url') !== 'http://localhost:3000') exit(2);
-`], {cwd: fileURLToPath(new URL("../../services/api/", import.meta.url)), timeout:15000})
-
+`,
+  ],
+  {
+    cwd: fileURLToPath(new URL("../../services/api/", import.meta.url)),
+    timeout: 15000,
+  }
+)
 
 async function message(email, pattern) {
   for (let i = 0; i < 20; i++) {
@@ -205,18 +214,10 @@ test("simultaneous administrator suspensions preserve one active administrator a
   const right = await register()
   // Only the disposable local test stack may provision these two freshly registered fixtures.
   function fixture(operation) {
-    execFileSync(
-      "php",
-      [
-        "--",
-        operation,
-        left.email,
-        right.email,
-      ],
-      {
-        cwd: fileURLToPath(new URL("../../services/api/", import.meta.url)),
-        timeout: 15000,
-        input: String.raw`<?php
+    execFileSync("php", ["--", operation, left.email, right.email], {
+      cwd: fileURLToPath(new URL("../../services/api/", import.meta.url)),
+      timeout: 15000,
+      input: String.raw`<?php
       require 'vendor/autoload.php';
       $app=require 'bootstrap/app.php';
       $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
@@ -229,8 +230,7 @@ test("simultaneous administrator suspensions preserve one active administrator a
         else $user->roles()->detach($role->id);
       }
 `,
-      }
-    )
+    })
   }
   try {
     fixture("setup")

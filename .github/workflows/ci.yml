@@ -53,8 +53,7 @@ jobs:
           ADMIN_ORIGIN: https://admin.example
           API_ORIGIN: https://api.example
           API_INTERNAL_URL: https://api.example
-          REQUIRE_GATEWAY: 'false'
-          NEXT_TELEMETRY_DISABLED: '1'
+          NEXT_TELEMETRY_DISABLED: "1"
         run: pnpm build
 
   laravel:
@@ -81,30 +80,29 @@ jobs:
     # Only the disposable CI database; never the production Neon connection.
     env:
       APP_ENV: testing
-      APP_DEBUG: 'false'
+      APP_DEBUG: "false"
       DB_CONNECTION: pgsql
       DB_HOST: 127.0.0.1
       DB_DATABASE: swastholink_test
       DB_USERNAME: swastholink_test
       DB_PASSWORD: ci-only-disposable
-      DB_URL: ''
+      DB_URL: ""
       DB_SSLMODE: disable
       CACHE_STORE: array
       SESSION_DRIVER: array
       QUEUE_CONNECTION: sync
       MAIL_MAILER: array
-      LOG_CHANNEL: 'null'
+      LOG_CHANNEL: "null"
       FILESYSTEM_DISK: local
       DOCUMENT_DISK: local
-      AI_ENABLED: 'false'
-      REQUIRE_GATEWAY: 'false'
+      AI_ENABLED: "false"
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
           persist-credentials: false
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
-          php-version: '8.5'
+          php-version: "8.5"
           extensions: pdo_pgsql, pdo_sqlite, mbstring, dom, xml, xmlwriter, zip
           tools: composer:v2
           coverage: none
@@ -115,6 +113,8 @@ jobs:
           echo "DB_PORT=$CI_DB_PORT" >> "$GITHUB_ENV"
           mkdir -p bootstrap/cache storage/app/private storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs
           php -r 'echo "APP_KEY=base64:".base64_encode(random_bytes(32)).PHP_EOL;' >> "$GITHUB_ENV"
+      - name: Check native session and proxy configuration
+        run: php ../../tests/integration/session-config.php
       - name: Check R2 request contract
         run: php ../../tests/integration/r2-contract.php
       - name: Validate Composer manifest
@@ -144,7 +144,7 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: '0.8.22'
+          version: "0.8.22"
           enable-cache: true
           cache-dependency-glob: |
             services/ai/pyproject.toml

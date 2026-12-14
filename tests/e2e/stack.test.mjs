@@ -43,9 +43,15 @@ test("synthetic browser session survives repeated reads and is rejected after lo
     assert.equal(res.status, status, route + " returned " + res.status)
     assert.match(res.headers.get("cache-control"), /no-store/)
     assert.match(res.headers.get("x-request-id") || "", /^[a-f0-9-]{36}$/i)
-    const session = res.headers
-      .getSetCookie()
-      .find((c) => c.startsWith("swastholink-session="))
+    const cookies = res.headers.getSetCookie()
+    const session = cookies.find((c) => c.startsWith("swastholink-session="))
+    if (route === "csrf" && status === 200) {
+      const csrfCookie = cookies.find((c) => c.startsWith("XSRF-TOKEN="))
+      assert.ok(session, "session Set-Cookie was not forwarded")
+      assert.ok(csrfCookie, "CSRF Set-Cookie was not forwarded")
+      assert.doesNotMatch(csrfCookie, /HttpOnly|domain=/i)
+      assert.match(csrfCookie, /path=\//i)
+    }
     if (session) {
       assert.match(session, /HttpOnly/i)
       assert.match(session, /SameSite=Lax/i)

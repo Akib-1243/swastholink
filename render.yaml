@@ -1,5 +1,4 @@
 # SwasthoLink Render Blueprint — external Neon database, private R2 storage
-# Legacy gateway security stays mandatory until native origin tests pass.
 # See docs/development/DEPLOYMENT_GUIDE.md
 services:
   - type: web
@@ -14,10 +13,6 @@ services:
         value: production
       - key: APP_NAME
         value: SwasthoLink
-      - key: REQUIRE_GATEWAY
-        value: "true"
-      - key: GATEWAY_SHARED_SECRET
-        sync: false
       - key: SESSION_COOKIE
         value: swastholink-session
       - key: MAIL_MAILER
@@ -37,9 +32,9 @@ services:
       - key: APP_KEY
         sync: false
       - key: APP_URL
-        sync: false
+        value: https://swastholink.vercel.app
       - key: ACCOUNT_APP_URL
-        sync: false
+        value: https://swastholink.vercel.app/account
       - key: DB_CONNECTION
         value: pgsql
       - key: DB_HOST
@@ -62,12 +57,22 @@ services:
         value: "true"
       - key: SESSION_SECURE_COOKIE
         value: "true"
+      - key: SESSION_HTTP_ONLY
+        value: "true"
+      - key: SESSION_PATH
+        value: /
+      - key: SESSION_SAME_SITE
+        value: lax
+      - key: SESSION_PARTITIONED_COOKIE
+        value: "false"
+      # SESSION_DOMAIN must remain unset (host-only cookie).
       - key: CACHE_STORE
         value: database
       - key: QUEUE_CONNECTION
         value: sync
       - key: CORS_ALLOWED_ORIGINS
-        sync: false
+        value: https://swastholink.vercel.app
+      # TRUSTED_PROXY_IPS is deliberately unset until ingress addresses are verified.
       - key: AI_SERVICE_URL
         sync: false
       - key: AI_SERVICE_TOKEN
