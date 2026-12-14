@@ -16,10 +16,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@swastholink/ui/components/sidebar"
-import {
-  navigation,
-  type NavigationItem,
-} from "@/components/navigation/navigation"
+import { navigation, type NavigationItem } from "@/config/navigation"
 import { siteConfig } from "@/config/site"
 import { routes } from "@/lib/routes"
 
@@ -65,7 +62,7 @@ export function AdminSidebar() {
                   return (
                     <SidebarMenuItem key={item.href}>
                       <SidebarMenuButton
-                        isActive={isHrefNavigationActive(pathname, item.href)}
+                        isActive={isHrefNavigationActive(pathname, item.href, item.match)}
                         tooltip={item.title}
                         render={<Link href={item.href} />}
                       >

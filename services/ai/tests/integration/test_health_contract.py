@@ -1,19 +1,13 @@
-from fastapi.testclient import TestClient
-
-from app.main import app
+import pytest
 
 
-def test_health_contract():
-    with TestClient(app) as client:
-        response = client.get("/v1/health")
-        assert response.status_code == 200
-        assert response.json() == {"status": "ok"}
-        assert response.headers["cache-control"] == "no-store, private"
-
-        live = client.get("/health/live")
-        ready = client.get("/health/ready")
-
-        assert live.status_code == 200
-        assert live.json() == {"status": "live"}
-        assert ready.status_code == 200
-        assert ready.json() == {"status": "ready"}
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "path,status",
+    [("/v1/health", "ok"), ("/health/live", "live"), ("/health/ready", "ready")],
+)
+async def test_health_contract(client, path, status):
+    response = await client.get(path)
+    assert response.status_code == 200
+    assert response.json() == {"status": status}
+    assert response.headers["cache-control"] == "no-store, private"

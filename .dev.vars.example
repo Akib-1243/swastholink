@@ -1,0 +1,3 @@
+# Worker only. Mirror the random value configured on the six origins.
+GATEWAY_SHARED_SECRET=
+PUBLIC_ORIGIN=https://app.swastholink.workers.dev

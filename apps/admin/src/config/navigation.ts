@@ -1,5 +1,5 @@
-import { routes } from "@/lib/routes"
 import type { HrefNavigationItem } from "@swastholink/ui/lib/navigation"
+import { routes } from "./routes"
 
 export type NavigationItem = HrefNavigationItem
 
@@ -21,6 +21,7 @@ export const navigation = {
   ],
 
   organizations: [
+    { title: "Overview", href: routes.organizations.index, icon: "building", match: "exact" },
     {
       title: "Pending",
       href: routes.organizations.pending,
@@ -39,6 +40,7 @@ export const navigation = {
   ],
 
   professionals: [
+    { title: "Overview", href: routes.professionals.index, icon: "stethoscope", match: "exact" },
     {
       title: "Pending",
       href: routes.professionals.pending,

@@ -13,7 +13,7 @@ import { icons } from "@swastholink/ui/icons"
 import { usePathname } from "next/navigation"
 import Link from "next/link"
 import { PublicSidebar } from "@/components/navigation/sidebar"
-import { navigation } from "@/components/navigation/navigation"
+import { navigation } from "@/config/navigation"
 import { routes } from "@/lib/routes"
 import { siteConfig } from "@/config/site"
 
@@ -71,6 +71,7 @@ export function PublicHeader() {
             size="icon"
             className="sm:w-auto sm:px-3"
             href={routes.discovery.search}
+            aria-label="Find care"
           >
             <SearchIcon aria-hidden="true" />
             <span className="hidden sm:inline">Find care</span>

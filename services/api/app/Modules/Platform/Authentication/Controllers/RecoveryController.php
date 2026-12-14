@@ -23,14 +23,15 @@ final class RecoveryController
 
     public function forgot(ForgotPasswordRequest $request): JsonResponse
     {
+        abort_unless(config('mail.delivery_enabled'), 503);
         $validated = $request->validated();
         $normalizedEmail = Str::lower(trim((string) $validated['email']));
-        $user = User::query()->whereRaw('LOWER(email) = ?', [$normalizedEmail])->first();
+        $user = User::query()->whereRaw('LOWER(email) = ?', [$normalizedEmail])->lockForUpdate()->first();
 
         $issued = $this->requestRecovery->handle((string) $validated['email']);
 
         if ($issued && $user instanceof User) {
-            $this->audit->record($request, 'auth.password.forgot', 'user', (string) $user->id, 'success', $user->id);
+            $this->audit->record($request, 'auth.password.forgot', 'user', (string) $user->id, 'success');
         } else {
             $this->audit->record($request, 'auth.password.forgot', 'user', null, 'ignored', null, null, 'nonexistent_or_inactive');
         }
@@ -45,7 +46,7 @@ final class RecoveryController
     {
         $validated = $request->validated();
         $normalizedEmail = Str::lower(trim((string) $validated['email']));
-        $user = User::query()->whereRaw('LOWER(email) = ?', [$normalizedEmail])->first();
+        $user = User::query()->whereRaw('LOWER(email) = ?', [$normalizedEmail])->lockForUpdate()->first();
 
         $status = $this->completeRecovery->handle(
             (string) $validated['email'],

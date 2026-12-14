@@ -12,49 +12,43 @@ import {
   type WorkspaceMembership,
 } from "@swastholink/contracts"
 
-export interface GetSessionOptions {
-  readonly cookieHeader?: string | null
-  readonly apiUrl?: string | null
+import { AuthError } from "../errors"
+import { serverRequestContext, type ServerRequestOptions } from "./gateway"
+import { isSessionExpired } from "../session/expiration"
+
+export interface GetSessionOptions extends ServerRequestOptions {
   readonly timeoutMs?: number
 }
 
-/**
- * Fail-closed server session resolver.
- * Forwards the incoming browser cookie header to Laravel GET /api/v1/auth/session.
- */
 export async function getSession(
   options: GetSessionOptions = {}
 ): Promise<AuthSession | null> {
-  const cookieHeader = options.cookieHeader?.trim()
-  const baseUrl = (
-    options.apiUrl ??
-    process.env.API_INTERNAL_URL ??
-    process.env.NEXT_PUBLIC_API_URL ??
-    ""
-  ).replace(/\/+$/, "")
-
-  if (!cookieHeader || !baseUrl) {
-    return null
-  }
-
+  if (!options.cookieHeader || !options.apiUrl) return null
   try {
-    const response = await fetch(`${baseUrl}/api/v1/auth/session`, {
+    const { origin, headers } = serverRequestContext(options)
+    if (!headers.Cookie) return null
+    const response = await fetch(`${origin}/api/v1/auth/session`, {
       method: "GET",
       headers: {
         Accept: "application/json",
-        Cookie: cookieHeader,
+        ...headers,
       },
       cache: "no-store",
       redirect: "error",
       signal: AbortSignal.timeout(options.timeoutMs ?? 3000),
     })
 
-    if (!response.ok) {
-      return null
-    }
+    if (response.status === 401 || response.status === 403) return null
+    if (!response.ok)
+      throw new AuthError(
+        "SESSION_UNAVAILABLE",
+        "Session service is unavailable."
+      )
 
     const raw: unknown = await response.json()
     const parsed = parseAccountSessionResponse(raw)
+    if (parsed.identity.status !== "active" || isSessionExpired(parsed))
+      return null
 
     const participations: ParticipationSummary[] = parsed.participations.map(
       (p) => ({
@@ -87,7 +81,9 @@ export async function getSession(
       },
       role: (m.roles[0] ?? "staff") as RoleKey,
       capabilities: parsed.capabilities
-        .filter((c) => c.scope === "workspace" && c.workspaceId === m.workspaceId)
+        .filter(
+          (c) => c.scope === "workspace" && c.workspaceId === m.workspaceId
+        )
         .map((c) => c.code),
       status:
         m.status === "active"
@@ -110,14 +106,27 @@ export async function getSession(
         status: parsed.identity.status,
         participations,
       },
-      activeWorkspaceId: memberships[0]?.workspace.workspaceId ?? null,
+      activeWorkspaceId: null,
       memberships,
-      capabilities: parsed.capabilities.map((c) => c.code),
+      capabilities: parsed.capabilities
+        .filter((c) => c.scope === "platform")
+        .map((c) => c.code),
       assurance: "standard",
       issuedAt: new Date().toISOString() as IsoTimestamp,
       expiresAt: parsed.expiresAt,
     }
-  } catch {
+  } catch (error) {
+    if (error instanceof AuthError) throw error
+    if (
+      error instanceof TypeError ||
+      error instanceof DOMException ||
+      error instanceof SyntaxError
+    ) {
+      throw new AuthError(
+        "SESSION_UNAVAILABLE",
+        "Session service is unavailable."
+      )
+    }
     return null
   }
 }

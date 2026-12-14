@@ -1,3 +1,4 @@
+import { clampPageSize } from "@swastholink/contracts"
 import type { AccountMembershipItem, OffsetPage } from "@swastholink/contracts"
 import { createMembershipInputSchema } from "@swastholink/contracts/schemas/platform"
 import type { CsrfHelper } from "../../transport/csrf"
@@ -17,7 +18,7 @@ export function createPlatformMembershipsEndpoints(
     list(page = 1, perPage = 20): Promise<OffsetPage<AccountMembershipItem>> {
       return transport.get<OffsetPage<AccountMembershipItem>>(
         "/api/v1/memberships",
-        { query: { page, perPage } }
+        { query: { page, perPage: clampPageSize(perPage) } }
       )
     },
 
@@ -27,22 +28,31 @@ export function createPlatformMembershipsEndpoints(
       )
     },
 
-    create(payload: CreateMembershipPayload): Promise<AccountMembershipItem> {
+    create(
+      payload: CreateMembershipPayload,
+      idempotencyKey: string = crypto.randomUUID()
+    ): Promise<AccountMembershipItem> {
       const body = createMembershipInputSchema.parse(payload)
 
       return csrf.withCsrf((token) =>
         transport.post<AccountMembershipItem>("/api/v1/memberships", {
+          idempotencyKey,
           headers: { "X-CSRF-TOKEN": token },
           body,
         })
       )
     },
 
-    revoke(id: string, reasonCode: string): Promise<AccountMembershipItem> {
+    revoke(
+      id: string,
+      reasonCode: string,
+      idempotencyKey: string = crypto.randomUUID()
+    ): Promise<AccountMembershipItem> {
       return csrf.withCsrf((token) =>
         transport.post<AccountMembershipItem>(
           `/api/v1/memberships/${encodeURIComponent(id)}/revoke`,
           {
+            idempotencyKey,
             headers: { "X-CSRF-TOKEN": token },
             body: { reasonCode },
           }

@@ -28,10 +28,13 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $email_verified_at
  * @property string $password
  * @property string $status
+ * @property string|null $pending_email
+ * @property string|null $email_change_digest
+ * @property Carbon|null $email_change_expires_at
  * @property int $session_epoch
  */
 #[Fillable(['name', 'email', 'password', 'status', 'session_epoch'])]
-#[Hidden(['password', 'remember_token'])]
+#[Hidden(['password', 'remember_token', 'session_epoch', 'pending_email', 'email_change_digest', 'email_change_expires_at'])]
 class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
@@ -56,6 +59,7 @@ class User extends Authenticatable implements MustVerifyEmail
     protected function casts(): array
     {
         return [
+            'email_change_expires_at' => 'datetime',
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'session_epoch' => 'integer',

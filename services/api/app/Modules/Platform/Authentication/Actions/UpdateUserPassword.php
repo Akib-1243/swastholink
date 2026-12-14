@@ -6,6 +6,8 @@ namespace App\Modules\Platform\Authentication\Actions;
 
 use App\Modules\Platform\Identity\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Password;
 
 /**
  * Change a password for a signed-in account.
@@ -24,8 +26,12 @@ final class UpdateUserPassword
         $nextEpoch = ((int) $user->session_epoch) + 1;
 
         DB::transaction(function () use ($user, $password, $nextEpoch, $currentSessionId): void {
+            $current = User::query()->lockForUpdate()->findOrFail($user->id);
+            abort_if($current->status !== 'active' || $current->session_epoch !== $user->session_epoch, 409);
+            $user->pending_email = $user->email_change_digest = $user->email_change_expires_at = null;
+            Password::broker()->deleteToken($user);
             $user->update([
-                'password' => $password,
+                'password' => Hash::make($password),
                 'session_epoch' => $nextEpoch,
             ]);
 

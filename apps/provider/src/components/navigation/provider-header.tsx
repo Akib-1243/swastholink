@@ -6,7 +6,7 @@ import { ThemeToggle } from "@swastholink/ui/components/theme-toggle"
 import { icons } from "@swastholink/ui/icons"
 import { usePathname } from "next/navigation"
 import { findActiveHrefNavigationItem } from "@swastholink/ui/lib/navigation"
-import { buildWorkspaceNavigation } from "@/components/navigation/navigation"
+import { buildWorkspaceNavigation } from "@/config/navigation"
 import { appConfig } from "@/config/app"
 
 export function ProviderHeader({ workspaceId }: { workspaceId: string }) {

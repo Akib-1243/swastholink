@@ -14,6 +14,26 @@ enum AuditAction: string
 {
     case AccountProfileUpdate = 'account.profile.update';
     case AccountSuspend = 'account.suspend';
+    case AccountRestore = 'account.restore';
+    case AccountClose = 'account.close';
+    case AuthEmailChange = 'auth.email.change';
+    case AuthEmailChanged = 'auth.email.changed';
+    case RoleGrant = 'role.grant';
+    case RoleRevoke = 'role.revoke';
+    case AccessDenied = 'access.denied';
+    case AuditRead = 'audit.read';
+    case AuditCorrection = 'audit.correction';
+    case MembershipSuspend = 'membership.suspend';
+    case MembershipReactivate = 'membership.reactivate';
+    case MembershipLeave = 'membership.leave';
+    case InvitationIssue = 'invitation.issue';
+    case InvitationAccept = 'invitation.accept';
+    case InvitationRevoke = 'invitation.revoke';
+    case OrganizationSuspend = 'organization.suspend';
+    case OrganizationRestore = 'organization.restore';
+    case WorkspaceCreate = 'workspace.create';
+    case WorkspaceSuspend = 'workspace.suspend';
+    case WorkspaceRestore = 'workspace.restore';
     case AuthEmailResend = 'auth.email.resend';
     case AuthEmailVerify = 'auth.email.verify';
     case AuthLogin = 'auth.login';
@@ -35,15 +55,29 @@ enum AuditAction: string
     case VerificationSubmit = 'verification.submit';
     case WorkspaceUpdate = 'workspace.update';
 
-    /**
-     * Whether a denial is the expected outcome of this action.
-     */
-    public function expectsDenial(): bool
+    public function target(): string
     {
-        return in_array($this, [
-            self::AuthLogin,
-            self::AuthPasswordReset,
-            self::AuthEmailVerify,
-        ], true);
+        return match ($this) {
+            self::AccessDenied => 'request',
+            self::AuditRead, self::AuditCorrection => 'audit_event',
+            self::InvitationIssue, self::InvitationAccept, self::InvitationRevoke => 'invitation',
+            self::MembershipCreate, self::MembershipSuspend, self::MembershipReactivate, self::MembershipLeave, self::MembershipRevoke => 'membership',
+            self::OrganizationSuspend, self::OrganizationRestore, self::OrganizationUpdate, self::OnboardingOrganization => 'organization',
+            self::WorkspaceCreate, self::WorkspaceSuspend, self::WorkspaceRestore, self::WorkspaceUpdate => 'workspace',
+            self::VerificationSubmit, self::VerificationApproved, self::VerificationRejected => 'verification_request',
+            self::OnboardingPatient => 'patient',
+            self::OnboardingProfessional => 'professional',
+            self::AuthSessionRevoke => 'session',
+            default => 'user',
+        };
+    }
+
+    public function category(): string
+    {
+        return match (explode('.', $this->value)[0]) {
+            'auth', 'access' => 'security',
+            'audit' => 'oversight',
+            default => 'business',
+        };
     }
 }

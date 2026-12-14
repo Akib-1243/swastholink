@@ -9,8 +9,20 @@ export const registerInputSchema = z
   .object({
     name: z.string().trim().min(1).max(150),
     email: z.string().trim().email().max(254),
-    password: z.string().min(12).max(72),
-    password_confirmation: z.string().min(12).max(72),
+    password: z
+      .string()
+      .min(15)
+      .refine(
+        (value) => new TextEncoder().encode(value).length <= 72,
+        "Use at most 72 bytes."
+      ),
+    password_confirmation: z
+      .string()
+      .min(15)
+      .refine(
+        (value) => new TextEncoder().encode(value).length <= 72,
+        "Use at most 72 bytes."
+      ),
   })
   .refine((data) => data.password === data.password_confirmation, {
     path: ["password_confirmation"],
@@ -24,8 +36,20 @@ export const updateProfileInputSchema = z.object({
 export const changePasswordInputSchema = z
   .object({
     current_password: z.string().min(1).max(72),
-    password: z.string().min(12).max(72),
-    password_confirmation: z.string().min(12).max(72),
+    password: z
+      .string()
+      .min(15)
+      .refine(
+        (value) => new TextEncoder().encode(value).length <= 72,
+        "Use at most 72 bytes."
+      ),
+    password_confirmation: z
+      .string()
+      .min(15)
+      .refine(
+        (value) => new TextEncoder().encode(value).length <= 72,
+        "Use at most 72 bytes."
+      ),
   })
   .refine((data) => data.password === data.password_confirmation, {
     path: ["password_confirmation"],
@@ -103,4 +127,3 @@ export const createMembershipInputSchema = z.object({
 export const revokeMembershipInputSchema = z.object({
   reasonCode: z.string().trim().min(1).max(64),
 })
-

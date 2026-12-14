@@ -10,6 +10,8 @@ use App\Modules\Platform\Authentication\Requests\VerifyEmailRequest;
 use App\Modules\Platform\Identity\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 final class EmailVerificationController
 {
@@ -29,7 +31,15 @@ final class EmailVerificationController
             ]);
         }
 
-        $user->notify(new VerifyEmailNotification);
+        abort_unless(config('mail.delivery_enabled'), 503);
+        DB::afterCommit(static function () use ($user): void {
+            try {
+                $user->notify(new VerifyEmailNotification);
+            } catch (\Throwable) {
+                Log::warning('verification.delivery_failed');
+                abort(503);
+            }
+        });
         $this->audit->record($request, 'auth.email.resend', 'user', (string) $user->id, 'success', $user->id);
 
         return response()->json([
@@ -55,7 +65,7 @@ final class EmailVerificationController
             ], 403);
         }
 
-        if ((int) $validated['expires'] < now()->timestamp) {
+        if ((int) $validated['expires'] <= now()->timestamp) {
             return response()->json([
                 'type' => 'about:blank',
                 'title' => 'Validation failed',
@@ -82,9 +92,8 @@ final class EmailVerificationController
 
         if (! $user->hasVerifiedEmail()) {
             $user->markEmailAsVerified();
+            $this->audit->record($request, 'auth.email.verify', 'user', (string) $user->id, 'success', $user->id);
         }
-
-        $this->audit->record($request, 'auth.email.verify', 'user', (string) $user->id, 'success', $user->id);
 
         return response()->json([
             'status' => 'verified',

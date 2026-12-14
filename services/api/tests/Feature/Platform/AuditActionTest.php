@@ -34,7 +34,7 @@ final class AuditActionTest extends TestCase
         foreach ($files as $file) {
             $source = (string) file_get_contents($file);
 
-            if (preg_match_all("/audit->record\(\s*\\\$request,\s*'([^']+)'/", $source, $matches) === 0) {
+            if (preg_match_all("/(?:audit|this)->record\(\s*\\\$request,\s*'([^']+)'/", $source, $matches) === 0) {
                 continue;
             }
 

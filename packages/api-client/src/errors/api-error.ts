@@ -49,7 +49,8 @@ export class ApiError extends Error {
     this.status = optionsOrStatus.status
     this.code =
       optionsOrStatus.code ?? statusToErrorCode(optionsOrStatus.status)
-    this.detail = optionsOrStatus.detail ?? optionsOrStatus.problem?.detail ?? null
+    this.detail =
+      optionsOrStatus.detail ?? optionsOrStatus.problem?.detail ?? null
     this.fieldErrors = optionsOrStatus.fieldErrors ?? null
     this.requestId =
       optionsOrStatus.requestId ?? optionsOrStatus.problem?.request_id ?? null

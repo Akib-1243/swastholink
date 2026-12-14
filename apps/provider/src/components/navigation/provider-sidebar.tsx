@@ -19,7 +19,7 @@ import {
 import {
   buildWorkspaceNavigation,
   type NavigationItem,
-} from "@/components/navigation/navigation"
+} from "@/config/navigation"
 import { siteConfig } from "@/config/site"
 import { routes } from "@/lib/routes"
 

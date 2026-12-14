@@ -6,9 +6,8 @@ namespace App\Modules\HealthcareNetwork\HealthcareOrganizations\Services;
 
 use App\Modules\HealthcareNetwork\HealthcareFacilities\Models\HealthcareFacility;
 use App\Modules\HealthcareNetwork\HealthcareOrganizations\Models\HealthcareOrganization;
-use App\Modules\Platform\Authorization\Models\Role;
 use App\Modules\Platform\Identity\Models\User;
-use App\Modules\Platform\Memberships\Models\Membership;
+use App\Modules\Platform\Memberships\Services\OrganizationMembershipService;
 use App\Modules\Platform\Organizations\Models\Organization;
 use App\Modules\Platform\Verification\Models\VerificationRequest;
 use App\Modules\Platform\Workspaces\Models\Workspace;
@@ -55,21 +54,11 @@ final class OrganizationEnrollmentService
 
             $workspace = Workspace::query()->create([
                 'organization_id' => $organization->id,
-                'name' => trim($data['name']).' Workspace',
+                'name' => mb_substr(trim($data['name']).' Workspace', 0, 150),
                 'status' => 'active',
             ]);
 
-            $membership = Membership::query()->create([
-                'workspace_id' => $workspace->id,
-                'user_id' => $user->id,
-                'status' => 'active',
-                'joined_at' => now(),
-            ]);
-
-            $ownerRole = Role::query()->where('code', 'workspace_owner')->first();
-            if ($ownerRole !== null) {
-                $membership->roles()->syncWithoutDetaching([$ownerRole->id]);
-            }
+            app(OrganizationMembershipService::class)->bootstrap($workspace, $user);
 
             VerificationRequest::query()->create([
                 'organization_id' => $organization->id,

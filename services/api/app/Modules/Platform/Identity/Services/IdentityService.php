@@ -23,7 +23,7 @@ final class IdentityService implements IdentityReader
     public function isOrganizationMember(User $user): bool
     {
         return $user->memberships()
-            ->where('status', 'active')
+            ->eligible()
             ->whereHas('workspace', fn ($query) => $query->whereNotNull('organization_id'))
             ->exists();
     }
@@ -33,7 +33,7 @@ final class IdentityService implements IdentityReader
      */
     public function participationKinds(User $user): array
     {
-        $user->loadMissing(['patient', 'professional', 'memberships.workspace']);
+        $user->load(['patient', 'professional', 'memberships' => fn ($q) => $q->eligible()->with('workspace')]);
 
         $kinds = [];
 

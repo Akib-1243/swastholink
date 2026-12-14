@@ -8,8 +8,10 @@ WORKDIR /app
 COPY pnpm-lock.yaml pnpm-workspace.yaml package.json turbo.json ./
 COPY packages ./packages
 COPY apps/account ./apps/account
+COPY tests/shared/config-test-helpers.ts ./tests/shared/
 RUN pnpm install --frozen-lockfile
 
+ARG NEXT_PUBLIC_BASE_PATH=""
 ARG NEXT_PUBLIC_API_URL=http://localhost:8000
 ARG NEXT_PUBLIC_WEB_URL=http://localhost:3000
 ARG NEXT_PUBLIC_ACCOUNT_URL=http://localhost:3001
@@ -17,6 +19,7 @@ ARG NEXT_PUBLIC_PORTAL_URL=http://localhost:3002
 ARG NEXT_PUBLIC_PROVIDER_URL=http://localhost:3003
 ARG NEXT_PUBLIC_ADMIN_URL=http://localhost:3004
 ARG NEXT_PUBLIC_APP_URL=http://localhost:3001
+ENV NEXT_PUBLIC_BASE_PATH=$NEXT_PUBLIC_BASE_PATH
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL \
     NEXT_PUBLIC_WEB_URL=$NEXT_PUBLIC_WEB_URL \
     NEXT_PUBLIC_ACCOUNT_URL=$NEXT_PUBLIC_ACCOUNT_URL \
@@ -29,6 +32,8 @@ RUN pnpm --filter @swastholink/account build
 
 FROM node:24-alpine AS runner
 WORKDIR /app
+ARG NEXT_PUBLIC_BASE_PATH=""
+ENV NEXT_PUBLIC_BASE_PATH=$NEXT_PUBLIC_BASE_PATH
 ENV NODE_ENV=production
 ENV PORT=3001
 ENV HOSTNAME=0.0.0.0
@@ -41,5 +46,5 @@ COPY --from=builder --chown=nextjs:nodejs /app/apps/account/public ./apps/accoun
 USER nextjs
 EXPOSE 3001
 HEALTHCHECK --interval=15s --timeout=3s --retries=5 --start-period=20s \
-  CMD node -e "fetch('http://127.0.0.1:3001/robots.txt').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+  CMD node -e "fetch('http://127.0.0.1:' + process.env.PORT + process.env.NEXT_PUBLIC_BASE_PATH + '/robots.txt', {headers: {'X-Gateway-Secret': process.env.GATEWAY_SHARED_SECRET || ''}, redirect: 'error'}).then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
 CMD ["node", "apps/account/server.js"]

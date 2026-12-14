@@ -11,10 +11,26 @@ export interface CsrfHelper {
 export function createCsrfHelper(transport: Transport): CsrfHelper {
   let cachedToken: string | null = null
 
-  async function fetchToken(): Promise<string> {
-    const res = await transport.get<{ token: string }>("/api/v1/auth/csrf")
-    cachedToken = res.token
-    return res.token
+  let pending: Promise<string> | null = null
+
+  function fetchToken(): Promise<string> {
+    pending ??= transport
+      .get<{ token: unknown }>("/api/v1/auth/csrf")
+      .then(({ token }) => {
+        if (typeof token !== "string" || !token.trim()) {
+          throw new ApiError({
+            status: 200,
+            code: "INVALID_RESPONSE",
+            message: "Invalid CSRF response",
+          })
+        }
+        cachedToken = token
+        return token
+      })
+      .finally(() => {
+        pending = null
+      })
+    return pending
   }
 
   return {
@@ -31,9 +47,8 @@ export function createCsrfHelper(transport: Transport): CsrfHelper {
         return await execute(token)
       } catch (error) {
         if (error instanceof ApiError && error.status === 419) {
-          await fetchToken().catch(() => {
-            cachedToken = null
-          })
+          // The next explicit action refreshes the token. Never replay a mutation.
+          if (token === cachedToken) cachedToken = null
         }
         throw error
       }

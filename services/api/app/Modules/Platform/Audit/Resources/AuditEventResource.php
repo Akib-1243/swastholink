@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Platform\Audit\Resources;
 
+use App\Modules\Platform\Audit\Enums\AuditAction;
 use App\Modules\Platform\Audit\Models\AuditEvent;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -23,6 +24,7 @@ final class AuditEventResource extends JsonResource
 
         return [
             'id' => $event->id,
+            'category' => AuditAction::tryFrom($event->action)?->category(),
             'action' => $event->action,
             'targetType' => $event->target_type,
             'targetId' => $event->target_id,

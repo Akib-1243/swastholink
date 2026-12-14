@@ -34,6 +34,7 @@ return new class extends Migration
 
         Schema::table('sessions', function (Blueprint $table) {
             $table->dropIndex('sessions_user_last_activity_idx');
+            $table->dropUnique(['revocation_handle']);
             $table->dropColumn('revocation_handle');
         });
 

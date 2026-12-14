@@ -14,6 +14,7 @@ use App\Modules\Platform\Memberships\Services\OrganizationMembershipService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 final class MembershipController
 {
@@ -30,7 +31,7 @@ final class MembershipController
         $perPage = min(max((int) $request->integer('perPage', 20), 1), 100);
         $page = max((int) $request->integer('page', 1), 1);
 
-        $paginator = $this->memberships->paginateForUser($user, $page, $perPage);
+        $paginator = $this->memberships->paginateForUser($user, $page, $perPage, $request->validate(['workspaceId' => 'sometimes|uuid'])['workspaceId'] ?? null);
 
         return response()->json([
             'data' => MembershipResource::collection($paginator->items())->resolve($request),
@@ -68,41 +69,35 @@ final class MembershipController
         }
 
         $membership = $this->memberships->create(
+            $actor,
             $workspaceId,
             (int) $validated['userId'],
             (string) $validated['roleCode'],
         );
 
-        $this->audit->record($request, 'membership.create', 'membership', $membership->id, 'success', $actor->id, $workspaceId);
+        $this->audit->record($request, 'membership.create', 'membership', $membership->id, 'success', $actor->id, $workspaceId, roleCode: $validated['roleCode']);
 
         return response()->json((new MembershipResource($membership))->resolve($request), 201);
     }
 
-    public function revoke(Request $request, string $id): JsonResponse
+    public function transition(Request $request, string $id): JsonResponse
     {
-        if (! Str::isUuid($id)) {
-            abort(404, 'Membership not found.');
-        }
-
-        $validated = $request->validate([
-            'reasonCode' => ['required', 'string', 'max:100'],
-        ]);
-
-        /** @var User $actor */
-        $actor = $request->user();
-        $membership = $this->memberships->findWithRoles($id);
-
-        if (! $membership instanceof Membership) {
-            abort(404, 'Membership not found.');
-        }
-
-        if (! $this->policy->revoke($actor, $membership)) {
-            abort(403, 'Not authorized to manage memberships in this workspace.');
-        }
-
-        $updated = $this->memberships->revokeWithLastOwnerGuard($membership);
-
-        $this->audit->record($request, 'membership.revoke', 'membership', $updated->id, 'success', $actor->id, $updated->workspace_id, (string) $validated['reasonCode']);
+        $member = $this->findOrFail($id);
+        $action = match ($request->route()->getName()) {
+            'memberships.suspend' => 'suspend',
+            'memberships.reactivate' => 'reactivate',
+            'memberships.leave' => 'leave',
+            'memberships.revoke' => 'revoke',
+            default => abort(404),
+        };
+        $reason = $request->validate(['reasonCode' => ['required', Rule::in(AuditService::GOVERNANCE)]])['reasonCode'];
+        $updated = $this->memberships->transition($request->user(), $member, $action);
+        match ($action) {
+            'suspend' => $this->audit->record($request, 'membership.suspend', 'membership', $id, workspaceId: $member->workspace_id, reasonCode: $reason),
+            'reactivate' => $this->audit->record($request, 'membership.reactivate', 'membership', $id, workspaceId: $member->workspace_id, reasonCode: $reason),
+            'leave' => $this->audit->record($request, 'membership.leave', 'membership', $id, workspaceId: $member->workspace_id, reasonCode: $reason),
+            'revoke' => $this->audit->record($request, 'membership.revoke', 'membership', $id, workspaceId: $member->workspace_id, reasonCode: $reason),
+        };
 
         return response()->json((new MembershipResource($updated))->resolve($request));
     }

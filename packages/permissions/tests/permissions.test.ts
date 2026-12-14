@@ -47,5 +47,13 @@ describe("@swastholink/permissions", () => {
     expect(can(session, "ws_1", "clinical:records.read", now)).toBe(true)
     expect(can(session, "ws_2", "clinical:records.read", now)).toBe(false)
     expect(can(session, "ws_1", "clinical:records.write", now)).toBe(false)
+    expect(
+      can(
+        { ...session, capabilities: ["clinical:records.write"] },
+        "ws_1",
+        "clinical:records.write",
+        now
+      )
+    ).toBe(false)
   })
 })

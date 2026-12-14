@@ -1,27 +1,19 @@
-import { routes } from "@/lib/routes"
 import type { HrefNavigationItem } from "@swastholink/ui/lib/navigation"
+import { routes } from "./routes"
 
 export type NavigationItem = HrefNavigationItem & {
   readonly icon: NonNullable<HrefNavigationItem["icon"]>
 }
 
-/**
- * The signed-in account holder as rendered by the account chrome.
- *
- * The account application owns this view locally so that the navigation
- * layer does not depend on a session payload shared with the API contracts.
- */
 export interface AccountUser {
   readonly name: string
   readonly email: string | null
   readonly phoneNumber: string | null
   readonly image: string | null
   readonly role: string
+  readonly hasPatientAccess?: boolean
 }
 
-/**
- * Primary navigation rendered by the account sidebar.
- */
 export const navigation = {
   main: [
     {
@@ -30,9 +22,29 @@ export const navigation = {
       icon: "layout-dashboard",
     },
     {
+      title: "Profile",
+      href: routes.account.profile,
+      icon: "user",
+    },
+    {
       title: "Identity",
       href: routes.account.identity,
-      icon: "user",
+      icon: "shield",
+    },
+    {
+      title: "Participation",
+      href: routes.account.participation,
+      icon: "stethoscope",
+    },
+    {
+      title: "Organizations",
+      href: routes.account.organizations,
+      icon: "building",
+    },
+    {
+      title: "Memberships",
+      href: routes.account.memberships,
+      icon: "users",
     },
     {
       title: "Verification",
@@ -40,19 +52,14 @@ export const navigation = {
       icon: "shield-check",
     },
     {
-      title: "Memberships",
-      href: routes.account.memberships,
-      icon: "monitor-smartphone",
-    },
-    {
-      title: "Organizations",
-      href: routes.account.organizations,
-      icon: "sliders-horizontal",
-    },
-    {
-      title: "Security",
+      title: "Password",
       href: routes.security.password,
       icon: "lock",
+    },
+    {
+      title: "Sessions",
+      href: routes.security.sessions,
+      icon: "monitor-smartphone",
     },
   ],
 } as const satisfies Record<string, readonly NavigationItem[]>

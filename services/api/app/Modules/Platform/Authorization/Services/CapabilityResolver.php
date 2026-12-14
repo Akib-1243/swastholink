@@ -6,7 +6,6 @@ namespace App\Modules\Platform\Authorization\Services;
 
 use App\Modules\Platform\Authorization\Contracts\CredentialStatusReader;
 use App\Modules\Platform\Identity\Models\User;
-use App\Modules\Platform\Memberships\Models\Membership;
 
 final class CapabilityResolver
 {
@@ -19,17 +18,23 @@ final class CapabilityResolver
      */
     public function forUser(User $user): array
     {
+        if (! User::query()->whereKey($user->id)->where('status', 'active')->whereNotNull('email_verified_at')->exists()) {
+            return [];
+        }
         $resolved = [];
         $seen = [];
 
-        $user->loadMissing([
+        $user->load([
             'roles.capabilities',
-            'memberships' => fn ($query) => $query->where('status', 'active')->with(['roles.capabilities', 'workspace']),
+            'memberships' => fn ($query) => $query->eligible()->with(['roles.capabilities', 'workspace']),
         ]);
 
         $hasVerifiedCredential = $this->credentials->hasVerifiedProfessionalCredential($user->id);
 
         foreach ($user->roles as $role) {
+            if ($role->scope !== 'platform') {
+                continue;
+            }
             foreach ($role->capabilities as $capability) {
                 $key = "platform:{$capability->code}";
                 if (! isset($seen[$key])) {
@@ -43,13 +48,16 @@ final class CapabilityResolver
         }
 
         foreach ($user->memberships as $membership) {
-            $isPersonalPractice = $membership->workspace !== null
-                && $membership->workspace->organization_id === null
-                && $membership->workspace->owner_user_id === $user->id;
+            if ($membership->workspace?->status !== 'active') {
+                continue;
+            }
 
             foreach ($membership->roles as $role) {
+                if ($role->scope !== 'workspace') {
+                    continue;
+                }
                 foreach ($role->capabilities as $capability) {
-                    if ($isPersonalPractice && $capability->code === 'provider.enter' && ! $hasVerifiedCredential) {
+                    if ($capability->code === 'provider.enter' && ! $hasVerifiedCredential) {
                         continue;
                     }
 
@@ -74,54 +82,15 @@ final class CapabilityResolver
      */
     public function forWorkspace(User $user, string $workspaceId): array
     {
-        $membership = Membership::query()
-            ->where('user_id', $user->id)
-            ->where('workspace_id', $workspaceId)
-            ->where('status', 'active')
-            ->with(['roles.capabilities', 'workspace'])
-            ->first();
-
-        if (! $membership instanceof Membership) {
-            return [];
-        }
-
-        $hasVerifiedCredential = $this->credentials->hasVerifiedProfessionalCredential($user->id);
-        $isPersonalPractice = $membership->workspace !== null
-            && $membership->workspace->organization_id === null
-            && $membership->workspace->owner_user_id === $user->id;
-
-        $resolved = [];
-        $seen = [];
-
-        foreach ($membership->roles as $role) {
-            foreach ($role->capabilities as $capability) {
-                if ($isPersonalPractice && $capability->code === 'provider.enter' && ! $hasVerifiedCredential) {
-                    continue;
-                }
-
-                if (! isset($seen[$capability->code])) {
-                    $seen[$capability->code] = true;
-                    $resolved[] = [
-                        'code' => $capability->code,
-                        'scope' => 'workspace',
-                        'workspaceId' => $workspaceId,
-                    ];
-                }
-            }
-        }
-
-        return $resolved;
+        return array_values(array_filter($this->forUser($user),
+            static fn (array $item): bool => ($item['workspaceId'] ?? null) === $workspaceId));
     }
 
     public function hasPlatformCapability(User $user, string $capabilityCode): bool
     {
-        foreach ($this->forUser($user) as $cap) {
-            if ($cap['scope'] === 'platform' && $cap['code'] === $capabilityCode) {
-                return true;
-            }
-        }
-
-        return false;
+        return User::query()->whereKey($user->id)->where('status', 'active')->whereNotNull('email_verified_at')
+            ->whereHas('roles', fn ($roles) => $roles->where('scope', 'platform')
+                ->whereHas('capabilities', fn ($caps) => $caps->where('code', $capabilityCode)))->exists();
     }
 
     public function hasWorkspaceCapability(User $user, string $workspaceId, string $capabilityCode): bool

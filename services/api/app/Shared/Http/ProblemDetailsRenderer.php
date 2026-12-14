@@ -7,6 +7,8 @@ namespace App\Shared\Http;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Database\QueryException;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Session\TokenMismatchException;
@@ -28,6 +30,9 @@ final class ProblemDetailsRenderer
             $e instanceof AuthorizationException => 403,
             $e instanceof TokenMismatchException => 419,
             $e instanceof ModelNotFoundException => 404,
+            $e instanceof UniqueConstraintViolationException => 409,
+            $e instanceof QueryException && in_array((string) $e->getCode(), ['55P03', '40001', '40P01'], true) => 409,
+            $e instanceof QueryException && in_array((string) $e->getCode(), ['57014', '08006', '08001'], true) => 503,
             $e instanceof HttpExceptionInterface => $e->getStatusCode(),
             default => 500,
         };
@@ -55,7 +60,7 @@ final class ProblemDetailsRenderer
         if ($e instanceof ValidationException) {
             $payload['message'] = $e->getMessage();
             $payload['errors'] = $e->errors();
-        } elseif ($status >= 400 && $status < 500 && $e->getMessage() !== '') {
+        } elseif ($e instanceof HttpExceptionInterface && in_array($status, [400, 403, 409, 422], true) && $e->getMessage() !== '') {
             $payload['detail'] = $e->getMessage();
         }
 

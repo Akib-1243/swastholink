@@ -36,11 +36,7 @@ export interface EnrollOrganizationPayload {
   readonly name: string
   readonly slug: string
   readonly organizationType:
-    | "hospital"
-    | "clinic"
-    | "diagnostic_center"
-    | "pharmacy"
-    | "telehealth"
+    "hospital" | "clinic" | "diagnostic_center" | "pharmacy" | "telehealth"
   readonly facility?: {
     readonly name: string
     readonly city?: string | null
@@ -63,10 +59,12 @@ export function createPlatformIdentityEndpoints(
     },
 
     enrollPatient(
-      payload: EnrollPatientPayload
+      payload: EnrollPatientPayload,
+      idempotencyKey: string = crypto.randomUUID()
     ): Promise<AccountParticipation> {
       return csrf.withCsrf((token) =>
         transport.post<AccountParticipation>("/api/v1/onboarding/patient", {
+          idempotencyKey,
           headers: { "X-CSRF-TOKEN": token },
           body: payload,
         })
@@ -74,12 +72,14 @@ export function createPlatformIdentityEndpoints(
     },
 
     enrollProfessional(
-      payload: EnrollProfessionalPayload
+      payload: EnrollProfessionalPayload,
+      idempotencyKey: string = crypto.randomUUID()
     ): Promise<AccountParticipation> {
       return csrf.withCsrf((token) =>
         transport.post<AccountParticipation>(
           "/api/v1/onboarding/professional",
           {
+            idempotencyKey,
             headers: { "X-CSRF-TOKEN": token },
             body: payload,
           }
@@ -88,12 +88,14 @@ export function createPlatformIdentityEndpoints(
     },
 
     enrollOrganization(
-      payload: EnrollOrganizationPayload
+      payload: EnrollOrganizationPayload,
+      idempotencyKey: string = crypto.randomUUID()
     ): Promise<AccountParticipation> {
       return csrf.withCsrf((token) =>
         transport.post<AccountParticipation>(
           "/api/v1/onboarding/organization",
           {
+            idempotencyKey,
             headers: { "X-CSRF-TOKEN": token },
             body: payload,
           }

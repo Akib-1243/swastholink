@@ -7,8 +7,11 @@ namespace App\Modules\Platform\Authentication\Services;
 use App\Modules\Platform\Authentication\Enums\AccountRecoveryStatus;
 use App\Modules\Platform\Identity\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
+use Throwable;
 
 /**
  * Orchestrates password recovery.
@@ -27,19 +30,18 @@ final class AccountRecoveryService
     public function requestRecovery(string $email): bool
     {
         $normalizedEmail = $this->normalize($email);
-        $user = User::query()->whereRaw('LOWER(email) = ?', [$normalizedEmail])->first();
+        $user = User::query()->whereRaw('LOWER(email) = ?', [$normalizedEmail])->lockForUpdate()->first();
+        $credentials = ['email' => $user->email ?? $normalizedEmail, 'status' => 'active'];
 
-        if (! $user instanceof User) {
-            return false;
-        }
-
-        if ($user->status !== 'active') {
-            return false;
-        }
-
-        Password::broker()->createToken($user);
-
-        return true;
+        return Password::broker()->sendResetLink($credentials, static function (User $recipient, string $token): void {
+            DB::afterCommit(static function () use ($recipient, $token): void {
+                try {
+                    $recipient->sendPasswordResetNotification($token);
+                } catch (Throwable) {
+                    Log::warning('recovery.delivery_failed');
+                }
+            });
+        }) === Password::RESET_LINK_SENT;
     }
 
     /**
@@ -51,34 +53,27 @@ final class AccountRecoveryService
     public function resetPassword(string $email, string $token, string $password): bool
     {
         $normalizedEmail = $this->normalize($email);
-        $user = User::query()->whereRaw('LOWER(email) = ?', [$normalizedEmail])->first();
 
-        if (! $user instanceof User) {
-            return false;
-        }
-
-        if (! Password::broker()->tokenExists($user, $token)) {
-            return false;
-        }
-
-        $nextEpoch = ((int) $user->session_epoch) + 1;
-
-        DB::transaction(function () use ($user, $password, $nextEpoch): void {
-            $user->update([
-                'password' => $password,
-                'session_epoch' => $nextEpoch,
-            ]);
-
+        return DB::transaction(function () use ($normalizedEmail, $token, $password): bool {
+            $user = User::query()->whereRaw('LOWER(email) = ?', [$normalizedEmail])->lockForUpdate()->first();
+            if (! $user instanceof User || $user->status !== 'active' || ! Password::broker()->tokenExists($user, $token)) {
+                return false;
+            }
+            $user->pending_email = $user->email_change_digest = $user->email_change_expires_at = null;
             Password::broker()->deleteToken($user);
+            $user->update([
+                'password' => Hash::make($password),
+                'session_epoch' => $user->session_epoch + 1,
+            ]);
 
             if (config('session.driver') === 'database') {
                 DB::table((string) config('session.table', 'sessions'))
                     ->where('user_id', $user->id)
                     ->delete();
             }
-        });
 
-        return true;
+            return true;
+        });
     }
 
     /**

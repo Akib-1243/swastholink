@@ -38,10 +38,7 @@ export function can(
     return false
   }
 
-  return (
-    hasCapability(membership.capabilities, capability) ||
-    hasCapability(session.capabilities, capability)
-  )
+  return hasCapability(membership.capabilities, capability)
 }
 
 /**

@@ -1,12 +1,12 @@
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
-import { navigation } from "@/components/navigation/navigation"
+import { navigation } from "@/config/navigation"
 import { routes } from "@/lib/routes"
 import {
   matches,
   navigationHrefs,
   realRoutes,
-} from "../../../web/tests/unit/config-test-helpers"
+} from "../../../../tests/shared/config-test-helpers"
 
 const APP_DIR = join(process.cwd())
 

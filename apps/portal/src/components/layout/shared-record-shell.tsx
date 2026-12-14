@@ -1,7 +1,6 @@
 import { BrandLockup } from "@swastholink/ui/components/brand"
 import { Container } from "@swastholink/ui/components/container"
 import type { ReactNode } from "react"
-import Link from "next/link"
 import { siteConfig } from "@/config/site"
 
 export function SharedRecordShell({ children }: { children: ReactNode }) {
@@ -12,7 +11,7 @@ export function SharedRecordShell({ children }: { children: ReactNode }) {
           size="lg"
           className="flex min-h-16 items-center justify-between gap-4 py-2"
         >
-          <Link
+          <a
             href={siteConfig.webUrl}
             className="inline-flex min-w-0 items-center rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
           >
@@ -21,7 +20,7 @@ export function SharedRecordShell({ children }: { children: ReactNode }) {
               product="Shared health record"
               markClassName="size-8"
             />
-          </Link>
+          </a>
           <span className="hidden text-sm text-muted-foreground sm:inline">
             Shared with you
           </span>
@@ -43,12 +42,12 @@ export function SharedRecordShell({ children }: { children: ReactNode }) {
           >
             Need help?
           </a>
-          <Link
+          <a
             href={`${siteConfig.webUrl}/privacy`}
             className="underline-offset-4 hover:text-foreground hover:underline"
           >
             Privacy
-          </Link>
+          </a>
         </Container>
       </footer>
     </div>

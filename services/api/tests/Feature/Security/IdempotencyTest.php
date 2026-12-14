@@ -35,7 +35,8 @@ final class IdempotencyTest extends TestCase
             ->postJson('/api/v1/onboarding/organization', $payload);
 
         $first->assertStatus(201);
-        $firstOrgId = $first->json('organization.id');
+        $firstOrgId = $first->json('id');
+        $this->assertIsString($firstOrgId);
 
         $second = $this->actingAs($user)
             ->withHeaders(['Idempotency-Key' => $key])
@@ -43,7 +44,7 @@ final class IdempotencyTest extends TestCase
 
         $second->assertStatus(201)
             ->assertHeader('X-Idempotency-Replayed', 'true')
-            ->assertJsonPath('organization.id', $firstOrgId);
+            ->assertJsonPath('id', $firstOrgId);
 
         $this->assertSame(1, DB::table('organizations')->count());
     }
@@ -70,6 +71,34 @@ final class IdempotencyTest extends TestCase
                 'organizationType' => 'clinic',
             ])
             ->assertStatus(409);
+    }
+
+    public function test_replay_does_not_disclose_a_workspace_after_revocation(): void
+    {
+        $user = User::factory()->create();
+        $payload = ['name' => 'Example', 'slug' => 'example', 'organizationType' => 'clinic'];
+        $this->actingAs($user)->withHeader('Idempotency-Key', 'one')
+            ->postJson('/api/v1/onboarding/organization', $payload)->assertCreated();
+        DB::table('memberships')->where('user_id', $user->id)->update(['status' => 'revoked']);
+
+        $this->postJson('/api/v1/onboarding/organization', array_reverse($payload, true))
+            ->assertForbidden()->assertJsonMissingPath('workspaceId');
+        $this->assertDatabaseCount('organizations', 1);
+    }
+
+    public function test_expired_key_can_be_reserved_for_a_new_action(): void
+    {
+        $user = User::factory()->create();
+        $this->actingAs($user)->withHeader('Idempotency-Key', 'expired')
+            ->postJson('/api/v1/onboarding/organization', [
+                'name' => 'Example', 'slug' => 'example', 'organizationType' => 'clinic',
+            ])->assertCreated();
+        $this->travel(25)->hours();
+        $this->postJson('/api/v1/onboarding/organization', [
+            'name' => 'Another Clinic', 'slug' => 'another-clinic', 'organizationType' => 'clinic',
+        ])->assertCreated();
+        $this->assertDatabaseCount('organizations', 2);
+        $this->assertDatabaseCount('idempotency_keys', 1);
     }
 
     public function test_malformed_idempotency_key_returns_400(): void

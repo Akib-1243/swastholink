@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Platform;
 
+use App\Modules\Platform\Authorization\Models\Role;
 use App\Modules\Platform\Identity\Models\User;
 use App\Modules\Platform\Memberships\Models\Membership;
 use App\Modules\Platform\Organizations\Models\Organization;
@@ -191,11 +192,12 @@ final class ResponseShapeConformanceTest extends TestCase
             'status' => 'active',
         ]);
 
-        Membership::query()->create([
+        $member = Membership::query()->create([
             'workspace_id' => $workspace->id,
             'user_id' => $user->id,
             'status' => 'active',
             'joined_at' => now(),
         ]);
+        $member->roles()->attach(Role::query()->where('code', 'workspace_member')->firstOrFail());
     }
 }

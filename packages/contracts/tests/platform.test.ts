@@ -7,7 +7,9 @@ import {
 
 describe("platform request schemas", () => {
   it("accepts a valid organization rename", () => {
-    expect(updateOrganizationInputSchema.parse({ name: "City General" })).toEqual({
+    expect(
+      updateOrganizationInputSchema.parse({ name: "City General" })
+    ).toEqual({
       name: "City General",
     })
   })

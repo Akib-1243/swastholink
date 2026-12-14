@@ -1,3 +1,4 @@
+import { clampPageSize } from "@swastholink/contracts"
 import type { AccountOrganization, OffsetPage } from "@swastholink/contracts"
 import { updateOrganizationInputSchema } from "@swastholink/contracts/schemas/platform"
 import type { CsrfHelper } from "../../transport/csrf"
@@ -11,7 +12,7 @@ export function createPlatformOrganizationsEndpoints(
     list(page = 1, perPage = 20): Promise<OffsetPage<AccountOrganization>> {
       return transport.get<OffsetPage<AccountOrganization>>(
         "/api/v1/platform/organizations",
-        { query: { page, perPage } }
+        { query: { page, perPage: clampPageSize(perPage) } }
       )
     },
 

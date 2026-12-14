@@ -7,6 +7,7 @@ namespace App\Modules\Platform\Memberships\Models;
 use App\Modules\Platform\Authorization\Models\Role;
 use App\Modules\Platform\Identity\Models\User;
 use App\Modules\Platform\Workspaces\Models\Workspace;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -25,6 +26,16 @@ class Membership extends Model
     use HasUuids;
 
     protected $fillable = ['workspace_id', 'user_id', 'status', 'joined_at'];
+
+    /** @param Builder<Membership> $query */
+    public function scopeEligible(Builder $query): void
+    {
+        $query->where('memberships.status', 'active')
+            ->whereHas('user', fn ($q) => $q->where('status', 'active')->whereNotNull('email_verified_at'))
+            ->whereHas('workspace', fn ($q) => $q->where('status', 'active')->where(fn ($q) => $q->whereNull('organization_id')
+                ->orWhereHas('organization', fn ($org) => $org->where('status', 'active'))))
+            ->whereHas('roles', fn ($q) => $q->where('scope', 'workspace')->whereHas('capabilities', fn ($cap) => $cap->where('code', 'workspace.read')));
+    }
 
     /**
      * @return array<string, string>

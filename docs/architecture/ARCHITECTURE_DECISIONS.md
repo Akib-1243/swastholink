@@ -1,0 +1,63 @@
+# SwasthoLink — Architecture Decisions
+
+**Status:** Proposed implementation specification, not proof of implementation. Existing approved decisions take precedence; unresolved items require reconciliation before release.
+
+**Scope guard:** This guideline elaborates the supplied [master documentation](../../README.md). It does not authorize changes to existing routes, features, schemas or architecture. Unresolved choices require explicit reconciliation.
+
+## Decision register
+| ID | Decision | Status |
+|---|---|---|
+| ADR-001 | Five apps web/account/portal/provider/admin | Working baseline |
+| ADR-002 | Six package directories, config groups two independent packages | Explicit requested structure |
+| ADR-003 | Laravel API plus private FastAPI | Working baseline |
+| ADR-004 | No developer, locale, i18n, n8n | Explicit requested exclusion |
+| ADR-005 | Connected/interoperable MVP; Response/Finance/Supply deferred | Working scope |
+| ADR-006 | Homepage Premium Concept B | Explicit approved design |
+| ADR-007 | Search Concept A | Pending approval |
+| ADR-008 | Feature api/ and optional services/ | Recommended, pending final approval |
+| ADR-009 | SDK endpoints/ with transport and contracts | Recommended |
+| ADR-010 | PostgreSQL UUID, projections, 62/240 business tables | Proposed schema |
+| ADR-011 | Laravel-owned centralized opaque session on the single public origin; preserve existing handoff contracts | Approved engineering direction; physical session mechanism and handoff compatibility remain gated |
+| ADR-012 | Limited synthetic FHIR R4 demonstration | Working scope, not conformance |
+| ADR-013 | Synthetic data only, no autonomous clinical AI | MVP constraint |
+| ADR-014 | Remove obsolete infrastructure/scripts after relocating needed configuration | Requested target; archive may differ |
+| ADR-015 | Vertical slices and contract-first | Recommended approach |
+
+## Change procedure
+Record context, alternatives, decision, consequences, migration plan, owner, approval and evidence. Do not mark recommendation approved by implication. Preserve original seven documents; where old references differ, use index and reconcile explicitly. Historical full portfolio decisions have not been exhaustively deduplicated. No new approval asserted by generating this register.
+
+## Application of this guideline
+
+D01–D20 were explicitly approved as engineering direction on 2026-12-14. ADR-011 direction is revised as recorded above; no implementation status is promoted. ADR-007 remains pending, and other earlier statuses remain as recorded. Exact runtime choices and compatibility gates remain open.
+
+## Approved engineering decision register — D01–D20
+All entries below are approved planning direction, not tested implementation. Conditional choices remain conditional. The development guide carries the detailed implementation rules; protected scope and inventories take precedence over any incompatible engineering suggestion.
+
+| ID | Approved direction | Primary document |
+|---|---|---|
+| D01 | Existing modern stack; pin compatible locks, no gratuitous upgrades | [Development guide](../development/DEVELOPMENT_GUIDE.md) |
+| D02 | Modular monolith, protected AI, one Worker and path mounts | [System architecture](SYSTEM_ARCHITECTURE.md) |
+| D03 | Five apps, six package directories, seven workspace packages, two services | [Packages](PACKAGE_SPECIFICATION.md) |
+| D04 | App Router, feature boundaries, server-validated protected pages | [Development guide](../development/DEVELOPMENT_GUIDE.md) |
+| D05 | Laravel native modules, progressive layers | [Development guide](../development/DEVELOPMENT_GUIDE.md) |
+| D06 | Stateless FastAPI, Gemini candidate, labelled deterministic fallback | [AI](../integrations/AI_ARCHITECTURE.md) |
+| D07 | Single PostgreSQL primary, logical tenancy, no initial sharding/partitioning/replicas | [System architecture](SYSTEM_ARCHITECTURE.md) |
+| D08 | Centralized Laravel session direction, compatible existing handoff retained | [Authentication](../security/AUTHENTICATION.md) |
+| D09 | RBAC + ABAC + ReBAC, independent consent | [Authorization](../security/AUTHORIZATION.md) |
+| D10 | Existing REST contracts and routes unchanged | [Development guide](../development/DEVELOPMENT_GUIDE.md) |
+| D11 | Private Supabase Storage; Laravel mediation | [Security](../security/SECURITY_PRIVACY.md) |
+| D12 | Database-first shared state; Redis where required; workers only if needed | [System architecture](SYSTEM_ARCHITECTURE.md) |
+| D13 | Existing limited FHIR R4 | [Interoperability](../integrations/INTEROPERABILITY.md) |
+| D14 | Stateless services, transactional consistency, bounded failures | [System architecture](SYSTEM_ARCHITECTURE.md) |
+| D15 | Isolated environments, explicit secret ownership | [Configuration](../development/CONFIGURATION.md) |
+| D16 | app.swastholink.workers.dev, Vercel, Render, Supabase, local fallback | [Deployment](../development/DEPLOYMENT_GUIDE.md) |
+| D17 | Frozen builds, PostgreSQL tests, CI and release evidence | [Testing](../development/TESTING_STRATEGY.md) |
+| D18 | Structured redacted logs, measured targets and restore drills | [Testing](../development/TESTING_STRATEGY.md) |
+| D19 | Preserve approved design, accessibility, light/dark | [Design system](../design/DESIGN_SYSTEM.md) |
+| D20 | Scope-locked vertical slices and evidence-driven agents | [AGENTS](../../AGENTS.md) |
+
+## v1.1 — F01–F12 refinement approval
+Approved 2026-12-14 as documentation-only refinements to D01–D20. The canonical origin, engineering direction and protected registries are unchanged. The [README gate register](../../README.md) tracks F01–F12 evidence and unresolved implementation blockers. ADR-011 selects the centralized direction but not a verified physical session adapter; existing schema and handoff contracts are preserved. Historical alternatives remain evidence, not parallel approved implementations. No exact dependency version, provider capacity or runtime result is established by this revision. Separate approval is required for any protected inventory change.
+
+## Revised MVP scope v1.2 — R01–R10
+190 frontend routes (179 original plus 11 approved entries); ten navigation hubs and a scoped consultation list. No new business API, domain, module, AI feature or business table. Existing API contract remains authoritative; consultation SDK aligned to `/api/v1/consultations` and documented complete action. Backend route registration, policy, DTO and integration tests remain open. No dedicated demo functionality.

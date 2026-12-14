@@ -27,6 +27,15 @@ final class AccountRecoveryTest extends TestCase
             ->assertStatus(202);
     }
 
+    public function test_disabled_delivery_does_not_issue_recovery_tokens(): void
+    {
+        $user = User::factory()->create();
+        config(['mail.delivery_enabled' => false]);
+
+        $this->postJson('/api/v1/auth/password/forgot', ['email' => $user->email])->assertServiceUnavailable();
+        $this->assertDatabaseCount('password_reset_tokens', 0);
+    }
+
     public function test_password_reset_validates_token_and_bumps_session_epoch(): void
     {
         $user = User::factory()->create([

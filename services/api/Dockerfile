@@ -5,24 +5,25 @@ RUN composer install --no-interaction --prefer-dist --no-dev --no-scripts --opti
 
 FROM php:8.5-fpm AS runtime
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends nginx supervisor libpq-dev libonig-dev libzip-dev libxml2-dev \
-  && docker-php-ext-install pdo_pgsql mbstring zip pcntl dom xml xmlwriter \
-  && pecl install redis \
-  && docker-php-ext-enable redis \
+  && apt-get install -y --no-install-recommends nginx supervisor libpq-dev libzip-dev \
+  && docker-php-ext-install -j2 pdo_pgsql zip pcntl \
+  && php -r 'foreach (["dom","mbstring","xml","xmlwriter"] as $ext) if (!extension_loaded($ext)) exit(1);' \
   && rm -rf /var/lib/apt/lists/*
+
+RUN pecl install redis-6.3.0 && docker-php-ext-enable redis
 
 WORKDIR /app
 COPY services/api/ .
 COPY --from=vendor /app/vendor ./vendor
 
-RUN mkdir -p bootstrap/cache storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs \
+RUN mkdir -p bootstrap/cache storage/app/private storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs \
     /var/lib/nginx/body /var/lib/nginx/fastcgi /var/lib/nginx/proxy /var/log/nginx /tmp/nginx \
-  && chown -R www-data:www-data /app/storage /app/bootstrap/cache /var/lib/nginx /var/log/nginx /tmp/nginx /etc/nginx/sites-available
+  && chown -R www-data:www-data /app/storage /app/bootstrap/cache /var/lib/nginx /var/log/nginx /tmp/nginx
 
 COPY services/api/docker/php-fpm.conf /usr/local/etc/php-fpm.d/zz-swastholink.conf
 COPY services/api/docker/php.ini /usr/local/etc/php/conf.d/zz-swastholink.ini
 
-ENV PORT=8000
+ENV PORT=8000 PGCONNECT_TIMEOUT=2
 HEALTHCHECK --interval=15s --timeout=3s --retries=5 --start-period=20s \
   CMD php -r '$body = @file_get_contents("http://127.0.0.1:" . (getenv("PORT") ?: "8000") . "/api/health/live"); exit($body === false ? 1 : 0);'
 

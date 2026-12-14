@@ -24,7 +24,8 @@ final class ValidateOrigin
         }
 
         $normalizedOrigin = $this->normalizeOrigin($origin);
-        if ($normalizedOrigin === null || ! in_array($normalizedOrigin, $this->allowedOrigins($request), true)) {
+        if ($normalizedOrigin === null || $normalizedOrigin !== strtolower($origin)
+            || ! in_array($normalizedOrigin, $this->allowedOrigins(), true)) {
             abort(403, 'Request origin is not allowed.');
         }
 
@@ -34,7 +35,7 @@ final class ValidateOrigin
     /**
      * @return list<string>
      */
-    private function allowedOrigins(Request $request): array
+    private function allowedOrigins(): array
     {
         $candidates = [];
 
@@ -53,8 +54,6 @@ final class ValidateOrigin
                 $candidates[] = $value;
             }
         }
-
-        $candidates[] = $request->getSchemeAndHttpHost();
 
         $allowed = [];
         foreach ($candidates as $candidate) {

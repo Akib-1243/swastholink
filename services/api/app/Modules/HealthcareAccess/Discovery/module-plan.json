@@ -1,7 +1,7 @@
 {
   "domain": "HealthcareAccess",
   "module": "Discovery",
-  "publicApiStatus": "synthetic-demo",
+  "publicApiStatus": "planned-not-registered",
   "existingPhpFiles": [
     "Controllers/DiscoveryController.php",
     "Controllers/ServiceDiscoveryController.php",
@@ -14,8 +14,7 @@
     "Resources/DiscoveryResultResource.php",
     "Resources/ServiceDiscoveryResource.php",
     "Resources/ServiceNavigationResource.php",
-    "Services/HealthcareDiscoveryService.php",
-    "Services/SyntheticCatalogue.php"
+    "Services/HealthcareDiscoveryService.php"
   ],
   "requiredBeforeActivation": [
     "review implementation and migrations",

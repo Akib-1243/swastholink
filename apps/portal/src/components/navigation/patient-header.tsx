@@ -8,7 +8,7 @@ import { ThemeToggle } from "@swastholink/ui/components/theme-toggle"
 import { icons } from "@swastholink/ui/icons"
 import { usePathname } from "next/navigation"
 import { findActiveHrefNavigationItem } from "@swastholink/ui/lib/navigation"
-import { navigation, type PortalUser } from "@/components/navigation/navigation"
+import { navigation, type PortalUser } from "@/config/navigation"
 import { siteConfig } from "@/config/site"
 
 export function PatientHeader({ user }: { user?: PortalUser }) {
@@ -58,7 +58,7 @@ export function PatientHeader({ user }: { user?: PortalUser }) {
         <ButtonLink
           variant="ghost"
           size="xs"
-          href={siteConfig.accountUrl}
+          href={`${siteConfig.accountUrl}/overview`}
           rel="noopener noreferrer"
         >
           Account

@@ -22,10 +22,7 @@ import { usePathname } from "next/navigation"
 import { icons } from "@swastholink/ui/icons"
 import { isHrefNavigationActive } from "@swastholink/ui/lib/navigation"
 import { SignOutButton } from "@/components/shared"
-import {
-  navigation,
-  type AccountUser,
-} from "@/components/navigation/navigation"
+import { navigation, type AccountUser } from "@/config/navigation"
 import { routes } from "@/lib/routes"
 import { siteConfig } from "@/config/site"
 

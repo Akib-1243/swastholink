@@ -10,6 +10,7 @@ use App\Modules\Platform\Authentication\Actions\RevokeAllSessions;
 use App\Modules\Platform\Authentication\Actions\RevokeSession;
 use App\Modules\Platform\Authentication\Resources\SessionResource;
 use App\Modules\Platform\Authentication\Services\DeviceService;
+use App\Modules\Platform\Authentication\Services\SessionPolicy;
 use App\Modules\Platform\Authentication\Services\SessionService;
 use App\Modules\Platform\Identity\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -19,8 +20,6 @@ use Illuminate\Support\Str;
 
 final class SessionController
 {
-    private const RECENT_AUTH_WINDOW_SECONDS = 900;
-
     public function __construct(
         private readonly SessionService $sessions,
         private readonly AuditService $audit,
@@ -50,7 +49,7 @@ final class SessionController
 
     public function destroy(Request $request, string $id): Response|JsonResponse
     {
-        if (! $this->hasRecentAuth($request)) {
+        if (! SessionPolicy::fresh($request)) {
             return response()->json([
                 'type' => 'about:blank',
                 'title' => 'Access denied',
@@ -77,7 +76,7 @@ final class SessionController
 
     public function revokeOthers(Request $request): JsonResponse
     {
-        if (! $this->hasRecentAuth($request)) {
+        if (! SessionPolicy::fresh($request)) {
             return response()->json([
                 'type' => 'about:blank',
                 'title' => 'Access denied',
@@ -123,12 +122,5 @@ final class SessionController
                 'total' => $paginator->total(),
             ],
         ]);
-    }
-
-    private function hasRecentAuth(Request $request): bool
-    {
-        $confirmedAt = (int) $request->session()->get('auth.password_confirmed_at', 0);
-
-        return $confirmedAt > 0 && (now()->timestamp - $confirmedAt) <= self::RECENT_AUTH_WINDOW_SECONDS;
     }
 }

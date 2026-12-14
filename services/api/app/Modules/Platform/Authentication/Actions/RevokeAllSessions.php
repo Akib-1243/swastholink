@@ -21,8 +21,10 @@ final class RevokeAllSessions
      */
     public function handle(User $user, ?string $currentSessionId = null): int
     {
-        $nextEpoch = ((int) $user->session_epoch) + 1;
-        $user->update(['session_epoch' => $nextEpoch]);
+        $changed = User::query()->whereKey($user->id)->where('status', 'active')
+            ->where('session_epoch', $user->session_epoch)->increment('session_epoch');
+        abort_unless($changed === 1, 409);
+        $user->refresh();
 
         $revoked = 0;
 

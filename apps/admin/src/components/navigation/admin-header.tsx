@@ -6,7 +6,7 @@ import { ThemeToggle } from "@swastholink/ui/components/theme-toggle"
 import { icons } from "@swastholink/ui/icons"
 import { usePathname } from "next/navigation"
 import { findActiveHrefNavigationItem } from "@swastholink/ui/lib/navigation"
-import { navigation } from "@/components/navigation/navigation"
+import { navigation } from "@/config/navigation"
 import { appConfig } from "@/config/app"
 
 export function AdminHeader() {

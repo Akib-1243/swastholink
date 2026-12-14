@@ -1,3 +1,4 @@
+import { clampPageSize } from "@swastholink/contracts"
 import type {
   AccountVerificationRequest,
   OffsetPage,
@@ -16,7 +17,7 @@ export function createPlatformVerificationEndpoints(
     ): Promise<OffsetPage<AccountVerificationRequest>> {
       return transport.get<OffsetPage<AccountVerificationRequest>>(
         "/api/v1/verification-requests",
-        { query: { page, perPage } }
+        { query: { page, perPage: clampPageSize(perPage) } }
       )
     },
 
@@ -28,12 +29,14 @@ export function createPlatformVerificationEndpoints(
 
     submit(
       subjectType: "professional" | "organization",
-      subjectId: string
+      subjectId: string,
+      idempotencyKey: string = crypto.randomUUID()
     ): Promise<AccountVerificationRequest> {
       return csrf.withCsrf((token) =>
         transport.post<AccountVerificationRequest>(
           "/api/v1/verification-requests",
           {
+            idempotencyKey,
             headers: { "X-CSRF-TOKEN": token },
             body: { subjectType, subjectId },
           }
@@ -43,12 +46,14 @@ export function createPlatformVerificationEndpoints(
 
     approve(
       id: string,
-      reasonCode?: string
+      reasonCode?: string,
+      idempotencyKey: string = crypto.randomUUID()
     ): Promise<AccountVerificationRequest> {
       return csrf.withCsrf((token) =>
         transport.post<AccountVerificationRequest>(
           `/api/v1/verification-requests/${encodeURIComponent(id)}/approve`,
           {
+            idempotencyKey,
             headers: { "X-CSRF-TOKEN": token },
             body: reasonCode ? { reasonCode } : {},
           }
@@ -58,12 +63,14 @@ export function createPlatformVerificationEndpoints(
 
     reject(
       id: string,
-      reasonCode: string
+      reasonCode: string,
+      idempotencyKey: string = crypto.randomUUID()
     ): Promise<AccountVerificationRequest> {
       return csrf.withCsrf((token) =>
         transport.post<AccountVerificationRequest>(
           `/api/v1/verification-requests/${encodeURIComponent(id)}/reject`,
           {
+            idempotencyKey,
             headers: { "X-CSRF-TOKEN": token },
             body: { reasonCode },
           }

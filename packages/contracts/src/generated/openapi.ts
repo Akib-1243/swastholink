@@ -1,5 +1,4 @@
 import type { HealthResponse, ProblemDetails } from "../common/api-response"
-import type { DiscoveryResponse } from "../types/discovery"
 
 export interface OpenApiPaths {
   readonly "/api/health": {
@@ -15,12 +14,6 @@ export interface OpenApiPaths {
   readonly "/api/health/ai": {
     readonly get: {
       readonly response: HealthResponse
-      readonly error: ProblemDetails
-    }
-  }
-  readonly "/api/v1/demo/discovery": {
-    readonly get: {
-      readonly response: DiscoveryResponse
       readonly error: ProblemDetails
     }
   }
