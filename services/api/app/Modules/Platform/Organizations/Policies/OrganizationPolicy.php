@@ -16,9 +16,12 @@ final class OrganizationPolicy
         private readonly CapabilityResolver $capabilities,
     ) {}
 
+    /**
+     * Read access: any active member of one of the organisation's workspaces.
+     */
     public function view(User $user, Organization $organization): bool
     {
-        return $this->memberships->ownsOrganization($user, $organization->id)
+        return $this->memberships->memberOfOrganization($user, $organization->id)
             || $this->capabilities->hasPlatformCapability($user, 'admin.enter');
     }
 

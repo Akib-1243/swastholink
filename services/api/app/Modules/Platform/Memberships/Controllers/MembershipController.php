@@ -8,6 +8,7 @@ use App\Modules\Platform\Audit\Services\AuditService;
 use App\Modules\Platform\Identity\Models\User;
 use App\Modules\Platform\Memberships\Models\Membership;
 use App\Modules\Platform\Memberships\Policies\MembershipPolicy;
+use App\Modules\Platform\Memberships\Requests\StoreMembershipRequest;
 use App\Modules\Platform\Memberships\Resources\MembershipResource;
 use App\Modules\Platform\Memberships\Services\OrganizationMembershipService;
 use Illuminate\Http\JsonResponse;
@@ -41,6 +42,42 @@ final class MembershipController
         ]);
     }
 
+    public function show(Request $request, string $id): JsonResponse
+    {
+        /** @var User $actor */
+        $actor = $request->user();
+        $membership = $this->findOrFail($id);
+
+        if (! $this->policy->view($actor, $membership)) {
+            abort(403, 'Not authorized to view this membership.');
+        }
+
+        return response()->json((new MembershipResource($membership))->resolve($request));
+    }
+
+    public function store(StoreMembershipRequest $request): JsonResponse
+    {
+        $validated = $request->validated();
+
+        /** @var User $actor */
+        $actor = $request->user();
+        $workspaceId = (string) $validated['workspaceId'];
+
+        if (! $this->policy->create($actor, $workspaceId)) {
+            abort(403, 'Not authorized to manage memberships in this workspace.');
+        }
+
+        $membership = $this->memberships->create(
+            $workspaceId,
+            (int) $validated['userId'],
+            (string) $validated['roleCode'],
+        );
+
+        $this->audit->record($request, 'membership.create', 'membership', $membership->id, 'success', $actor->id, $workspaceId);
+
+        return response()->json((new MembershipResource($membership))->resolve($request), 201);
+    }
+
     public function revoke(Request $request, string $id): JsonResponse
     {
         if (! Str::isUuid($id)) {
@@ -68,5 +105,20 @@ final class MembershipController
         $this->audit->record($request, 'membership.revoke', 'membership', $updated->id, 'success', $actor->id, $updated->workspace_id, (string) $validated['reasonCode']);
 
         return response()->json((new MembershipResource($updated))->resolve($request));
+    }
+
+    private function findOrFail(string $id): Membership
+    {
+        if (! Str::isUuid($id)) {
+            abort(404, 'Membership not found.');
+        }
+
+        $membership = $this->memberships->findWithRoles($id);
+
+        if (! $membership instanceof Membership) {
+            abort(404, 'Membership not found.');
+        }
+
+        return $membership;
     }
 }

@@ -1,3 +1,18 @@
 <?php
 
-// Planned scaffold; not implemented.
+declare(strict_types=1);
+
+namespace App\Modules\Platform\Identity\Events;
+
+use App\Modules\Platform\Identity\Models\User;
+use Illuminate\Foundation\Events\Dispatchable;
+use Illuminate\Queue\SerializesModels;
+
+final readonly class AccountReactivated
+{
+    use Dispatchable, SerializesModels;
+
+    public function __construct(
+        public User $user,
+    ) {}
+}

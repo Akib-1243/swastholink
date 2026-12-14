@@ -32,7 +32,7 @@ Route::middleware(['auth:web', 'account.active', 'throttle:api'])->group(functio
     Route::post('/auth/email/verify', [EmailVerificationController::class, 'verify'])->middleware('throttle:15,1');
 
     Route::get('/auth/sessions', [SessionController::class, 'index']);
-    Route::delete('/auth/sessions/{handle}', [SessionController::class, 'destroy']);
+    Route::delete('/auth/sessions/{id}', [SessionController::class, 'destroy']);
     Route::post('/auth/sessions/revoke-others', [SessionController::class, 'revokeOthers']);
     Route::get('/account/security-activity', [SessionController::class, 'securityActivity']);
 
@@ -47,8 +47,16 @@ Route::middleware(['auth:web', 'account.active', 'throttle:api'])->group(functio
     Route::get('/authorization/workspaces/{workspaceId}/capabilities', [CapabilityController::class, 'forWorkspace']);
 
     Route::get('/platform/organizations', [OrganizationController::class, 'index']);
+    Route::get('/platform/organizations/{id}', [OrganizationController::class, 'show']);
+    Route::patch('/platform/organizations/{id}', [OrganizationController::class, 'update']);
+
     Route::get('/workspaces', [WorkspaceController::class, 'index']);
+    Route::get('/workspaces/{id}', [WorkspaceController::class, 'show']);
+    Route::patch('/workspaces/{id}', [WorkspaceController::class, 'update']);
+
     Route::get('/memberships', [MembershipController::class, 'index']);
+    Route::get('/memberships/{id}', [MembershipController::class, 'show']);
+    Route::post('/memberships', [MembershipController::class, 'store'])->middleware('idempotent');
     Route::post('/memberships/{id}/revoke', [MembershipController::class, 'revoke'])->middleware('idempotent');
 
     Route::get('/verification-requests', [VerificationController::class, 'index']);

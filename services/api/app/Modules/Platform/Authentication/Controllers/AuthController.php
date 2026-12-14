@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Platform\Authentication\Controllers;
 
 use App\Modules\Platform\Audit\Services\AuditService;
+use App\Modules\Platform\Authentication\Actions\UpdateUserPassword;
 use App\Modules\Platform\Authentication\Requests\ChangePasswordRequest;
 use App\Modules\Platform\Authentication\Requests\ConfirmPasswordRequest;
 use App\Modules\Platform\Authentication\Requests\LoginRequest;
@@ -14,7 +15,6 @@ use App\Modules\Platform\Identity\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
@@ -23,6 +23,7 @@ final class AuthController
     public function __construct(
         private readonly SessionService $sessions,
         private readonly AuditService $audit,
+        private readonly UpdateUserPassword $updatePassword,
     ) {}
 
     public function csrf(Request $request): JsonResponse
@@ -129,19 +130,11 @@ final class AuthController
             ], 422);
         }
 
-        $nextEpoch = ((int) $user->session_epoch) + 1;
-        $user->update([
-            'password' => (string) $validated['password'],
-            'session_epoch' => $nextEpoch,
-        ]);
-
-        $currentSessionId = $request->session()->getId();
-        if (config('session.driver') === 'database') {
-            DB::table((string) config('session.table', 'sessions'))
-                ->where('user_id', $user->id)
-                ->where('id', '!=', $currentSessionId)
-                ->delete();
-        }
+        $nextEpoch = $this->updatePassword->handle(
+            $user,
+            (string) $validated['password'],
+            $request->session()->getId(),
+        );
 
         $request->session()->regenerate();
         $request->session()->put('session_epoch', $nextEpoch);
