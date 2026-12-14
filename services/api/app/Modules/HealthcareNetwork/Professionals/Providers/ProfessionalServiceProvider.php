@@ -1,3 +1,7 @@
 <?php
+
 namespace App\Modules\HealthcareNetwork\Professionals\Providers;
-class ProfessionalServiceProvider extends \Illuminate\Support\ServiceProvider {}
+
+use Illuminate\Support\ServiceProvider;
+
+class ProfessionalServiceProvider extends ServiceProvider {}

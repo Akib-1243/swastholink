@@ -1,5 +1,7 @@
 from typing import Protocol
+
 from pydantic import BaseModel, ConfigDict, Field
+
 
 class GenerationRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)

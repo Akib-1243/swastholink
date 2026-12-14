@@ -1,2 +1,3 @@
 <?php
-return ['enabled'=>false,'include_payloads'=>false];
+
+return ['enabled' => false, 'include_payloads' => false];

@@ -1,11 +1,12 @@
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException
+
 from app.api.router import router
 from app.core.config import settings
+from app.core.exceptions import problem
 from app.core.lifecycle import lifespan
 from app.core.request_context import request_id
-from app.core.exceptions import problem
 
 local = settings.environment == "local"
 app = FastAPI(title="SwasthoLink Intelligence", lifespan=lifespan,
@@ -32,7 +33,7 @@ async def security_headers(request: Request, call_next):
     request.state.request_id = request_id(request.headers.get("x-request-id") if trusted else None)
     try:
         response = await call_next(request)
-    except Exception:
+    except Exception:  # noqa: BLE001 - outermost boundary must convert any failure into a problem response
         response = problem(request, 500)
     response.headers["X-Request-ID"] = request.state.request_id
     response.headers["X-Content-Type-Options"] = "nosniff"

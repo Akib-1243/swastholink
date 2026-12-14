@@ -1,3 +1,7 @@
 <?php
+
 namespace App\Modules\Platform\Authorization\Providers;
-class AccessControlServiceProvider extends \Illuminate\Support\ServiceProvider {}
+
+use Illuminate\Support\ServiceProvider;
+
+class AccessControlServiceProvider extends ServiceProvider {}

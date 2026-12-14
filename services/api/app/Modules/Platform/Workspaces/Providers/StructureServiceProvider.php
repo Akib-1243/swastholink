@@ -1,4 +1,7 @@
 <?php
+
 namespace App\Modules\Platform\Workspaces\Providers;
 
-final class StructureServiceProvider extends \Illuminate\Support\ServiceProvider {}
+use Illuminate\Support\ServiceProvider;
+
+final class StructureServiceProvider extends ServiceProvider {}

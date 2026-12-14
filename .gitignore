@@ -37,3 +37,4 @@ test-results/
 !/infrastructure/storage/certificates/.gitkeep
 /infrastructure/storage/nginx/*
 !/infrastructure/storage/nginx/.gitkeep
+.puku-cli/*

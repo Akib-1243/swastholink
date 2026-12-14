@@ -1,6 +1,8 @@
 from fastapi.testclient import TestClient
-from app.main import app
+
 from app.core.config import settings
+from app.main import app
+
 
 def test_correlation_requires_service_token(monkeypatch):
     monkeypatch.setattr(settings, "service_token", "test-service-secret")

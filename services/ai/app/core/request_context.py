@@ -1,4 +1,5 @@
-from uuid import uuid4, UUID
+from uuid import UUID, uuid4
+
 
 def request_id(value: str | None = None) -> str:
     # Only UUID correlation values are accepted; never use arbitrary header text.

@@ -1,4 +1,7 @@
 <?php
+
 namespace App\Modules\HealthcareNetwork\HealthcareOrganizations\Providers;
 
-final class ProviderServiceProvider extends \Illuminate\Support\ServiceProvider {}
+use Illuminate\Support\ServiceProvider;
+
+final class ProviderServiceProvider extends ServiceProvider {}

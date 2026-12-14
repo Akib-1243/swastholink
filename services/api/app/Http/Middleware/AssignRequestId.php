@@ -17,6 +17,7 @@ final class AssignRequestId
         $request->attributes->set('request_id', $id);
         $response = $next($request);
         $response->headers->set('X-Request-ID', $id);
+
         return $response;
     }
 }

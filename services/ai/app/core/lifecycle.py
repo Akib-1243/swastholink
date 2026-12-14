@@ -1,7 +1,10 @@
-from contextlib import asynccontextmanager
 import asyncio
+from contextlib import asynccontextmanager
+
 import httpx
+
 from app.core.config import settings
+
 
 @asynccontextmanager
 async def lifespan(app):

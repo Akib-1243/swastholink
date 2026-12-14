@@ -1,3 +1,7 @@
 <?php
+
 namespace App\Modules\Platform\Audit\Providers;
-class AuditServiceProvider extends \Illuminate\Support\ServiceProvider {}
+
+use Illuminate\Support\ServiceProvider;
+
+class AuditServiceProvider extends ServiceProvider {}

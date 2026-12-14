@@ -1,4 +1,5 @@
 <?php
+
 // Proposed product registry; not authorization.
 return [
     'core' => ['id' => '00', 'name' => 'Core', 'features' => ['Identity', 'AccessControl', 'Organization', 'Consent', 'Audit', 'Documents']],
