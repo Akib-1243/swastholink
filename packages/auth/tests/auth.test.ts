@@ -22,8 +22,8 @@ describe("@swastholink/auth", () => {
   })
 
   it("retains mounted login and allowlisted cross-app destinations", () => {
-    const accountOrigin = "https://gateway.test/account"
-    const returnTo = "https://gateway.test/portal/dashboard"
+    const accountOrigin = "https://platform.test/account"
+    const returnTo = "https://platform.test/portal/dashboard"
     const login = new URL(buildLoginRedirectUrl({ accountOrigin, returnTo }))
     expect(login.pathname).toBe("/account/login")
     expect(login.searchParams.get("returnTo")).toBe(returnTo)
@@ -32,11 +32,11 @@ describe("@swastholink/auth", () => {
         accountOrigin,
         returnTo: "https://untrusted.test/",
       })
-    ).toBe("https://gateway.test/account/login")
+    ).toBe("https://platform.test/account/login")
     expect(sanitizeReturnUrl("/x/..//untrusted.test")).toBe("/")
     expect(sanitizeReturnUrl("/x/%2e%2e//untrusted.test")).toBe("/")
     expect(() =>
-      buildLoginRedirectUrl({ accountOrigin: "https://gateway.test/other" })
+      buildLoginRedirectUrl({ accountOrigin: "https://platform.test/other" })
     ).toThrow()
   })
 
@@ -45,8 +45,8 @@ describe("@swastholink/auth", () => {
     expect(isSessionExpired({ expiresAt: "2020-01-01T00:00:00Z" })).toBe(true)
   })
 
-  it("validates mount paths and keeps browser traffic on the gateway", () => {
-    const web = "https://gateway.test"
+  it("validates mount paths and keeps browser traffic on the canonical origin", () => {
+    const web = "https://platform.test"
     const values = { web, basePath: "/portal" }
     expect(resolvePublicUrls("portal", values)).toMatchObject({
       webUrl: web,

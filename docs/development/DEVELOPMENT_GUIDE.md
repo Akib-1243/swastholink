@@ -1,12 +1,18 @@
 # SwasthoLink — Master Development Guide
 
+## Current local workflow
+
+Follow the root [quickstart](../../README.md#getting-started). Use Node 24, pnpm 10.12.1, PHP 8.5/Composer 2 and Python 3.14/uv with the committed locks. Copy the per-application and per-service environment templates; root `.env.example` is informational. Run Laravel on 8000, optional FastAPI on 8001 and `pnpm dev` for all five frontends (3000–3004). For a local production-mode Web build set `NEXT_PUBLIC_APP_URL=http://localhost:3000` in `apps/web/.env.local`; do not use loopback URLs on Vercel. Run `pnpm check`, `pnpm test`, `pnpm contracts:check`, `pnpm build`, `pnpm test:api` and `pnpm test:ai` before release. See [configuration](CONFIGURATION.md) and [testing](TESTING_STRATEGY.md). The engineering specifications below retain approved design constraints; candidate versions or historical alternatives do not override actual lockfiles, templates or current deployment instructions.
+
+**Current native development:** see root README and [configuration](CONFIGURATION.md). Native servers only; use an isolated test database. Production cutover and full builds remain unverified; see [verification](VERIFICATION_REPORT.md).
+
 **Revision:** 2026-12-14 | **Scope:** Full product architecture and Connected & Interoperable Healthcare Hackathon MVP v2.1 | **Status:** Recommended engineering handbook, not a certification of implementation.
 
 ## 1. How to use this handbook
 
 This is the implementation companion to [PROJECT_IDEA.md](../product/PROJECT_IDEA.md), [PROJECT_ALL_ROUTES.md](../api/PROJECT_ALL_ROUTES.md), [MVP_SCOPE.md](../product/MVP_SCOPE.md) and [MVP_ROUTES.md](../api/MVP_ROUTES.md). Read the idea, scope and route documents first. Use the MVP registry for the hackathon and the full registry as a future roadmap. Do not implement the entire future registry merely because a route is listed.
 
-Sources inspected for this guide: the four Markdown documents above, plus root package manifest, workspace catalogue, Web manifest, Laravel Composer manifest, AI pyproject, environment templates and Compose configuration inside `swastholink-mvp-complete-structure.zip`. The archive is the working structural baseline for this guide, not a proven deployable release. No source changes, dependency installation, builds or runtime tests were performed. Version ranges below are archive declarations, not current package availability or verified compatible resolutions.
+The current repository, manifests, environment templates, source code, contracts and tests are the authoritative inputs. Historical version ranges are not deployment evidence.
 
 Use these implementation statuses consistently: **proposed**, **scaffolded**, **implemented**, **tested**, **demo-verified**, **deferred**. Never use file counts, syntax checks or successful ZIP extraction as evidence of working workflows.
 
@@ -25,7 +31,7 @@ The MVP registry records 190 frontend page paths (179 original + 11 R01–R10 ad
 - Feature-based frontend organization inspired by modular React; App Router owns URLs/layouts, not business logic.
 - Domain-oriented Laravel modules with progressive layering; avoid mandatory repositories, interfaces, DTOs and events for trivial operations.
 - Vertical slices rather than building all 47 modules before any UI. Integrate and test each workflow before expanding.
-- PostgreSQL is the authoritative relational store; database-backed shared state is preferred, Redis conditional where existing functionality requires it, never the authority for consent.
+- PostgreSQL is the authoritative relational store and the current database-backed session/cache store. Jobs are synchronous initially. Redis is not required by the current deployment.
 - Laravel owns identity, authorization, clinical records, audit and interoperability. AI is private and assistive; no browser-to-AI or browser-to-database calls.
 - Default-deny protected routes; explicit public projection for discovery; no client-side security decisions as enforcement.
 - No developer app, n8n, locale routes or i18n package. Framework-internal locale settings are not equivalent to a product localization feature; retain required defaults. Root infrastructure/ and scripts/ are excluded from the target; migrate references before deleting existing folders.
@@ -46,7 +52,6 @@ swastholink/
 ├── docs/
 ├── tests/
 ├── .github/
-├── compose.yaml
 ├── package.json
 ├── pnpm-workspace.yaml
 ├── pnpm-lock.yaml
@@ -54,32 +59,32 @@ swastholink/
 └── README.md
 ```
 
-Six top-level package directories, seven actual workspace packages; config is grouping only. Supporting Postgres, Redis, queue worker, scheduler and migration jobs are not additional product services. Keep service Dockerfiles with owners and shared Compose at root. No cross-app imports. Preserve unrelated implemented source and route history; remove obsolete code only after consumers and tests have been reconciled.
+Six top-level package directories, seven actual workspace packages; config is grouping only. PostgreSQL and controlled migration jobs are supporting resources; Redis and dedicated queue workers are deferred. Keep only backend service Dockerfiles; use native development servers. No cross-app imports. Preserve unrelated implemented source and route history; remove obsolete code only after consumers and tests have been reconciled.
 
 ## 5. Technology stack and version policy
 
-| Area                  | Recommended stack                                                  | Existing declaration / decision                                                           |
-| --------------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
-| JavaScript runtime    | Node.js                                                            | root >=24 <27; choose a supported version satisfying resolved dependencies                |
-| Workspace             | pnpm, Turborepo                                                    | pnpm 10.12.1; Turbo ^2.11.14                                                              |
-| Frontend              | Next.js App Router, React, TypeScript                              | Next ^16.4.0, React ^19, TS ^5.8.0 in catalogue                                           |
-| UI                    | Tailwind CSS, accessible React primitives, Lucide                  | Tailwind ^4; inspect actual UI manifest before adding libraries                           |
-| HTTP                  | native fetch, typed wrappers                                       | no Axios required                                                                         |
-| Server state          | Server Components / TanStack Query when needed                     | TanStack Query optional proposal; add only with actual use                                |
-| Forms                 | native forms or React Hook Form + Zod                              | optional recommendations; verify existing dependencies                                    |
-| Client state          | local React state; scoped store only for genuinely shared UI state | no global store for clinical data                                                         |
-| Backend               | Laravel, PHP, Composer, Eloquent                                   | framework ^13.17, PHP ^8.3 declared; resolve actual minimum across lockfile and dev tools |
-| Data                  | PostgreSQL 16, Redis 7                                             | Compose images postgres:16, redis:7-alpine                                                |
-| AI                    | Python, FastAPI, Uvicorn, Pydantic 2, HTTPX                        | Python >=3.14,<3.15, FastAPI >=0.115,<1; inspect wheel compatibility                      |
-| AI package management | uv                                                                 | pyproject exists; verify/generate uv.lock before reproducible release                     |
-| Interoperability      | limited FHIR R4 mapping                                            | Patient, Observation, DiagnosticReport, Bundle                                            |
-| Frontend tests        | Vitest, Testing Library, MSW                                       | catalogue contains these; Playwright proposed for E2E                                     |
-| Backend tests         | PHPUnit via Laravel tests, Pint                                    | Composer declares PHPUnit ^12.5.12 and Pint ^1.27                                         |
-| AI tests              | pytest, Ruff, mypy                                                 | pyproject dev extras                                                                      |
-| Deployment            | Docker Compose for local/demo; CI via GitHub Actions               | present, runtime unverified                                                               |
-| Documentation         | Markdown, OpenAPI, ADRs                                            | contracts aligned to actual routes                                                        |
+| Area                  | Recommended stack                                                  | Existing declaration / decision                                            |
+| --------------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------- |
+| JavaScript runtime    | Node.js                                                            | root >=24 <27; choose a supported version satisfying resolved dependencies |
+| Workspace             | pnpm, Turborepo                                                    | pnpm 10.12.1; Turbo ^2.11.14                                               |
+| Frontend              | Next.js App Router, React, TypeScript                              | Use the versions resolved by pnpm-lock.yaml                                |
+| UI                    | Tailwind CSS, accessible React primitives, Lucide                  | Tailwind ^4; inspect actual UI manifest before adding libraries            |
+| HTTP                  | native fetch, typed wrappers                                       | no Axios required                                                          |
+| Server state          | Server Components / TanStack Query when needed                     | TanStack Query optional proposal; add only with actual use                 |
+| Forms                 | native forms or React Hook Form + Zod                              | optional recommendations; verify existing dependencies                     |
+| Client state          | local React state; scoped store only for genuinely shared UI state | no global store for clinical data                                          |
+| Backend               | Laravel, PHP, Composer, Eloquent                                   | Laravel 13; PHP 8.5 used in CI and backend deployment                      |
+| Data                  | PostgreSQL; database sessions/cache                                | Neon hosted; local PostgreSQL for native tests                             |
+| AI                    | Python, FastAPI, Uvicorn, Pydantic 2, HTTPX                        | Python >=3.14,<3.15, FastAPI >=0.115,<1; inspect wheel compatibility       |
+| AI package management | uv                                                                 | Use committed uv.lock and locked installs                                  |
+| Interoperability      | limited FHIR R4 mapping                                            | Patient, Observation, DiagnosticReport, Bundle                             |
+| Frontend tests        | Vitest, Testing Library, MSW                                       | Vitest and Playwright; verify actual coverage                              |
+| Backend tests         | PHPUnit via Laravel tests, Pint                                    | Composer declares PHPUnit ^12.5.12 and Pint ^1.27                          |
+| AI tests              | pytest, Ruff, mypy                                                 | pyproject dev extras                                                       |
+| Deployment            | Native dev servers; Vercel + Render                                | runtime unverified                                                         |
+| Documentation         | Markdown, OpenAPI, ADRs                                            | contracts aligned to actual routes                                         |
 
-Do not blindly upgrade to latest. Verify registry availability, runtime compatibility, platform wheels and locked versions using package managers; resolve inconsistencies (including PHP minimum vs framework/test dependencies) before coding. Pin resolved lockfiles and CI images; do not bypass platform checks. Choose native PostgreSQL for integration tests; SQLite is not proof of PostgreSQL behavior. Existing Supabase-related environment variables do not establish an approved or functioning authentication integration. Choose one authoritative authentication mechanism before implementing sessions; approved MVP direction is centralized Laravel opaque sessions on the canonical single origin, with physical storage and existing handoff compatibility gated by ADR-011. Avoid adding a second identity provider unless explicitly selected.
+Do not blindly upgrade to latest. Verify registry availability, runtime compatibility, platform wheels and locked versions using package managers; resolve inconsistencies (including PHP minimum vs framework/test dependencies) before coding. Pin resolved lockfiles and CI images; do not bypass platform checks. Choose native PostgreSQL for integration tests; SQLite is not proof of PostgreSQL behavior. Existing Supabase-related environment variables do not establish an approved or functioning authentication integration. Use the existing Laravel native web guard and database sessions as the single authority; cross-app cookie forwarding and handoff compatibility remain release gates. Avoid adding a second identity provider unless explicitly selected.
 
 ## 6. Development order and gates
 
@@ -218,7 +223,7 @@ Migration order: identity → organization/workspace → membership/participants
 
 ## 12. Identity, sessions, authorization and consent
 
-ADR-011 selects centralized Laravel authority, Account login and host-only secure session on app.swastholink.workers.dev; reconcile actual session storage and preserve existing handoff behavior before implementation. If using redirect handoff, allowlist exact destination origins, use short-lived single-use state-bound exchange codes, never bearer tokens in URLs. Rotate session on login and privilege change, expire and revoke on logout, use HttpOnly/Secure production cookies, appropriate SameSite and CSRF protection for cookie-authenticated mutations. Explicit CORS allowlist; no wildcard credentialed origins. Rate-limit login and recovery; avoid account enumeration. Verify actual framework middleware/config and tests. Do not invent a working Supabase or Sanctum integration without configuring it and verifying package compatibility.
+ADR-011 selects centralized Laravel authority, Account login and host-only secure session on swastholink.vercel.app (native candidate; browser verification pending); reconcile actual session storage and preserve existing handoff behavior before implementation. If using redirect handoff, allowlist exact destination origins, use short-lived single-use state-bound exchange codes, never bearer tokens in URLs. Rotate session on login and privilege change, expire and revoke on logout, use HttpOnly/Secure production cookies, appropriate SameSite and CSRF protection for cookie-authenticated mutations. Explicit CORS allowlist; no wildcard credentialed origins. Rate-limit login and recovery; avoid account enumeration. Verify actual framework middleware/config and tests. Do not invent a working Supabase or Sanctum integration without configuring it and verifying package compatibility.
 
 Access evaluation: authenticate → resolve active participation/workspace → check membership and capability → scope object → check applicable consent/purpose/resource/time → authorize → audit. Deny missing/expired/revoked grants and cross-workspace access. Admin is not blanket clinical access. Consent records carry grantor, subject, recipient, scope, purpose, status, validity, revocation and source. Family/delegated authority must be explicit. Connection acceptance does not create consent. Revocation denies subsequent access, including share links and queued reads; previously exported copies cannot be recalled automatically. Share tokens random, hashed at rest, expiring and scoped; avoid logging them, prevent leakage through referrers and caching. Recheck access when issuing and consuming links. Audit allowed and denied sensitive operations with actor, action, target ID, time, outcome and correlation ID, without clinical payloads or secrets.
 
@@ -244,49 +249,29 @@ Feature files: router.py, schemas.py, service.py, prompts.py and **init**.py whe
 
 ## 15. Local development and environment setup
 
-Commands below are proposed runbook using actual root scripts and Compose service names; they have not been executed in this guide. Use a clean working copy, inspect lockfiles, Dockerfiles and templates first. Choose compatible Node/PHP/Python versions from resolved dependencies. On Windows use WSL2 or compatible shell/Docker Desktop; do not mix host localhost and container service DNS. Use separate development/test databases.
+Use the pinned toolchain: Node 24+, pnpm 10.12.1, PHP 8.5 with Composer and PostgreSQL extensions, Python 3.14 with uv. Install dependencies from the root:
 
 ```bash
-# Root: inspect versions and validate config before launching
-node --version
-pnpm --version
-php --version
-composer --version
-python --version
-uv --version
-docker compose version
+corepack enable
 pnpm install --frozen-lockfile
 composer --working-dir=services/api install
 uv sync --project services/ai --extra dev --locked
 ```
 
-If lockfile missing/out-of-sync, intentionally resolve and review changes in a dedicated branch, then commit new locks. Do not silently drop --frozen-lockfile/--locked in CI. Copy environment templates locally (do not overwrite existing secrets). Root Compose requires POSTGRES_PASSWORD and APP_KEY; generate a fresh Laravel key with `php artisan key:generate --show` from services/api after dependencies are installed. Set explicit AI service token if AI enabled, and probe token if the implementation requires it. Inspect health endpoints and service auth before exposing ports. Example names from archive: API_INTERNAL_URL, NEXT_PUBLIC_API_URL, NEXT_PUBLIC_WEB_URL, NEXT_PUBLIC_ACCOUNT_URL, NEXT_PUBLIC_PORTAL_URL, NEXT_PUBLIC_PROVIDER_URL, NEXT_PUBLIC_ADMIN_URL, NEXT_PUBLIC_APP_URL, APP_ENV, APP_DEBUG, DB_CONNECTION, DB_HOST, DB_DATABASE, DB_USERNAME, DB_PASSWORD, REDIS_HOST, AI_SERVICE_URL, AI_SERVICE_TOKEN, AI_ENABLED, AI_HEALTH_PROBE_TOKEN, ALLOW_ISOLATED_TESTS, CORS_ALLOWED_ORIGINS. Never put secrets in NEXT_PUBLIC variables. Next public env may be embedded at build time; verify Docker build args and runtime behavior.
-
-| Surface    |               Host local port | Container service |
-| ---------- | ----------------------------: | ----------------- |
-| Web        |                          3000 | web               |
-| Account    |                          3001 | account           |
-| Portal     |                          3002 | portal            |
-| Provider   |                          3003 | provider          |
-| Admin      |                          3004 | admin             |
-| Laravel    |                          8000 | api               |
-| FastAPI    |                 8001 internal | ai                |
-| PostgreSQL | not published in base Compose | postgres:5432     |
-| Redis      | not published in base Compose | redis:6379        |
+Copy each frontend template to its app `.env.local` and each backend template to its service `.env`. Never copy real credentials into the repository. Configure local PostgreSQL or a separate synthetic-data Neon branch. For integration tests use local `swastholink_test` and local Mailpit if identity mail is tested. Create a stable APP_KEY for a new development environment and apply migrations using the proper migration owner, not an elevated HTTP runtime credential.
 
 ```bash
-# Compose route: configure root .env first
-# Output of config may contain secrets; don't paste or commit it.
-docker compose config --quiet
-docker compose build
-docker compose up -d
-docker compose ps
-docker compose exec api php artisan route:list --path=api
-docker compose exec api php artisan migrate:status
-curl --fail http://localhost:8000/api/health
+# terminal 1 (root)
+pnpm dev
+# terminal 2 (services/api)
+php artisan key:generate # only for a new local environment
+php artisan migrate
+php artisan serve --host=localhost --port=8000
+# terminal 3 (services/ai)
+uv run --locked uvicorn app.main:app --env-file .env --host 127.0.0.1 --port 8001
 ```
 
-Compose includes migrate job before API and internal AI health probe `/v1/health`. Check logs for failed migration/build; do not assume all containers ready just because compose up returned. For host-native development, configure an accessible dedicated Postgres/Redis (base Compose doesn't publish them), configure each app's local env, run Laravel `composer dev` inside services/api, and AI `uv run --project services/ai uvicorn app.main:app --app-dir services/ai --host 127.0.0.1 --port 8001` from root if entrypoint matches. Run `pnpm dev` from root for frontend apps. Use `ALLOW_ISOLATED_TESTS=true` only in a disposable local test stack. Dedicated demo discovery is removed; the approved discovery contract remains unimplemented. Do not expose debug or test features publicly. Verify real authentication and use explicit isolated fixtures; normal seeding creates roles, not example users.
+Browser entry: `http://localhost:3000`. Web forwards Account/Portal/Provider/Admin to ports 3001–3004 and API to 8000. AI is disabled until verified. Local-only integration scripts must use a disposable database and explicitly enabled isolated tests. Never point local test rewrites at live infrastructure. Hosted direct-origin authorization and browser security tests remain required.
 
 ## 16. Testing strategy and acceptance matrix
 
@@ -327,7 +312,7 @@ PR template: scope/decision ID; changed routes and contracts; data/migration imp
 
 ## 18. CI, release, observability and security
 
-CI stages: frozen dependency install → lint/typecheck → contract checks → backend/AI tests → build five apps → integration/E2E → archive artifact and manifest. Cache by lockfile; keep secrets out of fork PRs. Pin reviewed CI actions and container images for release. Use separate env for local/test/demo/production. Deploy migrations in controlled job, verify backward compatibility and health, roll back application images if needed; database rollback requires tested restore/forward migration strategy. Public TLS and exact origin configuration required for external demo; keep AI and DB private. Restrict exposed ports; no real data on demo hosting. For production, add formal threat model, legal/privacy review, retention and incident procedures, independent security assessment and clinical safety validation. No compliance or certification claim in this handbook.
+The supplied CI workflow has three jobs: frontend (frozen install, lint, typecheck, unit/routing/inventory and SDK tests, contracts and five-app build); Laravel (disposable PostgreSQL, session/R2 checks, Composer install, route listing, migration and tests); FastAPI (locked uv install and pytest). Running-stack, browser, hosted integration and release evidence are additional checks, not claimed CI stages. Cache by lockfile; keep secrets out of fork PRs. Pin reviewed CI actions and container images for release. Use separate env for local/test/demo/production. Deploy migrations in controlled job, verify backward compatibility and health, roll back application images if needed; database rollback requires tested restore/forward migration strategy. Public TLS and exact origin configuration required for external demo; keep AI and DB private. Restrict exposed ports; no real data on demo hosting. For production, add formal threat model, legal/privacy review, retention and incident procedures, independent security assessment and clinical safety validation. No compliance or certification claim in this handbook.
 
 Use structured logs with request/correlation ID, service, latency, status and sanitized error code. Never log auth headers, cookies, share tokens, prompt text containing health data or clinical payloads. Metrics: availability, latency, error rate, queue depth, failed exchange count, AI timeout and denied-access aggregate. Health checks separate liveness from dependency readiness where implemented. Apply rate limits, request/body/file limits, file content inspection, private storage and signed authorized downloads. Store secrets in environment/secret manager, rotate and restrict access. Use least privilege database/service accounts, backups and restore drills. Review dependency vulnerabilities and container scanning. Protect outbound connectors against SSRF with allowed endpoints, DNS/IP checks and egress policy. No arbitrary remote URLs. Treat patient-generated documents as untrusted.
 
@@ -365,18 +350,18 @@ Official documentation to consult during implementation: https://nextjs.org/docs
 
 ## 23. Known blockers and decisions requiring verification
 
-Current archive has a structural foundation and selected rewritten packages; prior documents report disabled/reserved business routes, fail-closed authentication, synthetic discovery and unverified live clinical/FHIR/AI integration. Full dependency installation, actual route registration, production builds and runtime tests are not verified here. Existing Compose infrastructure and framework locale defaults may differ from target cleanup policy; reconcile references first. Versions in section 5 may be unavailable or incompatible, and AI lockfile status needs inspection. Authentication transport, wire error envelope, exact database schema, model provider, deployment environment and production compliance are recommendations or unresolved decisions, not established implementation. No code or ZIP was changed by this guide.
+Current archive has a structural foundation and selected rewritten packages; prior documents report disabled/reserved business routes, fail-closed authentication, synthetic discovery and unverified live clinical/FHIR/AI integration. Full dependency installation, actual route registration, production builds and runtime tests are not verified here. Legacy orchestration files are excluded from the current candidate; framework locale defaults are not product localization. Versions in section 5 may be unavailable or incompatible, and AI lockfile status needs inspection. Authentication transport, wire error envelope, exact database schema, model provider, deployment environment and production compliance are recommendations or unresolved decisions, not established implementation. No code or ZIP was changed by this guide.
 
 ## Approved D01–D20 implementation baseline (2026-12-14)
 
-The [decision register](../architecture/ARCHITECTURE_DECISIONS.md) indexes all twenty approved engineering categories. Earlier archive declarations in section 5 are historical inputs, not verified dependency versions. Retain Node LTS/pnpm/Turbo, Next App Router/React/TS/Tailwind, existing shadcn/Radix/Lucide, optional RHF/Zod/TanStack Query as needed, native fetch, Laravel/Eloquent/FormRequest, FastAPI/Pydantic/HTTPX/uv, PostgreSQL, conditional Redis, Docker Compose, GitHub Actions. Verify and lock exact versions; no unnecessary upgrades. Existing five apps and six package directories (seven workspace packages) remain; no cross-app imports, cycles, secret-bearing browser exports, developer/n8n/i18n/locale additions. Existing module and file trees are preserved. Progressive native layers only; no mandatory repositories or empty scaffolds.
+The [decision register](../architecture/ARCHITECTURE_DECISIONS.md) indexes all twenty approved engineering categories. Section 5 identifies the current stack; resolved dependency versions remain governed by the lockfiles. Retain Node LTS/pnpm/Turbo, Next App Router/React/TS/Tailwind, existing shadcn/Radix/Lucide, optional RHF/Zod/TanStack Query as needed, native fetch, Laravel/Eloquent/FormRequest, FastAPI/Pydantic/HTTPX/uv, PostgreSQL, conditional Redis, native development servers, backend Dockerfiles, GitHub Actions. Verify and lock exact versions; no unnecessary upgrades. Existing five apps and six package directories (seven workspace packages) remain; no cross-app imports, cycles, secret-bearing browser exports, developer/n8n/i18n/locale additions. Existing module and file trees are preserved. Progressive native layers only; no mandatory repositories or empty scaffolds.
 
 Frontend: preserve canonical routes; app mount compatibility is an acceptance gate, not authorization to rename routes. Server-validated protected pages and explicit no-store, request-bound workspace context, UI permission hints only. Backend: Policies and scoped queries before filters, Resources allowlist fields, independent consent; Laravel owns persistence, identity and business invariants. Preserve existing REST methods, paths, request/response fields and API envelopes; candidate standardized errors/pagination/idempotency apply only where compatible. Do not invent OpenAPI operations. See [System architecture](../architecture/SYSTEM_ARCHITECTURE.md), [Authentication](../security/AUTHENTICATION.md), [Configuration](CONFIGURATION.md), [Deployment](DEPLOYMENT_GUIDE.md), [Testing](TESTING_STRATEGY.md).
 
-Storage: private Supabase object storage via Laravel; local private adapter; validated PDF/JPEG/PNG, candidate 10 MiB and signed access 60s only if existing contract permits. Opaque keys, no public bucket; immediate revocation requires mediated access. Interoperability: existing limited FHIR R4, validated mapping, provenance and duplicate prevention, synthetic data only. AI: protected FastAPI, Gemini candidate and labelled deterministic fallback; no autonomous writes. Preserve all current feature scope. Design: existing light/dark and Homepage Premium B, Search A still pending, responsive/accessibility WCAG 2.2 AA target. No actual implementation or compliance certification.
+Storage: private Cloudflare R2 via Laravel (legacy storage reader retained); local private adapter; validated PDF/JPEG/PNG, candidate 10 MiB and signed access 60s only if existing contract permits. Opaque keys, no public bucket; immediate revocation requires mediated access. Interoperability: existing limited FHIR R4, validated mapping, provenance and duplicate prevention, synthetic data only. AI: protected FastAPI, Gemini candidate and labelled deterministic fallback; no autonomous writes. Preserve all current feature scope. Design: existing light/dark and Homepage Premium B, Search A still pending, responsive/accessibility WCAG 2.2 AA target. No actual implementation or compliance certification.
 
 ## v1.1 F06/F07/F08 — source reconciliation procedure
 
-Historical technology ranges above are retained as archive evidence, not recommended upgrades or resolved versions. Inspect actual root/app manifests, pnpm lock, Composer manifest/lock, Python pyproject/uv lock, Docker images and CI runtime declarations. For each runtime record declared constraint, resolved version, actual executable version, compatibility finding and install/build output; use frozen/locked installs and do not bypass platform checks. Missing locks or incompatible requirements block release until intentionally reconciled. No new exact versions are established in this edition.
+Do not treat manifest ranges as resolved dependency versions. Inspect actual root/app manifests, pnpm lock, Composer manifest/lock, Python pyproject/uv lock, Docker images and CI runtime declarations. For each runtime record declared constraint, resolved version, actual executable version, compatibility finding and install/build output; use frozen/locked installs and do not bypass platform checks. Missing locks or incompatible requirements block release until intentionally reconciled. No new exact versions are established in this edition.
 
 Map every environment variable from actual consumers and templates to owner, build/runtime phase, public/private visibility, environment, requiredness and validation. Do not create or rename env keys purely to match prose. Compare SDK endpoints and payloads with existing API_CONTRACTS, MVP_ROUTES, actual route registration, validation, Policies, Resources and frontend consumers. Record operation ID/method/path, input/output/error contract, scope, implementation evidence and discrepancy. Preserve all contract rows; proposed placeholders remain unverified, not permission to invent routes or payloads. Obtain approval for any protected contract change. See the README F01–F12 gate register.

@@ -40,6 +40,23 @@ return [
             'report' => false,
         ],
 
+        'r2' => [
+            'driver' => 's3',
+            'key' => env('R2_ACCESS_KEY_ID'),
+            'secret' => env('R2_SECRET_ACCESS_KEY'),
+            'region' => 'auto',
+            'bucket' => env('R2_BUCKET'),
+            'endpoint' => env('R2_ENDPOINT'),
+            'use_path_style_endpoint' => true,
+            'visibility' => 'private',
+            'throw' => true,
+            'retries' => 0,
+            'request_checksum_calculation' => 'when_required',
+            'response_checksum_validation' => 'when_required',
+            'http' => ['connect_timeout' => 3, 'timeout' => 10, 'allow_redirects' => false],
+        ],
+
+        // Compatibility reader for already-recorded objects; do not reuse keys for R2.
         'supabase' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

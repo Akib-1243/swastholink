@@ -1,6 +1,8 @@
 # SwasthoLink — Project Structure
 
-**Status:** Proposed implementation specification, not proof of implementation. Existing approved decisions take precedence; unresolved items require reconciliation before release.
+**Historical full-project reference:** not the MVP runtime inventory or a deployment requirement. Use the corresponding MVP document and actual source for current implementation.
+
+**Status:** Specification; implementation and release evidence are tracked separately.
 
 ## Inventory and target conventions
 

@@ -1,8 +1,6 @@
 # SwasthoLink — Security & Privacy
 
-**Status:** Proposed implementation specification, not proof of implementation. Existing approved decisions take precedence; unresolved items require reconciliation before release.
-
-**Scope guard:** This guideline elaborates the supplied [master documentation](../../README.md). It does not authorize changes to existing routes, features, schemas or architecture. Unresolved choices require explicit reconciliation.
+**Status:** Specification; implementation and release evidence are tracked separately.
 
 ## Threat model and controls
 
@@ -26,10 +24,10 @@ MVP uses synthetic patients only; no actual records, real credentials or product
 
 Contain affected service, revoke credentials and sessions, preserve evidence safely, identify scope, notify responsible owner and follow applicable approved obligations, remediate and test, document incident. Do not expose patient details in reports. Disable demo flag in public production; fail closed when policy dependencies unavailable.
 
-## D09/D11 — gateway and documents
+## D09/D11 — public-origin security and documents
 
-Require TLS, exact-origin CSRF/CORS, server-held secrets and authenticated upstreams; direct origin access must not bypass policy. Private Supabase object storage with Laravel-controlled metadata and access; candidate PDF/JPEG/PNG, 10 MiB, 60s signed URL only if compatible with existing document contracts. Validate content and size; opaque filenames and keys; no public evidence bucket, no raw logs. Signed URLs remain usable until expiry; use mediated access for immediate revocation. No new storage fields or types authorized. Synthetic-only hosted demo; MFA before real privileged production use.
+Require TLS, exact-origin CSRF/CORS, server-held secrets and authenticated upstreams; direct origin access must not bypass policy. Private R2 object storage with Laravel-controlled metadata and access; candidate PDF/JPEG/PNG, 10 MiB, 60s signed URL only if compatible with existing document contracts. Validate content and size; opaque filenames and keys; no public evidence bucket, no raw logs. Signed URLs remain usable until expiry; use mediated access for immediate revocation. No new storage fields or types authorized. Synthetic-only hosted demo; MFA before real privileged production use.
 
 ## F03/F07 — origin and secrets verification
 
-Authenticate gateway-to-upstream and server-to-server calls independently from user authority. Strip spoofed headers, use fixed upstreams and distinct secrets, deny direct protected origin access and test missing/wrong credentials. Never rely on hidden provider URLs or CORS alone. Preserve minimal existing health behavior where required; no sensitive output. Redact credentials, private payloads and Set-Cookie values; verify cache isolation and secret ownership before hosted release.
+Apply application authorization at all direct and rewritten endpoints. Use fixed upstreams, never grant authority from forwarded identity/IP headers, and authenticate Laravel-to-AI independently with distinct service credentials. Test anonymous and unauthorized direct requests, missing/wrong service credentials, CSRF and tenant/patient boundaries. CORS and hidden provider URLs are not authorization. Preserve minimal health responses. Redact secrets, private payloads and Set-Cookie values; verify cache isolation before hosted release.

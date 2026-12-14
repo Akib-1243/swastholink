@@ -8,7 +8,6 @@ use App\Http\Middleware\EnsureAccountIsActive;
 use App\Http\Middleware\RequireFreshCredentials;
 use App\Http\Middleware\TransactionalWrite;
 use App\Http\Middleware\ValidateOrigin;
-use App\Http\Middleware\VerifyGateway;
 use App\Shared\Http\ProblemDetailsRenderer;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Application;
@@ -29,7 +28,9 @@ return Application::configure(basePath: dirname(__DIR__))
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->prepend([AddSecurityHeaders::class, VerifyGateway::class, AssignRequestId::class]);
+        // Only explicitly configured ingress IPs can supply these two forwarding headers.
+        $middleware->trustProxies(headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PROTO);
+        $middleware->prepend([AddSecurityHeaders::class, AssignRequestId::class]);
         $middleware->append(ValidateOrigin::class);
         $middleware->alias([
             'fresh' => RequireFreshCredentials::class,

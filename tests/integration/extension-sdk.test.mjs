@@ -80,3 +80,35 @@ for (const family of new Set(cases.map((c) => c.family))) {
     if (sdk.getById) assert.throws(() => sdk.getById("../other"))
   })
 }
+
+test("standard auth headers survive while caller-supplied forwarding and identity headers are rejected", () => {
+  const { buildRequestHeaders } = load(
+    "packages/api-client/src/transport/headers.ts"
+  )
+  const headers = buildRequestHeaders({
+    headers: {
+      Cookie: "swastholink-session=synthetic",
+      Authorization: "Bearer synthetic",
+      "X-CSRF-TOKEN": "synthetic",
+      "X-XSRF-TOKEN": "synthetic",
+    },
+  })
+  for (const name of [
+    "Cookie",
+    "Authorization",
+    "X-CSRF-TOKEN",
+    "X-XSRF-TOKEN",
+  ])
+    assert.ok(headers.get(name))
+  for (const name of [
+    "X-Forwarded-For",
+    "X-Forwarded-Proto",
+    "X-Forwarded-Host",
+    "X-Auth-Role",
+    "X-User-ID",
+  ])
+    assert.throws(
+      () => buildRequestHeaders({ headers: { [name]: "synthetic" } }),
+      /Disallowed HTTP header/
+    )
+})

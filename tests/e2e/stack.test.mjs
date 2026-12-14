@@ -1,7 +1,10 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
 
-const origin = "http://localhost:8080"
+const origin = process.env.TEST_ORIGIN || "http://localhost:3000"
+if (!["http://localhost:3000"].includes(origin)) {
+  throw new Error("Use only a disposable local synthetic-data test stack")
+}
 const api = origin + "/api/v1"
 const headers = {
   accept: "application/json",
@@ -23,7 +26,7 @@ test("routes each frontend's static resources, retains prefixes and checks API r
   assert.equal((await ready.json()).status, "ready")
 })
 
-test("synthetic browser session survives round robin and is rejected after logout", async () => {
+test("synthetic browser session survives repeated reads and is rejected after logout", async () => {
   let cookie = ""
   const call = async (route, status, data, token, requestOrigin = origin) => {
     const res = await fetch(api + "/auth/" + route, {
@@ -40,9 +43,15 @@ test("synthetic browser session survives round robin and is rejected after logou
     assert.equal(res.status, status, route + " returned " + res.status)
     assert.match(res.headers.get("cache-control"), /no-store/)
     assert.match(res.headers.get("x-request-id") || "", /^[a-f0-9-]{36}$/i)
-    const session = res.headers
-      .getSetCookie()
-      .find((c) => c.startsWith("swastholink-session="))
+    const cookies = res.headers.getSetCookie()
+    const session = cookies.find((c) => c.startsWith("swastholink-session="))
+    if (route === "csrf" && status === 200) {
+      const csrfCookie = cookies.find((c) => c.startsWith("XSRF-TOKEN="))
+      assert.ok(session, "session Set-Cookie was not forwarded")
+      assert.ok(csrfCookie, "CSRF Set-Cookie was not forwarded")
+      assert.doesNotMatch(csrfCookie, /HttpOnly|domain=/i)
+      assert.match(csrfCookie, /path=\//i)
+    }
     if (session) {
       assert.match(session, /HttpOnly/i)
       assert.match(session, /SameSite=Lax/i)

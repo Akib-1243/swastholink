@@ -1,8 +1,6 @@
 # SwasthoLink — Architecture Decisions
 
-**Status:** Proposed implementation specification, not proof of implementation. Existing approved decisions take precedence; unresolved items require reconciliation before release.
-
-**Scope guard:** This guideline elaborates the supplied [master documentation](../../README.md). It does not authorize changes to existing routes, features, schemas or architecture. Unresolved choices require explicit reconciliation.
+**Status:** Specification; implementation and release evidence are tracked separately.
 
 ## Decision register
 
@@ -39,7 +37,7 @@ All entries below are approved planning direction, not tested implementation. Co
 | ID  | Approved direction                                                                    | Primary document                                         |
 | --- | ------------------------------------------------------------------------------------- | -------------------------------------------------------- |
 | D01 | Existing modern stack; pin compatible locks, no gratuitous upgrades                   | [Development guide](../development/DEVELOPMENT_GUIDE.md) |
-| D02 | Modular monolith, protected AI, one Worker and path mounts                            | [System architecture](SYSTEM_ARCHITECTURE.md)            |
+| D02 | Modular monolith, protected AI, native Next.js path mounts (cutover gated)            | [System architecture](SYSTEM_ARCHITECTURE.md)            |
 | D03 | Five apps, six package directories, seven workspace packages, two services            | [Packages](PACKAGE_SPECIFICATION.md)                     |
 | D04 | App Router, feature boundaries, server-validated protected pages                      | [Development guide](../development/DEVELOPMENT_GUIDE.md) |
 | D05 | Laravel native modules, progressive layers                                            | [Development guide](../development/DEVELOPMENT_GUIDE.md) |
@@ -48,12 +46,12 @@ All entries below are approved planning direction, not tested implementation. Co
 | D08 | Centralized Laravel session direction, compatible existing handoff retained           | [Authentication](../security/AUTHENTICATION.md)          |
 | D09 | RBAC + ABAC + ReBAC, independent consent                                              | [Authorization](../security/AUTHORIZATION.md)            |
 | D10 | Existing REST contracts and routes unchanged                                          | [Development guide](../development/DEVELOPMENT_GUIDE.md) |
-| D11 | Private Supabase Storage; Laravel mediation                                           | [Security](../security/SECURITY_PRIVACY.md)              |
-| D12 | Database-first shared state; Redis where required; workers only if needed             | [System architecture](SYSTEM_ARCHITECTURE.md)            |
+| D11 | Private Cloudflare R2; Laravel mediation; legacy read compatibility                   | [Security](../security/SECURITY_PRIVACY.md)              |
+| D12 | Database sessions/cache; synchronous jobs initially; workers deferred                 | [System architecture](SYSTEM_ARCHITECTURE.md)            |
 | D13 | Existing limited FHIR R4                                                              | [Interoperability](../integrations/INTEROPERABILITY.md)  |
 | D14 | Stateless services, transactional consistency, bounded failures                       | [System architecture](SYSTEM_ARCHITECTURE.md)            |
 | D15 | Isolated environments, explicit secret ownership                                      | [Configuration](../development/CONFIGURATION.md)         |
-| D16 | app.swastholink.workers.dev, Vercel, Render, Supabase, local fallback                 | [Deployment](../development/DEPLOYMENT_GUIDE.md)         |
+| D16 | swastholink.vercel.app, Vercel, Render, Neon + pgvector, private R2; native local     | [Deployment](../development/DEPLOYMENT_GUIDE.md)         |
 | D17 | Frozen builds, PostgreSQL tests, CI and release evidence                              | [Testing](../development/TESTING_STRATEGY.md)            |
 | D18 | Structured redacted logs, measured targets and restore drills                         | [Testing](../development/TESTING_STRATEGY.md)            |
 | D19 | Preserve approved design, accessibility, light/dark                                   | [Design system](../design/DESIGN_SYSTEM.md)              |
@@ -61,8 +59,16 @@ All entries below are approved planning direction, not tested implementation. Co
 
 ## v1.1 — F01–F12 refinement approval
 
-Approved 2026-12-14 as documentation-only refinements to D01–D20. The canonical origin, engineering direction and protected registries are unchanged. The [README gate register](../../README.md) tracks F01–F12 evidence and unresolved implementation blockers. ADR-011 selects the centralized direction but not a verified physical session adapter; existing schema and handoff contracts are preserved. Historical alternatives remain evidence, not parallel approved implementations. No exact dependency version, provider capacity or runtime result is established by this revision. Separate approval is required for any protected inventory change.
+Approved 2026-12-14 as documentation-only refinements to D01–D20. The canonical origin, engineering direction and protected registries are unchanged. The [release gate register](../development/TESTING_STRATEGY.md#release-gate-register) tracks F01–F12 evidence and unresolved implementation blockers. ADR-011 selects the centralized direction; current source uses native Laravel database sessions. Browser integration and handoff compatibility remain unverified; existing schema and contracts are preserved. Historical alternatives remain evidence, not parallel approved implementations. No exact dependency version, provider capacity or runtime result is established by this revision. Separate approval is required for any protected inventory change.
 
 ## Revised MVP scope v1.2 — R01–R10
 
 190 frontend routes (179 original plus 11 approved entries); ten navigation hubs and a scoped consultation list. No new business API, domain, module, AI feature or business table. Existing API contract remains authoritative; consultation SDK aligned to `/api/v1/consultations` and documented complete action. Backend route registration, policy, DTO and integration tests remain open. No dedicated demo functionality.
+
+## Current engineering revision — deployment and storage
+
+D02, D11 and D16 now target native Web rewrites, external Neon PostgreSQL + pgvector and private R2. No extra gateway, Redis or separate vector DB is required initially. The source contains the native routing candidate, R2 transport, scoped pgvector adapter and schema SQL. The shared origin credential is retired in source; direct-origin application security and complete hosted integration remain unverified. Use the unchanged input archive or previous tested deployment for rollback. Existing business inventory, contracts, migrations and authorization remain authoritative. See [deployment](../development/DEPLOYMENT_GUIDE.md) and [verification](../development/VERIFICATION_REPORT.md).
+
+## Native CI/CD
+
+GitHub Actions handles CI; native Vercel/Render Git integrations handle deployment after release acceptance.

@@ -1,8 +1,6 @@
 # SwasthoLink — Package Specification
 
-**Status:** Proposed implementation specification, not proof of implementation. Existing approved decisions take precedence; unresolved items require reconciliation before release.
-
-**Scope guard:** This guideline elaborates the supplied [master documentation](../../README.md). It does not authorize changes to existing routes, features, schemas or architecture. Unresolved choices require explicit reconciliation.
+**Status:** Specification; implementation and release evidence are tracked separately.
 
 ## Package ownership and exports
 
@@ -37,7 +35,3 @@ Check package manifests, exports, dependency declarations, TS resolution, Next t
 ## D03 — dependency boundaries
 
 Preserve six directories and seven workspace packages. Contracts are shared types/schemas; api-client owns transport; auth may consume api-client, not the reverse; permissions are presentation hints; ui must not import apps or secret-bearing server modules. Config groups independent TS and ESLint packages. Verify actual manifests/exports and acyclic graph before modifying code.
-
-## v1.1 engineering alignment
-
-Follow the [F01–F12 gate register](../../README.md) and approved D01–D20 baseline. Preserve the existing specification above, including all feature, route, schema and design boundaries. Reconcile actual consumers and contracts before changes; unresolved compatibility is a blocker, not authority to expand scope. No implementation evidence is asserted by this refinement.

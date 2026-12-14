@@ -44,6 +44,7 @@ type PublicUrls = ApplicationUrlMap & {
   readonly app?: string
   readonly api?: string
   readonly basePath?: string
+  readonly canonicalOrigin?: string
 }
 
 function validatePublicUrl(value: string, mount: string): string {
@@ -58,6 +59,20 @@ function validatePublicUrl(value: string, mount: string): string {
 
 /** Applications own env reads. Mounted builds share one public browser origin. */
 export function resolvePublicUrls(app: SwasthoLinkAppKey, values: PublicUrls) {
+  if (values.canonicalOrigin !== undefined) {
+    const webUrl = validatePublicUrl(values.canonicalOrigin, "")
+    const basePath = app === "web" ? "" : "/" + app
+    return {
+      appUrl: webUrl + basePath,
+      webUrl,
+      accountUrl: webUrl + "/account",
+      portalUrl: webUrl + "/portal",
+      providerUrl: webUrl + "/provider",
+      adminUrl: webUrl + "/admin",
+      apiUrl: webUrl,
+      basePath,
+    } as const
+  }
   const basePath = values.basePath || ""
   const mounted =
     Boolean(basePath) ||
@@ -66,16 +81,13 @@ export function resolvePublicUrls(app: SwasthoLinkAppKey, values: PublicUrls) {
     mounted && key !== "web" && key !== "api" ? "/" + key : ""
   if (basePath !== mount(app)) throw new Error("Incorrect public base path")
 
-  const webUrl = validatePublicUrl(
-    values.web || (mounted ? "http://localhost:8080" : "http://localhost:3000"),
-    ""
-  )
+  const webUrl = validatePublicUrl(values.web || "http://localhost:3000", "")
   function resolve(key: keyof typeof localPorts) {
     const expected = webUrl + mount(key)
     const fallback = mounted ? expected : "http://localhost:" + localPorts[key]
     const url = validatePublicUrl(values[key] || fallback, mount(key))
     if (mounted && url !== expected)
-      throw new Error("Inconsistent gateway origins")
+      throw new Error("Inconsistent public application origins")
     return url
   }
 

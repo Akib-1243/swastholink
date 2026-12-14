@@ -1,6 +1,6 @@
 # Intelligence service
 
-Phase 00 runs one private Uvicorn worker. Laravel owns business authorization and data. This service has no database, permanent storage credentials, live provider, or clinical write routes. Use synthetic data only.
+Phase 00 runs one private Uvicorn worker. Laravel owns business authorization and data. The running service has no connected database, permanent storage credentials, live provider, or clinical write routes. A pgvector adapter and SQL schema are present but not wired or live-tested. Use synthetic data only.
 
 ## Run locally
 
@@ -35,3 +35,7 @@ uv export --locked --no-dev --no-hashes --no-annotate --no-header --no-emit-proj
 ```
 
 The private OpenAPI snapshot describes the maximum supported surface including the opt-in fixture. Tests compare it against the registered routes. The lockfile controls installation. The exported requirements file is for compatibility and auditing.
+
+## Vector persistence candidate
+
+See `app/integrations/vector_store/pgvector.py` and `scripts/pgvector-schema.sql`. Run the migration only on an isolated database with an authorized migration owner. The adapter does not establish authorization or connect to a database; the caller supplies a locked DB-API driver and authorized scope. `python -m unittest discover -s tests/integration -p test_vector_store.py -v` verifies the adapter's parameterization and scope using mocks. Do not enable production AI until the driver, ingestion, consent recheck and model integration pass.

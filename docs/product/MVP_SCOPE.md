@@ -71,7 +71,6 @@ swastholink/
 ├── docs/
 ├── tests/
 ├── .github/
-├── compose.yaml
 ├── package.json
 ├── pnpm-workspace.yaml
 ├── pnpm-lock.yaml
@@ -79,7 +78,7 @@ swastholink/
 └── README.md
 ```
 
-Target excludes developer app, n8n, locale/i18n packages and locale route prefixes. Root infrastructure/ and scripts/ are excluded from the recommended target per latest preference; existing runtime references must be migrated to owning apps/services, root Compose or test tooling before removal. The inspected archive documentation still retains infrastructure for compatibility. Do not claim removal has been executed. PostgreSQL, Redis and worker processes are supporting runtime components, not additional product services.
+Target excludes developer app, n8n, locale/i18n packages and locale route prefixes. Root infrastructure/ and scripts/ are excluded from the recommended target per latest preference; existing runtime references must be migrated to owning apps/services, native development or test tooling before removal. The inspected archive documentation still retains infrastructure for compatibility. Do not claim removal has been executed. PostgreSQL, Redis and worker processes are supporting runtime components, not additional product services.
 
 ## 5. Frontend feature scope
 
@@ -222,7 +221,7 @@ Demo flow: authorize a simulated system connection; submit a synthetic bundle; v
 
 Design and implement endpoints from actual use cases, then synchronize OpenAPI, contracts, client exports and feature integrations. Public search supports allowlisted filters and sorts, bounded pagination and public-only fields. Private endpoints resolve identity server-side, scope queries before access, enforce object-level policies and consent, validate input, and return normalized safe errors. Mutations require appropriate transactional/idempotency behavior. Do not invent client endpoints merely to fill the 47-module tree.
 
-Local proposed ports: web 3000, account 3001, portal 3002, provider 3003, admin 3004, API 8000, AI 8001 (private). Verify against Compose before running. Keep secrets server-only, use explicit origins and safe session configuration, and configure authenticated responses to avoid shared caching. Use the root pnpm/Turbo workspace and nested TypeScript/ESLint package exports; reconcile lockfile and CI.
+Local proposed ports: web 3000, account 3001, portal 3002, provider 3003, admin 3004, API 8000, AI 8001 (private). Verify against native app scripts and environment templates before running. Keep secrets server-only, use explicit origins and safe session configuration, and configure authenticated responses to avoid shared caching. Use the root pnpm/Turbo workspace and nested TypeScript/ESLint package exports; reconcile lockfile and CI.
 
 ## 12. Hackathon demonstration script
 

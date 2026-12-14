@@ -1,8 +1,6 @@
 <?php
 
 return [
-    'require_gateway' => env('APP_ENV', 'production') === 'production' || env('REQUIRE_GATEWAY', false),
-    'gateway_shared_secret' => env('GATEWAY_SHARED_SECRET'),
     'release' => env('RELEASE_SHA', env('RENDER_GIT_COMMIT', 'local')),
 
     /*

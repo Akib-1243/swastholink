@@ -1,12 +1,12 @@
 # SwasthoLink — Authentication
 
-**Status:** Proposed implementation specification, not proof of implementation. Existing approved decisions take precedence; unresolved items require reconciliation before release.
+**Status:** Specification; implementation and release evidence are tracked separately.
 
-**Scope guard:** This guideline elaborates the supplied [master documentation](../../README.md). It does not authorize changes to existing routes, features, schemas or architecture. Unresolved choices require explicit reconciliation.
+## Current implementation and target
 
-## Approved direction; physical mechanism gated
+Laravel is the identity authority. The current source uses the native `web` guard, framework database sessions and CSRF middleware (not Sanctum). All applications share one browser origin. The session cookie is `swastholink-session`, encrypted session storage is enabled, and hosted cookies are Secure, HttpOnly, host-only, SameSite=Lax, path `/`. The browser SDK obtains a CSRF token from `/api/v1/auth/csrf` and sends `X-CSRF-TOKEN` with credentialed requests. The framework's readable CSRF cookie is separate from the HttpOnly session cookie. SSR forwards only the selected session cookie and validated request ID to the configured API origin; missing configuration fails closed for protected flows.
 
-Laravel is identity authority. Use one centralized Laravel-owned opaque server-side session at app.swastholink.workers.dev; PostgreSQL-backed compatible session storage, Secure HttpOnly host-only cookie with path / and SameSite Lax candidate. Existing user_sessions digest contract and account_tokens handoff remain intact. Native framework session storage versus existing custom digest mechanism must be reconciled against actual source and schema before implementation; do not add duplicate stores or remove handoff routes/workflows. Server adapters/BFF may remain where existing functionality requires them. Avoid broad parent-domain cookies and browser localStorage tokens. Account login verifies password with Laravel-supported adaptive hash; rotate session at login and privilege change. CSRF protection required for cookie-authenticated writes, exact-origin checks and SameSite appropriate to flow. No second auth provider without ADR.
+Keep one session authority. Preserve existing handoff and token contracts; candidate `user_sessions` and `account_tokens` schema definitions do not mandate a second active session store. Rotate sessions on login and applicable privilege changes, enforce CSRF and validate safe redirects. Complete cross-app session, token and revocation behavior must be verified. No separate identity provider or browser-local-storage access tokens.
 
 ## Flows
 
@@ -37,3 +37,7 @@ All five apps resolve current Laravel session; no separate identity provider or 
 The MVP schema introduction explicitly treats `user_sessions` and `account_tokens` as target alternatives to framework storage, not a mandate for duplicate stores. Preserve both documented definitions and existing workflows; inspect migrations, guards, session driver, token consumers, reset and handoff implementations before selecting the physical adapter. Record which store is authoritative and how existing contracts map to it. Do not implement two independent active session authorities or discard account-token purposes. Centralized Laravel identity and one opaque host-only browser session remain the approved direction. If existing handoff is necessary, retain its one-time state-bound server exchange and replay protection; do not add a second login authority. If compatibility requires a protected schema or operation change, block and request approval.
 
 Test login in Account and protected navigation to Portal, server-side cookie forwarding, session rotation, CSRF including login/logout, expiry, account suspension, cross-app logout and concurrent revocation. Browser UI guards do not establish authorization. Candidate timing values remain candidates until tested; existing contract semantics take precedence.
+
+## Native routing migration status
+
+Native routing uses existing Laravel session authentication, not shared origin credentials. Treat every frontend and API origin as public. SSR forwards only the validated session cookie and correlation ID to its fixed configured API origin. Missing server API configuration fails closed for protected workflows. Retain CSRF, session rotation/revocation, role/patient/workspace restrictions, no-store and independent service credentials. Before hosted release verify direct-origin requests, forged headers, full browser cookie/redirect behavior and all existing authorization tests. See [deployment](../development/DEPLOYMENT_GUIDE.md).

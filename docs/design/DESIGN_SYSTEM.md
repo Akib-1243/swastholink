@@ -1,8 +1,6 @@
 # SwasthoLink — Design System
 
-**Status:** Proposed implementation specification, not proof of implementation. Existing approved decisions take precedence; unresolved items require reconciliation before release.
-
-**Scope guard:** This guideline elaborates the supplied [master documentation](../../README.md). It does not authorize changes to existing routes, features, schemas or architecture. Unresolved choices require explicit reconciliation.
+**Status:** Specification; implementation and release evidence are tracked separately.
 
 ## Visual foundation
 
@@ -19,7 +17,3 @@ Buttons indicate loading and disabled; prevent duplicate submissions. Tables sup
 ## D19 — approved direction
 
 Retain existing shadcn/Radix-compatible primitives, Tailwind, Lucide, shared tokens, light/dark themes and approved Homepage Premium Concept B. Existing Search Concept A remains pending. Responsive layouts and WCAG 2.2 AA are design targets, not measured certification. Do not redesign existing page scope or introduce new libraries without need.
-
-## v1.1 engineering alignment
-
-Follow the [F01–F12 gate register](../../README.md) and approved D01–D20 baseline. Preserve the existing specification above, including all feature, route, schema and design boundaries. Reconcile actual consumers and contracts before changes; unresolved compatibility is a blocker, not authority to expand scope. No implementation evidence is asserted by this refinement.

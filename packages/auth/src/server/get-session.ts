@@ -13,7 +13,10 @@ import {
 } from "@swastholink/contracts"
 
 import { AuthError } from "../errors"
-import { serverRequestContext, type ServerRequestOptions } from "./gateway"
+import {
+  serverRequestContext,
+  type ServerRequestOptions,
+} from "./request-context"
 import { isSessionExpired } from "../session/expiration"
 
 export interface GetSessionOptions extends ServerRequestOptions {

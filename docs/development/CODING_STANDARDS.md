@@ -1,8 +1,6 @@
 # SwasthoLink — Coding Standards
 
-**Status:** Proposed implementation specification, not proof of implementation. Existing approved decisions take precedence; unresolved items require reconciliation before release.
-
-**Scope guard:** This guideline elaborates the supplied [master documentation](../../README.md). It does not authorize changes to existing routes, features, schemas or architecture. Unresolved choices require explicit reconciliation.
+**Status:** Specification; implementation and release evidence are tracked separately.
 
 ## Conventions
 
@@ -23,7 +21,3 @@ For a documentation-only task, the vertical-slice implementation sequence does n
 ## D03–D05/D10 — approved engineering refinements
 
 Keep existing module and package names and exports; use native Laravel layering and Next feature-oriented components without empty folders or blanket abstractions. Verify import graph, lockfiles and server/client exports. Preserve exact wire contracts and route inventory. No extra CRUD, no duplicate client, no client-only authorization, no hidden fallback authentication. Apply mount compatibility without double prefixes.
-
-## v1.1 engineering alignment
-
-Follow the [F01–F12 gate register](../../README.md) and approved D01–D20 baseline. Preserve the existing specification above, including all feature, route, schema and design boundaries. Reconcile actual consumers and contracts before changes; unresolved compatibility is a blocker, not authority to expand scope. No implementation evidence is asserted by this refinement.

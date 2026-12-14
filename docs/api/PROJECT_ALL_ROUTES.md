@@ -1,5 +1,7 @@
 # SwasthoLink — Full Project Route Registry
 
+**Historical full-project reference:** not the MVP runtime inventory or a deployment requirement. Use the corresponding MVP document and actual source for current implementation.
+
 Revision: 2026-12-14 | Status: proposed route contract + static source inventory; not a runtime route list.
 
 Sources: PROJECT_IDEA.md, MVP_SCOPE.md, swastholink-mvp-complete-structure.zip (current MVP), swastholink-complete-full-and-mvp.zip (historical full scaffold and full-inventory.json). No repository code changed. Full scaffold is not an approved replacement for the current MVP.
@@ -16,7 +18,7 @@ Sources: PROJECT_IDEA.md, MVP_SCOPE.md, swastholink-mvp-complete-structure.zip (
 | API      | https://api.swastholink.com      | Laravel /api/v1 |
 | AI       | Private service origin           | FastAPI /v1     |
 
-Full-project origins below are historical illustrative topology; the active MVP uses the single origin `https://app.swastholink.workers.dev` with application mounts. See MVP_ROUTES.md for active routing. Origins are illustrative, not verified DNS. No locale prefix, developer app, or n8n. Next.js route groups are omitted from URLs. `[param]` is App Router notation; `{param}` is API notation. Pages use GET navigation (HEAD handled by framework where supported); form actions call API methods, not POST page URLs. All paths below are relative to their own origin.
+Full-project origins below are historical illustrative topology; the active MVP uses the single origin `https://swastholink.vercel.app` with application mounts. See MVP_ROUTES.md for active routing. Origins are illustrative, not verified DNS. No locale prefix, developer app, or n8n. Next.js route groups are omitted from URLs. `[param]` is App Router notation; `{param}` is API notation. Pages use GET navigation (HEAD handled by framework where supported); form actions call API methods, not POST page URLs. All paths below are relative to their own origin.
 
 ## 2. Application route inventory
 

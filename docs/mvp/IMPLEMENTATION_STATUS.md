@@ -1,35 +1,20 @@
 # SwasthoLink — Implementation Status
 
-**Status:** Proposed implementation specification, not proof of implementation. Existing approved decisions take precedence; unresolved items require reconciliation before release.
+**Current delivery: native-only MVP candidate, not a verified release.**
 
-## Evidence baseline
+| Area          | Current evidence                                                                                                                                       | Remaining gates                                                                  |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| Repository    | 190 existing page files preserved; inventory tests pass                                                                                                | Full frontend builds and functional E2E                                          |
+| Routing       | Fixed native base paths, canonical URL resolver, Web rewrites                                                                                          | Full builds, mounted assets/redirects and hosted routing                         |
+| Auth          | Native Laravel web guard, CSRF and SSR cookie narrowing; explicit hosted cookie flags and CORS; opt-in trusted proxies                                 | Full Laravel and browser tests, direct-origin verification                       |
+| PostgreSQL    | Neon external connection/CA guidance; `neondb` and `swastholink_api` hosted defaults; bootstrap, guarded grants and read-only SQL check prepared       | Real Neon roles, migrations and TLS                                              |
+| R2            | Private S3 transport; create-only writes, private cache metadata, MD5/SHA-256 verification, replay compatibility; 19 standalone contract checks passed | Live synthetic R2 transport check, Laravel storage/retention/authorization tests |
+| AI            | pgvector scoped adapter and SQL, 9 mock tests pass                                                                                                     | Locked driver, real SQL, document authorization, OCR/embeddings/model/RAG        |
+| Cleanup       | Native-only archive; obsolete deployment/orchestration and shared origin credentials removed                                                           | Verify direct-origin security and complete browser integration before release    |
+| Documentation | README and documentation index aligned to current MVP                                                                                                  | Keep reconciled with actual future release                                       |
 
-The original documentation references source archive `swastholink-mvp-complete-structure.zip`. Its embedded structure-verification.json was reported to contain 2,789 files, five apps, seven workspace packages, 13 API domains, 47 module boundaries, eight AI features and 179 page files. The report indicates standalone TypeScript typecheck, Python syntax and JSON/YAML parsing passed in earlier work; full build not run. Those historical checks are not rerun here; the referenced source archive was not inspected in this documentation-only revision. The supplied route registry lists health and local opt-in synthetic discovery as source-declared; business routes largely disabled.
+The actual Laravel migrations and registered routes are a subset of the proposed business inventory; multiple document, healthcare and AI modules are scaffolds. Do not equate 190 page files with 190 working routes or 62 proposed tables with physical tables. Use only synthetic data. See [verification evidence](../development/VERIFICATION_REPORT.md) for precise results.
 
-| Area             | Current evidence                                     | Next evidence                          |
-| ---------------- | ---------------------------------------------------- | -------------------------------------- |
-| Apps             | Source page paths, not verified functionality        | production builds and E2E              |
-| Packages         | Refactored/scaffolded SDK/auth/contracts/permissions | installed workspace typecheck/test     |
-| API              | health/demo source declarations                      | runtime route:list and business tests  |
-| Database         | proposed 62/240 business tables                      | migrations against PostgreSQL          |
-| Auth             | fail-closed; authority pending                       | real session and security tests        |
-| AI               | feature boundaries and private health                | validated request and evaluation       |
-| Interoperability | structural boundaries                                | synthetic import with provenance       |
-| UI               | homepage B design approved, search pending           | approved page designs + implementation |
-| Deployment       | configuration exists                                 | actual clean build/start               |
+## Native CI and database configuration
 
-## Status vocabulary
-
-Planned = specification only; scaffolded = files/boundaries; implemented = code exists; verified = reproducible tests; released = deployed with release evidence. Never equate count of folders with progress. Record per route/module: owner, status, commit, test command, result, blockers and date. Historical counts and statements preserved in original documents; conflicts require reconciliation.
-
-## 2026-12-14 engineering approval (documentation only)
-
-D01–D20 approved planning direction with single-origin app.swastholink.workers.dev. Account namespace shown configured; no Worker, hosting, application, session, schema or runtime checks performed in this revision. Prior reported implementation evidence remains historical. Exact dependency locks, physical sessions/handoff, Redis dependency, mount compatibility, hosting eligibility, model configuration and operational gates remain unverified. Do not promote any implementation status.
-
-## v1.1 status
-
-F01–F12 documentation refinement approved and applied. All corresponding implementation gates remain open/not tested; see [README](../../README.md). Historical archive findings above are not rerun or promoted. No source changes, migrations, builds, provider verification, runtime tests or deployments performed in this edition.
-
-## Approved MVP refinement (2026-12-14)
-
-The latest approved scope is exactly 190 frontend page files (179 original + 11 approved R01–R10 additions), original 13 Laravel domains / 47 modules, 8 FastAPI features, 62 business-table definitions and 190 Laravel + 9 FastAPI business-operation baseline. Backend supporting operations may be retained when necessary; see root API_INVENTORY.md. Dedicated demo endpoints, pages, Compose overlay and default demo accounts are excluded. Historical full-project inventories are reference only. This approved change supersedes conflicting earlier demo or blanket no-removal instructions for the explicitly reconciled files. Consult FIXING_REPORT.md, ROUTE_INVENTORY.md and VERIFICATION_REPORT.md for actual evidence; planned or scaffolded functionality is not complete.
+The candidate includes the final GitHub CI workflow and restricted Laravel and AI database role scripts. No developer database access integration is required. Database provisioning, GitHub workflow execution, AI runtime wiring, direct-origin application-security verification and live cloud checks remain unverified or incomplete. See [verification](../development/VERIFICATION_REPORT.md).

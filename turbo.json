@@ -1,20 +1,32 @@
 {
   "$schema": "https://turbo.build/schema.json",
   "ui": "stream",
-  "globalEnv": ["CI", "NODE_ENV"],
+  "globalEnv": ["CI", "NODE_ENV", "VERCEL", "VERCEL_ENV"],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
       "outputs": [".next/**", "!.next/cache/**", "dist/**"],
-      "env": ["NEXT_PUBLIC_*", "API_INTERNAL_URL"]
+      "env": [
+        "NEXT_PUBLIC_*",
+        "API_INTERNAL_URL",
+        "ACCOUNT_ORIGIN",
+        "PORTAL_ORIGIN",
+        "PROVIDER_ORIGIN",
+        "ADMIN_ORIGIN",
+        "API_ORIGIN"
+      ],
+      "passThroughEnv": ["SESSION_COOKIE"]
     },
     "dev": {
       "passThroughEnv": [
         "API_INTERNAL_URL",
-        "REQUIRE_GATEWAY",
-        "GATEWAY_SHARED_SECRET",
         "SESSION_COOKIE",
-        "NEXT_PUBLIC_*"
+        "NEXT_PUBLIC_*",
+        "ACCOUNT_ORIGIN",
+        "PORTAL_ORIGIN",
+        "PROVIDER_ORIGIN",
+        "ADMIN_ORIGIN",
+        "API_ORIGIN"
       ],
       "cache": false,
       "persistent": true
