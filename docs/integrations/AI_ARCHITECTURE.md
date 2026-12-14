@@ -1,8 +1,6 @@
 # SwasthoLink — AI Architecture
 
-**Status:** Proposed implementation specification, not proof of implementation. Existing approved decisions take precedence; unresolved items require reconciliation before release.
-
-**Scope guard:** This guideline elaborates the supplied [master documentation](../../README.md). It does not authorize changes to existing routes, features, schemas or architecture. Unresolved choices require explicit reconciliation.
+**Status:** Specification; implementation and release evidence are tracked separately.
 
 ## Eight MVP features
 
@@ -31,8 +29,12 @@ Synthetic cases for faithful report explanation, unknown/missing data, contradic
 
 ## D06 runtime guidelines
 
-FastAPI/Uvicorn, Pydantic and HTTPX with uv locks; no direct business DB or storage credential access. Minimal authorized input, validate source references against supplied set, treat documents as untrusted, recheck disclosure in Laravel. Initial deadline candidates: provider 15s, FastAPI 20s, Laravel 25s, browser 30s; concurrency 2 per instance with overall budget as needed. No unbounded queues/retries, no new vector DB or agent framework. Clearly label deterministic synthetic fallback and never invent a clinical result; core healthcare workflows survive AI outage. Verify model availability and usage terms before enabling external calls. Keep all eight feature and nine operation inventories intact.
+FastAPI/Uvicorn, Pydantic and HTTPX with uv locks; no direct arbitrary business DB or storage credential access; target restricted AI-only pgvector schema. Minimal authorized input, validate source references against supplied set, treat documents as untrusted, recheck disclosure in Laravel. Initial deadline candidates: provider 15s, FastAPI 20s, Laravel 25s, browser 30s; concurrency 2 per instance with overall budget as needed. No unbounded queues/retries, no new vector DB or agent framework. Clearly label deterministic synthetic fallback and never invent a clinical result; core healthcare workflows survive AI outage. Verify model availability and usage terms before enabling external calls. Keep all eight feature and nine operation inventories intact.
 
 ## F09 — model/provider selection gate
 
 Gemini remains the candidate, not a pinned or verified model. Record exact available model ID, SDK resolved version, terms for synthetic use, quota, input/output limits, timeout, actual cost exposure and structured output test before enabling live calls. If unavailable, use only the existing explicitly labelled deterministic synthetic fallback; never present it as a live model response. Preserve all existing AI operations and response contracts; reconcile mode and error fields before changing any contract. Verify source grounding, invalid output, timeout, provider failure, unauthorized context and Laravel disclosure recheck after revocation. No real healthcare data, autonomous writes or browser model key.
+
+## pgvector implementation status
+
+`services/ai/app/integrations/vector_store/pgvector.py` now implements a bounded DB-API adapter for parameterized chunk upserts, exact cosine retrieval filtered by authorized patient/document-version/model/dimension scope before ranking, and scoped deletion. `services/ai/scripts/pgvector-schema.sql` is an explicit migration-owner SQL script for the isolated `intelligence` schema in Neon. Nine mock-connection tests pass; neither the SQL nor a live database connection has been verified. No PostgreSQL driver exists in the current lock, and production AI remains disabled. Existing FastAPI routes expose health and explicitly local/testing synthetic evaluation only; business document/AI endpoints and clinical authorization models are not implemented. No OCR, live embeddings, RAG response generation, consent revocation wiring or source disclosure integration is claimed. A locked driver, authorized ingestion/retrieval contract, model adapter and full synthetic end-to-end verification are mandatory before enabling.

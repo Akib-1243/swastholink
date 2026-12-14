@@ -9,7 +9,7 @@ export default defineConfig({
   reporter: "list",
   use: {
     browserName: "chromium",
-    baseURL: "http://localhost:8080",
+    baseURL: process.env.TEST_ORIGIN || "http://localhost:3000",
     trace: "off",
     video: "off",
     screenshot: "off",

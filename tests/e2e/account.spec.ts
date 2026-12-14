@@ -1,7 +1,10 @@
 import { test, expect } from "@playwright/test"
 import { createRequire } from "node:module"
 
-const origin = "http://localhost:8080"
+const origin = process.env.TEST_ORIGIN || "http://localhost:3000"
+if (!["http://localhost:3000"].includes(origin)) {
+  throw new Error("Use only a disposable local synthetic-data test stack")
+}
 
 test("a synthetic user can sign in through the mounted account application", async ({
   page,

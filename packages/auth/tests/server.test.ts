@@ -1,9 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
-import {
-  acceptsGatewayRequest,
-  getSession,
-  serverRequestContext,
-} from "../src/server"
+import { getSession, serverRequestContext } from "../src/server"
 
 vi.mock("server-only", () => ({}))
 afterEach(() => {
@@ -36,19 +32,23 @@ const session = {
   ],
 }
 
-describe("gateway and server session", () => {
-  it("fails closed for missing, incorrect or malformed gateway credentials", () => {
-    expect(acceptsGatewayRequest(null, "false", undefined)).toBe(true)
-    expect(acceptsGatewayRequest(null, "true", undefined)).toBe(false)
-    expect(acceptsGatewayRequest("wrong", "true", "right")).toBe(false)
-    expect(acceptsGatewayRequest("right", "yes", "right")).toBe(false)
-    expect(acceptsGatewayRequest("right", "true", "right")).toBe(true)
-    expect(() =>
-      serverRequestContext({ apiUrl, requireGateway: "true" })
-    ).toThrow()
-    expect(() =>
-      serverRequestContext({ apiUrl: "http://localhost.example.test" })
-    ).toThrow()
+describe("server request context and session", () => {
+  it("rejects invalid API origins and forwards only the session cookie", () => {
+    for (const value of [
+      undefined,
+      "",
+      "http://localhost.example.test",
+      "https://api.example/path",
+      "https://user:secret@api.example",
+    ]) {
+      expect(() => serverRequestContext({ apiUrl: value })).toThrow()
+    }
+    expect(
+      serverRequestContext({
+        apiUrl,
+        cookieHeader: "tracking=x; swastholink-session=fixture",
+      }).headers
+    ).toEqual({ Cookie: "swastholink-session=fixture" })
   })
 
   it("isolates concurrent cookies and preserves workspace scope", async () => {
@@ -69,8 +69,6 @@ describe("gateway and server session", () => {
             "tracking=discard; swastholink-session=" +
             value +
             "; XSRF-TOKEN=discard",
-          requireGateway: "true",
-          gatewaySecret: "origin-key",
           requestId: "40871151-72b9-46ad-b481-faa695b26d49",
         })
       )
@@ -85,7 +83,7 @@ describe("gateway and server session", () => {
       ["provider.enter"],
       [],
     ])
-    expect(calls[0]?.get("X-Gateway-Secret")).toBe("origin-key")
+    expect(calls[0]?.get("Authorization")).toBeNull()
     expect(calls[0]?.get("X-Request-ID")).toBe(
       "40871151-72b9-46ad-b481-faa695b26d49"
     )

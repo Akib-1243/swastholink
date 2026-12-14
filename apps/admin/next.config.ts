@@ -1,10 +1,9 @@
 import type { NextConfig } from "next"
 const isProduction = process.env.NODE_ENV === "production"
-const basePath = process.env.NEXT_PUBLIC_BASE_PATH || undefined
 const config: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
-  ...(basePath ? { basePath } : {}),
+  basePath: "/admin",
   transpilePackages: [
     "@swastholink/ui",
     "@swastholink/contracts",

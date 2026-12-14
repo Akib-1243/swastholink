@@ -1,6 +1,6 @@
 # SwasthoLink — Api Contracts
 
-**Status:** Proposed implementation specification, not proof of implementation. Existing approved decisions take precedence; unresolved items require reconciliation before release.
+**Status:** Specification; implementation and release evidence are tracked separately.
 
 ## Contract policy
 

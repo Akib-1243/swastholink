@@ -1,8 +1,6 @@
 # SwasthoLink — Authorization
 
-**Status:** Proposed implementation specification, not proof of implementation. Existing approved decisions take precedence; unresolved items require reconciliation before release.
-
-**Scope guard:** This guideline elaborates the supplied [master documentation](../../README.md). It does not authorize changes to existing routes, features, schemas or architecture. Unresolved choices require explicit reconciliation.
+**Status:** Specification; implementation and release evidence are tracked separately.
 
 ## Decision algorithm
 
@@ -33,6 +31,6 @@ Capabilities use explicit action names, e.g. proposed `clinical.encounter.create
 
 RBAC capabilities plus ABAC current attributes and ReBAC relationships; consent remains independent. Scope before filtering/pagination/counts, current primary authority for revocation, no universal administrator bypass. Workspace selection is request context, not a grant. Current resource and field authorization on every protected disclosure; UI permissions are hints only. No new roles or capabilities inferred from this guideline.
 
-## v1.1 engineering alignment
+## Deployment migration and AI scope
 
-Follow the [F01–F12 gate register](../../README.md) and approved D01–D20 baseline. Preserve the existing specification above, including all feature, route, schema and design boundaries. Reconcile actual consumers and contracts before changes; unresolved compatibility is a blocker, not authority to expand scope. No implementation evidence is asserted by this refinement.
+Same-origin routing is not authorization. Laravel remains authority for every business operation; UI guards and CORS are not access control. Do not retire the existing direct-origin protection until end-to-end security tests pass. The pgvector adapter requires explicit patient and document-version scope from an authorized Laravel caller, filters before ranking, and does not establish consent by itself. Recheck access before disclosing results; no browser route to FastAPI.

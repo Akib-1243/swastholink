@@ -18,7 +18,7 @@ const STATIC_ROUTES = [
 ] as const
 
 export default function sitemap() {
-  const base = process.env.NEXT_PUBLIC_WEB_URL ?? "http://localhost:3000"
+  const base = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"
   const lastModified = new Date()
   return STATIC_ROUTES.map((route) => ({
     url: `${base}${route}`,
