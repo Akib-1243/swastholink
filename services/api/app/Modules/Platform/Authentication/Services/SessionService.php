@@ -7,7 +7,6 @@ namespace App\Modules\Platform\Authentication\Services;
 use App\Modules\Platform\Authorization\Services\CapabilityResolver;
 use App\Modules\Platform\Identity\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 final class SessionService
@@ -22,12 +21,6 @@ final class SessionService
         if (! is_string($handle) || ! Str::isUuid($handle)) {
             $handle = (string) Str::uuid();
             $request->session()->put('revocation_handle', $handle);
-        }
-
-        if (config('session.driver') === 'database') {
-            DB::table((string) config('session.table', 'sessions'))
-                ->where('id', $request->session()->getId())
-                ->update(['revocation_handle' => $handle]);
         }
 
         return $handle;

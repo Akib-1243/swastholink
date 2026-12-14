@@ -160,9 +160,7 @@ export default function SecuritySessionsPage() {
         }
       />
 
-      {banner ? (
-        <StatusBanner tone={banner.tone} title={banner.title} />
-      ) : null}
+      {banner ? <StatusBanner tone={banner.tone} title={banner.title} /> : null}
 
       {needsConfirm ? (
         <Card>
@@ -261,7 +259,9 @@ export default function SecuritySessionsPage() {
                     </div>
                     <Badge
                       variant={
-                        event.outcome === "success" ? "secondary" : "destructive"
+                        event.outcome === "success"
+                          ? "secondary"
+                          : "destructive"
                       }
                     >
                       {event.outcome}

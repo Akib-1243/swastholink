@@ -25,7 +25,10 @@ export function sanitizeReturnUrl(
   if (value.startsWith("/")) {
     try {
       const parsed = new URL(value, "https://return.swastholink.invalid")
-      if (parsed.origin !== "https://return.swastholink.invalid") {
+      if (
+        parsed.origin !== "https://return.swastholink.invalid" ||
+        parsed.pathname.startsWith("//")
+      ) {
         return fallback
       }
       return `${parsed.pathname}${parsed.search}${parsed.hash}`
@@ -40,7 +43,11 @@ export function sanitizeReturnUrl(
 
   try {
     const parsed = new URL(value)
-    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+    if (
+      (parsed.protocol !== "http:" && parsed.protocol !== "https:") ||
+      parsed.username ||
+      parsed.password
+    ) {
       return fallback
     }
     const normalizedAllowed = allowedOrigins

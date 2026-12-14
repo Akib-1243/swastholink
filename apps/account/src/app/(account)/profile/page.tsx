@@ -93,7 +93,11 @@ export default function ProfilePage() {
               Used across your SwasthoLink account and workspaces.
             </CardDescription>
           </CardHeader>
-          <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-6">
+          <form
+            onSubmit={handleSubmit}
+            noValidate
+            className="flex flex-col gap-6"
+          >
             <CardContent className="space-y-4">
               {saved ? (
                 <StatusBanner tone="success" title="Profile saved." />

@@ -9,7 +9,7 @@ import {
   CardTitle,
 } from "@swastholink/ui/components/card"
 import { Badge } from "@swastholink/ui/components/badge"
-import { routes } from "@/lib/routes"
+import { accountPath, routes } from "@/lib/routes"
 
 const options = [
   {
@@ -62,7 +62,11 @@ export default function OnboardingAccountTypePage() {
               <CardDescription>{option.description}</CardDescription>
             </CardHeader>
             <CardContent>
-              <ButtonLink href={option.href} className="w-full" size="sm">
+              <ButtonLink
+                href={accountPath(option.href)}
+                className="w-full"
+                size="sm"
+              >
                 {option.cta}
               </ButtonLink>
             </CardContent>
@@ -70,7 +74,11 @@ export default function OnboardingAccountTypePage() {
         ))}
       </div>
       <div className="text-center">
-        <ButtonLink href={routes.account.overview} variant="ghost" size="sm">
+        <ButtonLink
+          href={accountPath(routes.account.overview)}
+          variant="ghost"
+          size="sm"
+        >
           Skip for now and go to overview
         </ButtonLink>
       </div>

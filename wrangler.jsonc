@@ -4,14 +4,15 @@
   "main": "gateway.ts",
   "compatibility_date": "2026-12-01",
   "observability": {
-    "enabled": true
+    "enabled": false,
   },
   "vars": {
+    "PUBLIC_ORIGIN": "https://swastholink-gateway.example.workers.dev",
     "WEB_ORIGIN": "https://swastholink-web.vercel.app",
     "ACCOUNT_ORIGIN": "https://swastholink-account.vercel.app",
     "PORTAL_ORIGIN": "https://swastholink-portal.vercel.app",
     "PROVIDER_ORIGIN": "https://swastholink-provider.vercel.app",
     "ADMIN_ORIGIN": "https://swastholink-admin.vercel.app",
-    "API_ORIGIN": "https://swastholink-api.onrender.com"
-  }
+    "API_ORIGIN": "https://swastholink-api.onrender.com",
+  },
 }

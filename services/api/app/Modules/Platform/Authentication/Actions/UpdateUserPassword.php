@@ -24,6 +24,8 @@ final class UpdateUserPassword
         $nextEpoch = ((int) $user->session_epoch) + 1;
 
         DB::transaction(function () use ($user, $password, $nextEpoch, $currentSessionId): void {
+            $current = User::query()->lockForUpdate()->findOrFail($user->id);
+            abort_if($current->status !== 'active' || $current->session_epoch !== $user->session_epoch, 409);
             $user->update([
                 'password' => $password,
                 'session_epoch' => $nextEpoch,

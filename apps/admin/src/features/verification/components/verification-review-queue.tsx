@@ -67,10 +67,7 @@ export function VerificationReviewQueue({
     setPendingId(id)
     setBanner(null)
     try {
-      await apiClient.platform.verification.approve(
-        id,
-        "verified_by_reviewer"
-      )
+      await apiClient.platform.verification.approve(id, "verified_by_reviewer")
       setBanner({ tone: "success", title: "Verification request approved." })
       reload()
     } catch (err) {
@@ -90,10 +87,7 @@ export function VerificationReviewQueue({
     setPendingId(id)
     setBanner(null)
     try {
-      await apiClient.platform.verification.reject(
-        id,
-        "insufficient_evidence"
-      )
+      await apiClient.platform.verification.reject(id, "insufficient_evidence")
       setBanner({ tone: "success", title: "Verification request rejected." })
       reload()
     } catch (err) {
@@ -112,9 +106,7 @@ export function VerificationReviewQueue({
   return (
     <div className="mx-auto max-w-5xl space-y-6 p-4 md:p-6">
       <PageHeader title={title} description={description} />
-      {banner ? (
-        <StatusBanner tone={banner.tone} title={banner.title} />
-      ) : null}
+      {banner ? <StatusBanner tone={banner.tone} title={banner.title} /> : null}
       {loading ? (
         <Skeleton className="h-48 w-full rounded-xl" />
       ) : error ? (

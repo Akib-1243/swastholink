@@ -22,10 +22,184 @@
           }
         }
       }
+    },
+    "/health/live": {
+      "get": {
+        "summary": "Live",
+        "operationId": "live_health_live_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProbeResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "summary": "Ready",
+        "operationId": "ready_health_ready_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProbeResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProbeResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/evaluations": {
+      "post": {
+        "summary": "Run Evaluation",
+        "description": "Check a fixed synthetic fixture, without accepting prompts or patient data.",
+        "operationId": "evaluateSyntheticSource",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EvaluationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvaluationResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "413": {
+            "description": "Body too large",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "415": {
+            "description": "Unsupported media type",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "422": {
+            "description": "Invalid fixture",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "429": {
+            "description": "Capacity exhausted",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "502": {
+            "description": "Invalid provider result",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "503": {
+            "description": "Unavailable",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "504": {
+            "description": "Deadline exceeded",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
     }
   },
   "components": {
     "schemas": {
+      "EvaluationRequest": {
+        "properties": {
+          "fixture": {
+            "type": "string",
+            "const": "synthetic-source-check",
+            "title": "Fixture"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "fixture"
+        ],
+        "title": "EvaluationRequest"
+      },
+      "EvaluationResult": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "const": "synthetic",
+            "title": "Mode"
+          },
+          "result": {
+            "type": "string",
+            "const": "passed",
+            "title": "Result"
+          },
+          "sources": {
+            "items": {
+              "type": "string",
+              "const": "synthetic:alpha"
+            },
+            "type": "array",
+            "maxItems": 1,
+            "minItems": 1,
+            "title": "Sources"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mode",
+          "result",
+          "sources"
+        ],
+        "title": "EvaluationResult"
+      },
       "HealthResponse": {
         "properties": {
           "status": {
@@ -37,6 +211,30 @@
         },
         "type": "object",
         "title": "HealthResponse"
+      },
+      "ProbeResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "live",
+              "ready",
+              "unavailable"
+            ],
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "ProbeResponse"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "scheme": "bearer"
       }
     }
   }

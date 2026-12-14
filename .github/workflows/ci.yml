@@ -3,19 +3,19 @@ name: CI
   push:
     branches:
       - main
-      - develop
+  workflow_call: {}
   pull_request: {}
   workflow_dispatch: {}
 permissions:
   contents: read
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: verification-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 jobs:
   frontend:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: ./.github/actions/setup-node
@@ -40,17 +40,8 @@ jobs:
           --health-interval 5s
           --health-timeout 3s
           --health-retries 20
-      redis:
-        image: redis:7-alpine
-        ports:
-          - 6379:6379
-        options: >-
-          --health-cmd "redis-cli ping"
-          --health-interval 5s
-          --health-timeout 3s
-          --health-retries 20
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: ./.github/actions/setup-php
@@ -61,14 +52,13 @@ jobs:
           # Generate a runner-local key; never copy local or production config.
           cat <<'EOF' > services/api/.env
           APP_ENV=testing
+          APP_KEY=
           DB_CONNECTION=pgsql
           DB_HOST=127.0.0.1
           DB_PORT=5432
           DB_DATABASE=swastholink_test
           DB_USERNAME=swastholink
           DB_PASSWORD=test_password
-          REDIS_HOST=127.0.0.1
-          REDIS_PORT=6379
           CACHE_STORE=array
           QUEUE_CONNECTION=sync
           SESSION_DRIVER=database
@@ -76,7 +66,20 @@ jobs:
           cd services/api
           php artisan key:generate --force
       - run: composer --working-dir=services/api exec -- pint --test
-      - run: composer --working-dir=services/api test
+      - name: Verify clean migration, upgrade and PostgreSQL integration
+        env:
+          APP_ENV: testing
+          DB_CONNECTION: pgsql
+          DB_HOST: 127.0.0.1
+          DB_DATABASE: swastholink_test
+          DB_USERNAME: swastholink
+          DB_PASSWORD: test_password
+        working-directory: services/api
+        run: |
+          php artisan migrate --force
+          php artisan migrate:rollback --step=1 --force
+          php artisan migrate --force
+          composer test
       - name: Required static analysis gate
         run: |
           if [ ! -x services/api/vendor/bin/phpstan ]; then
@@ -88,10 +91,55 @@ jobs:
   ai:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: ./.github/actions/setup-python
-      - run: uv run --project services/ai --extra dev ruff check services/ai
-      - run: uv run --project services/ai --extra dev mypy services/ai/app
-      - run: uv run --project services/ai --extra dev pytest services/ai/tests
+      - run: uv run --locked --project services/ai --extra dev ruff check services/ai
+      - run: uv run --locked --project services/ai --extra dev mypy services/ai/app
+      - run: uv run --locked --project services/ai --extra dev pytest services/ai/tests
+      - run: uv run --locked --project services/ai --extra dev pip-audit --strict -r services/ai/requirements.txt
+  boundaries:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # v0.35.0
+        with:
+          scan-type: fs
+          scanners: secret
+          exit-code: "1"
+  stack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      COMPOSE_FILE: compose.yaml:compose.demo.yaml
+      COMPOSE_PROJECT_NAME: slci
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ./.github/actions/setup-node
+      - name: Generate ephemeral synthetic demo credentials
+        run: |
+          echo "APP_KEY=base64:$(openssl rand -base64 32)" >> "$GITHUB_ENV"
+          for key in POSTGRES_PASSWORD DB_RUNTIME_PASSWORD GATEWAY_SHARED_SECRET AI_SERVICE_TOKEN AI_HEALTH_PROBE_TOKEN; do
+            echo "$key=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+          done
+      - name: Verify production images and two replicas
+        run: |
+          docker compose config --quiet
+          docker compose build api ai
+          for app in web account portal provider admin; do docker compose build "$app"; done
+          docker compose up -d --no-build --wait --wait-timeout 120
+          docker compose exec -T api php artisan ai:evaluate
+          pnpm test:recovery
+          pnpm test:stack
+          pnpm exec playwright install --with-deps chromium --only-shell
+          pnpm test:browser
+      - uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # v0.35.0
+        with:
+          image-ref: slci-laravel:local
+          scanners: vuln
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"
+      - if: always()
+        run: docker compose down --volumes

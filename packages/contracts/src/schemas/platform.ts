@@ -103,4 +103,3 @@ export const createMembershipInputSchema = z.object({
 export const revokeMembershipInputSchema = z.object({
   reasonCode: z.string().trim().min(1).max(64),
 })
-

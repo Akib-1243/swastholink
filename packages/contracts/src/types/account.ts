@@ -1,9 +1,8 @@
+import { z } from "zod"
 import type { IsoTimestamp } from "../common/timestamps"
 
 export type AccountParticipationKind =
-  | "patient"
-  | "professional"
-  | "organization"
+  "patient" | "professional" | "organization"
 
 export interface AccountIdentity {
   readonly id: string
@@ -106,28 +105,52 @@ export interface OffsetPage<T> {
   readonly meta: OffsetPageMeta
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value)
-}
+// Preserve Laravel's existing camelCase response, including capability scope.
+const id = z.string().trim().min(1)
+const accountSession = z.object({
+  sessionId: id,
+  expiresAt: z.iso.datetime({ offset: true }),
+  identity: z.object({
+    id,
+    name: z.string(),
+    email: z.string(),
+    emailVerified: z.boolean(),
+    status: z.enum(["active", "suspended", "closed"]),
+  }),
+  participations: z.array(
+    z.object({
+      id,
+      kind: z.enum(["patient", "professional", "organization"]),
+      status: z.string(),
+      workspaceId: id.optional(),
+    })
+  ),
+  memberships: z.array(
+    z.object({
+      id,
+      workspaceId: id,
+      workspaceName: z.string(),
+      organizationId: id.nullable(),
+      status: z.string(),
+      roles: z.array(id),
+    })
+  ),
+  capabilities: z.array(
+    z.discriminatedUnion("scope", [
+      z.object({
+        scope: z.literal("platform"),
+        code: id,
+        workspaceId: z.never().optional(),
+      }),
+      z.object({ scope: z.literal("workspace"), code: id, workspaceId: id }),
+    ])
+  ),
+})
 
 export function parseAccountSessionResponse(
   payload: unknown
 ): AccountSessionResponse {
-  if (!isRecord(payload) || !isRecord(payload.identity)) {
-    throw new Error("Invalid account session payload")
-  }
-  const { sessionId, expiresAt, identity } = payload
-  if (
-    typeof sessionId !== "string" ||
-    typeof expiresAt !== "string" ||
-    typeof identity.id !== "string" ||
-    typeof identity.name !== "string" ||
-    typeof identity.email !== "string" ||
-    typeof identity.emailVerified !== "boolean" ||
-    typeof identity.status !== "string"
-  ) {
-    throw new Error("Invalid account session fields")
-  }
-
-  return payload as unknown as AccountSessionResponse
+  const parsed = accountSession.safeParse(payload)
+  if (!parsed.success) throw new Error("Invalid account session payload")
+  return parsed.data
 }

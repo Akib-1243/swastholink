@@ -1,5 +1,7 @@
 <?php
 
+use App\Shared\Security\SensitiveDataRedactor;
+use Monolog\Formatter\JsonFormatter;
 use Monolog\Handler\NullHandler;
 use Monolog\Handler\StreamHandler;
 use Monolog\Handler\SyslogUdpHandler;
@@ -18,7 +20,11 @@ return [
     |
     */
 
-    'default' => env('LOG_CHANNEL', 'stack'),
+    'default' => match (env('APP_ENV', 'production')) {
+        'testing' => 'null',
+        'local' => env('LOG_CHANNEL', 'stderr') ?: 'stderr',
+        default => 'stderr',
+    },
 
     /*
     |--------------------------------------------------------------------------
@@ -109,8 +115,8 @@ return [
             'handler_with' => [
                 'stream' => 'php://stderr',
             ],
-            'formatter' => env('LOG_STDERR_FORMATTER'),
-            'processors' => [PsrLogMessageProcessor::class],
+            'formatter' => JsonFormatter::class,
+            'processors' => [SensitiveDataRedactor::class],
         ],
 
         'syslog' => [

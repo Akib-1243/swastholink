@@ -14,26 +14,26 @@ use App\Modules\Platform\Workspaces\Controllers\WorkspaceController;
 use Illuminate\Support\Facades\Route;
 
 // Public / guest auth & recovery endpoints (session + CSRF via web middleware)
-Route::get('/auth/csrf', [AuthController::class, 'csrf'])->middleware('throttle:60,1');
-Route::post('/auth/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
-Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:15,1');
-Route::post('/auth/password/forgot', [RecoveryController::class, 'forgot'])->middleware('throttle:10,1');
-Route::post('/auth/password/reset', [RecoveryController::class, 'reset'])->middleware('throttle:10,1');
+Route::get('/auth/csrf', [AuthController::class, 'csrf'])->middleware('throttle:60,1,csrf:');
+Route::post('/auth/register', [AuthController::class, 'register'])->middleware(['throttle:10,1,register:', 'transactional']);
+Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:5,1,login:');
+Route::post('/auth/password/forgot', [RecoveryController::class, 'forgot'])->middleware('throttle:10,1,forgot:');
+Route::post('/auth/password/reset', [RecoveryController::class, 'reset'])->middleware(['throttle:10,1,reset:', 'transactional:audit-denials']);
 
 // Authenticated browser-session endpoints
 Route::middleware(['auth:web', 'account.active', 'throttle:api'])->group(function (): void {
     Route::get('/auth/session', [AuthController::class, 'session']);
-    Route::patch('/auth/profile', [AccountController::class, 'updateProfile']);
-    Route::put('/auth/password', [AuthController::class, 'updatePassword'])->middleware('throttle:10,1');
+    Route::patch('/auth/profile', [AccountController::class, 'updateProfile'])->middleware('transactional');
+    Route::put('/auth/password', [AuthController::class, 'updatePassword'])->middleware(['throttle:10,1,password:', 'transactional']);
     Route::post('/auth/confirm-password', [AuthController::class, 'confirmPassword'])->middleware('throttle:10,1');
     Route::post('/auth/logout', [AuthController::class, 'logout']);
 
     Route::post('/auth/email/resend', [EmailVerificationController::class, 'resend'])->middleware('throttle:6,1');
-    Route::post('/auth/email/verify', [EmailVerificationController::class, 'verify'])->middleware('throttle:15,1');
+    Route::post('/auth/email/verify', [EmailVerificationController::class, 'verify'])->middleware(['throttle:15,1,verify:', 'transactional:audit-denials']);
 
     Route::get('/auth/sessions', [SessionController::class, 'index']);
-    Route::delete('/auth/sessions/{id}', [SessionController::class, 'destroy']);
-    Route::post('/auth/sessions/revoke-others', [SessionController::class, 'revokeOthers']);
+    Route::delete('/auth/sessions/{id}', [SessionController::class, 'destroy'])->middleware('transactional');
+    Route::post('/auth/sessions/revoke-others', [SessionController::class, 'revokeOthers'])->middleware('transactional');
     Route::get('/account/security-activity', [SessionController::class, 'securityActivity']);
 
     Route::get('/identity/me', [AccountController::class, 'me']);
@@ -48,11 +48,11 @@ Route::middleware(['auth:web', 'account.active', 'throttle:api'])->group(functio
 
     Route::get('/platform/organizations', [OrganizationController::class, 'index']);
     Route::get('/platform/organizations/{id}', [OrganizationController::class, 'show']);
-    Route::patch('/platform/organizations/{id}', [OrganizationController::class, 'update']);
+    Route::patch('/platform/organizations/{id}', [OrganizationController::class, 'update'])->middleware('transactional');
 
     Route::get('/workspaces', [WorkspaceController::class, 'index']);
     Route::get('/workspaces/{id}', [WorkspaceController::class, 'show']);
-    Route::patch('/workspaces/{id}', [WorkspaceController::class, 'update']);
+    Route::patch('/workspaces/{id}', [WorkspaceController::class, 'update'])->middleware('transactional');
 
     Route::get('/memberships', [MembershipController::class, 'index']);
     Route::get('/memberships/{id}', [MembershipController::class, 'show']);

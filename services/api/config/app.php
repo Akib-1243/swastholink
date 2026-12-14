@@ -2,6 +2,9 @@
 
 return [
     'demo_enabled' => env('DEMO_ENABLED', false),
+    'require_gateway' => env('APP_ENV', 'production') === 'production' || env('REQUIRE_GATEWAY', false),
+    'gateway_shared_secret' => env('GATEWAY_SHARED_SECRET'),
+    'release' => env('RELEASE_SHA', env('RENDER_GIT_COMMIT', 'local')),
 
     /*
     |--------------------------------------------------------------------------
@@ -14,7 +17,7 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'Laravel'),
+    'name' => env('APP_NAME', 'SwasthoLink'),
 
     /*
     |--------------------------------------------------------------------------
@@ -40,7 +43,7 @@ return [
     |
     */
 
-    'debug' => (bool) env('APP_DEBUG', false),
+    'debug' => env('APP_ENV', 'production') !== 'production' && (bool) env('APP_DEBUG', false),
 
     /*
     |--------------------------------------------------------------------------

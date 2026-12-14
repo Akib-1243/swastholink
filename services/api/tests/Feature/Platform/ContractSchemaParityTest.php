@@ -79,7 +79,7 @@ final class ContractSchemaParityTest extends TestCase
 
         $this->assertContains('uuid', $rules['workspaceId']);
         $this->assertContains('integer', $rules['userId']);
-        $this->assertContains('exists:roles,code', $rules['roleCode']);
+        $this->assertContains('exists:roles,code,scope,workspace', $rules['roleCode']);
 
         $source = self::platformSchemaSource();
 

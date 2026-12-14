@@ -27,7 +27,8 @@ final class EnsureAccountIsActive
 
         if ($request->hasSession()) {
             $sessionEpoch = (int) $request->session()->get('session_epoch', 0);
-            if ($sessionEpoch > 0 && $sessionEpoch !== (int) $user->session_epoch) {
+            $authenticated = $request->session()->has(Auth::guard('web')->getName());
+            if (($sessionEpoch > 0 || $authenticated) && $sessionEpoch !== (int) $user->session_epoch) {
                 $this->terminateSession($request);
                 abort(401, 'Session has been revoked.');
             }

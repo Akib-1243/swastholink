@@ -9,10 +9,7 @@ import { icons } from "@swastholink/ui/icons"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { findActiveHrefNavigationItem } from "@swastholink/ui/lib/navigation"
-import {
-  navigation,
-  type AccountUser,
-} from "@/config/navigation"
+import { navigation, type AccountUser } from "@/config/navigation"
 import { routes } from "@/lib/routes"
 import { siteConfig } from "@/config/site"
 

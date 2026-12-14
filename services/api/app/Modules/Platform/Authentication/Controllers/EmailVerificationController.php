@@ -29,6 +29,7 @@ final class EmailVerificationController
             ]);
         }
 
+        abort_unless(config('mail.delivery_enabled'), 503);
         $user->notify(new VerifyEmailNotification);
         $this->audit->record($request, 'auth.email.resend', 'user', (string) $user->id, 'success', $user->id);
 

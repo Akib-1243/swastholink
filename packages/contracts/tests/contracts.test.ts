@@ -10,7 +10,7 @@ describe("@swastholink/contracts", () => {
   it("validates identifiers and clamps pagination limits", () => {
     expect(assertIdentifier("org_123")).toBe("org_123")
     expect(() => assertIdentifier("../bad")).toThrow()
-    expect(clampPageSize(500)).toBe(100)
+    expect(clampPageSize(500)).toBe(50)
     expect(clampPageSize(undefined)).toBe(20)
   })
 

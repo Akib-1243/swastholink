@@ -1,9 +1,18 @@
-from app.main import app
+import json
+from pathlib import Path
+
+from app.core.config import Settings
+from app.main import create_app
+from scripts.export_openapi import private_schema
 
 
 def test_private_surface():
-    assert set(app.openapi()["paths"]) == {
-        "/v1/health",
-        "/health/live",
-        "/health/ready",
-    }
+    probes = {"/v1/health", "/health/live", "/health/ready"}
+    disabled = create_app(Settings(mode="disabled")).openapi()
+    assert set(disabled["paths"]) == probes
+    schema = private_schema()
+    assert set(schema["paths"]) == probes | {"/v1/evaluations"}
+    operation = schema["paths"]["/v1/evaluations"]["post"]
+    assert operation["security"] == [{"HTTPBearer": []}]
+    committed = Path(__file__).resolve().parents[2] / "openapi.json"
+    assert schema == json.loads(committed.read_text(encoding="utf-8"))

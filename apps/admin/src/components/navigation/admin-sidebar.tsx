@@ -16,10 +16,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@swastholink/ui/components/sidebar"
-import {
-  navigation,
-  type NavigationItem,
-} from "@/config/navigation"
+import { navigation, type NavigationItem } from "@/config/navigation"
 import { siteConfig } from "@/config/site"
 import { routes } from "@/lib/routes"
 

@@ -17,7 +17,7 @@ import { StatusBanner } from "@swastholink/ui/components/status-banner"
 import Link from "next/link"
 import { useState, type FormEvent } from "react"
 import { apiClient } from "@/lib/api/client"
-import { routes } from "@/lib/routes"
+import { accountPath, routes } from "@/lib/routes"
 
 export default function RegisterPage() {
   const [name, setName] = useState("")
@@ -43,7 +43,7 @@ export default function RegisterPage() {
         password,
         password_confirmation: confirmation,
       })
-      window.location.assign(routes.onboarding.accountType)
+      window.location.assign(accountPath(routes.onboarding.accountType))
     } catch (err) {
       if (err instanceof ApiError) {
         if (err.fieldErrors) setFieldErrors(err.fieldErrors)
@@ -58,7 +58,9 @@ export default function RegisterPage() {
   return (
     <Card className="w-full max-w-md">
       <CardHeader>
-        <CardTitle className="text-xl">Create your SwasthoLink account</CardTitle>
+        <CardTitle className="text-xl">
+          Create your SwasthoLink account
+        </CardTitle>
         <CardDescription>
           One identity for your personal health records, clinical practice, or
           healthcare organization.

@@ -15,7 +15,7 @@ import { PageHeader } from "@swastholink/ui/components/page-header"
 import { Skeleton } from "@swastholink/ui/components/skeleton"
 import { useCallback, useEffect, useState } from "react"
 import { apiClient } from "@/lib/api/client"
-import { routes } from "@/lib/routes"
+import { accountPath, routes } from "@/lib/routes"
 
 export default function OrganizationsPage() {
   const [orgs, setOrgs] = useState<readonly AccountOrganization[]>([])
@@ -53,7 +53,10 @@ export default function OrganizationsPage() {
         title="Organizations"
         description="Healthcare organizations where you hold an active workspace membership."
         actions={
-          <ButtonLink href={routes.onboarding.organization} size="sm">
+          <ButtonLink
+            href={accountPath(routes.onboarding.organization)}
+            size="sm"
+          >
             Register organization
           </ButtonLink>
         }
@@ -67,7 +70,7 @@ export default function OrganizationsPage() {
           <CardContent className="py-10 text-center text-sm text-muted-foreground">
             <p>You do not belong to any healthcare organizations yet.</p>
             <ButtonLink
-              href={routes.onboarding.organization}
+              href={accountPath(routes.onboarding.organization)}
               size="sm"
               className="mt-4"
             >

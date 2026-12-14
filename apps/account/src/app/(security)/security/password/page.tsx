@@ -70,7 +70,11 @@ export default function SecurityPasswordPage() {
             Choose a strong password between 12 and 72 characters.
           </CardDescription>
         </CardHeader>
-        <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-6">
+        <form
+          onSubmit={handleSubmit}
+          noValidate
+          className="flex flex-col gap-6"
+        >
           <CardContent className="space-y-4">
             {saved ? (
               <StatusBanner

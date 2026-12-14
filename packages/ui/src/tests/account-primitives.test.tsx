@@ -9,7 +9,9 @@ import { StatusBanner } from "../components/status-banner"
 describe("Account UI primitives", () => {
   it("toggles password visibility with accessible button state", async () => {
     const user = userEvent.setup()
-    render(<PasswordInput aria-label="Password" defaultValue="SecretPass1234!" />)
+    render(
+      <PasswordInput aria-label="Password" defaultValue="SecretPass1234!" />
+    )
 
     const input = screen.getByLabelText("Password")
     expect(input.getAttribute("type")).toBe("password")
@@ -18,7 +20,9 @@ describe("Account UI primitives", () => {
     await user.click(toggle)
     expect(input.getAttribute("type")).toBe("text")
     expect(
-      screen.getByRole("button", { name: "Hide password" }).getAttribute("aria-pressed")
+      screen
+        .getByRole("button", { name: "Hide password" })
+        .getAttribute("aria-pressed")
     ).toBe("true")
   })
 

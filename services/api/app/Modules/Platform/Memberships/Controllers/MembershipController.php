@@ -68,6 +68,7 @@ final class MembershipController
         }
 
         $membership = $this->memberships->create(
+            $actor,
             $workspaceId,
             (int) $validated['userId'],
             (string) $validated['roleCode'],
@@ -100,7 +101,7 @@ final class MembershipController
             abort(403, 'Not authorized to manage memberships in this workspace.');
         }
 
-        $updated = $this->memberships->revokeWithLastOwnerGuard($membership);
+        $updated = $this->memberships->revokeWithLastOwnerGuard($actor, $membership);
 
         $this->audit->record($request, 'membership.revoke', 'membership', $updated->id, 'success', $actor->id, $updated->workspace_id, (string) $validated['reasonCode']);
 

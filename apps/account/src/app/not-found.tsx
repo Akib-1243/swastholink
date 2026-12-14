@@ -1,5 +1,5 @@
 import { ButtonLink } from "@swastholink/ui/components/button"
-import { routes } from "@/lib/routes"
+import { accountPath, routes } from "@/lib/routes"
 
 export default function NotFound() {
   return (
@@ -9,10 +9,14 @@ export default function NotFound() {
         The account page you requested does not exist or has moved.
       </p>
       <div className="mt-6 flex items-center gap-3">
-        <ButtonLink href={routes.account.overview} size="sm">
+        <ButtonLink href={accountPath(routes.account.overview)} size="sm">
           Go to overview
         </ButtonLink>
-        <ButtonLink href={routes.auth.login} variant="outline" size="sm">
+        <ButtonLink
+          href={accountPath(routes.auth.login)}
+          variant="outline"
+          size="sm"
+        >
           Sign in
         </ButtonLink>
       </div>

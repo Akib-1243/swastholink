@@ -1,3 +1,4 @@
+import { createBrowserClient } from "../src/browser"
 import { describe, expect, it } from "vitest"
 import { ApiError, createClient, parseApplicationOrigin } from "../src"
 
@@ -53,5 +54,50 @@ describe("@swastholink/api-client", () => {
     await expect(
       client.clinical.records.getById("rec_1")
     ).rejects.toBeInstanceOf(ApiError)
+  })
+
+  it("protects all browser mutations, coalesces token requests and never replays a failed mutation", async () => {
+    let tokens = 0
+    const seen: (string | null)[] = []
+    const client = createBrowserClient("https://example.test", true, {
+      fetcher: async (url, init) => {
+        if (String(url).endsWith("/auth/csrf")) {
+          tokens += 1
+          return Response.json({ token: "token-" + tokens })
+        }
+        seen.push(new Headers(init?.headers).get("X-CSRF-TOKEN"))
+        return new Response(null, { status: seen.length === 3 ? 419 : 204 })
+      },
+    })
+    await Promise.all([
+      client.transport.post("/api/v1/synthetic"),
+      client.transport.delete("/api/v1/synthetic"),
+    ])
+    await expect(
+      client.transport.put("/api/v1/synthetic")
+    ).rejects.toMatchObject({ status: 419 })
+    expect(seen).toEqual(["token-1", "token-1", "token-1"])
+    await client.transport.patch("/api/v1/synthetic")
+    expect(seen[3]).toBe("token-2")
+  })
+
+  it("accepts a caller-owned key for an explicit retry and generates independent keys for new operations", async () => {
+    const keys: (string | null)[] = []
+    const client = createBrowserClient("https://example.test", true, {
+      fetcher: async (url, init) => {
+        if (String(url).endsWith("/auth/csrf"))
+          return Response.json({ token: "csrf" })
+        keys.push(new Headers(init?.headers).get("Idempotency-Key"))
+        return Response.json({ id: "synthetic" })
+      },
+    })
+    const payload = { displayName: "Synthetic" }
+    await client.platform.identity.enrollPatient(payload, "explicit-1")
+    await client.platform.identity.enrollPatient(payload, "explicit-1")
+    await client.platform.verification.approve("request-1")
+    await client.platform.verification.approve("request-2")
+    expect(keys.slice(0, 2)).toEqual(["explicit-1", "explicit-1"])
+    expect(keys[2]).toMatch(/^[0-9a-f-]{36}$/)
+    expect(keys[3]).not.toBe(keys[2])
   })
 })

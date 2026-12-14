@@ -24,7 +24,7 @@ import { StatusBanner } from "@swastholink/ui/components/status-banner"
 import { useRouter } from "next/navigation"
 import { useState, type FormEvent } from "react"
 import { apiClient } from "@/lib/api/client"
-import { routes } from "@/lib/routes"
+import { accountPath, routes } from "@/lib/routes"
 
 export default function OnboardingProfessionalPage() {
   const router = useRouter()
@@ -163,7 +163,7 @@ export default function OnboardingProfessionalPage() {
         </CardContent>
         <CardFooter className="flex justify-between gap-2">
           <ButtonLink
-            href={routes.onboarding.accountType}
+            href={accountPath(routes.onboarding.accountType)}
             variant="outline"
             size="sm"
           >

@@ -16,7 +16,7 @@ final class RateLimitTest extends TestCase
         $csrf = (string) $this->getJson('/api/v1/auth/csrf')->json('token');
 
         $status = 200;
-        for ($i = 0; $i < 16; $i++) {
+        for ($i = 0; $i < 6; $i++) {
             $res = $this->withHeader('X-CSRF-TOKEN', $csrf)
                 ->postJson('/api/v1/auth/login', [
                     'email' => 'nobody@example.test',
@@ -24,6 +24,7 @@ final class RateLimitTest extends TestCase
                 ]);
             $status = $res->getStatusCode();
             if ($status === 429) {
+                $this->assertSame(5, $i);
                 $res->assertHeader('Retry-After');
                 break;
             }

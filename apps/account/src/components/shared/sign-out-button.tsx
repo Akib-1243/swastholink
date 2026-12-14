@@ -53,7 +53,9 @@ export function SignOutButton({
         aria-label={iconOnly ? "Sign out" : undefined}
       >
         <LogOutIcon className="size-4" aria-hidden="true" />
-        {iconOnly ? null : <span>{pending ? "Signing out..." : "Sign out"}</span>}
+        {iconOnly ? null : (
+          <span>{pending ? "Signing out..." : "Sign out"}</span>
+        )}
       </Button>
       {error ? (
         <p role="alert" className="text-xs text-destructive">

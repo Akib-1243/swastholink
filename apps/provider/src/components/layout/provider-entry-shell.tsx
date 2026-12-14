@@ -3,7 +3,6 @@ import { ButtonLink } from "@swastholink/ui/components/button"
 import { Container } from "@swastholink/ui/components/container"
 import { ThemeToggle } from "@swastholink/ui/components/theme-toggle"
 import type { ReactNode } from "react"
-import Link from "next/link"
 import { siteConfig } from "@/config/site"
 
 export function ProviderEntryShell({ children }: { children: ReactNode }) {
@@ -14,7 +13,7 @@ export function ProviderEntryShell({ children }: { children: ReactNode }) {
           size="xl"
           className="flex min-h-16 items-center justify-between gap-4 py-2"
         >
-          <Link
+          <a
             href={siteConfig.webUrl}
             className="inline-flex min-w-0 items-center rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
           >
@@ -23,7 +22,7 @@ export function ProviderEntryShell({ children }: { children: ReactNode }) {
               product="Provider Workspace"
               markClassName="size-8"
             />
-          </Link>
+          </a>
           <div className="flex shrink-0 items-center gap-2">
             <ThemeToggle />
             <ButtonLink

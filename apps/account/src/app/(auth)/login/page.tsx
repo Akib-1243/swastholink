@@ -19,13 +19,13 @@ import { useSearchParams } from "next/navigation"
 import { Suspense, useState, type FormEvent } from "react"
 import { apiClient } from "@/lib/api/client"
 import { safeLocalRedirect } from "@/lib/auth/redirects"
-import { routes } from "@/lib/routes"
+import { accountPath, routes } from "@/lib/routes"
 
 function LoginForm() {
   const searchParams = useSearchParams()
   const returnTo = safeLocalRedirect(
     searchParams.get("returnTo"),
-    routes.account.overview
+    accountPath(routes.account.overview)
   )
 
   const [email, setEmail] = useState("")

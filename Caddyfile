@@ -1,0 +1,51 @@
+{
+	admin off
+	auto_https off
+}
+
+http://localhost:8080 {
+	request_header -Forwarded
+	request_header -X-Forwarded-*
+	request_header -X-Auth-*
+	request_header -X-Gateway-*
+	request_header -X-Real-IP
+	request_header -X-Middleware-*
+	request_header X-Request-ID {http.request.uuid}
+	request_header X-Gateway-Secret {env.GATEWAY_SHARED_SECRET}
+	request_header X-Gateway-Client-IP {remote_host}
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy same-origin
+		>Cache-Control "private, no-store"
+		-X-Gateway-Secret
+	}
+
+	@api path /api /api/*
+	handle @api {
+		reverse_proxy api:8000 api2:8000 {
+			lb_policy round_robin
+			health_uri /api/health/ready
+			health_interval 5s
+			health_timeout 2s
+		}
+	}
+	@account path /account /account/*
+	handle @account {
+		reverse_proxy account:3001
+	}
+	@portal path /portal /portal/*
+	handle @portal {
+		reverse_proxy portal:3002
+	}
+	@provider path /provider /provider/*
+	handle @provider {
+		reverse_proxy provider:3003
+	}
+	@admin path /admin /admin/*
+	handle @admin {
+		reverse_proxy admin:3004
+	}
+	handle {
+		reverse_proxy web:3000
+	}
+}

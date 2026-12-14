@@ -5,52 +5,56 @@ declare(strict_types=1);
 namespace App\Http\Middleware;
 
 use Closure;
-use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
 
 final class EnforceIdempotency
 {
-    private const array MUTATING_METHODS = ['POST', 'PUT', 'PATCH', 'DELETE'];
-
-    private const int TTL_HOURS = 24;
-
+    /** Runs inside TransactionalWrite, after account authentication and before the domain write. */
     public function handle(Request $request, Closure $next): Response
     {
-        if (! in_array($request->getMethod(), self::MUTATING_METHODS, true)) {
+        $key = $request->header('Idempotency-Key');
+        if ($key === null || $request->isMethodSafe()) {
             return $next($request);
         }
 
-        $rawKey = $request->header('Idempotency-Key');
-        if (! is_string($rawKey) || trim($rawKey) === '') {
-            return $next($request);
+        if (preg_match('/^[\x21-\x7E]{1,128}$/D', $key) !== 1 || $request->allFiles() !== []) {
+            abort(400);
         }
 
-        $key = trim($rawKey);
-        if (strlen($key) > 128 || preg_match('/^[\x21-\x7E]+$/', $key) !== 1) {
-            abort(400, 'Invalid Idempotency-Key header.');
+        $scope = [
+            'actor_id' => $request->user()->getAuthIdentifier(),
+            'method' => $request->method(),
+            'path' => $request->path(),
+            'idempotency_key' => $key,
+        ];
+        $hash = hash('sha256', json_encode($this->normalizeArray($request->all()), JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+
+        if (DB::transactionLevel() < 1) {
+            throw new \LogicException('Idempotency requires a database transaction.');
         }
 
-        $actorId = (int) ($request->user()?->getAuthIdentifier() ?? 0);
-        $method = $request->getMethod();
-        $path = $request->path();
-        $payloadHash = $this->hashPayload($request->all());
+        $now = now();
+        DB::table('idempotency_keys')->where($scope)->where('expires_at', '<=', $now)->delete();
+        // A competing insert waits for the writer's transaction. A rollback frees the key.
+        $reserved = DB::table('idempotency_keys')->insertOrIgnore($scope + [
+            'id' => (string) Str::uuid(),
+            'payload_hash' => $hash,
+            'status_code' => 0,
+            'response_body' => '',
+            'expires_at' => $now->copy()->addDay(),
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]);
 
-        /** @var object{id: string, payload_hash: string, status_code: int, response_body: string, expires_at: string}|null $existing */
-        $existing = DB::table('idempotency_keys')
-            ->where('actor_id', $actorId)
-            ->where('method', $method)
-            ->where('path', $path)
-            ->where('idempotency_key', $key)
-            ->where('expires_at', '>', now())
-            ->first();
-
-        if ($existing !== null) {
-            if (! hash_equals($existing->payload_hash, $payloadHash)) {
-                abort(409, 'Idempotency key was already used with a different request payload.');
-            }
+        if (! $reserved) {
+            $existing = DB::table('idempotency_keys')->where($scope)->lockForUpdate()->first();
+            abort_if($existing === null || ! hash_equals($existing->payload_hash, $hash), 409);
+            $body = json_decode($existing->response_body, true, flags: JSON_THROW_ON_ERROR);
+            Gate::authorize('replay', [$request->route()->uri(), $body]);
 
             return response($existing->response_body, (int) $existing->status_code, [
                 'Content-Type' => 'application/json',
@@ -59,41 +63,16 @@ final class EnforceIdempotency
         }
 
         $response = $next($request);
-
-        if ($response->getStatusCode() >= 200 && $response->getStatusCode() < 300) {
-            $now = now();
-            $body = $response->getContent();
-
-            try {
-                DB::table('idempotency_keys')->insert([
-                    'id' => (string) Str::uuid(),
-                    'actor_id' => $actorId,
-                    'method' => $method,
-                    'path' => $path,
-                    'idempotency_key' => $key,
-                    'payload_hash' => $payloadHash,
-                    'status_code' => $response->getStatusCode(),
-                    'response_body' => is_string($body) ? $body : '',
-                    'expires_at' => $now->copy()->addHours(self::TTL_HOURS),
-                    'created_at' => $now,
-                    'updated_at' => $now,
-                ]);
-            } catch (UniqueConstraintViolationException) {
-                // Concurrent identical request won the race; return the current response safely.
-            }
+        if ($response->isSuccessful()) {
+            DB::table('idempotency_keys')->where($scope)->update([
+                'status_code' => $response->getStatusCode(),
+                'response_body' => $response->getContent(),
+                'expires_at' => now()->addDay(),
+                'updated_at' => now(),
+            ]);
         }
 
         return $response;
-    }
-
-    /**
-     * @param  array<string, mixed>  $payload
-     */
-    private function hashPayload(array $payload): string
-    {
-        $normalized = $this->normalizeArray($payload);
-
-        return hash('sha256', (string) json_encode($normalized, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
     }
 
     /**
@@ -105,10 +84,9 @@ final class EnforceIdempotency
         if (! array_is_list($data)) {
             ksort($data);
         }
-
-        foreach ($data as $k => $v) {
-            if (is_array($v)) {
-                $data[$k] = $this->normalizeArray($v);
+        foreach ($data as $key => $value) {
+            if (is_array($value)) {
+                $data[$key] = $this->normalizeArray($value);
             }
         }
 

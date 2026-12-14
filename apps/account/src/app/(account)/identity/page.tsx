@@ -14,7 +14,7 @@ import { PageHeader } from "@swastholink/ui/components/page-header"
 import { Skeleton } from "@swastholink/ui/components/skeleton"
 import { useCallback, useEffect, useState } from "react"
 import { apiClient } from "@/lib/api/client"
-import { routes } from "@/lib/routes"
+import { accountPath, routes } from "@/lib/routes"
 
 export default function IdentityPage() {
   const [identity, setIdentity] = useState<AccountIdentity | null>(null)
@@ -52,7 +52,11 @@ export default function IdentityPage() {
         title="Identity"
         description="Your canonical SwasthoLink identity record."
         actions={
-          <ButtonLink href={routes.account.profile} size="sm" variant="outline">
+          <ButtonLink
+            href={accountPath(routes.account.profile)}
+            size="sm"
+            variant="outline"
+          >
             Edit profile
           </ButtonLink>
         }

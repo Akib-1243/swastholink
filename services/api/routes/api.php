@@ -7,7 +7,6 @@ use Illuminate\Support\Facades\Route;
 Route::get('/health', [HealthCheckController::class, 'health']);
 Route::get('/health/live', [HealthCheckController::class, 'live']);
 Route::get('/health/ready', [HealthCheckController::class, 'ready']);
-// No business routes enabled.
 
 Route::get('/health/ai', function () {
     $probe = config('intelligence.probe_token');

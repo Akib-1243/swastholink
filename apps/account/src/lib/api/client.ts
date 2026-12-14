@@ -3,7 +3,7 @@ import { env } from "@/config/env"
 
 const requireHttps =
   process.env.NODE_ENV === "production" &&
-  !env.apiUrl.startsWith("http://localhost")
+  !["localhost", "127.0.0.1", "[::1]"].includes(new URL(env.apiUrl).hostname)
 
 export function createAccountClient() {
   return createBrowserClient(env.apiUrl, requireHttps)

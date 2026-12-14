@@ -9,6 +9,7 @@ use App\Modules\Platform\Identity\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 /**
  * Orchestrates password recovery.
@@ -37,9 +38,13 @@ final class AccountRecoveryService
             return false;
         }
 
-        Password::broker()->createToken($user);
+        try {
+            return Password::broker()->sendResetLink(['email' => $user->email]) === Password::RESET_LINK_SENT;
+        } catch (TransportExceptionInterface $error) {
+            report($error);
 
-        return true;
+            return false;
+        }
     }
 
     /**
@@ -51,22 +56,15 @@ final class AccountRecoveryService
     public function resetPassword(string $email, string $token, string $password): bool
     {
         $normalizedEmail = $this->normalize($email);
-        $user = User::query()->whereRaw('LOWER(email) = ?', [$normalizedEmail])->first();
 
-        if (! $user instanceof User) {
-            return false;
-        }
-
-        if (! Password::broker()->tokenExists($user, $token)) {
-            return false;
-        }
-
-        $nextEpoch = ((int) $user->session_epoch) + 1;
-
-        DB::transaction(function () use ($user, $password, $nextEpoch): void {
+        return DB::transaction(function () use ($normalizedEmail, $token, $password): bool {
+            $user = User::query()->whereRaw('LOWER(email) = ?', [$normalizedEmail])->lockForUpdate()->first();
+            if (! $user instanceof User || $user->status !== 'active' || ! Password::broker()->tokenExists($user, $token)) {
+                return false;
+            }
             $user->update([
                 'password' => $password,
-                'session_epoch' => $nextEpoch,
+                'session_epoch' => $user->session_epoch + 1,
             ]);
 
             Password::broker()->deleteToken($user);
@@ -76,9 +74,9 @@ final class AccountRecoveryService
                     ->where('user_id', $user->id)
                     ->delete();
             }
-        });
 
-        return true;
+            return true;
+        });
     }
 
     /**

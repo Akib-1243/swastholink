@@ -14,7 +14,7 @@ import { PageHeader } from "@swastholink/ui/components/page-header"
 import { Skeleton } from "@swastholink/ui/components/skeleton"
 import { useCallback, useEffect, useState } from "react"
 import { apiClient } from "@/lib/api/client"
-import { routes } from "@/lib/routes"
+import { accountPath, routes } from "@/lib/routes"
 
 export default function ParticipationPage() {
   const [items, setItems] = useState<readonly AccountParticipation[]>([])
@@ -52,7 +52,10 @@ export default function ParticipationPage() {
         title="Participation"
         description="Your additive healthcare contexts across SwasthoLink."
         actions={
-          <ButtonLink href={routes.onboarding.accountType} size="sm">
+          <ButtonLink
+            href={accountPath(routes.onboarding.accountType)}
+            size="sm"
+          >
             Add context
           </ButtonLink>
         }
@@ -66,7 +69,7 @@ export default function ParticipationPage() {
           <CardContent className="py-10 text-center text-sm text-muted-foreground">
             <p>You have not enrolled in any participation contexts yet.</p>
             <ButtonLink
-              href={routes.onboarding.accountType}
+              href={accountPath(routes.onboarding.accountType)}
               size="sm"
               className="mt-4"
             >

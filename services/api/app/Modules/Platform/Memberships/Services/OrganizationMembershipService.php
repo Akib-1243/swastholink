@@ -7,6 +7,7 @@ namespace App\Modules\Platform\Memberships\Services;
 use App\Modules\Platform\Authorization\Models\Role;
 use App\Modules\Platform\Identity\Models\User;
 use App\Modules\Platform\Memberships\Models\Membership;
+use App\Modules\Platform\Workspaces\Models\Workspace;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 
@@ -73,38 +74,43 @@ final class OrganizationMembershipService
      * granted inside one workspace must not confer that role in every other
      * workspace the user belongs to.
      */
-    public function create(string $workspaceId, int $userId, string $roleCode): Membership
+    public function create(User $actor, string $workspaceId, int $userId, string $roleCode): Membership
     {
-        return DB::transaction(function () use ($workspaceId, $userId, $roleCode): Membership {
+        return DB::transaction(function () use ($actor, $workspaceId, $userId, $roleCode): Membership {
+            Workspace::query()->lockForUpdate()->findOrFail($workspaceId);
+            abort_unless($actor->can('create', [Membership::class, $workspaceId]), 403);
+            $role = Role::query()->where('scope', 'workspace')->where('code', $roleCode)->firstOrFail();
             $membership = Membership::query()->firstOrNew([
                 'workspace_id' => $workspaceId,
                 'user_id' => $userId,
             ]);
 
+            if ($membership->exists && $membership->status !== 'active') {
+                $membership->roles()->detach();
+            }
             $membership->status = 'active';
             $membership->joined_at ??= now();
             $membership->save();
 
-            $role = Role::query()->where('code', $roleCode)->first();
-
-            if ($role instanceof Role) {
-                DB::table('membership_roles')->insertOrIgnore([
-                    'membership_id' => $membership->id,
-                    'role_id' => $role->id,
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ]);
-            }
+            DB::table('membership_roles')->insertOrIgnore([
+                'membership_id' => $membership->id,
+                'role_id' => $role->id,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
 
             return $membership->refresh()->load('roles', 'workspace');
         });
     }
 
-    public function revokeWithLastOwnerGuard(Membership $membership): Membership
+    public function revokeWithLastOwnerGuard(User $actor, Membership $membership): Membership
     {
-        return DB::transaction(function () use ($membership): Membership {
+        return DB::transaction(function () use ($actor, $membership): Membership {
+            // Serialize grants and revocations before checking authority or counting owners.
+            Workspace::query()->lockForUpdate()->findOrFail($membership->workspace_id);
             /** @var Membership $locked */
             $locked = Membership::query()->with('roles')->lockForUpdate()->findOrFail($membership->id);
+            abort_unless($actor->can('revoke', $locked), 403);
 
             $isOwner = $locked->roles->contains('code', 'workspace_owner');
             if ($isOwner) {
@@ -112,7 +118,6 @@ final class OrganizationMembershipService
                     ->where('workspace_id', $locked->workspace_id)
                     ->where('status', 'active')
                     ->whereHas('roles', fn ($q) => $q->where('code', 'workspace_owner'))
-                    ->lockForUpdate()
                     ->count();
 
                 if ($activeOwnerCount <= 1) {

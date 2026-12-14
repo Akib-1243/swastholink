@@ -17,7 +17,7 @@ import { StatusBanner } from "@swastholink/ui/components/status-banner"
 import { useCallback, useEffect, useState } from "react"
 import { siteConfig } from "@/config/site"
 import { apiClient } from "@/lib/api/client"
-import { routes } from "@/lib/routes"
+import { accountPath, routes } from "@/lib/routes"
 
 export default function OverviewPage() {
   const [session, setSession] = useState<AccountSessionResponse | null>(null)
@@ -85,7 +85,10 @@ export default function OverviewPage() {
         title={`Welcome back, ${session.identity.name}`}
         description="Manage your SwasthoLink identity, participations, workspaces, and security."
         actions={
-          <ButtonLink href={routes.onboarding.accountType} size="sm">
+          <ButtonLink
+            href={accountPath(routes.onboarding.accountType)}
+            size="sm"
+          >
             Add participation
           </ButtonLink>
         }
@@ -97,7 +100,11 @@ export default function OverviewPage() {
           title="Email address not verified"
           description="Verify your email to unlock full clinical and organization workflows."
           action={
-            <ButtonLink href={routes.auth.verifyEmail} size="sm" variant="outline">
+            <ButtonLink
+              href={accountPath(routes.auth.verifyEmail)}
+              size="sm"
+              variant="outline"
+            >
               Verify email
             </ButtonLink>
           }
@@ -122,10 +129,18 @@ export default function OverviewPage() {
                 : "Email unverified"}
             </Badge>
             <div className="mt-4 flex w-full gap-2">
-              <ButtonLink href={routes.account.profile} size="sm" variant="outline">
+              <ButtonLink
+                href={accountPath(routes.account.profile)}
+                size="sm"
+                variant="outline"
+              >
                 Edit profile
               </ButtonLink>
-              <ButtonLink href={routes.security.sessions} size="sm" variant="ghost">
+              <ButtonLink
+                href={accountPath(routes.security.sessions)}
+                size="sm"
+                variant="ghost"
+              >
                 Active sessions
               </ButtonLink>
             </div>

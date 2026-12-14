@@ -14,6 +14,7 @@ return [
     */
 
     'default' => env('FILESYSTEM_DISK', 'local'),
+    'documents' => env('DOCUMENT_DISK', 'local'),
 
     /*
     |--------------------------------------------------------------------------
@@ -33,9 +34,24 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
-            'throw' => false,
+            'serve' => false,
+            'visibility' => 'private',
+            'throw' => true,
             'report' => false,
+        ],
+
+        'supabase' => [
+            'driver' => 's3',
+            'key' => env('AWS_ACCESS_KEY_ID'),
+            'secret' => env('AWS_SECRET_ACCESS_KEY'),
+            'region' => env('AWS_DEFAULT_REGION'),
+            'bucket' => 'swastholink-private',
+            'endpoint' => env('AWS_ENDPOINT'),
+            'use_path_style_endpoint' => true,
+            'visibility' => 'private',
+            'throw' => true,
+            'retries' => 0,
+            'http' => ['connect_timeout' => 3, 'timeout' => 10, 'allow_redirects' => false],
         ],
 
         'public' => [

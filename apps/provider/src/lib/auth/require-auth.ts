@@ -11,6 +11,7 @@ export async function requireAuth(returnPath = "/"): Promise<AuthSession> {
     redirect(
       buildLoginRedirectUrl({
         accountOrigin: siteConfig.accountUrl,
+        allowedReturnOrigins: [siteConfig.providerUrl],
         returnTo: `${siteConfig.providerUrl}${returnPath}`,
       })
     )

@@ -1,17 +1,12 @@
 import "server-only"
-import { headers } from "next/headers"
+import { cache } from "react"
 import { getSession as resolveServerSession } from "@swastholink/auth/server"
 import type { AuthSession, IdentitySummary } from "@swastholink/contracts"
-import { env } from "@/config/env"
+import { serverRequestOptions } from "@/lib/api/server"
 
-export async function getSession(): Promise<AuthSession | null> {
-  const headerList = await headers()
-  const cookieHeader = headerList.get("cookie")
-  return resolveServerSession({
-    cookieHeader,
-    apiUrl: process.env.API_INTERNAL_URL ?? env.apiUrl,
-  })
-}
+export const getSession = cache(async (): Promise<AuthSession | null> => {
+  return resolveServerSession(await serverRequestOptions())
+})
 
 export async function getIdentity(): Promise<IdentitySummary | null> {
   const session = await getSession()

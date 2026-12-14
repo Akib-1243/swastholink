@@ -1,3 +1,4 @@
+import { clampPageSize } from "@swastholink/contracts"
 import {
   parseAccountSessionResponse,
   type AccountAuditSummary,
@@ -47,24 +48,28 @@ export function createPlatformAuthEndpoints(
   return {
     csrf: () => csrf.fetchToken(),
 
-    register(payload: RegisterPayload): Promise<AccountSessionResponse> {
-      return csrf.withCsrf((token) =>
+    async register(payload: RegisterPayload): Promise<AccountSessionResponse> {
+      const session = await csrf.withCsrf((token) =>
         transport.post<AccountSessionResponse>("/api/v1/auth/register", {
           headers: { "X-CSRF-TOKEN": token },
           body: payload,
           validate: parseAccountSessionResponse,
         })
       )
+      csrf.clear()
+      return session
     },
 
-    login(payload: LoginPayload): Promise<AccountSessionResponse> {
-      return csrf.withCsrf((token) =>
+    async login(payload: LoginPayload): Promise<AccountSessionResponse> {
+      const session = await csrf.withCsrf((token) =>
         transport.post<AccountSessionResponse>("/api/v1/auth/login", {
           headers: { "X-CSRF-TOKEN": token },
           body: payload,
           validate: parseAccountSessionResponse,
         })
       )
+      csrf.clear()
+      return session
     },
 
     session(): Promise<AccountSessionResponse> {
@@ -212,7 +217,7 @@ export function createPlatformAuthEndpoints(
     ): Promise<OffsetPage<AccountAuditSummary>> {
       return transport.get<OffsetPage<AccountAuditSummary>>(
         "/api/v1/account/security-activity",
-        { query: { page, perPage } }
+        { query: { page, perPage: clampPageSize(perPage) } }
       )
     },
   }

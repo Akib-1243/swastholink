@@ -28,8 +28,6 @@ final class AuthController
 
     public function csrf(Request $request): JsonResponse
     {
-        $request->session()->regenerateToken();
-
         return response()->json([
             'token' => $request->session()->token(),
         ]);
@@ -58,12 +56,11 @@ final class AuthController
             'session_epoch' => 1,
         ]);
 
-        Auth::guard('web')->login($user);
-        $request->session()->regenerate();
-        $request->session()->put('session_epoch', $user->session_epoch);
-        $this->sessions->ensureRevocationHandle($request);
-
         $this->audit->record($request, 'auth.register', 'user', (string) $user->id, 'success', $user->id);
+
+        $request->session()->flush();
+        Auth::guard('web')->login($user);
+        $request->session()->put('session_epoch', $user->session_epoch);
 
         return response()->json($this->sessions->build($request, $user));
     }
@@ -96,12 +93,11 @@ final class AuthController
             ], 403);
         }
 
-        Auth::guard('web')->login($user);
-        $request->session()->regenerate();
-        $request->session()->put('session_epoch', $user->session_epoch);
-        $this->sessions->ensureRevocationHandle($request);
-
         $this->audit->record($request, 'auth.login', 'user', (string) $user->id, 'success', $user->id);
+
+        $request->session()->flush();
+        Auth::guard('web')->login($user);
+        $request->session()->put('session_epoch', $user->session_epoch);
 
         return response()->json($this->sessions->build($request, $user));
     }
@@ -136,7 +132,7 @@ final class AuthController
             $request->session()->getId(),
         );
 
-        $request->session()->regenerate();
+        $request->session()->regenerate(true);
         $request->session()->put('session_epoch', $nextEpoch);
         $this->sessions->ensureRevocationHandle($request);
 

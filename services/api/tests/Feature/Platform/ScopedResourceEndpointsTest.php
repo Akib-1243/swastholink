@@ -204,6 +204,18 @@ final class ScopedResourceEndpointsTest extends TestCase
             ->assertJsonValidationErrors('roleCode');
     }
 
+    public function test_membership_manager_cannot_assign_a_platform_role(): void
+    {
+        [$owner, , $workspace] = $this->organizationWithMember('workspace_owner');
+        $invitee = User::factory()->create();
+        $this->actingAs($owner)->postJson('/api/v1/memberships', [
+            'workspaceId' => $workspace->id,
+            'userId' => (string) $invitee->id,
+            'roleCode' => 'platform_admin',
+        ])->assertUnprocessable()->assertJsonValidationErrors('roleCode');
+        $this->assertDatabaseMissing('memberships', ['user_id' => $invitee->id]);
+    }
+
     public function test_creating_a_membership_never_grants_a_platform_scope_role(): void
     {
         [$user, , $workspace] = $this->organizationWithMember('workspace_owner');

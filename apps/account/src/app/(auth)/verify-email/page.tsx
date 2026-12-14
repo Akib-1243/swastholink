@@ -14,7 +14,7 @@ import { StatusBanner } from "@swastholink/ui/components/status-banner"
 import { useSearchParams } from "next/navigation"
 import { Suspense, useEffect, useState } from "react"
 import { apiClient } from "@/lib/api/client"
-import { routes } from "@/lib/routes"
+import { accountPath, routes } from "@/lib/routes"
 
 function VerifyEmailContent() {
   const params = useSearchParams()
@@ -118,7 +118,10 @@ function VerifyEmailContent() {
       </CardContent>
       <CardFooter className="flex flex-col gap-3">
         {status === "verified" ? (
-          <ButtonLink href={routes.account.overview} className="w-full">
+          <ButtonLink
+            href={accountPath(routes.account.overview)}
+            className="w-full"
+          >
             Continue to overview
           </ButtonLink>
         ) : (

@@ -23,6 +23,7 @@ final class RecoveryController
 
     public function forgot(ForgotPasswordRequest $request): JsonResponse
     {
+        abort_unless(config('mail.delivery_enabled'), 503);
         $validated = $request->validated();
         $normalizedEmail = Str::lower(trim((string) $validated['email']));
         $user = User::query()->whereRaw('LOWER(email) = ?', [$normalizedEmail])->first();

@@ -7,7 +7,6 @@ namespace App\Modules\Platform\Authentication\Services;
 use App\Modules\Platform\Identity\Models\User;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 /**
  * Reads the devices a user is signed in on.
@@ -54,6 +53,8 @@ final class DeviceService
 
         $rows = DB::table((string) config('session.table', 'sessions'))
             ->where('user_id', $user->id)
+            ->whereNotNull('revocation_handle')
+            ->where('last_activity', '>=', now()->subMinutes((int) config('session.lifetime'))->timestamp)
             ->orderByDesc('last_activity')
             ->limit(50)
             ->get(['id', 'revocation_handle', 'user_agent', 'ip_address', 'last_activity']);
@@ -61,16 +62,8 @@ final class DeviceService
         $devices = [];
 
         foreach ($rows as $row) {
-            $handle = is_string($row->revocation_handle) ? $row->revocation_handle : (string) Str::uuid();
-
-            if (! is_string($row->revocation_handle)) {
-                DB::table((string) config('session.table', 'sessions'))
-                    ->where('id', $row->id)
-                    ->update(['revocation_handle' => $handle]);
-            }
-
             $devices[] = [
-                'revocationHandle' => $handle,
+                'revocationHandle' => $row->revocation_handle,
                 'deviceLabel' => $this->deviceLabel((string) ($row->user_agent ?? '')),
                 'ipAddress' => is_string($row->ip_address) ? $row->ip_address : null,
                 'lastActiveAt' => Carbon::createFromTimestamp((int) $row->last_activity)->toIso8601ZuluString(),

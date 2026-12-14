@@ -21,7 +21,7 @@ final class StoreMembershipRequest extends FormRequest
         return [
             'workspaceId' => ['required', 'uuid', 'exists:workspaces,id'],
             'userId' => ['required', 'integer', 'exists:users,id'],
-            'roleCode' => ['required', 'string', 'max:64', 'exists:roles,code'],
+            'roleCode' => ['required', 'string', 'max:64', 'exists:roles,code,scope,workspace'],
         ];
     }
 }

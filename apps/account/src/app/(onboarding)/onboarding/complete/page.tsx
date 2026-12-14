@@ -16,7 +16,7 @@ import { StatusBanner } from "@swastholink/ui/components/status-banner"
 import { useEffect, useState } from "react"
 import { siteConfig } from "@/config/site"
 import { apiClient } from "@/lib/api/client"
-import { routes } from "@/lib/routes"
+import { accountPath, routes } from "@/lib/routes"
 
 export default function OnboardingCompletePage() {
   const [items, setItems] = useState<readonly AccountParticipation[] | null>(
@@ -67,7 +67,7 @@ export default function OnboardingCompletePage() {
         )}
       </CardContent>
       <CardFooter className="flex flex-wrap gap-2">
-        <ButtonLink href={routes.account.overview} size="sm">
+        <ButtonLink href={accountPath(routes.account.overview)} size="sm">
           Go to Account overview
         </ButtonLink>
         {hasPatient ? (
