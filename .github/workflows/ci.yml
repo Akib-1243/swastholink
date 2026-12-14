@@ -19,22 +19,60 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: ./.github/actions/setup-node
+      - run: pnpm audit --audit-level=high
       - run: pnpm format:check
       - run: pnpm check
       - run: pnpm build
       - run: pnpm test
   api:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: swastholink_test
+          POSTGRES_USER: swastholink
+          POSTGRES_PASSWORD: test_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U swastholink -d swastholink_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
     steps:
       - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: ./.github/actions/setup-php
+      - run: composer --working-dir=services/api audit --abandoned=report
       - name: Prepare test environment
         shell: bash
         run: |
           # Generate a runner-local key; never copy local or production config.
-          printf 'APP_ENV=testing\n' > services/api/.env
+          cat <<'EOF' > services/api/.env
+          APP_ENV=testing
+          DB_CONNECTION=pgsql
+          DB_HOST=127.0.0.1
+          DB_PORT=5432
+          DB_DATABASE=swastholink_test
+          DB_USERNAME=swastholink
+          DB_PASSWORD=test_password
+          REDIS_HOST=127.0.0.1
+          REDIS_PORT=6379
+          CACHE_STORE=array
+          QUEUE_CONNECTION=sync
+          SESSION_DRIVER=database
+          EOF
           cd services/api
           php artisan key:generate --force
       - run: composer --working-dir=services/api exec -- pint --test
@@ -46,7 +84,7 @@ jobs:
             exit 1
           fi
           cd services/api
-          vendor/bin/phpstan analyse --no-progress
+          vendor/bin/phpstan analyse --no-progress --memory-limit=512M
   ai:
     runs-on: ubuntu-latest
     steps:

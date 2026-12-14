@@ -56,7 +56,7 @@ export function AccountHeader({ user }: { user?: AccountUser }) {
         <ButtonLink
           variant="ghost"
           size="xs"
-          href={`${siteConfig.webUrl}/dashboard`}
+          href={`${siteConfig.portalUrl}/dashboard`}
           rel="noopener noreferrer"
         >
           <span>Patient App</span>
