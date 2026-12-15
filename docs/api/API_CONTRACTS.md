@@ -31,7 +31,7 @@ Consent request; validate record ownership and grantor, atomic event, deny by de
 
 ## Served operations
 
-Every account and platform endpoint Laravel currently registers. `DocumentedContractParityTest` compares this table with the route registry in both directions, so add or remove a row in the same change as its route. The proposal tables below are not a list of working endpoints. Object, role and workspace checks apply in addition to the session requirement shown.
+Every endpoint Laravel currently registers, except health checks. `DocumentedContractParityTest` compares this table with the route registry in both directions, so add or remove a row in the same change as its route. The proposal tables below are not a list of working endpoints. Object, role and workspace checks apply in addition to the session requirement shown.
 
 | Method | Path                                                             | Session requirement                                                                | Idempotency-Key |
 | ------ | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------- | --------------- |
@@ -71,6 +71,14 @@ Every account and platform endpoint Laravel currently registers. `DocumentedCont
 | POST   | `/api/v1/authorization/temporary-access`                         | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
 | POST   | `/api/v1/authorization/temporary-access/{id}/revoke`             | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
 | GET    | `/api/v1/authorization/workspaces/{workspaceId}/capabilities`    | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/healthcare-facilities`                                  | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/healthcare-facilities`                                  | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| GET    | `/api/v1/healthcare-facilities/{id}`                             | Signed-in, active account                                                          | No              |
+| PATCH  | `/api/v1/healthcare-facilities/{id}`                             | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| GET    | `/api/v1/healthcare-organizations`                               | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/healthcare-organizations`                               | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| GET    | `/api/v1/healthcare-organizations/{id}`                          | Signed-in, active account                                                          | No              |
+| PATCH  | `/api/v1/healthcare-organizations/{id}`                          | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
 | GET    | `/api/v1/identity/accounts`                                      | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
 | GET    | `/api/v1/identity/accounts/{id}`                                 | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
 | POST   | `/api/v1/identity/accounts/{id}/restore`                         | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
@@ -98,6 +106,7 @@ Every account and platform endpoint Laravel currently registers. `DocumentedCont
 | GET    | `/api/v1/platform/organization-directory`                        | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
 | GET    | `/api/v1/platform/organization-directory/{id}`                   | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
 | GET    | `/api/v1/platform/organizations`                                 | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/platform/organizations`                                 | Signed-in, active account                                                          | No              |
 | GET    | `/api/v1/platform/organizations/{id}`                            | Signed-in, active account                                                          | No              |
 | PATCH  | `/api/v1/platform/organizations/{id}`                            | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
 | GET    | `/api/v1/platform/organizations/{id}/departments`                | Signed-in, active account                                                          | No              |
@@ -107,6 +116,18 @@ Every account and platform endpoint Laravel currently registers. `DocumentedCont
 | POST   | `/api/v1/platform/organizations/{id}/suspend`                    | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
 | POST   | `/api/v1/platform/organizations/{id}/transfer`                   | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
 | POST   | `/api/v1/platform/organizations/{id}/workspaces`                 | Signed-in, active account; verified email and password confirmed within 10 minutes | Yes             |
+| GET    | `/api/v1/professional-credentials`                               | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/professional-credentials`                               | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/professional-credentials/{id}`                          | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/professional-credentials/{id}/submit`                   | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/professionals`                                          | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/professionals`                                          | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/professionals/{id}`                                     | Signed-in, active account                                                          | No              |
+| PATCH  | `/api/v1/professionals/{id}`                                     | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/specialties`                                            | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/specialties`                                            | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| GET    | `/api/v1/specialties/{id}`                                       | Signed-in, active account                                                          | No              |
+| PATCH  | `/api/v1/specialties/{id}`                                       | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
 | GET    | `/api/v1/verification-requests`                                  | Signed-in, active account                                                          | No              |
 | POST   | `/api/v1/verification-requests`                                  | Signed-in, active account                                                          | Yes             |
 | GET    | `/api/v1/verification-requests/{id}`                             | Signed-in, active account                                                          | No              |
@@ -132,6 +153,13 @@ Access that is not a role: `authorization/temporary-access` lends `audit.read.wo
 `authorization/permissions` is read only. Changes use `php artisan authorization:permission {grant|revoke} {role} {capability}` with the migration account, because the runtime account cannot write those tables. `identity/people/{id}/reconcile` closes a duplicate account that has no profile, membership or role; it never merges records. `platform/organizations/{id}/transfer` moves every workspace the caller owns to an existing member. Departments belong to an organization, not to a facility as the full-project schema proposes.
 
 `audit-events/export` returns at most 5,000 events as CSV text in a JSON body and refuses larger selections. `auth/devices` groups sign-ins by browser and operating system; this only drives alerts and never proves identity.
+
+Healthcare network: `specialties`, `professionals`, `professional-credentials`, `healthcare-organizations` and `healthcare-facilities` return the object itself for one record and `data` with `meta` (`page`, `perPage`, `total`) for a list; `perPage` is at most 50. Every `PATCH` except the Platform ones above needs the `version` the caller last read and answers 409 when it is out of date. Anything the caller may not see answers 404.
+
+- Professionals and healthcare organizations are visible to other users only after a reviewer approves them. A professional also needs an active account and a verified credential that has not expired. `publicationStatus` cannot be written: review decisions change it. The public name, profession and organization type answer 409 while published or under review.
+- Specialties are chosen by the professional and are not reviewed. Only `catalog.manage` may change the specialty list or read retired entries.
+- Credentials are returned only to their owner. `POST` saves a draft; `submit` sends it to the reviewers. Several people may claim the same licence number, but only one claim can be verified.
+- `POST healthcare-organizations` adds a healthcare profile to an organization the caller already owns, made with `POST platform/organizations`. `POST /onboarding/organization` does both and asks for a review. Facilities need `district`; the server makes every `slug`.
 
 ## MVP operations
 

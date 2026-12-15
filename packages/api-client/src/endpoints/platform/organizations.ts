@@ -26,6 +26,16 @@ export function createPlatformOrganizationsEndpoints(
       )
     },
 
+    /** Creates only the organization; onboarding also adds a healthcare profile. */
+    create(body: { name: string; slug: string }): Promise<AccountOrganization> {
+      return csrf.withCsrf((token) =>
+        transport.post<AccountOrganization>("/api/v1/platform/organizations", {
+          headers: { "X-CSRF-TOKEN": token },
+          body,
+        })
+      )
+    },
+
     departments(id: string) {
       return transport.get<{ data: readonly OrganizationDepartment[] }>(
         `/api/v1/platform/organizations/${encodeURIComponent(id)}/departments`

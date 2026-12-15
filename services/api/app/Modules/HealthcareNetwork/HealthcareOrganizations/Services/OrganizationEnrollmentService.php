@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Modules\HealthcareNetwork\HealthcareOrganizations\Services;
 
-use App\Modules\HealthcareNetwork\HealthcareFacilities\Models\HealthcareFacility;
-use App\Modules\HealthcareNetwork\HealthcareOrganizations\Models\HealthcareOrganization;
+use App\Modules\HealthcareNetwork\HealthcareFacilities\Actions\CreateFacility;
+use App\Modules\HealthcareNetwork\HealthcareOrganizations\Actions\CreateProviderProfile;
 use App\Modules\Platform\Identity\Models\User;
 use App\Modules\Platform\Organizations\Actions\CreateOrganization;
 use App\Modules\Platform\Organizations\Models\Organization;
@@ -15,7 +15,11 @@ use Illuminate\Support\Facades\DB;
 
 final class OrganizationEnrollmentService
 {
-    public function __construct(private CreateOrganization $createOrganization) {}
+    public function __construct(
+        private CreateOrganization $createOrganization,
+        private CreateProviderProfile $createProfile,
+        private CreateFacility $createFacility,
+    ) {}
 
     /**
      * @param  array{name: string, slug: string, organizationType: string, facility?: array{name: string, city?: string|null}|null}  $data
@@ -27,19 +31,10 @@ final class OrganizationEnrollmentService
             $created = $this->createOrganization->handle($user, $data['name'], $data['slug']);
             $organization = $created['organization'];
 
-            $hcOrg = HealthcareOrganization::query()->create([
-                'organization_id' => $organization->id,
-                'organization_type' => $data['organizationType'],
-                'publication_status' => 'draft',
-            ]);
+            $profile = $this->createProfile->handle($organization->id, $data['organizationType']);
 
             if (isset($data['facility']['name'])) {
-                HealthcareFacility::query()->create([
-                    'healthcare_organization_id' => $hcOrg->id,
-                    'name' => trim($data['facility']['name']),
-                    'city' => isset($data['facility']['city']) ? trim($data['facility']['city']) : null,
-                    'status' => 'active',
-                ]);
+                $this->createFacility->handle($profile, $data['facility']);
             }
 
             VerificationRequest::query()->create([

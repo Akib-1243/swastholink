@@ -10,22 +10,24 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
- * Route/client parity for the Platform domain.
+ * Route/client parity for every served `/api/v1` endpoint.
  *
  * The Platform surface is the contract every other module copies, so a drift
  * between the server routes and `packages/api-client/src/endpoints/platform`
  * propagates into all 39 remaining modules. This test pins both directions:
  *
  *  - every path the client calls must resolve to a live server route;
- *  - every live Platform route must be reachable by the client.
+ *  - every live route must be reachable by the client.
  *
  * A path parameter in the client (`{id}`) is matched against the server's
  * `{id}` segment, so the comparison is textual on the URI template.
  */
 final class RouteClientParityTest extends TestCase
 {
+    private const string SAMPLE_ID = '00000000-0000-4000-8000-000000000000';
+
     /**
-     * Every path called by `packages/api-client/src/endpoints/platform/*.ts`,
+     * Every path called by `packages/api-client/src/endpoints` for a served route,
      * with the HTTP method the client uses.
      *
      * @return array<string, array{0: string, 1: string}>
@@ -116,6 +118,27 @@ final class RouteClientParityTest extends TestCase
             ['GET', '/api/v1/workspaces/{id}/operating-structure'],
             ['GET', '/api/v1/audit-events/export'],
             ['GET', '/api/v1/audit-events/history'],
+            ['POST', '/api/v1/platform/organizations'],
+            ['GET', '/api/v1/specialties'],
+            ['GET', '/api/v1/specialties/{id}'],
+            ['POST', '/api/v1/specialties'],
+            ['PATCH', '/api/v1/specialties/{id}'],
+            ['GET', '/api/v1/professionals'],
+            ['GET', '/api/v1/professionals/{id}'],
+            ['POST', '/api/v1/professionals'],
+            ['PATCH', '/api/v1/professionals/{id}'],
+            ['GET', '/api/v1/healthcare-organizations'],
+            ['GET', '/api/v1/healthcare-organizations/{id}'],
+            ['POST', '/api/v1/healthcare-organizations'],
+            ['PATCH', '/api/v1/healthcare-organizations/{id}'],
+            ['GET', '/api/v1/healthcare-facilities'],
+            ['GET', '/api/v1/healthcare-facilities/{id}'],
+            ['POST', '/api/v1/healthcare-facilities'],
+            ['PATCH', '/api/v1/healthcare-facilities/{id}'],
+            ['GET', '/api/v1/professional-credentials'],
+            ['GET', '/api/v1/professional-credentials/{id}'],
+            ['POST', '/api/v1/professional-credentials'],
+            ['POST', '/api/v1/professional-credentials/{id}/submit'],
         ];
 
         $cases = [];
@@ -129,7 +152,7 @@ final class RouteClientParityTest extends TestCase
     #[DataProvider('clientCalls')]
     public function test_every_client_call_resolves_to_a_live_route(string $method, string $path): void
     {
-        $route = Route::getRoutes()->match(Request::create($path, $method));
+        $route = Route::getRoutes()->match(Request::create(str_replace('{id}', self::SAMPLE_ID, $path), $method));
 
         $this->assertContains(
             $method,
@@ -138,7 +161,7 @@ final class RouteClientParityTest extends TestCase
         );
     }
 
-    public function test_every_live_platform_route_is_reachable_by_the_client(): void
+    public function test_every_live_route_is_reachable_by_the_client(): void
     {
         $clientPaths = array_map(
             static fn (array $call): string => self::normalise($call[1]),
@@ -154,26 +177,14 @@ final class RouteClientParityTest extends TestCase
                 continue;
             }
 
-            // Only the Platform surface is in scope for this parity check.
-            $isPlatform = str_starts_with($uri, '/api/v1/auth/')
-                || str_starts_with($uri, '/api/v1/account/')
-                || str_starts_with($uri, '/api/v1/identity/')
-                || str_starts_with($uri, '/api/v1/onboarding/')
-                || str_starts_with($uri, '/api/v1/authorization/')
-                || str_starts_with($uri, '/api/v1/platform/')
-                || str_starts_with($uri, '/api/v1/workspaces')
-                || str_starts_with($uri, '/api/v1/memberships')
-                || str_starts_with($uri, '/api/v1/verification-requests')
-                || str_starts_with($uri, '/api/v1/audit-events');
-
-            if (! $isPlatform) {
+            if ($uri === '/api/v1/health') {
                 continue;
             }
 
             $live[] = $uri;
         }
 
-        $this->assertNotEmpty($live, 'Expected to find live Platform routes.');
+        $this->assertNotEmpty($live, 'Expected to find live routes.');
 
         foreach (array_unique($live) as $uri) {
             $this->assertContains(

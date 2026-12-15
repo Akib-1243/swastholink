@@ -7,9 +7,11 @@ namespace App\Modules\Platform\Organizations\Controllers;
 use App\Modules\Platform\Audit\Services\AuditService;
 use App\Modules\Platform\Identity\Models\User;
 use App\Modules\Platform\Organizations\Actions\ChangeOrganizationStatus;
+use App\Modules\Platform\Organizations\Actions\CreateOrganization;
 use App\Modules\Platform\Organizations\Actions\TransferOrganizationOwnership;
 use App\Modules\Platform\Organizations\Models\Organization;
 use App\Modules\Platform\Organizations\Policies\OrganizationPolicy;
+use App\Modules\Platform\Organizations\Requests\StoreOrganizationRequest;
 use App\Modules\Platform\Organizations\Requests\UpdateOrganizationRequest;
 use App\Modules\Platform\Organizations\Resources\OrganizationResource;
 use Illuminate\Http\JsonResponse;
@@ -45,6 +47,18 @@ final class OrganizationController
                 'total' => $paginator->total(),
             ],
         ]);
+    }
+
+    /** Creates only the organization. Onboarding also adds the healthcare profile and asks for a review. */
+    public function store(StoreOrganizationRequest $request, CreateOrganization $create): JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        abort_unless($user->hasVerifiedEmail(), 403, 'Email verification is required before creating an organization.');
+        $created = $create->handle($user, (string) $request->validated('name'), (string) $request->validated('slug'));
+        $this->audit->record($request, 'organization.create', 'organization', $created['organization']->id, workspaceId: $created['workspace']->id);
+
+        return response()->json((new OrganizationResource($created['organization']))->resolve($request), 201);
     }
 
     public function show(Request $request, string $id): JsonResponse

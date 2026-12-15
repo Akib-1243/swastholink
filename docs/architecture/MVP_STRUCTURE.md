@@ -1222,6 +1222,8 @@ packages/api-client/src/endpoints/healthcare-access/discovery.ts
 packages/api-client/src/endpoints/healthcare-access/packages.ts
 packages/api-client/src/endpoints/healthcare-access/services.ts
 packages/api-client/src/endpoints/healthcare-network/connections.ts
+packages/api-client/src/endpoints/healthcare-network/credentials.ts
+packages/api-client/src/endpoints/healthcare-network/facilities.ts
 packages/api-client/src/endpoints/healthcare-network/organizations.ts
 packages/api-client/src/endpoints/healthcare-network/patients.ts
 packages/api-client/src/endpoints/healthcare-network/professionals.ts
@@ -1333,6 +1335,7 @@ packages/contracts/src/schemas/privacy/.gitkeep
 packages/contracts/src/schemas/shared-services/.gitkeep
 packages/contracts/src/types/account.ts
 packages/contracts/src/types/discovery.ts
+packages/contracts/src/types/healthcare-network.ts
 packages/contracts/src/types/identity.ts
 packages/contracts/src/types/permissions.ts
 packages/contracts/src/types/session.ts
@@ -2019,10 +2022,12 @@ services/api/app/Modules/HealthcareNetwork/HealthcareFacilities/Controllers/Faci
 services/api/app/Modules/HealthcareNetwork/HealthcareFacilities/Models/Facility.php
 services/api/app/Modules/HealthcareNetwork/HealthcareFacilities/Models/HealthcareFacility.php
 services/api/app/Modules/HealthcareNetwork/HealthcareFacilities/Policies/FacilityPolicy.php
+services/api/app/Modules/HealthcareNetwork/HealthcareFacilities/Queries/FacilityQuery.php
 services/api/app/Modules/HealthcareNetwork/HealthcareFacilities/Requests/StoreFacilityRequest.php
 services/api/app/Modules/HealthcareNetwork/HealthcareFacilities/Resources/FacilityResource.php
 services/api/app/Modules/HealthcareNetwork/HealthcareFacilities/Services/.gitkeep
 services/api/app/Modules/HealthcareNetwork/HealthcareFacilities/module-plan.json
+services/api/app/Modules/HealthcareNetwork/HealthcareOrganizations/Actions/CreateProviderProfile.php
 services/api/app/Modules/HealthcareNetwork/HealthcareOrganizations/Controllers/OrganizationEnrollmentController.php
 services/api/app/Modules/HealthcareNetwork/HealthcareOrganizations/Controllers/ProviderProfileController.php
 services/api/app/Modules/HealthcareNetwork/HealthcareOrganizations/Jobs/CheckProviderAccreditationExpiry.php
@@ -2031,7 +2036,9 @@ services/api/app/Modules/HealthcareNetwork/HealthcareOrganizations/Models/Provid
 services/api/app/Modules/HealthcareNetwork/HealthcareOrganizations/Models/ProviderProfile.php
 services/api/app/Modules/HealthcareNetwork/HealthcareOrganizations/Policies/ProviderProfilePolicy.php
 services/api/app/Modules/HealthcareNetwork/HealthcareOrganizations/Providers/ProviderServiceProvider.php
+services/api/app/Modules/HealthcareNetwork/HealthcareOrganizations/Queries/HealthcareOrganizationQuery.php
 services/api/app/Modules/HealthcareNetwork/HealthcareOrganizations/Requests/.gitkeep
+services/api/app/Modules/HealthcareNetwork/HealthcareOrganizations/Requests/SaveProviderProfileRequest.php
 services/api/app/Modules/HealthcareNetwork/HealthcareOrganizations/Requests/StoreHealthcareOrganizationRequest.php
 services/api/app/Modules/HealthcareNetwork/HealthcareOrganizations/Resources/ProviderAccreditationResource.php
 services/api/app/Modules/HealthcareNetwork/HealthcareOrganizations/Resources/ProviderProfileResource.php
@@ -2080,6 +2087,7 @@ services/api/app/Modules/HealthcareNetwork/Patients/Resources/PatientIdentifierR
 services/api/app/Modules/HealthcareNetwork/Patients/Services/.gitkeep
 services/api/app/Modules/HealthcareNetwork/Patients/Services/PatientEnrollmentService.php
 services/api/app/Modules/HealthcareNetwork/Patients/module-plan.json
+services/api/app/Modules/HealthcareNetwork/ProfessionalCredentials/Actions/CreateCredential.php
 services/api/app/Modules/HealthcareNetwork/ProfessionalCredentials/Actions/RejectCredential.php
 services/api/app/Modules/HealthcareNetwork/ProfessionalCredentials/Actions/RevokeCredentialVerification.php
 services/api/app/Modules/HealthcareNetwork/ProfessionalCredentials/Actions/SubmitCredential.php
@@ -2112,6 +2120,7 @@ services/api/app/Modules/HealthcareNetwork/ProfessionalCredentials/Services/Cred
 services/api/app/Modules/HealthcareNetwork/ProfessionalCredentials/Services/ProfessionalVerificationService.php
 services/api/app/Modules/HealthcareNetwork/ProfessionalCredentials/module-plan.json
 services/api/app/Modules/HealthcareNetwork/Professionals/Actions/CreateProfessionalProfile.php
+services/api/app/Modules/HealthcareNetwork/Professionals/Actions/UpdateProfessionalProfile.php
 services/api/app/Modules/HealthcareNetwork/Professionals/Actions/UpdateProfessionalStatus.php
 services/api/app/Modules/HealthcareNetwork/Professionals/Controllers/ProfessionalController.php
 services/api/app/Modules/HealthcareNetwork/Professionals/Controllers/ProfessionalEnrollmentController.php
@@ -2136,6 +2145,7 @@ services/api/app/Modules/HealthcareNetwork/Specialties/Models/ProfessionalSpecia
 services/api/app/Modules/HealthcareNetwork/Specialties/Models/Specialty.php
 services/api/app/Modules/HealthcareNetwork/Specialties/Policies/SpecialtyPolicy.php
 services/api/app/Modules/HealthcareNetwork/Specialties/Requests/.gitkeep
+services/api/app/Modules/HealthcareNetwork/Specialties/Requests/SaveSpecialtyRequest.php
 services/api/app/Modules/HealthcareNetwork/Specialties/Resources/SpecialtyResource.php
 services/api/app/Modules/HealthcareNetwork/Specialties/Services/.gitkeep
 services/api/app/Modules/HealthcareNetwork/Specialties/module-plan.json
@@ -2676,6 +2686,7 @@ services/api/app/Providers/FeatureServiceProvider.php
 services/api/app/Providers/FortifyServiceProvider.php
 services/api/app/Rules/PasswordBytes.php
 services/api/app/Shared/Concerns/BelongsToOrganization.php
+services/api/app/Shared/Concerns/HasVersion.php
 services/api/app/Shared/Concerns/TimeLimitedAccess.php
 services/api/app/Shared/Contracts/.gitkeep
 services/api/app/Shared/Contracts/Clock.php
@@ -2683,6 +2694,7 @@ services/api/app/Shared/Exceptions/.gitkeep
 services/api/app/Shared/Exceptions/ConflictException.php
 services/api/app/Shared/Exceptions/DomainException.php
 services/api/app/Shared/Exceptions/IdempotencyConflictException.php
+services/api/app/Shared/Http/Page.php
 services/api/app/Shared/Http/ProblemDetails.php
 services/api/app/Shared/Http/ProblemDetailsRenderer.php
 services/api/app/Shared/Security/SecurityContext.php
@@ -2747,6 +2759,7 @@ services/api/database/migrations/2026_12_14_150937_enforce_platform_evidence_int
 services/api/database/migrations/2026_12_14_150944_add_pending_email_to_users.php
 services/api/database/migrations/2026_12_14_150953_create_membership_invitations_table.php
 services/api/database/migrations/2026_12_15_000001_create_platform_access_tables.php
+services/api/database/migrations/2026_12_15_000002_extend_healthcare_network_tables.php
 services/api/database/neon-roles.sql
 services/api/database/neon-runtime-check.sql
 services/api/database/runtime-grants.sql
@@ -2892,7 +2905,9 @@ services/api/tests/Feature/Platform/ResponseShapeConformanceTest.php
 services/api/tests/Feature/Platform/RouteClientParityTest.php
 services/api/tests/Feature/Platform/ScopedResourceEndpointsTest.php
 services/api/tests/Feature/Professional/CredentialVerificationTest.php
+services/api/tests/Feature/Professional/ProfessionalProfileTest.php
 services/api/tests/Feature/Professional/README.planned.md
+services/api/tests/Feature/Professional/SpecialtyListTest.php
 services/api/tests/Feature/Provider/ProviderRegistrationTest.php
 services/api/tests/Feature/Provider/README.planned.md
 services/api/tests/Feature/Resources/README.planned.md

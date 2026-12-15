@@ -1,68 +1,54 @@
-import {
-  assertIdentifier,
-  clampPageSize,
-  type CursorPaginationParams,
+import { assertIdentifier, clampPageSize } from "@swastholink/contracts"
+import type {
+  OffsetPage,
+  PagePaginationParams,
+  Specialty,
 } from "@swastholink/contracts"
-import type { Transport, TransportRequestOptions } from "../../transport/fetch"
+import type { Transport } from "../../transport/fetch"
 
-const BASE_PATH = "/api/v1/healthcare-network/specialties"
+const BASE_PATH = "/api/v1/specialties"
+
+function path(id: string): string {
+  return `${BASE_PATH}/${encodeURIComponent(assertIdentifier(id))}`
+}
 
 export function createNetworkSpecialtiesEndpoints(transport: Transport) {
   return {
-    list<T = unknown>(
-      params: CursorPaginationParams = {},
-      options: Omit<TransportRequestOptions<T>, "query"> = {}
-    ): Promise<T> {
-      return transport.get<T>(BASE_PATH, {
-        ...options,
-        query: {
-          cursor: params.cursor,
-          limit: clampPageSize(params.limit),
-        },
+    list(
+      params: PagePaginationParams & {
+        search?: string
+        status?: Specialty["status"]
+      } = {}
+    ): Promise<OffsetPage<Specialty>> {
+      return transport.get<OffsetPage<Specialty>>(BASE_PATH, {
+        query: { ...params, perPage: clampPageSize(params.perPage) },
       })
     },
-    getById<T = unknown>(
-      id: string,
-      options: TransportRequestOptions<T> = {}
-    ): Promise<T> {
-      const safeId = assertIdentifier(id)
-      return transport.get<T>(
-        `${BASE_PATH}/${encodeURIComponent(safeId)}`,
-        options
-      )
+
+    getById(id: string): Promise<Specialty> {
+      return transport.get<Specialty>(path(id))
     },
-    create<TResponse = unknown, TInput = Readonly<Record<string, unknown>>>(
-      payload: TInput,
-      options: Omit<TransportRequestOptions<TResponse>, "body"> = {}
-    ): Promise<TResponse> {
-      return transport.post<TResponse>(BASE_PATH, {
-        ...options,
-        body: payload,
-      })
+
+    create(body: {
+      code: string
+      name: string
+      slug?: string
+    }): Promise<Specialty> {
+      return transport.post<Specialty>(BASE_PATH, { body })
     },
-    update<TResponse = unknown, TInput = Readonly<Record<string, unknown>>>(
+
+    /** Fails with 409 when `version` is not the current one. */
+    update(
       id: string,
-      payload: TInput,
-      options: Omit<TransportRequestOptions<TResponse>, "body"> = {}
-    ): Promise<TResponse> {
-      const safeId = assertIdentifier(id)
-      return transport.patch<TResponse>(
-        `${BASE_PATH}/${encodeURIComponent(safeId)}`,
-        {
-          ...options,
-          body: payload,
-        }
-      )
-    },
-    remove<TResponse = void>(
-      id: string,
-      options: TransportRequestOptions<TResponse> = {}
-    ): Promise<TResponse> {
-      const safeId = assertIdentifier(id)
-      return transport.delete<TResponse>(
-        `${BASE_PATH}/${encodeURIComponent(safeId)}`,
-        options
-      )
+      body: {
+        code?: string
+        name?: string
+        slug?: string
+        status?: Specialty["status"]
+        version: number
+      }
+    ): Promise<Specialty> {
+      return transport.patch<Specialty>(path(id), { body })
     },
   }
 }

@@ -15,6 +15,10 @@
 
 The actual Laravel migrations and registered routes are a subset of the proposed business inventory; multiple document, healthcare and AI modules are scaffolds. Do not equate 190 page files with 190 working routes or 62 proposed tables with physical tables. Use only synthetic data. See [verification evidence](../development/VERIFICATION_REPORT.md) for precise results.
 
+## Backend API progress
+
+The MVP contract lists 190 operations. Platform (30) and five HealthcareNetwork modules (20: specialties, professionals, professional credentials, healthcare organizations, healthcare facilities) are served and tested. The other 140 are not built. Build order: public discovery and catalogues; patients, connections, consent and records; clinical entries; personal health views; diagnostics and exchange; documents and AI; then the P1 operations. "Served operations" in [API contracts](../api/API_CONTRACTS.md) is the exact list of live endpoints.
+
 ## Native CI and database configuration
 
 The candidate includes the final GitHub CI workflow and restricted Laravel and AI database role scripts. No developer database access integration is required. Database provisioning, GitHub workflow execution, AI runtime wiring, direct-origin application-security verification and live cloud checks remain unverified or incomplete. See [verification](../development/VERIFICATION_REPORT.md).

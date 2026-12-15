@@ -288,6 +288,8 @@ Common columns and rules apply to every table; not repeated in each dictionary. 
 
 **Constraints / indexes:** unique active pair where appropriate; relationship is not consent.
 
+**Implemented differences** (migration `2026_12_15_000002`): editable rows have a `version` for conflict checks. A credential is unique only once verified, so a false claim cannot block the real holder. `healthcare_organizations` has no `public_slug`, because `organizations.slug` is already unique. `healthcare_facilities` also keeps `city`; `district` is nullable for rows made before it existed. `professional_affiliations` is not created yet: no MVP operation writes it until scheduling.
+
 #### `professionals` — Professionals (MVP)
 
 | Column               | PostgreSQL type | Nullable | Reference / rule                                   |

@@ -24,6 +24,8 @@ import { createPlatformAuditEndpoints } from "./endpoints/platform/audit"
 import { createNetworkPatientsEndpoints } from "./endpoints/healthcare-network/patients"
 import { createNetworkProfessionalsEndpoints } from "./endpoints/healthcare-network/professionals"
 import { createNetworkOrganizationsEndpoints } from "./endpoints/healthcare-network/organizations"
+import { createNetworkFacilitiesEndpoints } from "./endpoints/healthcare-network/facilities"
+import { createNetworkCredentialsEndpoints } from "./endpoints/healthcare-network/credentials"
 import { createNetworkSpecialtiesEndpoints } from "./endpoints/healthcare-network/specialties"
 import { createNetworkConnectionsEndpoints } from "./endpoints/healthcare-network/connections"
 import { createPersonalHealthProfileEndpoints } from "./endpoints/personal-health/profile"
@@ -119,6 +121,8 @@ export function createClient(config: ApiClientConfig) {
       patients: createNetworkPatientsEndpoints(transport),
       professionals: createNetworkProfessionalsEndpoints(transport),
       organizations: createNetworkOrganizationsEndpoints(transport),
+      facilities: createNetworkFacilitiesEndpoints(transport),
+      credentials: createNetworkCredentialsEndpoints(transport),
       specialties: createNetworkSpecialtiesEndpoints(transport),
       connections: createNetworkConnectionsEndpoints(transport),
     },

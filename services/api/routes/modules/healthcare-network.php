@@ -1,3 +1,35 @@
 <?php
 
-// Business endpoints intentionally disabled until authorization and invariants are implemented.
+use App\Modules\HealthcareNetwork\HealthcareFacilities\Controllers\FacilityController;
+use App\Modules\HealthcareNetwork\HealthcareOrganizations\Controllers\ProviderProfileController;
+use App\Modules\HealthcareNetwork\ProfessionalCredentials\Controllers\CredentialController;
+use App\Modules\HealthcareNetwork\Professionals\Controllers\ProfessionalController;
+use App\Modules\HealthcareNetwork\Specialties\Controllers\SpecialtyController;
+use Illuminate\Support\Facades\Route;
+
+Route::middleware(['auth:web', 'account.active', 'throttle:api'])->whereUuid('id')->group(function (): void {
+    Route::get('/specialties', [SpecialtyController::class, 'index']);
+    Route::get('/specialties/{id}', [SpecialtyController::class, 'show']);
+    Route::post('/specialties', [SpecialtyController::class, 'store'])->middleware(['fresh', 'transactional']);
+    Route::patch('/specialties/{id}', [SpecialtyController::class, 'update'])->middleware(['fresh', 'transactional']);
+
+    Route::get('/professionals', [ProfessionalController::class, 'index']);
+    Route::get('/professionals/{id}', [ProfessionalController::class, 'show']);
+    Route::post('/professionals', [ProfessionalController::class, 'store'])->middleware('transactional');
+    Route::patch('/professionals/{id}', [ProfessionalController::class, 'update'])->middleware('transactional');
+
+    Route::get('/professional-credentials', [CredentialController::class, 'index']);
+    Route::get('/professional-credentials/{id}', [CredentialController::class, 'show']);
+    Route::post('/professional-credentials', [CredentialController::class, 'store'])->middleware('transactional');
+    Route::post('/professional-credentials/{id}/submit', [CredentialController::class, 'submit'])->middleware('transactional');
+
+    Route::get('/healthcare-organizations', [ProviderProfileController::class, 'index']);
+    Route::get('/healthcare-organizations/{id}', [ProviderProfileController::class, 'show']);
+    Route::post('/healthcare-organizations', [ProviderProfileController::class, 'store'])->middleware(['fresh', 'transactional']);
+    Route::patch('/healthcare-organizations/{id}', [ProviderProfileController::class, 'update'])->middleware(['fresh', 'transactional']);
+
+    Route::get('/healthcare-facilities', [FacilityController::class, 'index']);
+    Route::get('/healthcare-facilities/{id}', [FacilityController::class, 'show']);
+    Route::post('/healthcare-facilities', [FacilityController::class, 'store'])->middleware(['fresh', 'transactional']);
+    Route::patch('/healthcare-facilities/{id}', [FacilityController::class, 'update'])->middleware(['fresh', 'transactional']);
+});

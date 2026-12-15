@@ -93,6 +93,7 @@ Route::middleware(['auth:web', 'account.active', 'throttle:api'])->group(functio
     Route::get('/authorization/workspaces/{workspaceId}/capabilities', [CapabilityController::class, 'forWorkspace']);
 
     Route::get('/platform/organizations', [OrganizationController::class, 'index']);
+    Route::post('/platform/organizations', [OrganizationController::class, 'store'])->middleware('transactional');
     Route::get('/platform/organizations/{id}', [OrganizationController::class, 'show']);
     Route::patch('/platform/organizations/{id}', [OrganizationController::class, 'update'])->middleware(['fresh', 'transactional']);
 

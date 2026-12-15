@@ -69,6 +69,16 @@ enum AuditAction: string
     case PermissionRevoke = 'permission.revoke';
     case TemporaryAccessGrant = 'temporary_access.grant';
     case TemporaryAccessRevoke = 'temporary_access.revoke';
+    case OrganizationCreate = 'organization.create';
+    case SpecialtyCreate = 'specialty.create';
+    case SpecialtyUpdate = 'specialty.update';
+    case ProfessionalCreate = 'professional.create';
+    case ProfessionalUpdate = 'professional.update';
+    case CredentialCreate = 'credential.create';
+    case HealthcareOrganizationCreate = 'healthcare_organization.create';
+    case HealthcareOrganizationUpdate = 'healthcare_organization.update';
+    case FacilityCreate = 'facility.create';
+    case FacilityUpdate = 'facility.update';
 
     public function target(): string
     {
@@ -77,11 +87,15 @@ enum AuditAction: string
             self::AuditRead, self::AuditExport, self::AuditCorrection => 'audit_event',
             self::InvitationIssue, self::InvitationAccept, self::InvitationRevoke => 'invitation',
             self::MembershipCreate, self::MembershipSuspend, self::MembershipReactivate, self::MembershipLeave, self::MembershipRevoke => 'membership',
-            self::OrganizationSuspend, self::OrganizationRestore, self::OrganizationUpdate, self::OrganizationTransfer, self::OnboardingOrganization => 'organization',
+            self::OrganizationSuspend, self::OrganizationRestore, self::OrganizationUpdate, self::OrganizationTransfer, self::OrganizationCreate, self::OnboardingOrganization => 'organization',
             self::WorkspaceCreate, self::WorkspaceSuspend, self::WorkspaceRestore, self::WorkspaceUpdate => 'workspace',
             self::VerificationSubmit, self::VerificationApproved, self::VerificationRejected => 'verification_request',
             self::OnboardingPatient => 'patient',
-            self::OnboardingProfessional => 'professional',
+            self::OnboardingProfessional, self::ProfessionalCreate, self::ProfessionalUpdate => 'professional',
+            self::SpecialtyCreate, self::SpecialtyUpdate => 'specialty',
+            self::CredentialCreate => 'professional_credential',
+            self::HealthcareOrganizationCreate, self::HealthcareOrganizationUpdate => 'healthcare_organization',
+            self::FacilityCreate, self::FacilityUpdate => 'healthcare_facility',
             self::AuthSessionRevoke => 'session',
             self::AuthDeviceRemove => 'device',
             self::ClinicalRecordAccess => 'clinical_record',
