@@ -12,7 +12,7 @@ use Tests\TestCase;
 /**
  * Parity between the server routes and the documented account API contract.
  *
- * `docs/applications/account/ACCOUNT_API_CONTRACTS.md` is the authoritative
+ * The "Served operations" table in `docs/api/API_CONTRACTS.md` is the authoritative
  * list of endpoints the account domain must serve. A documented endpoint that
  * the server does not serve is an integration failure the frontend hits only at
  * runtime; an endpoint the server serves but the contract does not describe is
@@ -45,15 +45,17 @@ final class DocumentedContractParityTest extends TestCase
      */
     private static function contractRows(): array
     {
-        $path = dirname(__DIR__, 5).'/docs/applications/account/ACCOUNT_API_CONTRACTS.md';
+        $path = dirname(__DIR__, 5).'/docs/api/API_CONTRACTS.md';
 
         if (! is_file($path)) {
             return [];
         }
 
+        // Other tables in the document are proposals, so only the served section counts.
         $source = (string) file_get_contents($path);
+        $section = preg_match('/^## Served operations$(.*?)^## /ms', $source, $found) === 1 ? $found[1] : '';
 
-        preg_match_all('/^\|\s*(GET|POST|PUT|PATCH|DELETE)\s*\|\s*(\/[A-Za-z0-9_\-\/{}.]+)\s*\|/m', $source, $matches, PREG_SET_ORDER);
+        preg_match_all('/^\|\s*(GET|POST|PUT|PATCH|DELETE)\s*\|\s*`\/api\/v1(\/[A-Za-z0-9_\-\/{}.]+)`\s*\|/m', $section, $matches, PREG_SET_ORDER);
 
         $rows = [];
 

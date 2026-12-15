@@ -30,6 +30,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // Only explicitly configured ingress IPs can supply these two forwarding headers.
         $middleware->trustProxies(headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PROTO);
+        // There is no login page here; signed-out requests render a 401 problem response.
+        $middleware->redirectGuestsTo(null);
         $middleware->prepend([AddSecurityHeaders::class, AssignRequestId::class]);
         $middleware->append(ValidateOrigin::class);
         $middleware->alias([

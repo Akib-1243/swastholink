@@ -1,6 +1,10 @@
 "use client"
 
-import type { AccountVerificationRequest } from "@swastholink/contracts"
+import {
+  verificationRejectionReasonLabels,
+  type AccountVerificationRequest,
+  type VerificationRejectionReason,
+} from "@swastholink/contracts"
 import { Badge } from "@swastholink/ui/components/badge"
 import {
   Card,
@@ -13,7 +17,22 @@ import { ErrorState } from "@swastholink/ui/components/error-state"
 import { PageHeader } from "@swastholink/ui/components/page-header"
 import { Skeleton } from "@swastholink/ui/components/skeleton"
 import { useCallback, useEffect, useState } from "react"
+import { ResubmitVerification } from "@/components/resubmit-verification"
 import { apiClient } from "@/lib/api/client"
+
+/** The list is newest first, so only a subject's first entry is its current request. */
+function isLatest(
+  items: readonly AccountVerificationRequest[],
+  request: AccountVerificationRequest
+) {
+  return (
+    items.find(
+      (item) =>
+        item.subjectType === request.subjectType &&
+        item.subjectId === request.subjectId
+    )?.id === request.id
+  )
+}
 
 export default function VerificationPage() {
   const [items, setItems] = useState<readonly AccountVerificationRequest[]>([])
@@ -67,11 +86,13 @@ export default function VerificationPage() {
             <Card key={req.id}>
               <CardHeader className="flex flex-row items-center justify-between gap-2">
                 <div>
-                  <CardTitle className="text-base capitalize">
-                    {req.subjectType} verification
-                  </CardTitle>
-                  <CardDescription className="font-mono text-xs">
-                    Request {req.id}
+                  <CardTitle className="text-base">{req.subjectName}</CardTitle>
+                  <CardDescription>
+                    <span className="capitalize">{req.subjectType}</span>{" "}
+                    verification
+                    {req.credential
+                      ? ` · ${req.credential.issuer} ${req.credential.identifier}`
+                      : ""}
                   </CardDescription>
                 </div>
                 <Badge
@@ -87,9 +108,27 @@ export default function VerificationPage() {
                   {req.status === "submitted" ? "Pending review" : req.status}
                 </Badge>
               </CardHeader>
-              {req.reasonCode ? (
-                <CardContent className="text-xs text-muted-foreground">
-                  Reason: {req.reasonCode}
+              {req.status === "rejected" ? (
+                <CardContent className="space-y-4 text-sm">
+                  <p className="text-muted-foreground">
+                    Reason:{" "}
+                    {verificationRejectionReasonLabels[
+                      req.reasonCode as VerificationRejectionReason
+                    ] ?? "Not given"}
+                  </p>
+                  {isLatest(items, req) ? (
+                    <details>
+                      <summary className="cursor-pointer font-medium">
+                        Submit again
+                      </summary>
+                      <div className="mt-4">
+                        <ResubmitVerification
+                          request={req}
+                          onSubmitted={retry}
+                        />
+                      </div>
+                    </details>
+                  ) : null}
                 </CardContent>
               ) : null}
             </Card>

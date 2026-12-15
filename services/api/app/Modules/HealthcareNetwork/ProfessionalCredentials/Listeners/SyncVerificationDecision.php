@@ -20,16 +20,24 @@ final class SyncVerificationDecision
                     $credential->professional?->update(['publication_status' => 'published']);
                 } else {
                     $credential->update(['status' => 'rejected']);
+                    $professional = $credential->professional;
+                    if ($professional?->publication_status === 'published'
+                        && ! $professional->credentials()->where('status', 'verified')->exists()) {
+                        $professional->update(['publication_status' => 'draft']);
+                    }
                 }
             }
 
             return;
         }
 
-        if ($event->organizationId !== null && $event->decision === 'approved') {
-            HealthcareOrganization::query()
-                ->where('organization_id', $event->organizationId)
-                ->update(['publication_status' => 'published']);
+        if ($event->organizationId !== null) {
+            $organization = HealthcareOrganization::query()->where('organization_id', $event->organizationId);
+            if ($event->decision === 'approved') {
+                $organization->update(['publication_status' => 'published']);
+            } else {
+                $organization->where('publication_status', 'published')->update(['publication_status' => 'draft']);
+            }
         }
     }
 }
