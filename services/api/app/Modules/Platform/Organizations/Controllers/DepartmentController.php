@@ -30,7 +30,6 @@ final class DepartmentController
     public function store(StoreDepartmentRequest $request, string $id): JsonResponse
     {
         $organization = $this->organization($id);
-        abort_unless($this->policy->manage($request->user(), $organization), 403);
         $department = Department::query()->create([...$request->safe()->only(['name', 'code']), 'organization_id' => $organization->id, 'status' => 'active']);
         $this->audit->record($request, 'department.create', 'department', $department->id);
 
@@ -40,7 +39,6 @@ final class DepartmentController
     public function update(StoreDepartmentRequest $request, string $id, string $departmentId): JsonResponse
     {
         $organization = $this->organization($id);
-        abort_unless($this->policy->manage($request->user(), $organization), 403);
         abort_unless(Str::isUuid($departmentId), 404);
         $department = Department::query()->where('organization_id', $organization->id)->lockForUpdate()->findOrFail($departmentId);
         $department->update($request->validated());

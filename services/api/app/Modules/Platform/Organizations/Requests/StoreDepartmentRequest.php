@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Modules\Platform\Organizations\Requests;
 
+use App\Modules\Platform\Organizations\Models\Organization;
+use App\Modules\Platform\Organizations\Policies\DepartmentPolicy;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -13,7 +15,11 @@ final class StoreDepartmentRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user() !== null;
+        $id = (string) $this->route('id');
+        abort_unless(Str::isUuid($id), 404);
+
+        // Checked before validation, so the uniqueness rule cannot reveal codes to outsiders.
+        return app(DepartmentPolicy::class)->manage($this->user(), Organization::query()->findOrFail($id));
     }
 
     protected function prepareForValidation(): void

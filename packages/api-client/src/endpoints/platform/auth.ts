@@ -200,6 +200,25 @@ export function createPlatformAuthEndpoints(
       )
     },
 
+    devices() {
+      return transport.get<{ data: readonly AccountDevice[] }>("/api/v1/auth/devices")
+    },
+
+    /** Also signs the account out on that device. */
+    removeDevice(id: string): Promise<void> {
+      return csrf.withCsrf((token) =>
+        transport.delete<void>(`/api/v1/auth/devices/${encodeURIComponent(id)}`, {
+          headers: { "X-CSRF-TOKEN": token },
+        })
+      )
+    },
+
+    loginHistory(page = 1, perPage = 20): Promise<OffsetPage<AccountAuditSummary>> {
+      return transport.get<OffsetPage<AccountAuditSummary>>("/api/v1/auth/login-history", {
+        query: { page, perPage: clampPageSize(perPage) },
+      })
+    },
+
     revokeOtherSessions(): Promise<{ status: string; revokedCount: number }> {
       return csrf.withCsrf((token) =>
         transport.post<{ status: string; revokedCount: number }>(
