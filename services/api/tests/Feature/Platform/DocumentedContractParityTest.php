@@ -22,6 +22,8 @@ use Tests\TestCase;
  */
 final class DocumentedContractParityTest extends TestCase
 {
+    private const string SAMPLE_ID = '00000000-0000-4000-8000-000000000000';
+
     /**
      * Every endpoint in the contract document, including the parameterised ones.
      *
@@ -77,7 +79,7 @@ final class DocumentedContractParityTest extends TestCase
     #[DataProvider('documentedEndpoints')]
     public function test_every_documented_endpoint_is_served(string $method, string $endpoint): void
     {
-        $route = Route::getRoutes()->match(Request::create('/api/v1'.$endpoint, $method));
+        $route = Route::getRoutes()->match(Request::create('/api/v1'.str_replace(['{id}', '{patientId}'], self::SAMPLE_ID, $endpoint), $method));
 
         $this->assertContains(
             $method,
@@ -86,7 +88,7 @@ final class DocumentedContractParityTest extends TestCase
         );
     }
 
-    public function test_the_server_serves_no_undocumented_platform_endpoint(): void
+    public function test_the_server_serves_no_undocumented_endpoint(): void
     {
         $documented = [];
 
@@ -103,18 +105,7 @@ final class DocumentedContractParityTest extends TestCase
                 continue;
             }
 
-            $isPlatform = str_starts_with($uri, '/api/v1/auth/')
-                || str_starts_with($uri, '/api/v1/account/')
-                || str_starts_with($uri, '/api/v1/identity/')
-                || str_starts_with($uri, '/api/v1/onboarding/')
-                || str_starts_with($uri, '/api/v1/authorization/')
-                || str_starts_with($uri, '/api/v1/platform/')
-                || str_starts_with($uri, '/api/v1/workspaces')
-                || str_starts_with($uri, '/api/v1/memberships')
-                || str_starts_with($uri, '/api/v1/verification-requests')
-                || str_starts_with($uri, '/api/v1/audit-events');
-
-            if (! $isPlatform) {
+            if ($uri === '/api/v1/health') {
                 continue;
             }
 

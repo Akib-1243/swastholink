@@ -66,8 +66,21 @@ final class VerificationService
         return DB::transaction(fn (): VerificationRequest => $this->createRequest($user, $subjectType, $subjectId, $credential));
     }
 
+    /** Asks for a review of one credential the user has already saved. */
+    public function submitCredential(User $user, string $credentialId): VerificationRequest
+    {
+        return DB::transaction(fn (): VerificationRequest => $this->createRequest($user, 'professional', (string) $user->id, null, $credentialId));
+    }
+
+    public function isAwaitingReview(string $subjectType, string $subjectId): bool
+    {
+        return VerificationRequest::query()
+            ->where($subjectType === 'organization' ? 'organization_id' : 'subject_user_id', $subjectId)
+            ->where('status', 'submitted')->exists();
+    }
+
     /** @param array{issuer: string, credentialType: string, identifier: string}|null $corrected */
-    private function createRequest(User $user, string $subjectType, string $subjectId, ?array $corrected): VerificationRequest
+    private function createRequest(User $user, string $subjectType, string $subjectId, ?array $corrected, ?string $credentialId = null): VerificationRequest
     {
         if ($subjectType === 'professional') {
             if ((string) $user->id !== $subjectId || ! $user->professional()->exists()) {
@@ -76,13 +89,17 @@ final class VerificationService
 
             // Locking the subject row serializes concurrent submissions for it.
             $professional = $user->professional()->lockForUpdate()->firstOrFail();
-            $this->ensureNoneAwaitingReview('subject_user_id', $user->id);
-            $credential = $corrected === null ? $professional->credentials()->latest()->first() : $professional->credentials()->create([
+            $this->ensureNoneAwaitingReview($subjectType, $subjectId);
+            $saved = $credentialId === null ? $professional->credentials()->latest()->first() : $professional->credentials()->findOrFail($credentialId);
+            $credential = $corrected === null ? $saved : $professional->credentials()->create([
                 'issuer' => trim($corrected['issuer']),
                 'credential_type' => $corrected['credentialType'],
                 'identifier' => trim($corrected['identifier']),
                 'status' => 'pending',
             ]);
+            if (in_array($credential?->status, ['unverified', 'rejected'], true)) {
+                $credential->update(['status' => 'pending']);
+            }
 
             return VerificationRequest::query()->create([
                 'subject_user_id' => $user->id,
@@ -102,7 +119,7 @@ final class VerificationService
         }
 
         Organization::query()->whereKey($subjectId)->lockForUpdate()->first();
-        $this->ensureNoneAwaitingReview('organization_id', $subjectId);
+        $this->ensureNoneAwaitingReview($subjectType, $subjectId);
 
         return VerificationRequest::query()->create([
             'organization_id' => $subjectId,
@@ -112,13 +129,9 @@ final class VerificationService
         ]);
     }
 
-    private function ensureNoneAwaitingReview(string $subjectColumn, int|string $subjectId): void
+    private function ensureNoneAwaitingReview(string $subjectType, string $subjectId): void
     {
-        abort_if(
-            VerificationRequest::query()->where($subjectColumn, $subjectId)->where('status', 'submitted')->exists(),
-            409,
-            'A verification request is already awaiting review.',
-        );
+        abort_if($this->isAwaitingReview($subjectType, $subjectId), 409, 'A verification request is already awaiting review.');
     }
 
     public function decide(User $reviewer, string $id, string $decision, ?string $reasonCode): VerificationRequest

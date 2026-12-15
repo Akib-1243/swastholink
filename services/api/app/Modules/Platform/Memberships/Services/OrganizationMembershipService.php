@@ -4,18 +4,26 @@ declare(strict_types=1);
 
 namespace App\Modules\Platform\Memberships\Services;
 
+use App\Modules\Platform\Audit\Services\AuditService;
 use App\Modules\Platform\Authorization\Models\Role;
-use App\Modules\Platform\Authorization\Services\ContinuityGuard;
 use App\Modules\Platform\Authorization\Services\RoleService;
 use App\Modules\Platform\Identity\Models\User;
+use App\Modules\Platform\Memberships\Actions\RemoveOrganizationMember;
+use App\Modules\Platform\Memberships\Actions\SuspendOrganizationMembership;
+use App\Modules\Platform\Memberships\Exceptions\OrganizationMembershipConflictException;
 use App\Modules\Platform\Memberships\Models\Membership;
 use App\Modules\Platform\Workspaces\Models\Workspace;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 final class OrganizationMembershipService
 {
-    public function __construct(private RoleService $roles, private ContinuityGuard $guard) {}
+    public function __construct(
+        private RoleService $roles,
+        private AuditService $audit,
+        private SuspendOrganizationMembership $suspend,
+        private RemoveOrganizationMember $remove,
+    ) {}
 
     public function bootstrap(Workspace $workspace, User $actor): Membership
     {
@@ -63,24 +71,6 @@ final class OrganizationMembershipService
             ->exists();
     }
 
-    /**
-     * @return LengthAwarePaginator<int, Membership>
-     */
-    public function paginateForUser(User $user, int $page = 1, int $perPage = 20, ?string $workspaceId = null): LengthAwarePaginator
-    {
-        if ($workspaceId !== null) {
-            abort_unless($user->can('create', [Membership::class, $workspaceId]), 403);
-        }
-
-        return Membership::query()
-            ->when($workspaceId, fn ($q) => $q->where('workspace_id', $workspaceId), fn ($q) => $q->where('user_id', $user->id)
-                ->whereHas('workspace', fn ($ws) => $ws->where('status', 'active')->where(fn ($q) => $q->whereNull('organization_id')->orWhereHas('organization', fn ($org) => $org->where('status', 'active')))))
-            ->with(['roles', 'workspace'])
-            ->orderByDesc('created_at')
-            ->orderBy('id')
-            ->paginate($perPage, ['*'], 'page', $page);
-    }
-
     public function findWithRoles(string $id): ?Membership
     {
         return Membership::query()->with('roles')->find($id);
@@ -101,7 +91,9 @@ final class OrganizationMembershipService
             $role = $this->roles->delegate($actor, $roleCode, $workspaceId);
             User::query()->where('status', 'active')->whereNotNull('email_verified_at')->lockForUpdate()->findOrFail($userId);
             $membership = Membership::query()->firstOrNew(['workspace_id' => $workspace->id, 'user_id' => $userId]);
-            abort_if($membership->exists && $membership->status !== 'revoked', 409);
+            if ($membership->exists && $membership->status !== 'revoked') {
+                throw new OrganizationMembershipConflictException;
+            }
             $membership->status = 'active';
             $membership->joined_at = now();
             $membership->save();
@@ -111,8 +103,12 @@ final class OrganizationMembershipService
         });
     }
 
-    public function transition(User $actor, Membership $member, string $action): Membership
+    /**
+     * Check who may make the change and whether it is valid, then make it.
+     */
+    public function transition(Request $request, Membership $member, string $action, string $reason): Membership
     {
+        $actor = $request->user();
         if ($action === 'leave') {
             abort_unless($actor->id === $member->user_id && $this->isActiveMember($actor, $member->workspace_id), 403);
         } else {
@@ -124,18 +120,20 @@ final class OrganizationMembershipService
             default => ['active'],
         };
         abort_unless(in_array($member->status, $expected, true), 409);
-        if ($action === 'reactivate') {
-            abort_unless($member->user?->status === 'active' && $member->user->hasVerifiedEmail(), 409);
-            $member->status = 'active';
-        } else {
-            $this->guard->owner($member);
-            $member->roles()->detach();
-            $member->status = $action === 'suspend' ? 'suspended' : 'revoked';
-            InvitationService::cancel($member->workspace_id, $member->user_id);
-            InvitationService::cancelRecipient($member->workspace_id, $member->user->email);
-        }
-        $member->save();
+        match ($action) {
+            'suspend' => $this->suspend->handle($request, $member, $reason),
+            'reactivate' => $this->reactivate($request, $member, $reason),
+            'leave', 'revoke' => $this->remove->handle($request, $member, $reason, $action === 'leave'),
+            default => abort(404),
+        };
 
         return $member->load('roles', 'workspace');
+    }
+
+    private function reactivate(Request $request, Membership $member, string $reason): void
+    {
+        abort_unless($member->user?->status === 'active' && $member->user->hasVerifiedEmail(), 409);
+        $member->update(['status' => 'active']);
+        $this->audit->record($request, 'membership.reactivate', 'membership', $member->id, workspaceId: $member->workspace_id, reasonCode: $reason);
     }
 }

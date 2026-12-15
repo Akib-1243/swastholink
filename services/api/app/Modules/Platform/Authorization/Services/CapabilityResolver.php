@@ -11,6 +11,7 @@ final class CapabilityResolver
 {
     public function __construct(
         private readonly CredentialStatusReader $credentials,
+        private readonly ContextualAccessService $contextual,
     ) {}
 
     /**
@@ -47,6 +48,7 @@ final class CapabilityResolver
             }
         }
 
+        $temporary = $this->contextual->activeFor($user->id);
         foreach ($user->memberships as $membership) {
             if ($membership->workspace?->status !== 'active') {
                 continue;
@@ -70,6 +72,13 @@ final class CapabilityResolver
                             'workspaceId' => $membership->workspace_id,
                         ];
                     }
+                }
+            }
+            foreach ($temporary[$membership->workspace_id] ?? [] as $code) {
+                $key = "workspace:{$membership->workspace_id}:{$code}";
+                if (! isset($seen[$key])) {
+                    $seen[$key] = true;
+                    $resolved[] = ['code' => $code, 'scope' => 'workspace', 'workspaceId' => $membership->workspace_id];
                 }
             }
         }

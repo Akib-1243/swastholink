@@ -7,7 +7,6 @@ namespace App\Modules\Platform\Audit\Services;
 use App\Modules\Platform\Audit\Contracts\AuditLogger;
 use App\Modules\Platform\Audit\Enums\AuditAction;
 use App\Modules\Platform\Audit\Models\AuditEvent;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -64,7 +63,7 @@ final class AuditService implements AuditLogger
     public const GOVERNANCE = ['policy_violation', 'security_review', 'user_request', 'resolved', 'cleanup', 'role_change', 'administrative'];
 
     private const REASONS = [...self::GOVERNANCE, 'invalid_token', 'invalid_signature', 'invalid_credentials', 'account_not_active',
-        'nonexistent_or_inactive', 'verified_synthetic', 'incomplete', 'invalid_document', 'duplicate', 'expired', 'invalid_scope', 'incorrect_target', 'incorrect_outcome'];
+        'nonexistent_or_inactive', 'verified_synthetic', 'incomplete', 'invalid_document', 'duplicate', 'expired', 'invalid_scope', 'incorrect_target', 'incorrect_outcome', 'emergency_care', 'repeated_failures', 'revoked_device'];
 
     private const DENIALS_PER_MINUTE = 20;
 
@@ -105,17 +104,5 @@ final class AuditService implements AuditLogger
 
         return $this->record($request, 'audit.correction', 'audit_event', $original->id,
             workspaceId: $original->workspace_id, reasonCode: $reason);
-    }
-
-    /**
-     * @return LengthAwarePaginator<int, AuditEvent>
-     */
-    public function forActor(int $userId, int $page = 1, int $perPage = 20): LengthAwarePaginator
-    {
-        return AuditEvent::query()
-            ->where('actor_user_id', $userId)
-            ->orderByDesc('occurred_at')
-            ->orderByDesc('id')
-            ->paginate($perPage, ['*'], 'page', $page);
     }
 }

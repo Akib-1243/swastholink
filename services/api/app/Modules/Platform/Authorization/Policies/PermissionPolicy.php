@@ -14,6 +14,11 @@ final class PermissionPolicy
         private readonly CapabilityResolver $capabilities,
     ) {}
 
+    public function viewAny(User $actor): bool
+    {
+        return $this->capabilities->hasPlatformCapability($actor, 'admin.enter');
+    }
+
     public function view(User $actor, Capability $capability): bool
     {
         return $this->capabilities->hasPlatformCapability($actor, 'admin.enter');

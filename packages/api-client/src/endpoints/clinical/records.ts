@@ -1,68 +1,57 @@
-import {
-  assertIdentifier,
-  clampPageSize,
-  type CursorPaginationParams,
+import { assertIdentifier, clampPageSize } from "@swastholink/contracts"
+import type {
+  AmendmentReason,
+  ClinicalRecordKind,
+  OffsetPage,
+  PagePaginationParams,
+  PatientRecord,
+  PatientRecordDetails,
 } from "@swastholink/contracts"
-import type { Transport, TransportRequestOptions } from "../../transport/fetch"
+import type { Transport } from "../../transport/fetch"
 
-const BASE_PATH = "/api/v1/clinical/records"
+const BASE_PATH = "/api/v1/patient-records"
+
+function path(id: string): string {
+  return `${BASE_PATH}/${encodeURIComponent(assertIdentifier(id))}`
+}
 
 export function createClinicalRecordsEndpoints(transport: Transport) {
   return {
-    list<T = unknown>(
-      params: CursorPaginationParams = {},
-      options: Omit<TransportRequestOptions<T>, "query"> = {}
-    ): Promise<T> {
-      return transport.get<T>(BASE_PATH, {
-        ...options,
-        query: {
-          cursor: params.cursor,
-          limit: clampPageSize(params.limit),
-        },
+    list(
+      params: PagePaginationParams & {
+        patientId?: string
+        recordKind?: ClinicalRecordKind
+      } = {}
+    ): Promise<OffsetPage<PatientRecord>> {
+      return transport.get<OffsetPage<PatientRecord>>(BASE_PATH, {
+        query: { ...params, perPage: clampPageSize(params.perPage) },
       })
     },
-    getById<T = unknown>(
-      id: string,
-      options: TransportRequestOptions<T> = {}
-    ): Promise<T> {
-      const safeId = assertIdentifier(id)
-      return transport.get<T>(
-        `${BASE_PATH}/${encodeURIComponent(safeId)}`,
-        options
-      )
+
+    getById(id: string): Promise<PatientRecordDetails> {
+      return transport.get<PatientRecordDetails>(path(id))
     },
-    create<TResponse = unknown, TInput = Readonly<Record<string, unknown>>>(
-      payload: TInput,
-      options: Omit<TransportRequestOptions<TResponse>, "body"> = {}
-    ): Promise<TResponse> {
-      return transport.post<TResponse>(BASE_PATH, {
-        ...options,
-        body: payload,
+
+    create(body: {
+      patientId: string
+      workspaceId: string
+      recordKind: ClinicalRecordKind
+      eventAt: string
+    }): Promise<PatientRecordDetails> {
+      return transport.post<PatientRecordDetails>(BASE_PATH, { body })
+    },
+
+    /** Corrects the time, or marks the record as entered in error. Earlier values are kept. */
+    amend(
+      id: string,
+      body: { reasonCode: AmendmentReason; version: number } & (
+        | { eventAt: string; enteredInError?: never }
+        | { enteredInError: true; eventAt?: never }
+      )
+    ): Promise<PatientRecordDetails> {
+      return transport.post<PatientRecordDetails>(`${path(id)}/amendments`, {
+        body,
       })
-    },
-    update<TResponse = unknown, TInput = Readonly<Record<string, unknown>>>(
-      id: string,
-      payload: TInput,
-      options: Omit<TransportRequestOptions<TResponse>, "body"> = {}
-    ): Promise<TResponse> {
-      const safeId = assertIdentifier(id)
-      return transport.patch<TResponse>(
-        `${BASE_PATH}/${encodeURIComponent(safeId)}`,
-        {
-          ...options,
-          body: payload,
-        }
-      )
-    },
-    remove<TResponse = void>(
-      id: string,
-      options: TransportRequestOptions<TResponse> = {}
-    ): Promise<TResponse> {
-      const safeId = assertIdentifier(id)
-      return transport.delete<TResponse>(
-        `${BASE_PATH}/${encodeURIComponent(safeId)}`,
-        options
-      )
     },
   }
 }

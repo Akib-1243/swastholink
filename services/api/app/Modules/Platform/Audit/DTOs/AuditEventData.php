@@ -25,6 +25,7 @@ final readonly class AuditEventData
         public ?string $ipAddress = null,
         public ?string $userAgent = null,
         public ?Carbon $occurredAt = null,
+        public ?string $roleCode = null,
     ) {}
 
     /**

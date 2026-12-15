@@ -6,7 +6,7 @@ import { Button } from "@swastholink/ui/components/button"
 import { icons } from "@swastholink/ui/icons"
 import { useState } from "react"
 import { siteConfig } from "@/config/site"
-import { apiClient } from "@/lib/api/client"
+import { signOut } from "@/lib/api/sign-out"
 
 export interface SignOutButtonProps {
   readonly className?: string
@@ -26,7 +26,7 @@ export function SignOutButton({
     setError(null)
 
     try {
-      await apiClient.platform.auth.logout()
+      await signOut()
       window.location.assign(
         buildLoginRedirectUrl({ accountOrigin: siteConfig.accountUrl })
       )

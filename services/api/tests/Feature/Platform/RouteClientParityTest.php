@@ -10,22 +10,24 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
- * Route/client parity for the Platform domain.
+ * Route/client parity for every served `/api/v1` endpoint.
  *
  * The Platform surface is the contract every other module copies, so a drift
  * between the server routes and `packages/api-client/src/endpoints/platform`
  * propagates into all 39 remaining modules. This test pins both directions:
  *
  *  - every path the client calls must resolve to a live server route;
- *  - every live Platform route must be reachable by the client.
+ *  - every live route must be reachable by the client.
  *
  * A path parameter in the client (`{id}`) is matched against the server's
  * `{id}` segment, so the comparison is textual on the URI template.
  */
 final class RouteClientParityTest extends TestCase
 {
+    private const string SAMPLE_ID = '00000000-0000-4000-8000-000000000000';
+
     /**
-     * Every path called by `packages/api-client/src/endpoints/platform/*.ts`,
+     * Every path called by `packages/api-client/src/endpoints` for a served route,
      * with the HTTP method the client uses.
      *
      * @return array<string, array{0: string, 1: string}>
@@ -92,6 +94,147 @@ final class RouteClientParityTest extends TestCase
             ['POST', '/api/v1/workspaces/{id}/suspend'],
             ['POST', '/api/v1/workspaces/{id}/restore'],
             ['GET', '/api/v1/audit-events/{id}'],
+            ['GET', '/api/v1/authorization/accounts/{id}/roles'],
+            ['GET', '/api/v1/memberships/invitations'],
+            ['GET', '/api/v1/platform/organization-directory'],
+            ['GET', '/api/v1/platform/organization-directory/{id}'],
+            ['GET', '/api/v1/auth/devices'],
+            ['GET', '/api/v1/auth/login-history'],
+            ['DELETE', '/api/v1/auth/devices/{id}'],
+            ['GET', '/api/v1/authorization/permissions'],
+            ['GET', '/api/v1/authorization/temporary-access'],
+            ['POST', '/api/v1/authorization/temporary-access'],
+            ['POST', '/api/v1/authorization/temporary-access/{id}/revoke'],
+            ['GET', '/api/v1/authorization/emergency-access'],
+            ['POST', '/api/v1/authorization/emergency-access'],
+            ['POST', '/api/v1/authorization/emergency-access/{id}/end'],
+            ['GET', '/api/v1/identity/accounts/{id}/security-activity'],
+            ['GET', '/api/v1/identity/people/{id}'],
+            ['POST', '/api/v1/identity/people/{id}/reconcile'],
+            ['GET', '/api/v1/platform/organizations/{id}/departments'],
+            ['POST', '/api/v1/platform/organizations/{id}/departments'],
+            ['PATCH', '/api/v1/platform/organizations/{id}/departments/{departmentId}'],
+            ['POST', '/api/v1/platform/organizations/{id}/transfer'],
+            ['GET', '/api/v1/workspaces/{id}/operating-structure'],
+            ['GET', '/api/v1/audit-events/export'],
+            ['GET', '/api/v1/audit-events/history'],
+            ['POST', '/api/v1/platform/organizations'],
+            ['GET', '/api/v1/specialties'],
+            ['GET', '/api/v1/specialties/{id}'],
+            ['POST', '/api/v1/specialties'],
+            ['PATCH', '/api/v1/specialties/{id}'],
+            ['GET', '/api/v1/professionals'],
+            ['GET', '/api/v1/professionals/{id}'],
+            ['POST', '/api/v1/professionals'],
+            ['PATCH', '/api/v1/professionals/{id}'],
+            ['GET', '/api/v1/healthcare-organizations'],
+            ['GET', '/api/v1/healthcare-organizations/{id}'],
+            ['POST', '/api/v1/healthcare-organizations'],
+            ['PATCH', '/api/v1/healthcare-organizations/{id}'],
+            ['GET', '/api/v1/healthcare-facilities'],
+            ['GET', '/api/v1/healthcare-facilities/{id}'],
+            ['POST', '/api/v1/healthcare-facilities'],
+            ['PATCH', '/api/v1/healthcare-facilities/{id}'],
+            ['GET', '/api/v1/professional-credentials'],
+            ['GET', '/api/v1/professional-credentials/{id}'],
+            ['POST', '/api/v1/professional-credentials'],
+            ['POST', '/api/v1/professional-credentials/{id}/submit'],
+            ['GET', '/api/v1/patients'],
+            ['GET', '/api/v1/patients/{id}'],
+            ['POST', '/api/v1/patients'],
+            ['PATCH', '/api/v1/patients/{id}'],
+            ['GET', '/api/v1/patient-connections'],
+            ['GET', '/api/v1/patient-connections/{id}'],
+            ['POST', '/api/v1/patient-connections'],
+            ['POST', '/api/v1/patient-connections/{id}/accept'],
+            ['POST', '/api/v1/patient-connections/{id}/reject'],
+            ['POST', '/api/v1/patient-connections/{id}/disconnect'],
+            ['GET', '/api/v1/consents'],
+            ['GET', '/api/v1/consents/{id}'],
+            ['POST', '/api/v1/consents'],
+            ['POST', '/api/v1/consents/{id}/deny'],
+            ['POST', '/api/v1/consents/{id}/revoke'],
+            ['GET', '/api/v1/patient-records'],
+            ['GET', '/api/v1/patient-records/{id}'],
+            ['POST', '/api/v1/patient-records'],
+            ['POST', '/api/v1/patient-records/{id}/amendments'],
+            ['GET', '/api/v1/encounters'],
+            ['GET', '/api/v1/encounters/{id}'],
+            ['POST', '/api/v1/encounters'],
+            ['POST', '/api/v1/encounters/{id}/complete'],
+            ['POST', '/api/v1/encounters/{id}/amendments'],
+            ['GET', '/api/v1/clinical-notes'],
+            ['GET', '/api/v1/clinical-notes/{id}'],
+            ['POST', '/api/v1/clinical-notes'],
+            ['POST', '/api/v1/clinical-notes/{id}/amendments'],
+            ['GET', '/api/v1/diagnoses'],
+            ['GET', '/api/v1/diagnoses/{id}'],
+            ['POST', '/api/v1/diagnoses'],
+            ['POST', '/api/v1/diagnoses/{id}/amendments'],
+            ['GET', '/api/v1/allergies'],
+            ['GET', '/api/v1/allergies/{id}'],
+            ['POST', '/api/v1/allergies'],
+            ['POST', '/api/v1/allergies/{id}/amendments'],
+            ['GET', '/api/v1/observations'],
+            ['GET', '/api/v1/observations/{id}'],
+            ['POST', '/api/v1/observations'],
+            ['POST', '/api/v1/observations/{id}/amendments'],
+            ['GET', '/api/v1/patients/{patientId}/health-profile'],
+            ['GET', '/api/v1/patients/{patientId}/health-timeline'],
+            ['GET', '/api/v1/patients/{patientId}/health-graph'],
+            ['GET', '/api/v1/patients/{patientId}/health-passport'],
+            ['POST', '/api/v1/patients/{patientId}/health-passport/generate'],
+            ['GET', '/api/v1/record-shares'],
+            ['GET', '/api/v1/record-shares/{id}'],
+            ['POST', '/api/v1/record-shares'],
+            ['POST', '/api/v1/record-shares/{id}/revoke'],
+            ['POST', '/api/v1/record-shares/resolve'],
+            ['GET', '/api/v1/diagnostic-results'],
+            ['GET', '/api/v1/diagnostic-results/{id}'],
+            ['POST', '/api/v1/diagnostic-results'],
+            ['POST', '/api/v1/diagnostic-results/{id}/amendments'],
+            ['GET', '/api/v1/external-systems'],
+            ['GET', '/api/v1/external-systems/{id}'],
+            ['POST', '/api/v1/external-systems'],
+            ['PATCH', '/api/v1/external-systems/{id}'],
+            ['POST', '/api/v1/external-systems/{id}/disable'],
+            ['GET', '/api/v1/system-connections'],
+            ['GET', '/api/v1/system-connections/{id}'],
+            ['POST', '/api/v1/system-connections'],
+            ['POST', '/api/v1/system-connections/{id}/activate'],
+            ['POST', '/api/v1/system-connections/{id}/revoke'],
+            ['GET', '/api/v1/exchanges'],
+            ['GET', '/api/v1/exchanges/{id}'],
+            ['POST', '/api/v1/exchanges/{id}/retry'],
+            ['GET', '/api/v1/transformations/{id}'],
+            ['GET', '/api/v1/synchronizations'],
+            ['GET', '/api/v1/synchronizations/{id}'],
+            ['POST', '/api/v1/synchronizations/{id}/retry'],
+            ['GET', '/api/v1/service-catalog'],
+            ['GET', '/api/v1/service-catalog/{id}'],
+            ['POST', '/api/v1/service-catalog'],
+            ['PATCH', '/api/v1/service-catalog/{id}'],
+            ['GET', '/api/v1/healthcare-packages'],
+            ['GET', '/api/v1/healthcare-packages/{id}'],
+            ['POST', '/api/v1/healthcare-packages'],
+            ['PATCH', '/api/v1/healthcare-packages/{id}'],
+            ['GET', '/api/v1/test-catalog'],
+            ['GET', '/api/v1/test-catalog/{id}'],
+            ['POST', '/api/v1/test-catalog'],
+            ['PATCH', '/api/v1/test-catalog/{id}'],
+            ['GET', '/api/v1/discovery'],
+            ['GET', '/api/v1/discovery/professionals'],
+            ['GET', '/api/v1/discovery/professionals/{profession}/{slug}'],
+            ['GET', '/api/v1/discovery/organizations'],
+            ['GET', '/api/v1/discovery/organizations/{organizationType}/{slug}'],
+            ['GET', '/api/v1/discovery/specialties'],
+            ['GET', '/api/v1/discovery/specialties/{slug}'],
+            ['GET', '/api/v1/discovery/services'],
+            ['GET', '/api/v1/discovery/services/{slug}'],
+            ['GET', '/api/v1/discovery/tests'],
+            ['GET', '/api/v1/discovery/tests/{slug}'],
+            ['GET', '/api/v1/discovery/packages'],
+            ['GET', '/api/v1/discovery/packages/{slug}'],
         ];
 
         $cases = [];
@@ -105,7 +248,7 @@ final class RouteClientParityTest extends TestCase
     #[DataProvider('clientCalls')]
     public function test_every_client_call_resolves_to_a_live_route(string $method, string $path): void
     {
-        $route = Route::getRoutes()->match(Request::create($path, $method));
+        $route = Route::getRoutes()->match(Request::create(str_replace(['{id}', '{patientId}'], self::SAMPLE_ID, $path), $method));
 
         $this->assertContains(
             $method,
@@ -114,7 +257,7 @@ final class RouteClientParityTest extends TestCase
         );
     }
 
-    public function test_every_live_platform_route_is_reachable_by_the_client(): void
+    public function test_every_live_route_is_reachable_by_the_client(): void
     {
         $clientPaths = array_map(
             static fn (array $call): string => self::normalise($call[1]),
@@ -130,26 +273,15 @@ final class RouteClientParityTest extends TestCase
                 continue;
             }
 
-            // Only the Platform surface is in scope for this parity check.
-            $isPlatform = str_starts_with($uri, '/api/v1/auth/')
-                || str_starts_with($uri, '/api/v1/account/')
-                || str_starts_with($uri, '/api/v1/identity/')
-                || str_starts_with($uri, '/api/v1/onboarding/')
-                || str_starts_with($uri, '/api/v1/authorization/')
-                || str_starts_with($uri, '/api/v1/platform/')
-                || str_starts_with($uri, '/api/v1/workspaces')
-                || str_starts_with($uri, '/api/v1/memberships')
-                || str_starts_with($uri, '/api/v1/verification-requests')
-                || str_starts_with($uri, '/api/v1/audit-events');
-
-            if (! $isPlatform) {
+            // The second is for other systems, which bring their own credential and never use this client.
+            if (in_array($uri, ['/api/v1/health', '/api/v1/exchanges/fhir/bundles'], true)) {
                 continue;
             }
 
             $live[] = $uri;
         }
 
-        $this->assertNotEmpty($live, 'Expected to find live Platform routes.');
+        $this->assertNotEmpty($live, 'Expected to find live routes.');
 
         foreach (array_unique($live) as $uri) {
             $this->assertContains(

@@ -20,7 +20,8 @@ final class AssignRoleRequest extends FormRequest
     {
         return [
             'roleCode' => ['required', 'string', 'max:64'],
-            'workspaceId' => ['nullable', 'uuid'],
+            // Leaving this out means platform scope, so an explicit null is rejected.
+            'workspaceId' => ['sometimes', 'required', 'uuid'],
         ];
     }
 }

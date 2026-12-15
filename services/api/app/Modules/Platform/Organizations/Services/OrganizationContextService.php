@@ -6,6 +6,7 @@ namespace App\Modules\Platform\Organizations\Services;
 
 use App\Modules\Platform\Identity\Models\User;
 use App\Modules\Platform\Memberships\Models\Membership;
+use App\Modules\Platform\Organizations\Contracts\OrganizationReader;
 use App\Modules\Platform\Organizations\Models\Organization;
 use App\Modules\Platform\Workspaces\Models\Workspace;
 
@@ -15,7 +16,7 @@ use App\Modules\Platform\Workspaces\Models\Workspace;
  * Every scoped domain module resolves its tenant through this service so that
  * tenant isolation is decided in exactly one place.
  */
-final class OrganizationContextService
+final class OrganizationContextService implements OrganizationReader
 {
     /**
      * The active membership of a user within a workspace, if any.
@@ -25,7 +26,7 @@ final class OrganizationContextService
         return Membership::query()
             ->where('user_id', $user->id)
             ->where('workspace_id', $workspaceId)
-            ->where('status', 'active')
+            ->eligible()
             ->with(['roles', 'workspace.organization'])
             ->first();
     }
@@ -58,7 +59,7 @@ final class OrganizationContextService
         return Organization::query()
             ->whereHas('workspaces.memberships', fn ($query) => $query
                 ->where('user_id', $user->id)
-                ->where('status', 'active'))
+                ->eligible())
             ->orderBy('name')
             ->orderBy('id')
             ->get()

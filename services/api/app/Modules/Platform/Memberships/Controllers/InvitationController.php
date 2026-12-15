@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace App\Modules\Platform\Memberships\Controllers;
 
+use App\Modules\Platform\Memberships\Actions\AcceptOrganizationInvitation;
+use App\Modules\Platform\Memberships\Actions\InviteOrganizationMember;
+use App\Modules\Platform\Memberships\Requests\InviteMemberRequest;
+use App\Modules\Platform\Memberships\Resources\InvitationResource;
 use App\Modules\Platform\Memberships\Resources\MembershipResource;
 use App\Modules\Platform\Memberships\Services\InvitationService;
 use Illuminate\Http\JsonResponse;
@@ -15,10 +19,21 @@ final class InvitationController
 {
     public function __construct(private InvitationService $invitations) {}
 
-    public function issue(Request $request): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        $data = $request->validate(['email' => 'required|string|email|max:254', 'workspaceId' => 'required|uuid']);
-        $id = $this->invitations->issue($request, $data['workspaceId'], $data['email']);
+        $workspace = $request->validate(['workspaceId' => 'required|uuid'])['workspaceId'];
+        $page = $this->invitations->paginateOpen($request->user(), $workspace,
+            max(1, $request->integer('page', 1)), min(100, max(1, $request->integer('perPage', 20))));
+
+        return response()->json([
+            'data' => InvitationResource::collection($page->items())->resolve($request),
+            'meta' => ['page' => $page->currentPage(), 'perPage' => $page->perPage(), 'total' => $page->total()],
+        ]);
+    }
+
+    public function issue(InviteMemberRequest $request, InviteOrganizationMember $invite): JsonResponse
+    {
+        $id = $invite->handle($request, $request->validated('workspaceId'), $request->validated('email'));
 
         return response()->json(['id' => $id, 'status' => 'accepted'], 202);
     }
@@ -31,11 +46,10 @@ final class InvitationController
         return response()->noContent();
     }
 
-    public function accept(Request $request): JsonResponse
+    public function accept(Request $request, AcceptOrganizationInvitation $accept): JsonResponse
     {
         $token = $request->validate(['token' => 'required|string|size:64'])['token'];
-        $member = $this->invitations->accept($request, $token);
 
-        return response()->json((new MembershipResource($member))->resolve($request), 201);
+        return response()->json((new MembershipResource($accept->handle($request, $token)))->resolve($request), 201);
     }
 }

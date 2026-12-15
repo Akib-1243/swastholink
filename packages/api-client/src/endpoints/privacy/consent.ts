@@ -1,68 +1,75 @@
-import {
-  assertIdentifier,
-  clampPageSize,
-  type CursorPaginationParams,
+import { assertIdentifier, clampPageSize } from "@swastholink/contracts"
+import type {
+  ClinicalRecordKind,
+  Consent,
+  ConsentAction,
+  ConsentDetails,
+  ConsentPurpose,
+  ConsentStatus,
+  OffsetPage,
+  PagePaginationParams,
 } from "@swastholink/contracts"
-import type { Transport, TransportRequestOptions } from "../../transport/fetch"
+import type { Transport } from "../../transport/fetch"
 
-const BASE_PATH = "/api/v1/privacy/consent"
+const BASE_PATH = "/api/v1/consents"
+
+function path(id: string): string {
+  return `${BASE_PATH}/${encodeURIComponent(assertIdentifier(id))}`
+}
+
+/** Either one kind of record or one single record. Only the patient can name a record. */
+export type ConsentScopeInput = { action: ConsentAction } & (
+  | { recordKind: ClinicalRecordKind; recordId?: never }
+  | { recordId: string; recordKind?: never }
+)
+
+export type ConsentTerms = {
+  patientId: string
+  purpose: ConsentPurpose
+  /** ISO 8601 with a time zone. Starts now when left out. */
+  validFrom?: string
+  validUntil: string
+  scopes: readonly ConsentScopeInput[]
+} & (
+  | { recipientProfessionalId: string; recipientWorkspaceId?: never }
+  | { recipientWorkspaceId: string; recipientProfessionalId?: never }
+)
 
 export function createPrivacyConsentEndpoints(transport: Transport) {
   return {
-    list<T = unknown>(
-      params: CursorPaginationParams = {},
-      options: Omit<TransportRequestOptions<T>, "query"> = {}
-    ): Promise<T> {
-      return transport.get<T>(BASE_PATH, {
-        ...options,
-        query: {
-          cursor: params.cursor,
-          limit: clampPageSize(params.limit),
-        },
+    list(
+      params: PagePaginationParams & {
+        patientId?: string
+        status?: ConsentStatus
+      } = {}
+    ): Promise<OffsetPage<Consent>> {
+      return transport.get<OffsetPage<Consent>>(BASE_PATH, {
+        query: { ...params, perPage: clampPageSize(params.perPage) },
       })
     },
-    getById<T = unknown>(
-      id: string,
-      options: TransportRequestOptions<T> = {}
-    ): Promise<T> {
-      const safeId = assertIdentifier(id)
-      return transport.get<T>(
-        `${BASE_PATH}/${encodeURIComponent(safeId)}`,
-        options
-      )
+
+    getById(id: string): Promise<ConsentDetails> {
+      return transport.get<ConsentDetails>(path(id))
     },
-    create<TResponse = unknown, TInput = Readonly<Record<string, unknown>>>(
-      payload: TInput,
-      options: Omit<TransportRequestOptions<TResponse>, "body"> = {}
-    ): Promise<TResponse> {
-      return transport.post<TResponse>(BASE_PATH, {
-        ...options,
-        body: payload,
-      })
+
+    /** The patient gives consent, on their own or in answer to `requestId`. */
+    grant(
+      body: ConsentTerms & { confirmed: true; requestId?: string }
+    ): Promise<ConsentDetails> {
+      return transport.post<ConsentDetails>(BASE_PATH, { body })
     },
-    update<TResponse = unknown, TInput = Readonly<Record<string, unknown>>>(
-      id: string,
-      payload: TInput,
-      options: Omit<TransportRequestOptions<TResponse>, "body"> = {}
-    ): Promise<TResponse> {
-      const safeId = assertIdentifier(id)
-      return transport.patch<TResponse>(
-        `${BASE_PATH}/${encodeURIComponent(safeId)}`,
-        {
-          ...options,
-          body: payload,
-        }
-      )
+
+    /** A connected provider asks the patient. */
+    request(body: ConsentTerms): Promise<ConsentDetails> {
+      return transport.post<ConsentDetails>(BASE_PATH, { body })
     },
-    remove<TResponse = void>(
-      id: string,
-      options: TransportRequestOptions<TResponse> = {}
-    ): Promise<TResponse> {
-      const safeId = assertIdentifier(id)
-      return transport.delete<TResponse>(
-        `${BASE_PATH}/${encodeURIComponent(safeId)}`,
-        options
-      )
+
+    deny(id: string): Promise<ConsentDetails> {
+      return transport.post<ConsentDetails>(`${path(id)}/deny`)
+    },
+
+    revoke(id: string): Promise<ConsentDetails> {
+      return transport.post<ConsentDetails>(`${path(id)}/revoke`)
     },
   }
 }

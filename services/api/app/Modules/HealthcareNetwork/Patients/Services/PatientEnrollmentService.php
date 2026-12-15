@@ -16,6 +16,7 @@ final class PatientEnrollmentService
      */
     public function enroll(User $user, array $data): Patient
     {
+        abort_unless($user->hasVerifiedEmail(), 403, 'Email verification is required before enrolling.');
         if ($user->patient()->exists()) {
             abort(409, 'Patient participation already exists for this account.');
         }

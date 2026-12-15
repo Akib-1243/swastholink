@@ -1,76 +1,57 @@
-import { assertIdentifier } from "@swastholink/contracts"
-import type { Transport, TransportRequestOptions } from "../../transport/fetch"
+import { assertIdentifier, clampPageSize } from "@swastholink/contracts"
+import type {
+  OffsetPage,
+  PagePaginationParams,
+  PatientConnection,
+  PatientConnectionStatus,
+} from "@swastholink/contracts"
+import type { Transport } from "../../transport/fetch"
 
-// Contract-aligned client; the backend must enforce scope, consent and transitions.
-// Response DTOs remain subject to backend implementation and validation.
 const BASE_PATH = "/api/v1/patient-connections"
+
+function path(id: string): string {
+  return `${BASE_PATH}/${encodeURIComponent(assertIdentifier(id))}`
+}
 
 export function createNetworkConnectionsEndpoints(transport: Transport) {
   return {
-    list<T = unknown>(
-      params: { readonly page?: number; readonly perPage?: number } = {},
-      options: Omit<TransportRequestOptions<T>, "query"> = {}
-    ): Promise<T> {
-      const page = params.page ?? 1
-      const perPage = params.perPage ?? 20
-      if (
-        !Number.isSafeInteger(page) ||
-        page < 1 ||
-        !Number.isSafeInteger(perPage) ||
-        perPage < 1 ||
-        perPage > 50
-      ) {
-        throw new Error("Invalid pagination")
-      }
-      return transport.get<T>(BASE_PATH, {
-        ...options,
-        query: { page, per_page: perPage },
+    list(
+      params: PagePaginationParams & {
+        patientId?: string
+        workspaceId?: string
+        status?: PatientConnectionStatus
+      } = {}
+    ): Promise<OffsetPage<PatientConnection>> {
+      return transport.get<OffsetPage<PatientConnection>>(BASE_PATH, {
+        query: { ...params, perPage: clampPageSize(params.perPage) },
       })
     },
-    getById<T = unknown>(
-      id: string,
-      options: TransportRequestOptions<T> = {}
-    ): Promise<T> {
-      return transport.get<T>(
-        `${BASE_PATH}/${encodeURIComponent(assertIdentifier(id))}`,
-        options
-      )
+
+    getById(id: string): Promise<PatientConnection> {
+      return transport.get<PatientConnection>(path(id))
     },
-    create<TResponse = unknown, TInput = Readonly<Record<string, unknown>>>(
-      payload: TInput,
-      options: Omit<TransportRequestOptions<TResponse>, "body"> = {}
-    ): Promise<TResponse> {
-      return transport.post<TResponse>(BASE_PATH, { ...options, body: payload })
-    },
-    accept<TResponse = unknown, TInput = Readonly<Record<string, unknown>>>(
-      id: string,
-      payload: TInput,
-      options: Omit<TransportRequestOptions<TResponse>, "body"> = {}
-    ): Promise<TResponse> {
-      return transport.post<TResponse>(
-        `${BASE_PATH}/${encodeURIComponent(assertIdentifier(id))}/accept`,
-        { ...options, body: payload }
+
+    /** From the patient or the provider; the other side answers. */
+    create(
+      body: { patientId: string } & (
+        | { professionalId: string; workspaceId?: never }
+        | { workspaceId: string; professionalId?: never }
       )
+    ): Promise<PatientConnection> {
+      return transport.post<PatientConnection>(BASE_PATH, { body })
     },
-    disconnect<TResponse = unknown, TInput = Readonly<Record<string, unknown>>>(
-      id: string,
-      payload: TInput,
-      options: Omit<TransportRequestOptions<TResponse>, "body"> = {}
-    ): Promise<TResponse> {
-      return transport.post<TResponse>(
-        `${BASE_PATH}/${encodeURIComponent(assertIdentifier(id))}/disconnect`,
-        { ...options, body: payload }
-      )
+
+    accept(id: string): Promise<PatientConnection> {
+      return transport.post<PatientConnection>(`${path(id)}/accept`)
     },
-    reject<TResponse = unknown, TInput = Readonly<Record<string, unknown>>>(
-      id: string,
-      payload: TInput,
-      options: Omit<TransportRequestOptions<TResponse>, "body"> = {}
-    ): Promise<TResponse> {
-      return transport.post<TResponse>(
-        `${BASE_PATH}/${encodeURIComponent(assertIdentifier(id))}/reject`,
-        { ...options, body: payload }
-      )
+
+    reject(id: string): Promise<PatientConnection> {
+      return transport.post<PatientConnection>(`${path(id)}/reject`)
+    },
+
+    /** Also withdraws an unanswered request. Consents stay as they are. */
+    disconnect(id: string): Promise<PatientConnection> {
+      return transport.post<PatientConnection>(`${path(id)}/disconnect`)
     },
   }
 }

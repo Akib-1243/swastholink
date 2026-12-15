@@ -1,68 +1,62 @@
-import {
-  assertIdentifier,
-  clampPageSize,
-  type CursorPaginationParams,
+import { assertIdentifier, clampPageSize } from "@swastholink/contracts"
+import type {
+  HealthcarePackage,
+  Money,
+  OffsetPage,
+  PagePaginationParams,
 } from "@swastholink/contracts"
-import type { Transport, TransportRequestOptions } from "../../transport/fetch"
+import type { Transport } from "../../transport/fetch"
 
-const BASE_PATH = "/api/v1/healthcare-access/packages"
+const BASE_PATH = "/api/v1/healthcare-packages"
+
+function path(id: string): string {
+  return `${BASE_PATH}/${encodeURIComponent(assertIdentifier(id))}`
+}
+
+/** Exactly one service or one test. */
+export type PackageItemInput = { quantity?: number } & (
+  { serviceId: string; testId?: never } | { testId: string; serviceId?: never }
+)
 
 export function createHealthcarePackagesEndpoints(transport: Transport) {
   return {
-    list<T = unknown>(
-      params: CursorPaginationParams = {},
-      options: Omit<TransportRequestOptions<T>, "query"> = {}
-    ): Promise<T> {
-      return transport.get<T>(BASE_PATH, {
-        ...options,
-        query: {
-          cursor: params.cursor,
-          limit: clampPageSize(params.limit),
-        },
+    list(
+      params: PagePaginationParams & {
+        search?: string
+        workspaceId?: string
+        publicationStatus?: HealthcarePackage["publicationStatus"]
+      } = {}
+    ): Promise<OffsetPage<HealthcarePackage>> {
+      return transport.get<OffsetPage<HealthcarePackage>>(BASE_PATH, {
+        query: { ...params, perPage: clampPageSize(params.perPage) },
       })
     },
-    getById<T = unknown>(
-      id: string,
-      options: TransportRequestOptions<T> = {}
-    ): Promise<T> {
-      const safeId = assertIdentifier(id)
-      return transport.get<T>(
-        `${BASE_PATH}/${encodeURIComponent(safeId)}`,
-        options
-      )
+
+    getById(id: string): Promise<HealthcarePackage> {
+      return transport.get<HealthcarePackage>(path(id))
     },
-    create<TResponse = unknown, TInput = Readonly<Record<string, unknown>>>(
-      payload: TInput,
-      options: Omit<TransportRequestOptions<TResponse>, "body"> = {}
-    ): Promise<TResponse> {
-      return transport.post<TResponse>(BASE_PATH, {
-        ...options,
-        body: payload,
-      })
+
+    create(body: {
+      workspaceId: string
+      name: string
+      price?: Money | null
+      items: readonly PackageItemInput[]
+    }): Promise<HealthcarePackage> {
+      return transport.post<HealthcarePackage>(BASE_PATH, { body })
     },
-    update<TResponse = unknown, TInput = Readonly<Record<string, unknown>>>(
+
+    /** `items` replaces the whole list. Fails with 409 when `version` is not the current one. */
+    update(
       id: string,
-      payload: TInput,
-      options: Omit<TransportRequestOptions<TResponse>, "body"> = {}
-    ): Promise<TResponse> {
-      const safeId = assertIdentifier(id)
-      return transport.patch<TResponse>(
-        `${BASE_PATH}/${encodeURIComponent(safeId)}`,
-        {
-          ...options,
-          body: payload,
-        }
-      )
-    },
-    remove<TResponse = void>(
-      id: string,
-      options: TransportRequestOptions<TResponse> = {}
-    ): Promise<TResponse> {
-      const safeId = assertIdentifier(id)
-      return transport.delete<TResponse>(
-        `${BASE_PATH}/${encodeURIComponent(safeId)}`,
-        options
-      )
+      body: {
+        name?: string
+        price?: Money | null
+        items?: readonly PackageItemInput[]
+        publicationStatus?: HealthcarePackage["publicationStatus"]
+        version: number
+      }
+    ): Promise<HealthcarePackage> {
+      return transport.patch<HealthcarePackage>(path(id), { body })
     },
   }
 }

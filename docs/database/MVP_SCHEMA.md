@@ -263,6 +263,8 @@ Common columns and rules apply to every table; not repeated in each dictionary. 
 
 | Specialties | `specialties`, `professional_specialties` |
 
+**Implemented differences** (migration `2026_12_15_000004`): `patients` and `patient_records` have a `version`. `consent_grants` also keeps `requested_by`, its `grantor_user_id` is empty until the patient agrees, and `valid_until` is required. `patient_record_amendments` is an extra table that keeps the earlier values of a corrected record. `consent_events` and `patient_record_amendments` are append only. `patient_relationships` is not created yet; it belongs to the family step.
+
 #### `patients` — Patients (MVP)
 
 | Column                  | PostgreSQL type | Nullable | Reference / rule                                   |
@@ -287,6 +289,8 @@ Common columns and rules apply to every table; not repeated in each dictionary. 
 | `valid_until`       | `timestamptz`   | Yes      | —                                                  |
 
 **Constraints / indexes:** unique active pair where appropriate; relationship is not consent.
+
+**Implemented differences** (migration `2026_12_15_000002`): editable rows have a `version` for conflict checks. A credential is unique only once verified, so a false claim cannot block the real holder. `healthcare_organizations` has no `public_slug`, because `organizations.slug` is already unique. `healthcare_facilities` also keeps `city`; `district` is nullable for rows made before it existed. `professional_affiliations` is not created yet: no MVP operation writes it until scheduling.
 
 #### `professionals` — Professionals (MVP)
 
@@ -397,6 +401,8 @@ Common columns and rules apply to every table; not repeated in each dictionary. 
 
 | FamilyHealth | patients + patient_relationships + consent_grants; explicit delegation. |
 
+**Implemented differences** (migration `2026_12_15_000006`): a health passport has two small tables. `health_passports` holds one row per patient (`patient_id` unique, `sections`, `generated_at`) and `health_passport_records` the chosen records (`passport_id`, `record_id`, `record_version`; unique pair). They name records and never copy medical content.
+
 ### Clinical
 
 | Module | Persistence ownership / projection |
@@ -428,6 +434,8 @@ Common columns and rules apply to every table; not repeated in each dictionary. 
 | `status`       | `text`          | No       | Controlled lifecycle values; CHECK/lookup required |
 
 **Constraints / indexes:** unique id,patient_id,workspace_id; canonical clinical record envelope; index patient_id,event_at,id.
+
+**Implemented differences** (migration `2026_12_15_000005`): the start of an encounter and the time of an observation are `patient_records.event_at`, and the encounter's clinician is the record's author, so `started_at`, `effective_at` and `professional_id` are not repeated. A corrected note keeps its earlier text in `patient_record_amendments.previous_content` instead of `revision` and `supersedes_id`, in the same way as every other kind. `patient_records.has_content` tells whether the entry was written. The same patient and workspace for a linked encounter is checked in the request, not by a composite key.
 
 #### `encounters` — Encounters (MVP)
 
@@ -683,6 +691,8 @@ Common columns and rules apply to every table; not repeated in each dictionary. 
 
 | Discovery | Public approved catalogue projection across six categories; no PHI. |
 
+**Implemented differences** (migration `2026_12_15_000003`): catalogue and package rows have a `version`. `healthcare_packages.slug` is unique everywhere, because its public address has no workspace in it. `service_offerings` and `test_offerings` are not created yet: no MVP operation writes them.
+
 #### `service_catalog` — ServiceCatalog (MVP)
 
 | Column        | PostgreSQL type | Nullable | Reference / rule                                   |
@@ -746,6 +756,10 @@ Common columns and rules apply to every table; not repeated in each dictionary. 
 | DataTransformation | `transformation_outcomes` |
 
 | Synchronization | `sync_runs` |
+
+**Implemented differences** (migration `2026_12_15_000007`): `system_connections` stores `credential_hash`, a SHA-256 digest of the credential we issue, in place of `credential_ref`: we only check the credential, so there is nothing for a secret manager to hold. `exchange_transactions` adds `attempts` and an encrypted `payload` that is cleared after an import or after seven days. `transformation_outcomes` adds `attempt` and `record_id`; `sync_runs` adds `exchange_count` and `imported_count`. `source_records.record_id` is required, because a source is stored only with its record. Only `inbound` connections and the `fhir_r4` adapter are allowed, and one open connection per system. `diagnostic_reports.order_id` and `diagnostic_result_items.order_item_id` come with the test order tables.
+
+Migration `2026_12_15_000008` adds `value_code_system`, `value_code`, `interpretation` and `reference_range` (all nullable) to `observations`, for imported laboratory values, and the outcome `skipped`.
 
 #### `external_systems` — ExternalSystems (MVP)
 

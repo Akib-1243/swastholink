@@ -19,7 +19,7 @@ export function AccountShell({
       <AccountSidebar user={user} />
       <SidebarInset>
         <AccountHeader user={user} />
-        <main className="min-w-0 flex-1 p-4 md:p-6 lg:p-8">{children}</main>
+        <div className="min-w-0 flex-1 p-4 md:p-6 lg:p-8">{children}</div>
       </SidebarInset>
     </SidebarProvider>
   )
