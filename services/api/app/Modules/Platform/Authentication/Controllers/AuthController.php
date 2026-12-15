@@ -6,6 +6,7 @@ namespace App\Modules\Platform\Authentication\Controllers;
 
 use App\Modules\Platform\Audit\Services\AuditService;
 use App\Modules\Platform\Authentication\Actions\UpdateUserPassword;
+use App\Modules\Platform\Authentication\Notifications\VerifyEmailNotification;
 use App\Modules\Platform\Authentication\Requests\ChangePasswordRequest;
 use App\Modules\Platform\Authentication\Requests\ConfirmPasswordRequest;
 use App\Modules\Platform\Authentication\Requests\LoginRequest;
@@ -16,7 +17,9 @@ use App\Modules\Platform\Identity\Services\AccountService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 final class AuthController
@@ -41,6 +44,17 @@ final class AuthController
         $user = $this->accounts->initialize($validated['name'], $validated['email'], $validated['password']);
 
         $this->audit->record($request, 'auth.register', 'user', (string) $user->id, 'success', $user->id);
+
+        if (config('mail.delivery_enabled')) {
+            // The account already exists by now, so a mail failure must not fail registration; resend remains available.
+            DB::afterCommit(static function () use ($user): void {
+                try {
+                    $user->notify(new VerifyEmailNotification);
+                } catch (\Throwable) {
+                    Log::warning('verification.delivery_failed');
+                }
+            });
+        }
 
         return $this->establish($request, $user);
     }

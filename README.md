@@ -134,6 +134,14 @@ php artisan serve --host=localhost --port=8000
 
 Generate the key only for a new environment; never rotate an existing key casually.
 
+Email verification needs a running mail server. Install [Mailpit](https://mailpit.axllent.org/) (on Windows, `winget install axllent.mailpit`), run `mailpit`, and read messages at [localhost:8025](http://localhost:8025). Register and verify an account, then make it the first platform administrator from `services/api`:
+
+```bash
+php artisan admin:bootstrap you@example.test
+```
+
+The command refuses to run once an administrator exists; grant further roles in the admin console.
+
 4. From the root, run `pnpm dev` and open [localhost:3000](http://localhost:3000). For the optional disabled-mode AI service, run from `services/ai`:
 
 ```bash

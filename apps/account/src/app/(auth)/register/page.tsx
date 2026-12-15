@@ -43,7 +43,7 @@ export default function RegisterPage() {
         password,
         password_confirmation: confirmation,
       })
-      window.location.assign(accountPath(routes.onboarding.accountType))
+      window.location.assign(accountPath(routes.auth.verifyEmail))
     } catch (err) {
       if (err instanceof ApiError) {
         if (err.fieldErrors) setFieldErrors(err.fieldErrors)

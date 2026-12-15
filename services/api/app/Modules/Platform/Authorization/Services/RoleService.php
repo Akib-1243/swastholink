@@ -10,6 +10,8 @@ use App\Modules\Platform\Identity\Models\User;
 use App\Modules\Platform\Memberships\Models\Membership;
 use App\Modules\Platform\Memberships\Services\InvitationService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 final class RoleService
 {
@@ -32,6 +34,27 @@ final class RoleService
         abort_if($delegable->diff($available)->isNotEmpty(), 403);
 
         return $role;
+    }
+
+    /**
+     * Grant the first platform administrator, which no existing actor can delegate.
+     *
+     * Console only: never expose this over HTTP. The audit row has no actor.
+     */
+    public function bootstrapAdministrator(string $email): User
+    {
+        return DB::transaction(function () use ($email): User {
+            AuthorityLock::acquire(true);
+            $role = Role::query()->where('code', 'platform_admin')->where('scope', 'platform')->firstOrFail();
+            abort_if($role->users()->exists(), 409, 'A platform administrator already exists. Use the admin console to grant roles.');
+            $target = User::query()->whereRaw('LOWER(email) = ?', [Str::lower(trim($email))])->lockForUpdate()->first();
+            abort_if($target === null, 404, 'No account uses that email address. Register it first.');
+            abort_if($target->status !== 'active' || ! $target->hasVerifiedEmail(), 409, 'The account must be active with a verified email address.');
+            $target->roles()->attach($role->id);
+            $this->audit->record(Request::create('/'), 'role.grant', 'user', (string) $target->id, reasonCode: 'administrative', roleCode: 'platform_admin');
+
+            return $target;
+        });
     }
 
     public function change(Request $request, int $userId, string $code, ?string $workspace, bool $grant): void
