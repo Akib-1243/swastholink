@@ -6,6 +6,7 @@ namespace App\Modules\Platform\Memberships\Controllers;
 
 use App\Modules\Platform\Audit\Services\AuditService;
 use App\Modules\Platform\Identity\Models\User;
+use App\Modules\Platform\Memberships\Events\OrganizationMemberAdded;
 use App\Modules\Platform\Memberships\Models\Membership;
 use App\Modules\Platform\Memberships\Policies\MembershipPolicy;
 use App\Modules\Platform\Memberships\Queries\OrganizationMembershipQuery;
@@ -82,6 +83,7 @@ final class MembershipController
         );
 
         $this->audit->record($request, 'membership.create', 'membership', $membership->id, 'success', $actor->id, $workspaceId, roleCode: $validated['roleCode']);
+        OrganizationMemberAdded::dispatch($membership, $actor->id);
 
         return response()->json((new MembershipResource($membership))->resolve($request), 201);
     }

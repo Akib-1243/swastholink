@@ -54,20 +54,42 @@ enum AuditAction: string
     case VerificationRejected = 'verification.rejected';
     case VerificationSubmit = 'verification.submit';
     case WorkspaceUpdate = 'workspace.update';
+    case AuditExport = 'audit.export';
+    case AuthDeviceRemove = 'auth.device.remove';
+    case AuthLoginSuspicious = 'auth.login.suspicious';
+    case ClinicalRecordAccess = 'clinical.record.access';
+    case DepartmentCreate = 'department.create';
+    case DepartmentUpdate = 'department.update';
+    case EmergencyAccessGrant = 'emergency_access.grant';
+    case EmergencyAccessEnd = 'emergency_access.end';
+    case FinanceTransactionRecord = 'finance.transaction.record';
+    case IdentityReconcile = 'identity.reconcile';
+    case OrganizationTransfer = 'organization.transfer';
+    case PermissionGrant = 'permission.grant';
+    case PermissionRevoke = 'permission.revoke';
+    case TemporaryAccessGrant = 'temporary_access.grant';
+    case TemporaryAccessRevoke = 'temporary_access.revoke';
 
     public function target(): string
     {
         return match ($this) {
             self::AccessDenied => 'request',
-            self::AuditRead, self::AuditCorrection => 'audit_event',
+            self::AuditRead, self::AuditExport, self::AuditCorrection => 'audit_event',
             self::InvitationIssue, self::InvitationAccept, self::InvitationRevoke => 'invitation',
             self::MembershipCreate, self::MembershipSuspend, self::MembershipReactivate, self::MembershipLeave, self::MembershipRevoke => 'membership',
-            self::OrganizationSuspend, self::OrganizationRestore, self::OrganizationUpdate, self::OnboardingOrganization => 'organization',
+            self::OrganizationSuspend, self::OrganizationRestore, self::OrganizationUpdate, self::OrganizationTransfer, self::OnboardingOrganization => 'organization',
             self::WorkspaceCreate, self::WorkspaceSuspend, self::WorkspaceRestore, self::WorkspaceUpdate => 'workspace',
             self::VerificationSubmit, self::VerificationApproved, self::VerificationRejected => 'verification_request',
             self::OnboardingPatient => 'patient',
             self::OnboardingProfessional => 'professional',
             self::AuthSessionRevoke => 'session',
+            self::AuthDeviceRemove => 'device',
+            self::ClinicalRecordAccess => 'clinical_record',
+            self::DepartmentCreate, self::DepartmentUpdate => 'department',
+            self::EmergencyAccessGrant, self::EmergencyAccessEnd => 'emergency_access',
+            self::FinanceTransactionRecord => 'financial_transaction',
+            self::PermissionGrant, self::PermissionRevoke => 'capability',
+            self::TemporaryAccessGrant, self::TemporaryAccessRevoke => 'temporary_access',
             default => 'user',
         };
     }
@@ -75,7 +97,7 @@ enum AuditAction: string
     public function category(): string
     {
         return match (explode('.', $this->value)[0]) {
-            'auth', 'access' => 'security',
+            'auth', 'access', 'clinical' => 'security',
             'audit' => 'oversight',
             default => 'business',
         };

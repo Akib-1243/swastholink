@@ -11,5 +11,5 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO swastholi
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO swastholink_runtime;
 REVOKE INSERT, UPDATE, DELETE ON TABLE roles, capabilities, role_capabilities, organization_memberships FROM swastholink_runtime;
 REVOKE ALL ON TABLE migrations FROM swastholink_runtime;
-REVOKE UPDATE, DELETE ON TABLE audit_events FROM swastholink_runtime;
+REVOKE UPDATE, DELETE ON TABLE audit_events, audit_checkpoints FROM swastholink_runtime;
 COMMIT;

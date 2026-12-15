@@ -14,6 +14,7 @@ use App\Modules\Platform\Authentication\Requests\RegisterRequest;
 use App\Modules\Platform\Authentication\Services\SessionService;
 use App\Modules\Platform\Identity\Actions\CreateNewUser;
 use App\Modules\Platform\Identity\Models\User;
+use Illuminate\Auth\Events\Failed;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -72,6 +73,7 @@ final class AuthController
 
         if (! $user instanceof User || ! Hash::check((string) $validated['password'], $user->password)) {
             $this->audit->record($request, 'auth.login', 'user', $user instanceof User ? (string) $user->id : null, 'denied', null, null, 'invalid_credentials');
+            event(new Failed('web', $user, []));
 
             return response()->json([
                 'type' => 'about:blank',

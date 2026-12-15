@@ -32,6 +32,14 @@ final class AuditActionTest extends TestCase
             glob(app_path('Modules/*/*/Services/*.php')) ?: [],
         );
 
+        // Listeners name the action through the enum instead of a string.
+        foreach (glob(app_path('Modules/*/*/Listeners/*.php')) ?: [] as $file) {
+            preg_match_all('/new AuditEventData\(AuditAction::(\w+)/', (string) file_get_contents($file), $matches);
+            foreach ($matches[1] as $case) {
+                $actions[] = constant(AuditAction::class.'::'.$case)->value;
+            }
+        }
+
         foreach ($files as $file) {
             $source = (string) file_get_contents($file);
 

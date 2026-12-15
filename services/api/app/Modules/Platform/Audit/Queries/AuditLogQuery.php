@@ -6,7 +6,7 @@ namespace App\Modules\Platform\Audit\Queries;
 
 use App\Modules\Platform\Audit\Enums\AuditAction;
 use App\Modules\Platform\Audit\Models\AuditEvent;
-use App\Modules\Platform\Authorization\Services\CapabilityResolver;
+use App\Modules\Platform\Audit\Policies\AuditLogPolicy;
 use App\Modules\Platform\Identity\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -17,7 +17,7 @@ use Illuminate\Support\Carbon;
  */
 final class AuditLogQuery
 {
-    public function __construct(private CapabilityResolver $permissions) {}
+    public function __construct(private AuditLogPolicy $policy) {}
 
     /**
      * Platform auditors see everything. Workspace owners see only the business
@@ -28,10 +28,10 @@ final class AuditLogQuery
     public function visibleTo(User $user, ?string $workspace): Builder
     {
         $query = AuditEvent::query();
-        if ($this->permissions->hasPlatformCapability($user, 'audit.read.scoped')) {
+        if ($this->policy->viewAll($user)) {
             return $query->when($workspace, fn ($q) => $q->where('workspace_id', $workspace));
         }
-        abort_unless($workspace && $this->permissions->hasWorkspaceCapability($user, $workspace, 'audit.read.workspace'), 403);
+        abort_unless($workspace && $this->policy->viewWorkspace($user, $workspace), 403);
 
         return $query->where('workspace_id', $workspace)->whereIn('action', array_map(
             static fn (AuditAction $action): string => $action->value,
@@ -43,9 +43,9 @@ final class AuditLogQuery
      * The last seven days unless other dates are given; at most 30 days at once.
      *
      * @param  array<string, mixed>  $filters
-     * @return LengthAwarePaginator<int, AuditEvent>
+     * @return Builder<AuditEvent>
      */
-    public function paginate(User $user, array $filters): LengthAwarePaginator
+    public function filtered(User $user, array $filters): Builder
     {
         $query = $this->visibleTo($user, $filters['workspaceId'] ?? null);
         $end = isset($filters['to']) ? Carbon::parse($filters['to'], 'UTC')->endOfDay() : now();
@@ -54,6 +54,15 @@ final class AuditLogQuery
 
         return $query->whereBetween('occurred_at', [$start, $end])
             ->where(array_intersect_key($filters, array_flip(['action', 'outcome'])))
-            ->orderByDesc('occurred_at')->orderByDesc('id')->paginate((int) ($filters['perPage'] ?? 20));
+            ->orderByDesc('occurred_at')->orderByDesc('id');
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return LengthAwarePaginator<int, AuditEvent>
+     */
+    public function paginate(User $user, array $filters): LengthAwarePaginator
+    {
+        return $this->filtered($user, $filters)->paginate((int) ($filters['perPage'] ?? 20));
     }
 }

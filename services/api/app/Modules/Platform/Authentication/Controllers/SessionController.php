@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Modules\Platform\Authentication\Controllers;
 
+use App\Modules\Platform\Audit\Resources\SecurityEventResource;
 use App\Modules\Platform\Audit\Services\AuditService;
 use App\Modules\Platform\Authentication\Actions\RevokeAllSessions;
 use App\Modules\Platform\Authentication\Actions\RevokeSession;
+use App\Modules\Platform\Authentication\Queries\LoginHistoryQuery;
 use App\Modules\Platform\Authentication\Resources\SessionResource;
 use App\Modules\Platform\Authentication\Services\DeviceService;
 use App\Modules\Platform\Authentication\Services\SessionPolicy;
@@ -95,6 +97,18 @@ final class SessionController
         return response()->json([
             'status' => 'ok',
             'revokedCount' => $revoked,
+        ]);
+    }
+
+    public function history(Request $request, LoginHistoryQuery $history): JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $page = $history->forUser($user, max(1, $request->integer('page', 1)), min(100, max(1, $request->integer('perPage', 20))));
+
+        return response()->json([
+            'data' => SecurityEventResource::collection($page->items())->resolve($request),
+            'meta' => ['page' => $page->currentPage(), 'perPage' => $page->perPage(), 'total' => $page->total()],
         ]);
     }
 }

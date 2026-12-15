@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Platform\Authorization\Actions;
 
 use App\Modules\Platform\Audit\Services\AuditService;
+use App\Modules\Platform\Authorization\Events\RoleAssigned;
 use App\Modules\Platform\Authorization\Models\Role;
 use App\Modules\Platform\Identity\Models\User;
 use App\Modules\Platform\Memberships\Models\Membership;
@@ -23,5 +24,6 @@ final class AssignRole
     {
         ($member ?? $target)->roles()->attach($role->id);
         $this->audit->record($request, 'role.grant', 'user', (string) $target->id, workspaceId: $member?->workspace_id, roleCode: $role->code);
+        RoleAssigned::dispatch($target, $role, $member?->workspace_id);
     }
 }

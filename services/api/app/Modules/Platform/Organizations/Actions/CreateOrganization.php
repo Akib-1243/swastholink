@@ -6,6 +6,7 @@ namespace App\Modules\Platform\Organizations\Actions;
 
 use App\Modules\Platform\Identity\Models\User;
 use App\Modules\Platform\Memberships\Services\OrganizationMembershipService;
+use App\Modules\Platform\Organizations\Events\OrganizationCreated;
 use App\Modules\Platform\Organizations\Models\Organization;
 use App\Modules\Platform\Workspaces\Models\Workspace;
 use Illuminate\Support\Str;
@@ -38,6 +39,7 @@ final class CreateOrganization
             'status' => 'active',
         ]);
         $this->memberships->bootstrap($workspace, $owner);
+        OrganizationCreated::dispatch($organization, $owner->id);
 
         return ['organization' => $organization, 'workspace' => $workspace];
     }

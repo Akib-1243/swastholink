@@ -7,6 +7,7 @@ namespace App\Modules\Platform\Authorization\Services;
 use App\Modules\Platform\Audit\Services\AuditService;
 use App\Modules\Platform\Authorization\Actions\AssignRole;
 use App\Modules\Platform\Authorization\Actions\RevokeRole;
+use App\Modules\Platform\Authorization\Exceptions\InvalidRoleAssignmentException;
 use App\Modules\Platform\Authorization\Models\Role;
 use App\Modules\Platform\Identity\Models\User;
 use App\Modules\Platform\Memberships\Models\Membership;
@@ -73,7 +74,9 @@ final class RoleService
         abort_if($grant && ($target->status !== 'active' || ! $target->hasVerifiedEmail()), 409);
         $member = $workspace === null ? null : Membership::query()->where('workspace_id', $workspace)
             ->where('status', 'active')->where('user_id', $userId)->lockForUpdate()->firstOrFail();
-        abort_if(($member ?? $target)->roles()->where('roles.id', $role->id)->exists() === $grant, 409);
+        if (($member ?? $target)->roles()->where('roles.id', $role->id)->exists() === $grant) {
+            throw new InvalidRoleAssignmentException($grant ? 'This person already has the role.' : 'This person does not have the role.');
+        }
         if ($grant) {
             $this->assign->handle($request, $target, $role, $member);
         } else {

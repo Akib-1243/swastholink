@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Platform\Identity\Actions;
 
 use App\Modules\Platform\Audit\Services\AuditService;
+use App\Modules\Platform\Authorization\Services\ContextualAccessService;
 use App\Modules\Platform\Authorization\Services\ContinuityGuard;
 use App\Modules\Platform\Identity\Enums\AccountStatus;
 use App\Modules\Platform\Identity\Events\AccountDeactivated;
@@ -21,12 +22,13 @@ use Illuminate\Support\Facades\Password;
  */
 final class DeactivateAccount
 {
-    public function __construct(private ContinuityGuard $guard, private AuditService $audit) {}
+    public function __construct(private ContinuityGuard $guard, private ContextualAccessService $contextual, private AuditService $audit) {}
 
     public function handle(Request $request, User $user, AccountStatus $next, string $reason): void
     {
         $this->guard->account($user);
         InvitationService::cancel(null, $user->id);
+        $this->contextual->withdraw($user->id, endedBy: $request->user()?->id);
         Password::broker()->deleteToken($user);
         DB::table('sessions')->where('user_id', $user->id)->delete();
         $user->session_epoch++;

@@ -12,7 +12,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 /**
  * @mixin AuditEvent
  */
-final class AuditEventResource extends JsonResource
+class AuditEventResource extends JsonResource
 {
     /**
      * @return array<string, mixed>

@@ -19,6 +19,7 @@ interface AuditLogger
      * @param  int|null  $actorUserId  Acting user; defaults to the authenticated user.
      * @param  string|null  $workspaceId  Workspace the action was scoped to.
      * @param  string|null  $reasonCode  Machine-readable reason for a non-success outcome.
+     * @param  string|null  $roleCode  Role the action was about.
      */
     public function record(
         Request $request,
@@ -29,5 +30,6 @@ interface AuditLogger
         ?int $actorUserId = null,
         ?string $workspaceId = null,
         ?string $reasonCode = null,
+        ?string $roleCode = null,
     ): AuditEvent;
 }

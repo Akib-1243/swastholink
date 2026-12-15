@@ -12,6 +12,7 @@ enum OrganizationType: string
     case Pharmacy = 'pharmacy';
     case Laboratory = 'laboratory';
     case CareProvider = 'care_provider';
+    case Telehealth = 'telehealth';
 
     /**
      * Organization types that operate a facility able to host appointments.

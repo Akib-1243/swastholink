@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Modules\Platform\Authorization\Actions;
 
 use App\Modules\Platform\Audit\Services\AuditService;
+use App\Modules\Platform\Authorization\Events\RoleRevoked;
 use App\Modules\Platform\Authorization\Models\Role;
+use App\Modules\Platform\Authorization\Services\ContextualAccessService;
 use App\Modules\Platform\Authorization\Services\ContinuityGuard;
 use App\Modules\Platform\Identity\Models\User;
 use App\Modules\Platform\Memberships\Models\Membership;
@@ -19,7 +21,7 @@ use Illuminate\Http\Request;
  */
 final class RevokeRole
 {
-    public function __construct(private ContinuityGuard $guard, private AuditService $audit) {}
+    public function __construct(private ContinuityGuard $guard, private ContextualAccessService $contextual, private AuditService $audit) {}
 
     public function handle(Request $request, User $target, Role $role, ?Membership $member): void
     {
@@ -32,7 +34,9 @@ final class RevokeRole
         ($member ?? $target)->roles()->detach($role->id);
         if ($member && $role->code === 'workspace_owner') {
             InvitationService::cancel($member->workspace_id, $target->id);
+            $this->contextual->withdraw($target->id, $member->workspace_id, $request->user()->id);
         }
         $this->audit->record($request, 'role.revoke', 'user', (string) $target->id, workspaceId: $member?->workspace_id, roleCode: $role->code);
+        RoleRevoked::dispatch($target, $role, $member?->workspace_id);
     }
 }

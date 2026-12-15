@@ -4,23 +4,31 @@ use App\Modules\HealthcareNetwork\HealthcareOrganizations\Controllers\Organizati
 use App\Modules\HealthcareNetwork\Patients\Controllers\PatientEnrollmentController;
 use App\Modules\HealthcareNetwork\Professionals\Controllers\ProfessionalEnrollmentController;
 use App\Modules\Platform\Audit\Controllers\AuditController;
+use App\Modules\Platform\Audit\Controllers\AuditLogController;
 use App\Modules\Platform\Audit\Controllers\SecurityEventController;
 use App\Modules\Platform\Authentication\Controllers\AuthController;
+use App\Modules\Platform\Authentication\Controllers\DeviceController;
 use App\Modules\Platform\Authentication\Controllers\EmailChangeController;
 use App\Modules\Platform\Authentication\Controllers\EmailVerificationController;
 use App\Modules\Platform\Authentication\Controllers\RecoveryController;
 use App\Modules\Platform\Authentication\Controllers\SessionController;
+use App\Modules\Platform\Authorization\Controllers\BreakGlassAccessController;
 use App\Modules\Platform\Authorization\Controllers\CapabilityController;
+use App\Modules\Platform\Authorization\Controllers\PermissionController;
 use App\Modules\Platform\Authorization\Controllers\RoleAssignmentController;
 use App\Modules\Platform\Authorization\Controllers\RoleController;
+use App\Modules\Platform\Authorization\Controllers\TemporaryAccessController;
 use App\Modules\Platform\Identity\Controllers\AccountAdministrationController;
 use App\Modules\Platform\Identity\Controllers\AccountController;
+use App\Modules\Platform\Identity\Controllers\PersonController;
 use App\Modules\Platform\Identity\Controllers\ProfileController;
 use App\Modules\Platform\Memberships\Controllers\InvitationController;
 use App\Modules\Platform\Memberships\Controllers\MembershipController;
+use App\Modules\Platform\Organizations\Controllers\DepartmentController;
 use App\Modules\Platform\Organizations\Controllers\OrganizationController;
 use App\Modules\Platform\Organizations\Controllers\OrganizationDirectoryController;
 use App\Modules\Platform\Verification\Controllers\VerificationController;
+use App\Modules\Platform\Workspaces\Controllers\OperatingStructureController;
 use App\Modules\Platform\Workspaces\Controllers\WorkspaceController;
 use Illuminate\Support\Facades\Route;
 
@@ -42,12 +50,22 @@ Route::middleware(['auth:web', 'account.active', 'throttle:api'])->group(functio
     Route::post('/auth/email/resend', [EmailVerificationController::class, 'resend'])->middleware(['throttle:6,1', 'transactional']);
     Route::post('/auth/email/verify', [EmailVerificationController::class, 'verify'])->middleware(['throttle:15,1,verify:', 'transactional:audit-denials']);
 
+    Route::get('/auth/login-history', [SessionController::class, 'history']);
+    Route::get('/auth/devices', [DeviceController::class, 'index']);
+    Route::delete('/auth/devices/{id}', [DeviceController::class, 'destroy'])->middleware(['fresh', 'transactional']);
     Route::get('/auth/sessions', [SessionController::class, 'index']);
     Route::delete('/auth/sessions/{id}', [SessionController::class, 'destroy'])->middleware('transactional');
     Route::post('/auth/sessions/revoke-others', [SessionController::class, 'revokeOthers'])->middleware('transactional');
     Route::get('/account/security-activity', [SecurityEventController::class, 'index']);
 
     Route::middleware('fresh')->group(function (): void {
+        Route::get('/authorization/permissions', [PermissionController::class, 'index']);
+        Route::get('/authorization/temporary-access', [TemporaryAccessController::class, 'index']);
+        Route::post('/authorization/temporary-access', [TemporaryAccessController::class, 'store'])->middleware('transactional');
+        Route::post('/authorization/temporary-access/{id}/revoke', [TemporaryAccessController::class, 'revoke'])->middleware('transactional');
+        Route::get('/authorization/emergency-access', [BreakGlassAccessController::class, 'index']);
+        Route::post('/authorization/emergency-access', [BreakGlassAccessController::class, 'store'])->middleware('transactional');
+        Route::post('/authorization/emergency-access/{id}/end', [BreakGlassAccessController::class, 'end'])->middleware('transactional');
         Route::get('/authorization/accounts/{id}/roles', [RoleAssignmentController::class, 'index']);
         Route::post('/authorization/accounts/{id}/roles/grant', [RoleController::class, 'change'])->middleware('transactional')->name('roles.grant');
         Route::post('/authorization/accounts/{id}/roles/revoke', [RoleController::class, 'change'])->middleware('transactional')->name('roles.revoke');
@@ -55,6 +73,9 @@ Route::middleware(['auth:web', 'account.active', 'throttle:api'])->group(functio
         Route::get('/platform/organization-directory/{id}', [OrganizationDirectoryController::class, 'show']);
         Route::get('/identity/accounts', [AccountAdministrationController::class, 'index']);
         Route::get('/identity/accounts/{id}', [AccountAdministrationController::class, 'show']);
+        Route::get('/identity/accounts/{id}/security-activity', [SecurityEventController::class, 'forAccount'])->middleware('transactional');
+        Route::get('/identity/people/{id}', [PersonController::class, 'show']);
+        Route::post('/identity/people/{id}/reconcile', [PersonController::class, 'reconcile'])->middleware('transactional');
         Route::post('/identity/accounts/{id}/suspend', [AccountAdministrationController::class, 'transition'])->middleware('transactional')->name('accounts.suspend');
         Route::post('/identity/accounts/{id}/restore', [AccountAdministrationController::class, 'transition'])->middleware('transactional')->name('accounts.restore');
         Route::post('/auth/email/change', [EmailChangeController::class, 'start'])->middleware(['throttle:5,15', 'transactional']);
@@ -75,6 +96,11 @@ Route::middleware(['auth:web', 'account.active', 'throttle:api'])->group(functio
     Route::get('/platform/organizations/{id}', [OrganizationController::class, 'show']);
     Route::patch('/platform/organizations/{id}', [OrganizationController::class, 'update'])->middleware(['fresh', 'transactional']);
 
+    Route::get('/platform/organizations/{id}/departments', [DepartmentController::class, 'index']);
+    Route::post('/platform/organizations/{id}/departments', [DepartmentController::class, 'store'])->middleware(['fresh', 'transactional']);
+    Route::patch('/platform/organizations/{id}/departments/{departmentId}', [DepartmentController::class, 'update'])->middleware(['fresh', 'transactional']);
+    Route::post('/platform/organizations/{id}/transfer', [OrganizationController::class, 'transfer'])->middleware(['fresh', 'transactional']);
+    Route::get('/workspaces/{id}/operating-structure', [OperatingStructureController::class, 'show']);
     Route::get('/workspaces', [WorkspaceController::class, 'index']);
     Route::get('/workspaces/{id}', [WorkspaceController::class, 'show']);
     Route::patch('/workspaces/{id}', [WorkspaceController::class, 'update'])->middleware(['fresh', 'transactional']);
@@ -105,5 +131,7 @@ Route::middleware(['auth:web', 'account.active', 'throttle:api'])->group(functio
     Route::post('/verification-requests/{id}/reject', [VerificationController::class, 'reject'])->middleware(['fresh', 'idempotent']);
 
     Route::get('/audit-events', [AuditController::class, 'index'])->middleware(['fresh', 'transactional']);
+    Route::get('/audit-events/export', [AuditLogController::class, 'export'])->middleware(['fresh', 'transactional']);
+    Route::get('/audit-events/history', [AuditLogController::class, 'history'])->middleware(['fresh', 'transactional']);
     Route::get('/audit-events/{id}', [AuditController::class, 'show'])->middleware(['fresh', 'transactional']);
 });

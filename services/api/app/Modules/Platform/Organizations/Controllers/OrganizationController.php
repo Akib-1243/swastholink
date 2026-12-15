@@ -7,6 +7,7 @@ namespace App\Modules\Platform\Organizations\Controllers;
 use App\Modules\Platform\Audit\Services\AuditService;
 use App\Modules\Platform\Identity\Models\User;
 use App\Modules\Platform\Organizations\Actions\ChangeOrganizationStatus;
+use App\Modules\Platform\Organizations\Actions\TransferOrganizationOwnership;
 use App\Modules\Platform\Organizations\Models\Organization;
 use App\Modules\Platform\Organizations\Policies\OrganizationPolicy;
 use App\Modules\Platform\Organizations\Requests\UpdateOrganizationRequest;
@@ -85,6 +86,16 @@ final class OrganizationController
         $organization = $this->findOrFail($id);
         $reason = $request->validate(['reasonCode' => ['required', Rule::in(AuditService::GOVERNANCE)]])['reasonCode'];
         $change->handle($request, $organization, $request->routeIs('organizations.suspend'), $reason);
+
+        return response()->json((new OrganizationResource($organization))->resolve($request));
+    }
+
+    public function transfer(Request $request, string $id, TransferOrganizationOwnership $transfer): JsonResponse
+    {
+        $organization = $this->findOrFail($id);
+        abort_unless($this->policy->update($request->user(), $organization), 403);
+        $input = $request->validate(['userId' => 'required|integer|min:1', 'reasonCode' => ['required', Rule::in(AuditService::GOVERNANCE)]]);
+        $transfer->handle($request, $organization, (int) $input['userId'], $input['reasonCode']);
 
         return response()->json((new OrganizationResource($organization))->resolve($request));
     }
