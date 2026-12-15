@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Modules\HealthcareNetwork\HealthcareOrganizations\Models;
 
 use App\Modules\HealthcareNetwork\HealthcareFacilities\Models\HealthcareFacility;
+use App\Modules\Platform\Organizations\Enums\OrganizationType;
 use App\Modules\Platform\Organizations\Models\Organization;
 use App\Shared\Concerns\BelongsToOrganization;
+use App\Shared\Concerns\HasVersion;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -17,12 +19,28 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $organization_id
  * @property string $organization_type
  * @property string $publication_status
+ * @property int $version
  */
 class HealthcareOrganization extends Model
 {
-    use BelongsToOrganization, HasUuids;
+    use BelongsToOrganization, HasUuids, HasVersion;
 
     protected $fillable = ['organization_id', 'organization_type', 'publication_status'];
+
+    protected $attributes = ['publication_status' => 'draft', 'version' => 1];
+
+    /**
+     * The organization types that can join as a healthcare provider.
+     *
+     * @return list<string>
+     */
+    public static function types(): array
+    {
+        return [
+            OrganizationType::Hospital->value, OrganizationType::Clinic->value, OrganizationType::DiagnosticCenter->value,
+            OrganizationType::Pharmacy->value, OrganizationType::Telehealth->value,
+        ];
+    }
 
     /**
      * @return BelongsTo<Organization, $this>

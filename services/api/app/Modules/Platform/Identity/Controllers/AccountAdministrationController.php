@@ -8,6 +8,7 @@ use App\Modules\Platform\Audit\Services\AuditService;
 use App\Modules\Platform\Identity\Enums\AccountStatus;
 use App\Modules\Platform\Identity\Models\User;
 use App\Modules\Platform\Identity\Policies\AccountPolicy;
+use App\Modules\Platform\Identity\Queries\AccountDirectoryQuery;
 use App\Modules\Platform\Identity\Resources\AccountResource;
 use App\Modules\Platform\Identity\Services\AccountService;
 use Illuminate\Http\JsonResponse;
@@ -16,12 +17,13 @@ use Illuminate\Validation\Rule;
 
 final class AccountAdministrationController
 {
-    public function __construct(private AccountPolicy $policy, private AccountService $accounts) {}
+    public function __construct(private AccountPolicy $policy, private AccountService $accounts, private AccountDirectoryQuery $directory) {}
 
     public function index(Request $request): JsonResponse
     {
         abort_unless($this->policy->directory($request->user()), 403);
-        $page = User::query()->orderBy('id')->paginate(min(50, max(1, $request->integer('perPage', 20))));
+        $filters = $request->validate(['q' => 'sometimes|nullable|string|max:100', 'status' => ['sometimes', Rule::enum(AccountStatus::class)]]);
+        $page = $this->directory->paginate($filters['q'] ?? null, $filters['status'] ?? null, min(50, max(1, $request->integer('perPage', 20))));
 
         return response()->json(['data' => AccountResource::collection($page->items())->resolve($request),
             'meta' => ['total' => $page->total(), 'page' => $page->currentPage(), 'perPage' => $page->perPage()]]);

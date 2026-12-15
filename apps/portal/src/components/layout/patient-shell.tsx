@@ -12,7 +12,7 @@ export function PatientShell({ children }: { children: ReactNode }) {
       <PatientSidebar />
       <SidebarInset>
         <PatientHeader />
-        <main className="min-w-0 flex-1">{children}</main>
+        <div className="min-w-0 flex-1">{children}</div>
       </SidebarInset>
     </SidebarProvider>
   )

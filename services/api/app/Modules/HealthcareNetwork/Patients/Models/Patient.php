@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\HealthcareNetwork\Patients\Models;
 
 use App\Modules\Platform\Identity\Models\User;
+use App\Shared\Concerns\HasVersion;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -17,12 +18,16 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $birth_date
  * @property string|null $administrative_gender
  * @property string $status
+ * @property int $version
+ * @property int|null $consented Loaded by PatientQuery.
  */
 class Patient extends Model
 {
-    use HasUuids;
+    use HasUuids, HasVersion;
 
     protected $fillable = ['user_id', 'display_name', 'birth_date', 'administrative_gender', 'status'];
+
+    protected $attributes = ['status' => 'active', 'version' => 1];
 
     /**
      * @return array<string, string>

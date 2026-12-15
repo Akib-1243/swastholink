@@ -29,7 +29,10 @@ describe("@swastholink/api-client", () => {
       fetcher: async (url) => {
         if (String(url).includes("/api/v1/discovery")) {
           expect(String(url)).toContain("q=a%26b")
-          return Response.json({ mode: "live", items: [] })
+          return Response.json({
+            data: [],
+            meta: { page: 1, perPage: 20, total: 0 },
+          })
         }
         return Response.json(
           {
@@ -47,8 +50,8 @@ describe("@swastholink/api-client", () => {
     })
 
     await expect(client.discovery({ q: "a&b" })).resolves.toEqual({
-      mode: "live",
-      items: [],
+      data: [],
+      meta: { page: 1, perPage: 20, total: 0 },
     })
 
     await expect(

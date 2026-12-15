@@ -1,15 +1,21 @@
-import { assertIdentifier } from "@swastholink/contracts"
-import type { Transport, TransportRequestOptions } from "../../transport/fetch"
+import type { HealthGraph } from "@swastholink/contracts"
+import type { Transport } from "../../transport/fetch"
+import {
+  patientViewPath,
+  timelineQuery,
+  type HealthTimelineParams,
+} from "./views"
 
 export function createPersonalHealthGraphEndpoints(transport: Transport) {
   return {
-    getById<T = unknown>(
+    /** Draws one page of the timeline. */
+    get(
       patientId: string,
-      options: TransportRequestOptions<T> = {}
-    ): Promise<T> {
-      return transport.get<T>(
-        `/api/v1/patients/${encodeURIComponent(assertIdentifier(patientId))}/health-graph`,
-        options
+      params: HealthTimelineParams = {}
+    ): Promise<HealthGraph> {
+      return transport.get<HealthGraph>(
+        patientViewPath(patientId, "health-graph"),
+        { query: timelineQuery(params) }
       )
     },
   }

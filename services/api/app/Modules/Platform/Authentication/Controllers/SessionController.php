@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace App\Modules\Platform\Authentication\Controllers;
 
-use App\Modules\Platform\Audit\Models\AuditEvent;
+use App\Modules\Platform\Audit\Resources\SecurityEventResource;
 use App\Modules\Platform\Audit\Services\AuditService;
 use App\Modules\Platform\Authentication\Actions\RevokeAllSessions;
 use App\Modules\Platform\Authentication\Actions\RevokeSession;
+use App\Modules\Platform\Authentication\Queries\LoginHistoryQuery;
 use App\Modules\Platform\Authentication\Resources\SessionResource;
 use App\Modules\Platform\Authentication\Services\DeviceService;
 use App\Modules\Platform\Authentication\Services\SessionPolicy;
@@ -99,28 +100,15 @@ final class SessionController
         ]);
     }
 
-    public function securityActivity(Request $request): JsonResponse
+    public function history(Request $request, LoginHistoryQuery $history): JsonResponse
     {
         /** @var User $user */
         $user = $request->user();
-        $perPage = min(max((int) $request->integer('perPage', 20), 1), 100);
-        $page = max((int) $request->integer('page', 1), 1);
-
-        $paginator = $this->audit->forActor($user->id, $page, $perPage);
+        $page = $history->forUser($user, max(1, $request->integer('page', 1)), min(100, max(1, $request->integer('perPage', 20))));
 
         return response()->json([
-            'data' => collect($paginator->items())->map(static fn (AuditEvent $event): array => [
-                'id' => $event->id,
-                'action' => $event->action,
-                'outcome' => $event->outcome,
-                'occurredAt' => $event->occurred_at->toIso8601ZuluString(),
-                'reasonCode' => $event->reason_code,
-            ])->values()->all(),
-            'meta' => [
-                'page' => $paginator->currentPage(),
-                'perPage' => $paginator->perPage(),
-                'total' => $paginator->total(),
-            ],
+            'data' => SecurityEventResource::collection($page->items())->resolve($request),
+            'meta' => ['page' => $page->currentPage(), 'perPage' => $page->perPage(), 'total' => $page->total()],
         ]);
     }
 }

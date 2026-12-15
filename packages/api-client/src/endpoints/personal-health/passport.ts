@@ -1,25 +1,24 @@
-import { assertIdentifier } from "@swastholink/contracts"
-import type { Transport, TransportRequestOptions } from "../../transport/fetch"
+import type { HealthPassport, HealthSectionName } from "@swastholink/contracts"
+import type { Transport } from "../../transport/fetch"
+import { patientViewPath } from "./views"
 
 export function createPersonalHealthPassportEndpoints(transport: Transport) {
   return {
-    getById<T = unknown>(
-      patientId: string,
-      options: TransportRequestOptions<T> = {}
-    ): Promise<T> {
-      return transport.get<T>(
-        `/api/v1/patients/${encodeURIComponent(assertIdentifier(patientId))}/health-passport`,
-        options
+    /** Answers 404 until the patient has made one. */
+    get(patientId: string): Promise<HealthPassport> {
+      return transport.get<HealthPassport>(
+        patientViewPath(patientId, "health-passport")
       )
     },
-    generate<TResponse = unknown, TInput = Readonly<Record<string, unknown>>>(
+
+    /** For the patient. Holds every section when none is named. */
+    generate(
       patientId: string,
-      payload: TInput,
-      options: Omit<TransportRequestOptions<TResponse>, "body"> = {}
-    ): Promise<TResponse> {
-      return transport.post<TResponse>(
-        `/api/v1/patients/${encodeURIComponent(assertIdentifier(patientId))}/health-passport/generate`,
-        { ...options, body: payload }
+      body: { sections?: HealthSectionName[] } = {}
+    ): Promise<HealthPassport> {
+      return transport.post<HealthPassport>(
+        patientViewPath(patientId, "health-passport/generate"),
+        { body }
       )
     },
   }

@@ -2,12 +2,22 @@
 
 use App\Integrations\AI\SyntheticEvaluation;
 use App\Integrations\Storage\R2Settings;
+use App\Modules\Interoperability\DataExchange\Jobs\PurgeExchangePayloads;
+use App\Modules\Platform\Audit\Exceptions\AuditIntegrityException;
+use App\Modules\Platform\Audit\Jobs\ArchiveAuditLogs;
+use App\Modules\Platform\Audit\Jobs\VerifyAuditIntegrity;
 use App\Modules\Platform\Audit\Services\AuditRetentionService;
+use App\Modules\Platform\Authentication\Jobs\ExpireAccountRecoveryRequests;
+use App\Modules\Platform\Authorization\Jobs\ExpireTemporaryAccessGrants;
+use App\Modules\Platform\Authorization\Services\PermissionService;
 use App\Modules\Platform\Authorization\Services\RoleService;
+use App\Modules\Platform\Memberships\Jobs\ExpireOrganizationInvitations;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Filesystem\AwsS3V3Adapter;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
@@ -41,6 +51,42 @@ Artisan::command('admin:bootstrap {email : Verified account that becomes the fir
 
     return 0;
 })->purpose('Grant the first platform administrator; refuses once one exists');
+
+Artisan::command('authorization:permission {change : grant or revoke} {role} {capability}', function (PermissionService $permissions): int {
+    if (! in_array($this->argument('change'), ['grant', 'revoke'], true)) {
+        $this->error('Choose grant or revoke.');
+
+        return 1;
+    }
+    try {
+        $permissions->change((string) $this->argument('role'), (string) $this->argument('capability'), $this->argument('change') === 'grant');
+    } catch (HttpExceptionInterface|ModelNotFoundException $exception) {
+        $this->error($exception instanceof ModelNotFoundException ? 'Unknown role or permission.' : $exception->getMessage());
+
+        return 1;
+    }
+    $this->info('Role permissions updated. RoleSeeder holds the defaults: update it too, or the next seeding undoes this.');
+
+    return 0;
+})->purpose('Change what a role may do; needs the migration database account');
+
+Artisan::command('platform:maintain', function (): int {
+    foreach ([ExpireOrganizationInvitations::class, ExpireAccountRecoveryRequests::class, ExpireTemporaryAccessGrants::class, PurgeExchangePayloads::class, ArchiveAuditLogs::class] as $job) {
+        dispatch_sync(new $job);
+    }
+    try {
+        dispatch_sync(new VerifyAuditIntegrity);
+    } catch (AuditIntegrityException $exception) {
+        $this->error($exception->getMessage());
+
+        return 1;
+    }
+    $this->info('Expired access closed; audit history sealed and verified.');
+
+    return 0;
+})->purpose('Daily upkeep: close expired access, then seal and verify the audit history');
+
+Schedule::command('platform:maintain')->dailyAt('00:10')->withoutOverlapping();
 
 Artisan::command('audit:review {demoEnd}', function (): void {
     $end = Carbon::createFromFormat('!Y-m-d', $this->argument('demoEnd'), 'UTC');

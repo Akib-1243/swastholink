@@ -2,4 +2,35 @@
 
 declare(strict_types=1);
 
-// PLANNED: Organization/Resources/FacilityResource. No executable implementation; ownership and schema require review.
+namespace App\Modules\HealthcareNetwork\HealthcareFacilities\Resources;
+
+use App\Modules\HealthcareNetwork\HealthcareFacilities\Models\HealthcareFacility;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+/**
+ * @mixin HealthcareFacility
+ */
+final class FacilityResource extends JsonResource
+{
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(Request $request): array
+    {
+        /** @var HealthcareFacility $facility */
+        $facility = $this->resource;
+
+        return [
+            'id' => $facility->id,
+            'healthcareOrganizationId' => $facility->healthcare_organization_id,
+            'name' => $facility->name,
+            'slug' => $facility->slug,
+            'city' => $facility->city,
+            'district' => $facility->district,
+            'address' => $facility->address,
+            'status' => $facility->status,
+            'version' => $facility->version,
+        ];
+    }
+}

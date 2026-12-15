@@ -50,6 +50,122 @@ export interface AccountOrganization {
   readonly status: string
 }
 
+/** The platform administrator's view of any organization. */
+export interface OrganizationDirectoryItem extends AccountOrganization {
+  readonly organizationType: string | null
+  readonly verificationStatus: string | null
+  readonly workspaceCount: number
+  readonly createdAt: string | null
+}
+
+export interface OrganizationDirectoryDetails extends OrganizationDirectoryItem {
+  readonly workspaces: readonly {
+    readonly id: string
+    readonly name: string
+    readonly status: string
+  }[]
+}
+
+export interface AccountRoleAssignment {
+  readonly roleCode: string
+  readonly roleName: string
+  readonly scope: "platform" | "workspace"
+  readonly workspaceId: string | null
+  readonly workspaceName: string | null
+}
+
+/** A browser and operating system the account has signed in from. */
+export interface AccountDevice {
+  readonly id: string
+  readonly label: string
+  readonly trustStatus: "trusted" | "untrusted" | "revoked"
+  readonly firstSeenAt: string | null
+  readonly lastSeenAt: string
+  readonly isCurrent: boolean
+}
+
+export interface AccountPerson extends AccountIdentity {
+  readonly createdAt: string | null
+}
+
+export interface AccountPersonDetails extends AccountPerson {
+  readonly participations: readonly string[]
+  readonly possibleDuplicates: readonly AccountPerson[]
+}
+
+export interface RolePermissionCatalogue {
+  readonly roles: readonly {
+    readonly id: string
+    readonly code: string
+    readonly name: string
+    readonly scope: "platform" | "workspace"
+    readonly capabilities: readonly string[]
+  }[]
+  readonly permissions: readonly {
+    readonly id: string
+    readonly code: string
+    readonly description: string
+  }[]
+}
+
+interface TimeLimitedAccess {
+  readonly id: string
+  readonly workspaceId: string
+  readonly userId: string
+  readonly userName: string | null
+  readonly reasonCode: string
+  readonly status: "active" | "expired" | "revoked"
+  readonly expiresAt: string
+  readonly createdAt: string | null
+}
+
+export interface TemporaryAccess extends TimeLimitedAccess {
+  readonly capabilityCode: string
+}
+
+export type EmergencyAccess = TimeLimitedAccess
+
+export interface OrganizationDepartment {
+  readonly id: string
+  readonly organizationId: string
+  readonly name: string
+  readonly code: string
+  readonly status: "active" | "inactive"
+}
+
+export interface WorkspaceOperatingStructure {
+  readonly organization: AccountOrganization | null
+  readonly workspaces: readonly {
+    readonly id: string
+    readonly name: string
+    readonly status: string
+    readonly memberCount: number
+    readonly isCurrent: boolean
+  }[]
+  readonly departments: readonly OrganizationDepartment[]
+}
+
+export interface AuditLogEntry extends AccountAuditSummary {
+  readonly workspaceId: string | null
+  readonly correlationId: string
+}
+
+/** `content` is CSV text. */
+export interface AuditExport {
+  readonly filename: string
+  readonly count: number
+  readonly content: string
+}
+
+/** The invited address is stored only as a digest, so the API cannot return it. */
+export interface WorkspaceInvitation {
+  readonly id: string
+  readonly workspaceId: string
+  readonly invitedBy: string | null
+  readonly createdAt: string | null
+  readonly expiresAt: string
+}
+
 export interface AccountWorkspace {
   readonly id: string
   readonly name: string

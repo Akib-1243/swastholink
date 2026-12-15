@@ -27,9 +27,18 @@ final class AuditActionTest extends TestCase
         $actions = [];
 
         $files = array_merge(
-            glob(app_path('Modules/Platform/*/Controllers/*.php')) ?: [],
-            glob(app_path('Modules/Platform/*/Services/*.php')) ?: [],
+            glob(app_path('Modules/*/*/Actions/*.php')) ?: [],
+            glob(app_path('Modules/*/*/Controllers/*.php')) ?: [],
+            glob(app_path('Modules/*/*/Services/*.php')) ?: [],
         );
+
+        // Listeners name the action through the enum instead of a string.
+        foreach (glob(app_path('Modules/*/*/Listeners/*.php')) ?: [] as $file) {
+            preg_match_all('/new AuditEventData\(AuditAction::(\w+)/', (string) file_get_contents($file), $matches);
+            foreach ($matches[1] as $case) {
+                $actions[] = constant(AuditAction::class.'::'.$case)->value;
+            }
+        }
 
         foreach ($files as $file) {
             $source = (string) file_get_contents($file);
@@ -44,7 +53,7 @@ final class AuditActionTest extends TestCase
         }
 
         // Audit events written directly through the model rather than the service.
-        foreach (glob(app_path('Modules/Platform/*/Services/*.php')) ?: [] as $file) {
+        foreach (glob(app_path('Modules/*/*/Services/*.php')) ?: [] as $file) {
             $source = (string) file_get_contents($file);
 
             if (preg_match_all("/'action'\s*=>\s*'([^']+)'/", $source, $matches) === 0) {

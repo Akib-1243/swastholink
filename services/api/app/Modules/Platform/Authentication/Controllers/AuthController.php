@@ -12,8 +12,9 @@ use App\Modules\Platform\Authentication\Requests\ConfirmPasswordRequest;
 use App\Modules\Platform\Authentication\Requests\LoginRequest;
 use App\Modules\Platform\Authentication\Requests\RegisterRequest;
 use App\Modules\Platform\Authentication\Services\SessionService;
+use App\Modules\Platform\Identity\Actions\CreateNewUser;
 use App\Modules\Platform\Identity\Models\User;
-use App\Modules\Platform\Identity\Services\AccountService;
+use Illuminate\Auth\Events\Failed;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -25,7 +26,7 @@ use Illuminate\Support\Str;
 final class AuthController
 {
     public function __construct(
-        private readonly AccountService $accounts,
+        private readonly CreateNewUser $createUser,
         private readonly SessionService $sessions,
         private readonly AuditService $audit,
         private readonly UpdateUserPassword $updatePassword,
@@ -41,7 +42,7 @@ final class AuthController
     public function register(RegisterRequest $request): JsonResponse
     {
         $validated = $request->validated();
-        $user = $this->accounts->initialize($validated['name'], $validated['email'], $validated['password']);
+        $user = $this->createUser->handle($validated['name'], $validated['email'], $validated['password']);
 
         $this->audit->record($request, 'auth.register', 'user', (string) $user->id, 'success', $user->id);
 
@@ -72,6 +73,7 @@ final class AuthController
 
         if (! $user instanceof User || ! Hash::check((string) $validated['password'], $user->password)) {
             $this->audit->record($request, 'auth.login', 'user', $user instanceof User ? (string) $user->id : null, 'denied', null, null, 'invalid_credentials');
+            event(new Failed('web', $user, []));
 
             return response()->json([
                 'type' => 'about:blank',

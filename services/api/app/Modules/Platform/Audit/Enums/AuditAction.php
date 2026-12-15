@@ -54,20 +54,97 @@ enum AuditAction: string
     case VerificationRejected = 'verification.rejected';
     case VerificationSubmit = 'verification.submit';
     case WorkspaceUpdate = 'workspace.update';
+    case AuditExport = 'audit.export';
+    case AuthDeviceRemove = 'auth.device.remove';
+    case AuthLoginSuspicious = 'auth.login.suspicious';
+    case ClinicalRecordAccess = 'clinical.record.access';
+    case DepartmentCreate = 'department.create';
+    case DepartmentUpdate = 'department.update';
+    case EmergencyAccessGrant = 'emergency_access.grant';
+    case EmergencyAccessEnd = 'emergency_access.end';
+    case FinanceTransactionRecord = 'finance.transaction.record';
+    case IdentityReconcile = 'identity.reconcile';
+    case OrganizationTransfer = 'organization.transfer';
+    case PermissionGrant = 'permission.grant';
+    case PermissionRevoke = 'permission.revoke';
+    case TemporaryAccessGrant = 'temporary_access.grant';
+    case TemporaryAccessRevoke = 'temporary_access.revoke';
+    case OrganizationCreate = 'organization.create';
+    case SpecialtyCreate = 'specialty.create';
+    case SpecialtyUpdate = 'specialty.update';
+    case ProfessionalCreate = 'professional.create';
+    case ProfessionalUpdate = 'professional.update';
+    case CredentialCreate = 'credential.create';
+    case HealthcareOrganizationCreate = 'healthcare_organization.create';
+    case HealthcareOrganizationUpdate = 'healthcare_organization.update';
+    case FacilityCreate = 'facility.create';
+    case FacilityUpdate = 'facility.update';
+    case ServiceCreate = 'service.create';
+    case ServiceUpdate = 'service.update';
+    case DiagnosticTestCreate = 'diagnostic_test.create';
+    case DiagnosticTestUpdate = 'diagnostic_test.update';
+    case PackageCreate = 'package.create';
+    case PackageUpdate = 'package.update';
+    case PatientCreate = 'patient.create';
+    case PatientUpdate = 'patient.update';
+    case ConnectionRequest = 'connection.request';
+    case ConnectionAccept = 'connection.accept';
+    case ConnectionReject = 'connection.reject';
+    case ConnectionEnd = 'connection.end';
+    case ConsentRequest = 'consent.request';
+    case ConsentGrant = 'consent.grant';
+    case ConsentDeny = 'consent.deny';
+    case ConsentRevoke = 'consent.revoke';
+    case ClinicalRecordCreate = 'clinical.record.create';
+    case ClinicalRecordAmend = 'clinical.record.amend';
+    case ClinicalEncounterComplete = 'clinical.encounter.complete';
+    case HealthPassportGenerate = 'health.passport.generate';
+    case RecordShareCreate = 'record.share.create';
+    case RecordShareRevoke = 'record.share.revoke';
+    case RecordShareOpen = 'record.share.open';
+    case IntegrationSystemCreate = 'integration.system.create';
+    case IntegrationSystemUpdate = 'integration.system.update';
+    case IntegrationSystemDisable = 'integration.system.disable';
+    case IntegrationConnectionCreate = 'integration.connection.create';
+    case IntegrationConnectionActivate = 'integration.connection.activate';
+    case IntegrationConnectionRevoke = 'integration.connection.revoke';
+    case ExchangeImport = 'exchange.import';
+    case ExchangeRetry = 'exchange.retry';
+    case SynchronizationRetry = 'synchronization.retry';
 
     public function target(): string
     {
         return match ($this) {
             self::AccessDenied => 'request',
-            self::AuditRead, self::AuditCorrection => 'audit_event',
+            self::AuditRead, self::AuditExport, self::AuditCorrection => 'audit_event',
             self::InvitationIssue, self::InvitationAccept, self::InvitationRevoke => 'invitation',
             self::MembershipCreate, self::MembershipSuspend, self::MembershipReactivate, self::MembershipLeave, self::MembershipRevoke => 'membership',
-            self::OrganizationSuspend, self::OrganizationRestore, self::OrganizationUpdate, self::OnboardingOrganization => 'organization',
+            self::OrganizationSuspend, self::OrganizationRestore, self::OrganizationUpdate, self::OrganizationTransfer, self::OrganizationCreate, self::OnboardingOrganization => 'organization',
             self::WorkspaceCreate, self::WorkspaceSuspend, self::WorkspaceRestore, self::WorkspaceUpdate => 'workspace',
             self::VerificationSubmit, self::VerificationApproved, self::VerificationRejected => 'verification_request',
-            self::OnboardingPatient => 'patient',
-            self::OnboardingProfessional => 'professional',
+            self::OnboardingPatient, self::PatientCreate, self::PatientUpdate, self::HealthPassportGenerate => 'patient',
+            self::ConnectionRequest, self::ConnectionAccept, self::ConnectionReject, self::ConnectionEnd => 'patient_connection',
+            self::ConsentRequest, self::ConsentGrant, self::ConsentDeny, self::ConsentRevoke => 'consent',
+            self::RecordShareCreate, self::RecordShareRevoke, self::RecordShareOpen => 'record_share',
+            self::IntegrationSystemCreate, self::IntegrationSystemUpdate, self::IntegrationSystemDisable => 'external_system',
+            self::IntegrationConnectionCreate, self::IntegrationConnectionActivate, self::IntegrationConnectionRevoke, self::SynchronizationRetry => 'system_connection',
+            self::ExchangeImport, self::ExchangeRetry => 'exchange',
+            self::OnboardingProfessional, self::ProfessionalCreate, self::ProfessionalUpdate => 'professional',
+            self::SpecialtyCreate, self::SpecialtyUpdate => 'specialty',
+            self::CredentialCreate => 'professional_credential',
+            self::HealthcareOrganizationCreate, self::HealthcareOrganizationUpdate => 'healthcare_organization',
+            self::FacilityCreate, self::FacilityUpdate => 'healthcare_facility',
+            self::ServiceCreate, self::ServiceUpdate => 'healthcare_service',
+            self::DiagnosticTestCreate, self::DiagnosticTestUpdate => 'diagnostic_test',
+            self::PackageCreate, self::PackageUpdate => 'healthcare_package',
             self::AuthSessionRevoke => 'session',
+            self::AuthDeviceRemove => 'device',
+            self::ClinicalRecordAccess, self::ClinicalRecordCreate, self::ClinicalRecordAmend, self::ClinicalEncounterComplete => 'clinical_record',
+            self::DepartmentCreate, self::DepartmentUpdate => 'department',
+            self::EmergencyAccessGrant, self::EmergencyAccessEnd => 'emergency_access',
+            self::FinanceTransactionRecord => 'financial_transaction',
+            self::PermissionGrant, self::PermissionRevoke => 'capability',
+            self::TemporaryAccessGrant, self::TemporaryAccessRevoke => 'temporary_access',
             default => 'user',
         };
     }
@@ -75,7 +152,7 @@ enum AuditAction: string
     public function category(): string
     {
         return match (explode('.', $this->value)[0]) {
-            'auth', 'access' => 'security',
+            'auth', 'access', 'clinical' => 'security',
             'audit' => 'oversight',
             default => 'business',
         };

@@ -12,7 +12,7 @@ final class CredentialStatusService implements CredentialStatusReader
     public function hasVerifiedProfessionalCredential(int $userId): bool
     {
         return ProfessionalCredential::query()
-            ->where('status', 'verified')
+            ->valid()
             ->whereHas('professional', fn ($q) => $q->where('user_id', $userId))
             ->exists();
     }

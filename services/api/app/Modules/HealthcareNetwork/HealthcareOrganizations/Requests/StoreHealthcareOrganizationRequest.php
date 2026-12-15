@@ -4,24 +4,20 @@ declare(strict_types=1);
 
 namespace App\Modules\HealthcareNetwork\HealthcareOrganizations\Requests;
 
-use Illuminate\Foundation\Http\FormRequest;
+use App\Modules\HealthcareNetwork\HealthcareOrganizations\Models\HealthcareOrganization;
+use App\Modules\Platform\Organizations\Requests\StoreOrganizationRequest;
+use Illuminate\Validation\Rule;
 
-final class StoreHealthcareOrganizationRequest extends FormRequest
+final class StoreHealthcareOrganizationRequest extends StoreOrganizationRequest
 {
-    public function authorize(): bool
-    {
-        return $this->user() !== null;
-    }
-
     /**
-     * @return array<string, list<string>>
+     * @return array<string, list<mixed>>
      */
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:150'],
-            'slug' => ['required', 'string', 'max:120', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/'],
-            'organizationType' => ['required', 'string', 'in:hospital,clinic,diagnostic_center,pharmacy,telehealth'],
+            ...parent::rules(),
+            'organizationType' => ['required', 'string', Rule::in(HealthcareOrganization::types())],
             'facility' => ['nullable', 'array'],
             'facility.name' => ['required_with:facility', 'string', 'max:150'],
             'facility.city' => ['nullable', 'string', 'max:100'],

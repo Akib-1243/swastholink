@@ -31,73 +31,258 @@ Consent request; validate record ownership and grantor, atomic event, deny by de
 
 ## Served operations
 
-Every account and platform endpoint Laravel currently registers. `DocumentedContractParityTest` compares this table with the route registry in both directions, so add or remove a row in the same change as its route. The proposal tables below are not a list of working endpoints. Object, role and workspace checks apply in addition to the session requirement shown.
+Every endpoint Laravel currently registers, except health checks. `DocumentedContractParityTest` compares this table with the route registry in both directions, so add or remove a row in the same change as its route. The proposal tables below are not a list of working endpoints. Object, role and workspace checks apply in addition to the session requirement shown.
 
-| Method | Path                                                          | Session requirement                                                                | Idempotency-Key |
-| ------ | ------------------------------------------------------------- | ---------------------------------------------------------------------------------- | --------------- |
-| GET    | `/api/v1/account/security-activity`                           | Signed-in, active account                                                          | No              |
-| GET    | `/api/v1/audit-events`                                        | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
-| GET    | `/api/v1/audit-events/{id}`                                   | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
-| POST   | `/api/v1/auth/confirm-password`                               | Signed-in, active account                                                          | No              |
-| GET    | `/api/v1/auth/csrf`                                           | Public                                                                             | No              |
-| POST   | `/api/v1/auth/email/change`                                   | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
-| POST   | `/api/v1/auth/email/change/confirm`                           | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
-| POST   | `/api/v1/auth/email/resend`                                   | Signed-in, active account                                                          | No              |
-| POST   | `/api/v1/auth/email/verify`                                   | Signed-in, active account                                                          | No              |
-| POST   | `/api/v1/auth/login`                                          | Public                                                                             | No              |
-| POST   | `/api/v1/auth/logout`                                         | Signed-in, active account                                                          | No              |
-| PUT    | `/api/v1/auth/password`                                       | Signed-in, active account                                                          | No              |
-| POST   | `/api/v1/auth/password/forgot`                                | Public                                                                             | No              |
-| POST   | `/api/v1/auth/password/reset`                                 | Public                                                                             | No              |
-| POST   | `/api/v1/auth/register`                                       | Public                                                                             | No              |
-| GET    | `/api/v1/auth/session`                                        | Signed-in, active account                                                          | No              |
-| GET    | `/api/v1/auth/sessions`                                       | Signed-in, active account                                                          | No              |
-| POST   | `/api/v1/auth/sessions/revoke-others`                         | Signed-in, active account                                                          | No              |
-| DELETE | `/api/v1/auth/sessions/{id}`                                  | Signed-in, active account                                                          | No              |
-| POST   | `/api/v1/authorization/accounts/{id}/roles/grant`             | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
-| POST   | `/api/v1/authorization/accounts/{id}/roles/revoke`            | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
-| GET    | `/api/v1/authorization/capabilities`                          | Signed-in, active account                                                          | No              |
-| GET    | `/api/v1/authorization/workspaces/{workspaceId}/capabilities` | Signed-in, active account                                                          | No              |
-| GET    | `/api/v1/identity/accounts`                                   | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
-| GET    | `/api/v1/identity/accounts/{id}`                              | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
-| POST   | `/api/v1/identity/accounts/{id}/restore`                      | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
-| POST   | `/api/v1/identity/accounts/{id}/suspend`                      | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
-| GET    | `/api/v1/identity/me`                                         | Signed-in, active account                                                          | No              |
-| PATCH  | `/api/v1/identity/me`                                         | Signed-in, active account                                                          | No              |
-| GET    | `/api/v1/identity/participations`                             | Signed-in, active account                                                          | No              |
-| GET    | `/api/v1/memberships`                                         | Signed-in, active account                                                          | No              |
-| POST   | `/api/v1/memberships`                                         | Signed-in, active account; verified email and password confirmed within 10 minutes | Yes             |
-| POST   | `/api/v1/memberships/invitations`                             | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
-| POST   | `/api/v1/memberships/invitations/accept`                      | Signed-in, active account                                                          | No              |
-| POST   | `/api/v1/memberships/invitations/{id}/revoke`                 | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
-| GET    | `/api/v1/memberships/{id}`                                    | Signed-in, active account                                                          | No              |
-| POST   | `/api/v1/memberships/{id}/leave`                              | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
-| POST   | `/api/v1/memberships/{id}/reactivate`                         | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
-| POST   | `/api/v1/memberships/{id}/revoke`                             | Signed-in, active account; verified email and password confirmed within 10 minutes | Yes             |
-| POST   | `/api/v1/memberships/{id}/suspend`                            | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
-| POST   | `/api/v1/onboarding/organization`                             | Signed-in, active account                                                          | Yes             |
-| POST   | `/api/v1/onboarding/patient`                                  | Signed-in, active account                                                          | Yes             |
-| POST   | `/api/v1/onboarding/professional`                             | Signed-in, active account                                                          | Yes             |
-| GET    | `/api/v1/platform/organizations`                              | Signed-in, active account                                                          | No              |
-| GET    | `/api/v1/platform/organizations/{id}`                         | Signed-in, active account                                                          | No              |
-| PATCH  | `/api/v1/platform/organizations/{id}`                         | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
-| POST   | `/api/v1/platform/organizations/{id}/restore`                 | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
-| POST   | `/api/v1/platform/organizations/{id}/suspend`                 | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
-| POST   | `/api/v1/platform/organizations/{id}/workspaces`              | Signed-in, active account; verified email and password confirmed within 10 minutes | Yes             |
-| GET    | `/api/v1/verification-requests`                               | Signed-in, active account                                                          | No              |
-| POST   | `/api/v1/verification-requests`                               | Signed-in, active account                                                          | Yes             |
-| GET    | `/api/v1/verification-requests/{id}`                          | Signed-in, active account                                                          | No              |
-| POST   | `/api/v1/verification-requests/{id}/approve`                  | Signed-in, active account; verified email and password confirmed within 10 minutes | Yes             |
-| POST   | `/api/v1/verification-requests/{id}/reject`                   | Signed-in, active account; verified email and password confirmed within 10 minutes | Yes             |
-| GET    | `/api/v1/workspaces`                                          | Signed-in, active account                                                          | No              |
-| GET    | `/api/v1/workspaces/{id}`                                     | Signed-in, active account                                                          | No              |
-| PATCH  | `/api/v1/workspaces/{id}`                                     | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
-| POST   | `/api/v1/workspaces/{id}/restore`                             | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
-| POST   | `/api/v1/workspaces/{id}/suspend`                             | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| Method | Path                                                             | Session requirement                                                                | Idempotency-Key |
+| ------ | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------- | --------------- |
+| GET    | `/api/v1/account/security-activity`                              | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/allergies`                                              | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/allergies`                                              | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/allergies/{id}`                                         | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/allergies/{id}/amendments`                              | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/audit-events`                                           | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| GET    | `/api/v1/audit-events/export`                                    | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| GET    | `/api/v1/audit-events/history`                                   | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| GET    | `/api/v1/audit-events/{id}`                                      | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| POST   | `/api/v1/auth/confirm-password`                                  | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/auth/csrf`                                              | Public                                                                             | No              |
+| GET    | `/api/v1/auth/devices`                                           | Signed-in, active account                                                          | No              |
+| DELETE | `/api/v1/auth/devices/{id}`                                      | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| POST   | `/api/v1/auth/email/change`                                      | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| POST   | `/api/v1/auth/email/change/confirm`                              | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| POST   | `/api/v1/auth/email/resend`                                      | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/auth/email/verify`                                      | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/auth/login`                                             | Public                                                                             | No              |
+| GET    | `/api/v1/auth/login-history`                                     | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/auth/logout`                                            | Signed-in, active account                                                          | No              |
+| PUT    | `/api/v1/auth/password`                                          | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/auth/password/forgot`                                   | Public                                                                             | No              |
+| POST   | `/api/v1/auth/password/reset`                                    | Public                                                                             | No              |
+| POST   | `/api/v1/auth/register`                                          | Public                                                                             | No              |
+| GET    | `/api/v1/auth/session`                                           | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/auth/sessions`                                          | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/auth/sessions/revoke-others`                            | Signed-in, active account                                                          | No              |
+| DELETE | `/api/v1/auth/sessions/{id}`                                     | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/authorization/accounts/{id}/roles`                      | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| POST   | `/api/v1/authorization/accounts/{id}/roles/grant`                | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| POST   | `/api/v1/authorization/accounts/{id}/roles/revoke`               | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| GET    | `/api/v1/authorization/capabilities`                             | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/authorization/emergency-access`                         | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| POST   | `/api/v1/authorization/emergency-access`                         | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| POST   | `/api/v1/authorization/emergency-access/{id}/end`                | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| GET    | `/api/v1/authorization/permissions`                              | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| GET    | `/api/v1/authorization/temporary-access`                         | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| POST   | `/api/v1/authorization/temporary-access`                         | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| POST   | `/api/v1/authorization/temporary-access/{id}/revoke`             | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| GET    | `/api/v1/authorization/workspaces/{workspaceId}/capabilities`    | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/clinical-notes`                                         | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/clinical-notes`                                         | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/clinical-notes/{id}`                                    | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/clinical-notes/{id}/amendments`                         | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/consents`                                               | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/consents`                                               | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| GET    | `/api/v1/consents/{id}`                                          | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/consents/{id}/deny`                                     | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/consents/{id}/revoke`                                   | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/diagnoses`                                              | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/diagnoses`                                              | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/diagnoses/{id}`                                         | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/diagnoses/{id}/amendments`                              | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/diagnostic-results`                                     | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/diagnostic-results`                                     | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/diagnostic-results/{id}`                                | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/diagnostic-results/{id}/amendments`                     | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/discovery`                                              | Public                                                                             | No              |
+| GET    | `/api/v1/discovery/organizations`                                | Public                                                                             | No              |
+| GET    | `/api/v1/discovery/organizations/{organizationType}/{slug}`      | Public                                                                             | No              |
+| GET    | `/api/v1/discovery/packages`                                     | Public                                                                             | No              |
+| GET    | `/api/v1/discovery/packages/{slug}`                              | Public                                                                             | No              |
+| GET    | `/api/v1/discovery/professionals`                                | Public                                                                             | No              |
+| GET    | `/api/v1/discovery/professionals/{profession}/{slug}`            | Public                                                                             | No              |
+| GET    | `/api/v1/discovery/services`                                     | Public                                                                             | No              |
+| GET    | `/api/v1/discovery/services/{slug}`                              | Public                                                                             | No              |
+| GET    | `/api/v1/discovery/specialties`                                  | Public                                                                             | No              |
+| GET    | `/api/v1/discovery/specialties/{slug}`                           | Public                                                                             | No              |
+| GET    | `/api/v1/discovery/tests`                                        | Public                                                                             | No              |
+| GET    | `/api/v1/discovery/tests/{slug}`                                 | Public                                                                             | No              |
+| GET    | `/api/v1/encounters`                                             | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/encounters`                                             | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/encounters/{id}`                                        | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/encounters/{id}/amendments`                             | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/encounters/{id}/complete`                               | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/exchanges`                                              | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/exchanges/fhir/bundles`                                 | Credential of an active connection                                                 | Yes             |
+| GET    | `/api/v1/exchanges/{id}`                                         | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/exchanges/{id}/retry`                                   | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/external-systems`                                       | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/external-systems`                                       | Signed-in, active account, fresh credentials                                       | No              |
+| GET    | `/api/v1/external-systems/{id}`                                  | Signed-in, active account                                                          | No              |
+| PATCH  | `/api/v1/external-systems/{id}`                                  | Signed-in, active account, fresh credentials                                       | No              |
+| POST   | `/api/v1/external-systems/{id}/disable`                          | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/healthcare-facilities`                                  | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/healthcare-facilities`                                  | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| GET    | `/api/v1/healthcare-facilities/{id}`                             | Signed-in, active account                                                          | No              |
+| PATCH  | `/api/v1/healthcare-facilities/{id}`                             | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| GET    | `/api/v1/healthcare-organizations`                               | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/healthcare-organizations`                               | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| GET    | `/api/v1/healthcare-organizations/{id}`                          | Signed-in, active account                                                          | No              |
+| PATCH  | `/api/v1/healthcare-organizations/{id}`                          | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| GET    | `/api/v1/healthcare-packages`                                    | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/healthcare-packages`                                    | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| GET    | `/api/v1/healthcare-packages/{id}`                               | Signed-in, active account                                                          | No              |
+| PATCH  | `/api/v1/healthcare-packages/{id}`                               | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| GET    | `/api/v1/identity/accounts`                                      | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| GET    | `/api/v1/identity/accounts/{id}`                                 | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| POST   | `/api/v1/identity/accounts/{id}/restore`                         | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| GET    | `/api/v1/identity/accounts/{id}/security-activity`               | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| POST   | `/api/v1/identity/accounts/{id}/suspend`                         | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| GET    | `/api/v1/identity/me`                                            | Signed-in, active account                                                          | No              |
+| PATCH  | `/api/v1/identity/me`                                            | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/identity/participations`                                | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/identity/people/{id}`                                   | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| POST   | `/api/v1/identity/people/{id}/reconcile`                         | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| GET    | `/api/v1/memberships`                                            | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/memberships`                                            | Signed-in, active account; verified email and password confirmed within 10 minutes | Yes             |
+| GET    | `/api/v1/memberships/invitations`                                | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/memberships/invitations`                                | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| POST   | `/api/v1/memberships/invitations/accept`                         | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/memberships/invitations/{id}/revoke`                    | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| GET    | `/api/v1/memberships/{id}`                                       | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/memberships/{id}/leave`                                 | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| POST   | `/api/v1/memberships/{id}/reactivate`                            | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| POST   | `/api/v1/memberships/{id}/revoke`                                | Signed-in, active account; verified email and password confirmed within 10 minutes | Yes             |
+| POST   | `/api/v1/memberships/{id}/suspend`                               | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| GET    | `/api/v1/observations`                                           | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/observations`                                           | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/observations/{id}`                                      | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/observations/{id}/amendments`                           | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/onboarding/organization`                                | Signed-in, active account                                                          | Yes             |
+| POST   | `/api/v1/onboarding/patient`                                     | Signed-in, active account                                                          | Yes             |
+| POST   | `/api/v1/onboarding/professional`                                | Signed-in, active account                                                          | Yes             |
+| GET    | `/api/v1/patient-connections`                                    | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/patient-connections`                                    | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/patient-connections/{id}`                               | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/patient-connections/{id}/accept`                        | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/patient-connections/{id}/disconnect`                    | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/patient-connections/{id}/reject`                        | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/patient-records`                                        | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/patient-records`                                        | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/patient-records/{id}`                                   | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/patient-records/{id}/amendments`                        | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/patients`                                               | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/patients`                                               | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/patients/{id}`                                          | Signed-in, active account                                                          | No              |
+| PATCH  | `/api/v1/patients/{id}`                                          | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/patients/{patientId}/health-graph`                      | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/patients/{patientId}/health-passport`                   | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/patients/{patientId}/health-passport/generate`          | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/patients/{patientId}/health-profile`                    | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/patients/{patientId}/health-timeline`                   | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/platform/organization-directory`                        | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| GET    | `/api/v1/platform/organization-directory/{id}`                   | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| GET    | `/api/v1/platform/organizations`                                 | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/platform/organizations`                                 | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/platform/organizations/{id}`                            | Signed-in, active account                                                          | No              |
+| PATCH  | `/api/v1/platform/organizations/{id}`                            | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| GET    | `/api/v1/platform/organizations/{id}/departments`                | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/platform/organizations/{id}/departments`                | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| PATCH  | `/api/v1/platform/organizations/{id}/departments/{departmentId}` | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| POST   | `/api/v1/platform/organizations/{id}/restore`                    | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| POST   | `/api/v1/platform/organizations/{id}/suspend`                    | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| POST   | `/api/v1/platform/organizations/{id}/transfer`                   | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| POST   | `/api/v1/platform/organizations/{id}/workspaces`                 | Signed-in, active account; verified email and password confirmed within 10 minutes | Yes             |
+| GET    | `/api/v1/professional-credentials`                               | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/professional-credentials`                               | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/professional-credentials/{id}`                          | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/professional-credentials/{id}/submit`                   | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/professionals`                                          | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/professionals`                                          | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/professionals/{id}`                                     | Signed-in, active account                                                          | No              |
+| PATCH  | `/api/v1/professionals/{id}`                                     | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/record-shares`                                          | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/record-shares`                                          | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/record-shares/resolve`                                  | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/record-shares/{id}`                                     | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/record-shares/{id}/revoke`                              | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/service-catalog`                                        | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/service-catalog`                                        | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| GET    | `/api/v1/service-catalog/{id}`                                   | Signed-in, active account                                                          | No              |
+| PATCH  | `/api/v1/service-catalog/{id}`                                   | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| GET    | `/api/v1/specialties`                                            | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/specialties`                                            | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| GET    | `/api/v1/specialties/{id}`                                       | Signed-in, active account                                                          | No              |
+| PATCH  | `/api/v1/specialties/{id}`                                       | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| GET    | `/api/v1/synchronizations`                                       | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/synchronizations/{id}`                                  | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/synchronizations/{id}/retry`                            | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/system-connections`                                     | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/system-connections`                                     | Signed-in, active account, fresh credentials                                       | No              |
+| GET    | `/api/v1/system-connections/{id}`                                | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/system-connections/{id}/activate`                       | Signed-in, active account, fresh credentials                                       | No              |
+| POST   | `/api/v1/system-connections/{id}/revoke`                         | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/test-catalog`                                           | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/test-catalog`                                           | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| GET    | `/api/v1/test-catalog/{id}`                                      | Signed-in, active account                                                          | No              |
+| PATCH  | `/api/v1/test-catalog/{id}`                                      | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| GET    | `/api/v1/transformations/{id}`                                   | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/verification-requests`                                  | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/verification-requests`                                  | Signed-in, active account                                                          | Yes             |
+| GET    | `/api/v1/verification-requests/{id}`                             | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/verification-requests/{id}/approve`                     | Signed-in, active account; verified email and password confirmed within 10 minutes | Yes             |
+| POST   | `/api/v1/verification-requests/{id}/reject`                      | Signed-in, active account; verified email and password confirmed within 10 minutes | Yes             |
+| GET    | `/api/v1/workspaces`                                             | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/workspaces/{id}`                                        | Signed-in, active account                                                          | No              |
+| PATCH  | `/api/v1/workspaces/{id}`                                        | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| GET    | `/api/v1/workspaces/{id}/operating-structure`                    | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/workspaces/{id}/restore`                                | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| POST   | `/api/v1/workspaces/{id}/suspend`                                | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
 
 Verification decisions: approve accepts an optional `reasonCode` of `verified_synthetic`; reject requires `incomplete`, `invalid_document`, `duplicate`, `expired` or `policy_violation`. Submitting while a request for the same subject awaits review returns 409. A professional may include a corrected `credential` (`issuer`, `credentialType`, `identifier`) when submitting; earlier credentials are kept as history. Rejecting a published subject returns it to `draft` unless the professional has another verified credential.
 
 Verification lists accept `status` (`submitted`, `approved`, `rejected`) and `subjectType` (`professional`, `organization`) with `page` and `perPage`. Submitted requests return oldest first, everything else newest first. Each request includes `subjectName`, `subjectCategory`, `subjectVerified` (current standing), `credential` and `requestedByMe`; applicants see only their own requests.
+
+Administration directories: `platform/organization-directory` and `identity/accounts` accept `q` (part of a name, slug or email; not case sensitive), `status`, `page` and `perPage` (at most 50). The organization directory needs `organization.lifecycle` and returns standing and workspaces only, never members or patient data; `platform/organizations` remains limited to the caller's own organizations. `authorization/accounts/{id}/roles` needs `role.manage`.
+
+`GET memberships/invitations` requires `workspaceId` and `membership.manage` in that workspace, and lists only invitations that can still be accepted. The invited address is stored only as a digest, so it cannot be returned.
+
+Access that is not a role: `authorization/temporary-access` lends `audit.read.workspace` or `workspace.manage` to an existing member for at most 168 hours and needs `membership.manage`; suspending, removing or demoting either person ends it. `authorization/emergency-access` answers 404 unless `EMERGENCY_ACCESS_ENABLED=true`, because the emergency policy is not approved and is outside the MVP. It records a claim by a verified clinician, alerts administrators and gives no capability.
+
+`authorization/permissions` is read only. Changes use `php artisan authorization:permission {grant|revoke} {role} {capability}` with the migration account, because the runtime account cannot write those tables. `identity/people/{id}/reconcile` closes a duplicate account that has no profile, membership or role; it never merges records. `platform/organizations/{id}/transfer` moves every workspace the caller owns to an existing member. Departments belong to an organization, not to a facility as the full-project schema proposes.
+
+`audit-events/export` returns at most 5,000 events as CSV text in a JSON body and refuses larger selections. `auth/devices` groups sign-ins by browser and operating system; this only drives alerts and never proves identity.
+
+Healthcare network: `specialties`, `professionals`, `professional-credentials`, `healthcare-organizations` and `healthcare-facilities` return the object itself for one record and `data` with `meta` (`page`, `perPage`, `total`) for a list; `perPage` is at most 50. Every `PATCH` except the Platform ones above needs the `version` the caller last read and answers 409 when it is out of date. Anything the caller may not see answers 404.
+
+- Professionals and healthcare organizations are visible to other users only after a reviewer approves them. A professional also needs an active account and a verified credential that has not expired. `publicationStatus` cannot be written: review decisions change it. The public name, profession and organization type answer 409 while published or under review.
+- Specialties are chosen by the professional and are not reviewed. Only `catalog.manage` may change the specialty list or read retired entries.
+- Credentials are returned only to their owner. `POST` saves a draft; `submit` sends it to the reviewers. Several people may claim the same licence number, but only one claim can be verified.
+- `POST healthcare-organizations` adds a healthcare profile to an organization the caller already owns, made with `POST platform/organizations`. `POST /onboarding/organization` does both and asks for a review. Facilities need `district`; the server makes every `slug`.
+
+Catalogues: `service-catalog` and `test-catalog` are shared lists that work like `specialties` (`catalog.manage` changes them). They say what exists, not who provides it: no MVP operation writes `service_offerings` or `test_offerings`, so those tables are not created yet. `healthcare-packages` belong to a workspace and need `workspace.manage` there. `price` is `{ "amount": "1500.00", "currency": "BDT" }` or null, `items` holds one to thirty entries with either `serviceId` or `testId`, and only an approved provider can set `publicationStatus` to `published`.
+
+Discovery is public, read-only and starts no session. `GET discovery` searches all six categories (`q`, `category`); each result has `category`, `type`, `slug`, `title` and `description`. Every list accepts `q`, `sort` (`name`, `-name`), `page` and `perPage`; professionals also accept `profession` and `specialty` (a slug), and organizations `organizationType` and `district`. They return only approved providers and active entries, with no account, contact, licence or workspace data. The limit is 600 requests a minute for each network address, because the web server asks on behalf of many visitors.
+
+Patients and connections: `POST patients` creates the signed-in user's own profile with the same service as onboarding; providers cannot register someone else, because nobody could consent for an unclaimed patient. `POST patient-connections` takes `patientId` and either `professionalId` or `workspaceId`; the patient or the provider asks, and only the other side can accept or reject. A connection shares the patient's name and nothing else. `disconnect` ends it, or withdraws an unanswered request, and leaves consents as they are. Acting for a provider needs a verified licence that has not expired (`provider.enter` for a workspace). `healthcare-organizations` returns `workspaces`, which is what a patient connects to.
+
+Consent: `POST consents` takes `patientId`, `recipientProfessionalId` or `recipientWorkspaceId`, `purpose` (`treatment`, `care_review`, `second_opinion`), optional `validFrom`, required `validUntil` (one year at most) and `scopes`. Each scope is `{ "recordKind" | "recordId", "action": "read" | "write" }`; write does not include read, and nothing means "everything". Sent by the patient with `confirmed: true` it gives consent, and `requestId` answers a provider's request, possibly with less than was asked. Sent by a connected provider it only asks, and cannot name single records. One provider can hold one live consent for each purpose, so revoking it really ends that access. `deny` and `revoke` are for the patient only and need no password. Status `expired` is worked out when read.
+
+Records: `ConsentEvaluationService` is the only place that decides who may read or write them, and it is asked on every request. `patient-records` is the envelope of an entry; the medical content belongs to the module of its kind. The server sets the author, source and recording time. `amendments` takes `version`, `reasonCode` and either a corrected `eventAt` or `enteredInError: true`, and keeps the earlier values. Only the workspace that wrote a record may correct it, while it has read and write consent. Records that the reader may not open answer 404, and every record opened by someone other than the patient is written to the audit log. Times need a time zone and are returned in UTC.
+
+Clinical entries (`encounters`, `clinical-notes`, `diagnoses`, `allergies`, `observations`): each returns its content with its `record`. `POST` takes the content with `patientId`, `workspaceId` and `eventAt`, which creates the record and the content together, or with `recordId`, which fills an empty record made earlier by the same author. An identical repeated entry answers 409. `amendments` takes `version` (from `record.version`), `reasonCode` and the changed fields, or `enteredInError: true`; `record.amendments` keeps the earlier content as `previousContent`. A record that has content is corrected here, not through `patient-records`. `encounterId` must name an encounter of the same patient and workspace. An encounter starts at `record.eventAt`; `complete` takes `version` and an optional `endedAt`. A code is sent together with its system. An observation has one `value` of its `valueKind`; numeric values are returned as text, `unitCode` is UCUM, and a correction sends the kind, value and unit together. An empty allergy list means nothing was recorded, not that the patient has no allergies. Writing needs a verified professional with write consent for that kind.
+
+Health views (`patients/{patientId}/health-*`): read by the patient and by a provider with active consent; a connection alone answers 403 and an unknown patient 404. They are worked out from the records on every request, leave out empty records and those entered in error, and show each record as `{ "record", "content" }`. `health-timeline` is paginated, newest event first, with `recordKind`, `from` and `to`. `health-graph` takes the same filters and draws that page as `nodes` and `edges`; an edge is always a link that was written down (`record_of`, `recorded_at`, `recorded_by`, `during_encounter`), never a guess about causes. `health-profile` has the sections `allergies` and `diagnoses` (active), `observations` (the latest of each) and `encounters` (the last five). Each section has `total`, `items` (at most 50) and `complete`; `complete: false` means the reader may not open every record of that kind, so an empty section must not be shown as "none". `health-passport` is the summary the patient chose with `generate` (optional `sections`). It keeps the chosen record IDs and versions, not their content, so corrections always show, and `outdated` tells that a new passport would be different. A provider sees only the part their consent covers.
+
+Record shares: `POST record-shares` takes `consentId`, `recordIds` (50 at most) and `expiresAt`, and returns `token` once; only its digest is stored. A share belongs to the patient, cannot last longer than its consent, and can hold only records that consent lets the provider read. `resolve` takes `token` in the body and needs the signed-in provider named in the consent; the share, the consent and the provider's licence are checked every time, and every failure answers the same 404. `revoke` ends one share and leaves the consent as it is. Revoking the consent ends all of its shares.
+
+Diagnostic results (`diagnostic-results`): a clinical entry of kind `diagnostic_report`, with the same consent, correction and history rules as the other entries. It takes `title`, `conclusion`, `reportStatus` (`preliminary`, `final`), `issuedAt` and `observationIds` (1 to 50, recorded first for the same patient and workspace). Reading one result adds `results`, the values with their content; they need consent for observations, so a reader may see fewer than `observationIds`. `order_id` is not accepted until test orders exist.
+
+External systems and connections: for people with `workspace.manage` in the workspace; everyone else gets 404, or 403 when creating. Managing a system gives no access to medical records. `system_key` and `adapterType` (only `fhir_r4`) never change. `PATCH external-systems/{id}` also takes `patientMappings` (`externalPatientKey`, `patientId`), which says whose records the other system means: it needs an active consent that lets the workspace add test reports, `patientId: null` ends a mapping, and a key that already brought records cannot move to another patient. A system has one open connection. `activate` returns `credential` once; only its digest is stored. `revoke` and `disable` are final and take effect at once.
+
+`POST exchanges/fhir/bundles` is the only endpoint for another system: no session, `Authorization: Bearer <credential>`, an `Idempotency-Key` header and the body `{ "connectionId", "bundle" }` (512 KiB at most). It is a small fixed subset of FHIR R4, not FHIR conformance: one `Bundle` of type `collection` with one `Patient` and final `Observation` and `DiagnosticReport` resources (50 at most). The patient carries an identifier from the system's `patientIdentifierSystem`, the national health ID (`http://dghs.gov.bd/identifier/uhid`, mapped as `uhid:` and the number), or both if they name the same person; the birth date must match ours. Any other resource, field, code system, comparator, modifier or outside reference is refused, not ignored. References are never fetched. The whole bundle is imported or nothing is, only with a consent given to the workspace itself that covers writing each kind. The answer is 202 with `id`, `status` (`completed`, `rejected`, `failed`) and a fixed `errorCode`; the same key with the same bundle returns the first answer, and with another bundle 409. A resource that is already here is counted as `duplicate`; a changed one is refused and never overwrites a record. Clinicians of the receiving workspace can correct an imported record like any other; its `source` and the earlier values stay.
+
+The import also reads laboratory reports in the shape of the [Bangladesh Core guide](https://fhir.dghs.gov.bd/core/index.html) (`bd.fhir.core` 0.5.0, profiles `bd-lab-report`, `bd-lab-panel-observation` and `bd-lab-result-observation`). This is not a conformance claim: it was tested with synthetic bundles and the guide's own examples (with a health ID and birth date filled in), not with the national server, its validator or its terminology service. `Encounter`, `Organization`, `Practitioner` and panels are read but get no record (`skipped`); a panel's results are linked to the report, which takes the names of its tests as title. Observations show the laboratory's `interpretation`, `referenceRange`, `valueCodeSystem` and `valueCode`; these cannot be typed in, and correcting the value removes them. National ID numbers, names and addresses in the bundle are not stored. `note`, `conclusionCode`, `presentedForm`, `method`, the `Specimen` resource and ranges for an age or group are refused; references to a specimen, visit or performer are accepted but not kept.
+
+Exchanges, transformations and synchronizations: for the same managers. They show outcomes and codes, never the bundle. A refused bundle is kept encrypted for at most seven days, and only when a retry can help (`patient_not_mapped`, `patient_mismatch`, `consent_missing`, `internal_error`); `retryable` says so. `synchronizations` lists one run for each delivery or retry. Retrying a failed run starts a new run over every bundle of that connection that still waits.
 
 ## MVP operations
 

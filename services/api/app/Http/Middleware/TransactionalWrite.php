@@ -19,7 +19,7 @@ final class TransactionalWrite
         DB::beginTransaction();
         try {
             AuthorityLock::acquire($request->is('api/v1/memberships*', 'api/v1/authorization/*', 'api/v1/platform/*',
-                'api/v1/workspaces*', 'api/v1/verification-requests/*', 'api/v1/identity/accounts/*'));
+                'api/v1/workspaces*', 'api/v1/verification-requests/*', 'api/v1/identity/accounts/*', 'api/v1/identity/people/*'));
             if (! $request->is('api/v1/auth/register', 'api/v1/auth/login', 'api/v1/auth/password/*')) {
                 AuthorityLock::revalidate($request);
             }

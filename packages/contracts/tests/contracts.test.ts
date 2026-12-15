@@ -19,16 +19,24 @@ describe("@swastholink/contracts", () => {
     expect(() => parseHealthResponse({ status: "broken" })).toThrow()
     expect(
       parseDiscoveryResponse({
-        mode: "synthetic",
-        items: [
+        data: [
           {
             id: "svc_1",
             category: "services",
+            type: null,
+            slug: "general-consultation",
             title: "General Consultation",
             description: "Outpatient consultation",
           },
         ],
-      }).items
+        meta: { page: 1, perPage: 20, total: 1 },
+      }).data
     ).toHaveLength(1)
+    expect(() =>
+      parseDiscoveryResponse({
+        data: [{ id: "x", category: "patients" }],
+        meta: { page: 1, perPage: 20, total: 1 },
+      })
+    ).toThrow()
   })
 })

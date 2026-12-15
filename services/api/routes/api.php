@@ -19,17 +19,12 @@ Route::get('/health/ai', function () {
 
 Route::prefix('v1')->group(function (): void {
     Route::get('/health', [HealthCheckController::class, 'health']);
-    require __DIR__.'/modules/interoperability.php';
+    require __DIR__.'/modules/exchange-ingress.php';
     require __DIR__.'/modules/shared-services.php';
     require __DIR__.'/modules/analytics.php';
-    require __DIR__.'/modules/privacy.php';
     require __DIR__.'/modules/intelligence.php';
-    require __DIR__.'/modules/healthcare-access.php';
+    require __DIR__.'/modules/discovery.php';
     require __DIR__.'/modules/medication-management.php';
-    require __DIR__.'/modules/diagnostics.php';
     require __DIR__.'/modules/care-delivery.php';
-    require __DIR__.'/modules/clinical.php';
-    require __DIR__.'/modules/personal-health.php';
-    require __DIR__.'/modules/healthcare-network.php';
-    // Platform browser-session routes live in routes/modules/platform.php and are mounted under web middleware in routes/web.php.
+    // Browser-session routes (platform, healthcare-network, healthcare-access, diagnostics, privacy, clinical, personal-health, interoperability) are mounted under web middleware in routes/web.php.
 });
