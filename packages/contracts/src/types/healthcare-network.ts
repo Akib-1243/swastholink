@@ -1,3 +1,5 @@
+import type { CatalogEntry } from "./healthcare-access"
+
 export type ProfessionCode =
   | "physician"
   | "nurse"
@@ -14,14 +16,7 @@ export type HealthcareOrganizationType =
 
 export type PublicationStatus = "draft" | "published" | "suspended"
 
-export interface Specialty {
-  readonly id: string
-  readonly code: string
-  readonly name: string
-  readonly slug: string
-  readonly status: "active" | "inactive"
-  readonly version: number
-}
+export type Specialty = CatalogEntry
 
 export interface Professional {
   readonly id: string

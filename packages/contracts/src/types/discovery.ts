@@ -1,3 +1,10 @@
+import type { OffsetPage } from "./account"
+import type { HealthcarePackage } from "./healthcare-access"
+import type {
+  HealthcareOrganizationType,
+  ProfessionCode,
+} from "./healthcare-network"
+
 export const discoveryCategories = [
   "professionals",
   "organizations",
@@ -12,20 +19,65 @@ export type DiscoveryCategory = (typeof discoveryCategories)[number]
 export interface DiscoveryQuery {
   readonly q?: string
   readonly category?: DiscoveryCategory
+  readonly sort?: "name" | "-name"
+  readonly page?: number
+  readonly perPage?: number
 }
 
+/** `type` is the profession or organization type that the page address needs. */
 export interface DiscoveryItem {
   readonly id: string
   readonly category: DiscoveryCategory
-  readonly slug?: string
+  readonly type: string | null
+  readonly slug: string
   readonly title: string
-  readonly description: string
+  readonly description: string | null
 }
 
-export interface DiscoveryResponse {
-  readonly mode: "synthetic" | "live"
-  readonly items: readonly DiscoveryItem[]
+export type DiscoveryResponse = OffsetPage<DiscoveryItem>
+
+export interface PublicProfessional {
+  readonly id: string
+  readonly name: string
+  readonly professionCode: ProfessionCode
+  readonly slug: string
+  readonly specialties: readonly {
+    readonly slug: string
+    readonly name: string
+  }[]
 }
+
+export interface PublicOrganization {
+  readonly id: string
+  readonly name: string
+  readonly organizationType: HealthcareOrganizationType
+  readonly slug: string
+  readonly facilities: readonly {
+    readonly name: string
+    readonly city: string | null
+    readonly district: string | null
+    readonly address: string | null
+  }[]
+}
+
+export interface PublicSpecialty {
+  readonly id: string
+  readonly name: string
+  readonly slug: string
+}
+
+export interface PublicService extends PublicSpecialty {
+  readonly description: string | null
+}
+
+export interface PublicTest extends PublicSpecialty {
+  readonly specimenType: string | null
+}
+
+export type PublicPackage = Omit<
+  HealthcarePackage,
+  "workspaceId" | "publicationStatus" | "version"
+>
 
 export function isDiscoveryCategory(
   value: unknown
@@ -36,39 +88,47 @@ export function isDiscoveryCategory(
   )
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null
+}
+
+function isTextOrNull(value: unknown): value is string | null {
+  return value === null || typeof value === "string"
+}
+
 export function parseDiscoveryResponse(value: unknown): DiscoveryResponse {
-  if (typeof value !== "object" || value === null) {
+  if (!isRecord(value) || !Array.isArray(value.data) || !isRecord(value.meta)) {
     throw new Error("Invalid discovery response")
   }
-  const record = value as Record<string, unknown>
-  const mode = record.mode
-  if (mode !== "synthetic" && mode !== "live") {
-    throw new Error("Invalid discovery mode")
+  const { page, perPage, total } = value.meta
+  if (
+    typeof page !== "number" ||
+    typeof perPage !== "number" ||
+    typeof total !== "number"
+  ) {
+    throw new Error("Invalid discovery page")
   }
-  if (!Array.isArray(record.items)) {
-    throw new Error("Invalid discovery items")
-  }
-  const items: DiscoveryItem[] = record.items.map((raw) => {
-    if (typeof raw !== "object" || raw === null) {
-      throw new Error("Invalid discovery item")
-    }
-    const item = raw as Record<string, unknown>
+  const data = value.data.map((item: unknown): DiscoveryItem => {
     if (
+      !isRecord(item) ||
       typeof item.id !== "string" ||
       !isDiscoveryCategory(item.category) ||
+      typeof item.slug !== "string" ||
       typeof item.title !== "string" ||
-      typeof item.description !== "string"
+      !isTextOrNull(item.type) ||
+      !isTextOrNull(item.description)
     ) {
       throw new Error("Malformed discovery item")
     }
     return {
       id: item.id,
       category: item.category,
-      ...(typeof item.slug === "string" ? { slug: item.slug } : {}),
+      type: item.type,
+      slug: item.slug,
       title: item.title,
       description: item.description,
     }
   })
 
-  return { mode, items }
+  return { data, meta: { page, perPage, total } }
 }

@@ -685,6 +685,8 @@ Common columns and rules apply to every table; not repeated in each dictionary. 
 
 | Discovery | Public approved catalogue projection across six categories; no PHI. |
 
+**Implemented differences** (migration `2026_12_15_000003`): catalogue and package rows have a `version`. `healthcare_packages.slug` is unique everywhere, because its public address has no workspace in it. `service_offerings` and `test_offerings` are not created yet: no MVP operation writes them.
+
 #### `service_catalog` — ServiceCatalog (MVP)
 
 | Column        | PostgreSQL type | Nullable | Reference / rule                                   |

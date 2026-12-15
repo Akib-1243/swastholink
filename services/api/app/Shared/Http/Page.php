@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Shared\Http;
 
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -19,9 +18,9 @@ final class Page
     }
 
     /**
-     * @template TModel of Model
+     * @template TRow of object
      *
-     * @param  LengthAwarePaginator<int, TModel>  $page
+     * @param  LengthAwarePaginator<int, TRow>  $page
      * @param  class-string<JsonResource>  $resource
      */
     public static function response(Request $request, LengthAwarePaginator $page, string $resource): JsonResponse

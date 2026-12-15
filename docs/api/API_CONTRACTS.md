@@ -71,6 +71,19 @@ Every endpoint Laravel currently registers, except health checks. `DocumentedCon
 | POST   | `/api/v1/authorization/temporary-access`                         | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
 | POST   | `/api/v1/authorization/temporary-access/{id}/revoke`             | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
 | GET    | `/api/v1/authorization/workspaces/{workspaceId}/capabilities`    | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/discovery`                                              | Public                                                                             | No              |
+| GET    | `/api/v1/discovery/organizations`                                | Public                                                                             | No              |
+| GET    | `/api/v1/discovery/organizations/{organizationType}/{slug}`      | Public                                                                             | No              |
+| GET    | `/api/v1/discovery/packages`                                     | Public                                                                             | No              |
+| GET    | `/api/v1/discovery/packages/{slug}`                              | Public                                                                             | No              |
+| GET    | `/api/v1/discovery/professionals`                                | Public                                                                             | No              |
+| GET    | `/api/v1/discovery/professionals/{profession}/{slug}`            | Public                                                                             | No              |
+| GET    | `/api/v1/discovery/services`                                     | Public                                                                             | No              |
+| GET    | `/api/v1/discovery/services/{slug}`                              | Public                                                                             | No              |
+| GET    | `/api/v1/discovery/specialties`                                  | Public                                                                             | No              |
+| GET    | `/api/v1/discovery/specialties/{slug}`                           | Public                                                                             | No              |
+| GET    | `/api/v1/discovery/tests`                                        | Public                                                                             | No              |
+| GET    | `/api/v1/discovery/tests/{slug}`                                 | Public                                                                             | No              |
 | GET    | `/api/v1/healthcare-facilities`                                  | Signed-in, active account                                                          | No              |
 | POST   | `/api/v1/healthcare-facilities`                                  | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
 | GET    | `/api/v1/healthcare-facilities/{id}`                             | Signed-in, active account                                                          | No              |
@@ -79,6 +92,10 @@ Every endpoint Laravel currently registers, except health checks. `DocumentedCon
 | POST   | `/api/v1/healthcare-organizations`                               | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
 | GET    | `/api/v1/healthcare-organizations/{id}`                          | Signed-in, active account                                                          | No              |
 | PATCH  | `/api/v1/healthcare-organizations/{id}`                          | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| GET    | `/api/v1/healthcare-packages`                                    | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/healthcare-packages`                                    | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| GET    | `/api/v1/healthcare-packages/{id}`                               | Signed-in, active account                                                          | No              |
+| PATCH  | `/api/v1/healthcare-packages/{id}`                               | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
 | GET    | `/api/v1/identity/accounts`                                      | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
 | GET    | `/api/v1/identity/accounts/{id}`                                 | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
 | POST   | `/api/v1/identity/accounts/{id}/restore`                         | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
@@ -124,10 +141,18 @@ Every endpoint Laravel currently registers, except health checks. `DocumentedCon
 | POST   | `/api/v1/professionals`                                          | Signed-in, active account                                                          | No              |
 | GET    | `/api/v1/professionals/{id}`                                     | Signed-in, active account                                                          | No              |
 | PATCH  | `/api/v1/professionals/{id}`                                     | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/service-catalog`                                        | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/service-catalog`                                        | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| GET    | `/api/v1/service-catalog/{id}`                                   | Signed-in, active account                                                          | No              |
+| PATCH  | `/api/v1/service-catalog/{id}`                                   | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
 | GET    | `/api/v1/specialties`                                            | Signed-in, active account                                                          | No              |
 | POST   | `/api/v1/specialties`                                            | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
 | GET    | `/api/v1/specialties/{id}`                                       | Signed-in, active account                                                          | No              |
 | PATCH  | `/api/v1/specialties/{id}`                                       | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| GET    | `/api/v1/test-catalog`                                           | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/test-catalog`                                           | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| GET    | `/api/v1/test-catalog/{id}`                                      | Signed-in, active account                                                          | No              |
+| PATCH  | `/api/v1/test-catalog/{id}`                                      | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
 | GET    | `/api/v1/verification-requests`                                  | Signed-in, active account                                                          | No              |
 | POST   | `/api/v1/verification-requests`                                  | Signed-in, active account                                                          | Yes             |
 | GET    | `/api/v1/verification-requests/{id}`                             | Signed-in, active account                                                          | No              |
@@ -160,6 +185,10 @@ Healthcare network: `specialties`, `professionals`, `professional-credentials`, 
 - Specialties are chosen by the professional and are not reviewed. Only `catalog.manage` may change the specialty list or read retired entries.
 - Credentials are returned only to their owner. `POST` saves a draft; `submit` sends it to the reviewers. Several people may claim the same licence number, but only one claim can be verified.
 - `POST healthcare-organizations` adds a healthcare profile to an organization the caller already owns, made with `POST platform/organizations`. `POST /onboarding/organization` does both and asks for a review. Facilities need `district`; the server makes every `slug`.
+
+Catalogues: `service-catalog` and `test-catalog` are shared lists that work like `specialties` (`catalog.manage` changes them). They say what exists, not who provides it: no MVP operation writes `service_offerings` or `test_offerings`, so those tables are not created yet. `healthcare-packages` belong to a workspace and need `workspace.manage` there. `price` is `{ "amount": "1500.00", "currency": "BDT" }` or null, `items` holds one to thirty entries with either `serviceId` or `testId`, and only an approved provider can set `publicationStatus` to `published`.
+
+Discovery is public, read-only and starts no session. `GET discovery` searches all six categories (`q`, `category`); each result has `category`, `type`, `slug`, `title` and `description`. Every list accepts `q`, `sort` (`name`, `-name`), `page` and `perPage`; professionals also accept `profession` and `specialty` (a slug), and organizations `organizationType` and `district`. They return only approved providers and active entries, with no account, contact, licence or workspace data. The limit is 600 requests a minute for each network address, because the web server asks on behalf of many visitors.
 
 ## MVP operations
 

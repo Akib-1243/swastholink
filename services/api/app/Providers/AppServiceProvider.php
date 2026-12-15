@@ -72,6 +72,9 @@ class AppServiceProvider extends ServiceProvider
                 : Limit::perMinute(30)->by('write:'.$key);
         });
 
+        // Public pages are rendered by the web server, so many visitors can share its one address.
+        RateLimiter::for('discovery', static fn (Request $request): Limit => Limit::perMinute(600)->by('discovery:'.$request->ip()));
+
         ResetPassword::createUrlUsing(static function (User $notifiable, string $token): string {
             $accountUrl = rtrim((string) config('app.account_url', 'http://localhost:3001'), '/');
 

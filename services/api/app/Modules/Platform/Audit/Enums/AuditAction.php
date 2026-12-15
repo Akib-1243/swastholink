@@ -79,6 +79,12 @@ enum AuditAction: string
     case HealthcareOrganizationUpdate = 'healthcare_organization.update';
     case FacilityCreate = 'facility.create';
     case FacilityUpdate = 'facility.update';
+    case ServiceCreate = 'service.create';
+    case ServiceUpdate = 'service.update';
+    case DiagnosticTestCreate = 'diagnostic_test.create';
+    case DiagnosticTestUpdate = 'diagnostic_test.update';
+    case PackageCreate = 'package.create';
+    case PackageUpdate = 'package.update';
 
     public function target(): string
     {
@@ -96,6 +102,9 @@ enum AuditAction: string
             self::CredentialCreate => 'professional_credential',
             self::HealthcareOrganizationCreate, self::HealthcareOrganizationUpdate => 'healthcare_organization',
             self::FacilityCreate, self::FacilityUpdate => 'healthcare_facility',
+            self::ServiceCreate, self::ServiceUpdate => 'healthcare_service',
+            self::DiagnosticTestCreate, self::DiagnosticTestUpdate => 'diagnostic_test',
+            self::PackageCreate, self::PackageUpdate => 'healthcare_package',
             self::AuthSessionRevoke => 'session',
             self::AuthDeviceRemove => 'device',
             self::ClinicalRecordAccess => 'clinical_record',

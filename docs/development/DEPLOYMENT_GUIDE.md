@@ -36,7 +36,7 @@ To create the first platform administrator, register and verify the account thro
 
 Apply migration `2026_12_15_000001_create_platform_access_tables` and reapply `runtime-grants.sql` before deploying code that uses it: sign-in writes to `devices`. Change a role's permissions with `php artisan authorization:permission {grant|revoke} {role} {capability}` from the same trusted shell, and update `RoleSeeder` to match.
 
-Migration `2026_12_15_000002_extend_healthcare_network_tables` also adds the `catalog.manage` permission to an existing `platform_admin` role. Reapply `runtime-grants.sql` after it, then run `php artisan db:seed --class=ReferenceDataSeeder --force` once to load the starting specialties; running it again changes nothing that exists.
+Migration `2026_12_15_000002_extend_healthcare_network_tables` also adds the `catalog.manage` permission to an existing `platform_admin` role. Reapply `runtime-grants.sql` after it, then run `php artisan db:seed --class=ReferenceDataSeeder --force` once to load the starting specialties; running it again changes nothing that exists. Migration `2026_12_15_000003_create_healthcare_catalog_tables` follows the same three steps; the seeder then also adds the starting services and tests.
 
 Run `php artisan platform:maintain` daily. It closes expired access, seals each finished day of audit events in `audit_checkpoints`, and fails if a sealed day has changed. Laravel's scheduler lists it, but the Blueprint runs no scheduler yet, so nothing runs it automatically.
 

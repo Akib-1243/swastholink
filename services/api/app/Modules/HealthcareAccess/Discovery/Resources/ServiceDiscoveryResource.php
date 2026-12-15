@@ -2,4 +2,31 @@
 
 declare(strict_types=1);
 
-// PLANNED: Access/Resources/ServiceDiscoveryResource. No executable implementation; ownership and schema require review.
+namespace App\Modules\HealthcareAccess\Discovery\Resources;
+
+use App\Modules\Diagnostics\TestCatalog\Models\DiagnosticTest;
+use App\Modules\HealthcareAccess\ServiceCatalog\Models\HealthcareService;
+use App\Modules\HealthcareNetwork\Specialties\Models\Specialty;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+/** A specialty, service or test as a visitor sees it. */
+final class ServiceDiscoveryResource extends JsonResource
+{
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(Request $request): array
+    {
+        /** @var Specialty|HealthcareService|DiagnosticTest $entry */
+        $entry = $this->resource;
+
+        return [
+            'id' => $entry->id,
+            'name' => $entry->name,
+            'slug' => $entry->slug,
+            ...($entry instanceof HealthcareService ? ['description' => $entry->description] : []),
+            ...($entry instanceof DiagnosticTest ? ['specimenType' => $entry->specimen_type] : []),
+        ];
+    }
+}

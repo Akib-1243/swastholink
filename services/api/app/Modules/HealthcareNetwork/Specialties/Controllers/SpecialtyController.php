@@ -9,8 +9,8 @@ use App\Modules\HealthcareNetwork\Specialties\Policies\SpecialtyPolicy;
 use App\Modules\HealthcareNetwork\Specialties\Requests\SaveSpecialtyRequest;
 use App\Modules\HealthcareNetwork\Specialties\Resources\SpecialtyResource;
 use App\Modules\Platform\Audit\Services\AuditService;
+use App\Shared\Catalog\CatalogList;
 use App\Shared\Http\Page;
-use App\Shared\Support\SearchTerm;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -20,22 +20,14 @@ final class SpecialtyController
 
     public function index(Request $request): JsonResponse
     {
-        $filters = $request->validate([
-            'search' => ['sometimes', 'nullable', 'string', 'max:100'],
-            'status' => ['sometimes', 'nullable', 'in:active,inactive'],
-        ]);
-        // Retired specialties are visible only to the people who maintain the list.
-        $status = $this->policy->manage($request->user()) ? ($filters['status'] ?? null) : 'active';
-        $query = Specialty::query()->when($status, fn ($q) => $q->where('status', $status));
-        SearchTerm::apply($query, ['name', 'code'], $filters['search'] ?? null);
+        $page = CatalogList::page($request, Specialty::query(), $this->policy->manage($request->user()));
 
-        return Page::response($request, $query->orderBy('name')->orderBy('id')->paginate(Page::size($request)), SpecialtyResource::class);
+        return Page::response($request, $page, SpecialtyResource::class);
     }
 
     public function show(Request $request, string $id): JsonResponse
     {
-        $specialty = Specialty::query()->findOrFail($id);
-        abort_unless($specialty->status === 'active' || $this->policy->manage($request->user()), 404);
+        $specialty = CatalogList::find(Specialty::query(), $id, $this->policy->manage($request->user()));
 
         return response()->json((new SpecialtyResource($specialty))->resolve($request));
     }

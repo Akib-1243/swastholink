@@ -11,6 +11,6 @@ class ReferenceDataSeeder extends Seeder
 {
     public function run(): void
     {
-        $this->call([SpecialtySeeder::class]);
+        $this->call([SpecialtySeeder::class, HealthcareCatalogSeeder::class]);
     }
 }

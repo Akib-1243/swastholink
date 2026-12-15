@@ -17,4 +17,13 @@ final class MoneyTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         new Money('1e3', 'BDT');
     }
+
+    public function test_minor_units_round_trip_without_floats(): void
+    {
+        foreach ([['0.05', 5], ['10', 1000], ['10.5', 1050], ['999999999.99', 99999999999]] as [$amount, $minor]) {
+            $this->assertSame($minor, (new Money($amount, 'BDT'))->minor());
+        }
+        $this->assertSame('0.05', Money::fromMinor(5, 'BDT')->amount);
+        $this->assertSame('1050.00', Money::fromMinor(105000, 'BDT')->amount);
+    }
 }

@@ -12,6 +12,14 @@ use Illuminate\Support\Str;
  */
 final class SearchTerm
 {
+    /** The value for `lower(column) like ? escape '!'`, or null when there is nothing to search for. */
+    public static function pattern(?string $term): ?string
+    {
+        $term = Str::lower(trim((string) $term));
+
+        return $term === '' ? null : '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $term).'%';
+    }
+
     /**
      * @template TModel of \Illuminate\Database\Eloquent\Model
      *
@@ -20,11 +28,10 @@ final class SearchTerm
      */
     public static function apply(Builder $query, array $columns, ?string $term): void
     {
-        $term = Str::lower(trim((string) $term));
-        if ($term === '') {
+        $pattern = self::pattern($term);
+        if ($pattern === null) {
             return;
         }
-        $pattern = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $term).'%';
         $query->where(function (Builder $match) use ($columns, $pattern): void {
             foreach ($columns as $column) {
                 $match->orWhereRaw("lower({$column}) like ? escape '!'", [$pattern]);
