@@ -1,5 +1,7 @@
 # SwasthoLink — Architecture Decisions
 
+> **Full-product specification v1.0:** The existing approval record is preserved. New production worker, health endpoint and infrastructure choices remain proposals pending separate approval.
+
 **Status:** Specification; implementation and release evidence are tracked separately.
 
 ## Decision register
@@ -10,15 +12,15 @@
 | ADR-002 | Six package directories, config groups two independent packages                                           | Explicit requested structure                                                                      |
 | ADR-003 | Laravel API plus private FastAPI                                                                          | Working baseline                                                                                  |
 | ADR-004 | No developer, locale, i18n, n8n                                                                           | Explicit requested exclusion                                                                      |
-| ADR-005 | Connected/interoperable MVP; Response/Finance/Supply deferred                                             | Working scope                                                                                     |
+| ADR-005 | Full connected healthcare product including Response, Finance and Supply; activation gated                | Working scope                                                                                     |
 | ADR-006 | Homepage Premium Concept B                                                                                | Explicit approved design                                                                          |
 | ADR-007 | Search Concept A                                                                                          | Pending approval                                                                                  |
 | ADR-008 | Feature api/ and optional services/                                                                       | Recommended, pending final approval                                                               |
 | ADR-009 | SDK endpoints/ with transport and contracts                                                               | Recommended                                                                                       |
-| ADR-010 | PostgreSQL UUID, projections, 62/240 business tables                                                      | Proposed schema                                                                                   |
+| ADR-010 | PostgreSQL UUID, projections, 240 target business tables                                                  | Proposed schema                                                                                   |
 | ADR-011 | Laravel-owned centralized opaque session on the single public origin; preserve existing handoff contracts | Approved engineering direction; physical session mechanism and handoff compatibility remain gated |
-| ADR-012 | Limited synthetic FHIR R4 demonstration                                                                   | Working scope, not conformance                                                                    |
-| ADR-013 | Synthetic data only, no autonomous clinical AI                                                            | MVP constraint                                                                                    |
+| ADR-012 | Governed FHIR R4 exchange with validated partner profiles                                                 | Working scope, not conformance                                                                    |
+| ADR-013 | Synthetic test data; gated production data; no autonomous clinical AI                                     | Production safety boundary                                                                        |
 | ADR-014 | Remove obsolete infrastructure/scripts after relocating needed configuration                              | Requested target; archive may differ                                                              |
 | ADR-015 | Vertical slices and contract-first                                                                        | Recommended approach                                                                              |
 
@@ -55,19 +57,19 @@ All entries below are approved planning direction, not tested implementation. Co
 | D17 | Frozen builds, PostgreSQL tests, CI and release evidence                              | [Testing](../development/TESTING_STRATEGY.md)            |
 | D18 | Structured redacted logs, measured targets and restore drills                         | [Testing](../development/TESTING_STRATEGY.md)            |
 | D19 | Preserve approved design, accessibility, light/dark                                   | [Design system](../design/DESIGN_SYSTEM.md)              |
-| D20 | Scope-locked vertical slices and evidence-driven agents                               | [AGENTS](../../AGENTS.md)                                |
+| D20 | Scope-locked vertical slices and evidence-driven agents                               | Repository AGENTS.md (not supplied)                      |
 
-## v1.1 — F01–F12 refinement approval
+## Approved refinements — F01–F12
 
 Approved 2026-12-14 as documentation-only refinements to D01–D20. The canonical origin, engineering direction and protected registries are unchanged. The [release gate register](../development/TESTING_STRATEGY.md#release-gate-register) tracks F01–F12 evidence and unresolved implementation blockers. ADR-011 selects the centralized direction; current source uses native Laravel database sessions. Browser integration and handoff compatibility remain unverified; existing schema and contracts are preserved. Historical alternatives remain evidence, not parallel approved implementations. No exact dependency version, provider capacity or runtime result is established by this revision. Separate approval is required for any protected inventory change.
 
-## Revised MVP scope v1.2 — R01–R10
+## Retained navigation and consultation refinements
 
-190 frontend routes (179 original plus 11 approved entries); ten navigation hubs and a scoped consultation list. No new business API, domain, module, AI feature or business table. Existing API contract remains authoritative; consultation SDK aligned to `/api/v1/consultations` and documented complete action. Backend route registration, policy, DTO and integration tests remain open. No dedicated demo functionality.
+Eleven previously approved page additions are already included in the 465-page product registry; ten navigation hubs and a scoped consultation list. No new business API, domain, module, AI feature or business table. Existing API contract remains authoritative; consultation SDK aligned to `/api/v1/consultations` and documented complete action. Backend route registration, policy, DTO and integration tests remain open. No dedicated demonstration functionality in production.
 
 ## Current engineering revision — deployment and storage
 
-D02, D11 and D16 now target native Web rewrites, external Neon PostgreSQL + pgvector and private R2. No extra gateway, Redis or separate vector DB is required initially. The source contains the native routing candidate, R2 transport, scoped pgvector adapter and schema SQL. The shared origin credential is retired in source; direct-origin application security and complete hosted integration remain unverified. Use the unchanged input archive or previous tested deployment for rollback. Existing business inventory, contracts, migrations and authorization remain authoritative. See [deployment](../development/DEPLOYMENT_GUIDE.md) and [verification](../development/VERIFICATION_REPORT.md).
+D02, D11 and D16 now target native Web rewrites, external Neon PostgreSQL + pgvector and private R2. No extra gateway, Redis or separate vector DB is required initially. The source contains the native routing candidate, R2 transport, scoped pgvector adapter and schema SQL. The shared origin credential is retired in source; direct-origin application security and complete hosted integration remain unverified. Use the unchanged input archive or previous tested deployment for rollback. Existing business inventory, contracts, migrations and authorization remain authoritative. See [deployment](../development/DEPLOYMENT_GUIDE.md) and [verification](../development/../verification/SOURCE_EVIDENCE.md).
 
 ## Native CI/CD
 

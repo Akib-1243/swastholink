@@ -4,7 +4,7 @@
 
 ## Invariants
 
-One canonical identity; participation is not role; membership is not consent. Every clinical read checks patient, workspace, capability, active consent or explicitly approved lawful basis. No implicit access through connection or admin role. All changes derive actor and scope from authenticated context. No autonomous AI clinical write. Synthetic data only in MVP. State transitions are proposed, not approved clinical policy.
+One canonical identity; participation is not role; membership is not consent. Every clinical read checks patient, workspace, capability, active consent or explicitly approved lawful basis. No implicit access through connection or admin role. All changes derive actor and scope from authenticated context. No autonomous AI clinical write. Synthetic data only in development and test; live data requires the production gates. State transitions are proposed, not approved clinical policy.
 
 ## Lifecycle rules
 
@@ -278,7 +278,7 @@ One canonical identity; participation is not role; membership is not consent. Ev
 | ------------------ | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | ai_requests        | Assistance        | mode synthetic/live; no raw prompt by default; reauthorize before result read.                                                                      |
 | ai_request_sources | Assistance        | unique pair; source authorization checked.                                                                                                          |
-| ai_outputs         | Assistance        | one output per request for MVP; protected derived PHI; expiry policy.                                                                               |
+| ai_outputs         | Assistance        | one output per request under the current contract; protected derived PHI; expiry policy.                                                            |
 | ai_conversations   | Conversations     | Index parent FKs and scoped lifecycle queries; apply domain invariants above. Business uniqueness and exact transition codes require workflow ADR.. |
 | ai_messages        | Conversations     | Index parent FKs and scoped lifecycle queries; apply domain invariants above. Business uniqueness and exact transition codes require workflow ADR.. |
 | ai_tasks           | AssistedTasks     | Index parent FKs and scoped lifecycle queries; apply domain invariants above. Business uniqueness and exact transition codes require workflow ADR.. |

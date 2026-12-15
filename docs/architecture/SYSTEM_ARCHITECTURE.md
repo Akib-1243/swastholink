@@ -30,14 +30,14 @@ The canonical public origin is `https://swastholink.vercel.app`. Web uses fixed,
 | R2              | Private documents, accessed through authorized Laravel operations                                                        |
 | FastAPI         | Bounded supporting intelligence; disabled by default                                                                     |
 
-## MVP operating model
+## Production operating model
 
 - One PostgreSQL database, separate migration and restricted runtime roles; verified TLS. No additional vector database. No initial sharding, replicas or dedicated Redis deployment.
-- Database sessions/cache and synchronous jobs initially; add workers or other infrastructure only after measured need and an approved change.
+- Database sessions/cache remain the baseline. Production target: durable asynchronous processing for long-running or retriable tasks, supervised workers and scheduler, subject to ADR approval. Synchronous jobs describe historical testing only. See [production topology](../infrastructure/PRODUCTION_TOPOLOGY.md).
 - Stateless HTTP services; do not rely on ephemeral disks for hosted clinical documents. Use private R2 for document storage; preserve existing legacy read compatibility.
 - Laravel native web-session guard, CSRF, role/workspace/patient and consent checks. No custom origin credential. Standard forwarding headers are trusted only from explicitly verified peers. See [authentication](../security/AUTHENTICATION.md).
 - Fixed destinations, bounded timeouts, redacted correlation IDs and no private shared cache. AI failures must not bypass policy or prevent independent core workflows.
 
 ## Evidence and scope
 
-Current source has routing, session and storage foundations; complete business flows, live provider integration and hosted security remain unverified. AI's pgvector adapter is not a connected RAG system. See [status](../mvp/IMPLEMENTATION_STATUS.md), [decisions](ARCHITECTURE_DECISIONS.md) and [release gates](../development/TESTING_STRATEGY.md#release-gate-register). No real health data.
+Current source has routing, session and storage foundations; complete business flows, live provider integration and hosted security remain unverified. AI's pgvector adapter is not a connected RAG system. See [status](../verification/IMPLEMENTATION_STATUS.md), [decisions](ARCHITECTURE_DECISIONS.md) and [release gates](../development/TESTING_STRATEGY.md#release-gate-register). Do not process real health data until production authorization, safety, privacy and operational gates pass.

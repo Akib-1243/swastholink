@@ -1,0 +1,304 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "SwasthoLink intelligence inventory — NOT a release contract",
+    "version": "2.0.0-candidate"
+  },
+  "servers": [
+    {
+      "url": "https://invalid.example",
+      "description": "Nondeployable inventory placeholder"
+    }
+  ],
+  "x-release-blocked": true,
+  "paths": {
+    "/v1/assistant/messages": {
+      "post": {
+        "operationId": "SL_AI_001",
+        "summary": "assistant",
+        "description": "Inventory-only contract. No approved success schema; implementation and SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Service token + purpose; safety/size limits",
+        "x-source-request-candidate": "Typed envelope requires task-specific review",
+        "x-source-response-candidate": "Task-specific result requires review",
+        "responses": {
+          "default": {
+            "description": "Unspecified contract; operation must not be activated from this inventory."
+          }
+        }
+      }
+    },
+    "/v1/assistant/explain-report": {
+      "post": {
+        "operationId": "SL_AI_002",
+        "summary": "assistant",
+        "description": "Inventory-only contract. No approved success schema; implementation and SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Service token + purpose; safety/size limits",
+        "x-source-request-candidate": "Typed envelope requires task-specific review",
+        "x-source-response-candidate": "Task-specific result requires review",
+        "responses": {
+          "default": {
+            "description": "Unspecified contract; operation must not be activated from this inventory."
+          }
+        }
+      }
+    },
+    "/v1/agents/runs": {
+      "post": {
+        "operationId": "SL_AI_003",
+        "summary": "agents",
+        "description": "Inventory-only contract. No approved success schema; implementation and SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Service token + purpose; safety/size limits",
+        "x-source-request-candidate": "Typed envelope requires task-specific review",
+        "x-source-response-candidate": "Task-specific result requires review",
+        "responses": {
+          "default": {
+            "description": "Unspecified contract; operation must not be activated from this inventory."
+          }
+        }
+      }
+    },
+    "/v1/clinical-intelligence/clinical-summary": {
+      "post": {
+        "operationId": "SL_AI_004",
+        "summary": "clinical_intelligence",
+        "description": "Inventory-only contract. No approved success schema; implementation and SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Service token + purpose; safety/size limits",
+        "x-source-request-candidate": "Typed envelope requires task-specific review",
+        "x-source-response-candidate": "Task-specific result requires review",
+        "responses": {
+          "default": {
+            "description": "Unspecified contract; operation must not be activated from this inventory."
+          }
+        }
+      }
+    },
+    "/v1/operational-intelligence/summarize": {
+      "post": {
+        "operationId": "SL_AI_005",
+        "summary": "operational_intelligence",
+        "description": "Inventory-only contract. No approved success schema; implementation and SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Service token + purpose; safety/size limits",
+        "x-source-request-candidate": "Typed envelope requires task-specific review",
+        "x-source-response-candidate": "Task-specific result requires review",
+        "responses": {
+          "default": {
+            "description": "Unspecified contract; operation must not be activated from this inventory."
+          }
+        }
+      }
+    },
+    "/v1/population-health/aggregate-insights": {
+      "post": {
+        "operationId": "SL_AI_006",
+        "summary": "population_health",
+        "description": "Inventory-only contract. No approved success schema; implementation and SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Service token + purpose; safety/size limits",
+        "x-source-request-candidate": "Typed envelope requires task-specific review",
+        "x-source-response-candidate": "Task-specific result requires review",
+        "responses": {
+          "default": {
+            "description": "Unspecified contract; operation must not be activated from this inventory."
+          }
+        }
+      }
+    },
+    "/v1/knowledge/search": {
+      "post": {
+        "operationId": "SL_AI_007",
+        "summary": "knowledge",
+        "description": "Inventory-only contract. No approved success schema; implementation and SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Service token + purpose; safety/size limits",
+        "x-source-request-candidate": "Typed envelope requires task-specific review",
+        "x-source-response-candidate": "Task-specific result requires review",
+        "responses": {
+          "default": {
+            "description": "Unspecified contract; operation must not be activated from this inventory."
+          }
+        }
+      }
+    },
+    "/v1/retrieval/search": {
+      "post": {
+        "operationId": "SL_AI_008",
+        "summary": "retrieval",
+        "description": "Inventory-only contract. No approved success schema; implementation and SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Service token + purpose; safety/size limits",
+        "x-source-request-candidate": "Typed envelope requires task-specific review",
+        "x-source-response-candidate": "Task-specific result requires review",
+        "responses": {
+          "default": {
+            "description": "Unspecified contract; operation must not be activated from this inventory."
+          }
+        }
+      }
+    },
+    "/v1/embeddings/embed": {
+      "post": {
+        "operationId": "SL_AI_009",
+        "summary": "embeddings",
+        "description": "Inventory-only contract. No approved success schema; implementation and SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Service token + purpose; safety/size limits",
+        "x-source-request-candidate": "Typed envelope requires task-specific review",
+        "x-source-response-candidate": "Task-specific result requires review",
+        "responses": {
+          "default": {
+            "description": "Unspecified contract; operation must not be activated from this inventory."
+          }
+        }
+      }
+    },
+    "/v1/documents/analyze": {
+      "post": {
+        "operationId": "SL_AI_010",
+        "summary": "documents",
+        "description": "Inventory-only contract. No approved success schema; implementation and SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Service token + purpose; safety/size limits",
+        "x-source-request-candidate": "Typed envelope requires task-specific review",
+        "x-source-response-candidate": "Task-specific result requires review",
+        "responses": {
+          "default": {
+            "description": "Unspecified contract; operation must not be activated from this inventory."
+          }
+        }
+      }
+    },
+    "/v1/summarization/summarize": {
+      "post": {
+        "operationId": "SL_AI_011",
+        "summary": "summarization",
+        "description": "Inventory-only contract. No approved success schema; implementation and SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Service token + purpose; safety/size limits",
+        "x-source-request-candidate": "Typed envelope requires task-specific review",
+        "x-source-response-candidate": "Task-specific result requires review",
+        "responses": {
+          "default": {
+            "description": "Unspecified contract; operation must not be activated from this inventory."
+          }
+        }
+      }
+    },
+    "/v1/extraction/extract": {
+      "post": {
+        "operationId": "SL_AI_012",
+        "summary": "extraction",
+        "description": "Inventory-only contract. No approved success schema; implementation and SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Service token + purpose; safety/size limits",
+        "x-source-request-candidate": "Typed envelope requires task-specific review",
+        "x-source-response-candidate": "Task-specific result requires review",
+        "responses": {
+          "default": {
+            "description": "Unspecified contract; operation must not be activated from this inventory."
+          }
+        }
+      }
+    },
+    "/v1/classification/classify": {
+      "post": {
+        "operationId": "SL_AI_013",
+        "summary": "classification",
+        "description": "Inventory-only contract. No approved success schema; implementation and SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Service token + purpose; safety/size limits",
+        "x-source-request-candidate": "Typed envelope requires task-specific review",
+        "x-source-response-candidate": "Task-specific result requires review",
+        "responses": {
+          "default": {
+            "description": "Unspecified contract; operation must not be activated from this inventory."
+          }
+        }
+      }
+    },
+    "/v1/recommendations/suggest": {
+      "post": {
+        "operationId": "SL_AI_014",
+        "summary": "recommendations",
+        "description": "Inventory-only contract. No approved success schema; implementation and SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Service token + purpose; safety/size limits",
+        "x-source-request-candidate": "Typed envelope requires task-specific review",
+        "x-source-response-candidate": "Task-specific result requires review",
+        "responses": {
+          "default": {
+            "description": "Unspecified contract; operation must not be activated from this inventory."
+          }
+        }
+      }
+    },
+    "/v1/workflows/runs": {
+      "post": {
+        "operationId": "SL_AI_015",
+        "summary": "workflows",
+        "description": "Inventory-only contract. No approved success schema; implementation and SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Service token + purpose; safety/size limits",
+        "x-source-request-candidate": "Typed envelope requires task-specific review",
+        "x-source-response-candidate": "Task-specific result requires review",
+        "responses": {
+          "default": {
+            "description": "Unspecified contract; operation must not be activated from this inventory."
+          }
+        }
+      }
+    },
+    "/v1/executions/status": {
+      "post": {
+        "operationId": "SL_AI_016",
+        "summary": "executions",
+        "description": "Inventory-only contract. No approved success schema; implementation and SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Service token + purpose; safety/size limits",
+        "x-source-request-candidate": "Typed envelope requires task-specific review",
+        "x-source-response-candidate": "Task-specific result requires review",
+        "responses": {
+          "default": {
+            "description": "Unspecified contract; operation must not be activated from this inventory."
+          }
+        }
+      }
+    },
+    "/v1/safety/check": {
+      "post": {
+        "operationId": "SL_AI_017",
+        "summary": "safety",
+        "description": "Inventory-only contract. No approved success schema; implementation and SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Service token + purpose; safety/size limits",
+        "x-source-request-candidate": "Typed envelope requires task-specific review",
+        "x-source-response-candidate": "Task-specific result requires review",
+        "responses": {
+          "default": {
+            "description": "Unspecified contract; operation must not be activated from this inventory."
+          }
+        }
+      }
+    },
+    "/v1/evaluation/evaluate": {
+      "post": {
+        "operationId": "SL_AI_018",
+        "summary": "evaluation",
+        "description": "Inventory-only contract. No approved success schema; implementation and SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Service token + purpose; safety/size limits",
+        "x-source-request-candidate": "Typed envelope requires task-specific review",
+        "x-source-response-candidate": "Task-specific result requires review",
+        "responses": {
+          "default": {
+            "description": "Unspecified contract; operation must not be activated from this inventory."
+          }
+        }
+      }
+    }
+  }
+}
