@@ -60,7 +60,7 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 ## MedicationReconciliation
 
 Implementation boundary: `services/api/app/Modules/MedicationManagement/MedicationReconciliation`.
-Owned table definitions: medication_reconciliations (SL-DB-086)
+Owned table definitions: medication_reconciliations (SL-DB-086), medication_reconciliation_items (SL-DB-264)
 
 | Operation ID | Method/path                                                        | Purpose                          |
 | ------------ | ------------------------------------------------------------------ | -------------------------------- |

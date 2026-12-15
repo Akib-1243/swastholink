@@ -58,7 +58,7 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 ## Invoicing
 
 Implementation boundary: `services/api/app/Modules/Finance/Invoicing`.
-Owned table definitions: invoices (SL-DB-140), invoice_items (SL-DB-141)
+Owned table definitions: invoices (SL-DB-140), invoice_items (SL-DB-141), tax_rates (SL-DB-269)
 
 | Operation ID | Method/path                          | Purpose                          |
 | ------------ | ------------------------------------ | -------------------------------- |
@@ -71,7 +71,7 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 ## Payments
 
 Implementation boundary: `services/api/app/Modules/Finance/Payments`.
-Owned table definitions: payments (SL-DB-142)
+Owned table definitions: payments (SL-DB-142), payment_provider_events (SL-DB-270)
 
 | Operation ID | Method/path                             | Purpose         |
 | ------------ | --------------------------------------- | --------------- |
@@ -153,7 +153,7 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 ## Receivables
 
 Implementation boundary: `services/api/app/Modules/Finance/Receivables`.
-Owned table definitions: receivables (SL-DB-149)
+Owned table definitions: No own table. Read from invoices (SL-DB-140) and payments (SL-DB-142). Creating a receivable issues a draft invoice with its due date.
 
 | Operation ID | Method/path                            | Purpose                          |
 | ------------ | -------------------------------------- | -------------------------------- |
@@ -205,7 +205,7 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 ## Settlements
 
 Implementation boundary: `services/api/app/Modules/Finance/Settlements`.
-Owned table definitions: settlements (SL-DB-153)
+Owned table definitions: settlements (SL-DB-153), settlement_items (SL-DB-271)
 
 | Operation ID | Method/path                            | Purpose                          |
 | ------------ | -------------------------------------- | -------------------------------- |

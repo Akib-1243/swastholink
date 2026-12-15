@@ -5,7 +5,7 @@ Source-derived ownership and route inventory; candidate persistence, DTOs and ac
 ## Pages
 
 Implementation boundary: `services/api/app/Modules/ContentManagement/Pages`.
-Owned table definitions: content_pages (SL-DB-221)
+Owned table definitions: content_pages (SL-DB-221), job_openings (SL-DB-278)
 
 | Operation ID | Method/path                                          | Purpose                           |
 | ------------ | ---------------------------------------------------- | --------------------------------- |

@@ -2,7 +2,7 @@
 
 This is the full-product requirements baseline v1.0. It defines intended scope and is not a claim that the product is implemented, deployed, or production-ready. The `/api/v1` route namespace is an API version, not a product release version.
 
-All 12 products, 5 apps, 19 Laravel domains, 215 modules, 17 AI features, 240 business tables and 744 business API operations form one product scope. No hackathon-only acceptance or intentionally fake production workflow. Requirements are normative targets; integration details and regulated policies require review.
+All 12 products, 5 apps, 19 Laravel domains, 215 modules, 17 AI features, 276 business tables and 783 business API operations form one product scope. No hackathon-only acceptance or intentionally fake production workflow. Requirements are normative targets; integration details and regulated policies require review.
 
 ## Product coverage and acceptance
 
