@@ -1,3 +1,4 @@
+
 import { can, canAccessWorkspace } from "@swastholink/permissions"
 import { notFound } from "next/navigation"
 import type { ReactNode } from "react"
@@ -17,11 +18,13 @@ export default async function Layout({
   readonly params: Promise<{ workspaceId: string }>
 }) {
   const { workspaceId } = await params
+
   if (!UUID_REGEX.test(workspaceId)) {
     notFound()
   }
 
   const session = await requireAuth(`/w/${workspaceId}`)
+
   if (
     !canAccessWorkspace(session, workspaceId) ||
     !can(session, workspaceId, "provider.enter")

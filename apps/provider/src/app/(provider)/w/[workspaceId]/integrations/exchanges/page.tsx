@@ -1,3 +1,5 @@
-export default function IntegrationsExchangesPage() {
-  return null
+import { IntegrationExchangesPage } from "../integration-subpages"
+
+export default function Page() {
+  return <IntegrationExchangesPage />
 }

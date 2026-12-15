@@ -1,3 +1,6 @@
-export default function IntelligencePage() {
-  return null
+
+import { IntelligenceOverviewPage } from "./intelligence-pages"
+
+export default function Page() {
+  return <IntelligenceOverviewPage />
 }

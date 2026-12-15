@@ -1,3 +1,5 @@
-export default function IntegrationsSynchronizationPage() {
-  return null
+import { IntegrationSynchronizationPage } from "../integration-subpages"
+
+export default function Page() {
+  return <IntegrationSynchronizationPage />
 }
