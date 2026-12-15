@@ -50,7 +50,7 @@ final class PatientRecordController
 
     public function store(StorePatientRecordRequest $request, CreatePatientRecord $action): JsonResponse
     {
-        $record = $action->handle($request->user(), (string) $request->validated('patientId'), (string) $request->validated('workspaceId'),
+        $record = $action->handleEmpty($request->user(), (string) $request->validated('patientId'), (string) $request->validated('workspaceId'),
             ClinicalRecordKind::from((string) $request->validated('recordKind')), Timestamp::from($request, 'eventAt') ?? now());
         $this->audit->record($request, 'clinical.record.create', 'clinical_record', $record->id, workspaceId: $record->workspace_id);
 
@@ -61,7 +61,9 @@ final class PatientRecordController
     public function amend(AmendClinicalRecordRequest $request, string $id, AmendClinicalRecord $action): JsonResponse
     {
         $record = $this->records->readableBy($request->user())->findOrFail($id);
-        $action->handle($request->user(), $record, $request->integer('version'), (string) $request->validated('reasonCode'), Timestamp::from($request, 'eventAt'));
+        // The module of its kind also checks and keeps the medical content.
+        abort_if($record->has_content, 409, 'Correct this record through its medical entry.');
+        $action->handle($request->user(), $record, $request->integer('version'), (string) $request->validated('reasonCode'), Timestamp::from($request, 'eventAt'), $request->boolean('enteredInError'));
         $this->audit->record($request, 'clinical.record.amend', 'clinical_record', $record->id, workspaceId: $record->workspace_id);
 
         return $this->respond($request, $record);

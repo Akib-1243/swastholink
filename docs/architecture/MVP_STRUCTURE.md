@@ -1213,6 +1213,7 @@ packages/api-client/src/endpoints/catalog.ts
 packages/api-client/src/endpoints/clinical/allergies.ts
 packages/api-client/src/endpoints/clinical/diagnoses.ts
 packages/api-client/src/endpoints/clinical/encounters.ts
+packages/api-client/src/endpoints/clinical/entries.ts
 packages/api-client/src/endpoints/clinical/notes.ts
 packages/api-client/src/endpoints/clinical/observations.ts
 packages/api-client/src/endpoints/clinical/records.ts
@@ -1335,6 +1336,7 @@ packages/contracts/src/schemas/platform.ts
 packages/contracts/src/schemas/privacy/.gitkeep
 packages/contracts/src/schemas/shared-services/.gitkeep
 packages/contracts/src/types/account.ts
+packages/contracts/src/types/clinical.ts
 packages/contracts/src/types/discovery.ts
 packages/contracts/src/types/healthcare-access.ts
 packages/contracts/src/types/healthcare-network.ts
@@ -1898,6 +1900,7 @@ services/api/app/Modules/Clinical/Encounters/Events/EncounterCreated.php
 services/api/app/Modules/Clinical/Encounters/Models/Encounter.php
 services/api/app/Modules/Clinical/Encounters/Policies/EncounterPolicy.php
 services/api/app/Modules/Clinical/Encounters/Queries/EncounterQuery.php
+services/api/app/Modules/Clinical/Encounters/Requests/CompleteEncounterRequest.php
 services/api/app/Modules/Clinical/Encounters/Requests/StoreEncounterRequest.php
 services/api/app/Modules/Clinical/Encounters/Requests/UpdateEncounterRequest.php
 services/api/app/Modules/Clinical/Encounters/Resources/EncounterResource.php
@@ -1927,14 +1930,17 @@ services/api/app/Modules/Clinical/PatientRecords/Actions/RecordProcedure.php
 services/api/app/Modules/Clinical/PatientRecords/Actions/SignClinicalRecord.php
 services/api/app/Modules/Clinical/PatientRecords/Contracts/ClinicalRecordReader.php
 services/api/app/Modules/Clinical/PatientRecords/Controllers/.gitkeep
+services/api/app/Modules/Clinical/PatientRecords/Controllers/ClinicalEntryController.php
 services/api/app/Modules/Clinical/PatientRecords/Controllers/PatientRecordController.php
 services/api/app/Modules/Clinical/PatientRecords/Enums/ClinicalRecordKind.php
 services/api/app/Modules/Clinical/PatientRecords/Enums/ClinicalRecordStatus.php
+services/api/app/Modules/Clinical/PatientRecords/Enums/ClinicalStatus.php
 services/api/app/Modules/Clinical/PatientRecords/Events/ClinicalRecordAccessed.php
 services/api/app/Modules/Clinical/PatientRecords/Events/ClinicalRecordAmended.php
 services/api/app/Modules/Clinical/PatientRecords/Events/ClinicalRecordSigned.php
 services/api/app/Modules/Clinical/PatientRecords/Exceptions/ClinicalRecordLockedException.php
 services/api/app/Modules/Clinical/PatientRecords/Listeners/RecordClinicalProvenance.php
+services/api/app/Modules/Clinical/PatientRecords/Models/ClinicalEntry.php
 services/api/app/Modules/Clinical/PatientRecords/Models/ClinicalRecordAmendment.php
 services/api/app/Modules/Clinical/PatientRecords/Models/ClinicalRecordSignature.php
 services/api/app/Modules/Clinical/PatientRecords/Models/PatientRecord.php
@@ -1942,9 +1948,12 @@ services/api/app/Modules/Clinical/PatientRecords/Policies/.gitkeep
 services/api/app/Modules/Clinical/PatientRecords/Providers/ClinicalServiceProvider.php
 services/api/app/Modules/Clinical/PatientRecords/Queries/LongitudinalClinicalRecordQuery.php
 services/api/app/Modules/Clinical/PatientRecords/Requests/AmendClinicalRecordRequest.php
+services/api/app/Modules/Clinical/PatientRecords/Requests/ClinicalEntryRequest.php
 services/api/app/Modules/Clinical/PatientRecords/Requests/StorePatientRecordRequest.php
 services/api/app/Modules/Clinical/PatientRecords/Resources/.gitkeep
+services/api/app/Modules/Clinical/PatientRecords/Resources/ClinicalEntryResource.php
 services/api/app/Modules/Clinical/PatientRecords/Resources/PatientRecordResource.php
+services/api/app/Modules/Clinical/PatientRecords/Services/ClinicalEntryService.php
 services/api/app/Modules/Clinical/PatientRecords/Services/ClinicalRecordAccessLog.php
 services/api/app/Modules/Clinical/PatientRecords/Services/ClinicalRecordIntegrityService.php
 services/api/app/Modules/Clinical/PatientRecords/module-plan.json
@@ -2804,6 +2813,7 @@ services/api/database/migrations/2026_12_15_000001_create_platform_access_tables
 services/api/database/migrations/2026_12_15_000002_extend_healthcare_network_tables.php
 services/api/database/migrations/2026_12_15_000003_create_healthcare_catalog_tables.php
 services/api/database/migrations/2026_12_15_000004_create_patient_access_tables.php
+services/api/database/migrations/2026_12_15_000005_create_clinical_entry_tables.php
 services/api/database/neon-roles.sql
 services/api/database/neon-runtime-check.sql
 services/api/database/runtime-grants.sql
@@ -2883,6 +2893,7 @@ services/api/tests/Feature/BloodBank/BloodRequestTest.php
 services/api/tests/Feature/BloodBank/README.planned.md
 services/api/tests/Feature/Care/CareEpisodeTest.php
 services/api/tests/Feature/Care/README.planned.md
+services/api/tests/Feature/Clinical/ClinicalEntryTest.php
 services/api/tests/Feature/Clinical/ClinicalProvenanceTest.php
 services/api/tests/Feature/Clinical/ClinicalRecordAmendmentTest.php
 services/api/tests/Feature/Clinical/ClinicalRecordIntegrityTest.php
@@ -2993,6 +3004,7 @@ services/api/tests/Feature/Supply/InventoryRecallTest.php
 services/api/tests/Feature/Supply/InventoryTransactionTest.php
 services/api/tests/Feature/Supply/README.planned.md
 services/api/tests/Feature/Support/CareScenario.php
+services/api/tests/Feature/Support/ClinicalScenario.php
 services/api/tests/Feature/Support/PlatformScenario.php
 services/api/tests/Feature/Support/README.planned.md
 services/api/tests/Feature/Support/SupportTicketTest.php

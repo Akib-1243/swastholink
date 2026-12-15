@@ -82,7 +82,12 @@ export interface ConsentDetails extends Consent {
 export type ClinicalRecordStatus = "final" | "amended" | "entered_in_error"
 
 export type AmendmentReason =
-  "wrong_time" | "wrong_patient" | "duplicate" | "incorrect_entry"
+  | "wrong_time"
+  | "wrong_patient"
+  | "duplicate"
+  | "incorrect_entry"
+  | "additional_information"
+  | "status_change"
 
 export interface PatientRecord {
   readonly id: string
@@ -95,6 +100,8 @@ export interface PatientRecord {
   readonly workspace: { readonly id: string; readonly name: string | null }
   readonly author: { readonly name: string } | null
   readonly version: number
+  /** False until its note, diagnosis or other entry is written. */
+  readonly hasContent: boolean
 }
 
 export interface PatientRecordDetails extends PatientRecord {
@@ -102,6 +109,8 @@ export interface PatientRecordDetails extends PatientRecord {
     readonly reasonCode: AmendmentReason
     readonly previousEventAt: string
     readonly previousStatus: ClinicalRecordStatus
+    /** The medical content before the correction. Null for an empty record. */
+    readonly previousContent: Readonly<Record<string, unknown>> | null
     readonly amendedAt: string
     readonly amendedBy: string | null
   }[]

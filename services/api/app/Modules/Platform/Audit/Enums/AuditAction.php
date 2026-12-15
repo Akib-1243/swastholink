@@ -97,6 +97,7 @@ enum AuditAction: string
     case ConsentRevoke = 'consent.revoke';
     case ClinicalRecordCreate = 'clinical.record.create';
     case ClinicalRecordAmend = 'clinical.record.amend';
+    case ClinicalEncounterComplete = 'clinical.encounter.complete';
 
     public function target(): string
     {
@@ -121,7 +122,7 @@ enum AuditAction: string
             self::PackageCreate, self::PackageUpdate => 'healthcare_package',
             self::AuthSessionRevoke => 'session',
             self::AuthDeviceRemove => 'device',
-            self::ClinicalRecordAccess, self::ClinicalRecordCreate, self::ClinicalRecordAmend => 'clinical_record',
+            self::ClinicalRecordAccess, self::ClinicalRecordCreate, self::ClinicalRecordAmend, self::ClinicalEncounterComplete => 'clinical_record',
             self::DepartmentCreate, self::DepartmentUpdate => 'department',
             self::EmergencyAccessGrant, self::EmergencyAccessEnd => 'emergency_access',
             self::FinanceTransactionRecord => 'financial_transaction',

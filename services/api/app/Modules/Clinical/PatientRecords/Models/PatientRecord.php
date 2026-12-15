@@ -30,6 +30,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon $recorded_at
  * @property ClinicalRecordStatus $status
  * @property int $version
+ * @property bool $has_content
  */
 final class PatientRecord extends Model
 {
@@ -37,7 +38,7 @@ final class PatientRecord extends Model
 
     protected $fillable = ['patient_id', 'workspace_id', 'record_kind', 'authored_by', 'source_kind', 'event_at', 'recorded_at', 'status'];
 
-    protected $attributes = ['status' => 'final', 'version' => 1];
+    protected $attributes = ['status' => 'final', 'version' => 1, 'has_content' => false];
 
     /**
      * @return array<string, string>
@@ -47,6 +48,7 @@ final class PatientRecord extends Model
         return [
             'record_kind' => ClinicalRecordKind::class,
             'status' => ClinicalRecordStatus::class,
+            'has_content' => 'boolean',
             'event_at' => 'datetime',
             'recorded_at' => 'datetime',
         ];

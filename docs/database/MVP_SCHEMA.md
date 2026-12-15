@@ -433,6 +433,8 @@ Common columns and rules apply to every table; not repeated in each dictionary. 
 
 **Constraints / indexes:** unique id,patient_id,workspace_id; canonical clinical record envelope; index patient_id,event_at,id.
 
+**Implemented differences** (migration `2026_12_15_000005`): the start of an encounter and the time of an observation are `patient_records.event_at`, and the encounter's clinician is the record's author, so `started_at`, `effective_at` and `professional_id` are not repeated. A corrected note keeps its earlier text in `patient_record_amendments.previous_content` instead of `revision` and `supersedes_id`, in the same way as every other kind. `patient_records.has_content` tells whether the entry was written. The same patient and workspace for a linked encounter is checked in the request, not by a composite key.
+
 #### `encounters` — Encounters (MVP)
 
 | Column            | PostgreSQL type | Nullable | Reference / rule                |

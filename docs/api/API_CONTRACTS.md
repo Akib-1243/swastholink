@@ -36,6 +36,10 @@ Every endpoint Laravel currently registers, except health checks. `DocumentedCon
 | Method | Path                                                             | Session requirement                                                                | Idempotency-Key |
 | ------ | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------- | --------------- |
 | GET    | `/api/v1/account/security-activity`                              | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/allergies`                                              | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/allergies`                                              | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/allergies/{id}`                                         | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/allergies/{id}/amendments`                              | Signed-in, active account                                                          | No              |
 | GET    | `/api/v1/audit-events`                                           | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
 | GET    | `/api/v1/audit-events/export`                                    | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
 | GET    | `/api/v1/audit-events/history`                                   | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
@@ -71,11 +75,19 @@ Every endpoint Laravel currently registers, except health checks. `DocumentedCon
 | POST   | `/api/v1/authorization/temporary-access`                         | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
 | POST   | `/api/v1/authorization/temporary-access/{id}/revoke`             | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
 | GET    | `/api/v1/authorization/workspaces/{workspaceId}/capabilities`    | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/clinical-notes`                                         | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/clinical-notes`                                         | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/clinical-notes/{id}`                                    | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/clinical-notes/{id}/amendments`                         | Signed-in, active account                                                          | No              |
 | GET    | `/api/v1/consents`                                               | Signed-in, active account                                                          | No              |
 | POST   | `/api/v1/consents`                                               | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
 | GET    | `/api/v1/consents/{id}`                                          | Signed-in, active account                                                          | No              |
 | POST   | `/api/v1/consents/{id}/deny`                                     | Signed-in, active account                                                          | No              |
 | POST   | `/api/v1/consents/{id}/revoke`                                   | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/diagnoses`                                              | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/diagnoses`                                              | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/diagnoses/{id}`                                         | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/diagnoses/{id}/amendments`                              | Signed-in, active account                                                          | No              |
 | GET    | `/api/v1/discovery`                                              | Public                                                                             | No              |
 | GET    | `/api/v1/discovery/organizations`                                | Public                                                                             | No              |
 | GET    | `/api/v1/discovery/organizations/{organizationType}/{slug}`      | Public                                                                             | No              |
@@ -89,6 +101,11 @@ Every endpoint Laravel currently registers, except health checks. `DocumentedCon
 | GET    | `/api/v1/discovery/specialties/{slug}`                           | Public                                                                             | No              |
 | GET    | `/api/v1/discovery/tests`                                        | Public                                                                             | No              |
 | GET    | `/api/v1/discovery/tests/{slug}`                                 | Public                                                                             | No              |
+| GET    | `/api/v1/encounters`                                             | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/encounters`                                             | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/encounters/{id}`                                        | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/encounters/{id}/amendments`                             | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/encounters/{id}/complete`                               | Signed-in, active account                                                          | No              |
 | GET    | `/api/v1/healthcare-facilities`                                  | Signed-in, active account                                                          | No              |
 | POST   | `/api/v1/healthcare-facilities`                                  | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
 | GET    | `/api/v1/healthcare-facilities/{id}`                             | Signed-in, active account                                                          | No              |
@@ -122,6 +139,10 @@ Every endpoint Laravel currently registers, except health checks. `DocumentedCon
 | POST   | `/api/v1/memberships/{id}/reactivate`                            | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
 | POST   | `/api/v1/memberships/{id}/revoke`                                | Signed-in, active account; verified email and password confirmed within 10 minutes | Yes             |
 | POST   | `/api/v1/memberships/{id}/suspend`                               | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| GET    | `/api/v1/observations`                                           | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/observations`                                           | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/observations/{id}`                                      | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/observations/{id}/amendments`                           | Signed-in, active account                                                          | No              |
 | POST   | `/api/v1/onboarding/organization`                                | Signed-in, active account                                                          | Yes             |
 | POST   | `/api/v1/onboarding/patient`                                     | Signed-in, active account                                                          | Yes             |
 | POST   | `/api/v1/onboarding/professional`                                | Signed-in, active account                                                          | Yes             |
@@ -214,6 +235,8 @@ Patients and connections: `POST patients` creates the signed-in user's own profi
 Consent: `POST consents` takes `patientId`, `recipientProfessionalId` or `recipientWorkspaceId`, `purpose` (`treatment`, `care_review`, `second_opinion`), optional `validFrom`, required `validUntil` (one year at most) and `scopes`. Each scope is `{ "recordKind" | "recordId", "action": "read" | "write" }`; write does not include read, and nothing means "everything". Sent by the patient with `confirmed: true` it gives consent, and `requestId` answers a provider's request, possibly with less than was asked. Sent by a connected provider it only asks, and cannot name single records. One provider can hold one live consent for each purpose, so revoking it really ends that access. `deny` and `revoke` are for the patient only and need no password. Status `expired` is worked out when read.
 
 Records: `ConsentEvaluationService` is the only place that decides who may read or write them, and it is asked on every request. `patient-records` is the envelope of an entry; the medical content belongs to the module of its kind. The server sets the author, source and recording time. `amendments` takes `version`, `reasonCode` and either a corrected `eventAt` or `enteredInError: true`, and keeps the earlier values. Only the workspace that wrote a record may correct it, while it has read and write consent. Records that the reader may not open answer 404, and every record opened by someone other than the patient is written to the audit log. Times need a time zone and are returned in UTC.
+
+Clinical entries (`encounters`, `clinical-notes`, `diagnoses`, `allergies`, `observations`): each returns its content with its `record`. `POST` takes the content with `patientId`, `workspaceId` and `eventAt`, which creates the record and the content together, or with `recordId`, which fills an empty record made earlier by the same author. An identical repeated entry answers 409. `amendments` takes `version` (from `record.version`), `reasonCode` and the changed fields, or `enteredInError: true`; `record.amendments` keeps the earlier content as `previousContent`. A record that has content is corrected here, not through `patient-records`. `encounterId` must name an encounter of the same patient and workspace. An encounter starts at `record.eventAt`; `complete` takes `version` and an optional `endedAt`. A code is sent together with its system. An observation has one `value` of its `valueKind`; numeric values are returned as text, `unitCode` is UCUM, and a correction sends the kind, value and unit together. An empty allergy list means nothing was recorded, not that the patient has no allergies. Writing needs a verified professional with write consent for that kind.
 
 ## MVP operations
 
