@@ -2,6 +2,8 @@ import { clampPageSize } from "@swastholink/contracts"
 import type {
   AccountVerificationRequest,
   OffsetPage,
+  VerificationApprovalReason,
+  VerificationRejectionReason,
 } from "@swastholink/contracts"
 import type { CsrfHelper } from "../../transport/csrf"
 import type { Transport } from "../../transport/fetch"
@@ -46,7 +48,7 @@ export function createPlatformVerificationEndpoints(
 
     approve(
       id: string,
-      reasonCode?: string,
+      reasonCode?: VerificationApprovalReason,
       idempotencyKey: string = crypto.randomUUID()
     ): Promise<AccountVerificationRequest> {
       return csrf.withCsrf((token) =>
@@ -63,7 +65,7 @@ export function createPlatformVerificationEndpoints(
 
     reject(
       id: string,
-      reasonCode: string,
+      reasonCode: VerificationRejectionReason,
       idempotencyKey: string = crypto.randomUUID()
     ): Promise<AccountVerificationRequest> {
       return csrf.withCsrf((token) =>

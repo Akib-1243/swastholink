@@ -67,6 +67,15 @@ export interface AccountMembershipItem {
   readonly roles: readonly string[]
 }
 
+/** Reason codes the API accepts when a reviewer decides a verification request. */
+export type VerificationApprovalReason = "verified_synthetic"
+export type VerificationRejectionReason =
+  | "incomplete"
+  | "invalid_document"
+  | "duplicate"
+  | "expired"
+  | "policy_violation"
+
 export interface AccountVerificationRequest {
   readonly id: string
   readonly subjectType: "professional" | "organization"

@@ -19,7 +19,7 @@ final class UpdateOrganizationRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['sometimes', 'required', 'string', 'max:150'],
+            'name' => ['required', 'string', 'max:150'],
         ];
     }
 }

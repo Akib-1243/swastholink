@@ -57,12 +57,19 @@ final class VerificationService
 
     public function submit(User $user, string $subjectType, string $subjectId): VerificationRequest
     {
+        return DB::transaction(fn (): VerificationRequest => $this->createRequest($user, $subjectType, $subjectId));
+    }
+
+    private function createRequest(User $user, string $subjectType, string $subjectId): VerificationRequest
+    {
         if ($subjectType === 'professional') {
             if ((string) $user->id !== $subjectId || ! $user->professional()->exists()) {
                 abort(403, 'You may only submit verification for your own professional profile.');
             }
 
-            $credential = $user->professional()->first()?->credentials()->latest()->first();
+            // Locking the subject row serializes concurrent submissions for it.
+            $credential = $user->professional()->lockForUpdate()->first()?->credentials()->latest()->first();
+            $this->ensureNoneAwaitingReview('subject_user_id', $user->id);
 
             return VerificationRequest::query()->create([
                 'subject_user_id' => $user->id,
@@ -81,12 +88,24 @@ final class VerificationService
             abort(403, 'You may only submit verification for an organization you own.');
         }
 
+        Organization::query()->whereKey($subjectId)->lockForUpdate()->first();
+        $this->ensureNoneAwaitingReview('organization_id', $subjectId);
+
         return VerificationRequest::query()->create([
             'organization_id' => $subjectId,
             'requested_by' => $user->id,
             'status' => 'submitted',
             'version' => 1,
         ]);
+    }
+
+    private function ensureNoneAwaitingReview(string $subjectColumn, int|string $subjectId): void
+    {
+        abort_if(
+            VerificationRequest::query()->where($subjectColumn, $subjectId)->where('status', 'submitted')->exists(),
+            409,
+            'A verification request is already awaiting review.',
+        );
     }
 
     public function decide(User $reviewer, string $id, string $decision, ?string $reasonCode): VerificationRequest

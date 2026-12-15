@@ -66,7 +66,7 @@ final class VerificationController
 
     public function approve(Request $request, string $id): JsonResponse
     {
-        $validated = $request->validate(['reasonCode' => ['nullable', 'string', 'in:verified_synthetic,incomplete,invalid_document,duplicate,expired,policy_violation']]);
+        $validated = $request->validate(['reasonCode' => ['nullable', 'string', 'in:verified_synthetic']]);
 
         /** @var User $reviewer */
         $reviewer = $request->user();
@@ -79,7 +79,7 @@ final class VerificationController
 
     public function reject(Request $request, string $id): JsonResponse
     {
-        $validated = $request->validate(['reasonCode' => ['required', 'string', 'in:verified_synthetic,incomplete,invalid_document,duplicate,expired,policy_violation']]);
+        $validated = $request->validate(['reasonCode' => ['required', 'string', 'in:incomplete,invalid_document,duplicate,expired,policy_violation']]);
 
         /** @var User $reviewer */
         $reviewer = $request->user();

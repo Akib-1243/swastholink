@@ -51,6 +51,11 @@ final class AuthController
         $normalizedEmail = Str::lower(trim((string) $validated['email']));
         $user = User::query()->whereRaw('LOWER(email) = ?', [$normalizedEmail])->lockForUpdate()->first();
 
+        // Unknown addresses must cost one hash too, or response time reveals which accounts exist.
+        if (! $user instanceof User) {
+            Hash::make('unknown-account');
+        }
+
         if (! $user instanceof User || ! Hash::check((string) $validated['password'], $user->password)) {
             $this->audit->record($request, 'auth.login', 'user', $user instanceof User ? (string) $user->id : null, 'denied', null, null, 'invalid_credentials');
 
