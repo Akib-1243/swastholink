@@ -7,6 +7,7 @@ import { changeRole } from "../api/change-role"
 import { getAccounts } from "../api/get-accounts"
 import type { RoleChange } from "../types/user-management"
 import { canManageUser } from "../utils/can-manage-user"
+import { confirmRoleChange } from "../utils/confirm-role-change"
 import { RoleChangeForm } from "./role-change-form"
 import { UserRow } from "./user-row"
 
@@ -14,12 +15,7 @@ export function RoleManager({ actorId }: { readonly actorId: string }) {
   const directory = useDirectory(getAccounts)
 
   function applyChange(user: AccountIdentity, change: RoleChange) {
-    if (
-      !window.confirm(
-        `Confirm ${change.operation} ${change.role} for ${user.email}?`
-      )
-    )
-      return
+    if (!confirmRoleChange(user, change)) return
     directory.update(() => changeRole(user, change), "Account updated.")
   }
 

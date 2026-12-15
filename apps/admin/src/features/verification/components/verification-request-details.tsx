@@ -1,5 +1,7 @@
 import type { AccountVerificationRequest } from "@swastholink/contracts"
-import { formatDate, readable, reasonLabel } from "../utils/format"
+import { Detail } from "@/components/shared"
+import { formatDate, readable } from "@/lib/format"
+import { reasonLabel } from "../utils/format"
 
 export function VerificationRequestDetails({
   request,
@@ -31,20 +33,5 @@ export function VerificationRequestDetails({
       ) : null}
       <Detail label="Request ID" value={request.id} />
     </dl>
-  )
-}
-
-function Detail({
-  label,
-  value,
-}: {
-  readonly label: string
-  readonly value: string
-}) {
-  return (
-    <div>
-      <dt className="text-muted-foreground">{label}</dt>
-      <dd className="break-words">{value}</dd>
-    </div>
   )
 }

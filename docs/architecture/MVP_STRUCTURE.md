@@ -10,6 +10,23 @@ Source: latest complete-structure archive. The following 2789 file paths are arc
 
 Feature convention: `components/`, `api/`, `hooks/`, `schemas/`, `types/`, `utils/`, optional `services/` for genuine orchestration, optional `stores/`, selective `index.ts`. Avoid empty boilerplate. API client uses `endpoints/`, `transport/`, `errors/`, optional query utilities. Laravel uses `Modules/<Domain>/<Module>` with layers only when needed. FastAPI uses `features/<feature>`.
 
+## Frontend ownership
+
+The five apps stay separate: `web` (public), `account` (identity and settings), `portal` (patients), `provider` (professionals and organizations) and `admin` (platform staff).
+
+| Code                                                            | Home                                    |
+| --------------------------------------------------------------- | --------------------------------------- |
+| Routes, layouts, access checks, page composition                | `apps/*/src/app`                        |
+| Business screens: forms, cards, lists, API calls, hooks         | `apps/*/src/features/<feature>`         |
+| Shell, header, sidebar, section links                           | `apps/*/src/components`                 |
+| App API client, session helpers, route and site settings        | `apps/*/src/lib`, `apps/*/src/config`   |
+| Generic UI: Button, Card, Field, Container, Section, PageHeader | `packages/ui`                           |
+| HTTP transport, endpoints, CSRF and error handling              | `packages/api-client`                   |
+| Wire types shared with the API                                  | `packages/contracts`                    |
+| Session guards and capability codes                             | `packages/auth`, `packages/permissions` |
+
+A generic `Card` belongs in `packages/ui`; a card that knows a business record, such as `ConsultationCard`, belongs in its feature. Types used by one feature stay in that feature. `packages/ui` never imports from an app, and apps never import from each other. Do not add `packages/cards`, `packages/forms`, `packages/layout` or `packages/types`. Forms use the existing field components and submit hooks; React Hook Form and TanStack Query are not installed and need a concrete screen that requires them. File and import rules are in [coding standards](../development/CODING_STANDARDS.md).
+
 ## Complete source path inventory
 
 ```text
@@ -310,10 +327,12 @@ apps/admin/src/components/layout/admin-console-shell.tsx
 apps/admin/src/components/layout/section-links.tsx
 apps/admin/src/components/navigation/admin-header.tsx
 apps/admin/src/components/navigation/admin-sidebar.tsx
+apps/admin/src/components/shared/detail.tsx
 apps/admin/src/components/shared/directory-panel.tsx
 apps/admin/src/components/shared/index.ts
 apps/admin/src/components/shared/page-controls.tsx
 apps/admin/src/components/shared/password-confirm-form.tsx
+apps/admin/src/components/shared/record-panel.tsx
 apps/admin/src/components/support/.gitkeep
 apps/admin/src/components/verification/.gitkeep
 apps/admin/src/config/app.ts
@@ -357,15 +376,31 @@ apps/admin/src/features/organization-verification/hooks/.gitkeep
 apps/admin/src/features/organization-verification/index.ts
 apps/admin/src/features/organization-verification/schemas/.gitkeep
 apps/admin/src/features/organization-verification/types/.gitkeep
+apps/admin/src/features/organizations/api/change-status.ts
+apps/admin/src/features/organizations/api/get-organization.ts
+apps/admin/src/features/organizations/api/get-organizations.ts
+apps/admin/src/features/organizations/components/organization-details.tsx
+apps/admin/src/features/organizations/components/organization-directory.tsx
+apps/admin/src/features/organizations/components/organization-row.tsx
+apps/admin/src/features/organizations/components/organization-summary-card.tsx
+apps/admin/src/features/organizations/components/organization-workspaces-card.tsx
+apps/admin/src/features/organizations/components/status-change-button.tsx
+apps/admin/src/features/organizations/index.ts
+apps/admin/src/features/organizations/types/organization-management.ts
 apps/admin/src/features/professional-verification/api/.gitkeep
 apps/admin/src/features/professional-verification/components/.gitkeep
 apps/admin/src/features/professional-verification/hooks/.gitkeep
 apps/admin/src/features/professional-verification/index.ts
 apps/admin/src/features/professional-verification/schemas/.gitkeep
 apps/admin/src/features/professional-verification/types/.gitkeep
+apps/admin/src/features/security/api/get-account-activity.ts
 apps/admin/src/features/security/api/get-audit-events.ts
+apps/admin/src/features/security/api/get-permissions.ts
+apps/admin/src/features/security/components/account-activity-list.tsx
 apps/admin/src/features/security/components/audit-event-list.tsx
 apps/admin/src/features/security/components/audit-event-row.tsx
+apps/admin/src/features/security/components/permission-list.tsx
+apps/admin/src/features/security/components/permission-row.tsx
 apps/admin/src/features/security/hooks/.gitkeep
 apps/admin/src/features/security/index.ts
 apps/admin/src/features/security/schemas/.gitkeep
@@ -378,17 +413,26 @@ apps/admin/src/features/settings/schemas/.gitkeep
 apps/admin/src/features/settings/types/.gitkeep
 apps/admin/src/features/users/api/change-account-status.ts
 apps/admin/src/features/users/api/change-role.ts
+apps/admin/src/features/users/api/close-duplicate.ts
 apps/admin/src/features/users/api/get-accounts.ts
+apps/admin/src/features/users/api/get-user-roles.ts
+apps/admin/src/features/users/api/get-user.ts
+apps/admin/src/features/users/components/possible-duplicates-card.tsx
 apps/admin/src/features/users/components/role-change-form.tsx
 apps/admin/src/features/users/components/role-manager.tsx
+apps/admin/src/features/users/components/user-details.tsx
 apps/admin/src/features/users/components/user-directory.tsx
+apps/admin/src/features/users/components/user-roles.tsx
 apps/admin/src/features/users/components/user-row.tsx
+apps/admin/src/features/users/components/user-status-button.tsx
+apps/admin/src/features/users/components/user-summary-card.tsx
 apps/admin/src/features/users/constants.ts
 apps/admin/src/features/users/hooks/.gitkeep
 apps/admin/src/features/users/index.ts
 apps/admin/src/features/users/schemas/.gitkeep
 apps/admin/src/features/users/types/user-management.ts
 apps/admin/src/features/users/utils/can-manage-user.ts
+apps/admin/src/features/users/utils/confirm-role-change.ts
 apps/admin/src/features/verification/api/decide-verification.ts
 apps/admin/src/features/verification/api/get-verification-requests.ts
 apps/admin/src/features/verification/components/verification-decision-actions.tsx
@@ -408,6 +452,7 @@ apps/admin/src/hooks/use-directory.ts
 apps/admin/src/hooks/use-oversight-scope.ts
 apps/admin/src/hooks/use-permissions.ts
 apps/admin/src/hooks/use-privileged-session.ts
+apps/admin/src/hooks/use-record.ts
 apps/admin/src/hooks/use-sensitive-action.ts
 apps/admin/src/lib/access.ts
 apps/admin/src/lib/admin/context.ts
@@ -423,6 +468,7 @@ apps/admin/src/lib/auth/session.ts
 apps/admin/src/lib/authorization/capabilities.ts
 apps/admin/src/lib/authorization/permissions.ts
 apps/admin/src/lib/authorization/require-permission.ts
+apps/admin/src/lib/format.ts
 apps/admin/src/lib/query/query-client.ts
 apps/admin/src/lib/query/query-scope.ts
 apps/admin/src/lib/routes/index.ts
@@ -438,10 +484,12 @@ apps/admin/src/providers/query-provider.tsx
 apps/admin/src/styles/.gitkeep
 apps/admin/src/types/.gitkeep
 apps/admin/tests/components/audit-log-table.test.tsx
+apps/admin/tests/components/details.test.tsx
 apps/admin/tests/components/directories.test.tsx
 apps/admin/tests/components/feature-flag-change-dialog.test.tsx
 apps/admin/tests/components/oversight-scope-selector.test.tsx
 apps/admin/tests/components/permission-boundary.test.tsx
+apps/admin/tests/components/permissions.test.tsx
 apps/admin/tests/components/policy-publication-dialog.test.tsx
 apps/admin/tests/components/reauthentication-dialog.test.tsx
 apps/admin/tests/components/role-assignment-dialog.test.tsx
@@ -602,11 +650,15 @@ apps/portal/src/features/consent/types/.gitkeep
 apps/portal/src/features/consultations/api/.gitkeep
 apps/portal/src/features/consultations/api/list-consultations.ts
 apps/portal/src/features/consultations/components/.gitkeep
+apps/portal/src/features/consultations/components/consultation-card.tsx
+apps/portal/src/features/consultations/components/consultation-list.tsx
+apps/portal/src/features/consultations/components/consultation-pagination.tsx
 apps/portal/src/features/consultations/hooks/.gitkeep
 apps/portal/src/features/consultations/index.ts
 apps/portal/src/features/consultations/schemas/.gitkeep
 apps/portal/src/features/consultations/schemas/consultation-list.ts
 apps/portal/src/features/consultations/types/.gitkeep
+apps/portal/src/features/consultations/utils/parse-page-number.ts
 apps/portal/src/features/dashboard/api/.gitkeep
 apps/portal/src/features/dashboard/components/.gitkeep
 apps/portal/src/features/dashboard/hooks/.gitkeep
@@ -730,6 +782,7 @@ apps/portal/src/types/.gitkeep
 apps/portal/tests/components/.gitkeep
 apps/portal/tests/integration/.gitkeep
 apps/portal/tests/unit/config-navigation.test.ts
+apps/portal/tests/unit/consultation-page-number.test.ts
 apps/portal/tests/unit/query-keys.test.ts
 apps/portal/tsconfig.json
 apps/portal/vitest.config.ts
@@ -938,6 +991,8 @@ apps/provider/src/features/settings/schemas/.gitkeep
 apps/provider/src/features/settings/types/.gitkeep
 apps/provider/src/features/workspace/api/.gitkeep
 apps/provider/src/features/workspace/components/.gitkeep
+apps/provider/src/features/workspace/components/workspace-card.tsx
+apps/provider/src/features/workspace/components/workspace-list.tsx
 apps/provider/src/features/workspace/hooks/.gitkeep
 apps/provider/src/features/workspace/index.ts
 apps/provider/src/features/workspace/schemas/.gitkeep
@@ -2281,6 +2336,8 @@ services/api/app/Modules/PersonalHealth/HealthTimeline/module-plan.json
 services/api/app/Modules/Platform/Audit/Actions/ExportAuditTrail.php
 services/api/app/Modules/Platform/Audit/Actions/RecordAuditEvent.php
 services/api/app/Modules/Platform/Audit/Contracts/AuditLogger.php
+services/api/app/Modules/Platform/Audit/Contracts/ClinicalAccessEvent.php
+services/api/app/Modules/Platform/Audit/Contracts/FinancialEvent.php
 services/api/app/Modules/Platform/Audit/Controllers/AuditController.php
 services/api/app/Modules/Platform/Audit/Controllers/AuditLogController.php
 services/api/app/Modules/Platform/Audit/Controllers/SecurityEventController.php
@@ -2369,10 +2426,12 @@ services/api/app/Modules/Platform/Authorization/Actions/RevokeTemporaryAccess.ph
 services/api/app/Modules/Platform/Authorization/Actions/TerminateBreakGlassAccess.php
 services/api/app/Modules/Platform/Authorization/Contracts/AuthorizationServiceContract.php
 services/api/app/Modules/Platform/Authorization/Contracts/CredentialStatusReader.php
+services/api/app/Modules/Platform/Authorization/Controllers/BreakGlassAccessController.php
 services/api/app/Modules/Platform/Authorization/Controllers/CapabilityController.php
 services/api/app/Modules/Platform/Authorization/Controllers/PermissionController.php
 services/api/app/Modules/Platform/Authorization/Controllers/RoleAssignmentController.php
 services/api/app/Modules/Platform/Authorization/Controllers/RoleController.php
+services/api/app/Modules/Platform/Authorization/Controllers/TemporaryAccessController.php
 services/api/app/Modules/Platform/Authorization/Enums/AccessGrantStatus.php
 services/api/app/Modules/Platform/Authorization/Enums/AccessScope.php
 services/api/app/Modules/Platform/Authorization/Events/BreakGlassAccessGranted.php
@@ -2398,6 +2457,7 @@ services/api/app/Modules/Platform/Authorization/Policies/RoleAssignmentPolicy.ph
 services/api/app/Modules/Platform/Authorization/Policies/RolePolicy.php
 services/api/app/Modules/Platform/Authorization/Providers/AccessControlServiceProvider.php
 services/api/app/Modules/Platform/Authorization/Requests/AssignRoleRequest.php
+services/api/app/Modules/Platform/Authorization/Requests/GrantTemporaryAccessRequest.php
 services/api/app/Modules/Platform/Authorization/Requests/RequestBreakGlassAccessRequest.php
 services/api/app/Modules/Platform/Authorization/Requests/StoreRoleRequest.php
 services/api/app/Modules/Platform/Authorization/Requests/UpdateRoleRequest.php
@@ -2405,6 +2465,7 @@ services/api/app/Modules/Platform/Authorization/Resources/BreakGlassAccessResour
 services/api/app/Modules/Platform/Authorization/Resources/PermissionResource.php
 services/api/app/Modules/Platform/Authorization/Resources/RoleAssignmentResource.php
 services/api/app/Modules/Platform/Authorization/Resources/RoleResource.php
+services/api/app/Modules/Platform/Authorization/Resources/TemporaryAccessGrantResource.php
 services/api/app/Modules/Platform/Authorization/Services/AuthorityLock.php
 services/api/app/Modules/Platform/Authorization/Services/AuthorizationService.php
 services/api/app/Modules/Platform/Authorization/Services/BreakGlassAccessService.php
@@ -2615,6 +2676,7 @@ services/api/app/Providers/FeatureServiceProvider.php
 services/api/app/Providers/FortifyServiceProvider.php
 services/api/app/Rules/PasswordBytes.php
 services/api/app/Shared/Concerns/BelongsToOrganization.php
+services/api/app/Shared/Concerns/TimeLimitedAccess.php
 services/api/app/Shared/Contracts/.gitkeep
 services/api/app/Shared/Contracts/Clock.php
 services/api/app/Shared/Exceptions/.gitkeep
@@ -2684,6 +2746,7 @@ services/api/database/migrations/2026_12_14_091249_create_private_object_writes_
 services/api/database/migrations/2026_12_14_150937_enforce_platform_evidence_integrity.php
 services/api/database/migrations/2026_12_14_150944_add_pending_email_to_users.php
 services/api/database/migrations/2026_12_14_150953_create_membership_invitations_table.php
+services/api/database/migrations/2026_12_15_000001_create_platform_access_tables.php
 services/api/database/neon-roles.sql
 services/api/database/neon-runtime-check.sql
 services/api/database/runtime-grants.sql
@@ -2747,10 +2810,12 @@ services/api/tests/Feature/AccessControl/BreakGlassAccessTest.php
 services/api/tests/Feature/AccessControl/ContextualAuthorizationTest.php
 services/api/tests/Feature/AccessControl/README.planned.md
 services/api/tests/Feature/AccessControl/RoleAssignmentTest.php
+services/api/tests/Feature/AccessControl/RolePermissionTest.php
 services/api/tests/Feature/AccessControl/TemporaryAccessTest.php
 services/api/tests/Feature/Administration/PlatformAdministrationTest.php
 services/api/tests/Feature/Analytics/README.planned.md
 services/api/tests/Feature/Analytics/ReportAccessTest.php
+services/api/tests/Feature/Audit/AuditHistoryTest.php
 services/api/tests/Feature/Audit/AuditIntegrityTest.php
 services/api/tests/Feature/Audit/AuditTrailTest.php
 services/api/tests/Feature/Audit/README.planned.md
@@ -2800,6 +2865,7 @@ services/api/tests/Feature/Identity/AccountLifecycleTest.php
 services/api/tests/Feature/Identity/AccountRecoveryTest.php
 services/api/tests/Feature/Identity/AuthenticationTest.php
 services/api/tests/Feature/Identity/MultiFactorAuthenticationTest.php
+services/api/tests/Feature/Identity/PersonReconciliationTest.php
 services/api/tests/Feature/Identity/README.planned.md
 services/api/tests/Feature/Identity/SessionRevocationTest.php
 services/api/tests/Feature/Integration/README.planned.md
@@ -2854,6 +2920,7 @@ services/api/tests/Feature/Security/RateLimitTest.php
 services/api/tests/Feature/Security/SecurityHeadersTest.php
 services/api/tests/Feature/Security/SensitiveDataExposureTest.php
 services/api/tests/Feature/Security/SensitiveDataLoggingTest.php
+services/api/tests/Feature/Security/SignInMonitoringTest.php
 services/api/tests/Feature/Security/TenantIsolationTest.php
 services/api/tests/Feature/Security/WebhookSignatureTest.php
 services/api/tests/Feature/Storage/DocumentStorageTest.php
@@ -2863,6 +2930,7 @@ services/api/tests/Feature/Supply/ConcurrentStockReservationTest.php
 services/api/tests/Feature/Supply/InventoryRecallTest.php
 services/api/tests/Feature/Supply/InventoryTransactionTest.php
 services/api/tests/Feature/Supply/README.planned.md
+services/api/tests/Feature/Support/PlatformScenario.php
 services/api/tests/Feature/Support/README.planned.md
 services/api/tests/Feature/Support/SupportTicketTest.php
 services/api/tests/Feature/Workforce/README.planned.md

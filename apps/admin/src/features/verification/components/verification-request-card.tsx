@@ -8,8 +8,8 @@ import {
   CardTitle,
 } from "@swastholink/ui/components/card"
 import type { ReactNode } from "react"
+import { readable } from "@/lib/format"
 import { statusLabels } from "../constants"
-import { readable } from "../utils/format"
 import { VerificationRequestDetails } from "./verification-request-details"
 
 function statusVariant(status: AccountVerificationRequest["status"]) {

@@ -54,3 +54,55 @@ test("pages stay server components", () => {
     []
   )
 })
+
+test("feature files sit in a known folder and carry its name", () => {
+  const folders = {
+    api: /^[a-z0-9-]+\.ts$/,
+    components: /^[a-z0-9-]+\.tsx$/,
+    hooks: /^use-[a-z0-9-]+\.ts$/,
+    schemas: /^[a-z0-9-]+\.ts$/,
+    types: /^[a-z0-9-]+\.ts$/,
+    utils: /^[a-z0-9-]+\.ts$/,
+  }
+  assert.deepEqual(
+    breaking(({ path }) => {
+      const file = path.match(/\/src\/features\/[^/]+\/(.+)$/)?.[1]
+      if (!file || file === "index.ts" || file === "constants.ts") return false
+      const [folder, ...name] = file.split("/")
+      return !folders[folder]?.test(name.join("/"))
+    }),
+    []
+  )
+})
+
+test("a feature's index never exposes its api/ or schemas/", () => {
+  assert.deepEqual(
+    breaking(
+      ({ path, code }) =>
+        /\/src\/features\/[^/]+\/index\.ts$/.test(path) &&
+        /["']\.\/(api|schemas)\//.test(code)
+    ),
+    []
+  )
+})
+
+test("api/ holds requests only, without React", () => {
+  assert.deepEqual(
+    breaking(
+      ({ path, code }) =>
+        /\/src\/features\/[^/]+\/api\//.test(path) &&
+        /from\s+["'](react|\.\.\/(components|hooks)\/[^"']+)["']/.test(code)
+    ),
+    []
+  )
+})
+
+test("cards and rows show data and never request it", () => {
+  assert.deepEqual(
+    breaking(
+      ({ path, code }) =>
+        /-(card|row)\.tsx$/.test(path) && /["']\.\.\/api\//.test(code)
+    ),
+    []
+  )
+})

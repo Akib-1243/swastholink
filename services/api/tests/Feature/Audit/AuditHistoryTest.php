@@ -11,6 +11,7 @@ use App\Modules\Platform\Audit\Models\AuditLog;
 use App\Modules\Platform\Audit\Services\AuditIntegrityService;
 use App\Modules\Platform\Identity\Notifications\SecurityAlertNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\WithConsoleEvents;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Tests\Feature\Support\PlatformScenario;
@@ -18,7 +19,7 @@ use Tests\TestCase;
 
 final class AuditHistoryTest extends TestCase
 {
-    use PlatformScenario, RefreshDatabase;
+    use PlatformScenario, RefreshDatabase, WithConsoleEvents;
 
     protected function setUp(): void
     {

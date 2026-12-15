@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Identity;
 
+use App\Modules\Platform\Identity\Models\Person;
 use App\Modules\Platform\Identity\Models\User;
 use App\Modules\Platform\Identity\Notifications\SecurityAlertNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -32,7 +33,7 @@ final class PersonReconciliationTest extends TestCase
         $this->assertSame(2, $duplicate->fresh()->session_epoch);
         $this->assertDatabaseHas('audit_events', ['action' => 'identity.reconcile', 'target_id' => (string) $this->member->id]);
         $this->assertDatabaseHas('audit_events', ['action' => 'account.close', 'target_id' => (string) $duplicate->id]);
-        Notification::assertSentTo($duplicate, SecurityAlertNotification::class);
+        Notification::assertSentTo(Person::query()->findOrFail($duplicate->id), SecurityAlertNotification::class);
     }
 
     public function test_accounts_with_something_to_lose_are_never_closed(): void

@@ -1,5 +1,9 @@
 import { clampPageSize } from "@swastholink/contracts"
-import type { AccountOrganization, OffsetPage } from "@swastholink/contracts"
+import type {
+  AccountOrganization,
+  OffsetPage,
+  OrganizationDepartment,
+} from "@swastholink/contracts"
 import { updateOrganizationInputSchema } from "@swastholink/contracts/schemas/platform"
 import type { CsrfHelper } from "../../transport/csrf"
 import type { Transport } from "../../transport/fetch"
@@ -19,6 +23,51 @@ export function createPlatformOrganizationsEndpoints(
     getById(id: string): Promise<AccountOrganization> {
       return transport.get<AccountOrganization>(
         `/api/v1/platform/organizations/${encodeURIComponent(id)}`
+      )
+    },
+
+    departments(id: string) {
+      return transport.get<{ data: readonly OrganizationDepartment[] }>(
+        `/api/v1/platform/organizations/${encodeURIComponent(id)}/departments`
+      )
+    },
+
+    createDepartment(
+      id: string,
+      body: { name: string; code: string }
+    ): Promise<OrganizationDepartment> {
+      return csrf.withCsrf((token) =>
+        transport.post<OrganizationDepartment>(
+          `/api/v1/platform/organizations/${encodeURIComponent(id)}/departments`,
+          { headers: { "X-CSRF-TOKEN": token }, body }
+        )
+      )
+    },
+
+    updateDepartment(
+      id: string,
+      departmentId: string,
+      body: Partial<Pick<OrganizationDepartment, "name" | "code" | "status">>
+    ): Promise<OrganizationDepartment> {
+      return csrf.withCsrf((token) =>
+        transport.patch<OrganizationDepartment>(
+          `/api/v1/platform/organizations/${encodeURIComponent(id)}/departments/${encodeURIComponent(departmentId)}`,
+          { headers: { "X-CSRF-TOKEN": token }, body }
+        )
+      )
+    },
+
+    /** The caller becomes an ordinary member of every workspace they hand over. */
+    transfer(
+      id: string,
+      userId: string,
+      reasonCode: string
+    ): Promise<AccountOrganization> {
+      return csrf.withCsrf((token) =>
+        transport.post<AccountOrganization>(
+          `/api/v1/platform/organizations/${encodeURIComponent(id)}/transfer`,
+          { headers: { "X-CSRF-TOKEN": token }, body: { userId, reasonCode } }
+        )
       )
     },
 

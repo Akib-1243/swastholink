@@ -2,11 +2,15 @@ import type {
   AccountIdentity,
   AccountMembershipItem,
   AccountOrganization,
+  AccountPersonDetails,
   AccountRoleAssignment,
   AccountWorkspace,
+  EmergencyAccess,
   OffsetPage,
   OrganizationDirectoryDetails,
   OrganizationDirectoryItem,
+  RolePermissionCatalogue,
+  TemporaryAccess,
   WorkspaceInvitation,
 } from "@swastholink/contracts"
 import type { CsrfHelper } from "../../transport/csrf"
@@ -51,6 +55,52 @@ export function createGovernanceEndpoints(
       transport.get<{ data: readonly AccountRoleAssignment[] }>(
         "/api/v1/authorization/accounts/" + path(id) + "/roles"
       ),
+    permissions: () =>
+      transport.get<RolePermissionCatalogue>(
+        "/api/v1/authorization/permissions"
+      ),
+    person: (id: string) =>
+      transport.get<AccountPersonDetails>(
+        "/api/v1/identity/people/" + path(id)
+      ),
+    /** Closes the duplicate account. Nothing is copied from it. */
+    reconcilePerson: (id: string, duplicateAccountId: string) =>
+      post<AccountPersonDetails>("identity/people/" + path(id) + "/reconcile", {
+        duplicateAccountId,
+      }),
+    temporaryAccess: (workspaceId: string, page = 1) =>
+      transport.get<OffsetPage<TemporaryAccess>>(
+        "/api/v1/authorization/temporary-access",
+        {
+          query: { workspaceId, page },
+        }
+      ),
+    grantTemporaryAccess: (input: {
+      readonly workspaceId: string
+      readonly userId: string
+      readonly capabilityCode: "audit.read.workspace" | "workspace.manage"
+      readonly reasonCode: Reason
+      readonly durationHours: number
+    }) => post<TemporaryAccess>("authorization/temporary-access", input),
+    revokeTemporaryAccess: (id: string) =>
+      post<void>("authorization/temporary-access/" + path(id) + "/revoke", {}),
+    /** Emergency access answers 404 unless the server has it switched on. */
+    emergencyAccess: (workspaceId: string, page = 1) =>
+      transport.get<OffsetPage<EmergencyAccess>>(
+        "/api/v1/authorization/emergency-access",
+        {
+          query: { workspaceId, page },
+        }
+      ),
+    openEmergencyAccess: (input: {
+      readonly workspaceId: string
+      readonly reasonCode:
+        "life_threatening" | "patient_unresponsive" | "consent_unavailable"
+      readonly justification: string
+      readonly durationMinutes: number
+    }) => post<EmergencyAccess>("authorization/emergency-access", input),
+    endEmergencyAccess: (id: string) =>
+      post<void>("authorization/emergency-access/" + path(id) + "/end", {}),
     organizations: (page = 1, filters: DirectoryFilters = {}) =>
       transport.get<OffsetPage<OrganizationDirectoryItem>>(
         "/api/v1/platform/organization-directory",
