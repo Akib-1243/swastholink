@@ -26,7 +26,7 @@ auth/src/{identity,session,guards,redirects,server,client,index.ts}
 permissions/src/{roles,capabilities,helpers,components,index.ts}
 ```
 
-Create files on demand. Endpoint folders mirror 13 API domains; no empty wrapper merely to match a module. Validate data at trust boundaries. Use native fetch, AbortSignal, bounded timeout, explicit error normalization, injected request-scoped credentials. Never store credentials in singleton. Server-only modules must not be reachable from root browser exports. Keep TanStack Query keys/cache in app feature layer. Optional frontend services orchestrate actual multi-step workflows, not duplicate endpoint wrappers. Filters/sort/page serialize allowlisted values; database sorting is Laravel's job.
+Create files on demand. Endpoint folders mirror 19 API domains; no empty wrapper merely to match a module. Validate data at trust boundaries. Use native fetch, AbortSignal, bounded timeout, explicit error normalization, injected request-scoped credentials. Never store credentials in singleton. Server-only modules must not be reachable from root browser exports. Keep TanStack Query keys/cache in app feature layer. Optional frontend services orchestrate actual multi-step workflows, not duplicate endpoint wrappers. Filters/sort/page serialize allowlisted values; database sorting is Laravel's job.
 
 ## Verification
 
