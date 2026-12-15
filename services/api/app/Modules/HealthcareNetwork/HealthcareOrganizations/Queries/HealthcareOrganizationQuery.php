@@ -28,7 +28,7 @@ final class HealthcareOrganizationQuery
             $query->whereIn('organization_id', $names);
         }
 
-        return $query->with('organization')
+        return $query->with('organization.workspaces')
             ->orderBy(Organization::query()->select('name')->whereColumn('organizations.id', 'healthcare_organizations.organization_id'))
             ->orderBy('id')->paginate($perPage);
     }

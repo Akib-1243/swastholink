@@ -5,10 +5,8 @@ declare(strict_types=1);
 namespace App\Modules\HealthcareAccess\HealthcarePackages\Queries;
 
 use App\Modules\HealthcareAccess\HealthcarePackages\Models\HealthcarePackage;
-use App\Modules\HealthcareNetwork\HealthcareOrganizations\Queries\HealthcareOrganizationQuery;
-use App\Modules\HealthcareNetwork\Professionals\Queries\VerifiedProfessionalQuery;
+use App\Modules\HealthcareNetwork\HealthcareOrganizations\Queries\ProviderWorkspaceQuery;
 use App\Modules\Platform\Identity\Models\User;
-use App\Modules\Platform\Workspaces\Models\Workspace;
 use App\Shared\Support\SearchTerm;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -18,10 +16,7 @@ final class HealthcarePackageQuery
 {
     public const array DETAILS = ['items.service', 'items.test', 'workspace.organization.healthcareOrganization', 'workspace.owner.professional'];
 
-    public function __construct(
-        private HealthcareOrganizationQuery $organizations,
-        private VerifiedProfessionalQuery $professionals,
-    ) {}
+    public function __construct(private ProviderWorkspaceQuery $providers) {}
 
     /**
      * @param  array{search?: string|null, workspaceId?: string|null, publicationStatus?: string|null}  $filters
@@ -55,19 +50,6 @@ final class HealthcarePackageQuery
     public function published(): Builder
     {
         return HealthcarePackage::query()->where('publication_status', 'published')
-            ->whereIn('workspace_id', $this->reviewedWorkspaces()->select('id'));
-    }
-
-    /**
-     * Workspaces of an approved organization, or the practice of an approved professional.
-     *
-     * @return Builder<Workspace>
-     */
-    public function reviewedWorkspaces(): Builder
-    {
-        return Workspace::query()->where('status', 'active')->where(fn ($q) => $q
-            ->whereIn('organization_id', $this->organizations->published()->select('organization_id'))
-            ->orWhere(fn ($practice) => $practice->whereNull('organization_id')
-                ->whereIn('owner_user_id', $this->professionals->published()->select('user_id'))));
+            ->whereIn('workspace_id', $this->providers->reviewed()->select('id'));
     }
 }

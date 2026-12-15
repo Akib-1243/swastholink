@@ -21,10 +21,6 @@ final class PatientEnrollmentController
     {
         /** @var User $user */
         $user = $request->user();
-        if (! $user->hasVerifiedEmail()) {
-            abort(403, 'Email verification is required before enrolling.');
-        }
-
         /** @var array{displayName: string, birthDate?: string|null, administrativeGender?: string|null} $validated */
         $validated = $request->validated();
         $patient = $this->enrollment->enroll($user, $validated);

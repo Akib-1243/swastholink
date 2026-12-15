@@ -2,12 +2,28 @@
 
 use App\Modules\HealthcareNetwork\HealthcareFacilities\Controllers\FacilityController;
 use App\Modules\HealthcareNetwork\HealthcareOrganizations\Controllers\ProviderProfileController;
+use App\Modules\HealthcareNetwork\PatientConnections\Controllers\ConnectionController;
+use App\Modules\HealthcareNetwork\Patients\Controllers\PatientController;
 use App\Modules\HealthcareNetwork\ProfessionalCredentials\Controllers\CredentialController;
 use App\Modules\HealthcareNetwork\Professionals\Controllers\ProfessionalController;
 use App\Modules\HealthcareNetwork\Specialties\Controllers\SpecialtyController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth:web', 'account.active', 'throttle:api'])->whereUuid('id')->group(function (): void {
+    Route::get('/patients', [PatientController::class, 'index']);
+    Route::get('/patients/{id}', [PatientController::class, 'show']);
+    Route::post('/patients', [PatientController::class, 'store'])->middleware('transactional');
+    Route::patch('/patients/{id}', [PatientController::class, 'update'])->middleware('transactional');
+
+    Route::get('/patient-connections', [ConnectionController::class, 'index']);
+    Route::get('/patient-connections/{id}', [ConnectionController::class, 'show']);
+    Route::middleware('transactional')->group(function (): void {
+        Route::post('/patient-connections', [ConnectionController::class, 'store']);
+        Route::post('/patient-connections/{id}/accept', [ConnectionController::class, 'accept']);
+        Route::post('/patient-connections/{id}/reject', [ConnectionController::class, 'reject']);
+        Route::post('/patient-connections/{id}/disconnect', [ConnectionController::class, 'disconnect']);
+    });
+
     Route::get('/specialties', [SpecialtyController::class, 'index']);
     Route::get('/specialties/{id}', [SpecialtyController::class, 'show']);
     Route::post('/specialties', [SpecialtyController::class, 'store'])->middleware(['fresh', 'transactional']);

@@ -263,6 +263,8 @@ Common columns and rules apply to every table; not repeated in each dictionary. 
 
 | Specialties | `specialties`, `professional_specialties` |
 
+**Implemented differences** (migration `2026_12_15_000004`): `patients` and `patient_records` have a `version`. `consent_grants` also keeps `requested_by`, its `grantor_user_id` is empty until the patient agrees, and `valid_until` is required. `patient_record_amendments` is an extra table that keeps the earlier values of a corrected record. `consent_events` and `patient_record_amendments` are append only. `patient_relationships` is not created yet; it belongs to the family step.
+
 #### `patients` — Patients (MVP)
 
 | Column                  | PostgreSQL type | Nullable | Reference / rule                                   |

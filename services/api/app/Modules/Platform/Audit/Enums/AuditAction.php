@@ -85,6 +85,18 @@ enum AuditAction: string
     case DiagnosticTestUpdate = 'diagnostic_test.update';
     case PackageCreate = 'package.create';
     case PackageUpdate = 'package.update';
+    case PatientCreate = 'patient.create';
+    case PatientUpdate = 'patient.update';
+    case ConnectionRequest = 'connection.request';
+    case ConnectionAccept = 'connection.accept';
+    case ConnectionReject = 'connection.reject';
+    case ConnectionEnd = 'connection.end';
+    case ConsentRequest = 'consent.request';
+    case ConsentGrant = 'consent.grant';
+    case ConsentDeny = 'consent.deny';
+    case ConsentRevoke = 'consent.revoke';
+    case ClinicalRecordCreate = 'clinical.record.create';
+    case ClinicalRecordAmend = 'clinical.record.amend';
 
     public function target(): string
     {
@@ -96,7 +108,9 @@ enum AuditAction: string
             self::OrganizationSuspend, self::OrganizationRestore, self::OrganizationUpdate, self::OrganizationTransfer, self::OrganizationCreate, self::OnboardingOrganization => 'organization',
             self::WorkspaceCreate, self::WorkspaceSuspend, self::WorkspaceRestore, self::WorkspaceUpdate => 'workspace',
             self::VerificationSubmit, self::VerificationApproved, self::VerificationRejected => 'verification_request',
-            self::OnboardingPatient => 'patient',
+            self::OnboardingPatient, self::PatientCreate, self::PatientUpdate => 'patient',
+            self::ConnectionRequest, self::ConnectionAccept, self::ConnectionReject, self::ConnectionEnd => 'patient_connection',
+            self::ConsentRequest, self::ConsentGrant, self::ConsentDeny, self::ConsentRevoke => 'consent',
             self::OnboardingProfessional, self::ProfessionalCreate, self::ProfessionalUpdate => 'professional',
             self::SpecialtyCreate, self::SpecialtyUpdate => 'specialty',
             self::CredentialCreate => 'professional_credential',
@@ -107,7 +121,7 @@ enum AuditAction: string
             self::PackageCreate, self::PackageUpdate => 'healthcare_package',
             self::AuthSessionRevoke => 'session',
             self::AuthDeviceRemove => 'device',
-            self::ClinicalRecordAccess => 'clinical_record',
+            self::ClinicalRecordAccess, self::ClinicalRecordCreate, self::ClinicalRecordAmend => 'clinical_record',
             self::DepartmentCreate, self::DepartmentUpdate => 'department',
             self::EmergencyAccessGrant, self::EmergencyAccessEnd => 'emergency_access',
             self::FinanceTransactionRecord => 'financial_transaction',

@@ -30,7 +30,7 @@ GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO :"runtime_role";
 -- Keep restrictions present in the existing local runtime grant script.
 REVOKE INSERT, UPDATE, DELETE ON TABLE roles, capabilities, role_capabilities, organization_memberships FROM :"runtime_role";
 REVOKE ALL ON TABLE migrations FROM :"runtime_role";
-REVOKE UPDATE, DELETE ON TABLE audit_events, audit_checkpoints FROM :"runtime_role";
+REVOKE UPDATE, DELETE ON TABLE audit_events, audit_checkpoints, consent_events, patient_record_amendments FROM :"runtime_role";
 COMMIT;
 -- Verify role memberships/ownership, absence of DDL privileges and exact grants.
 -- Reapply reviewed grants after new migrations, never from HTTP startup.

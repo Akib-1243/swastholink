@@ -54,6 +54,8 @@ export interface HealthcareOrganization {
   readonly organizationType: HealthcareOrganizationType
   readonly publicationStatus: PublicationStatus
   readonly version: number
+  /** What a patient connects to or shares records with. */
+  readonly workspaces: readonly { readonly id: string; readonly name: string }[]
 }
 
 export interface HealthcareFacility {

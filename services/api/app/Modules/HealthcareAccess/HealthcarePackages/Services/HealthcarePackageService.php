@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\HealthcareAccess\HealthcarePackages\Services;
 
 use App\Modules\HealthcareAccess\HealthcarePackages\Models\HealthcarePackage;
-use App\Modules\HealthcareAccess\HealthcarePackages\Queries\HealthcarePackageQuery;
+use App\Modules\HealthcareNetwork\HealthcareOrganizations\Queries\ProviderWorkspaceQuery;
 use App\Modules\Platform\Workspaces\Models\Workspace;
 use App\Shared\ValueObjects\Money;
 use Illuminate\Support\Str;
@@ -23,7 +23,7 @@ use Illuminate\Validation\ValidationException;
  */
 final class HealthcarePackageService
 {
-    public function __construct(private HealthcarePackageQuery $packages) {}
+    public function __construct(private ProviderWorkspaceQuery $providers) {}
 
     /**
      * @param  PackageInput  $data
@@ -53,7 +53,7 @@ final class HealthcarePackageService
     public function update(HealthcarePackage $package, int $version, array $data): void
     {
         abort_if(($data['publicationStatus'] ?? null) === 'published'
-            && ! $this->packages->reviewedWorkspaces()->whereKey($package->workspace_id)->exists(), 409,
+            && ! $this->providers->reviewed()->whereKey($package->workspace_id)->exists(), 409,
             'Packages can be published only after the provider is approved.');
 
         $package->changeAtVersion($version, $this->attributes($data));
