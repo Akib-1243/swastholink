@@ -17,4 +17,8 @@ export {
   type Transport,
   type TransportRequestOptions,
 } from "./transport/fetch"
-export type { EnrollProfessionalPayload } from "./endpoints/platform/identity"
+export type {
+  EnrollOrganizationPayload,
+  EnrollPatientPayload,
+  EnrollProfessionalPayload,
+} from "./endpoints/platform/identity"

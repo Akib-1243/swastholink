@@ -1,0 +1,61 @@
+import type { AccountVerificationRequest } from "@swastholink/contracts"
+import { Badge } from "@swastholink/ui/components/badge"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@swastholink/ui/components/card"
+import type { ReactNode } from "react"
+import { statusLabels } from "../constants"
+import { readable } from "../utils/format"
+import { VerificationRequestDetails } from "./verification-request-details"
+
+function statusVariant(status: AccountVerificationRequest["status"]) {
+  if (status === "approved") return "default"
+  return status === "rejected" ? "destructive" : "secondary"
+}
+
+export function VerificationRequestCard({
+  request,
+  actions,
+}: {
+  readonly request: AccountVerificationRequest
+  /** Shown only while the request is open and is not the reviewer's own. */
+  readonly actions: ReactNode
+}) {
+  const isOpen = request.status === "submitted"
+
+  return (
+    <Card>
+      <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <CardTitle className="text-base">{request.subjectName}</CardTitle>
+          {request.subjectCategory ? (
+            <CardDescription className="capitalize">
+              {readable(request.subjectCategory)}
+            </CardDescription>
+          ) : null}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge variant={statusVariant(request.status)}>
+            {statusLabels[request.status]}
+          </Badge>
+          {request.status === "approved" && !request.subjectVerified ? (
+            <Badge variant="outline">No longer verified</Badge>
+          ) : null}
+          {isOpen && request.requestedByMe ? (
+            <span className="text-sm text-muted-foreground">
+              Another reviewer must decide your own request.
+            </span>
+          ) : null}
+          {isOpen && !request.requestedByMe ? actions : null}
+        </div>
+      </CardHeader>
+      <CardContent>
+        <VerificationRequestDetails request={request} />
+      </CardContent>
+    </Card>
+  )
+}

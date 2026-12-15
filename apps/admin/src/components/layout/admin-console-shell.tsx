@@ -12,7 +12,7 @@ export function AdminConsoleShell({ children }: { children: ReactNode }) {
       <AdminSidebar />
       <SidebarInset>
         <AdminHeader />
-        <main className="min-w-0 flex-1">{children}</main>
+        <div className="min-w-0 flex-1">{children}</div>
       </SidebarInset>
     </SidebarProvider>
   )

@@ -1,0 +1,79 @@
+"use client"
+
+import { ButtonLink } from "@swastholink/ui/components/button"
+import { Container } from "@swastholink/ui/components/container"
+import { ErrorState } from "@swastholink/ui/components/error-state"
+import { PageHeader } from "@swastholink/ui/components/page-header"
+import { Skeleton } from "@swastholink/ui/components/skeleton"
+import { StatusBanner } from "@swastholink/ui/components/status-banner"
+import { accountPath, routes } from "@/lib/routes"
+import { useAccountSession } from "../hooks/use-account-session"
+import { ApplicationLinksCard } from "./application-links-card"
+import { ConfirmLinkCard } from "./confirm-link-card"
+import { IdentityStatusCard } from "./identity-status-card"
+
+export function AccountOverview() {
+  const { data: session, loading, error, reload } = useAccountSession()
+
+  if (loading) {
+    return (
+      <Container padding="none" className="max-w-5xl space-y-6">
+        <Skeleton className="h-10 w-64" />
+        <div className="grid gap-4 md:grid-cols-2">
+          <Skeleton className="h-44 w-full rounded-xl" />
+          <Skeleton className="h-44 w-full rounded-xl" />
+        </div>
+      </Container>
+    )
+  }
+
+  if (error || !session) {
+    return (
+      <Container padding="none" className="max-w-3xl">
+        <ErrorState
+          title="Unable to load overview"
+          description={error ?? "Your session could not be resolved."}
+          onRetry={reload}
+        />
+      </Container>
+    )
+  }
+
+  return (
+    <Container padding="none" className="max-w-5xl space-y-6">
+      <ConfirmLinkCard />
+      <PageHeader
+        title={`Welcome back, ${session.identity.name}`}
+        description="Manage your SwasthoLink identity, participations, workspaces, and security."
+        actions={
+          <ButtonLink
+            href={accountPath(routes.onboarding.accountType)}
+            size="sm"
+          >
+            Add participation
+          </ButtonLink>
+        }
+      />
+      {!session.identity.emailVerified ? (
+        <StatusBanner
+          tone="warning"
+          title="Email address not verified"
+          description="Verify your email to unlock full clinical and organization workflows."
+          action={
+            <ButtonLink
+              href={accountPath(routes.auth.verifyEmail)}
+              size="sm"
+              variant="outline"
+            >
+              Verify email
+            </ButtonLink>
+          }
+        />
+      ) : null}
+      <div className="grid gap-4 md:grid-cols-2">
+        <IdentityStatusCard identity={session.identity} />
+        <ApplicationLinksCard session={session} />
+      </div>
+    </Container>
+  )
+}

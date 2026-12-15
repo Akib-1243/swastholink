@@ -1,7 +1,7 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { routes } from "@/config/routes"
-import { listConsultations } from "@/features/consultations/api/list-consultations"
+import { listConsultations } from "@/features/consultations"
 import { requireAuth } from "@/lib/auth/require-auth"
 
 export const dynamic = "force-dynamic"

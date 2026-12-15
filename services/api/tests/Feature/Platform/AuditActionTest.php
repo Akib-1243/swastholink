@@ -27,8 +27,8 @@ final class AuditActionTest extends TestCase
         $actions = [];
 
         $files = array_merge(
-            glob(app_path('Modules/Platform/*/Controllers/*.php')) ?: [],
-            glob(app_path('Modules/Platform/*/Services/*.php')) ?: [],
+            glob(app_path('Modules/*/*/Controllers/*.php')) ?: [],
+            glob(app_path('Modules/*/*/Services/*.php')) ?: [],
         );
 
         foreach ($files as $file) {
@@ -44,7 +44,7 @@ final class AuditActionTest extends TestCase
         }
 
         // Audit events written directly through the model rather than the service.
-        foreach (glob(app_path('Modules/Platform/*/Services/*.php')) ?: [] as $file) {
+        foreach (glob(app_path('Modules/*/*/Services/*.php')) ?: [] as $file) {
             $source = (string) file_get_contents($file);
 
             if (preg_match_all("/'action'\s*=>\s*'([^']+)'/", $source, $matches) === 0) {

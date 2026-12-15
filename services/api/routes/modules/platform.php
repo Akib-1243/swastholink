@@ -1,5 +1,8 @@
 <?php
 
+use App\Modules\HealthcareNetwork\HealthcareOrganizations\Controllers\OrganizationEnrollmentController;
+use App\Modules\HealthcareNetwork\Patients\Controllers\PatientEnrollmentController;
+use App\Modules\HealthcareNetwork\Professionals\Controllers\ProfessionalEnrollmentController;
 use App\Modules\Platform\Audit\Controllers\AuditController;
 use App\Modules\Platform\Authentication\Controllers\AuthController;
 use App\Modules\Platform\Authentication\Controllers\EmailChangeController;
@@ -54,9 +57,9 @@ Route::middleware(['auth:web', 'account.active', 'throttle:api'])->group(functio
     Route::get('/identity/me', [AccountController::class, 'me']);
     Route::get('/identity/participations', [AccountController::class, 'participations']);
 
-    Route::post('/onboarding/patient', [AccountController::class, 'enrollPatient'])->middleware('idempotent');
-    Route::post('/onboarding/professional', [AccountController::class, 'enrollProfessional'])->middleware('idempotent');
-    Route::post('/onboarding/organization', [AccountController::class, 'enrollOrganization'])->middleware('idempotent');
+    Route::post('/onboarding/patient', [PatientEnrollmentController::class, 'store'])->middleware('idempotent');
+    Route::post('/onboarding/professional', [ProfessionalEnrollmentController::class, 'store'])->middleware('idempotent');
+    Route::post('/onboarding/organization', [OrganizationEnrollmentController::class, 'store'])->middleware('idempotent');
 
     Route::get('/authorization/capabilities', [CapabilityController::class, 'index']);
     Route::get('/authorization/workspaces/{workspaceId}/capabilities', [CapabilityController::class, 'forWorkspace']);

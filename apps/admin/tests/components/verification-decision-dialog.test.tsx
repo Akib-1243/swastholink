@@ -7,7 +7,7 @@ import {
 } from "@testing-library/react"
 import { ApiError } from "@swastholink/api-client"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
-import { VerificationReviewQueue } from "@/features/verification/components/verification-review-queue"
+import { VerificationReviewQueue } from "@/features/verification"
 
 const api = vi.hoisted(() => ({
   list: vi.fn(),
@@ -62,14 +62,7 @@ beforeEach(() => {
 afterEach(cleanup)
 
 function renderQueue(status?: "approved") {
-  render(
-    <VerificationReviewQueue
-      title="Professionals"
-      description="Review"
-      subjectType="professional"
-      status={status}
-    />
-  )
+  render(<VerificationReviewQueue subjectType="professional" status={status} />)
 }
 
 it("approves with the reason code the API accepts", async () => {
