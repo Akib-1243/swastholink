@@ -1,3 +1,6 @@
-export default function PatientHealthProfilePage() {
-  return null
+
+import { PatientHealthProfilePage } from "../../patient-pages"
+
+export default function Page() {
+  return <PatientHealthProfilePage />
 }

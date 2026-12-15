@@ -1,3 +1,5 @@
-export default function PrescriptionsPage() {
-  return null
+import { PrescriptionListPage } from "../prescription-diagnostics-pages"
+
+export default function Page() {
+  return <PrescriptionListPage />
 }

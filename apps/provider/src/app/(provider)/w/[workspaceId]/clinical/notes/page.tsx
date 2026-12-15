@@ -1,3 +1,5 @@
-export default function ClinicalNotesPage() {
-  return null
+import { ClinicalNotesPage } from "../clinical-pages"
+
+export default function Page() {
+  return <ClinicalNotesPage />
 }

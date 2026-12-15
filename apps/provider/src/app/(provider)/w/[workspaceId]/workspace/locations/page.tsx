@@ -1,3 +1,6 @@
-export default function WorkspaceLocationsPage() {
-  return null
+
+import { OrganizationLocationsPage } from "../organization-pages"
+
+export default function Page() {
+  return <OrganizationLocationsPage />
 }

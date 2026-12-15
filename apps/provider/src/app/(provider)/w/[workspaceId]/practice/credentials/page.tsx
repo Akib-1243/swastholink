@@ -1,3 +1,5 @@
-export default function PracticeCredentialsPage() {
-  return null
+import { PracticeCredentialsPage } from "../practice-pages"
+
+export default function Page() {
+  return <PracticeCredentialsPage />
 }

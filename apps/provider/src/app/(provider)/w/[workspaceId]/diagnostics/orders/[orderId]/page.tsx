@@ -1,3 +1,5 @@
-export default function DiagnosticOrderDetailPage() {
-  return null
+import { DiagnosticOrderDetailPage } from "../../../prescription-diagnostics-pages"
+
+export default function Page() {
+  return <DiagnosticOrderDetailPage />
 }

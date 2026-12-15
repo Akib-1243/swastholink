@@ -1,3 +1,5 @@
-export default function ClinicalAllergiesPage() {
-  return null
+import { ClinicalAllergiesPage } from "../clinical-pages"
+
+export default function Page() {
+  return <ClinicalAllergiesPage />
 }
