@@ -1,6 +1,6 @@
 # SwasthoLink — Engineering Instructions
 
-Treat this repository as the sole implementation authority. Read [README](README.md), [MVP scope](docs/product/MVP_SCOPE.md), [route registry](docs/api/MVP_ROUTES.md), [schema](docs/database/MVP_SCHEMA.md), [architecture decisions](docs/architecture/ARCHITECTURE_DECISIONS.md), [configuration](docs/development/CONFIGURATION.md), [deployment](docs/development/DEPLOYMENT_GUIDE.md), [authentication](docs/security/AUTHENTICATION.md), [implementation status](docs/mvp/IMPLEMENTATION_STATUS.md) and [verification report](docs/development/VERIFICATION_REPORT.md) as relevant. Source and actual tests distinguish implemented behavior from planned inventory.
+Treat this repository as the sole implementation authority. Read [README](README.md), [product requirements](docs/product/PRODUCT_REQUIREMENTS.md), [route registry](docs/api/ROUTE_REGISTRY.md), [schema](docs/database/DATABASE_SCHEMA.md), [feature workflow](docs/development/FEATURE_WORKFLOW.md), [feature tracker](docs/development/FEATURE_TRACKER.md), [development guide](docs/development/DEVELOPMENT_GUIDE.md), [architecture decisions](docs/architecture/ARCHITECTURE_DECISIONS.md), [configuration](docs/development/CONFIGURATION.md), [deployment](docs/development/DEPLOYMENT_GUIDE.md), [authentication](docs/security/AUTHENTICATION.md), [implementation status](docs/verification/IMPLEMENTATION_STATUS.md) and [open gaps](docs/verification/OPEN_GAPS.md) as relevant. The scope is the full product v1.0, not an MVP. Source and actual tests distinguish implemented behavior from planned inventory.
 
 ## Objective and architecture
 
@@ -8,12 +8,32 @@ KISS, YAGNI, Free-First. Five existing Next.js Vercel apps under `https://swasth
 
 ## Implementation rules
 
-- Audit actual routes, imports, migrations, contracts, tests and lockfiles before changing code. Preserve the 190 existing page files, six shared package directories, 13 Laravel domains/47 modules, eight AI feature groups and protected product registries. Counts represent inventory, not working business operations.
-- Work incrementally: implement authorization/database/API first, contracts/client/UI next, then integration tests. Preserve unrelated behavior. Do not replace working code with scaffolds or invent registered endpoints.
+- Audit actual routes, imports, migrations, contracts, tests and lockfiles before changing code. Preserve the 191 existing page files, six shared package directories, 13 Laravel domains/47 modules, eight AI feature groups and protected product registries. These may grow toward the v1.0 registers but must not shrink. Counts represent inventory, not working business operations.
+- Build one complete feature at a time and follow the [feature workflow](docs/development/FEATURE_WORKFLOW.md): small slice, docs, short plan, API contract, backend module, packages, frontend, full-flow test, docs update. Use its feature order and start from passing CI. Finish a feature before starting the next, and open existing files before calling them working; many contain only `PLANNED:`.
+- Work incrementally: agree on the contract, implement authorization/database/API first, client/UI next, then integration tests. Preserve unrelated behavior. Do not replace working code with scaffolds or invent registered endpoints.
 - Native-only candidate: use native Web rewrites and standard application authentication. The legacy shared origin credential has been removed. All upstreams must be treated as publicly reachable; never trust caller-supplied identity or client-address headers. Preserve route auth, CSRF, role/workspace/patient/consent checks, service authentication, rate limits and no-store behavior. Full direct-origin and browser tests are required before hosted release. Use synthetic data only; do not claim production readiness.
 - Use separate restricted database roles, verified TLS, controlled migrations, private storage, and authorized AI retrieval. FastAPI must not read arbitrary clinical tables. Do not enable AI until the actual end-to-end workflow and model are verified. Synthetic data only; no browser AI secrets, real clinical records, autonomous clinical decisions or public medical files.
 - Use the declared compatible toolchain and locked installs. Do not bypass tests, invent verification or remove product functionality to make builds pass. Update existing documentation wherever needed, not another hierarchy.
 - Report changed files, actual checks, failures, blockers and rollback. Only claim completion after all release gates pass. Keep secrets out of archives, logs and public build variables.
+
+## Code placement
+
+Follow the [development guide](docs/development/DEVELOPMENT_GUIDE.md) for templates.
+
+- Frontend: thin server `page.tsx` -> `apps/<app>/src/features/<feature>/` (`api`, `components`, `hooks`, `schemas`, `types`, `utils`, `index.ts`). Import a feature only through its `index.ts`.
+- App shell and navigation go in `apps/<app>/src/components/`. Generic UI without health logic goes in `packages/ui`.
+- Backend: `services/api/app/Modules/<Domain>/<Module>/`. Copy the pattern of `Privacy/ConsentManagement`. Use `ConsentEvaluationService` for patient record access; do not write a second consent check.
+- Laravel makes every access decision. The frontend only hides or shows controls.
+- Planned files and folders stay. Fill one only with its real job.
+
+## Working rules for agents
+
+- Check the branch and `git status` first. Other people and tools may be editing the same files.
+- Before coding a slice, show the filled plan from the feature workflow. Ask when a business, clinical or access rule is missing.
+- Change only the files the task needs, and format only those files.
+- Commit, push, discard or delete work only when the user asks.
+- If your own changes disappear, find out why and ask before writing them again.
+- Say which checks ran, which failed and which were not run.
 
 ## Neon database baseline
 

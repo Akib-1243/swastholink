@@ -38,7 +38,7 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 ## HealthPassport
 
 Implementation boundary: `services/api/app/Modules/PersonalHealth/HealthPassport`.
-Owned table definitions: No dedicated table identified; confirm projection/dependency ownership.
+Owned table definitions: health_passports (SL-DB-257), health_passport_records (SL-DB-258)
 
 | Operation ID | Method/path                                                  | Purpose         |
 | ------------ | ------------------------------------------------------------ | --------------- |
@@ -50,7 +50,7 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 ## HealthMonitoring
 
 Implementation boundary: `services/api/app/Modules/PersonalHealth/HealthMonitoring`.
-Owned table definitions: health_monitoring_plans (SL-DB-036)
+Owned table definitions: health_monitoring_plans (SL-DB-036), health_measurements (SL-DB-259)
 
 | Operation ID | Method/path                                          | Purpose             |
 | ------------ | ---------------------------------------------------- | ------------------- |

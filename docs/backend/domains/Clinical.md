@@ -5,7 +5,7 @@ Source-derived ownership and route inventory; candidate persistence, DTOs and ac
 ## PatientRecords
 
 Implementation boundary: `services/api/app/Modules/Clinical/PatientRecords`.
-Owned table definitions: patient_records (SL-DB-039)
+Owned table definitions: patient_records (SL-DB-039), patient_record_amendments (SL-DB-260)
 
 | Operation ID | Method/path                                    | Purpose                          |
 | ------------ | ---------------------------------------------- | -------------------------------- |

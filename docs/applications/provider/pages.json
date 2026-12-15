@@ -29,7 +29,7 @@
     "integration": "Owning module from route registry; finalize exact operation mapping before coding.",
     "acceptance": "authorized navigation and action succeed with real API data; denied, empty, loading, validation, conflict and failure states verified; keyboard/mobile access; audit consequential writes.",
     "explicit_text_matches": [],
-    "candidate_read_operations": ["SL-API-029", "SL-API-030"],
+    "candidate_read_operations": ["SL-API-765", "SL-API-030"],
     "binding_status": "REVIEW_REQUIRED",
     "field_status": "SOURCE_CANDIDATE_ONLY"
   },

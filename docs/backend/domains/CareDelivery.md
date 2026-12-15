@@ -21,7 +21,7 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 ## Scheduling
 
 Implementation boundary: `services/api/app/Modules/CareDelivery/Scheduling`.
-Owned table definitions: schedules (SL-DB-051), schedule_slots (SL-DB-052)
+Owned table definitions: schedules (SL-DB-051), schedule_slots (SL-DB-052), schedule_rules (SL-DB-261), schedule_exceptions (SL-DB-262)
 
 | Operation ID | Method/path                        | Purpose                           |
 | ------------ | ---------------------------------- | --------------------------------- |

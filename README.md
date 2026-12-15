@@ -44,7 +44,7 @@ around that patient.
 
 ## Repository status
 
-See the [verification report](docs/development/VERIFICATION_REPORT.md) for the current local verification scope and release blockers.
+See the [implementation status](docs/verification/IMPLEMENTATION_STATUS.md) and [open gaps](docs/verification/OPEN_GAPS.md) for what is verified and what still blocks a release.
 
 This repository is a structural monorepo for a multi-application healthcare
 platform. It includes the public web experience, account and patient portals,
@@ -169,15 +169,15 @@ Use the [deployment guide](docs/development/DEPLOYMENT_GUIDE.md) for Neon, R2, R
 
 ## Documentation
 
-| Topic         | Guide                                                                                                           |
-| ------------- | --------------------------------------------------------------------------------------------------------------- |
-| Product       | [MVP scope](docs/product/MVP_SCOPE.md)                                                                          |
-| Architecture  | [System architecture](docs/architecture/SYSTEM_ARCHITECTURE.md)                                                 |
-| Development   | [Local development](docs/development/DEVELOPMENT_GUIDE.md) · [Configuration](docs/development/CONFIGURATION.md) |
-| Deployment    | [Hosting and setup](docs/development/DEPLOYMENT_GUIDE.md)                                                       |
-| Security      | [Authentication](docs/security/AUTHENTICATION.md) · [Security and privacy](docs/security/SECURITY_PRIVACY.md)   |
-| Release       | [Status](docs/mvp/IMPLEMENTATION_STATUS.md) · [Acceptance](docs/mvp/MVP_ACCEPTANCE_CRITERIA.md)                 |
-| All documents | [Documentation index](docs/README.md)                                                                           |
+| Topic         | Guide                                                                                                                                                                                                                               |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Product       | [Product requirements](docs/product/PRODUCT_REQUIREMENTS.md)                                                                                                                                                                        |
+| Architecture  | [System architecture](docs/architecture/SYSTEM_ARCHITECTURE.md)                                                                                                                                                                     |
+| Development   | [Feature tracker](docs/development/FEATURE_TRACKER.md) · [Feature workflow](docs/development/FEATURE_WORKFLOW.md) · [Local development](docs/development/DEVELOPMENT_GUIDE.md) · [Configuration](docs/development/CONFIGURATION.md) |
+| Deployment    | [Hosting and setup](docs/development/DEPLOYMENT_GUIDE.md)                                                                                                                                                                           |
+| Security      | [Authentication](docs/security/AUTHENTICATION.md) · [Security and privacy](docs/security/SECURITY_PRIVACY.md)                                                                                                                       |
+| Release       | [Status](docs/verification/IMPLEMENTATION_STATUS.md) · [Acceptance](docs/development/PRODUCT_ACCEPTANCE.md)                                                                                                                         |
+| All documents | [Documentation index](docs/README.md)                                                                                                                                                                                               |
 
 ## Safety and license
 

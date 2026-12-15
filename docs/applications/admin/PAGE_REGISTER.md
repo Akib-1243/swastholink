@@ -66,7 +66,7 @@ Source-derived page requirements remain in [application specification](../ADMIN_
 | SL-PG-ADMIN-060 | `/admin/organizations/rejected`         | Unresolved; static or API decision required                                                                                                    |
 | SL-PG-ADMIN-061 | `/admin/organizations/verification`     | Unresolved; static or API decision required                                                                                                    |
 | SL-PG-ADMIN-062 | `/admin/organizations/verified`         | Unresolved; static or API decision required                                                                                                    |
-| SL-PG-ADMIN-063 | `/admin/platform`                       | SL-API-013, SL-API-014, SL-API-017, SL-API-018, SL-API-021, SL-API-022, SL-API-029, SL-API-030, SL-API-037, SL-API-038, SL-API-039, SL-API-040 |
+| SL-PG-ADMIN-063 | `/admin/platform`                       | SL-API-013, SL-API-014, SL-API-728, SL-API-732, SL-API-021, SL-API-022, SL-API-765, SL-API-030, SL-API-037, SL-API-038, SL-API-039, SL-API-040 |
 | SL-PG-ADMIN-064 | `/admin/platform/applications`          | Unresolved; static or API decision required                                                                                                    |
 | SL-PG-ADMIN-065 | `/admin/platform/configuration`         | SL-API-039, SL-API-040                                                                                                                         |
 | SL-PG-ADMIN-066 | `/admin/platform/features`              | Unresolved; static or API decision required                                                                                                    |
@@ -105,5 +105,5 @@ Source-derived page requirements remain in [application specification](../ADMIN_
 | SL-PG-ADMIN-099 | `/admin/users`                          | Unresolved; static or API decision required                                                                                                    |
 | SL-PG-ADMIN-100 | `/admin/users/[userId]`                 | Unresolved; static or API decision required                                                                                                    |
 | SL-PG-ADMIN-101 | `/admin/users/identities`               | Unresolved; static or API decision required                                                                                                    |
-| SL-PG-ADMIN-102 | `/admin/users/participation`            | SL-API-017, SL-API-018                                                                                                                         |
+| SL-PG-ADMIN-102 | `/admin/users/participation`            | SL-API-728, SL-API-732                                                                                                                         |
 | SL-PG-ADMIN-103 | `/admin/users/verification`             | Unresolved; static or API decision required                                                                                                    |

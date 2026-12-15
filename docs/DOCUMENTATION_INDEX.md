@@ -66,6 +66,8 @@
 - [development/DEPLOYMENT_GUIDE.md](development/DEPLOYMENT_GUIDE.md)
 - [development/DEVELOPMENT_GUIDE.md](development/DEVELOPMENT_GUIDE.md)
 - [development/DEVELOPMENT_ROADMAP.md](development/DEVELOPMENT_ROADMAP.md)
+- [development/FEATURE_TRACKER.md](development/FEATURE_TRACKER.md)
+- [development/FEATURE_WORKFLOW.md](development/FEATURE_WORKFLOW.md)
 - [development/PRODUCTION_OPERATIONS.md](development/PRODUCTION_OPERATIONS.md)
 - [development/PRODUCT_ACCEPTANCE.md](development/PRODUCT_ACCEPTANCE.md)
 - [development/TESTING_STRATEGY.md](development/TESTING_STRATEGY.md)
@@ -109,4 +111,3 @@
 - [verification/OPEN_GAPS.md](verification/OPEN_GAPS.md)
 - [verification/SOURCE_EVIDENCE.md](verification/SOURCE_EVIDENCE.md)
 - [verification/TRACEABILITY_REGISTER.csv](verification/TRACEABILITY_REGISTER.csv)
-

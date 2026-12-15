@@ -17,7 +17,7 @@
 | ADR-007 | Search Concept A                                                                                          | Pending approval                                                                                  |
 | ADR-008 | Feature api/ and optional services/                                                                       | Recommended, pending final approval                                                               |
 | ADR-009 | SDK endpoints/ with transport and contracts                                                               | Recommended                                                                                       |
-| ADR-010 | PostgreSQL UUID, projections, 240 target business tables                                                  | Proposed schema                                                                                   |
+| ADR-010 | PostgreSQL UUID, projections, 276 target business tables                                                  | Proposed schema                                                                                   |
 | ADR-011 | Laravel-owned centralized opaque session on the single public origin; preserve existing handoff contracts | Approved engineering direction; physical session mechanism and handoff compatibility remain gated |
 | ADR-012 | Governed FHIR R4 exchange with validated partner profiles                                                 | Working scope, not conformance                                                                    |
 | ADR-013 | Synthetic test data; gated production data; no autonomous clinical AI                                     | Production safety boundary                                                                        |

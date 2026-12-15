@@ -3,8 +3,8 @@
 | Gap                              | Required completion                                                                                                                             |
 | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | 465 page records                 | Exact field, validation, state transition, permission and approved API bindings; candidate matches are not bindings.                            |
-| 726 Laravel and 18 AI operations | Approve concrete request/response schemas, statuses, authorization and examples. Inventory OpenAPI deliberately has no release success schemas. |
-| 240 proposed tables              | Reconcile actual migrations, constraints, FK, indexes, state enums and precision; execute and test migrations in isolated DB.                   |
+| 765 Laravel and 18 AI operations | Approve concrete request/response schemas, statuses, authorization and examples. Inventory OpenAPI deliberately has no release success schemas. |
+| 276 proposed tables              | Reconcile actual migrations, constraints, FK, indexes, state enums and precision; execute and test migrations in isolated DB.                   |
 | 215 modules                      | Confirm domain ownership, actual code, integration and tests.                                                                                   |
 | 12 products                      | Finalize commercial, workflow, clinical and partner policies.                                                                                   |
 | Infrastructure                   | Approve vendor terms, architecture changes, budgets and actual hosting configuration.                                                           |

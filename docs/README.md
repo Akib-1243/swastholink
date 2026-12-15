@@ -13,11 +13,11 @@
 | Frontend pages               |   465 |
 | Laravel domains              |    19 |
 | Laravel modules              |   215 |
-| Laravel business operations  |   726 |
+| Laravel business operations  |   765 |
 | AI features                  |    17 |
 | AI business operations       |    18 |
-| Business tables              |   240 |
-| Page and business API routes |  1209 |
+| Business tables              |   276 |
+| Page and business API routes |  1248 |
 
 ## Start here
 
@@ -32,4 +32,4 @@
 - [Decision register](governance/DECISION_REGISTER.csv)
 - [Verification audit](verification/DOCUMENTATION_AUDIT.md)
 - [Remaining gaps](verification/OPEN_GAPS.md)
-The existing full-product registry controls scope; earlier approvals remain preserved. New recommendations require approval. Candidate DTOs, page bindings, physical schema, clinical policy and deployment configurations require reconciliation and executable proof. No real healthcare data or unsafe operation until appropriate release gates pass. No demo data, fake successful transactions, generic unauthorized CRUD or autonomous clinical AI in production.
+  The existing full-product registry controls scope; earlier approvals remain preserved. New recommendations require approval. Candidate DTOs, page bindings, physical schema, clinical policy and deployment configurations require reconciliation and executable proof. No real healthcare data or unsafe operation until appropriate release gates pass. No demo data, fake successful transactions, generic unauthorized CRUD or autonomous clinical AI in production.

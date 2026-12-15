@@ -46,7 +46,7 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 ## QualityManagement
 
 Implementation boundary: `services/api/app/Modules/Governance/QualityManagement`.
-Owned table definitions: quality_events (SL-DB-213)
+Owned table definitions: quality_events (SL-DB-213), corrective_actions (SL-DB-277)
 
 | Operation ID | Method/path                                      | Purpose                          |
 | ------------ | ------------------------------------------------ | -------------------------------- |

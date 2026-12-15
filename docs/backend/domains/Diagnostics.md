@@ -85,7 +85,7 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 ## DiagnosticResults
 
 Implementation boundary: `services/api/app/Modules/Diagnostics/DiagnosticResults`.
-Owned table definitions: diagnostic_reports (SL-DB-073), diagnostic_result_items (SL-DB-074)
+Owned table definitions: diagnostic_reports (SL-DB-073), diagnostic_result_items (SL-DB-074), result_acknowledgements (SL-DB-263)
 
 | Operation ID | Method/path                                       | Purpose                          |
 | ------------ | ------------------------------------------------- | -------------------------------- |

@@ -9,7 +9,7 @@ Source-derived page requirements remain in [application specification](../ACCOUN
 | SL-PG-ACCOUNT-003 | `/account/connected-apps`          | Unresolved; static or API decision required                                                    |
 | SL-PG-ACCOUNT-004 | `/account/forgot-password`         | Unresolved; static or API decision required                                                    |
 | SL-PG-ACCOUNT-005 | `/account/identity`                | SL-API-001                                                                                     |
-| SL-PG-ACCOUNT-006 | `/account/invitations`             | SL-API-029, SL-API-030                                                                         |
+| SL-PG-ACCOUNT-006 | `/account/invitations`             | SL-API-765, SL-API-030                                                                         |
 | SL-PG-ACCOUNT-007 | `/account/login`                   | Unresolved; static or API decision required                                                    |
 | SL-PG-ACCOUNT-008 | `/account/memberships`             | SL-API-025, SL-API-026                                                                         |
 | SL-PG-ACCOUNT-009 | `/account/mfa`                     | Unresolved; static or API decision required                                                    |
@@ -23,7 +23,7 @@ Source-derived page requirements remain in [application specification](../ACCOUN
 | SL-PG-ACCOUNT-017 | `/account/onboarding/provider`     | Unresolved; static or API decision required                                                    |
 | SL-PG-ACCOUNT-018 | `/account/organizations`           | SL-API-021, SL-API-022                                                                         |
 | SL-PG-ACCOUNT-019 | `/account/overview`                | Unresolved; static or API decision required                                                    |
-| SL-PG-ACCOUNT-020 | `/account/participation`           | SL-API-017, SL-API-018                                                                         |
+| SL-PG-ACCOUNT-020 | `/account/participation`           | SL-API-727, SL-API-026, SL-API-056, SL-API-070                                                 |
 | SL-PG-ACCOUNT-021 | `/account/preferences`             | Unresolved; static or API decision required                                                    |
 | SL-PG-ACCOUNT-022 | `/account/privacy`                 | SL-API-607, SL-API-608, SL-API-616, SL-API-617, SL-API-620, SL-API-621, SL-API-623, SL-API-624 |
 | SL-PG-ACCOUNT-023 | `/account/profile`                 | Unresolved; static or API decision required                                                    |
@@ -37,7 +37,7 @@ Source-derived page requirements remain in [application specification](../ACCOUN
 | SL-PG-ACCOUNT-031 | `/account/security/mfa`            | Unresolved; static or API decision required                                                    |
 | SL-PG-ACCOUNT-032 | `/account/security/password`       | Unresolved; static or API decision required                                                    |
 | SL-PG-ACCOUNT-033 | `/account/security/recovery`       | Unresolved; static or API decision required                                                    |
-| SL-PG-ACCOUNT-034 | `/account/security/sessions`       | SL-API-051                                                                                     |
+| SL-PG-ACCOUNT-034 | `/account/security/sessions`       | SL-API-738                                                                                     |
 | SL-PG-ACCOUNT-035 | `/account/verification`            | Unresolved; static or API decision required                                                    |
 | SL-PG-ACCOUNT-036 | `/account/verify-email`            | Unresolved; static or API decision required                                                    |
 | SL-PG-ACCOUNT-037 | `/account/verify-otp`              | Unresolved; static or API decision required                                                    |

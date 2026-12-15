@@ -97,7 +97,7 @@
     "integration": "Platform identity, memberships, workspaces, verification, security.",
     "acceptance": "authorized navigation and action succeed with real API data; denied, empty, loading, validation, conflict and failure states verified; keyboard/mobile access; audit consequential writes.",
     "explicit_text_matches": [],
-    "candidate_read_operations": ["SL-API-029", "SL-API-030"],
+    "candidate_read_operations": ["SL-API-765", "SL-API-030"],
     "binding_status": "REVIEW_REQUIRED",
     "field_status": "SOURCE_CANDIDATE_ONLY"
   },
@@ -335,7 +335,12 @@
     "integration": "Platform identity, memberships, workspaces, verification, security.",
     "acceptance": "direct navigation works; unauthorized request denied; missing resource handled; loading/error/empty state appropriate; keyboard and mobile layout verified.",
     "explicit_text_matches": [],
-    "candidate_read_operations": ["SL-API-017", "SL-API-018"],
+    "candidate_read_operations": [
+      "SL-API-727",
+      "SL-API-026",
+      "SL-API-056",
+      "SL-API-070"
+    ],
     "binding_status": "REVIEW_REQUIRED",
     "field_status": "SOURCE_CANDIDATE_ONLY"
   },
@@ -582,7 +587,7 @@
     "integration": "Platform identity, memberships, workspaces, verification, security.",
     "acceptance": "direct navigation works; unauthorized request denied; missing resource handled; loading/error/empty state appropriate; keyboard and mobile layout verified.",
     "explicit_text_matches": [],
-    "candidate_read_operations": ["SL-API-051"],
+    "candidate_read_operations": ["SL-API-738"],
     "binding_status": "REVIEW_REQUIRED",
     "field_status": "SOURCE_CANDIDATE_ONLY"
   },
