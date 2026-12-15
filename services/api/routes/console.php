@@ -2,13 +2,15 @@
 
 use App\Integrations\AI\SyntheticEvaluation;
 use App\Integrations\Storage\R2Settings;
-use Illuminate\Filesystem\AwsS3V3Adapter;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use App\Modules\Platform\Audit\Services\AuditRetentionService;
+use App\Modules\Platform\Authorization\Services\RoleService;
+use Illuminate\Filesystem\AwsS3V3Adapter;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
@@ -26,6 +28,19 @@ Artisan::command('ai:evaluate', function (SyntheticEvaluation $evaluation): int 
 
     return $passed ? 0 : 1;
 })->purpose('Check the private synthetic AI adapter and source validation');
+
+Artisan::command('admin:bootstrap {email : Verified account that becomes the first administrator}', function (RoleService $roles): int {
+    try {
+        $user = $roles->bootstrapAdministrator((string) $this->argument('email'));
+    } catch (HttpExceptionInterface $exception) {
+        $this->error($exception->getMessage());
+
+        return 1;
+    }
+    $this->info("Account {$user->id} is now the platform administrator.");
+
+    return 0;
+})->purpose('Grant the first platform administrator; refuses once one exists');
 
 Artisan::command('audit:review {demoEnd}', function (): void {
     $end = Carbon::createFromFormat('!Y-m-d', $this->argument('demoEnd'), 'UTC');

@@ -28,6 +28,9 @@ class VerificationRequest extends Model
 {
     use HasUuids;
 
+    /** Everything a reviewer or applicant needs to see about the subject. */
+    public const SUBJECT = ['subjectUser.professional', 'professionalCredential', 'organization.healthcareOrganization'];
+
     protected $fillable = [
         'subject_user_id',
         'organization_id',

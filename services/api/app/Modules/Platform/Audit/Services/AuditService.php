@@ -11,6 +11,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 use Throwable;
@@ -65,10 +66,25 @@ final class AuditService implements AuditLogger
     private const REASONS = [...self::GOVERNANCE, 'invalid_token', 'invalid_signature', 'invalid_credentials', 'account_not_active',
         'nonexistent_or_inactive', 'verified_synthetic', 'incomplete', 'invalid_document', 'duplicate', 'expired', 'invalid_scope', 'incorrect_target', 'incorrect_outcome'];
 
-    /** Record only after the inner routing pipeline has rolled back. */
+    private const DENIALS_PER_MINUTE = 20;
+
+    /**
+     * Record only after the inner routing pipeline has rolled back.
+     *
+     * Rows are append-only, so each actor (or anonymous network) has a fixed budget;
+     * anything beyond it is kept in the application log instead of the audit table.
+     */
     public function denied(Request $request): void
     {
         try {
+            $actor = $request->user()?->getKey();
+            $key = 'audit-denied:'.($actor !== null ? 'user:'.$actor : 'network:'.$request->ip());
+            if (RateLimiter::tooManyAttempts($key, self::DENIALS_PER_MINUTE)) {
+                Log::warning('audit.denial_suppressed', ['request_id' => $request->attributes->get('request_id')]);
+
+                return;
+            }
+            RateLimiter::hit($key);
             $this->record($request, 'access.denied', 'request', outcome: 'denied', reasonCode: 'invalid_scope');
         } catch (Throwable) {
             try {

@@ -90,8 +90,8 @@ function VerifyEmailContent() {
       <CardHeader>
         <CardTitle className="text-xl">Verify your email</CardTitle>
         <CardDescription>
-          Confirm your email address before enrolling in patient, professional,
-          or organization workflows.
+          Open the link we emailed you to confirm your address. You need this
+          before enrolling as a patient, professional, or organization.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">

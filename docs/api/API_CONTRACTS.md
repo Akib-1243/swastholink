@@ -29,6 +29,76 @@ Connection creation only; does not grant consent.
 
 Consent request; validate record ownership and grantor, atomic event, deny by default.
 
+## Served operations
+
+Every account and platform endpoint Laravel currently registers. `DocumentedContractParityTest` compares this table with the route registry in both directions, so add or remove a row in the same change as its route. The proposal tables below are not a list of working endpoints. Object, role and workspace checks apply in addition to the session requirement shown.
+
+| Method | Path                                                          | Session requirement                                                                | Idempotency-Key |
+| ------ | ------------------------------------------------------------- | ---------------------------------------------------------------------------------- | --------------- |
+| GET    | `/api/v1/account/security-activity`                           | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/audit-events`                                        | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| GET    | `/api/v1/audit-events/{id}`                                   | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| POST   | `/api/v1/auth/confirm-password`                               | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/auth/csrf`                                           | Public                                                                             | No              |
+| POST   | `/api/v1/auth/email/change`                                   | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| POST   | `/api/v1/auth/email/change/confirm`                           | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| POST   | `/api/v1/auth/email/resend`                                   | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/auth/email/verify`                                   | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/auth/login`                                          | Public                                                                             | No              |
+| POST   | `/api/v1/auth/logout`                                         | Signed-in, active account                                                          | No              |
+| PUT    | `/api/v1/auth/password`                                       | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/auth/password/forgot`                                | Public                                                                             | No              |
+| POST   | `/api/v1/auth/password/reset`                                 | Public                                                                             | No              |
+| POST   | `/api/v1/auth/register`                                       | Public                                                                             | No              |
+| GET    | `/api/v1/auth/session`                                        | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/auth/sessions`                                       | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/auth/sessions/revoke-others`                         | Signed-in, active account                                                          | No              |
+| DELETE | `/api/v1/auth/sessions/{id}`                                  | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/authorization/accounts/{id}/roles/grant`             | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| POST   | `/api/v1/authorization/accounts/{id}/roles/revoke`            | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| GET    | `/api/v1/authorization/capabilities`                          | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/authorization/workspaces/{workspaceId}/capabilities` | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/identity/accounts`                                   | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| GET    | `/api/v1/identity/accounts/{id}`                              | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| POST   | `/api/v1/identity/accounts/{id}/restore`                      | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| POST   | `/api/v1/identity/accounts/{id}/suspend`                      | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| GET    | `/api/v1/identity/me`                                         | Signed-in, active account                                                          | No              |
+| PATCH  | `/api/v1/identity/me`                                         | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/identity/participations`                             | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/memberships`                                         | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/memberships`                                         | Signed-in, active account; verified email and password confirmed within 10 minutes | Yes             |
+| POST   | `/api/v1/memberships/invitations`                             | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| POST   | `/api/v1/memberships/invitations/accept`                      | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/memberships/invitations/{id}/revoke`                 | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| GET    | `/api/v1/memberships/{id}`                                    | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/memberships/{id}/leave`                              | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| POST   | `/api/v1/memberships/{id}/reactivate`                         | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| POST   | `/api/v1/memberships/{id}/revoke`                             | Signed-in, active account; verified email and password confirmed within 10 minutes | Yes             |
+| POST   | `/api/v1/memberships/{id}/suspend`                            | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| POST   | `/api/v1/onboarding/organization`                             | Signed-in, active account                                                          | Yes             |
+| POST   | `/api/v1/onboarding/patient`                                  | Signed-in, active account                                                          | Yes             |
+| POST   | `/api/v1/onboarding/professional`                             | Signed-in, active account                                                          | Yes             |
+| GET    | `/api/v1/platform/organizations`                              | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/platform/organizations/{id}`                         | Signed-in, active account                                                          | No              |
+| PATCH  | `/api/v1/platform/organizations/{id}`                         | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| POST   | `/api/v1/platform/organizations/{id}/restore`                 | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| POST   | `/api/v1/platform/organizations/{id}/suspend`                 | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| POST   | `/api/v1/platform/organizations/{id}/workspaces`              | Signed-in, active account; verified email and password confirmed within 10 minutes | Yes             |
+| GET    | `/api/v1/verification-requests`                               | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/verification-requests`                               | Signed-in, active account                                                          | Yes             |
+| GET    | `/api/v1/verification-requests/{id}`                          | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/verification-requests/{id}/approve`                  | Signed-in, active account; verified email and password confirmed within 10 minutes | Yes             |
+| POST   | `/api/v1/verification-requests/{id}/reject`                   | Signed-in, active account; verified email and password confirmed within 10 minutes | Yes             |
+| GET    | `/api/v1/workspaces`                                          | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/workspaces/{id}`                                     | Signed-in, active account                                                          | No              |
+| PATCH  | `/api/v1/workspaces/{id}`                                     | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| POST   | `/api/v1/workspaces/{id}/restore`                             | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| POST   | `/api/v1/workspaces/{id}/suspend`                             | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+
+Verification decisions: approve accepts an optional `reasonCode` of `verified_synthetic`; reject requires `incomplete`, `invalid_document`, `duplicate`, `expired` or `policy_violation`. Submitting while a request for the same subject awaits review returns 409. A professional may include a corrected `credential` (`issuer`, `credentialType`, `identifier`) when submitting; earlier credentials are kept as history. Rejecting a published subject returns it to `draft` unless the professional has another verified credential.
+
+Verification lists accept `status` (`submitted`, `approved`, `rejected`) and `subjectType` (`professional`, `organization`) with `page` and `perPage`. Submitted requests return oldest first, everything else newest first. Each request includes `subjectName`, `subjectCategory`, `subjectVerified` (current standing), `credential` and `requestedByMe`; applicants see only their own requests.
+
 ## MVP operations
 
 ### Platform

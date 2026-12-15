@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Identity;
 
+use App\Modules\Platform\Authentication\Notifications\VerifyEmailNotification;
 use App\Modules\Platform\Identity\Models\User;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Notifications\ChannelManager;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 final class AuthenticationTest extends TestCase
@@ -17,6 +20,42 @@ final class AuthenticationTest extends TestCase
     {
         parent::setUp();
         $this->seed(RoleSeeder::class);
+    }
+
+    public function test_registration_sends_the_verification_email(): void
+    {
+        Notification::fake();
+        $this->postJson('/api/v1/auth/register', $this->registration())->assertOk();
+        Notification::assertSentTo(User::query()->sole(), VerifyEmailNotification::class);
+    }
+
+    public function test_registration_succeeds_when_mail_is_disabled_or_unreachable(): void
+    {
+        Notification::fake();
+        config(['mail.delivery_enabled' => false]);
+        $this->postJson('/api/v1/auth/register', $this->registration('first@example.test'))->assertOk();
+        Notification::assertNothingSent();
+
+        Notification::swap(app(ChannelManager::class));
+        config([
+            'mail.delivery_enabled' => true, 'mail.default' => 'smtp',
+            'mail.mailers.smtp.host' => '127.0.0.1', 'mail.mailers.smtp.port' => 1,
+        ]);
+        $this->postJson('/api/v1/auth/register', $this->registration('second@example.test'))->assertOk();
+        $this->assertDatabaseHas('users', ['email' => 'second@example.test']);
+    }
+
+    public function test_a_signed_out_request_is_unauthorized_whatever_it_accepts(): void
+    {
+        $this->get('/api/v1/auth/session', ['Accept' => 'text/html'])->assertUnauthorized()
+            ->assertHeader('Content-Type', 'application/problem+json');
+    }
+
+    /** @return array<string, string> */
+    private function registration(string $email = 'amina@example.test'): array
+    {
+        return ['name' => 'Amina Rahman', 'email' => $email,
+            'password' => 'StrongPass1234!', 'password_confirmation' => 'StrongPass1234!'];
     }
 
     public function test_user_can_register_fetch_session_update_profile_change_password_and_logout(): void

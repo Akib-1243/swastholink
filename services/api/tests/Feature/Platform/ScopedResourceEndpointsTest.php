@@ -18,7 +18,7 @@ use Tests\TestCase;
  * Acceptance tests for the scoped Platform resource endpoints.
  *
  * These endpoints are part of the documented account API contract
- * (`docs/applications/account/ACCOUNT_API_CONTRACTS.md`) and were the only
+ * (`docs/api/API_CONTRACTS.md`) and were the only
  * documented Platform endpoints the server did not yet serve.
  */
 final class ScopedResourceEndpointsTest extends TestCase
@@ -126,6 +126,16 @@ final class ScopedResourceEndpointsTest extends TestCase
             ->patchJson("/api/v1/workspaces/{$workspace->id}", ['name' => 'Renamed Workspace'])
             ->assertOk()
             ->assertJsonPath('name', 'Renamed Workspace');
+    }
+
+    public function test_an_update_without_a_name_is_a_validation_error(): void
+    {
+        [$user, $organization, $workspace] = $this->organizationWithMember('workspace_owner');
+        $this->actingAs($user, 'web')->withSession(['auth.password_confirmed_at' => now()->timestamp]);
+
+        foreach (["platform/organizations/{$organization->id}", "workspaces/{$workspace->id}"] as $path) {
+            $this->patchJson('/api/v1/'.$path, [])->assertUnprocessable()->assertJsonValidationErrors('name');
+        }
     }
 
     public function test_a_member_can_read_their_own_membership(): void
