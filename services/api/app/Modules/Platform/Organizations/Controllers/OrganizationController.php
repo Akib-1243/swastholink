@@ -5,9 +5,8 @@ declare(strict_types=1);
 namespace App\Modules\Platform\Organizations\Controllers;
 
 use App\Modules\Platform\Audit\Services\AuditService;
-use App\Modules\Platform\Authorization\Services\CapabilityResolver;
 use App\Modules\Platform\Identity\Models\User;
-use App\Modules\Platform\Memberships\Services\InvitationService;
+use App\Modules\Platform\Organizations\Actions\ChangeOrganizationStatus;
 use App\Modules\Platform\Organizations\Models\Organization;
 use App\Modules\Platform\Organizations\Policies\OrganizationPolicy;
 use App\Modules\Platform\Organizations\Requests\UpdateOrganizationRequest;
@@ -80,22 +79,12 @@ final class OrganizationController
         return response()->json((new OrganizationResource($organization->refresh()))->resolve($request));
     }
 
-    public function transition(Request $request, string $id, CapabilityResolver $permissions): JsonResponse
+    public function transition(Request $request, string $id, ChangeOrganizationStatus $change): JsonResponse
     {
-        abort_unless($permissions->hasPlatformCapability($request->user(), 'organization.lifecycle'), 403);
+        abort_unless($this->policy->administer($request->user()), 403);
         $organization = $this->findOrFail($id);
         $reason = $request->validate(['reasonCode' => ['required', Rule::in(AuditService::GOVERNANCE)]])['reasonCode'];
-        $suspend = $request->routeIs('organizations.suspend');
-        abort_unless($organization->status === ($suspend ? 'active' : 'suspended'), 409);
-        $organization->update(['status' => $suspend ? 'suspended' : 'active']);
-        if ($suspend) {
-            foreach ($organization->workspaces()->pluck('id') as $workspaceId) {
-                InvitationService::cancel($workspaceId);
-            }
-            $this->audit->record($request, 'organization.suspend', 'organization', $id, reasonCode: $reason);
-        } else {
-            $this->audit->record($request, 'organization.restore', 'organization', $id, reasonCode: $reason);
-        }
+        $change->handle($request, $organization, $request->routeIs('organizations.suspend'), $reason);
 
         return response()->json((new OrganizationResource($organization))->resolve($request));
     }

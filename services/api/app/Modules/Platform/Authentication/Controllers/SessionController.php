@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Modules\Platform\Authentication\Controllers;
 
-use App\Modules\Platform\Audit\Models\AuditEvent;
 use App\Modules\Platform\Audit\Services\AuditService;
 use App\Modules\Platform\Authentication\Actions\RevokeAllSessions;
 use App\Modules\Platform\Authentication\Actions\RevokeSession;
@@ -96,31 +95,6 @@ final class SessionController
         return response()->json([
             'status' => 'ok',
             'revokedCount' => $revoked,
-        ]);
-    }
-
-    public function securityActivity(Request $request): JsonResponse
-    {
-        /** @var User $user */
-        $user = $request->user();
-        $perPage = min(max((int) $request->integer('perPage', 20), 1), 100);
-        $page = max((int) $request->integer('page', 1), 1);
-
-        $paginator = $this->audit->forActor($user->id, $page, $perPage);
-
-        return response()->json([
-            'data' => collect($paginator->items())->map(static fn (AuditEvent $event): array => [
-                'id' => $event->id,
-                'action' => $event->action,
-                'outcome' => $event->outcome,
-                'occurredAt' => $event->occurred_at->toIso8601ZuluString(),
-                'reasonCode' => $event->reason_code,
-            ])->values()->all(),
-            'meta' => [
-                'page' => $paginator->currentPage(),
-                'perPage' => $paginator->perPage(),
-                'total' => $paginator->total(),
-            ],
         ]);
     }
 }

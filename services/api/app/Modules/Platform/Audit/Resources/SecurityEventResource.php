@@ -2,4 +2,33 @@
 
 declare(strict_types=1);
 
-// PLANNED: Audit/Resources/SecurityEventResource. No executable implementation; ownership and schema require review.
+namespace App\Modules\Platform\Audit\Resources;
+
+use App\Modules\Platform\Audit\Models\AuditEvent;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+/**
+ * What people see about their own account activity.
+ *
+ * @mixin AuditEvent
+ */
+final class SecurityEventResource extends JsonResource
+{
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(Request $request): array
+    {
+        /** @var AuditEvent $event */
+        $event = $this->resource;
+
+        return [
+            'id' => $event->id,
+            'action' => $event->action,
+            'outcome' => $event->outcome,
+            'occurredAt' => $event->occurred_at->toIso8601ZuluString(),
+            'reasonCode' => $event->reason_code,
+        ];
+    }
+}

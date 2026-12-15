@@ -54,6 +54,7 @@ Every account and platform endpoint Laravel currently registers. `DocumentedCont
 | GET    | `/api/v1/auth/sessions`                                       | Signed-in, active account                                                          | No              |
 | POST   | `/api/v1/auth/sessions/revoke-others`                         | Signed-in, active account                                                          | No              |
 | DELETE | `/api/v1/auth/sessions/{id}`                                  | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/authorization/accounts/{id}/roles`                   | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
 | POST   | `/api/v1/authorization/accounts/{id}/roles/grant`             | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
 | POST   | `/api/v1/authorization/accounts/{id}/roles/revoke`            | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
 | GET    | `/api/v1/authorization/capabilities`                          | Signed-in, active account                                                          | No              |
@@ -67,6 +68,7 @@ Every account and platform endpoint Laravel currently registers. `DocumentedCont
 | GET    | `/api/v1/identity/participations`                             | Signed-in, active account                                                          | No              |
 | GET    | `/api/v1/memberships`                                         | Signed-in, active account                                                          | No              |
 | POST   | `/api/v1/memberships`                                         | Signed-in, active account; verified email and password confirmed within 10 minutes | Yes             |
+| GET    | `/api/v1/memberships/invitations`                             | Signed-in, active account                                                          | No              |
 | POST   | `/api/v1/memberships/invitations`                             | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
 | POST   | `/api/v1/memberships/invitations/accept`                      | Signed-in, active account                                                          | No              |
 | POST   | `/api/v1/memberships/invitations/{id}/revoke`                 | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
@@ -78,6 +80,8 @@ Every account and platform endpoint Laravel currently registers. `DocumentedCont
 | POST   | `/api/v1/onboarding/organization`                             | Signed-in, active account                                                          | Yes             |
 | POST   | `/api/v1/onboarding/patient`                                  | Signed-in, active account                                                          | Yes             |
 | POST   | `/api/v1/onboarding/professional`                             | Signed-in, active account                                                          | Yes             |
+| GET    | `/api/v1/platform/organization-directory`                     | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| GET    | `/api/v1/platform/organization-directory/{id}`                | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
 | GET    | `/api/v1/platform/organizations`                              | Signed-in, active account                                                          | No              |
 | GET    | `/api/v1/platform/organizations/{id}`                         | Signed-in, active account                                                          | No              |
 | PATCH  | `/api/v1/platform/organizations/{id}`                         | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
@@ -98,6 +102,10 @@ Every account and platform endpoint Laravel currently registers. `DocumentedCont
 Verification decisions: approve accepts an optional `reasonCode` of `verified_synthetic`; reject requires `incomplete`, `invalid_document`, `duplicate`, `expired` or `policy_violation`. Submitting while a request for the same subject awaits review returns 409. A professional may include a corrected `credential` (`issuer`, `credentialType`, `identifier`) when submitting; earlier credentials are kept as history. Rejecting a published subject returns it to `draft` unless the professional has another verified credential.
 
 Verification lists accept `status` (`submitted`, `approved`, `rejected`) and `subjectType` (`professional`, `organization`) with `page` and `perPage`. Submitted requests return oldest first, everything else newest first. Each request includes `subjectName`, `subjectCategory`, `subjectVerified` (current standing), `credential` and `requestedByMe`; applicants see only their own requests.
+
+Administration directories: `platform/organization-directory` and `identity/accounts` accept `q` (part of a name, slug or email; not case sensitive), `status`, `page` and `perPage` (at most 50). The organization directory needs `organization.lifecycle` and returns standing and workspaces only, never members or patient data; `platform/organizations` remains limited to the caller's own organizations. `authorization/accounts/{id}/roles` needs `role.manage`.
+
+`GET memberships/invitations` requires `workspaceId` and `membership.manage` in that workspace, and lists only invitations that can still be accepted. The invited address is stored only as a digest, so it cannot be returned.
 
 ## MVP operations
 

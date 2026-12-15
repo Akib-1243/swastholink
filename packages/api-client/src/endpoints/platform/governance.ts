@@ -2,8 +2,12 @@ import type {
   AccountIdentity,
   AccountMembershipItem,
   AccountOrganization,
+  AccountRoleAssignment,
   AccountWorkspace,
   OffsetPage,
+  OrganizationDirectoryDetails,
+  OrganizationDirectoryItem,
+  WorkspaceInvitation,
 } from "@swastholink/contracts"
 import type { CsrfHelper } from "../../transport/csrf"
 import type { Transport } from "../../transport/fetch"
@@ -17,6 +21,10 @@ type Reason =
   | "cleanup"
   | "role_change"
   | "administrative"
+interface DirectoryFilters {
+  readonly search?: string
+  readonly status?: string
+}
 type AccountResult = { data: AccountIdentity }
 type Accepted = { status: "accepted" }
 
@@ -35,10 +43,28 @@ export function createGovernanceEndpoints(
     )
   }
   return {
-    accounts: (page = 1) =>
+    accounts: (page = 1, filters: DirectoryFilters = {}) =>
       transport.get<OffsetPage<AccountIdentity>>("/api/v1/identity/accounts", {
-        query: { page },
+        query: { page, q: filters.search, status: filters.status },
       }),
+    accountRoles: (id: string) =>
+      transport.get<{ data: readonly AccountRoleAssignment[] }>(
+        "/api/v1/authorization/accounts/" + path(id) + "/roles"
+      ),
+    organizations: (page = 1, filters: DirectoryFilters = {}) =>
+      transport.get<OffsetPage<OrganizationDirectoryItem>>(
+        "/api/v1/platform/organization-directory",
+        { query: { page, q: filters.search, status: filters.status } }
+      ),
+    organization: (id: string) =>
+      transport.get<OrganizationDirectoryDetails>(
+        "/api/v1/platform/organization-directory/" + path(id)
+      ),
+    invitations: (workspaceId: string, page = 1) =>
+      transport.get<OffsetPage<WorkspaceInvitation>>(
+        "/api/v1/memberships/invitations",
+        { query: { workspaceId, page } }
+      ),
     account: (id: string) =>
       transport.get<AccountResult>("/api/v1/identity/accounts/" + path(id)),
     changeAccount: (id: string, action: Transition, reasonCode: Reason) =>

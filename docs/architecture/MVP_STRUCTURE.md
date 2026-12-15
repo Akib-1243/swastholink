@@ -2439,6 +2439,7 @@ services/api/app/Modules/Platform/Identity/Notifications/SecurityAlertNotificati
 services/api/app/Modules/Platform/Identity/Policies/AccountPolicy.php
 services/api/app/Modules/Platform/Identity/Policies/PersonPolicy.php
 services/api/app/Modules/Platform/Identity/Providers/IdentityServiceProvider.php
+services/api/app/Modules/Platform/Identity/Queries/AccountDirectoryQuery.php
 services/api/app/Modules/Platform/Identity/Requests/UpdateAccountRequest.php
 services/api/app/Modules/Platform/Identity/Requests/UpdateProfileRequest.php
 services/api/app/Modules/Platform/Identity/Resources/AccountResource.php
@@ -2467,15 +2468,19 @@ services/api/app/Modules/Platform/Memberships/Policies/MembershipPolicy.php
 services/api/app/Modules/Platform/Memberships/Queries/OrganizationMembershipQuery.php
 services/api/app/Modules/Platform/Memberships/Requests/InviteMemberRequest.php
 services/api/app/Modules/Platform/Memberships/Requests/StoreMembershipRequest.php
+services/api/app/Modules/Platform/Memberships/Resources/InvitationResource.php
 services/api/app/Modules/Platform/Memberships/Resources/MembershipResource.php
 services/api/app/Modules/Platform/Memberships/Services/InvitationService.php
+services/api/app/Modules/Platform/Memberships/Services/MembershipAccess.php
 services/api/app/Modules/Platform/Memberships/Services/OrganizationMembershipService.php
 services/api/app/Modules/Platform/Memberships/module-plan.json
+services/api/app/Modules/Platform/Organizations/Actions/ChangeOrganizationStatus.php
 services/api/app/Modules/Platform/Organizations/Actions/CreateOrganization.php
 services/api/app/Modules/Platform/Organizations/Actions/TransferOrganizationOwnership.php
 services/api/app/Modules/Platform/Organizations/Contracts/OrganizationReader.php
 services/api/app/Modules/Platform/Organizations/Controllers/DepartmentController.php
 services/api/app/Modules/Platform/Organizations/Controllers/OrganizationController.php
+services/api/app/Modules/Platform/Organizations/Controllers/OrganizationDirectoryController.php
 services/api/app/Modules/Platform/Organizations/Enums/OrganizationType.php
 services/api/app/Modules/Platform/Organizations/Events/OrganizationCreated.php
 services/api/app/Modules/Platform/Organizations/Events/OrganizationOwnershipTransferred.php
@@ -2486,10 +2491,12 @@ services/api/app/Modules/Platform/Organizations/Models/Organization.php
 services/api/app/Modules/Platform/Organizations/Policies/DepartmentPolicy.php
 services/api/app/Modules/Platform/Organizations/Policies/OrganizationPolicy.php
 services/api/app/Modules/Platform/Organizations/Providers/OrganizationServiceProvider.php
+services/api/app/Modules/Platform/Organizations/Queries/OrganizationDirectoryQuery.php
 services/api/app/Modules/Platform/Organizations/Requests/StoreDepartmentRequest.php
 services/api/app/Modules/Platform/Organizations/Requests/StoreOrganizationRequest.php
 services/api/app/Modules/Platform/Organizations/Requests/UpdateOrganizationRequest.php
 services/api/app/Modules/Platform/Organizations/Resources/DepartmentResource.php
+services/api/app/Modules/Platform/Organizations/Resources/OrganizationDirectoryResource.php
 services/api/app/Modules/Platform/Organizations/Resources/OrganizationResource.php
 services/api/app/Modules/Platform/Organizations/Services/OrganizationContextService.php
 services/api/app/Modules/Platform/Organizations/module-plan.json
@@ -2506,6 +2513,8 @@ services/api/app/Modules/Platform/Verification/Resources/.gitkeep
 services/api/app/Modules/Platform/Verification/Resources/VerificationResource.php
 services/api/app/Modules/Platform/Verification/Services/.gitkeep
 services/api/app/Modules/Platform/Verification/Services/VerificationService.php
+services/api/app/Modules/Platform/Workspaces/Actions/ChangeWorkspaceStatus.php
+services/api/app/Modules/Platform/Workspaces/Actions/CreateWorkspace.php
 services/api/app/Modules/Platform/Workspaces/Controllers/OperatingStructureController.php
 services/api/app/Modules/Platform/Workspaces/Controllers/WorkspaceController.php
 services/api/app/Modules/Platform/Workspaces/Models/OperatingStructure.php
@@ -2620,6 +2629,7 @@ services/api/app/Shared/Support/.gitkeep
 services/api/app/Shared/Support/FeatureRegistry.php
 services/api/app/Shared/Support/IdempotencyService.php
 services/api/app/Shared/Support/ProductRegistry.php
+services/api/app/Shared/Support/SearchTerm.php
 services/api/app/Shared/ValueObjects/.gitkeep
 services/api/app/Shared/ValueObjects/DateRange.php
 services/api/app/Shared/ValueObjects/Money.php
@@ -2732,6 +2742,7 @@ services/api/storage/logs/.gitignore
 services/api/tests/Feature/AI/SyntheticEvaluationTest.php
 services/api/tests/Feature/Access/HealthcareDiscoveryTest.php
 services/api/tests/Feature/Access/README.planned.md
+services/api/tests/Feature/AccessControl/AdministratorBootstrapTest.php
 services/api/tests/Feature/AccessControl/BreakGlassAccessTest.php
 services/api/tests/Feature/AccessControl/ContextualAuthorizationTest.php
 services/api/tests/Feature/AccessControl/README.planned.md
@@ -2803,6 +2814,7 @@ services/api/tests/Feature/Network/README.planned.md
 services/api/tests/Feature/Organization/OrganizationMembershipTest.php
 services/api/tests/Feature/Organization/README.planned.md
 services/api/tests/Feature/Platform/AccountLifecycleTest.php
+services/api/tests/Feature/Platform/AdministrationDirectoryTest.php
 services/api/tests/Feature/Platform/AuditActionTest.php
 services/api/tests/Feature/Platform/CapabilityCodeParityTest.php
 services/api/tests/Feature/Platform/ContractConformanceTest.php

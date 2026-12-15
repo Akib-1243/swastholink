@@ -27,6 +27,7 @@ final class AuditActionTest extends TestCase
         $actions = [];
 
         $files = array_merge(
+            glob(app_path('Modules/*/*/Actions/*.php')) ?: [],
             glob(app_path('Modules/*/*/Controllers/*.php')) ?: [],
             glob(app_path('Modules/*/*/Services/*.php')) ?: [],
         );

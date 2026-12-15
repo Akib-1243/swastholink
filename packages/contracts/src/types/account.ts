@@ -50,6 +50,39 @@ export interface AccountOrganization {
   readonly status: string
 }
 
+/** The platform administrator's view of any organization. */
+export interface OrganizationDirectoryItem extends AccountOrganization {
+  readonly organizationType: string | null
+  readonly verificationStatus: string | null
+  readonly workspaceCount: number
+  readonly createdAt: string | null
+}
+
+export interface OrganizationDirectoryDetails extends OrganizationDirectoryItem {
+  readonly workspaces: readonly {
+    readonly id: string
+    readonly name: string
+    readonly status: string
+  }[]
+}
+
+export interface AccountRoleAssignment {
+  readonly roleCode: string
+  readonly roleName: string
+  readonly scope: "platform" | "workspace"
+  readonly workspaceId: string | null
+  readonly workspaceName: string | null
+}
+
+/** The invited address is stored only as a digest, so the API cannot return it. */
+export interface WorkspaceInvitation {
+  readonly id: string
+  readonly workspaceId: string
+  readonly invitedBy: string | null
+  readonly createdAt: string | null
+  readonly expiresAt: string
+}
+
 export interface AccountWorkspace {
   readonly id: string
   readonly name: string

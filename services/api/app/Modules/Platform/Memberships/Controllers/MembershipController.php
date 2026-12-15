@@ -8,6 +8,7 @@ use App\Modules\Platform\Audit\Services\AuditService;
 use App\Modules\Platform\Identity\Models\User;
 use App\Modules\Platform\Memberships\Models\Membership;
 use App\Modules\Platform\Memberships\Policies\MembershipPolicy;
+use App\Modules\Platform\Memberships\Queries\OrganizationMembershipQuery;
 use App\Modules\Platform\Memberships\Requests\StoreMembershipRequest;
 use App\Modules\Platform\Memberships\Resources\MembershipResource;
 use App\Modules\Platform\Memberships\Services\OrganizationMembershipService;
@@ -21,6 +22,7 @@ final class MembershipController
     public function __construct(
         private readonly MembershipPolicy $policy,
         private readonly OrganizationMembershipService $memberships,
+        private readonly OrganizationMembershipQuery $query,
         private readonly AuditService $audit,
     ) {}
 
@@ -31,7 +33,11 @@ final class MembershipController
         $perPage = min(max((int) $request->integer('perPage', 20), 1), 100);
         $page = max((int) $request->integer('page', 1), 1);
 
-        $paginator = $this->memberships->paginateForUser($user, $page, $perPage, $request->validate(['workspaceId' => 'sometimes|uuid'])['workspaceId'] ?? null);
+        $workspaceId = $request->validate(['workspaceId' => 'sometimes|uuid'])['workspaceId'] ?? null;
+        abort_if($workspaceId !== null && ! $this->policy->create($user, $workspaceId), 403);
+        $paginator = $workspaceId === null
+            ? $this->query->forUser($user, $page, $perPage)
+            : $this->query->forWorkspace($workspaceId, $page, $perPage);
 
         return response()->json([
             'data' => MembershipResource::collection($paginator->items())->resolve($request),
@@ -91,13 +97,7 @@ final class MembershipController
             default => abort(404),
         };
         $reason = $request->validate(['reasonCode' => ['required', Rule::in(AuditService::GOVERNANCE)]])['reasonCode'];
-        $updated = $this->memberships->transition($request->user(), $member, $action);
-        match ($action) {
-            'suspend' => $this->audit->record($request, 'membership.suspend', 'membership', $id, workspaceId: $member->workspace_id, reasonCode: $reason),
-            'reactivate' => $this->audit->record($request, 'membership.reactivate', 'membership', $id, workspaceId: $member->workspace_id, reasonCode: $reason),
-            'leave' => $this->audit->record($request, 'membership.leave', 'membership', $id, workspaceId: $member->workspace_id, reasonCode: $reason),
-            'revoke' => $this->audit->record($request, 'membership.revoke', 'membership', $id, workspaceId: $member->workspace_id, reasonCode: $reason),
-        };
+        $updated = $this->memberships->transition($request, $member, $action, $reason);
 
         return response()->json((new MembershipResource($updated))->resolve($request));
     }

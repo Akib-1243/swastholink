@@ -5,17 +5,23 @@ declare(strict_types=1);
 namespace App\Modules\Platform\Authorization\Services;
 
 use App\Modules\Platform\Audit\Services\AuditService;
+use App\Modules\Platform\Authorization\Actions\AssignRole;
+use App\Modules\Platform\Authorization\Actions\RevokeRole;
 use App\Modules\Platform\Authorization\Models\Role;
 use App\Modules\Platform\Identity\Models\User;
 use App\Modules\Platform\Memberships\Models\Membership;
-use App\Modules\Platform\Memberships\Services\InvitationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 final class RoleService
 {
-    public function __construct(private CapabilityResolver $permissions, private ContinuityGuard $guard, private AuditService $audit) {}
+    public function __construct(
+        private CapabilityResolver $permissions,
+        private AuditService $audit,
+        private AssignRole $assign,
+        private RevokeRole $revoke,
+    ) {}
 
     public function delegate(User $actor, string $code, ?string $workspace): Role
     {
@@ -67,23 +73,11 @@ final class RoleService
         abort_if($grant && ($target->status !== 'active' || ! $target->hasVerifiedEmail()), 409);
         $member = $workspace === null ? null : Membership::query()->where('workspace_id', $workspace)
             ->where('status', 'active')->where('user_id', $userId)->lockForUpdate()->firstOrFail();
-        $roles = ($member ?? $target)->roles();
-        abort_if($roles->where('roles.id', $role->id)->exists() === $grant, 409);
+        abort_if(($member ?? $target)->roles()->where('roles.id', $role->id)->exists() === $grant, 409);
         if ($grant) {
-            $roles->attach($role->id);
-            $this->audit->record($request, 'role.grant', 'user', (string) $userId, workspaceId: $workspace, roleCode: $code);
+            $this->assign->handle($request, $target, $role, $member);
         } else {
-            if ($code === 'platform_admin') {
-                $this->guard->administrator($target);
-            }
-            if ($member && $code === 'workspace_owner') {
-                $this->guard->owner($member);
-            }
-            $roles->detach($role->id);
-            if ($workspace !== null && $code === 'workspace_owner') {
-                InvitationService::cancel($workspace, $userId);
-            }
-            $this->audit->record($request, 'role.revoke', 'user', (string) $userId, workspaceId: $workspace, roleCode: $code);
+            $this->revoke->handle($request, $target, $role, $member);
         }
     }
 }

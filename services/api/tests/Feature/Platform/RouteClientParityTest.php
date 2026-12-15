@@ -92,6 +92,10 @@ final class RouteClientParityTest extends TestCase
             ['POST', '/api/v1/workspaces/{id}/suspend'],
             ['POST', '/api/v1/workspaces/{id}/restore'],
             ['GET', '/api/v1/audit-events/{id}'],
+            ['GET', '/api/v1/authorization/accounts/{id}/roles'],
+            ['GET', '/api/v1/memberships/invitations'],
+            ['GET', '/api/v1/platform/organization-directory'],
+            ['GET', '/api/v1/platform/organization-directory/{id}'],
         ];
 
         $cases = [];
