@@ -10,14 +10,12 @@ Use [product requirements](../product/PRODUCT_REQUIREMENTS.md), [route registry]
 apps/<app>/src/
 ├── app/                 # routes, layouts, loading/error/not-found
 ├── features/<feature>/
-│   ├── api/             # query options, mutation integration; optional
+│   ├── api/             # requests through the API client; no React
 │   ├── components/
 │   ├── hooks/
 │   ├── schemas/         # form-specific validation
 │   ├── types/           # local view types only
 │   ├── utils/           # pure transforms
-│   ├── services/        # optional multi-step orchestration
-│   ├── stores/          # optional client UI state
 │   ├── constants.ts
 │   └── index.ts         # selective public exports
 ├── components/          # app-wide shells
@@ -30,7 +28,54 @@ apps/<app>/src/
 └── proxy.ts             # only if compatible/needed for routing checks
 ```
 
-Do not create empty layers by default. Prefer server rendering for public profiles and authorized server reads; client components only for interaction. Avoid passing sensitive credentials to client props or public env. Keep sensitive pages and API responses out of shared caches; use explicit no-store behavior where needed. Route-level guards improve UX but never replace Laravel policies. Use route groups for layouts without changing URLs. Keep canonical route paths from the registries; no locale prefixes. Do not introduce Next.js API route handlers duplicating Laravel; use narrowly scoped server adapters/BFF only where needed for secure session handling.
+### What each part is responsible for
+
+| Part                                                                                 | Responsibility                                                                  | Must not contain                                       |
+| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| `app/`                                                                               | Routes, layouts, pages, loading and error files; access check, then one feature | Business logic, large markup, `"use client"` in a page |
+| `features/<feature>/`                                                                | One area of business work: its requests, components, hooks, checks and types    | Code another feature reaches into directly             |
+| `components/`                                                                        | App shell, header, sidebar, navigation and components several features share    | API requests owned by one feature                      |
+| `lib/`, `config/`, `providers/`, `hooks/`                                            | API client setup, session helpers, route paths, environment, app-wide hooks     | Feature rules                                          |
+| `packages/ui`                                                                        | Generic Button, Input, Dialog, Container, Section, Table, theme                 | Health logic, API requests                             |
+| `packages/contracts`, `packages/api-client`, `packages/auth`, `packages/permissions` | Shared types and schemas, API calls, sessions, permission codes                 | React screens, final access decisions                  |
+
+### Feature template
+
+Example: diagnoses in the portal. The names show the pattern; add a file only when it has a real job, and use an existing feature folder when one already owns the work.
+
+```text
+app/(patient)/health/diagnoses/page.tsx
+features/<feature>/
+├── api/list-diagnoses.ts
+├── components/
+│   ├── diagnosis-list.tsx       # loading, empty, error and data states
+│   ├── diagnosis-card.tsx       # display only
+│   └── diagnosis-form.tsx
+├── hooks/use-diagnoses.ts       # only for browser interaction
+├── schemas/diagnosis-list.ts    # checks a form or a response
+├── types/diagnosis.ts           # view types that are not wire types
+├── utils/format-diagnosis.ts    # pure functions
+└── index.ts                     # only what pages need
+```
+
+Call order: page -> component -> hook or `api/` -> `packages/api-client` -> Laravel.
+
+`tests/integration/frontend-structure.test.mjs` enforces these rules:
+
+- `page.tsx` stays a server component. Put interaction in a feature component that starts with `"use client"`.
+- Only `features/*/api/` and `lib/` use the API client.
+- Other code imports a feature only through its `index.ts`, and `index.ts` never exports `api/` or `schemas/`.
+- `api/` has no React. Files ending in `-card.tsx` or `-row.tsx` never request data.
+- Feature files sit in `api`, `components`, `hooks`, `schemas`, `types` or `utils`, with kebab-case names. Hooks start with `use-`. Use plain `.ts` names, not `.types.ts`.
+
+### Where new frontend code goes
+
+1. Used by one feature: that feature's folder.
+2. Used by several features in one app: `components/`, `hooks/` or `lib/` in that app.
+3. Used by several apps, with no health logic: `packages/ui`.
+4. An API request or response shape: `packages/contracts`.
+
+Folders that hold only `.gitkeep` are planned places. Keep them, and do not add placeholder code to fill them. Prefer server rendering for public profiles and authorized server reads; client components only for interaction. Avoid passing sensitive credentials to client props or public env. Keep sensitive pages and API responses out of shared caches; use explicit no-store behavior where needed. Route-level guards improve UX but never replace Laravel policies. Use route groups for layouts without changing URLs. Keep canonical route paths from the registries; no locale prefixes. Do not introduce Next.js API route handlers duplicating Laravel; use narrowly scoped server adapters/BFF only where needed for secure session handling.
 
 | App      | Feature priorities                                                                                           | Ownership                                         |
 | -------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------- |
@@ -82,8 +127,68 @@ services/api/app/Modules/<Domain>/<Module>/
 ├── Services/
 ├── Models/       # only module-owned models
 ├── Queries/      # scoped retrieval, filters/sorts
-└── Actions/, DTOs/, Jobs/, Events/, Enums/  # only when justified
+├── Actions/      # one state change each
+├── Enums/        # fixed values, such as statuses
+└── Events/, Listeners/, Jobs/, Notifications/, Exceptions/, DTOs/, Contracts/, Providers/  # only when needed
 ```
+
+### Module example
+
+Copy the pattern of `Privacy/ConsentManagement`. Its main flow is implemented; skip its files that still contain only `PLANNED:`.
+
+| File                                    | Job                                                      |
+| --------------------------------------- | -------------------------------------------------------- |
+| `Controllers/ConsentController.php`     | Connects request, action and response; no business rules |
+| `Requests/GrantConsentRequest.php`      | Input rules                                              |
+| `Policies/ConsentPolicy.php`            | Who may decide                                           |
+| `Actions/RevokeConsent.php`             | One change, with its access check and history            |
+| `Services/ConsentEvaluationService.php` | Rules that several actions or modules share              |
+| `Queries/ConsentQuery.php`              | Lists limited to what the user may see                   |
+| `Models/Consent.php`                    | Table and relations                                      |
+| `Resources/ConsentResource.php`         | Response fields, chosen one by one                       |
+| `Enums/ConsentStatus.php`               | Allowed status values                                    |
+
+### Minimum module
+
+Most modules need only these: `Controllers`, `Requests`, `Policies`, `Queries`, `Models`, `Resources`, and either `Actions` or `Services`. Add another folder when the slice has a real need for it. A read-only module may need no `Requests` or `Actions`.
+
+Keep the planned files that already exist. Finish one when its slice needs it, and do not create more placeholders.
+
+### Write routes
+
+| Middleware      | Use it for                                                                                                        |
+| --------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `transactional` | Database writes. The change and its audit entry are saved together, or not at all                                 |
+| `idempotent`    | Creating something that a retry must not create twice. It already includes `transactional`; do not add both       |
+| `fresh`         | Sensitive changes. Needs a verified email and a recently confirmed password; combine it with one of the two above |
+
+Record sensitive actions with `AuditService` from `Platform/Audit`, inside the same request. Never put clinical content or secrets in the audit entry.
+
+### Module tests
+
+Each module needs its own tests for: the allowed user, another user or workspace, a signed-out user, missing or revoked consent where patient data is involved, invalid input, and a status change that is not allowed.
+
+### Module plan files
+
+Every `module-plan.json` describes one module. On 2026-12-16 all of them still said "planned", even for modules whose routes are served, so do not use them as evidence. Check `php artisan route:list` instead.
+
+When a slice changes a module, update its file in the same pull request:
+
+- `publicApiStatus`: `planned` when no route is served, `partial` when some are, `served` when every active operation of the module in the route registry is.
+- `existingPhpFiles`: the files that really exist.
+- `requiredBeforeActivation`: remove a line only when that work is finished and tested.
+
+### Files outside the module
+
+- Routes: `services/api/routes/modules/<domain>.php`
+- Migrations: `services/api/database/migrations/`
+- Factories: `services/api/database/factories/`
+- Tests: `services/api/tests/Feature/<Area>/`
+- Helpers used by many modules: `services/api/app/Shared/`
+
+Call order: route -> request -> controller -> policy -> action or service -> model -> resource. Reads use a query in place of an action.
+
+Every module that reads or writes patient records asks `ConsentEvaluationService`. Do not write a second consent check. Put the file in the module that owns the table; do not create `app/Features` or a new domain folder without approval.
 
 Controller: resolve authenticated context, authorize, call service/query, return resource. Request: validate allowlisted input; policy: authorize actor/tenant/object/purpose/consent. Service: transaction and domain invariants. Query: scope before filter/sort/paginate. Resource: explicit output allowlist, never serialize whole clinical models. Jobs: idempotent processing, recheck authorization when acting for a user, bounded retries and failed-job visibility. Events: after-commit side effects; do not dispatch before persistence. Cross-module operations use explicit service interfaces or narrow public methods where needed, not circular dependencies. Keep migrations in canonical Laravel database/migrations unless explicitly configured otherwise. No extra backend microservices for individual domains.
 
