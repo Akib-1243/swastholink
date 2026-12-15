@@ -24,10 +24,15 @@ final class VerificationService
     /**
      * @return LengthAwarePaginator<int, VerificationRequest>
      */
-    public function paginateForUser(User $user, int $page = 1, int $perPage = 20): LengthAwarePaginator
+    public function paginateForUser(User $user, int $page = 1, int $perPage = 20, ?string $status = null, ?string $subjectType = null): LengthAwarePaginator
     {
         $canReview = $this->capabilities->hasPlatformCapability($user, 'verification.read.scoped');
-        $query = VerificationRequest::query()->orderByDesc('created_at')->orderBy('id');
+        $query = VerificationRequest::query()->with(VerificationRequest::SUBJECT)
+            ->when($status, fn ($q) => $q->where('status', $status))
+            ->when($subjectType, fn ($q) => $subjectType === 'organization'
+                ? $q->whereNotNull('organization_id') : $q->whereNull('organization_id'))
+            // Waiting work is reviewed oldest first; history reads newest first.
+            ->orderBy('created_at', $status === 'submitted' ? 'asc' : 'desc')->orderBy('id');
 
         if (! $canReview) {
             $query->where('requested_by', $user->id);
@@ -55,12 +60,14 @@ final class VerificationService
         return $vr;
     }
 
-    public function submit(User $user, string $subjectType, string $subjectId): VerificationRequest
+    /** @param array{issuer: string, credentialType: string, identifier: string}|null $credential */
+    public function submit(User $user, string $subjectType, string $subjectId, ?array $credential = null): VerificationRequest
     {
-        return DB::transaction(fn (): VerificationRequest => $this->createRequest($user, $subjectType, $subjectId));
+        return DB::transaction(fn (): VerificationRequest => $this->createRequest($user, $subjectType, $subjectId, $credential));
     }
 
-    private function createRequest(User $user, string $subjectType, string $subjectId): VerificationRequest
+    /** @param array{issuer: string, credentialType: string, identifier: string}|null $corrected */
+    private function createRequest(User $user, string $subjectType, string $subjectId, ?array $corrected): VerificationRequest
     {
         if ($subjectType === 'professional') {
             if ((string) $user->id !== $subjectId || ! $user->professional()->exists()) {
@@ -68,8 +75,14 @@ final class VerificationService
             }
 
             // Locking the subject row serializes concurrent submissions for it.
-            $credential = $user->professional()->lockForUpdate()->first()?->credentials()->latest()->first();
+            $professional = $user->professional()->lockForUpdate()->firstOrFail();
             $this->ensureNoneAwaitingReview('subject_user_id', $user->id);
+            $credential = $corrected === null ? $professional->credentials()->latest()->first() : $professional->credentials()->create([
+                'issuer' => trim($corrected['issuer']),
+                'credential_type' => $corrected['credentialType'],
+                'identifier' => trim($corrected['identifier']),
+                'status' => 'pending',
+            ]);
 
             return VerificationRequest::query()->create([
                 'subject_user_id' => $user->id,

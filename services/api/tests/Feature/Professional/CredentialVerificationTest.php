@@ -91,6 +91,66 @@ final class CredentialVerificationTest extends TestCase
         $this->assertSame('draft', HealthcareOrganization::query()->sole()->publication_status);
     }
 
+    public function test_a_reviewer_sees_who_and_what_is_being_reviewed(): void
+    {
+        $this->enrollProfessional();
+        $this->enrollOrganization();
+        $this->signIn($this->reviewer);
+
+        $this->getJson(self::PATH.'?status=submitted&subjectType=professional')->assertOk()
+            ->assertJsonPath('meta.total', 1)
+            ->assertJsonPath('data.0.subjectName', 'Dr. Synthetic')
+            ->assertJsonPath('data.0.subjectCategory', 'physician')
+            ->assertJsonPath('data.0.subjectVerified', false)
+            ->assertJsonPath('data.0.requestedByMe', false)
+            ->assertJsonPath('data.0.credential', ['issuer' => 'BMDC', 'credentialType' => 'medical_license', 'identifier' => 'SYNTH-1']);
+        $this->getJson(self::PATH.'?subjectType=organization')->assertOk()
+            ->assertJsonPath('meta.total', 1)
+            ->assertJsonPath('data.0.subjectName', 'Synthetic Clinic')
+            ->assertJsonPath('data.0.subjectCategory', 'clinic')
+            ->assertJsonPath('data.0.credential', null);
+        $this->getJson(self::PATH.'?status=approved')->assertOk()->assertJsonPath('meta.total', 0);
+        $this->getJson(self::PATH.'?status=unknown')->assertUnprocessable();
+    }
+
+    public function test_filters_never_reveal_another_applicants_request(): void
+    {
+        $this->enrollProfessional();
+        $this->signIn(User::factory()->create());
+
+        $this->getJson(self::PATH.'?status=submitted&subjectType=professional')->assertOk()->assertJsonPath('meta.total', 0);
+    }
+
+    public function test_a_rejected_professional_can_resubmit_a_corrected_credential(): void
+    {
+        $this->enrollProfessional();
+        $this->decide($this->openRequest(), 'reject', 'invalid_document')->assertOk();
+
+        $this->signIn($this->owner);
+        $this->postJson(self::PATH, [
+            'subjectType' => 'professional', 'subjectId' => (string) $this->owner->id,
+            'credential' => ['issuer' => 'BMDC', 'credentialType' => 'medical_license', 'identifier' => 'SYNTH-2'],
+        ])->assertCreated()->assertJsonPath('credential.identifier', 'SYNTH-2')->assertJsonPath('requestedByMe', true);
+        $this->decide($this->openRequest(), 'approve', 'verified_synthetic')->assertOk()->assertJsonPath('subjectVerified', true);
+
+        $this->assertSame(['SYNTH-1' => 'rejected', 'SYNTH-2' => 'verified'],
+            ProfessionalCredential::query()->orderBy('identifier')->pluck('status', 'identifier')->all());
+    }
+
+    public function test_a_corrected_credential_must_be_complete_and_belong_to_a_professional(): void
+    {
+        $this->enrollProfessional();
+        $this->decide($this->openRequest(), 'reject', 'incomplete')->assertOk();
+        $organization = $this->enrollOrganization();
+        $credential = ['issuer' => 'BMDC', 'credentialType' => 'medical_license', 'identifier' => 'SYNTH-2'];
+
+        $this->postJson(self::PATH, ['subjectType' => 'professional', 'subjectId' => (string) $this->owner->id, 'credential' => ['issuer' => 'BMDC']])
+            ->assertUnprocessable()->assertJsonValidationErrors(['credential.credentialType', 'credential.identifier']);
+        $this->postJson(self::PATH, ['subjectType' => 'organization', 'subjectId' => $organization, 'credential' => $credential])
+            ->assertUnprocessable()->assertJsonValidationErrors('credential');
+        $this->assertDatabaseCount('professional_credentials', 1);
+    }
+
     public function test_reason_codes_must_match_the_decision(): void
     {
         $this->enrollProfessional();

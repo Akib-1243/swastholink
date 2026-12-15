@@ -25,8 +25,12 @@ final class VerificationController
         $user = $request->user();
         $perPage = min(max((int) $request->integer('perPage', 20), 1), 100);
         $page = max((int) $request->integer('page', 1), 1);
+        $filters = $request->validate([
+            'status' => ['sometimes', 'string', 'in:submitted,approved,rejected'],
+            'subjectType' => ['sometimes', 'string', 'in:professional,organization'],
+        ]);
 
-        $paginator = $this->verifications->paginateForUser($user, $page, $perPage);
+        $paginator = $this->verifications->paginateForUser($user, $page, $perPage, $filters['status'] ?? null, $filters['subjectType'] ?? null);
 
         return response()->json([
             'data' => VerificationResource::collection($paginator->items())->resolve($request),
@@ -57,6 +61,7 @@ final class VerificationController
             $user,
             (string) $validated['subjectType'],
             (string) $validated['subjectId'],
+            $validated['credential'] ?? null,
         );
 
         $this->audit->record($request, 'verification.submit', 'verification_request', $vr->id, 'success', $user->id);

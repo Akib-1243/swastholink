@@ -76,10 +76,34 @@ export type VerificationRejectionReason =
   | "expired"
   | "policy_violation"
 
+export const verificationRejectionReasonLabels: Record<
+  VerificationRejectionReason,
+  string
+> = {
+  incomplete: "Incomplete",
+  invalid_document: "Invalid document",
+  duplicate: "Duplicate",
+  expired: "Expired",
+  policy_violation: "Policy violation",
+}
+
+export interface VerificationCredential {
+  readonly issuer: string
+  readonly credentialType: string
+  readonly identifier: string
+}
+
 export interface AccountVerificationRequest {
   readonly id: string
   readonly subjectType: "professional" | "organization"
   readonly subjectId: string
+  readonly subjectName: string
+  /** Profession code or organization type. */
+  readonly subjectCategory: string | null
+  /** Current standing, which can differ from this request's own decision. */
+  readonly subjectVerified: boolean
+  readonly credential: VerificationCredential | null
+  readonly requestedByMe: boolean
   readonly professionalCredentialId: string | null
   readonly status: "draft" | "submitted" | "approved" | "rejected"
   readonly reasonCode: string | null

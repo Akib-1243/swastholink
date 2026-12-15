@@ -7,6 +7,12 @@ import type {
 } from "@swastholink/contracts"
 import type { CsrfHelper } from "../../transport/csrf"
 import type { Transport } from "../../transport/fetch"
+import type { EnrollProfessionalPayload } from "./identity"
+
+export interface VerificationFilters {
+  readonly status?: "submitted" | "approved" | "rejected"
+  readonly subjectType?: "professional" | "organization"
+}
 
 export function createPlatformVerificationEndpoints(
   transport: Transport,
@@ -15,11 +21,12 @@ export function createPlatformVerificationEndpoints(
   return {
     list(
       page = 1,
-      perPage = 20
+      perPage = 20,
+      filters: VerificationFilters = {}
     ): Promise<OffsetPage<AccountVerificationRequest>> {
       return transport.get<OffsetPage<AccountVerificationRequest>>(
         "/api/v1/verification-requests",
-        { query: { page, perPage: clampPageSize(perPage) } }
+        { query: { page, perPage: clampPageSize(perPage), ...filters } }
       )
     },
 
@@ -32,6 +39,7 @@ export function createPlatformVerificationEndpoints(
     submit(
       subjectType: "professional" | "organization",
       subjectId: string,
+      credential?: EnrollProfessionalPayload["credential"],
       idempotencyKey: string = crypto.randomUUID()
     ): Promise<AccountVerificationRequest> {
       return csrf.withCsrf((token) =>
@@ -40,7 +48,11 @@ export function createPlatformVerificationEndpoints(
           {
             idempotencyKey,
             headers: { "X-CSRF-TOKEN": token },
-            body: { subjectType, subjectId },
+            body: {
+              subjectType,
+              subjectId,
+              ...(credential ? { credential } : {}),
+            },
           }
         )
       )

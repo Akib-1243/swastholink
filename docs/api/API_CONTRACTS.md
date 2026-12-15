@@ -95,7 +95,9 @@ Every account and platform endpoint Laravel currently registers. `DocumentedCont
 | POST   | `/api/v1/workspaces/{id}/restore`                             | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
 | POST   | `/api/v1/workspaces/{id}/suspend`                             | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
 
-Verification decisions: approve accepts an optional `reasonCode` of `verified_synthetic`; reject requires `incomplete`, `invalid_document`, `duplicate`, `expired` or `policy_violation`. Submitting while a request for the same subject awaits review returns 409. Rejecting a published subject returns it to `draft` unless the professional has another verified credential.
+Verification decisions: approve accepts an optional `reasonCode` of `verified_synthetic`; reject requires `incomplete`, `invalid_document`, `duplicate`, `expired` or `policy_violation`. Submitting while a request for the same subject awaits review returns 409. A professional may include a corrected `credential` (`issuer`, `credentialType`, `identifier`) when submitting; earlier credentials are kept as history. Rejecting a published subject returns it to `draft` unless the professional has another verified credential.
+
+Verification lists accept `status` (`submitted`, `approved`, `rejected`) and `subjectType` (`professional`, `organization`) with `page` and `perPage`. Submitted requests return oldest first, everything else newest first. Each request includes `subjectName`, `subjectCategory`, `subjectVerified` (current standing), `credential` and `requestedByMe`; applicants see only their own requests.
 
 ## MVP operations
 
