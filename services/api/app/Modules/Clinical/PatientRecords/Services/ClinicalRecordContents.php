@@ -18,6 +18,8 @@ use App\Modules\Clinical\PatientRecords\Enums\ClinicalRecordKind;
 use App\Modules\Clinical\PatientRecords\Models\ClinicalEntry;
 use App\Modules\Clinical\PatientRecords\Models\PatientRecord;
 use App\Modules\Clinical\PatientRecords\Resources\ClinicalEntryResource;
+use App\Modules\Diagnostics\DiagnosticResults\Models\DiagnosticReport;
+use App\Modules\Diagnostics\DiagnosticResults\Resources\DiagnosticReportResource;
 
 /** Adds the medical content to records of different kinds, for views that show them together. */
 final class ClinicalRecordContents
@@ -59,6 +61,7 @@ final class ClinicalRecordContents
             ClinicalRecordKind::Diagnosis => [new Diagnosis, DiagnosisResource::class],
             ClinicalRecordKind::Allergy => [new Allergy, AllergyResource::class],
             ClinicalRecordKind::Observation => [new Observation, ObservationResource::class],
+            ClinicalRecordKind::DiagnosticReport => [new DiagnosticReport, DiagnosticReportResource::class],
             default => null,
         };
     }

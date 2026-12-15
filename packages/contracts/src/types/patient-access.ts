@@ -94,7 +94,14 @@ export interface PatientRecord {
   readonly patientId: string
   readonly recordKind: ClinicalRecordKind
   readonly status: ClinicalRecordStatus
-  readonly sourceKind: string
+  readonly sourceKind: "clinician" | "external_system"
+  /** Where an imported record came from. Null when it was written here. */
+  readonly source: {
+    readonly system: string | null
+    readonly resourceType: string
+    readonly externalId: string
+    readonly importedAt: string
+  } | null
   readonly eventAt: string
   readonly recordedAt: string
   readonly workspace: { readonly id: string; readonly name: string | null }

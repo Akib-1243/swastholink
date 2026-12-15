@@ -34,6 +34,19 @@ abstract class ClinicalEntryRequest extends FormRequest
      */
     abstract protected function columns(): array;
 
+    /**
+     * Content fields that are kept in another table. saveLinks() stores them.
+     *
+     * @return list<string>
+     */
+    protected function linkFields(): array
+    {
+        return [];
+    }
+
+    /** Runs right after the entry is saved, in the same transaction. */
+    public function saveLinks(ClinicalEntry $entry): void {}
+
     /** Consent and ownership are checked by ClinicalEntryService. */
     public function authorize(): bool
     {
@@ -75,7 +88,7 @@ abstract class ClinicalEntryRequest extends FormRequest
             if (! $this->amending()) {
                 return;
             }
-            $changes = $this->hasAny(['eventAt', ...array_keys($this->columns())]);
+            $changes = $this->hasAny(['eventAt', ...array_keys($this->columns()), ...$this->linkFields()]);
             if ($this->boolean('enteredInError') === $changes) {
                 $validator->errors()->add('enteredInError', 'Send either the corrected fields or enteredInError, not both.');
             }

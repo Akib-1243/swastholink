@@ -28,6 +28,13 @@ final class PatientRecordResource extends JsonResource
             'recordKind' => $record->record_kind->value,
             'status' => $record->status->value,
             'sourceKind' => $record->source_kind,
+            // Null when it was written here.
+            'source' => $record->source === null ? null : [
+                'system' => $record->source->system?->name,
+                'resourceType' => $record->source->resource_type,
+                'externalId' => $record->source->external_id,
+                'importedAt' => $record->source->imported_at->toIso8601ZuluString(),
+            ],
             'eventAt' => $record->event_at->toIso8601ZuluString(),
             'recordedAt' => $record->recorded_at->toIso8601ZuluString(),
             'workspace' => ['id' => $record->workspace_id, 'name' => $record->workspace?->name],

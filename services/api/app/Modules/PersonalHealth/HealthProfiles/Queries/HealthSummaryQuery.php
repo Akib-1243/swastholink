@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Picks what matters today: active allergies and diagnoses, the latest value of each observation,
- * and the recent visits.
+ * and the recent visits and test reports.
  */
 final class HealthSummaryQuery
 {
@@ -30,7 +30,7 @@ final class HealthSummaryQuery
             HealthSection::Allergies => $query->whereIn('patient_records.id', Allergy::query()->where('clinical_status', ClinicalStatus::Active)->select('record_id')),
             HealthSection::Diagnoses => $query->whereIn('patient_records.id', Diagnosis::query()->where('clinical_status', ClinicalStatus::Active)->select('record_id')),
             HealthSection::Observations => $this->latestOfEach($query),
-            HealthSection::Encounters => $query,
+            HealthSection::Encounters, HealthSection::Reports => $query,
         };
     }
 

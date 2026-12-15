@@ -11,7 +11,7 @@ trait ClinicalScenario
 {
     use CareScenario;
 
-    private const array KINDS = ['encounter', 'clinical_note', 'diagnosis', 'allergy', 'observation'];
+    private const array KINDS = ['encounter', 'clinical_note', 'diagnosis', 'allergy', 'observation', 'diagnostic_report'];
 
     private string $consent;
 

@@ -757,6 +757,10 @@ Common columns and rules apply to every table; not repeated in each dictionary. 
 
 | Synchronization | `sync_runs` |
 
+**Implemented differences** (migration `2026_12_15_000007`): `system_connections` stores `credential_hash`, a SHA-256 digest of the credential we issue, in place of `credential_ref`: we only check the credential, so there is nothing for a secret manager to hold. `exchange_transactions` adds `attempts` and an encrypted `payload` that is cleared after an import or after seven days. `transformation_outcomes` adds `attempt` and `record_id`; `sync_runs` adds `exchange_count` and `imported_count`. `source_records.record_id` is required, because a source is stored only with its record. Only `inbound` connections and the `fhir_r4` adapter are allowed, and one open connection per system. `diagnostic_reports.order_id` and `diagnostic_result_items.order_item_id` come with the test order tables.
+
+Migration `2026_12_15_000008` adds `value_code_system`, `value_code`, `interpretation` and `reference_range` (all nullable) to `observations`, for imported laboratory values, and the outcome `skipped`.
+
 #### `external_systems` — ExternalSystems (MVP)
 
 | Column         | PostgreSQL type | Nullable | Reference / rule                                   |

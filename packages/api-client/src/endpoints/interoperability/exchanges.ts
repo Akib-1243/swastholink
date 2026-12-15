@@ -1,67 +1,49 @@
-import {
-  assertIdentifier,
-  clampPageSize,
-  type CursorPaginationParams,
+import { assertIdentifier, clampPageSize } from "@swastholink/contracts"
+import type {
+  Exchange,
+  ExchangeDetails,
+  ExchangeStatus,
+  OffsetPage,
+  PagePaginationParams,
+  TransformationOutcome,
 } from "@swastholink/contracts"
-import type { Transport, TransportRequestOptions } from "../../transport/fetch"
+import type { Transport } from "../../transport/fetch"
 
-const BASE_PATH = "/api/v1/interoperability/exchanges"
+const BASE_PATH = "/api/v1/exchanges"
 
+function path(id: string): string {
+  return `${BASE_PATH}/${encodeURIComponent(assertIdentifier(id))}`
+}
+
+/**
+ * Bundles themselves are sent by the other system with its own credential,
+ * so this client has no call for that.
+ */
 export function createInteropExchangesEndpoints(transport: Transport) {
   return {
-    list<T = unknown>(
-      params: CursorPaginationParams = {},
-      options: Omit<TransportRequestOptions<T>, "query"> = {}
-    ): Promise<T> {
-      return transport.get<T>(BASE_PATH, {
-        ...options,
-        query: {
-          cursor: params.cursor,
-          limit: clampPageSize(params.limit),
-        },
+    list(
+      params: PagePaginationParams & {
+        connectionId?: string
+        status?: ExchangeStatus
+      } = {}
+    ): Promise<OffsetPage<Exchange>> {
+      return transport.get<OffsetPage<Exchange>>(BASE_PATH, {
+        query: { ...params, perPage: clampPageSize(params.perPage) },
       })
     },
-    getById<T = unknown>(
-      id: string,
-      options: TransportRequestOptions<T> = {}
-    ): Promise<T> {
-      const safeId = assertIdentifier(id)
-      return transport.get<T>(
-        `${BASE_PATH}/${encodeURIComponent(safeId)}`,
-        options
-      )
+
+    getById(id: string): Promise<ExchangeDetails> {
+      return transport.get<ExchangeDetails>(path(id))
     },
-    create<TResponse = unknown, TInput = Readonly<Record<string, unknown>>>(
-      payload: TInput,
-      options: Omit<TransportRequestOptions<TResponse>, "body"> = {}
-    ): Promise<TResponse> {
-      return transport.post<TResponse>(BASE_PATH, {
-        ...options,
-        body: payload,
-      })
+
+    /** Works while `retryable` is true. Check `status` in the answer. */
+    retry(id: string): Promise<ExchangeDetails> {
+      return transport.post<ExchangeDetails>(`${path(id)}/retry`)
     },
-    update<TResponse = unknown, TInput = Readonly<Record<string, unknown>>>(
-      id: string,
-      payload: TInput,
-      options: Omit<TransportRequestOptions<TResponse>, "body"> = {}
-    ): Promise<TResponse> {
-      const safeId = assertIdentifier(id)
-      return transport.patch<TResponse>(
-        `${BASE_PATH}/${encodeURIComponent(safeId)}`,
-        {
-          ...options,
-          body: payload,
-        }
-      )
-    },
-    remove<TResponse = void>(
-      id: string,
-      options: TransportRequestOptions<TResponse> = {}
-    ): Promise<TResponse> {
-      const safeId = assertIdentifier(id)
-      return transport.delete<TResponse>(
-        `${BASE_PATH}/${encodeURIComponent(safeId)}`,
-        options
+
+    getTransformation(id: string): Promise<TransformationOutcome> {
+      return transport.get<TransformationOutcome>(
+        `/api/v1/transformations/${encodeURIComponent(assertIdentifier(id))}`
       )
     },
   }

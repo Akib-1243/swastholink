@@ -1,68 +1,59 @@
-import {
-  assertIdentifier,
-  clampPageSize,
-  type CursorPaginationParams,
+import { assertIdentifier, clampPageSize } from "@swastholink/contracts"
+import type {
+  ExternalSystem,
+  OffsetPage,
+  PagePaginationParams,
 } from "@swastholink/contracts"
-import type { Transport, TransportRequestOptions } from "../../transport/fetch"
+import type { Transport } from "../../transport/fetch"
 
-const BASE_PATH = "/api/v1/interoperability/systems"
+const BASE_PATH = "/api/v1/external-systems"
 
+function path(id: string): string {
+  return `${BASE_PATH}/${encodeURIComponent(assertIdentifier(id))}`
+}
+
+/** For people who manage the workspace. */
 export function createInteropSystemsEndpoints(transport: Transport) {
   return {
-    list<T = unknown>(
-      params: CursorPaginationParams = {},
-      options: Omit<TransportRequestOptions<T>, "query"> = {}
-    ): Promise<T> {
-      return transport.get<T>(BASE_PATH, {
-        ...options,
-        query: {
-          cursor: params.cursor,
-          limit: clampPageSize(params.limit),
-        },
+    list(
+      params: PagePaginationParams & { workspaceId?: string } = {}
+    ): Promise<OffsetPage<ExternalSystem>> {
+      return transport.get<OffsetPage<ExternalSystem>>(BASE_PATH, {
+        query: { ...params, perPage: clampPageSize(params.perPage) },
       })
     },
-    getById<T = unknown>(
-      id: string,
-      options: TransportRequestOptions<T> = {}
-    ): Promise<T> {
-      const safeId = assertIdentifier(id)
-      return transport.get<T>(
-        `${BASE_PATH}/${encodeURIComponent(safeId)}`,
-        options
-      )
+
+    getById(id: string): Promise<ExternalSystem> {
+      return transport.get<ExternalSystem>(path(id))
     },
-    create<TResponse = unknown, TInput = Readonly<Record<string, unknown>>>(
-      payload: TInput,
-      options: Omit<TransportRequestOptions<TResponse>, "body"> = {}
-    ): Promise<TResponse> {
-      return transport.post<TResponse>(BASE_PATH, {
-        ...options,
-        body: payload,
-      })
+
+    create(body: {
+      workspaceId: string
+      name: string
+      systemKey: string
+      adapterType: "fhir_r4"
+    }): Promise<ExternalSystem> {
+      return transport.post<ExternalSystem>(BASE_PATH, { body })
     },
-    update<TResponse = unknown, TInput = Readonly<Record<string, unknown>>>(
+
+    /** Only the named mappings change. `patientId: null` ends one. */
+    update(
       id: string,
-      payload: TInput,
-      options: Omit<TransportRequestOptions<TResponse>, "body"> = {}
-    ): Promise<TResponse> {
-      const safeId = assertIdentifier(id)
-      return transport.patch<TResponse>(
-        `${BASE_PATH}/${encodeURIComponent(safeId)}`,
-        {
-          ...options,
-          body: payload,
-        }
-      )
+      body: {
+        version: number
+        name?: string
+        patientMappings?: {
+          externalPatientKey: string
+          patientId: string | null
+        }[]
+      }
+    ): Promise<ExternalSystem> {
+      return transport.patch<ExternalSystem>(path(id), { body })
     },
-    remove<TResponse = void>(
-      id: string,
-      options: TransportRequestOptions<TResponse> = {}
-    ): Promise<TResponse> {
-      const safeId = assertIdentifier(id)
-      return transport.delete<TResponse>(
-        `${BASE_PATH}/${encodeURIComponent(safeId)}`,
-        options
-      )
+
+    /** Final. Also revokes its connection. */
+    disable(id: string): Promise<ExternalSystem> {
+      return transport.post<ExternalSystem>(`${path(id)}/disable`)
     },
   }
 }

@@ -21,12 +21,17 @@ use App\Modules\Clinical\PatientRecords\Models\ClinicalEntry;
  * @property string|null $unit
  * @property string|null $unit_system
  * @property string|null $unit_code
+ * @property string|null $value_code_system
+ * @property string|null $value_code
+ * @property string|null $interpretation
+ * @property string|null $reference_range
  */
 final class Observation extends ClinicalEntry
 {
     protected $table = 'observations';
 
-    protected $fillable = ['encounter_id', 'code_system', 'code', 'display', 'value_kind', 'value_numeric', 'value_text', 'value_boolean', 'unit', 'unit_system', 'unit_code'];
+    protected $fillable = ['encounter_id', 'code_system', 'code', 'display', 'value_kind', 'value_numeric', 'value_text', 'value_boolean', 'unit', 'unit_system', 'unit_code',
+        'value_code_system', 'value_code', 'interpretation', 'reference_range'];
 
     /**
      * @return array<string, string>

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Privacy\RecordSharing\Controllers;
 
+use App\Modules\Clinical\PatientRecords\Models\PatientRecord;
 use App\Modules\Clinical\PatientRecords\Services\ClinicalRecordAccessLog;
 use App\Modules\Clinical\PatientRecords\Services\ClinicalRecordContents;
 use App\Modules\HealthcareNetwork\Patients\Queries\PatientQuery;
@@ -67,7 +68,7 @@ final class ShareLinkController
 
         $records = $consents->coveredBy($share->consent)->current()
             ->whereIn('patient_records.id', $share->records()->reorder()->select('record_id'))
-            ->with(['patient', 'workspace', 'author.professional'])->orderByDesc('event_at')->orderBy('id')->get();
+            ->with(PatientRecord::SHOWN_WITH)->orderByDesc('event_at')->orderBy('id')->get();
         $contents->load($records);
         $log->opened($request, $records);
         $this->audit->record($request, 'record.share.open', 'record_share', $share->id);

@@ -21,6 +21,7 @@ export function createClinicalEntryEndpoints<
   TFilter extends Record<string, string | undefined> = {
     encounterId?: string
   },
+  TDetails = ClinicalEntryDetails<TState>,
 >(transport: Transport, basePath: string) {
   const path = (id: string) =>
     `${basePath}/${encodeURIComponent(assertIdentifier(id))}`
@@ -34,25 +35,19 @@ export function createClinicalEntryEndpoints<
       })
     },
 
-    getById(id: string): Promise<ClinicalEntryDetails<TState>> {
-      return transport.get<ClinicalEntryDetails<TState>>(path(id))
+    getById(id: string): Promise<TDetails> {
+      return transport.get<TDetails>(path(id))
     },
 
     create(
       body: ClinicalEntryTarget & NewClinicalContent<TContent>
-    ): Promise<ClinicalEntryDetails<TState>> {
-      return transport.post<ClinicalEntryDetails<TState>>(basePath, { body })
+    ): Promise<TDetails> {
+      return transport.post<TDetails>(basePath, { body })
     },
 
     /** Earlier values are kept in `record.amendments`. */
-    amend(
-      id: string,
-      body: ClinicalCorrection<TChange>
-    ): Promise<ClinicalEntryDetails<TState>> {
-      return transport.post<ClinicalEntryDetails<TState>>(
-        `${path(id)}/amendments`,
-        { body }
-      )
+    amend(id: string, body: ClinicalCorrection<TChange>): Promise<TDetails> {
+      return transport.post<TDetails>(`${path(id)}/amendments`, { body })
     },
   }
 }

@@ -26,6 +26,11 @@ final class ObservationResource extends ClinicalEntryResource
             'value' => $observation->value(),
             'unit' => $observation->unit,
             'unitCode' => $observation->unit_code,
+            // What a laboratory added to its own value.
+            'valueCodeSystem' => $observation->value_code_system,
+            'valueCode' => $observation->value_code,
+            'interpretation' => $observation->interpretation,
+            'referenceRange' => $observation->reference_range,
         ];
     }
 }

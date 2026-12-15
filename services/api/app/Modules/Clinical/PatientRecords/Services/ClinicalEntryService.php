@@ -53,7 +53,7 @@ final class ClinicalEntryService
     public function readable(User $user, ClinicalEntry $kind): Builder
     {
         return $kind->newQuery()->whereIn('record_id', $this->consents->readable($user)->select('patient_records.id'))
-            ->with(['record.patient', 'record.workspace', 'record.author.professional']);
+            ->with(ClinicalEntry::SHOWN_WITH);
     }
 
     public function create(ClinicalEntryRequest $request, ClinicalEntry $entry): ClinicalEntry
@@ -68,6 +68,7 @@ final class ClinicalEntryService
         $this->refuseRepeat($entry, $record);
         $entry->record()->associate($record);
         $entry->save();
+        $request->saveLinks($entry);
         $record->forceFill(['has_content' => true])->save();
 
         return $entry;
@@ -86,6 +87,7 @@ final class ClinicalEntryService
         $this->amendRecord->handle($request->actor(), $record, $request->integer('version'), (string) $request->validated('reasonCode'),
             Timestamp::from($request, 'eventAt'), $request->boolean('enteredInError'), $describe($entry));
         $entry->fill($request->attributesToSave())->save();
+        $request->saveLinks($entry);
         $entry->setRelation('record', $record);
     }
 

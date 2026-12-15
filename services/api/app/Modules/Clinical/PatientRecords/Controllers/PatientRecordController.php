@@ -71,7 +71,7 @@ final class PatientRecordController
 
     private function respond(Request $request, PatientRecord $record, int $status = 200): JsonResponse
     {
-        $record->load(['workspace', 'author.professional', 'amendments.author.professional']);
+        $record->load([...PatientRecord::SHOWN_WITH, 'amendments.author.professional']);
 
         return response()->json((new PatientRecordResource($record))->resolve($request), $status);
     }

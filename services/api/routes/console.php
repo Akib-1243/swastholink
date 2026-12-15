@@ -2,6 +2,7 @@
 
 use App\Integrations\AI\SyntheticEvaluation;
 use App\Integrations\Storage\R2Settings;
+use App\Modules\Interoperability\DataExchange\Jobs\PurgeExchangePayloads;
 use App\Modules\Platform\Audit\Exceptions\AuditIntegrityException;
 use App\Modules\Platform\Audit\Jobs\ArchiveAuditLogs;
 use App\Modules\Platform\Audit\Jobs\VerifyAuditIntegrity;
@@ -70,7 +71,7 @@ Artisan::command('authorization:permission {change : grant or revoke} {role} {ca
 })->purpose('Change what a role may do; needs the migration database account');
 
 Artisan::command('platform:maintain', function (): int {
-    foreach ([ExpireOrganizationInvitations::class, ExpireAccountRecoveryRequests::class, ExpireTemporaryAccessGrants::class, ArchiveAuditLogs::class] as $job) {
+    foreach ([ExpireOrganizationInvitations::class, ExpireAccountRecoveryRequests::class, ExpireTemporaryAccessGrants::class, PurgeExchangePayloads::class, ArchiveAuditLogs::class] as $job) {
         dispatch_sync(new $job);
     }
     try {

@@ -80,7 +80,7 @@ abstract class ClinicalEntryController
 
     protected function respond(Request $request, ClinicalEntry $entry, int $status = 200): JsonResponse
     {
-        $entry->load(['record.workspace', 'record.author.professional', 'record.amendments.author.professional']);
+        $entry->load([...ClinicalEntry::SHOWN_WITH, 'record.amendments.author.professional']);
         $resource = $this->resource();
 
         return response()->json((new $resource($entry))->resolve($request), $status);

@@ -20,6 +20,8 @@ abstract class ClinicalEntry extends Model
 {
     use HasUuids;
 
+    public const array SHOWN_WITH = ['record.patient', 'record.workspace', 'record.author.professional', 'record.source.system'];
+
     abstract public static function kind(): ClinicalRecordKind;
 
     /**

@@ -29,7 +29,7 @@ final class HealthPassportTest extends TestCase
         $this->postJson("{$this->path}/generate", ['sections' => []])->assertUnprocessable();
         $this->postJson("{$this->path}/generate", ['sections' => ['allergies']])->assertOk()->assertJsonPath('outdated', false);
         $this->assertSame(['allergies'], array_keys($this->getJson($this->path)->assertOk()->json('sections')));
-        $this->postJson("{$this->path}/generate")->assertOk()->assertJsonCount(4, 'sections');
+        $this->postJson("{$this->path}/generate")->assertOk()->assertJsonCount(5, 'sections');
         $this->assertDatabaseCount('health_passports', 1);
     }
 

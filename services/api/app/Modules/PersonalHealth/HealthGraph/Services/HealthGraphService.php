@@ -9,7 +9,7 @@ use App\Modules\Clinical\PatientRecords\Models\PatientRecord;
 
 /**
  * Draws only links that were really written down: whose record it is, the visit it was written in,
- * the workspace and the author. It never guesses that one thing caused another.
+ * the report it is part of, the workspace and the author. It never guesses that one thing caused another.
  *
  * @phpstan-type Node array{id: string, type: string, label: string|null, eventAt: string|null}
  * @phpstan-type Edge array{from: string, to: string, type: string}
@@ -23,9 +23,13 @@ final class HealthGraphService
     public function build(array $records): array
     {
         $visits = [];
+        $observations = [];
         foreach ($records as $record) {
-            if ($record->record_kind === ClinicalRecordKind::Encounter && isset($record->content['id'])) {
-                $visits[$record->content['id']] = "record:{$record->id}";
+            $entryId = $record->content['id'] ?? null;
+            if ($record->record_kind === ClinicalRecordKind::Encounter && $entryId !== null) {
+                $visits[$entryId] = "record:{$record->id}";
+            } elseif ($record->record_kind === ClinicalRecordKind::Observation && $entryId !== null) {
+                $observations[$entryId] = "record:{$record->id}";
             }
         }
 
@@ -54,6 +58,11 @@ final class HealthGraphService
             if ($visit !== null) {
                 $edges[] = ['from' => $id, 'to' => $visit, 'type' => 'during_encounter'];
             }
+            foreach ($record->content['observationIds'] ?? [] as $observationId) {
+                if (isset($observations[$observationId])) {
+                    $edges[] = ['from' => $observations[$observationId], 'to' => $id, 'type' => 'part_of_report'];
+                }
+            }
         }
 
         return ['nodes' => array_values($nodes), 'edges' => $edges];
@@ -62,7 +71,7 @@ final class HealthGraphService
     /** A short name. The text of a note stays in the timeline. */
     private function label(PatientRecord $record): ?string
     {
-        $label = $record->content['display'] ?? $record->content['substance'] ?? $record->content['encounterType'] ?? null;
+        $label = $record->content['display'] ?? $record->content['substance'] ?? $record->content['title'] ?? $record->content['encounterType'] ?? null;
 
         return is_string($label) ? $label : null;
     }

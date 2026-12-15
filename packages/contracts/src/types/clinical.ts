@@ -45,6 +45,16 @@ export interface ObservationContent {
   readonly unitCode: string | null
 }
 
+/** What the server returns. The extra fields come only from an imported laboratory value. */
+export type ObservationState = ObservationContent & {
+  readonly valueCodeSystem: "loinc" | "snomed-ct" | null
+  readonly valueCode: string | null
+  /** The laboratory's own flag, for example "H" for high. Never worked out here. */
+  readonly interpretation:
+    "N" | "A" | "AA" | "H" | "HH" | "L" | "LL" | "POS" | "NEG" | "IND" | null
+  readonly referenceRange: string | null
+}
+
 /** An entry in a list. `record.version` is the version to send with a change. */
 export type ClinicalEntry<TContent> = TContent & {
   readonly id: string

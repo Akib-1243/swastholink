@@ -32,6 +32,6 @@ final class LongitudinalClinicalRecordQuery
      */
     public function readableBy(User $user): Builder
     {
-        return $this->consents->readable($user)->with(['patient', 'workspace', 'author.professional']);
+        return $this->consents->readable($user)->with(PatientRecord::SHOWN_WITH);
     }
 }

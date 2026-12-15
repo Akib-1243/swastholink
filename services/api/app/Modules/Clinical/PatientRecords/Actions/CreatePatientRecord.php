@@ -44,4 +44,19 @@ final class CreatePatientRecord
 
         return $record;
     }
+
+    /** A record sent by another system. It has no author here, and needs the same consent from the patient. */
+    public function handleImported(string $patientId, string $workspaceId, ClinicalRecordKind $kind, Carbon $eventAt): PatientRecord
+    {
+        abort_unless($this->consents->workspaceMayWrite($patientId, $workspaceId, $kind), 403, 'The patient has not allowed this.');
+
+        return PatientRecord::query()->create([
+            'patient_id' => $patientId,
+            'workspace_id' => $workspaceId,
+            'record_kind' => $kind,
+            'source_kind' => 'external_system',
+            'event_at' => $eventAt,
+            'recorded_at' => now(),
+        ]);
+    }
 }

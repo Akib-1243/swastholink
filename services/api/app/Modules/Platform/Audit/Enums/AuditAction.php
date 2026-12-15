@@ -102,6 +102,15 @@ enum AuditAction: string
     case RecordShareCreate = 'record.share.create';
     case RecordShareRevoke = 'record.share.revoke';
     case RecordShareOpen = 'record.share.open';
+    case IntegrationSystemCreate = 'integration.system.create';
+    case IntegrationSystemUpdate = 'integration.system.update';
+    case IntegrationSystemDisable = 'integration.system.disable';
+    case IntegrationConnectionCreate = 'integration.connection.create';
+    case IntegrationConnectionActivate = 'integration.connection.activate';
+    case IntegrationConnectionRevoke = 'integration.connection.revoke';
+    case ExchangeImport = 'exchange.import';
+    case ExchangeRetry = 'exchange.retry';
+    case SynchronizationRetry = 'synchronization.retry';
 
     public function target(): string
     {
@@ -117,6 +126,9 @@ enum AuditAction: string
             self::ConnectionRequest, self::ConnectionAccept, self::ConnectionReject, self::ConnectionEnd => 'patient_connection',
             self::ConsentRequest, self::ConsentGrant, self::ConsentDeny, self::ConsentRevoke => 'consent',
             self::RecordShareCreate, self::RecordShareRevoke, self::RecordShareOpen => 'record_share',
+            self::IntegrationSystemCreate, self::IntegrationSystemUpdate, self::IntegrationSystemDisable => 'external_system',
+            self::IntegrationConnectionCreate, self::IntegrationConnectionActivate, self::IntegrationConnectionRevoke, self::SynchronizationRetry => 'system_connection',
+            self::ExchangeImport, self::ExchangeRetry => 'exchange',
             self::OnboardingProfessional, self::ProfessionalCreate, self::ProfessionalUpdate => 'professional',
             self::SpecialtyCreate, self::SpecialtyUpdate => 'specialty',
             self::CredentialCreate => 'professional_credential',

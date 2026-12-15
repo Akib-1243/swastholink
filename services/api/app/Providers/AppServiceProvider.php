@@ -20,6 +20,7 @@ use App\Modules\Platform\Verification\Policies\VerificationPolicy;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Foundation\Console\ServeCommand;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -34,6 +35,8 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(CredentialStatusReader::class, CredentialStatusService::class);
+        // `php artisan serve` hides these on Windows, and PHP then fails on every request over 16 KB.
+        array_push(ServeCommand::$passthroughVariables, 'TEMP', 'TMP');
     }
 
     public function boot(): void
@@ -74,6 +77,12 @@ class AppServiceProvider extends ServiceProvider
 
         // Public pages are rendered by the web server, so many visitors can share its one address.
         RateLimiter::for('discovery', static fn (Request $request): Limit => Limit::perMinute(600)->by('discovery:'.$request->ip()));
+
+        // By credential, so one busy system does not slow another. The network limit slows down guessing.
+        RateLimiter::for('exchange', static fn (Request $request): array => [
+            Limit::perMinute(60)->by('exchange:'.hash('sha256', (string) $request->bearerToken())),
+            Limit::perMinute(300)->by('exchange-network:'.$request->ip()),
+        ]);
 
         ResetPassword::createUrlUsing(static function (User $notifiable, string $token): string {
             $accountUrl = rtrim((string) config('app.account_url', 'http://localhost:3001'), '/');

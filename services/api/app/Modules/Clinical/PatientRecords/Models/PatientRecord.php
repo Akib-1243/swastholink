@@ -7,6 +7,7 @@ namespace App\Modules\Clinical\PatientRecords\Models;
 use App\Modules\Clinical\PatientRecords\Enums\ClinicalRecordKind;
 use App\Modules\Clinical\PatientRecords\Enums\ClinicalRecordStatus;
 use App\Modules\HealthcareNetwork\Patients\Models\Patient;
+use App\Modules\Interoperability\DataExchange\Models\SourceRecord;
 use App\Modules\Platform\Identity\Models\User;
 use App\Modules\Platform\Workspaces\Models\Workspace;
 use App\Shared\Concerns\HasVersion;
@@ -15,6 +16,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 
 /**
@@ -36,6 +38,9 @@ use Illuminate\Support\Carbon;
 final class PatientRecord extends Model
 {
     use HasUuids, HasVersion;
+
+    /** What PatientRecordResource shows. */
+    public const array SHOWN_WITH = ['patient', 'workspace', 'author.professional', 'source.system'];
 
     protected $fillable = ['patient_id', 'workspace_id', 'record_kind', 'authored_by', 'source_kind', 'event_at', 'recorded_at', 'status'];
 
@@ -80,6 +85,16 @@ final class PatientRecord extends Model
     public function author(): BelongsTo
     {
         return $this->belongsTo(User::class, 'authored_by');
+    }
+
+    /**
+     * Where an imported record came from.
+     *
+     * @return HasOne<SourceRecord, $this>
+     */
+    public function source(): HasOne
+    {
+        return $this->hasOne(SourceRecord::class, 'record_id');
     }
 
     /**

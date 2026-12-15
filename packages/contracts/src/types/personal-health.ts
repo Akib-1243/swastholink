@@ -3,8 +3,9 @@ import type {
   ClinicalNoteContent,
   DiagnosisContent,
   EncounterState,
-  ObservationContent,
+  ObservationState,
 } from "./clinical"
+import type { DiagnosticResultContent } from "./diagnostics"
 import type {
   ClinicalRecordKind,
   ConsentPurpose,
@@ -20,9 +21,14 @@ type RecordOf<TKind extends ClinicalRecordKind, TContent> = {
 
 export type AllergyRecord = RecordOf<"allergy", AllergyContent>
 export type DiagnosisRecord = RecordOf<"diagnosis", DiagnosisContent>
-export type ObservationRecord = RecordOf<"observation", ObservationContent>
+export type ObservationRecord = RecordOf<"observation", ObservationState>
 export type EncounterRecord = RecordOf<"encounter", EncounterState>
 export type ClinicalNoteRecord = RecordOf<"clinical_note", ClinicalNoteContent>
+
+export type DiagnosticReportRecord = RecordOf<
+  "diagnostic_report",
+  DiagnosticResultContent
+>
 
 /** One record of any kind with its content. `content` is null for kinds that have none yet. */
 export type HealthRecord =
@@ -31,7 +37,8 @@ export type HealthRecord =
   | ObservationRecord
   | EncounterRecord
   | ClinicalNoteRecord
-  | RecordOf<"diagnostic_report" | "prescription", never>
+  | DiagnosticReportRecord
+  | RecordOf<"prescription", never>
 
 export interface HealthSummarySection<TRecord> {
   /**
@@ -48,6 +55,7 @@ export interface HealthSections {
   readonly diagnoses: HealthSummarySection<DiagnosisRecord>
   readonly observations: HealthSummarySection<ObservationRecord>
   readonly encounters: HealthSummarySection<EncounterRecord>
+  readonly reports: HealthSummarySection<DiagnosticReportRecord>
 }
 
 export type HealthSectionName = keyof HealthSections
@@ -76,7 +84,11 @@ export interface HealthGraph {
     readonly from: string
     readonly to: string
     readonly type:
-      "record_of" | "recorded_at" | "recorded_by" | "during_encounter"
+      | "record_of"
+      | "recorded_at"
+      | "recorded_by"
+      | "during_encounter"
+      | "part_of_report"
   }[]
   readonly meta: {
     readonly page: number

@@ -13,6 +13,7 @@ enum HealthSection: string
     case Diagnoses = 'diagnoses';
     case Observations = 'observations';
     case Encounters = 'encounters';
+    case Reports = 'reports';
 
     public function kind(): ClinicalRecordKind
     {
@@ -21,11 +22,12 @@ enum HealthSection: string
             self::Diagnoses => ClinicalRecordKind::Diagnosis,
             self::Observations => ClinicalRecordKind::Observation,
             self::Encounters => ClinicalRecordKind::Encounter,
+            self::Reports => ClinicalRecordKind::DiagnosticReport,
         };
     }
 
     public function limit(): int
     {
-        return $this === self::Encounters ? 5 : 50;
+        return in_array($this, [self::Encounters, self::Reports], true) ? 5 : 50;
     }
 }

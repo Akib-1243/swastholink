@@ -189,6 +189,27 @@ final class RouteClientParityTest extends TestCase
             ['POST', '/api/v1/record-shares'],
             ['POST', '/api/v1/record-shares/{id}/revoke'],
             ['POST', '/api/v1/record-shares/resolve'],
+            ['GET', '/api/v1/diagnostic-results'],
+            ['GET', '/api/v1/diagnostic-results/{id}'],
+            ['POST', '/api/v1/diagnostic-results'],
+            ['POST', '/api/v1/diagnostic-results/{id}/amendments'],
+            ['GET', '/api/v1/external-systems'],
+            ['GET', '/api/v1/external-systems/{id}'],
+            ['POST', '/api/v1/external-systems'],
+            ['PATCH', '/api/v1/external-systems/{id}'],
+            ['POST', '/api/v1/external-systems/{id}/disable'],
+            ['GET', '/api/v1/system-connections'],
+            ['GET', '/api/v1/system-connections/{id}'],
+            ['POST', '/api/v1/system-connections'],
+            ['POST', '/api/v1/system-connections/{id}/activate'],
+            ['POST', '/api/v1/system-connections/{id}/revoke'],
+            ['GET', '/api/v1/exchanges'],
+            ['GET', '/api/v1/exchanges/{id}'],
+            ['POST', '/api/v1/exchanges/{id}/retry'],
+            ['GET', '/api/v1/transformations/{id}'],
+            ['GET', '/api/v1/synchronizations'],
+            ['GET', '/api/v1/synchronizations/{id}'],
+            ['POST', '/api/v1/synchronizations/{id}/retry'],
             ['GET', '/api/v1/service-catalog'],
             ['GET', '/api/v1/service-catalog/{id}'],
             ['POST', '/api/v1/service-catalog'],
@@ -252,7 +273,8 @@ final class RouteClientParityTest extends TestCase
                 continue;
             }
 
-            if ($uri === '/api/v1/health') {
+            // The second is for other systems, which bring their own credential and never use this client.
+            if (in_array($uri, ['/api/v1/health', '/api/v1/exchanges/fhir/bundles'], true)) {
                 continue;
             }
 

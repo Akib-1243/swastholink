@@ -12,6 +12,10 @@ final class StoreObservationRequest extends ClinicalEntryRequest
     public function attributesToSave(): array
     {
         $attributes = parent::attributesToSave();
+        if ($this->hasAny(['valueKind', 'code'])) {
+            // The laboratory's flag, range and answer code belong to the value or test that is replaced.
+            $attributes = [...$attributes, 'value_code_system' => null, 'value_code' => null, 'interpretation' => null, 'reference_range' => null];
+        }
         if (! $this->has('valueKind')) {
             return $attributes;
         }

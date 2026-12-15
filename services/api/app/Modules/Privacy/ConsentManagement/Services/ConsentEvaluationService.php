@@ -6,6 +6,7 @@ namespace App\Modules\Privacy\ConsentManagement\Services;
 
 use App\Modules\Clinical\PatientRecords\Enums\ClinicalRecordKind;
 use App\Modules\Clinical\PatientRecords\Models\PatientRecord;
+use App\Modules\HealthcareNetwork\HealthcareOrganizations\Queries\ProviderWorkspaceQuery;
 use App\Modules\HealthcareNetwork\Patients\Models\Patient;
 use App\Modules\HealthcareNetwork\Professionals\Services\ProviderAccess;
 use App\Modules\Platform\Identity\Models\User;
@@ -21,7 +22,7 @@ use Illuminate\Database\Eloquent\Builder;
  */
 final class ConsentEvaluationService
 {
-    public function __construct(private ProviderAccess $providers) {}
+    public function __construct(private ProviderAccess $providers, private ProviderWorkspaceQuery $workspaces) {}
 
     /**
      * Consents that work for this user right now.
@@ -64,6 +65,20 @@ final class ConsentEvaluationService
                     ->where('record_kind', $kind)
                     ->when($recordId !== null, fn ($one) => $one->orWhere('record_id', $recordId))))
                 ->exists();
+    }
+
+    /**
+     * Whether a workspace may receive records of this kind from a connected system.
+     * Only a consent given to the workspace itself counts, because no person is acting.
+     */
+    public function workspaceMayWrite(string $patientId, string $workspaceId, ClinicalRecordKind $kind): bool
+    {
+        return Consent::query()->unexpired()->where('valid_from', '<=', now())
+            ->where('patient_id', $patientId)->where('recipient_workspace_id', $workspaceId)
+            ->whereHas('patient', fn ($q) => $q->where('status', 'active'))
+            ->whereIn('recipient_workspace_id', $this->workspaces->reviewed()->select('id'))
+            ->whereHas('scopes', fn ($scope) => $scope->where('action', ConsentAction::Write)->where('record_kind', $kind))
+            ->exists();
     }
 
     /** Whether the user may read every record of this kind, and not only some of them. */
