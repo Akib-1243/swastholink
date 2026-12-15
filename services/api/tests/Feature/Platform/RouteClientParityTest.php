@@ -179,6 +179,16 @@ final class RouteClientParityTest extends TestCase
             ['GET', '/api/v1/observations/{id}'],
             ['POST', '/api/v1/observations'],
             ['POST', '/api/v1/observations/{id}/amendments'],
+            ['GET', '/api/v1/patients/{patientId}/health-profile'],
+            ['GET', '/api/v1/patients/{patientId}/health-timeline'],
+            ['GET', '/api/v1/patients/{patientId}/health-graph'],
+            ['GET', '/api/v1/patients/{patientId}/health-passport'],
+            ['POST', '/api/v1/patients/{patientId}/health-passport/generate'],
+            ['GET', '/api/v1/record-shares'],
+            ['GET', '/api/v1/record-shares/{id}'],
+            ['POST', '/api/v1/record-shares'],
+            ['POST', '/api/v1/record-shares/{id}/revoke'],
+            ['POST', '/api/v1/record-shares/resolve'],
             ['GET', '/api/v1/service-catalog'],
             ['GET', '/api/v1/service-catalog/{id}'],
             ['POST', '/api/v1/service-catalog'],
@@ -217,7 +227,7 @@ final class RouteClientParityTest extends TestCase
     #[DataProvider('clientCalls')]
     public function test_every_client_call_resolves_to_a_live_route(string $method, string $path): void
     {
-        $route = Route::getRoutes()->match(Request::create(str_replace('{id}', self::SAMPLE_ID, $path), $method));
+        $route = Route::getRoutes()->match(Request::create(str_replace(['{id}', '{patientId}'], self::SAMPLE_ID, $path), $method));
 
         $this->assertContains(
             $method,

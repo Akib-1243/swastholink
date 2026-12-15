@@ -98,6 +98,10 @@ enum AuditAction: string
     case ClinicalRecordCreate = 'clinical.record.create';
     case ClinicalRecordAmend = 'clinical.record.amend';
     case ClinicalEncounterComplete = 'clinical.encounter.complete';
+    case HealthPassportGenerate = 'health.passport.generate';
+    case RecordShareCreate = 'record.share.create';
+    case RecordShareRevoke = 'record.share.revoke';
+    case RecordShareOpen = 'record.share.open';
 
     public function target(): string
     {
@@ -109,9 +113,10 @@ enum AuditAction: string
             self::OrganizationSuspend, self::OrganizationRestore, self::OrganizationUpdate, self::OrganizationTransfer, self::OrganizationCreate, self::OnboardingOrganization => 'organization',
             self::WorkspaceCreate, self::WorkspaceSuspend, self::WorkspaceRestore, self::WorkspaceUpdate => 'workspace',
             self::VerificationSubmit, self::VerificationApproved, self::VerificationRejected => 'verification_request',
-            self::OnboardingPatient, self::PatientCreate, self::PatientUpdate => 'patient',
+            self::OnboardingPatient, self::PatientCreate, self::PatientUpdate, self::HealthPassportGenerate => 'patient',
             self::ConnectionRequest, self::ConnectionAccept, self::ConnectionReject, self::ConnectionEnd => 'patient_connection',
             self::ConsentRequest, self::ConsentGrant, self::ConsentDeny, self::ConsentRevoke => 'consent',
+            self::RecordShareCreate, self::RecordShareRevoke, self::RecordShareOpen => 'record_share',
             self::OnboardingProfessional, self::ProfessionalCreate, self::ProfessionalUpdate => 'professional',
             self::SpecialtyCreate, self::SpecialtyUpdate => 'specialty',
             self::CredentialCreate => 'professional_credential',

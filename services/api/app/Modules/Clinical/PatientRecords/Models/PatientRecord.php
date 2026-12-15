@@ -10,6 +10,7 @@ use App\Modules\HealthcareNetwork\Patients\Models\Patient;
 use App\Modules\Platform\Identity\Models\User;
 use App\Modules\Platform\Workspaces\Models\Workspace;
 use App\Shared\Concerns\HasVersion;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -37,6 +38,9 @@ final class PatientRecord extends Model
     use HasUuids, HasVersion;
 
     protected $fillable = ['patient_id', 'workspace_id', 'record_kind', 'authored_by', 'source_kind', 'event_at', 'recorded_at', 'status'];
+
+    /** @var array<string, mixed>|null The medical content, when ClinicalRecordContents has loaded it. */
+    public ?array $content = null;
 
     protected $attributes = ['status' => 'final', 'version' => 1, 'has_content' => false];
 
@@ -84,5 +88,15 @@ final class PatientRecord extends Model
     public function amendments(): HasMany
     {
         return $this->hasMany(ClinicalRecordAmendment::class, 'record_id')->orderBy('amended_at')->orderBy('id');
+    }
+
+    /**
+     * Written, and not marked as entered in error.
+     *
+     * @param  Builder<PatientRecord>  $query
+     */
+    public function scopeCurrent(Builder $query): void
+    {
+        $query->where('patient_records.has_content', true)->where('patient_records.status', '!=', ClinicalRecordStatus::EnteredInError);
     }
 }

@@ -401,6 +401,8 @@ Common columns and rules apply to every table; not repeated in each dictionary. 
 
 | FamilyHealth | patients + patient_relationships + consent_grants; explicit delegation. |
 
+**Implemented differences** (migration `2026_12_15_000006`): a health passport has two small tables. `health_passports` holds one row per patient (`patient_id` unique, `sections`, `generated_at`) and `health_passport_records` the chosen records (`passport_id`, `record_id`, `record_version`; unique pair). They name records and never copy medical content.
+
 ### Clinical
 
 | Module | Persistence ownership / projection |

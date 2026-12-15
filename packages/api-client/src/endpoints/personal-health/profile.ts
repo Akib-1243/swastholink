@@ -1,15 +1,12 @@
-import { assertIdentifier } from "@swastholink/contracts"
-import type { Transport, TransportRequestOptions } from "../../transport/fetch"
+import type { HealthProfile } from "@swastholink/contracts"
+import type { Transport } from "../../transport/fetch"
+import { patientViewPath } from "./views"
 
 export function createPersonalHealthProfileEndpoints(transport: Transport) {
   return {
-    getById<T = unknown>(
-      patientId: string,
-      options: TransportRequestOptions<T> = {}
-    ): Promise<T> {
-      return transport.get<T>(
-        `/api/v1/patients/${encodeURIComponent(assertIdentifier(patientId))}/health-profile`,
-        options
+    get(patientId: string): Promise<HealthProfile> {
+      return transport.get<HealthProfile>(
+        patientViewPath(patientId, "health-profile")
       )
     },
   }

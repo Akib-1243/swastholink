@@ -26,6 +26,5 @@ Route::prefix('v1')->group(function (): void {
     require __DIR__.'/modules/discovery.php';
     require __DIR__.'/modules/medication-management.php';
     require __DIR__.'/modules/care-delivery.php';
-    require __DIR__.'/modules/personal-health.php';
-    // Browser-session routes (platform, healthcare-network, healthcare-access, diagnostics, privacy, clinical) are mounted under web middleware in routes/web.php.
+    // Browser-session routes (platform, healthcare-network, healthcare-access, diagnostics, privacy, clinical, personal-health) are mounted under web middleware in routes/web.php.
 });

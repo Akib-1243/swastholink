@@ -45,4 +45,13 @@ final class PatientQuery
                     ->whereIn('id', $this->connections->forProvider($user)->where('status', 'accepted')->select('patient_id'))
                     ->orWhereIn('id', $consents->clone()->select('patient_id')))));
     }
+
+    /** The patient, for a view of their health. Being connected is not enough. */
+    public function sharingWith(User $user, string $id): Patient
+    {
+        $patient = $this->visibleTo($user)->findOrFail($id);
+        abort_unless($patient->user_id === $user->id || $patient->consented > 0, 403, 'The patient has not shared health records with you.');
+
+        return $patient;
+    }
 }

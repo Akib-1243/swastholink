@@ -46,10 +46,7 @@ final class ConsentEvaluationService
      */
     public function readable(User $user): Builder
     {
-        $consents = $this->activeFor($user)->whereColumn('consent_grants.patient_id', 'patient_records.patient_id')
-            ->whereHas('scopes', fn ($scope) => $scope->where('action', ConsentAction::Read)->where(fn ($q) => $q
-                ->whereColumn('consent_scopes.record_kind', 'patient_records.record_kind')
-                ->orWhereColumn('consent_scopes.record_id', 'patient_records.id')));
+        $consents = $this->allowingRecord($this->activeFor($user));
 
         return PatientRecord::query()->where(fn ($q) => $q
             ->whereIn('patient_records.patient_id', Patient::query()->where('user_id', $user->id)->select('id'))
@@ -67,5 +64,38 @@ final class ConsentEvaluationService
                     ->where('record_kind', $kind)
                     ->when($recordId !== null, fn ($one) => $one->orWhere('record_id', $recordId))))
                 ->exists();
+    }
+
+    /** Whether the user may read every record of this kind, and not only some of them. */
+    public function readsWhole(User $user, Patient $patient, ClinicalRecordKind $kind): bool
+    {
+        return $patient->user_id === $user->id
+            || $this->activeFor($user)->where('patient_id', $patient->id)
+                ->whereHas('scopes', fn ($scope) => $scope->where('action', ConsentAction::Read)->where('record_kind', $kind))->exists();
+    }
+
+    /**
+     * The records this one consent lets its recipient read.
+     *
+     * @return Builder<PatientRecord>
+     */
+    public function coveredBy(Consent $consent): Builder
+    {
+        return PatientRecord::query()->where('patient_records.patient_id', $consent->patient_id)
+            ->whereExists($this->allowingRecord(Consent::query()->whereKey($consent->id)));
+    }
+
+    /**
+     * Keeps the consents that allow reading the record of the outer query.
+     *
+     * @param  Builder<Consent>  $consents
+     * @return Builder<Consent>
+     */
+    private function allowingRecord(Builder $consents): Builder
+    {
+        return $consents->whereColumn('consent_grants.patient_id', 'patient_records.patient_id')
+            ->whereHas('scopes', fn ($scope) => $scope->where('action', ConsentAction::Read)->where(fn ($q) => $q
+                ->whereColumn('consent_scopes.record_kind', 'patient_records.record_kind')
+                ->orWhereColumn('consent_scopes.record_id', 'patient_records.id')));
     }
 }

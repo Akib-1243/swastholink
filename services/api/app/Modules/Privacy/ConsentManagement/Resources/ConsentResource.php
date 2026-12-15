@@ -24,7 +24,6 @@ final class ConsentResource extends JsonResource
         /** @var Consent $consent */
         $consent = $this->resource;
         $status = $consent->currentStatus();
-        $professional = $consent->recipientUser?->professional;
         // Once access is over, a provider no longer needs the name.
         $named = $consent->patient?->user_id === $request->user()?->getKey()
             || in_array($status, [ConsentStatus::Requested, ConsentStatus::Active], true);
@@ -32,11 +31,7 @@ final class ConsentResource extends JsonResource
         return [
             'id' => $consent->id,
             'patient' => ['id' => $consent->patient_id, 'displayName' => $named ? $consent->patient?->display_name : null],
-            'recipient' => [
-                'kind' => $consent->recipient_workspace_id === null ? 'professional' : 'workspace',
-                'id' => $consent->recipient_workspace_id ?? $professional?->id,
-                'name' => $consent->recipientWorkspace->name ?? $professional?->public_name,
-            ],
+            'recipient' => self::recipient($consent),
             'purpose' => $consent->purpose->value,
             'status' => $status->value,
             'validFrom' => $consent->valid_from->toIso8601ZuluString(),
@@ -51,6 +46,20 @@ final class ConsentResource extends JsonResource
                 'status' => $event->event_type,
                 'at' => $event->occurred_at->toIso8601ZuluString(),
             ])->values()->all()),
+        ];
+    }
+
+    /**
+     * @return array{kind: string, id: string|null, name: string|null}
+     */
+    public static function recipient(Consent $consent): array
+    {
+        $professional = $consent->recipientUser?->professional;
+
+        return [
+            'kind' => $consent->recipient_workspace_id === null ? 'professional' : 'workspace',
+            'id' => $consent->recipient_workspace_id ?? $professional?->id,
+            'name' => $consent->recipientWorkspace->name ?? $professional?->public_name,
         ];
     }
 }
