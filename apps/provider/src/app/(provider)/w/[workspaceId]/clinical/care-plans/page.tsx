@@ -1,0 +1,14 @@
+import { Container } from "@swastholink/ui/components/container"
+import { PageHeader } from "@swastholink/ui/components/page-header"
+import type { Metadata } from "next"
+
+export const metadata: Metadata = { title: "Care Plans" }
+
+export default function ClinicalCarePlansPage() {
+  return (
+    <Container size="lg" padding="none" className="space-y-6">
+      <PageHeader title="Care Plans" description="Care — Care Plans." />
+      {/* Future implementation (SL-PG-PROVIDER-048): <ClinicalCarePlansContent /> */}
+    </Container>
+  )
+}

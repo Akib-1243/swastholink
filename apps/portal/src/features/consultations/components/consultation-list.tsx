@@ -21,9 +21,7 @@ export async function ConsultationList({ page }: { readonly page: number }) {
         <icons.alert aria-hidden="true" />
         <AlertTitle>Consultations could not be loaded</AlertTitle>
         <AlertDescription className="space-y-3">
-          <p>
-            Access may be restricted or the service may be unavailable.
-          </p>
+          <p>Access may be restricted or the service may be unavailable.</p>
           <Link
             className={buttonVariants({ variant: "outline", size: "sm" })}
             href={routes.consultations.index}

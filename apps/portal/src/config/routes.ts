@@ -8,6 +8,7 @@
 export const routes = {
   home: "/dashboard",
   dashboard: "/dashboard",
+  notifications: "/notifications",
 
   appointments: {
     index: "/appointments",
@@ -18,10 +19,26 @@ export const routes = {
       `/appointments/${encodeURIComponent(appointmentId)}` as const,
   },
 
+  billing: {
+    index: "/billing",
+    invoices: "/billing/invoices",
+    invoice: (invoiceId: string) =>
+      `/billing/invoices/${encodeURIComponent(invoiceId)}` as const,
+  },
+
+  bookings: {
+    index: "/bookings",
+    new: "/bookings/new",
+    detail: (bookingId: string) =>
+      `/bookings/${encodeURIComponent(bookingId)}` as const,
+  },
+
   consultations: {
     index: "/consultations",
     detail: (consultationId: string) =>
       `/consultations/${encodeURIComponent(consultationId)}` as const,
+    session: (consultationId: string) =>
+      `/consultations/${encodeURIComponent(consultationId)}/session` as const,
   },
 
   documents: {
@@ -31,7 +48,15 @@ export const routes = {
       `/documents/${encodeURIComponent(documentId)}` as const,
   },
 
+  emergency: {
+    index: "/emergency",
+    detail: (requestId: string) =>
+      `/emergency/${encodeURIComponent(requestId)}` as const,
+  },
+
   family: {
+    index: "/family",
+    invitations: "/family/invitations",
     members: "/family/members",
     member: (memberId: string) =>
       `/family/members/${encodeURIComponent(memberId)}` as const,
@@ -43,23 +68,46 @@ export const routes = {
     index: "/health",
     overview: "/health/overview",
     allergies: "/health/allergies",
+    carePlans: "/health/care-plans",
+    carePlan: (carePlanId: string) =>
+      `/health/care-plans/${encodeURIComponent(carePlanId)}` as const,
+    conditions: "/health/conditions",
     diagnoses: "/health/diagnoses",
     diagnostics: "/health/diagnostics",
+    diagnostic: (diagnosticId: string) =>
+      `/health/diagnostics/${encodeURIComponent(diagnosticId)}` as const,
     documents: "/health/documents",
     graph: "/health/graph",
+    imaging: "/health/imaging",
+    immunizations: "/health/immunizations",
     labReports: "/health/lab-reports",
     labReport: (reportId: string) =>
       `/health/lab-reports/${encodeURIComponent(reportId)}` as const,
     medicalHistory: "/health/medical-history",
+    medications: "/health/medications",
+    medication: (medicationId: string) =>
+      `/health/medications/${encodeURIComponent(medicationId)}` as const,
     passport: "/health/passport",
     prescriptions: "/health/prescriptions",
     prescription: (prescriptionId: string) =>
       `/health/prescriptions/${encodeURIComponent(prescriptionId)}` as const,
+    procedures: "/health/procedures",
     records: "/health/records",
     record: (recordId: string) =>
       `/health/records/${encodeURIComponent(recordId)}` as const,
     timeline: "/health/timeline",
     vitals: "/health/vitals",
+  },
+
+  healthTracking: {
+    index: "/health-tracking",
+    maternal: "/health-tracking/maternal",
+    maternalEpisode: (episodeId: string) =>
+      `/health-tracking/maternal/${encodeURIComponent(episodeId)}` as const,
+    monitoring: "/health-tracking/monitoring",
+    monitoringMetric: (metricId: string) =>
+      `/health-tracking/monitoring/${encodeURIComponent(metricId)}` as const,
+    preventive: "/health-tracking/preventive",
   },
 
   healthcare: {
@@ -69,7 +117,26 @@ export const routes = {
     professionals: "/healthcare/professionals",
     services: "/healthcare/services",
     specialties: "/healthcare/specialties",
+    telemedicine: "/healthcare/telemedicine",
     tests: "/healthcare/tests",
+  },
+
+  messages: {
+    index: "/messages",
+    conversation: (conversationId: string) =>
+      `/messages/${encodeURIComponent(conversationId)}` as const,
+  },
+
+  orders: {
+    index: "/orders",
+    detail: (orderId: string) =>
+      `/orders/${encodeURIComponent(orderId)}` as const,
+  },
+
+  payments: {
+    index: "/payments",
+    detail: (paymentId: string) =>
+      `/payments/${encodeURIComponent(paymentId)}` as const,
   },
 
   providers: {
@@ -85,17 +152,30 @@ export const routes = {
     index: "/intelligence",
     assistant: "/intelligence/assistant",
     reportAnalysis: "/intelligence/report-analysis",
+    conversation: (conversationId: string) =>
+      `/intelligence/${encodeURIComponent(conversationId)}` as const,
   },
 
   settings: {
+    index: "/settings",
     access: "/settings/access",
+    accessGrant: (grantId: string) =>
+      `/settings/access/${encodeURIComponent(grantId)}` as const,
     consent: "/settings/consent",
+    notifications: "/settings/notifications",
     privacy: "/settings/privacy",
     profile: "/settings/profile",
   },
 
   share: {
+    index: "/share",
     token: (token: string) => `/share/${encodeURIComponent(token)}` as const,
+  },
+
+  support: {
+    index: "/support",
+    detail: (requestId: string) =>
+      `/support/${encodeURIComponent(requestId)}` as const,
   },
 } as const
 
