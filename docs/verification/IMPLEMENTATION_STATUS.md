@@ -32,6 +32,8 @@ The first run found two problems, both now resolved. The first fix has a test th
 Double booking was tested with four separate Laravel processes on PostgreSQL, while a held lock made the requests wait together. In five of five rounds exactly one booking succeeded and the others got 409: three rounds with four requests for one time, and two rounds with two doctors booking one patient at the same time. A request that waits longer than the one second `lock_timeout` also gets 409.
 
 Not covered: receptionist and other member roles, and paging of long lists.
+<<<<<<< HEAD
+=======
 
 ## Provider browser check, 16 December 2026
 
@@ -53,6 +55,7 @@ The first run found two problems, both now resolved. The first fix has a test th
 Double booking was tested with four separate Laravel processes on PostgreSQL, while a held lock made the requests wait together. In five of five rounds exactly one booking succeeded and the others got 409: three rounds with four requests for one time, and two rounds with two doctors booking one patient at the same time. A request that waits longer than the one second `lock_timeout` also gets 409.
 
 Not covered: receptionist and other member roles, paging of long lists, and `pnpm test:browser`, which still needs the provider development server restarted.
+>>>>>>> 9e93f58ef9037602a4fb38794e9d1896812077ddefb83d253d17d07814e1bd54
 
 ## Diagnoses and allergies view, 16 December 2026
 

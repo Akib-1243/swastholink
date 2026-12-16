@@ -106,7 +106,7 @@ Rules:
 6. Other code imports a feature only through its `index.ts`, and `index.ts` never exports `api/` or `schemas/`.
 7. Generic UI goes to `packages/ui`.
 8. No `services/`, `repositories/` or `constants/` in a feature. A fixed list goes to `utils/`.
-9. Create a file only when there is real work for it, and no new empty folders. In a small feature one `api/appointments.ts` and one `hooks/use-appointments.ts` can hold all related functions. Split them when they grow.
+9. Create a file only when there is real work for it, and no new empty folders beyond the [planned feature folders](#planned-feature-folders). In a small feature one `api/appointments.ts` and one `hooks/use-appointments.ts` can hold all related functions. Split them when they grow.
 10. `page.tsx` stays a server component. Interaction starts in a feature component with `"use client"`.
 
 React Query:
@@ -116,6 +116,41 @@ React Query:
 - Put every value the request depends on in the `queryKey`, such as the workspace, patient and page.
 - A form uses `hooks/use-submit.ts`, which adds the API's field errors to `useMutation`. Reload changed data with `invalidateQueries`.
 - `admin` screens use `use-directory.ts` and `use-record.ts`, because they also handle the password step.
+
+### Planned feature folders
+
+These folders are empty scaffolds. No page uses them yet, so they do not count as progress. A folder starts with the first slice of its feature.
+
+| App      | Folder                | Page sections                                                                                  |
+| -------- | --------------------- | ---------------------------------------------------------------------------------------------- |
+| Account  | `connected-apps`      | `connected-apps`                                                                               |
+| Account  | `invitations`         | `invitations`                                                                                  |
+| Account  | `notifications`       | `notifications`                                                                                |
+| Account  | `preferences`         | `preferences`                                                                                  |
+| Account  | `privacy`             | `privacy`                                                                                      |
+| Portal   | `billing`             | `billing`, `payments`                                                                          |
+| Portal   | `emergency`           | `emergency`                                                                                    |
+| Portal   | `health-tracking`     | `health-tracking`                                                                              |
+| Portal   | `marketplace`         | `bookings`, `orders`                                                                           |
+| Portal   | `messaging`           | `messages`                                                                                     |
+| Portal   | `notifications`       | `notifications`                                                                                |
+| Portal   | `support`             | `support`                                                                                      |
+| Provider | `care`                | `care`                                                                                         |
+| Provider | `facility-operations` | `admissions`, `beds`, `wards` and the other pages in `(facility-operations)`, `blood-services` |
+| Provider | `finance`             | `billing`, `finance`                                                                           |
+| Provider | `governance`          | `governance`, `quality`, `safety`                                                              |
+| Provider | `messaging`           | `messages`                                                                                     |
+| Provider | `notifications`       | `notifications`                                                                                |
+| Provider | `pharmacy`            | `pharmacy`                                                                                     |
+| Provider | `response`            | `response`                                                                                     |
+| Provider | `service-operations`  | `listings`, `offerings`, `orders` and the other pages in `(service-operations)`                |
+| Provider | `supply`              | `supply`                                                                                       |
+| Provider | `telemedicine`        | `telemedicine`                                                                                 |
+| Admin    | `content-management`  | `content`                                                                                      |
+| Admin    | `finance`             | `finance`                                                                                      |
+| Admin    | `notifications`       | `notifications`                                                                                |
+| Admin    | `platform-management` | `platform`                                                                                     |
+| Admin    | `support`             | `support`                                                                                      |
 
 ### Page template
 
