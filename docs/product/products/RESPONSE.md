@@ -6,7 +6,7 @@ Owning/participating domains: MedicalResponse. Cross-domain ownership is a propo
 
 Required module coverage: MedicalResponse: ActiveResponses, Coverage, Dispatch, FleetManagement, MedicalHandovers, MedicalTransfers, MedicalTransportation, PrehospitalCare, Readiness, Responders, ResponseAssignments, ResponseIncidents, ResponseRequests.
 
-Acceptance: each applicable page and operation supports the real authorized workflow, durable state, lifecycle transitions, negative access tests and audit; verify the owning tables and cross-product integration. See [business rules](BUSINESS_RULES.md), [route registry](../api/ROUTE_REGISTRY.md) and [schema](../database/DATABASE_SCHEMA.md).
+Acceptance: each applicable page and operation supports the real authorized workflow, durable state, lifecycle transitions, negative access tests and audit; verify the owning tables and cross-product integration. See [business rules](../BUSINESS_RULES.md), [route registry](../../api/ROUTE_REGISTRY.md) and [schema](../../database/DATABASE_SCHEMA.md).
 
 ## Proposed operational specification
 

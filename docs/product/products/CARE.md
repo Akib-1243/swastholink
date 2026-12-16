@@ -6,7 +6,7 @@ Owning/participating domains: CareDelivery, Clinical. Cross-domain ownership is 
 
 Required module coverage: CareDelivery: Appointments, CareCoordination, CareEnrollment, CareEpisodes, CareEscalations, CarePrograms, CareTasks, CareTransitions, CareVisits, Caregivers, Consultations, FollowUps, HomeCare, MedicationSupport, PatientEngagement, Rehabilitation, Scheduling, Telehealth; Clinical: Allergies, CarePlans, ClinicalDecisionSupport, ClinicalDocuments, ClinicalNotes, Conditions, Diagnoses, Encounters, Immunizations, Observations, PatientRecords, Procedures, Referrals.
 
-Acceptance: each applicable page and operation supports the real authorized workflow, durable state, lifecycle transitions, negative access tests and audit; verify the owning tables and cross-product integration. See [business rules](BUSINESS_RULES.md), [route registry](../api/ROUTE_REGISTRY.md) and [schema](../database/DATABASE_SCHEMA.md).
+Acceptance: each applicable page and operation supports the real authorized workflow, durable state, lifecycle transitions, negative access tests and audit; verify the owning tables and cross-product integration. See [business rules](../BUSINESS_RULES.md), [route registry](../../api/ROUTE_REGISTRY.md) and [schema](../../database/DATABASE_SCHEMA.md).
 
 ## Proposed operational specification
 

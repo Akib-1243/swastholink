@@ -6,7 +6,7 @@ Owning/participating domains: SupplyChain. Cross-domain ownership is a proposed 
 
 Required module coverage: SupplyChain: Batches, Distribution, Inventory, Procurement, ProductCatalog, PurchaseOrders, Recalls, Receiving, Requisitions, Returns, StockTransfers, Suppliers, Warehouses.
 
-Acceptance: each applicable page and operation supports the real authorized workflow, durable state, lifecycle transitions, negative access tests and audit; verify the owning tables and cross-product integration. See [business rules](BUSINESS_RULES.md), [route registry](../api/ROUTE_REGISTRY.md) and [schema](../database/DATABASE_SCHEMA.md).
+Acceptance: each applicable page and operation supports the real authorized workflow, durable state, lifecycle transitions, negative access tests and audit; verify the owning tables and cross-product integration. See [business rules](../BUSINESS_RULES.md), [route registry](../../api/ROUTE_REGISTRY.md) and [schema](../../database/DATABASE_SCHEMA.md).
 
 ## Proposed operational specification
 

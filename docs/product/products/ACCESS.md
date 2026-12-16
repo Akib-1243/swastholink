@@ -6,7 +6,7 @@ Owning/participating domains: HealthcareAccess, ContentManagement. Cross-domain 
 
 Required module coverage: HealthcareAccess: Availability, Bookings, Discovery, Fulfillment, HealthcarePackages, Listings, Offerings, Orders, Promotions, Reservations, Reviews, ServiceCatalog; ContentManagement: Announcements, Articles, Banners, FeaturedContent, Media, Pages, SEO.
 
-Acceptance: each applicable page and operation supports the real authorized workflow, durable state, lifecycle transitions, negative access tests and audit; verify the owning tables and cross-product integration. See [business rules](BUSINESS_RULES.md), [route registry](../api/ROUTE_REGISTRY.md) and [schema](../database/DATABASE_SCHEMA.md).
+Acceptance: each applicable page and operation supports the real authorized workflow, durable state, lifecycle transitions, negative access tests and audit; verify the owning tables and cross-product integration. See [business rules](../BUSINESS_RULES.md), [route registry](../../api/ROUTE_REGISTRY.md) and [schema](../../database/DATABASE_SCHEMA.md).
 
 ## Proposed operational specification
 
