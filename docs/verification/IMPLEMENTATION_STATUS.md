@@ -10,7 +10,28 @@ A scripted Chromium run on the local stack (PostgreSQL, Mailpit, synthetic accou
 | Admin   | List users; suspend and restore an account; grant and revoke a platform role; roles and permissions pages; audit log; reject a professional; approve an organization; organization list and details; verification lists                                                               |
 | Refused | Enrolment before the email is verified; a wrong password; a signed-out visitor in both apps; an ordinary member inviting others (403); an ordinary user opening admin pages or calling the admin API (403)                                                                            |
 
-Not covered: phone width, the `platform_reviewer` and `audit_reader` roles, closing duplicate accounts, and suspending an organization or workspace. `pnpm test:browser` still fails at `/provider/workspaces`, because the running provider development server answers 500 from an old CSS cache; rerun it after restarting that server.
+Not covered: phone width, the `platform_reviewer` and `audit_reader` roles, closing duplicate accounts, and suspending an organization or workspace. `pnpm test:browser` passes (2 of 2) since the provider development server was restarted and its portal step was corrected to expect enrolment for a user without a patient profile.
+
+## Provider browser check, 16 December 2026
+
+A scripted Chromium run on the local stack (PostgreSQL, synthetic accounts, a production build of the provider app) passed all 27 checks, after one fix:
+
+| Area                          | Passed                                                                                                                                     |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Appointments                  | Add, close and reopen a time; book; confirm; reschedule; cancel, which frees the time; a clear message when the time is taken              |
+| Clinical                      | Add and correct an encounter, note, diagnosis, allergy and observation; complete an encounter; link a note and a diagnosis to an encounter |
+| Prescriptions and diagnostics | Add, correct and cancel a prescription; place and cancel an order; record its result and open the report; correct a result to final        |
+| Refused                       | No consent, revoked consent and another workspace, for reading and writing; a patient account; a signed-out visitor                        |
+| Display                       | The patient pages show the entries; the dashboard, schedule, reports and analytics pages open; six pages fit phone width                   |
+
+The first run found two problems, both now resolved. The first fix has a test that failed before it:
+
+- A correction could not clear an optional value, such as a wrong allergy reaction, because the form left out empty fields. It now sends the removed reaction, encounter or conclusion as empty, and the history keeps the old value.
+- The Preview notice, which says that nothing is saved, was shown on connected screens too. The owner then decided to remove the notice from the provider app, so unconnected screens no longer carry a warning.
+
+Double booking was tested with four separate Laravel processes on PostgreSQL, while a held lock made the requests wait together. In five of five rounds exactly one booking succeeded and the others got 409: three rounds with four requests for one time, and two rounds with two doctors booking one patient at the same time. A request that waits longer than the one second `lock_timeout` also gets 409.
+
+Not covered: receptionist and other member roles, and paging of long lists.
 
 ## Provider browser check, 16 December 2026
 
