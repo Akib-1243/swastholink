@@ -1,0 +1,22 @@
+{
+  "domain": "Finance",
+  "module": "Payments",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreatePaymentIntent.php",
+    "Controllers/PaymentController.php",
+    "Models/Payment.php",
+    "Models/PaymentProviderEvent.php",
+    "Policies/PaymentPolicy.php",
+    "Queries/PaymentQuery.php",
+    "Requests/StorePaymentIntentRequest.php",
+    "Resources/PaymentResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

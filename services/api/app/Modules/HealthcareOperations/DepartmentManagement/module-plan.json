@@ -1,0 +1,18 @@
+{
+  "domain": "HealthcareOperations",
+  "module": "DepartmentManagement",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Controllers/DepartmentController.php",
+    "Policies/DepartmentPolicy.php",
+    "Queries/DepartmentQuery.php",
+    "Resources/DepartmentResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

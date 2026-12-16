@@ -115,6 +115,10 @@ export function createGovernanceEndpoints(
         "/api/v1/memberships/invitations",
         { query: { workspaceId, page } }
       ),
+    invitation: (id: string) =>
+      transport.get<WorkspaceInvitation>(
+        "/api/v1/memberships/invitations/" + path(id)
+      ),
     account: (id: string) =>
       transport.get<AccountResult>("/api/v1/identity/accounts/" + path(id)),
     changeAccount: (id: string, action: Transition, reasonCode: Reason) =>

@@ -1,0 +1,21 @@
+{
+  "domain": "HealthcareOperations",
+  "module": "CriticalCare",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateCriticalCareStay.php",
+    "Controllers/CriticalCareStayController.php",
+    "Models/CriticalCareStay.php",
+    "Policies/CriticalCareStayPolicy.php",
+    "Queries/CriticalCareStayQuery.php",
+    "Requests/StoreCriticalCareStayRequest.php",
+    "Resources/CriticalCareStayResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

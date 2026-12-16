@@ -1,0 +1,23 @@
+{
+  "domain": "Governance",
+  "module": "Policies",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateGovernancePolicy.php",
+    "Actions/UpdateGovernancePolicy.php",
+    "Controllers/GovernancePolicyController.php",
+    "Models/GovernancePolicy.php",
+    "Policies/GovernancePolicyPolicy.php",
+    "Queries/GovernancePolicyQuery.php",
+    "Requests/StoreGovernancePolicyRequest.php",
+    "Requests/UpdateGovernancePolicyRequest.php",
+    "Resources/GovernancePolicyResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

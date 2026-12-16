@@ -1,0 +1,25 @@
+{
+  "domain": "ContentManagement",
+  "module": "Pages",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateContentPage.php",
+    "Actions/PublishContentPage.php",
+    "Actions/UpdateContentPage.php",
+    "Controllers/ContentPageController.php",
+    "Models/ContentPage.php",
+    "Models/JobOpening.php",
+    "Policies/ContentPagePolicy.php",
+    "Queries/ContentPageQuery.php",
+    "Requests/StoreContentPageRequest.php",
+    "Requests/UpdateContentPageRequest.php",
+    "Resources/ContentPageResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

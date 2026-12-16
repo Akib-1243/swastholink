@@ -1,0 +1,23 @@
+{
+  "domain": "Finance",
+  "module": "ServicePricing",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateServicePrice.php",
+    "Actions/UpdateServicePrice.php",
+    "Controllers/ServicePriceController.php",
+    "Models/ServicePrice.php",
+    "Policies/ServicePricePolicy.php",
+    "Queries/ServicePriceQuery.php",
+    "Requests/StoreServicePriceRequest.php",
+    "Requests/UpdateServicePriceRequest.php",
+    "Resources/ServicePriceResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

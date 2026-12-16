@@ -1,0 +1,23 @@
+{
+  "domain": "Finance",
+  "module": "Coverage",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateInsuranceCoverage.php",
+    "Actions/UpdateInsuranceCoverage.php",
+    "Controllers/InsuranceCoverageController.php",
+    "Models/InsuranceCoverage.php",
+    "Policies/InsuranceCoveragePolicy.php",
+    "Queries/InsuranceCoverageQuery.php",
+    "Requests/StoreInsuranceCoverageRequest.php",
+    "Requests/UpdateInsuranceCoverageRequest.php",
+    "Resources/InsuranceCoverageResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "domain": "SupplyChain",
+  "module": "Inventory",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateStockMovement.php",
+    "Controllers/StockMovementController.php",
+    "Models/StockBalance.php",
+    "Models/StockCount.php",
+    "Models/StockCountItem.php",
+    "Models/StockMovement.php",
+    "Policies/StockMovementPolicy.php",
+    "Queries/StockMovementQuery.php",
+    "Requests/StoreStockMovementRequest.php",
+    "Resources/StockMovementResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

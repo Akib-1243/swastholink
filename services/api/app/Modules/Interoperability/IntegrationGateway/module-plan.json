@@ -1,0 +1,21 @@
+{
+  "domain": "Interoperability",
+  "module": "IntegrationGateway",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateIntegrationIngressEvent.php",
+    "Controllers/IntegrationIngressEventController.php",
+    "Models/IntegrationIngressEvent.php",
+    "Policies/IntegrationIngressEventPolicy.php",
+    "Queries/IntegrationIngressEventQuery.php",
+    "Requests/StoreIntegrationIngressEventRequest.php",
+    "Resources/IntegrationIngressEventResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

@@ -1,13 +1,14 @@
 {
   "domain": "Analytics",
   "module": "Dashboards",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "partial",
   "existingPhpFiles": [
     "Actions/CancelReport.php",
     "Actions/RequestReport.php",
     "Controllers/DashboardController.php",
     "Controllers/MetricController.php",
     "Controllers/ReportController.php",
+    "Controllers/WorkspaceDashboardController.php",
     "DTOs/ReportFilterData.php",
     "Enums/ReportFormat.php",
     "Enums/ReportStatus.php",

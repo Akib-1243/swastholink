@@ -1,0 +1,23 @@
+{
+  "domain": "Governance",
+  "module": "Compliance",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateComplianceAssessment.php",
+    "Actions/UpdateComplianceAssessment.php",
+    "Controllers/ComplianceAssessmentController.php",
+    "Models/ComplianceAssessment.php",
+    "Policies/ComplianceAssessmentPolicy.php",
+    "Queries/ComplianceAssessmentQuery.php",
+    "Requests/StoreComplianceAssessmentRequest.php",
+    "Requests/UpdateComplianceAssessmentRequest.php",
+    "Resources/ComplianceAssessmentResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

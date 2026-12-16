@@ -9,7 +9,7 @@ const row = (digit: number) => ({
 
 describe("consultation list", () => {
   it("keeps the known fields and works out the next page", () => {
-    const meta = { page: 1, per_page: 2, total: 3 }
+    const meta = { page: 1, perPage: 2, total: 3 }
     expect(
       parseConsultationList(
         { data: [{ ...row(1), note: "private" }, row(2)], meta },
@@ -26,12 +26,12 @@ describe("consultation list", () => {
     ["a repeated row", { data: [row(1), row(1)] }],
     ["a bad id", { data: [{ ...row(1), id: "1" }] }],
     ["an empty status", { data: [{ ...row(1), status: " " }] }],
-    ["another page", { data: [], meta: { page: 2, per_page: 2 } }],
+    ["another page", { data: [], meta: { page: 2, perPage: 2 } }],
     [
       "a total that is too small",
       {
         data: [row(1), row(2)],
-        meta: { page: 1, per_page: 2, total: 1 },
+        meta: { page: 1, perPage: 2, total: 1 },
       },
     ],
   ])("refuses %s", (_, value) => {

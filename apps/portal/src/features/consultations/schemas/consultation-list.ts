@@ -32,7 +32,7 @@ export function parseConsultationList(
       meta: z
         .object({
           page: z.literal(page),
-          per_page: z.literal(perPage),
+          perPage: z.literal(perPage),
           total: z.int().nonnegative().optional(),
         })
         .optional(),

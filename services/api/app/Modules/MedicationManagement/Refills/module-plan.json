@@ -1,0 +1,23 @@
+{
+  "domain": "MedicationManagement",
+  "module": "Refills",
+  "publicApiStatus": "served",
+  "existingPhpFiles": [
+    "Actions/CreateRefillRequest.php",
+    "Controllers/RefillRequestController.php",
+    "Enums/RefillRequestStatus.php",
+    "Models/RefillRequest.php",
+    "Policies/RefillRequestPolicy.php",
+    "Queries/RefillRequestQuery.php",
+    "Requests/DeclineRefillRequestRequest.php",
+    "Requests/StoreRefillRequestRequest.php",
+    "Resources/RefillRequestResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

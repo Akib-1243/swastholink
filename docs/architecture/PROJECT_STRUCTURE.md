@@ -476,6 +476,8 @@ apps/web/src/app/(marketing)/partners/page.tsx
 
 ## Module directory ownership
 
+All 215 folders exist. 168 of them are scaffolds without working code: [planned module folders](../development/DEVELOPMENT_GUIDE.md#planned-module-folders).
+
 ```text
 services/api/app/Modules/Platform/AccessManagement/
 services/api/app/Modules/Platform/Audit/
@@ -3444,6 +3446,7 @@ services/api/app/Modules/Platform/Verification/Resources/.gitkeep
 services/api/app/Modules/Platform/Verification/Resources/VerificationResource.php
 services/api/app/Modules/Platform/Verification/Services/.gitkeep
 services/api/app/Modules/Platform/Verification/Services/VerificationService.php
+services/api/app/Modules/Platform/Verification/module-plan.json
 services/api/app/Modules/Platform/Workspaces/Actions/ChangeWorkspaceStatus.php
 services/api/app/Modules/Platform/Workspaces/Actions/CreateWorkspace.php
 services/api/app/Modules/Platform/Workspaces/Controllers/OperatingStructureController.php

@@ -1,0 +1,22 @@
+{
+  "domain": "SupplyChain",
+  "module": "StockTransfers",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateStockTransfer.php",
+    "Controllers/StockTransferController.php",
+    "Models/StockTransfer.php",
+    "Models/StockTransferItem.php",
+    "Policies/StockTransferPolicy.php",
+    "Queries/StockTransferQuery.php",
+    "Requests/StoreStockTransferRequest.php",
+    "Resources/StockTransferResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

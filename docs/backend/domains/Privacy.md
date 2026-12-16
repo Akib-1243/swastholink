@@ -22,6 +22,8 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 Implementation boundary: `services/api/app/Modules/Privacy/AccessGrants`.
 Owned table definitions: No own table. Uses consent_grants (SL-DB-200).
 
+A read view. `ConsentManagement` makes every change. See [MO-05](../../architecture/ARCHITECTURE_DECISIONS.md#module-ownership-decisions).
+
 | Operation ID | Method/path                                      | Purpose                          |
 | ------------ | ------------------------------------------------ | -------------------------------- |
 | SL-API-607   | `GET /api/v1/privacy/access-grants`              | List scoped records              |

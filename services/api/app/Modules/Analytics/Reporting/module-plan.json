@@ -1,0 +1,19 @@
+{
+  "domain": "Analytics",
+  "module": "Reporting",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Controllers/AnalyticsReportRunController.php",
+    "Models/AnalyticsReportRun.php",
+    "Policies/AnalyticsReportRunPolicy.php",
+    "Queries/AnalyticsReportRunQuery.php",
+    "Resources/AnalyticsReportRunResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

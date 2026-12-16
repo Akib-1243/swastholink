@@ -1,0 +1,21 @@
+{
+  "domain": "MedicalResponse",
+  "module": "MedicalTransfers",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateMedicalTransfer.php",
+    "Controllers/MedicalTransferController.php",
+    "Models/MedicalTransfer.php",
+    "Policies/MedicalTransferPolicy.php",
+    "Queries/MedicalTransferQuery.php",
+    "Requests/StoreMedicalTransferRequest.php",
+    "Resources/MedicalTransferResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

@@ -1,8 +1,14 @@
 {
   "domain": "PersonalHealth",
   "module": "HealthPassport",
-  "publicApiStatus": "planned",
-  "existingPhpFiles": [],
+  "publicApiStatus": "served",
+  "existingPhpFiles": [
+    "Controllers/HealthPassportController.php",
+    "Models/HealthPassport.php",
+    "Models/HealthPassportRecord.php",
+    "Requests/GenerateHealthPassportRequest.php",
+    "Services/HealthPassportService.php"
+  ],
   "requiredBeforeActivation": [
     "review implementation and migrations",
     "define request and response contracts",

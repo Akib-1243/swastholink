@@ -1,7 +1,7 @@
 {
   "domain": "Clinical",
   "module": "Encounters",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/AmendEncounter.php",
     "Actions/CompleteEncounter.php",
@@ -14,6 +14,7 @@
     "Models/Encounter.php",
     "Policies/EncounterPolicy.php",
     "Queries/EncounterQuery.php",
+    "Requests/CompleteEncounterRequest.php",
     "Requests/StoreEncounterRequest.php",
     "Requests/UpdateEncounterRequest.php",
     "Resources/EncounterResource.php",

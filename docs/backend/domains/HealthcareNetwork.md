@@ -22,6 +22,8 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 Implementation boundary: `services/api/app/Modules/HealthcareNetwork/PatientRelationships`.
 Owned table definitions: patient_relationships (SL-DB-022)
 
+See [MO-07](../../architecture/ARCHITECTURE_DECISIONS.md#module-ownership-decisions).
+
 | Operation ID | Method/path                                      | Purpose                          |
 | ------------ | ------------------------------------------------ | -------------------------------- |
 | SL-API-059   | `GET /api/v1/patient-relationships`              | List scoped records              |
@@ -50,7 +52,7 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 ## Professionals
 
 Implementation boundary: `services/api/app/Modules/HealthcareNetwork/Professionals`.
-Owned table definitions: professionals (SL-DB-023), professional_affiliations (SL-DB-029)
+Owned table definitions: professionals (SL-DB-023). Reads professional_affiliations (SL-DB-029).
 
 | Operation ID | Method/path                            | Purpose                           |
 | ------------ | -------------------------------------- | --------------------------------- |
@@ -79,7 +81,9 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 ## ProfessionalPractice
 
 Implementation boundary: `services/api/app/Modules/HealthcareNetwork/ProfessionalPractice`.
-Owned table definitions: No own table. Uses professional_affiliations (SL-DB-029).
+Owned table definitions: professional_affiliations (SL-DB-029)
+
+See [MO-04](../../architecture/ARCHITECTURE_DECISIONS.md#module-ownership-decisions).
 
 | Operation ID | Method/path                                                   | Purpose                           |
 | ------------ | ------------------------------------------------------------- | --------------------------------- |

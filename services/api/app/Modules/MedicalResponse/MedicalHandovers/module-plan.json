@@ -1,0 +1,21 @@
+{
+  "domain": "MedicalResponse",
+  "module": "MedicalHandovers",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateMedicalHandover.php",
+    "Controllers/MedicalHandoverController.php",
+    "Models/MedicalHandover.php",
+    "Policies/MedicalHandoverPolicy.php",
+    "Queries/MedicalHandoverQuery.php",
+    "Requests/StoreMedicalHandoverRequest.php",
+    "Resources/MedicalHandoverResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

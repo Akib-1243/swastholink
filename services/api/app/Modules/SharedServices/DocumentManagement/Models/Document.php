@@ -2,4 +2,23 @@
 
 declare(strict_types=1);
 
-// PLANNED: Documents/Models/Document. No executable implementation; ownership and schema require review.
+namespace App\Modules\SharedServices\DocumentManagement\Models;
+
+use App\Shared\Concerns\HasVersion;
+use Illuminate\Database\Eloquent\Model;
+
+final class Document extends Model
+{
+    use HasVersion;
+
+    public $incrementing = false;
+
+    protected $keyType = 'string';
+
+    protected $fillable = [
+        'id', 'patient_id', 'uploaded_by', 'title', 'storage_disk',
+        'storage_key', 'content_type', 'size_bytes', 'sha256',
+    ];
+
+    protected $hidden = ['storage_disk', 'storage_key', 'sha256'];
+}

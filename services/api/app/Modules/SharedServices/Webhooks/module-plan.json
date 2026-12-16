@@ -1,0 +1,24 @@
+{
+  "domain": "SharedServices",
+  "module": "Webhooks",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateWebhookSubscription.php",
+    "Actions/DisableWebhookSubscription.php",
+    "Actions/RotateWebhookSecret.php",
+    "Controllers/WebhookSubscriptionController.php",
+    "Models/WebhookDelivery.php",
+    "Models/WebhookSubscription.php",
+    "Policies/WebhookSubscriptionPolicy.php",
+    "Queries/WebhookSubscriptionQuery.php",
+    "Requests/StoreWebhookSubscriptionRequest.php",
+    "Resources/WebhookSubscriptionResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

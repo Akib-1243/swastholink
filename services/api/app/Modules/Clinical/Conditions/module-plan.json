@@ -1,0 +1,23 @@
+{
+  "domain": "Clinical",
+  "module": "Conditions",
+  "publicApiStatus": "served",
+  "existingPhpFiles": [
+    "Actions/AmendCondition.php",
+    "Actions/CreateCondition.php",
+    "Controllers/ConditionController.php",
+    "Models/Condition.php",
+    "Policies/ConditionPolicy.php",
+    "Queries/ConditionQuery.php",
+    "Requests/AmendConditionRequest.php",
+    "Requests/StoreConditionRequest.php",
+    "Resources/ConditionResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

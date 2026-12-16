@@ -285,6 +285,24 @@ Most modules need only these: `Controllers`, `Requests`, `Policies`, `Queries`, 
 
 Keep the planned files that already exist. Finish one when its slice needs it, and do not create more placeholders.
 
+### Planned module folders
+
+All 19 domains and 215 modules have a folder. The 168 added on 2026-12-16 are scaffolds: no route, table or test, and no working code, so they do not count as progress.
+
+In 165 of them, 1,230 files contain only a `PLANNED:` comment with the operation or table they are for. The names come from the [route registry](../api/ROUTE_REGISTRY.md) and the [data dictionary](../database/data-dictionary.json):
+
+| File                                                                | Created for                                                             |
+| ------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `<Name>Controller`, `<Name>Policy`, `<Name>Resource`, `<Name>Query` | Every module; `<Name>` is its first table, or the module without one    |
+| `Create<Name>` with `Store<Name>Request`                            | An operation that creates a record                                      |
+| `Update<Name>` with `Update<Name>Request`                           | An operation that changes a record                                      |
+| A verb, such as `ApproveRefund`                                     | An operation with its own action; a request only when it takes a reason |
+| One model per table                                                 | Tables the module owns, unless another module already has the model     |
+
+Three modules have only folders: `Platform/Invitations`, because `Platform/Memberships` serves it, and `Platform/Participation` and `Platform/Security`, because they have no operation.
+
+The names are a starting point, not an agreed contract. When a slice starts, check them against the contract, rename or remove what does not fit, fill the rest, and update `module-plan.json`. Add a service, enum, event or other file only when a slice needs it, and remove the `.gitkeep` of each folder you fill.
+
 ### Write routes
 
 | Middleware      | Use it for                                                                                                        |
@@ -301,7 +319,7 @@ Each module needs its own tests for: the allowed user, another user or workspace
 
 ### Module plan files
 
-Every `module-plan.json` describes one module. On 2026-12-16 all of them still said "planned", even for modules whose routes are served, so do not use them as evidence. Check `php artisan route:list` instead.
+Every module has a `module-plan.json`. The inventory test checks its PHP file list and route coverage against the served operations in the API contracts. Check `php artisan route:list` and the module tests before claiming a feature works.
 
 When a slice changes a module, update its file in the same pull request:
 
@@ -319,7 +337,7 @@ When a slice changes a module, update its file in the same pull request:
 
 Call order: route -> request -> controller -> policy -> action or service -> model -> resource. Reads use a query in place of an action.
 
-Every module that reads or writes patient records asks `ConsentEvaluationService`. Do not write a second consent check. Put the file in the module that owns the table; do not create `app/Features` or a new domain folder without approval.
+Every module that reads or writes patient records asks `ConsentEvaluationService`. Do not write a second consent check. Put the file in the module that owns the table; do not create `app/Features`, a new domain or a module outside the route registry without approval.
 
 Controller: resolve authenticated context, authorize, call service/query, return resource. Request: validate allowlisted input; policy: authorize actor/tenant/object/purpose/consent. Service: transaction and domain invariants. Query: scope before filter/sort/paginate. Resource: explicit output allowlist, never serialize whole clinical models. Jobs: idempotent processing, recheck authorization when acting for a user, bounded retries and failed-job visibility. Events: after-commit side effects; do not dispatch before persistence. Cross-module operations use explicit service interfaces or narrow public methods where needed, not circular dependencies. Keep migrations in canonical Laravel database/migrations unless explicitly configured otherwise. No extra backend microservices for individual domains.
 

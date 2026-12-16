@@ -1,23 +1,29 @@
 {
   "domain": "HealthcareNetwork",
   "module": "Professionals",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateProfessionalProfile.php",
+    "Actions/UpdateProfessionalProfile.php",
     "Actions/UpdateProfessionalStatus.php",
     "Controllers/ProfessionalController.php",
+    "Controllers/ProfessionalEnrollmentController.php",
     "Controllers/ProfessionalProfileController.php",
     "Enums/ProfessionalStatus.php",
+    "Models/Professional.php",
     "Models/ProfessionalProfile.php",
     "Policies/ProfessionalPolicy.php",
     "Policies/ProfessionalProfilePolicy.php",
     "Providers/ProfessionalServiceProvider.php",
     "Queries/VerifiedProfessionalQuery.php",
+    "Requests/EnrollProfessionalRequest.php",
     "Requests/StoreProfessionalProfileRequest.php",
     "Requests/UpdateProfessionalProfileRequest.php",
     "Resources/ProfessionalProfileResource.php",
     "Resources/ProfessionalResource.php",
-    "Services/ProfessionalEligibilityService.php"
+    "Services/ProfessionalEligibilityService.php",
+    "Services/ProfessionalEnrollmentService.php",
+    "Services/ProviderAccess.php"
   ],
   "requiredBeforeActivation": [
     "review implementation and migrations",

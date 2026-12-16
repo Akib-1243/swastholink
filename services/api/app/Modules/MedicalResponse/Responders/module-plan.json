@@ -1,0 +1,21 @@
+{
+  "domain": "MedicalResponse",
+  "module": "Responders",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateResponder.php",
+    "Controllers/ResponderController.php",
+    "Models/Responder.php",
+    "Policies/ResponderPolicy.php",
+    "Queries/ResponderQuery.php",
+    "Requests/StoreResponderRequest.php",
+    "Resources/ResponderResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

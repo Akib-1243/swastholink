@@ -1,0 +1,24 @@
+{
+  "domain": "ContentManagement",
+  "module": "Announcements",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateAnnouncement.php",
+    "Actions/PublishAnnouncement.php",
+    "Actions/UpdateAnnouncement.php",
+    "Controllers/AnnouncementController.php",
+    "Models/Announcement.php",
+    "Policies/AnnouncementPolicy.php",
+    "Queries/AnnouncementQuery.php",
+    "Requests/StoreAnnouncementRequest.php",
+    "Requests/UpdateAnnouncementRequest.php",
+    "Resources/AnnouncementResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

@@ -86,7 +86,9 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 ## FamilyHealth
 
 Implementation boundary: `services/api/app/Modules/PersonalHealth/FamilyHealth`.
-Owned table definitions: No dedicated table identified; confirm projection/dependency ownership.
+Owned table definitions: No own table. Uses patient_relationships (SL-DB-022).
+
+A view over `HealthcareNetwork/PatientRelationships`, which makes every change. See [MO-07](../../architecture/ARCHITECTURE_DECISIONS.md#module-ownership-decisions).
 
 | Operation ID | Method/path                               | Purpose                          |
 | ------------ | ----------------------------------------- | -------------------------------- |

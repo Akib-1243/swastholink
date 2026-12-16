@@ -45,6 +45,74 @@ export interface ObservationContent {
   readonly unitCode: string | null
 }
 
+/** A long-term problem. Dates are `YYYY-MM-DD`; only a resolved condition has `resolvedOn`. */
+export interface ConditionContent {
+  readonly codeSystem: "icd-10" | "icd-11" | "snomed-ct" | null
+  readonly code: string | null
+  readonly display: string
+  readonly onsetOn: string | null
+  readonly resolvedOn: string | null
+  readonly clinicalStatus: ClinicalStatus
+}
+
+export interface ProcedureContent {
+  readonly encounterId: string | null
+  readonly codeSystem: "snomed-ct" | "icd-10-pcs" | null
+  readonly code: string | null
+  readonly display: string
+  readonly performedAt: string
+  /** A professional id. Null when the person has no account here. */
+  readonly performedBy: string | null
+  readonly outcome: string | null
+  readonly status: "completed" | "stopped"
+}
+
+export interface ImmunizationContent {
+  readonly encounterId: string | null
+  readonly vaccineCodeSystem: "cvx" | "snomed-ct" | "icd-11"
+  readonly vaccineCode: string
+  readonly display: string
+  readonly doseNumber: number | null
+  readonly lotNumber: string | null
+  /** For a dose that was not given, the time this was decided. */
+  readonly administeredAt: string
+  readonly administeredBy: string | null
+  readonly siteCode: string | null
+  readonly routeCode: string | null
+  readonly status: "completed" | "not_done"
+}
+
+export interface CarePlanContent {
+  readonly title: string
+  readonly goalText: string
+  readonly startsOn: string
+  readonly endsOn: string | null
+}
+
+export type CarePlanState = CarePlanContent & {
+  readonly status: "draft" | "active" | "on_hold" | "completed" | "cancelled"
+}
+
+export interface ReferralContent {
+  readonly encounterId: string | null
+  readonly recipientWorkspaceId: string | null
+  readonly recipientProfessionalId: string | null
+  /** Only for a provider who is not on SwasthoLink, without the other two. */
+  readonly recipientName: string | null
+  readonly specialtyId: string | null
+  readonly urgency: "routine" | "urgent" | "emergency"
+  readonly reason: string
+}
+
+export type ReferralState = ReferralContent & {
+  readonly referringProfessionalId: string
+  readonly status: "sent" | "accepted" | "declined" | "completed" | "cancelled"
+  readonly answeredAt: string | null
+  readonly appointmentId: string | null
+  /** Send this with a status change, not `record.version`. */
+  readonly version: number
+}
+
 /** What the server returns. The extra fields come only from an imported laboratory value. */
 export type ObservationState = ObservationContent & {
   readonly valueCodeSystem: "loinc" | "snomed-ct" | null

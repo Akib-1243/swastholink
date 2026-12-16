@@ -1,0 +1,22 @@
+{
+  "domain": "Platform",
+  "module": "Verification",
+  "publicApiStatus": "served",
+  "existingPhpFiles": [
+    "Controllers/VerificationController.php",
+    "Events/VerificationDecided.php",
+    "Models/VerificationRequest.php",
+    "Policies/VerificationPolicy.php",
+    "Providers/AdministrationServiceProvider.php",
+    "Requests/SubmitVerificationRequest.php",
+    "Resources/VerificationResource.php",
+    "Services/VerificationService.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

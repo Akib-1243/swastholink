@@ -1,0 +1,22 @@
+{
+  "domain": "Privacy",
+  "module": "AccessGrants",
+  "publicApiStatus": "served",
+  "existingPhpFiles": [
+    "Actions/CreateAccessGrant.php",
+    "Actions/RevokeAccessGrant.php",
+    "Controllers/AccessGrantController.php",
+    "Policies/AccessGrantPolicy.php",
+    "Queries/AccessGrantQuery.php",
+    "Requests/RevokeAccessGrantRequest.php",
+    "Requests/StoreAccessGrantRequest.php",
+    "Resources/AccessGrantResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

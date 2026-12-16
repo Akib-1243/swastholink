@@ -39,13 +39,38 @@ import { createClinicalNotesEndpoints } from "./endpoints/clinical/notes"
 import { createClinicalDiagnosesEndpoints } from "./endpoints/clinical/diagnoses"
 import { createClinicalAllergiesEndpoints } from "./endpoints/clinical/allergies"
 import { createClinicalObservationsEndpoints } from "./endpoints/clinical/observations"
+import { createClinicalConditionsEndpoints } from "./endpoints/clinical/conditions"
+import { createClinicalProceduresEndpoints } from "./endpoints/clinical/procedures"
+import { createClinicalImmunizationsEndpoints } from "./endpoints/clinical/immunizations"
+import { createClinicalCarePlansEndpoints } from "./endpoints/clinical/care-plans"
+import { createClinicalReferralsEndpoints } from "./endpoints/clinical/referrals"
 import { createCareAppointmentsEndpoints } from "./endpoints/care-delivery/appointments"
 import { createCareSchedulingEndpoints } from "./endpoints/care-delivery/scheduling"
 import { createCareConsultationsEndpoints } from "./endpoints/care-delivery/consultations"
+import { createCareCoordinationEndpoints } from "./endpoints/care-delivery/care-coordination"
+import { createCareProgramsEndpoints } from "./endpoints/care-delivery/care-programs"
+import { createCareEnrollmentsEndpoints } from "./endpoints/care-delivery/care-enrollment"
+import { createCareEpisodesEndpoints } from "./endpoints/care-delivery/care-episodes"
+import { createCareCaregiversEndpoints } from "./endpoints/care-delivery/caregivers"
+import { createCareVisitsEndpoints } from "./endpoints/care-delivery/care-visits"
+import { createCareTasksEndpoints } from "./endpoints/care-delivery/care-tasks"
+import { createCareHomeCareEndpoints } from "./endpoints/care-delivery/home-care"
+import { createCareRehabilitationEndpoints } from "./endpoints/care-delivery/rehabilitation"
+import { createCareEngagementEndpoints } from "./endpoints/care-delivery/patient-engagement"
+import { createCareFollowUpsEndpoints } from "./endpoints/care-delivery/follow-ups"
+import { createCareEscalationsEndpoints } from "./endpoints/care-delivery/care-escalations"
+import { createCareTransitionsEndpoints } from "./endpoints/care-delivery/care-transitions"
 import { createDiagnosticsTestsEndpoints } from "./endpoints/diagnostics/tests"
 import { createDiagnosticsOrdersEndpoints } from "./endpoints/diagnostics/orders"
 import { createDiagnosticsResultsEndpoints } from "./endpoints/diagnostics/results"
 import { createMedicationPrescriptionsEndpoints } from "./endpoints/medication-management/prescriptions"
+import { createMedicationCatalogEndpoints } from "./endpoints/medication-management/catalog"
+import { createMedicationDispensingEndpoints } from "./endpoints/medication-management/dispensing"
+import { createMedicationAdministrationEndpoints } from "./endpoints/medication-management/administration"
+import { createMedicationReconciliationEndpoints } from "./endpoints/medication-management/reconciliation"
+import { createMedicationSafetyEndpoints } from "./endpoints/medication-management/safety"
+import { createMedicationRefillsEndpoints } from "./endpoints/medication-management/refills"
+import { createCareMedicationSupportEndpoints } from "./endpoints/care-delivery/medication-support"
 import { createHealthcareDiscoveryEndpoints } from "./endpoints/healthcare-access/discovery"
 import { createHealthcareServicesEndpoints } from "./endpoints/healthcare-access/services"
 import { createHealthcarePackagesEndpoints } from "./endpoints/healthcare-access/packages"
@@ -60,6 +85,21 @@ import { createPrivacyConsentEndpoints } from "./endpoints/privacy/consent"
 import { createPrivacySharingEndpoints } from "./endpoints/privacy/sharing"
 import { createAnalyticsDashboardsEndpoints } from "./endpoints/analytics/dashboards"
 import { createSharedDocumentsEndpoints } from "./endpoints/shared-services/documents"
+import { createSharedNotificationsEndpoints } from "./endpoints/shared-services/notifications"
+import { createPlatformAccessReviewsEndpoints } from "./endpoints/platform/access-reviews"
+import { createPlatformMasterDataEndpoints } from "./endpoints/platform/master-data"
+import { createPlatformConfigurationEndpoints } from "./endpoints/platform/configuration"
+import { createPlatformLocationsEndpoints } from "./endpoints/platform/locations"
+import { createNetworkProfessionsEndpoints } from "./endpoints/healthcare-network/professions"
+import { createNetworkOrganizationTypesEndpoints } from "./endpoints/healthcare-network/organization-types"
+import { createNetworkProfessionalScopesEndpoints } from "./endpoints/healthcare-network/professional-scopes"
+import { createNetworkProfessionalPracticeEndpoints } from "./endpoints/healthcare-network/professional-practice"
+import { createNetworkProvidersEndpoints } from "./endpoints/healthcare-network/providers"
+import { createNetworkDirectoryEndpoints } from "./endpoints/healthcare-network/directory"
+import { createPrivacyAccessGrantsEndpoints } from "./endpoints/privacy/access-grants"
+import { createPrivacyPreferencesEndpoints } from "./endpoints/privacy/preferences"
+import { createPrivacyDataRequestsEndpoints } from "./endpoints/privacy/data-requests"
+import { createPrivacyRetentionEndpoints } from "./endpoints/privacy/retention"
 
 export { ApiError, parseApplicationOrigin }
 
@@ -116,6 +156,10 @@ export function createClient(config: ApiClientConfig) {
       workspaces: createPlatformWorkspacesEndpoints(transport, csrf),
       verification: createPlatformVerificationEndpoints(transport, csrf),
       audit: createPlatformAuditEndpoints(transport),
+      accessReviews: createPlatformAccessReviewsEndpoints(transport),
+      masterData: createPlatformMasterDataEndpoints(transport),
+      configuration: createPlatformConfigurationEndpoints(transport),
+      locations: createPlatformLocationsEndpoints(transport),
     },
     healthcareNetwork: {
       patients: createNetworkPatientsEndpoints(transport),
@@ -125,6 +169,13 @@ export function createClient(config: ApiClientConfig) {
       credentials: createNetworkCredentialsEndpoints(transport),
       specialties: createNetworkSpecialtiesEndpoints(transport),
       connections: createNetworkConnectionsEndpoints(transport),
+      professions: createNetworkProfessionsEndpoints(transport),
+      organizationTypes: createNetworkOrganizationTypesEndpoints(transport),
+      professionalScopes: createNetworkProfessionalScopesEndpoints(transport),
+      professionalPractice:
+        createNetworkProfessionalPracticeEndpoints(transport),
+      providers: createNetworkProvidersEndpoints(transport),
+      directory: createNetworkDirectoryEndpoints(transport),
     },
     personalHealth: {
       profile: createPersonalHealthProfileEndpoints(transport),
@@ -140,11 +191,30 @@ export function createClient(config: ApiClientConfig) {
       diagnoses: createClinicalDiagnosesEndpoints(transport),
       allergies: createClinicalAllergiesEndpoints(transport),
       observations: createClinicalObservationsEndpoints(transport),
+      conditions: createClinicalConditionsEndpoints(transport),
+      procedures: createClinicalProceduresEndpoints(transport),
+      immunizations: createClinicalImmunizationsEndpoints(transport),
+      carePlans: createClinicalCarePlansEndpoints(transport),
+      referrals: createClinicalReferralsEndpoints(transport),
     },
     careDelivery: {
       appointments: createCareAppointmentsEndpoints(transport),
       scheduling: createCareSchedulingEndpoints(transport),
       consultations: createCareConsultationsEndpoints(transport),
+      medicationSupport: createCareMedicationSupportEndpoints(transport),
+      coordination: createCareCoordinationEndpoints(transport),
+      programs: createCareProgramsEndpoints(transport),
+      enrollments: createCareEnrollmentsEndpoints(transport),
+      episodes: createCareEpisodesEndpoints(transport),
+      caregivers: createCareCaregiversEndpoints(transport),
+      visits: createCareVisitsEndpoints(transport),
+      tasks: createCareTasksEndpoints(transport),
+      homeCare: createCareHomeCareEndpoints(transport),
+      rehabilitation: createCareRehabilitationEndpoints(transport),
+      engagement: createCareEngagementEndpoints(transport),
+      followUps: createCareFollowUpsEndpoints(transport),
+      escalations: createCareEscalationsEndpoints(transport),
+      transitions: createCareTransitionsEndpoints(transport),
     },
     diagnostics: {
       tests: createDiagnosticsTestsEndpoints(transport),
@@ -153,6 +223,12 @@ export function createClient(config: ApiClientConfig) {
     },
     medicationManagement: {
       prescriptions: createMedicationPrescriptionsEndpoints(transport),
+      catalog: createMedicationCatalogEndpoints(transport),
+      dispensing: createMedicationDispensingEndpoints(transport),
+      administration: createMedicationAdministrationEndpoints(transport),
+      reconciliation: createMedicationReconciliationEndpoints(transport),
+      safety: createMedicationSafetyEndpoints(transport),
+      refills: createMedicationRefillsEndpoints(transport),
     },
     healthcareAccess: {
       discovery: createHealthcareDiscoveryEndpoints(transport),
@@ -173,12 +249,17 @@ export function createClient(config: ApiClientConfig) {
     privacy: {
       consent: createPrivacyConsentEndpoints(transport),
       sharing: createPrivacySharingEndpoints(transport),
+      accessGrants: createPrivacyAccessGrantsEndpoints(transport),
+      preferences: createPrivacyPreferencesEndpoints(transport),
+      dataRequests: createPrivacyDataRequestsEndpoints(transport),
+      retention: createPrivacyRetentionEndpoints(transport),
     },
     analytics: {
       dashboards: createAnalyticsDashboardsEndpoints(transport),
     },
     sharedServices: {
       documents: createSharedDocumentsEndpoints(transport),
+      notifications: createSharedNotificationsEndpoints(transport),
     },
   }
 }

@@ -2,7 +2,7 @@
 
 This is the task list for the full product v1.0: what is built, what is left and what comes next. Follow the [feature workflow](FEATURE_WORKFLOW.md) to build each item.
 
-The numbers were counted on 2026-12-16 from the page registers, the [operation registry](../api/registry/business-operations.json), `php artisan route:list` and the source files. They show what exists. They do not prove that a feature works, because only the account, admin and patient records flows have been tried in a browser.
+The numbers were counted on 2026-12-16 from the page registers, the [operation registry](../api/registry/business-operations.json), `php artisan route:list` and the source files. They show what exists. Browser-tested flows and their scope are listed in the implementation status.
 
 ## Status words
 
@@ -21,11 +21,13 @@ Nothing is marked Done yet.
 
 | Area                                | Now | Full v1.0 | Left |
 | ----------------------------------- | --- | --------- | ---- |
-| Business API operations served      | 220 | 765       | 545  |
-| Modules with every operation served | 40  | 215       | 175  |
+| Business API operations served      | 229 | 765       | 536  |
+| Modules with every operation served | 42  | 215       | 173  |
 | Page files that exist               | 465 | 465       | 0    |
-| Pages connected to real data        | 75  | 465       | 390  |
+| Pages connected to real data        | 78  | 465       | 387  |
 | AI service operations enabled       | 0   | 18        | 18   |
+
+Every module has a folder, but 168 of the 215 are [planned module folders](DEVELOPMENT_GUIDE.md#planned-module-folders) and are not progress.
 
 Some pages are static or only link to others, so not all 465 need real data. `Platform/Participation` and `Platform/Security` have no active operation of their own.
 
@@ -35,7 +37,7 @@ Some pages are static or only link to others, so not all 465 need real data. `Pl
 | -------- | ------- | ----------- | ------------ | ----- | ----------------- | ----------- | --------- |
 | Web      | 30      | 0           | 30           | 0     | 0                 | 0           | 0         |
 | Account  | 39      | 0           | 19           | 0     | 1                 | 1           | 18        |
-| Portal   | 94      | 0           | 81           | 0     | 5                 | 0           | 8         |
+| Portal   | 94      | 0           | 78           | 0     | 5                 | 0           | 11        |
 | Provider | 199     | 0           | 139          | 0     | 8                 | 16          | 36        |
 | Admin    | 103     | 0           | 88           | 0     | 2                 | 0           | 13        |
 
@@ -80,7 +82,7 @@ Do these in order. Tick a line only when it meets the done checklist. A number s
 
 ### 5. Family access (Not started)
 
-- [ ] Decide how the two family modules divide the work, and who may act for whom. [#42](https://github.com/sihab-hasan/swastholink/issues/42)
+- [ ] Decide who may act for whom. [MO-07](../architecture/ARCHITECTURE_DECISIONS.md#module-ownership-decisions) already divides the work of the two family modules. [#42](https://github.com/sihab-hasan/swastholink/issues/42)
 - [ ] A patient adds a family member. [#46](https://github.com/sihab-hasan/swastholink/issues/46)
 - [ ] A patient revokes family access. [#47](https://github.com/sihab-hasan/swastholink/issues/47)
 
@@ -98,17 +100,17 @@ Do these in order. Tick a line only when it meets the done checklist. A number s
 - [ ] A patient views their consultations. [#49](https://github.com/sihab-hasan/swastholink/issues/49)
 - [ ] A patient views their prescriptions. [#50](https://github.com/sihab-hasan/swastholink/issues/50)
 
-### 8. Notifications (Not started)
+### 8. Notifications (API only)
 
-- [ ] A user sees and reads notifications. [#51](https://github.com/sihab-hasan/swastholink/issues/51)
+- [ ] A user sees and reads notifications. The API and client are built; the pages, a browser check and review remain. [#51](https://github.com/sihab-hasan/swastholink/issues/51)
 - [ ] A user changes notification settings. [#52](https://github.com/sihab-hasan/swastholink/issues/52)
 
-### 9. AI extraction (Not started, and AI stays off)
+### 9. Private documents and AI extraction (AI stays off)
 
-- [ ] A patient uploads a private document. [#53](https://github.com/sihab-hasan/swastholink/issues/53)
-- [ ] A patient views, downloads and archives their documents. [#54](https://github.com/sihab-hasan/swastholink/issues/54)
-- [ ] Verify the model and workflow before enabling AI. [#55](https://github.com/sihab-hasan/swastholink/issues/55)
-- [ ] Extract text from a document, with human review. [#56](https://github.com/sihab-hasan/swastholink/issues/56)
+- [ ] A patient uploads a private document. Upload passed a synthetic mobile keyboard check. Laravel also persisted a clean result from the signed local ClamAV executable. Review remains. [#53](https://github.com/sihab-hasan/swastholink/issues/53)
+- [ ] A patient views, downloads and archives their documents. The synthetic mobile browser check passed list, detail and archive. Laravel tests covered authorized downloads, quarantine, and cross-patient denial. Review remains. [#54](https://github.com/sihab-hasan/swastholink/issues/54)
+- [ ] Verify the model and workflow before enabling AI. The local OCR benchmark passed seven synthetic fixtures. The owner approved synthetic PNG/JPEG extraction and patient review. Deployed AI stays disabled. [#55](https://github.com/sihab-hasan/swastholink/issues/55)
+- [ ] Extract text from a document, with human review. The mounted mobile browser passed local OCR, original preview and persistent correction with a synthetic image seeded as clean. Review remains. [#56](https://github.com/sihab-hasan/swastholink/issues/56)
 
 ## Built features
 
@@ -131,7 +133,8 @@ Every one of the 215 planned modules has one number. To start work, name a numbe
 - Groups 0 to 9 are the features in [next tasks](#next-tasks). Their modules are numbered 0.1, 1.1 and so on.
 - Numbers from 10 follow in the proposed build order. The order may change; a number never does, so do not reuse or renumber.
 - "API" is served operations out of active operations. "Code started" means real code exists but no route is served.
-- "Build first" lists known needs only. Check for others when you plan the slice.
+- "Build first" lists known needs only. Check for others when you plan the slice. It wins over the number: 76 comes before 71, 94 before the bed assignments of 90, 131 before 130, 134 before 133, and 177 before 176, because a required table belongs to the later number.
+- Some modules only show another module's data. See the [module ownership decisions](../architecture/ARCHITECTURE_DECISIONS.md#module-ownership-decisions) before you start 5.1, 5.2, 11, 12, 17, 26, 86 or 137.
 
 This list covers backend modules and the pages that use them. Group 0 passed a local browser check, except Workspaces, which belongs to the provider test.
 
@@ -203,15 +206,15 @@ This list covers backend modules and the pages that use them. Group 0 passed a l
 
 ### 8. Notifications
 
-| Number | Feature       | Domain           | API | Status      | Build first |
-| ------ | ------------- | ---------------- | --- | ----------- | ----------- |
-| 8.1    | Notifications | `SharedServices` | 0/3 | Not started | -           |
+| Number | Feature       | Domain           | API | Status   | Build first |
+| ------ | ------------- | ---------------- | --- | -------- | ----------- |
+| 8.1    | Notifications | `SharedServices` | 3/3 | API only | -           |
 
 ### 9. AI extraction: AI stays off until verified
 
 | Number | Feature             | Domain           | API | Status       | Build first |
 | ------ | ------------------- | ---------------- | --- | ------------ | ----------- |
-| 9.1    | Document Management | `SharedServices` | 0/5 | Code started | -           |
+| 9.1    | Document Management | `SharedServices` | 5/5 | Built, review remains | -           |
 
 ### Account, privacy and platform setup
 
@@ -310,7 +313,7 @@ Issues: 10: [#58](https://github.com/sihab-hasan/swastholink/issues/58), [#59](h
 | Number | Feature            | Domain         | API | Status      | Build first |
 | ------ | ------------------ | -------------- | --- | ----------- | ----------- |
 | 70     | Care Coordination  | `CareDelivery` | 0/3 | Not started | -           |
-| 71     | Care Tasks         | `CareDelivery` | 0/3 | Not started | 70          |
+| 71     | Care Tasks         | `CareDelivery` | 0/3 | Not started | 76          |
 | 72     | Follow Ups         | `CareDelivery` | 0/3 | Not started | 6.2         |
 | 73     | Telehealth         | `CareDelivery` | 0/3 | Not started | 7.2         |
 | 74     | Care Programs      | `CareDelivery` | 0/3 | Not started | -           |
@@ -327,26 +330,26 @@ Issues: 10: [#58](https://github.com/sihab-hasan/swastholink/issues/58), [#59](h
 
 ### Hospital operations
 
-| Number | Feature                   | Domain                 | API | Status      | Build first |
-| ------ | ------------------------- | ---------------------- | --- | ----------- | ----------- |
-| 85     | Institutional Management  | `HealthcareOperations` | 0/4 | Not started | 29          |
-| 86     | Department Management     | `HealthcareOperations` | 0/1 | Not started | 85          |
-| 87     | Facility Management       | `HealthcareOperations` | 0/4 | Not started | 85          |
-| 88     | Workforce Management      | `HealthcareOperations` | 0/4 | Not started | 86          |
-| 89     | Ward Management           | `HealthcareOperations` | 0/3 | Not started | 86          |
-| 90     | Bed Management            | `HealthcareOperations` | 0/3 | Not started | 89          |
-| 91     | Queue Management          | `HealthcareOperations` | 0/3 | Not started | 86          |
-| 92     | Outpatient Management     | `HealthcareOperations` | 0/3 | Not started | 91          |
-| 93     | Admission Management      | `HealthcareOperations` | 0/3 | Not started | 90          |
-| 94     | Inpatient Management      | `HealthcareOperations` | 0/3 | Not started | 93          |
-| 95     | Nursing Management        | `HealthcareOperations` | 0/3 | Not started | 94          |
-| 96     | Transfer Management       | `HealthcareOperations` | 0/3 | Not started | 94          |
-| 97     | Discharge Management      | `HealthcareOperations` | 0/3 | Not started | 94          |
-| 98     | Emergency Management      | `HealthcareOperations` | 0/3 | Not started | 91          |
-| 99     | Critical Care             | `HealthcareOperations` | 0/3 | Not started | 94          |
-| 100    | Equipment Management      | `HealthcareOperations` | 0/4 | Not started | 87          |
-| 101    | Operating Room Management | `HealthcareOperations` | 0/3 | Not started | 48, 100     |
-| 102    | Blood Services            | `HealthcareOperations` | 0/3 | Not started | 85          |
+| Number | Feature                   | Domain                 | API | Status      | Build first                      |
+| ------ | ------------------------- | ---------------------- | --- | ----------- | -------------------------------- |
+| 85     | Institutional Management  | `HealthcareOperations` | 0/4 | Not started | 29                               |
+| 86     | Department Management     | `HealthcareOperations` | 0/1 | Not started | 85                               |
+| 87     | Facility Management       | `HealthcareOperations` | 0/4 | Not started | 85                               |
+| 88     | Workforce Management      | `HealthcareOperations` | 0/4 | Not started | 86                               |
+| 89     | Ward Management           | `HealthcareOperations` | 0/3 | Not started | 86                               |
+| 90     | Bed Management            | `HealthcareOperations` | 0/3 | Not started | 89; bed assignments also need 94 |
+| 91     | Queue Management          | `HealthcareOperations` | 0/3 | Not started | 86                               |
+| 92     | Outpatient Management     | `HealthcareOperations` | 0/3 | Not started | 91                               |
+| 93     | Admission Management      | `HealthcareOperations` | 0/3 | Not started | 90                               |
+| 94     | Inpatient Management      | `HealthcareOperations` | 0/3 | Not started | 93                               |
+| 95     | Nursing Management        | `HealthcareOperations` | 0/3 | Not started | 94                               |
+| 96     | Transfer Management       | `HealthcareOperations` | 0/3 | Not started | 94                               |
+| 97     | Discharge Management      | `HealthcareOperations` | 0/3 | Not started | 94                               |
+| 98     | Emergency Management      | `HealthcareOperations` | 0/3 | Not started | 91                               |
+| 99     | Critical Care             | `HealthcareOperations` | 0/3 | Not started | 94                               |
+| 100    | Equipment Management      | `HealthcareOperations` | 0/4 | Not started | 87                               |
+| 101    | Operating Room Management | `HealthcareOperations` | 0/3 | Not started | 48, 100                          |
+| 102    | Blood Services            | `HealthcareOperations` | 0/3 | Not started | 85                               |
 
 ### Connect: partner systems
 
@@ -394,11 +397,11 @@ Issues: 10: [#58](https://github.com/sihab-hasan/swastholink/issues/58), [#59](h
 | ------ | ------------------------ | --------- | --- | ----------- | ----------- |
 | 128    | Service Pricing          | `Finance` | 0/4 | Not started | 39          |
 | 129    | Estimates                | `Finance` | 0/3 | Not started | 128         |
-| 130    | Charges                  | `Finance` | 0/3 | Not started | 128         |
-| 131    | Billing                  | `Finance` | 0/3 | Not started | 130         |
-| 132    | Invoicing                | `Finance` | 0/3 | Not started | 131         |
-| 133    | Ledgers                  | `Finance` | 0/2 | Not started | -           |
-| 134    | Accounting               | `Finance` | 0/3 | Not started | 133         |
+| 130    | Charges                  | `Finance` | 0/3 | Not started | 128, 131    |
+| 131    | Billing                  | `Finance` | 0/3 | Not started | -           |
+| 132    | Invoicing                | `Finance` | 0/3 | Not started | 131, 130    |
+| 133    | Ledgers                  | `Finance` | 0/2 | Not started | 134         |
+| 134    | Accounting               | `Finance` | 0/3 | Not started | -           |
 | 135    | Payments                 | `Finance` | 0/3 | Not started | 132, 133    |
 | 136    | Refunds                  | `Finance` | 0/4 | Not started | 135         |
 | 137    | Receivables              | `Finance` | 0/3 | Not started | 132         |
@@ -455,8 +458,8 @@ Issues: 10: [#58](https://github.com/sihab-hasan/swastholink/issues/58), [#59](h
 | 173    | Readiness              | `MedicalResponse` | 0/2 | Not started | 171, 172    |
 | 174    | Response Requests      | `MedicalResponse` | 0/4 | Not started | 170         |
 | 175    | Dispatch               | `MedicalResponse` | 0/3 | Not started | 174, 173    |
-| 176    | Response Assignments   | `MedicalResponse` | 0/3 | Not started | 175         |
-| 177    | Active Responses       | `MedicalResponse` | 0/3 | Not started | 176         |
+| 176    | Response Assignments   | `MedicalResponse` | 0/3 | Not started | 175, 177    |
+| 177    | Active Responses       | `MedicalResponse` | 0/3 | Not started | 174         |
 | 178    | Prehospital Care       | `MedicalResponse` | 0/3 | Not started | 177         |
 | 179    | Medical Transportation | `MedicalResponse` | 0/3 | Not started | 172         |
 | 180    | Medical Transfers      | `MedicalResponse` | 0/3 | Not started | 179         |

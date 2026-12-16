@@ -100,7 +100,20 @@ enum AuditAction: string
     case ClinicalRecordCreate = 'clinical.record.create';
     case ClinicalRecordAmend = 'clinical.record.amend';
     case ClinicalEncounterComplete = 'clinical.encounter.complete';
+    case ClinicalCarePlanActivate = 'clinical.care_plan.activate';
+    case ClinicalCarePlanHold = 'clinical.care_plan.hold';
+    case ClinicalCarePlanComplete = 'clinical.care_plan.complete';
+    case ClinicalCarePlanCancel = 'clinical.care_plan.cancel';
+    case ClinicalReferralAccept = 'clinical.referral.accept';
+    case ClinicalReferralDecline = 'clinical.referral.decline';
+    case ClinicalReferralComplete = 'clinical.referral.complete';
+    case ClinicalReferralCancel = 'clinical.referral.cancel';
     case HealthPassportGenerate = 'health.passport.generate';
+    case DocumentUpload = 'document.upload';
+    case DocumentExtractionCreate = 'document.extraction.create';
+    case DocumentExtractionReview = 'document.extraction.review';
+    case DocumentArchive = 'document.archive';
+    case DocumentDownload = 'document.download';
     case RecordShareCreate = 'record.share.create';
     case RecordShareRevoke = 'record.share.revoke';
     case RecordShareOpen = 'record.share.open';
@@ -113,6 +126,34 @@ enum AuditAction: string
     case ExchangeImport = 'exchange.import';
     case ExchangeRetry = 'exchange.retry';
     case SynchronizationRetry = 'synchronization.retry';
+    case AccessReviewCreate = 'access_review.create';
+    case AccessReviewUpdate = 'access_review.update';
+    case WorkspaceSettingCreate = 'workspace_setting.create';
+    case WorkspaceSettingUpdate = 'workspace_setting.update';
+    case ProfessionCreate = 'profession.create';
+    case ProfessionUpdate = 'profession.update';
+    case OrganizationTypeCreate = 'organization_type.create';
+    case OrganizationTypeUpdate = 'organization_type.update';
+    case ProfessionalScopeRequest = 'professional_scope.request';
+    case ProfessionalScopeApprove = 'professional_scope.approve';
+    case ProfessionalScopeRevoke = 'professional_scope.revoke';
+    case AffiliationRequest = 'professional_affiliation.request';
+    case AffiliationUpdate = 'professional_affiliation.update';
+    case AffiliationActivate = 'professional_affiliation.activate';
+    case AffiliationEnd = 'professional_affiliation.end';
+    case ProviderProfileCreate = 'provider_profile.create';
+    case ProviderProfileUpdate = 'provider_profile.update';
+    case PrivacyPreferenceCreate = 'privacy_preference.create';
+    case PrivacyPreferenceUpdate = 'privacy_preference.update';
+    case DataSubjectRequestCreate = 'data_subject_request.create';
+    case MedicationCreate = 'medication.create';
+    case MedicationUpdate = 'medication.update';
+    case MedicationReconciliationComplete = 'clinical.medication_reconciliation.complete';
+    case CareProgramCreate = 'care_program.create';
+    case CareProgramActivate = 'care_program.activate';
+    case CareProgramClose = 'care_program.close';
+    case RetentionRuleActivate = 'retention_rule.activate';
+    case RetentionRuleRetire = 'retention_rule.retire';
 
     public function target(): string
     {
@@ -127,6 +168,7 @@ enum AuditAction: string
             self::OnboardingPatient, self::PatientCreate, self::PatientUpdate, self::HealthPassportGenerate => 'patient',
             self::ConnectionRequest, self::ConnectionAccept, self::ConnectionReject, self::ConnectionEnd => 'patient_connection',
             self::ConsentRequest, self::ConsentGrant, self::ConsentDeny, self::ConsentRevoke => 'consent',
+            self::DocumentUpload, self::DocumentArchive, self::DocumentDownload, self::DocumentExtractionCreate, self::DocumentExtractionReview => 'document',
             self::RecordShareCreate, self::RecordShareRevoke, self::RecordShareOpen => 'record_share',
             self::IntegrationSystemCreate, self::IntegrationSystemUpdate, self::IntegrationSystemDisable => 'external_system',
             self::IntegrationConnectionCreate, self::IntegrationConnectionActivate, self::IntegrationConnectionRevoke, self::SynchronizationRetry => 'system_connection',
@@ -142,12 +184,27 @@ enum AuditAction: string
             self::AuthSessionRevoke => 'session',
             self::AuthDeviceRemove => 'device',
             self::CareRead, self::CareWrite => 'care_operation',
-            self::ClinicalRecordAccess, self::ClinicalRecordCreate, self::ClinicalRecordAmend, self::ClinicalEncounterComplete => 'clinical_record',
+            self::ClinicalRecordAccess, self::ClinicalRecordCreate, self::ClinicalRecordAmend, self::ClinicalEncounterComplete,
+            self::ClinicalCarePlanActivate, self::ClinicalCarePlanHold, self::ClinicalCarePlanComplete, self::ClinicalCarePlanCancel,
+            self::ClinicalReferralAccept, self::ClinicalReferralDecline, self::ClinicalReferralComplete, self::ClinicalReferralCancel,
+            self::MedicationReconciliationComplete => 'clinical_record',
             self::DepartmentCreate, self::DepartmentUpdate => 'department',
             self::EmergencyAccessGrant, self::EmergencyAccessEnd => 'emergency_access',
             self::FinanceTransactionRecord => 'financial_transaction',
             self::PermissionGrant, self::PermissionRevoke => 'capability',
             self::TemporaryAccessGrant, self::TemporaryAccessRevoke => 'temporary_access',
+            self::AccessReviewCreate, self::AccessReviewUpdate => 'access_review',
+            self::WorkspaceSettingCreate, self::WorkspaceSettingUpdate => 'workspace_setting',
+            self::ProfessionCreate, self::ProfessionUpdate => 'profession',
+            self::OrganizationTypeCreate, self::OrganizationTypeUpdate => 'organization_type',
+            self::ProfessionalScopeRequest, self::ProfessionalScopeApprove, self::ProfessionalScopeRevoke => 'professional_scope',
+            self::AffiliationRequest, self::AffiliationUpdate, self::AffiliationActivate, self::AffiliationEnd => 'professional_affiliation',
+            self::ProviderProfileCreate, self::ProviderProfileUpdate => 'provider_profile',
+            self::PrivacyPreferenceCreate, self::PrivacyPreferenceUpdate => 'privacy_preference',
+            self::DataSubjectRequestCreate => 'data_subject_request',
+            self::MedicationCreate, self::MedicationUpdate => 'medication',
+            self::CareProgramCreate, self::CareProgramActivate, self::CareProgramClose => 'care_program',
+            self::RetentionRuleActivate, self::RetentionRuleRetire => 'retention_rule',
             default => 'user',
         };
     }

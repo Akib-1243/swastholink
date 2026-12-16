@@ -46,6 +46,15 @@ final class InvitationService
             ->paginate($perPage, ['*'], 'page', $page);
     }
 
+    /** An invitation in any state. Someone who cannot manage its workspace gets the same answer as for an unknown id. */
+    public function find(User $actor, string $id): OrganizationInvitation
+    {
+        $invitation = OrganizationInvitation::query()->with('inviter')->findOrFail($id);
+        abort_unless($actor->can('create', [Membership::class, $invitation->workspace_id]), 404);
+
+        return $invitation;
+    }
+
     public function revoke(Request $request, string $id): void
     {
         $invitation = OrganizationInvitation::query()->pending()->lockForUpdate()->findOrFail($id);

@@ -1,0 +1,21 @@
+{
+  "domain": "Governance",
+  "module": "Disputes",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateDispute.php",
+    "Controllers/DisputeController.php",
+    "Models/Dispute.php",
+    "Policies/DisputePolicy.php",
+    "Queries/DisputeQuery.php",
+    "Requests/StoreDisputeRequest.php",
+    "Resources/DisputeResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

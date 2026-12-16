@@ -1,12 +1,13 @@
 {
   "domain": "HealthcareNetwork",
   "module": "Specialties",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Controllers/SpecialtyController.php",
     "Models/ProfessionalSpecialty.php",
     "Models/Specialty.php",
     "Policies/SpecialtyPolicy.php",
+    "Requests/SaveSpecialtyRequest.php",
     "Resources/SpecialtyResource.php"
   ],
   "requiredBeforeActivation": [

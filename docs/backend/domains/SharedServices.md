@@ -24,9 +24,19 @@ Owned table definitions: notifications (SL-DB-231), notification_deliveries (SL-
 | ------------ | ------------------------------------------------------ | ------------------- |
 | SL-API-704   | `GET /api/v1/shared-services/notifications`            | List scoped records |
 | SL-API-705   | `GET /api/v1/shared-services/notifications/{id}`       | Read scoped record  |
-| SL-API-706   | `POST /api/v1/shared-services/notifications/{id}/read` | {id}/read           |
+| SL-API-706   | `POST /api/v1/shared-services/notifications/{id}/read` | Mark as read        |
 
-Review gate: confirm field-level DTO, object scope, allowed lifecycle transitions and failure recovery for every operation. No generic CRUD assumption.
+Served since 2026-12-16 for notifications inside the product. A user sees only their own; no consent is needed.
+
+Only `NotificationService` writes a notification, inside the transaction of the change. The messages are the cases of `NotificationTemplate`; a message never names a person or a health detail.
+
+| Event                                                 | Who is told                          | Category       |
+| ----------------------------------------------------- | ------------------------------------ | -------------- |
+| A provider asks for consent                           | The patient                          | `security`     |
+| The patient accepts or denies that request            | The person who asked                 | `security`     |
+| Appointment booked, confirmed, rescheduled, cancelled | The patient, if they have an account | `appointments` |
+
+`security` messages cannot be turned off. Revoking consent tells nobody yet. Email, SMS, settings and the end of retention are not built, so `notification_deliveries` and `outbox_events` have no migration.
 
 ## Messaging
 

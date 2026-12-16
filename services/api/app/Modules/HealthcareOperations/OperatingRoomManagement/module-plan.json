@@ -1,0 +1,22 @@
+{
+  "domain": "HealthcareOperations",
+  "module": "OperatingRoomManagement",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateOperatingRoom.php",
+    "Controllers/OperatingRoomController.php",
+    "Models/OperatingRoom.php",
+    "Models/OperationBooking.php",
+    "Policies/OperatingRoomPolicy.php",
+    "Queries/OperatingRoomQuery.php",
+    "Requests/StoreOperatingRoomRequest.php",
+    "Resources/OperatingRoomResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

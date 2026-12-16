@@ -1,0 +1,22 @@
+{
+  "domain": "Finance",
+  "module": "Settlements",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateSettlement.php",
+    "Controllers/SettlementController.php",
+    "Models/Settlement.php",
+    "Models/SettlementItem.php",
+    "Policies/SettlementPolicy.php",
+    "Queries/SettlementQuery.php",
+    "Requests/StoreSettlementRequest.php",
+    "Resources/SettlementResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

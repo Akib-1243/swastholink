@@ -1,12 +1,14 @@
 {
   "domain": "HealthcareNetwork",
   "module": "HealthcareFacilities",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateFacility.php",
     "Controllers/FacilityController.php",
     "Models/Facility.php",
+    "Models/HealthcareFacility.php",
     "Policies/FacilityPolicy.php",
+    "Queries/FacilityQuery.php",
     "Requests/StoreFacilityRequest.php",
     "Resources/FacilityResource.php"
   ],

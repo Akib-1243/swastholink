@@ -1,0 +1,23 @@
+{
+  "domain": "MedicalResponse",
+  "module": "FleetManagement",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateFleetVehicle.php",
+    "Actions/UpdateFleetVehicle.php",
+    "Controllers/FleetVehicleController.php",
+    "Models/FleetVehicle.php",
+    "Policies/FleetVehiclePolicy.php",
+    "Queries/FleetVehicleQuery.php",
+    "Requests/StoreFleetVehicleRequest.php",
+    "Requests/UpdateFleetVehicleRequest.php",
+    "Resources/FleetVehicleResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

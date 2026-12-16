@@ -31,6 +31,11 @@ final class InvitationController
         ]);
     }
 
+    public function show(Request $request, string $id): JsonResponse
+    {
+        return response()->json((new InvitationResource($this->invitations->find($request->user(), $id)))->resolve($request));
+    }
+
     public function issue(InviteMemberRequest $request, InviteOrganizationMember $invite): JsonResponse
     {
         $id = $invite->handle($request, $request->validated('workspaceId'), $request->validated('email'));

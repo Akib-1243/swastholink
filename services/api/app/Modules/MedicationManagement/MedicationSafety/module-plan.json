@@ -1,0 +1,24 @@
+{
+  "domain": "MedicationManagement",
+  "module": "MedicationSafety",
+  "publicApiStatus": "served",
+  "existingPhpFiles": [
+    "Actions/CreateMedicationSafetyReview.php",
+    "Controllers/MedicationSafetyReviewController.php",
+    "Enums/SafetyAlertSeverity.php",
+    "Enums/SafetyReviewStatus.php",
+    "Models/MedicationSafetyReview.php",
+    "Policies/MedicationSafetyReviewPolicy.php",
+    "Queries/MedicationSafetyReviewQuery.php",
+    "Requests/OverrideSafetyReviewRequest.php",
+    "Requests/StoreMedicationSafetyReviewRequest.php",
+    "Resources/MedicationSafetyReviewResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

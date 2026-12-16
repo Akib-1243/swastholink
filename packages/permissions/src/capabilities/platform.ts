@@ -2,6 +2,7 @@ export const platformCapabilities = [
   "account.manage",
   "account.read",
   "catalog.manage",
+  "retention.manage",
   "role.manage",
   "organization.lifecycle",
   "admin.enter",

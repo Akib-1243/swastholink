@@ -1,0 +1,22 @@
+{
+  "domain": "SupplyChain",
+  "module": "PurchaseOrders",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreatePurchaseOrder.php",
+    "Controllers/PurchaseOrderController.php",
+    "Models/PurchaseOrder.php",
+    "Models/PurchaseOrderItem.php",
+    "Policies/PurchaseOrderPolicy.php",
+    "Queries/PurchaseOrderQuery.php",
+    "Requests/StorePurchaseOrderRequest.php",
+    "Resources/PurchaseOrderResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "domain": "Clinical",
+  "module": "Immunizations",
+  "publicApiStatus": "served",
+  "existingPhpFiles": [
+    "Actions/AmendImmunization.php",
+    "Actions/CreateImmunization.php",
+    "Controllers/ImmunizationController.php",
+    "Enums/ImmunizationStatus.php",
+    "Models/Immunization.php",
+    "Policies/ImmunizationPolicy.php",
+    "Queries/ImmunizationQuery.php",
+    "Requests/AmendImmunizationRequest.php",
+    "Requests/StoreImmunizationRequest.php",
+    "Resources/ImmunizationResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

@@ -1,8 +1,9 @@
 {
   "domain": "HealthcareNetwork",
   "module": "ProfessionalCredentials",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
+    "Actions/CreateCredential.php",
     "Actions/RejectCredential.php",
     "Actions/RevokeCredentialVerification.php",
     "Actions/SubmitCredential.php",
@@ -18,7 +19,9 @@
     "Exceptions/CredentialVerificationException.php",
     "Jobs/CheckProfessionalCredentialExpiry.php",
     "Listeners/NotifyCredentialStatusChanged.php",
+    "Listeners/SyncVerificationDecision.php",
     "Models/Credential.php",
+    "Models/ProfessionalCredential.php",
     "Models/ProfessionalRegistration.php",
     "Models/ProfessionalVerification.php",
     "Models/Qualification.php",
@@ -29,6 +32,7 @@
     "Resources/CredentialResource.php",
     "Resources/ProfessionalVerificationResource.php",
     "Resources/QualificationResource.php",
+    "Services/CredentialStatusService.php",
     "Services/ProfessionalVerificationService.php"
   ],
   "requiredBeforeActivation": [

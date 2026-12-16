@@ -1,0 +1,21 @@
+{
+  "domain": "HealthcareOperations",
+  "module": "WardManagement",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateWard.php",
+    "Controllers/WardController.php",
+    "Models/Ward.php",
+    "Policies/WardPolicy.php",
+    "Queries/WardQuery.php",
+    "Requests/StoreWardRequest.php",
+    "Resources/WardResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

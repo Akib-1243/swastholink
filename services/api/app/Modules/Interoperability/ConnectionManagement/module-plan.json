@@ -1,14 +1,18 @@
 {
   "domain": "Interoperability",
   "module": "ConnectionManagement",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
+    "Actions/ActivateConnection.php",
+    "Actions/RevokeConnection.php",
     "Actions/RotateIntegrationCredential.php",
     "Controllers/IntegrationConnectionController.php",
+    "Enums/ConnectionState.php",
     "Events/IntegrationConnected.php",
     "Events/IntegrationDisconnected.php",
     "Models/IntegrationConnection.php",
     "Policies/IntegrationConnectionPolicy.php",
+    "Requests/StoreConnectionRequest.php",
     "Resources/IntegrationConnectionResource.php",
     "Services/IntegrationCredentialService.php"
   ],

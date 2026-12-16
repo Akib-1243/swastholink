@@ -1,0 +1,25 @@
+{
+  "domain": "HealthcareNetwork",
+  "module": "ProfessionalScopes",
+  "publicApiStatus": "served",
+  "existingPhpFiles": [
+    "Actions/CreateProfessionalScope.php",
+    "Actions/UpdateProfessionalScope.php",
+    "Controllers/ProfessionalScopeController.php",
+    "Enums/ProfessionalScopeStatus.php",
+    "Enums/ScopeCode.php",
+    "Models/ProfessionalScope.php",
+    "Policies/ProfessionalScopePolicy.php",
+    "Queries/ProfessionalScopeQuery.php",
+    "Requests/StoreProfessionalScopeRequest.php",
+    "Requests/UpdateProfessionalScopeRequest.php",
+    "Resources/ProfessionalScopeResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

@@ -13,6 +13,8 @@ tsconfig.lint.json
 .turbo/
 dist/
 coverage/
+# On Windows the line above also matches these two backend modules.
+!services/api/app/Modules/*/Coverage/
 playwright-report/
 test-results/
 .pytest_cache/
@@ -37,3 +39,4 @@ test-results/
 /docs/page-contracts/
 /docs/enterprise-registry/
 .claude/launch.json
+backend-api-plan.md

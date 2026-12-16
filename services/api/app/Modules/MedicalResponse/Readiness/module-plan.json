@@ -1,0 +1,19 @@
+{
+  "domain": "MedicalResponse",
+  "module": "Readiness",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Controllers/ReadinessCheckController.php",
+    "Models/ReadinessCheck.php",
+    "Policies/ReadinessCheckPolicy.php",
+    "Queries/ReadinessCheckQuery.php",
+    "Resources/ReadinessCheckResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "domain": "HealthcareOperations",
+  "module": "BedManagement",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateBed.php",
+    "Controllers/BedController.php",
+    "Models/Bed.php",
+    "Models/BedAssignment.php",
+    "Policies/BedPolicy.php",
+    "Queries/BedQuery.php",
+    "Requests/StoreBedRequest.php",
+    "Resources/BedResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

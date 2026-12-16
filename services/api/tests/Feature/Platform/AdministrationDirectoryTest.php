@@ -80,7 +80,7 @@ final class AdministrationDirectoryTest extends TestCase
         $list = $path.'?workspaceId='.$this->workspace;
         $id = $this->postJson($path, ['workspaceId' => $this->workspace, 'email' => 'new@example.test'])->assertAccepted()->json('id');
         $this->getJson($list)->assertOk()->assertJsonPath('meta.total', 1)->assertExactJsonStructure([
-            'data' => [['id', 'workspaceId', 'invitedBy', 'createdAt', 'expiresAt']], 'meta' => ['page', 'perPage', 'total'],
+            'data' => [['id', 'workspaceId', 'invitedBy', 'status', 'createdAt', 'expiresAt', 'acceptedAt', 'revokedAt']], 'meta' => ['page', 'perPage', 'total'],
         ])->assertJsonPath('data.0.invitedBy', 'Olive Owner');
         $this->getJson($path)->assertUnprocessable();
 

@@ -1,0 +1,23 @@
+{
+  "domain": "Interoperability",
+  "module": "PatientMatching",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreatePatientMatchCandidate.php",
+    "Actions/ReviewPatientMatch.php",
+    "Controllers/PatientMatchReviewController.php",
+    "Models/PatientMatchReview.php",
+    "Policies/PatientMatchReviewPolicy.php",
+    "Queries/PatientMatchReviewQuery.php",
+    "Requests/ReviewPatientMatchRequest.php",
+    "Requests/StorePatientMatchCandidateRequest.php",
+    "Resources/PatientMatchReviewResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

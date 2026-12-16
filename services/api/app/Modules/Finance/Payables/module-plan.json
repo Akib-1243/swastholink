@@ -1,0 +1,21 @@
+{
+  "domain": "Finance",
+  "module": "Payables",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreatePayable.php",
+    "Controllers/PayableController.php",
+    "Models/Payable.php",
+    "Policies/PayablePolicy.php",
+    "Queries/PayableQuery.php",
+    "Requests/StorePayableRequest.php",
+    "Resources/PayableResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

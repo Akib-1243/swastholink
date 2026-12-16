@@ -1,0 +1,23 @@
+{
+  "domain": "HealthcareAccess",
+  "module": "Listings",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateListing.php",
+    "Actions/UpdateListing.php",
+    "Controllers/ListingController.php",
+    "Models/Listing.php",
+    "Policies/ListingPolicy.php",
+    "Queries/ListingQuery.php",
+    "Requests/StoreListingRequest.php",
+    "Requests/UpdateListingRequest.php",
+    "Resources/ListingResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

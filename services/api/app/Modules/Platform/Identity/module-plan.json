@@ -1,7 +1,7 @@
 {
   "domain": "Platform",
   "module": "Identity",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateNewUser.php",
     "Actions/DeactivateAccount.php",
@@ -9,6 +9,7 @@
     "Actions/ReconcileIdentity.php",
     "Actions/UpdateUserProfileInformation.php",
     "Contracts/IdentityReader.php",
+    "Controllers/AccountAdministrationController.php",
     "Controllers/AccountController.php",
     "Controllers/PersonController.php",
     "Controllers/ProfileController.php",
@@ -27,6 +28,7 @@
     "Policies/AccountPolicy.php",
     "Policies/PersonPolicy.php",
     "Providers/IdentityServiceProvider.php",
+    "Queries/AccountDirectoryQuery.php",
     "Requests/UpdateAccountRequest.php",
     "Requests/UpdateProfileRequest.php",
     "Resources/AccountResource.php",

@@ -1,0 +1,22 @@
+{
+  "domain": "CareDelivery",
+  "module": "CareTasks",
+  "publicApiStatus": "served",
+  "existingPhpFiles": [
+    "Actions/CreateCareTask.php",
+    "Controllers/CareTaskController.php",
+    "Enums/CareTaskStatus.php",
+    "Models/CareTask.php",
+    "Policies/CareTaskPolicy.php",
+    "Queries/CareTaskQuery.php",
+    "Requests/StoreCareTaskRequest.php",
+    "Resources/CareTaskResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

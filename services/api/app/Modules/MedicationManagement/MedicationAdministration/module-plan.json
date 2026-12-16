@@ -1,0 +1,23 @@
+{
+  "domain": "MedicationManagement",
+  "module": "MedicationAdministration",
+  "publicApiStatus": "served",
+  "existingPhpFiles": [
+    "Actions/CreateMedicationAdministration.php",
+    "Controllers/MedicationAdministrationController.php",
+    "Enums/MedicationAdministrationStatus.php",
+    "Models/MedicationAdministration.php",
+    "Policies/MedicationAdministrationPolicy.php",
+    "Queries/MedicationAdministrationQuery.php",
+    "Requests/EndMedicationAdministrationRequest.php",
+    "Requests/StoreMedicationAdministrationRequest.php",
+    "Resources/MedicationAdministrationResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

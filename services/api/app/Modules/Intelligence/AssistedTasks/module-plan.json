@@ -1,0 +1,21 @@
+{
+  "domain": "Intelligence",
+  "module": "AssistedTasks",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateAiTask.php",
+    "Controllers/AiTaskController.php",
+    "Models/AiTask.php",
+    "Policies/AiTaskPolicy.php",
+    "Queries/AiTaskQuery.php",
+    "Requests/StoreAiTaskRequest.php",
+    "Resources/AiTaskResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

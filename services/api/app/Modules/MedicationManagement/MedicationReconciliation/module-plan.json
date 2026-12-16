@@ -1,0 +1,25 @@
+{
+  "domain": "MedicationManagement",
+  "module": "MedicationReconciliation",
+  "publicApiStatus": "served",
+  "existingPhpFiles": [
+    "Actions/CompleteMedicationReconciliation.php",
+    "Actions/CreateMedicationReconciliation.php",
+    "Controllers/MedicationReconciliationController.php",
+    "Enums/MedicationReconciliationStatus.php",
+    "Enums/ReconciliationPoint.php",
+    "Models/MedicationReconciliation.php",
+    "Models/MedicationReconciliationItem.php",
+    "Policies/MedicationReconciliationPolicy.php",
+    "Queries/MedicationReconciliationQuery.php",
+    "Requests/StoreMedicationReconciliationRequest.php",
+    "Resources/MedicationReconciliationResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "domain": "SupplyChain",
+  "module": "Requisitions",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateRequisition.php",
+    "Controllers/RequisitionController.php",
+    "Models/Requisition.php",
+    "Models/RequisitionItem.php",
+    "Policies/RequisitionPolicy.php",
+    "Queries/RequisitionQuery.php",
+    "Requests/StoreRequisitionRequest.php",
+    "Resources/RequisitionResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

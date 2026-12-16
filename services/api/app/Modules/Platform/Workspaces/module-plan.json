@@ -1,13 +1,21 @@
 {
   "domain": "Platform",
   "module": "Workspaces",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
+    "Actions/ChangeWorkspaceStatus.php",
+    "Actions/CreateWorkspace.php",
     "Controllers/OperatingStructureController.php",
+    "Controllers/WorkspaceController.php",
     "Models/OperatingStructure.php",
+    "Models/Workspace.php",
     "Policies/OperatingStructurePolicy.php",
+    "Policies/WorkspacePolicy.php",
     "Providers/StructureServiceProvider.php",
-    "Resources/OperatingStructureResource.php"
+    "Requests/UpdateWorkspaceRequest.php",
+    "Resources/OperatingStructureResource.php",
+    "Resources/WorkspaceResource.php",
+    "Services/WorkspaceContext.php"
   ],
   "requiredBeforeActivation": [
     "review implementation and migrations",

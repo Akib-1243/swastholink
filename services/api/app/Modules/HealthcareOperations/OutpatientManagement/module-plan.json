@@ -1,0 +1,21 @@
+{
+  "domain": "HealthcareOperations",
+  "module": "OutpatientManagement",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateOutpatientVisit.php",
+    "Controllers/OutpatientVisitController.php",
+    "Models/OutpatientVisit.php",
+    "Policies/OutpatientVisitPolicy.php",
+    "Queries/OutpatientVisitQuery.php",
+    "Requests/StoreOutpatientVisitRequest.php",
+    "Resources/OutpatientVisitResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

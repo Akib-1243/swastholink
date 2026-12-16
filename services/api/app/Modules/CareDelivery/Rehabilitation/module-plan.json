@@ -1,0 +1,23 @@
+{
+  "domain": "CareDelivery",
+  "module": "Rehabilitation",
+  "publicApiStatus": "served",
+  "existingPhpFiles": [
+    "Actions/CreateRehabilitationSession.php",
+    "Controllers/RehabilitationSessionController.php",
+    "Enums/RehabilitationSessionStatus.php",
+    "Models/RehabilitationSession.php",
+    "Policies/RehabilitationSessionPolicy.php",
+    "Queries/RehabilitationSessionQuery.php",
+    "Requests/CompleteRehabilitationSessionRequest.php",
+    "Requests/StoreRehabilitationSessionRequest.php",
+    "Resources/RehabilitationSessionResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

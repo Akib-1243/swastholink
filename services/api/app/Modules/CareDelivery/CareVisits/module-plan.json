@@ -1,0 +1,24 @@
+{
+  "domain": "CareDelivery",
+  "module": "CareVisits",
+  "publicApiStatus": "served",
+  "existingPhpFiles": [
+    "Actions/CreateCareVisit.php",
+    "Actions/FinishCareVisit.php",
+    "Controllers/CareVisitController.php",
+    "Enums/CareVisitStatus.php",
+    "Models/CareVisit.php",
+    "Policies/CareVisitPolicy.php",
+    "Queries/CareVisitQuery.php",
+    "Requests/CompleteCareVisitRequest.php",
+    "Requests/StoreCareVisitRequest.php",
+    "Resources/CareVisitResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

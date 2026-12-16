@@ -1,0 +1,19 @@
+{
+  "domain": "Clinical",
+  "module": "ClinicalDecisionSupport",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Controllers/ClinicalDecisionReviewController.php",
+    "Models/ClinicalDecisionReview.php",
+    "Policies/ClinicalDecisionReviewPolicy.php",
+    "Queries/ClinicalDecisionReviewQuery.php",
+    "Resources/ClinicalDecisionReviewResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

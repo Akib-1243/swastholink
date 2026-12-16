@@ -1,0 +1,23 @@
+{
+  "domain": "HealthcareOperations",
+  "module": "WorkforceManagement",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateWorkforceShift.php",
+    "Actions/UpdateWorkforceShift.php",
+    "Controllers/WorkforceShiftController.php",
+    "Models/WorkforceShift.php",
+    "Policies/WorkforceShiftPolicy.php",
+    "Queries/WorkforceShiftQuery.php",
+    "Requests/StoreWorkforceShiftRequest.php",
+    "Requests/UpdateWorkforceShiftRequest.php",
+    "Resources/WorkforceShiftResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

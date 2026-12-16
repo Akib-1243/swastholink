@@ -1,0 +1,22 @@
+{
+  "domain": "Intelligence",
+  "module": "Conversations",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateAiConversation.php",
+    "Controllers/AiConversationController.php",
+    "Models/AiConversation.php",
+    "Models/AiMessage.php",
+    "Policies/AiConversationPolicy.php",
+    "Queries/AiConversationQuery.php",
+    "Requests/StoreAiConversationRequest.php",
+    "Resources/AiConversationResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

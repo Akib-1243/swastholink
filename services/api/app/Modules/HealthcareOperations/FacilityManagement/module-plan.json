@@ -1,0 +1,23 @@
+{
+  "domain": "HealthcareOperations",
+  "module": "FacilityManagement",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateFacilityMaintenance.php",
+    "Actions/UpdateFacilityMaintenance.php",
+    "Controllers/FacilityMaintenanceController.php",
+    "Models/FacilityMaintenance.php",
+    "Policies/FacilityMaintenancePolicy.php",
+    "Queries/FacilityMaintenanceQuery.php",
+    "Requests/StoreFacilityMaintenanceRequest.php",
+    "Requests/UpdateFacilityMaintenanceRequest.php",
+    "Resources/FacilityMaintenanceResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

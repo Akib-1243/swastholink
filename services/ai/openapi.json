@@ -150,6 +150,46 @@
           }
         ]
       }
+    },
+    "/v1/extraction/extract": {
+      "post": {
+        "summary": "Extract",
+        "operationId": "extractSyntheticDocument",
+        "requestBody": {
+          "content": {
+            "image/png": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "image/jpeg": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExtractionResult"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -199,6 +239,21 @@
           "sources"
         ],
         "title": "EvaluationResult"
+      },
+      "ExtractionResult": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 12000,
+            "title": "Text"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "ExtractionResult"
       },
       "HealthResponse": {
         "properties": {

@@ -103,4 +103,24 @@ describe("@swastholink/api-client", () => {
     expect(keys[2]).toMatch(/^[0-9a-f-]{36}$/)
     expect(keys[3]).not.toBe(keys[2])
   })
+
+  it("lists notifications and marks one as read", async () => {
+    const calls: string[] = []
+    const client = createBrowserClient("https://example.test", true, {
+      fetcher: async (url, init) => {
+        const { pathname, search } = new URL(String(url))
+        if (pathname.endsWith("/auth/csrf")) {
+          return Response.json({ token: "token-1" })
+        }
+        calls.push(`${init?.method ?? "GET"} ${pathname}${search}`)
+        return Response.json({})
+      },
+    })
+    await client.sharedServices.notifications.list({ status: "unread" })
+    await client.sharedServices.notifications.markRead("note-1")
+    expect(calls).toEqual([
+      "GET /api/v1/shared-services/notifications?status=unread&perPage=20",
+      "POST /api/v1/shared-services/notifications/note-1/read",
+    ])
+  })
 })

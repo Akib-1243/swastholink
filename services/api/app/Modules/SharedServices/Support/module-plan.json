@@ -1,0 +1,23 @@
+{
+  "domain": "SharedServices",
+  "module": "Support",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateSupportTicket.php",
+    "Controllers/SupportTicketController.php",
+    "Models/ContactMessage.php",
+    "Models/SupportMessage.php",
+    "Models/SupportTicket.php",
+    "Policies/SupportTicketPolicy.php",
+    "Queries/SupportTicketQuery.php",
+    "Requests/StoreSupportTicketRequest.php",
+    "Resources/SupportTicketResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

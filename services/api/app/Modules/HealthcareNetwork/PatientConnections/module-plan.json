@@ -1,7 +1,7 @@
 {
   "domain": "HealthcareNetwork",
   "module": "PatientConnections",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/AcceptConnection.php",
     "Actions/RejectConnection.php",

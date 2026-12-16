@@ -1,0 +1,20 @@
+{
+  "domain": "PersonalHealth",
+  "module": "HealthMonitoring",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Controllers/HealthMonitoringPlanController.php",
+    "Models/HealthMeasurement.php",
+    "Models/HealthMonitoringPlan.php",
+    "Policies/HealthMonitoringPlanPolicy.php",
+    "Queries/HealthMonitoringPlanQuery.php",
+    "Resources/HealthMonitoringPlanResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

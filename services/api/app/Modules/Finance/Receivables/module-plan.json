@@ -1,0 +1,20 @@
+{
+  "domain": "Finance",
+  "module": "Receivables",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateReceivable.php",
+    "Controllers/ReceivableController.php",
+    "Policies/ReceivablePolicy.php",
+    "Queries/ReceivableQuery.php",
+    "Requests/StoreReceivableRequest.php",
+    "Resources/ReceivableResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

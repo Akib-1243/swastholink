@@ -1,0 +1,21 @@
+{
+  "domain": "Finance",
+  "module": "Accounting",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateLedgerAccount.php",
+    "Controllers/LedgerAccountController.php",
+    "Models/LedgerAccount.php",
+    "Policies/LedgerAccountPolicy.php",
+    "Queries/LedgerAccountQuery.php",
+    "Requests/StoreLedgerAccountRequest.php",
+    "Resources/LedgerAccountResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

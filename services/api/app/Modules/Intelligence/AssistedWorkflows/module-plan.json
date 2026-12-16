@@ -1,0 +1,21 @@
+{
+  "domain": "Intelligence",
+  "module": "AssistedWorkflows",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateAiWorkflow.php",
+    "Controllers/AiWorkflowController.php",
+    "Models/AiWorkflow.php",
+    "Policies/AiWorkflowPolicy.php",
+    "Queries/AiWorkflowQuery.php",
+    "Requests/StoreAiWorkflowRequest.php",
+    "Resources/AiWorkflowResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

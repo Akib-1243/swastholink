@@ -1,7 +1,7 @@
 {
   "domain": "HealthcareAccess",
   "module": "Discovery",
-  "publicApiStatus": "planned-not-registered",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Controllers/DiscoveryController.php",
     "Controllers/ServiceDiscoveryController.php",
@@ -11,7 +11,11 @@
     "Policies/ServiceDiscoveryPolicy.php",
     "Policies/ServiceNavigationPolicy.php",
     "Providers/AccessServiceProvider.php",
+    "Requests/DiscoveryRequest.php",
     "Resources/DiscoveryResultResource.php",
+    "Resources/PublicOrganizationResource.php",
+    "Resources/PublicPackageResource.php",
+    "Resources/PublicProfessionalResource.php",
     "Resources/ServiceDiscoveryResource.php",
     "Resources/ServiceNavigationResource.php",
     "Services/HealthcareDiscoveryService.php"

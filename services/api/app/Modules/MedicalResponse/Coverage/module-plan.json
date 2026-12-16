@@ -1,0 +1,23 @@
+{
+  "domain": "MedicalResponse",
+  "module": "Coverage",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateCoverageArea.php",
+    "Actions/UpdateCoverageArea.php",
+    "Controllers/CoverageAreaController.php",
+    "Models/CoverageArea.php",
+    "Policies/CoverageAreaPolicy.php",
+    "Queries/CoverageAreaQuery.php",
+    "Requests/StoreCoverageAreaRequest.php",
+    "Requests/UpdateCoverageAreaRequest.php",
+    "Resources/CoverageAreaResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "domain": "Diagnostics",
+  "module": "Imaging",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateImagingStudy.php",
+    "Controllers/ImagingStudyController.php",
+    "Models/ImagingStudy.php",
+    "Policies/ImagingStudyPolicy.php",
+    "Queries/ImagingStudyQuery.php",
+    "Requests/StoreImagingStudyRequest.php",
+    "Resources/ImagingStudyResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

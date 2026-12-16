@@ -1,0 +1,23 @@
+{
+  "domain": "ContentManagement",
+  "module": "Banners",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateBanner.php",
+    "Actions/UpdateBanner.php",
+    "Controllers/BannerController.php",
+    "Models/Banner.php",
+    "Policies/BannerPolicy.php",
+    "Queries/BannerQuery.php",
+    "Requests/StoreBannerRequest.php",
+    "Requests/UpdateBannerRequest.php",
+    "Resources/BannerResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}
