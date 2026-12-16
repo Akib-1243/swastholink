@@ -14,7 +14,7 @@ export default async function ProfessionalVerificationPage() {
   const session = await requireAdminAccess("/professionals/verification")
   if (!canPlatform(session, "verification.read.scoped")) notFound()
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="full" padding="none" className="space-y-6">
       <PageHeader
         title="Professionals: verification history"
         description="Every request and its outcome."

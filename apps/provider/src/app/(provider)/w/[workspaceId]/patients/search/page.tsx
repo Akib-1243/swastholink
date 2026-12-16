@@ -1,9 +1,6 @@
+import { Directory } from "@/features/workspace"
 import { PageHeader } from "@swastholink/ui/components/page-header"
 import type { Metadata } from "next"
-import {
-  PatientSearchForm,
-  PatientSearchResults,
-} from "@/features/patient-management"
 
 export const metadata: Metadata = { title: "Patient search" }
 
@@ -14,8 +11,7 @@ export default function PatientSearchPage() {
         title="Patient search"
         description="Find an existing patient record."
       />
-      <PatientSearchForm />
-      <PatientSearchResults />
+      <Directory search />
     </>
   )
 }

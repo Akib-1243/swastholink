@@ -33,6 +33,11 @@ export const navigation = {
       icon: "calendar",
     },
     {
+      title: "Bookings",
+      href: routes.bookings.index,
+      icon: "clipboard-check",
+    },
+    {
       title: "Consultations",
       href: routes.consultations.index,
       icon: "stethoscope",
@@ -42,6 +47,11 @@ export const navigation = {
       href: routes.health.index,
       icon: "activity",
       match: "exact",
+    },
+    {
+      title: "Health Tracking",
+      href: routes.healthTracking.index,
+      icon: "heart",
     },
     { title: "Providers", href: routes.providers.index, icon: "users" },
     { title: "Healthcare", href: routes.healthcare.index, icon: "building" },
@@ -66,8 +76,18 @@ export const navigation = {
       icon: "sparkles",
     },
     {
+      title: "Messages",
+      href: routes.messages.index,
+      icon: "message",
+    },
+    {
+      title: "Emergency",
+      href: routes.emergency.index,
+      icon: "emergency",
+    },
+    {
       title: "Family",
-      href: routes.family.members,
+      href: routes.family.index,
       icon: "users",
     },
     {
@@ -78,19 +98,55 @@ export const navigation = {
   ],
   account: [
     {
+      title: "Billing",
+      href: routes.billing.index,
+      icon: "credit-card",
+    },
+    {
+      title: "Orders",
+      href: routes.orders.index,
+      icon: "package",
+    },
+    {
+      title: "Payments",
+      href: routes.payments.index,
+      icon: "wallet",
+    },
+    {
+      title: "Share",
+      href: routes.share.index,
+      icon: "link",
+    },
+    {
+      title: "Notifications",
+      href: routes.notifications,
+      icon: "bell",
+    },
+    {
       title: "Privacy & Consent",
       href: routes.settings.consent,
       icon: "shield-check",
     },
     {
-      title: "Billing",
+      title: "Access Grants",
       href: routes.settings.access,
-      icon: "credit-card",
+      icon: "key",
+    },
+    {
+      title: "Support",
+      href: routes.support.index,
+      icon: "help",
+    },
+    {
+      title: "Settings",
+      href: routes.settings.index,
+      icon: "settings",
+      match: "exact",
     },
     {
       title: "Profile",
       href: routes.settings.profile,
-      icon: "settings",
+      icon: "user",
     },
   ],
 } as const satisfies Record<string, readonly NavigationItem[]>

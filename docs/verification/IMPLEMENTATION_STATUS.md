@@ -1,23 +1,69 @@
 # Product implementation and release status
 
+## Account and admin browser check, 16 December 2026
+
+A scripted Chromium run on the local stack (PostgreSQL, Mailpit, synthetic accounts) passed 26 of 26 checks:
+
+| Area    | Passed                                                                                                                                                                                                                                                                                |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Account | Register; verify email; enrol as patient, professional and organization; overview, identity, participation, organizations and verification pages; change name; change login email; invite a member and accept; list sessions and sign out the others; change password; reset password |
+| Admin   | List users; suspend and restore an account; grant and revoke a platform role; roles and permissions pages; audit log; reject a professional; approve an organization; organization list and details; verification lists                                                               |
+| Refused | Enrolment before the email is verified; a wrong password; a signed-out visitor in both apps; an ordinary member inviting others (403); an ordinary user opening admin pages or calling the admin API (403)                                                                            |
+
+Not covered: phone width, the `platform_reviewer` and `audit_reader` roles, closing duplicate accounts, and suspending an organization or workspace. `pnpm test:browser` still fails at `/provider/workspaces`, because the running provider development server answers 500 from an old CSS cache; rerun it after restarting that server.
+
+## Diagnoses and allergies view, 16 December 2026
+
+`/portal/health/diagnoses` and `/portal/health/allergies` list the signed-in patient's own entries with paging from `GET /api/v1/diagnoses` and `GET /api/v1/allergies`, with clinical status, date and source. Corrected entries and entries made in error are marked, and an entry made in error never shows as active. An empty list says that none have been recorded, not that the patient has none. Both pages first failed for every patient, because the response check expected `per_page` where the API sends `perPage`; the portal tests now run that check on the real response shape. Laravel tests cover the patient, another patient and a signed-out visitor. A local browser check with synthetic data covered both lists, paging, an empty list, a signed-out visitor and phone width. Pull request review remains.
+
+## Health records view, 16 December 2026
+
+`/portal/health/records` lists the signed-in patient's own records newest first with paging and a `recordKind` filter from `GET /api/v1/patient-records`, and `/portal/health/records/[recordId]` shows one record's event/recorded dates, source, status and correction history (`amendments`) from `GET /api/v1/patient-records/{id}`. The patient ID is resolved via `getOwnPatientId()` from `GET /api/v1/identity/participations`, never from the URL; Laravel decides access, and the portal detail view also treats mismatched `patientId` or 404 as `"Record not found"`. Corrected (`amended`) and `entered_in_error` records are clearly marked on both the list and detail pages.
+
+Laravel tests (`PatientRecordViewTest`) cover the patient's own list/filter/paging, detail view with amendments, another patient refused (empty list / 404) and a signed-out visitor (401). Portal unit and component tests cover display formatting, normal/filtered/paginated lists, empty and error states, missing patient profile, corrected and entered-in-error markings, 404/cross-patient not-found states and unexpected errors. Lint, typecheck, contracts, native tests, full Laravel suite (`867` tests: `824` passed, `43` pre-existing skipped), workspace build and a local browser check with synthetic PostgreSQL records (including sign-in redirect, filtering, pagination, keyboard navigation, reload persistence, cross-patient refusal and 375px phone viewport layout) passed. Adding, correcting or sharing records and file downloads remain separate work; pull request review remains.
+
+## Patient lab results view, 16 December 2026
+
+`/portal/health/lab-reports` lists the signed-in patient's own lab reports with paging from `GET /api/v1/diagnostic-results`, and `/portal/health/lab-reports/[reportId]` shows one report's title, conclusion, status, date and measured values from `GET /api/v1/diagnostic-results/{id}`. The patient ID comes from `GET /api/v1/identity/participations`, never from the URL; Laravel decides access. Both preliminary and final reports are shown and clearly marked. The owner decided on 16 December 2026 that patients may see preliminary reports, with the warning that they are not final and may change. Corrected reports and reports entered in error are marked, and one entered in error never shows as final. A missing report, or one that belongs to another patient, shows "Lab report not found". Dates use Bangladesh time, as on the records pages. Also, the detail page says when fewer measured values are returned than the report lists. Laravel tests cover the patient, another patient and a signed-out visitor, preliminary and final reports, paging and invalid input. Portal tests cover normal, empty, error and fewer-values states. Lint, typecheck, contracts, native tests, production build, the full Laravel suite and the portal tests ran locally. A local browser check with synthetic data covered all of these states, phone width and opening a report with the keyboard. Pull request review remains.
+
+## Patient profile view, 16 December 2026
+
+`/portal/settings/profile` shows the signed-in patient's own name, date of birth and gender from `GET /api/v1/patients/{id}`. The patient ID comes from `GET /api/v1/identity/participations`, never from the URL. Laravel tests cover the owner, another patient and a signed-out visitor. A local browser check with synthetic accounts on PostgreSQL covered full and missing details, an account without a patient profile, phone width and a failed patient request.
+
+After signing in, a visitor returns to the portal page they opened. `apps/portal/src/proxy.ts` passes the address, without its query string, to the shared layout and makes no access decision. The routing test allows this file in the portal only. Editing the profile and the health overview are not built.
+
+## Provider workspace candidate, 16 December 2026
+
+The provider dashboard, directory and connections, appointments and availability, clinical entries, prescriptions, diagnostic orders and results, and organization screens use the Laravel session API. See the [provider operation contracts](../api/API_CONTRACTS.md#provider-workspace-operations). These changes preserve patient self-registration and use synthetic records only. The dashboard and lists count records visible in the active workspace. Scheduling and orders are specific to the signed-in professional.
+
+Local checks use the Laravel in-memory SQLite suite, provider component tests with simulated responses through the browser client, API client tests, static analysis and a Next.js build. Browser-to-server workflows, concurrent booking on PostgreSQL, restricted-role grants, live rewrites and direct-origin release checks remain unverified. Prescription signing, clinical verification and critical-result notifications remain separate work.
+
+The confirmed isolated synthetic Neon project received `2026_12_16_000001_create_provider_care_tables.php` in batch 2 via a direct connection with verified TLS. A fresh connection confirmed 22 applied migrations, none pending, four new tables and 11 foreign keys. The Laravel role passed the runtime check. Catalog checks confirmed no AI table privileges on the four tables. This evidence covers the database only.
+
+The SQLite run passed 813 tests and skipped 43. Of these, 41 are explicitly skipped placeholders. The independent-connection idempotency test and the consent history trigger test require PostgreSQL. Both passed in a separate disposable local PostgreSQL run with seven related tests (nine passes, 160 assertions). The concurrent appointment booking placeholder remains unimplemented.
+
+Follow the [deployment guide](../development/DEPLOYMENT_GUIDE.md) for other environments. For rollback, restore the previous client and API together. If writes occurred, restore a consistent pre-change database snapshot including clinical records and audit history. Only reverse the isolated migration on an unused database after confirming that no records depend on the new tables.
+
+## Earlier product inventory
+
 **Unverified full product.** Source code, running deployment, real database, and external provider credentials were not supplied. The documentation establishes target scope, not a working clinical product. The following earlier evidence is preserved for engineering reconciliation, not treated as full-product coverage.
 
 # SwasthoLink — Implementation Status
 
-**Current delivery: native-only MVP candidate, not a verified release.**
+**Current delivery: full product v1.0 in development, native hosting only, not a verified release.**
 
 | Area          | Current evidence                                                                                                                                       | Remaining gates                                                                  |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
-| Repository    | 190 existing page files preserved; inventory tests pass                                                                                                | Full frontend builds and functional E2E                                          |
+| Repository    | All 465 registered page files exist, 362 of them with only a heading; inventory tests pass                                                             | Full frontend builds and functional E2E                                          |
 | Routing       | Fixed native base paths, canonical URL resolver, Web rewrites                                                                                          | Full builds, mounted assets/redirects and hosted routing                         |
 | Auth          | Native Laravel web guard, CSRF and SSR cookie narrowing; explicit hosted cookie flags and CORS; opt-in trusted proxies                                 | Full Laravel and browser tests, direct-origin verification                       |
 | PostgreSQL    | Neon external connection/CA guidance; `neondb` and `swastholink_api` hosted defaults; bootstrap, guarded grants and read-only SQL check prepared       | Real Neon roles, migrations and TLS                                              |
 | R2            | Private S3 transport; create-only writes, private cache metadata, MD5/SHA-256 verification, replay compatibility; 19 standalone contract checks passed | Live synthetic R2 transport check, Laravel storage/retention/authorization tests |
 | AI            | pgvector scoped adapter and SQL, 9 mock tests pass                                                                                                     | Locked driver, real SQL, document authorization, OCR/embeddings/model/RAG        |
 | Cleanup       | Native-only archive; obsolete deployment/orchestration and shared origin credentials removed                                                           | Verify direct-origin security and complete browser integration before release    |
-| Documentation | README and documentation index aligned to current MVP                                                                                                  | Keep reconciled with actual future release                                       |
+| Documentation | README and documentation index aligned to full product v1.0                                                                                            | Keep reconciled with actual future release                                       |
 
-The actual Laravel migrations and registered routes are a subset of the proposed business inventory; multiple document, healthcare and AI modules are scaffolds. Do not equate 190 page files with 190 working routes or 62 proposed tables with physical tables. Use only synthetic data. See [verification evidence](SOURCE_EVIDENCE.md) for the recorded results.
+The actual Laravel migrations and registered routes are a subset of the proposed business inventory; multiple document, healthcare and AI modules are scaffolds. Do not equate 465 page files with 465 working routes or 62 proposed tables with physical tables. Use only synthetic data. See [verification evidence](SOURCE_EVIDENCE.md) for the recorded results.
 
 ## Native CI and database configuration
 

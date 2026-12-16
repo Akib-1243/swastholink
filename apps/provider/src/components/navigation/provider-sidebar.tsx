@@ -66,6 +66,7 @@ export function ProviderSidebar({ workspaceId }: { workspaceId: string }) {
   const navigation = buildWorkspaceNavigation(workspaceId)
   const activeItem = findActiveHrefNavigationItem(pathname, [
     ...navigation.main,
+    ...navigation.operations,
     ...navigation.organization,
   ])
 
@@ -88,6 +89,11 @@ export function ProviderSidebar({ workspaceId }: { workspaceId: string }) {
         <NavigationGroup
           label="Care"
           items={navigation.main}
+          activeItem={activeItem}
+        />
+        <NavigationGroup
+          label="Operations"
+          items={navigation.operations}
           activeItem={activeItem}
         />
         <NavigationGroup

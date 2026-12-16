@@ -29,6 +29,7 @@ final class ProviderProfileController
     public function index(Request $request): JsonResponse
     {
         $filters = $request->validate([
+            'organizationId' => ['sometimes', 'uuid'],
             'search' => ['sometimes', 'nullable', 'string', 'max:100'],
             'organizationType' => ['sometimes', 'nullable', Rule::in(HealthcareOrganization::types())],
             'mine' => ['sometimes', 'in:true,false,1,0'],

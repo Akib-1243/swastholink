@@ -9,6 +9,17 @@ const BASE_PATH = "/api/v1/analytics/dashboards"
 
 export function createAnalyticsDashboardsEndpoints(transport: Transport) {
   return {
+    workspace(workspaceId: string, signal?: AbortSignal) {
+      return transport.get<{
+        patients: number
+        today: number | null
+        pending: number | null
+        completed: number
+      }>("/api/v1/dashboards/workspace", {
+        query: { workspaceId: assertIdentifier(workspaceId) },
+        signal,
+      })
+    },
     list<T = unknown>(
       params: CursorPaginationParams = {},
       options: Omit<TransportRequestOptions<T>, "query"> = {}

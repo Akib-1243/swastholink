@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Organizations" }
 export default async function OrganizationsPage() {
   const session = await requireAdminAccess(routes.organizations.index)
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="full" padding="none" className="space-y-6">
       <PageHeader
         title="Organizations"
         description="Navigate organization governance."

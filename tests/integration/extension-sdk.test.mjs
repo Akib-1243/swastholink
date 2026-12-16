@@ -46,9 +46,6 @@ const allowed = new Set(
     .filter((o) => o.approval !== "REPLACED")
     .map((o) => `${o.method} ${o.path}`)
 )
-// These two have no served route yet and still send the older query name.
-const unserved = new Set(["care-delivery/appointments", "diagnostics/orders"])
-const sizeKey = (c) => (unserved.has(c.family) ? "per_page" : "perPage")
 for (const family of new Set(cases.map((c) => c.family))) {
   test("approved SDK paths and methods: " + family, async () => {
     const group = cases.filter((c) => c.family === family)
@@ -78,7 +75,7 @@ for (const family of new Set(cases.map((c) => c.family))) {
       assert.equal(method, c.http)
       assert.equal(path, c.path.replace(/\{[^}]+\}/g, "patient_1"))
       if (c.method === "list")
-        assert.deepEqual(options.query, { page: 2, [sizeKey(c)]: 15 })
+        assert.deepEqual(options.query, { page: 2, perPage: 15 })
     }
     for (const c of group) {
       // No call may build a path from an unsafe identifier.
@@ -94,7 +91,7 @@ for (const family of new Set(cases.map((c) => c.family))) {
           assert.equal(error.message, "Invalid pagination")
           continue
         }
-        const size = calls.pop()[2].query[sizeKey(c)]
+        const size = calls.pop()[2].query.perPage
         assert.ok(Number.isInteger(size) && size >= 1 && size <= 50, size)
       }
     }

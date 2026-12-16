@@ -6,7 +6,7 @@ Owning/participating domains: PersonalHealth, Clinical, Privacy. Cross-domain ow
 
 Required module coverage: PersonalHealth: FamilyHealth, HealthGraph, HealthMonitoring, HealthPassport, HealthProfiles, HealthTimeline, MaternalHealth, PreventiveHealth; Clinical: Allergies, CarePlans, ClinicalDecisionSupport, ClinicalDocuments, ClinicalNotes, Conditions, Diagnoses, Encounters, Immunizations, Observations, PatientRecords, Procedures, Referrals; Privacy: AccessGrants, ConsentManagement, DataRetention, DataSubjectRequests, PrivacyPreferences, RecordSharing.
 
-Acceptance: each applicable page and operation supports the real authorized workflow, durable state, lifecycle transitions, negative access tests and audit; verify the owning tables and cross-product integration. See [business rules](BUSINESS_RULES.md), [route registry](../api/ROUTE_REGISTRY.md) and [schema](../database/DATABASE_SCHEMA.md).
+Acceptance: each applicable page and operation supports the real authorized workflow, durable state, lifecycle transitions, negative access tests and audit; verify the owning tables and cross-product integration. See [business rules](../BUSINESS_RULES.md), [route registry](../../api/ROUTE_REGISTRY.md) and [schema](../../database/DATABASE_SCHEMA.md).
 
 ## Proposed operational specification
 

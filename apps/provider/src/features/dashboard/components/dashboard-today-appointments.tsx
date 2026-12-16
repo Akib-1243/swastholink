@@ -1,3 +1,5 @@
+"use client"
+import { Read, moment, type Page } from "@/features/workspace"
 import { buttonVariants } from "@swastholink/ui/components/button"
 import { EmptyState } from "@swastholink/ui/components/empty-state"
 import Link from "next/link"
@@ -22,11 +24,36 @@ export function TodayAppointments({
         </Link>
       }
     >
-      <EmptyState
-        icon="calendar"
-        title="No appointments to show"
-        description="Appointments scheduled for today will be listed here."
-      />
+      <Read<Page<{ id: string; startsAt: string; status: string }>>
+        path="appointments"
+        query={{
+          workspaceId,
+          day: new Date().toLocaleDateString("sv-SE", {
+            timeZone: "Asia/Dhaka",
+          }),
+          perPage: 5,
+        }}
+      >
+        {(page) =>
+          page.data.length ? (
+            page.data.map((a) => (
+              <Link
+                className="block py-2 text-primary"
+                key={a.id}
+                href={"/w/" + workspaceId + "/appointments/" + a.id}
+              >
+                {moment(a.startsAt)} · {a.status}
+              </Link>
+            ))
+          ) : (
+            <EmptyState
+              icon="calendar"
+              title="No appointments to show"
+              description="Appointments scheduled for today will be listed here."
+            />
+          )
+        }
+      </Read>
     </SectionCard>
   )
 }

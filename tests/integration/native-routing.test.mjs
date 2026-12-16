@@ -208,10 +208,19 @@ test("native candidate has no legacy origin credentials and retains application 
     assert.doesNotMatch(read(path), forbidden, path)
   }
   for (const app of ["web", "account", "portal", "provider", "admin"]) {
-    assert.equal(existsSync(new URL(`apps/${app}/src/proxy.ts`, root)), false)
+    if (app !== "portal")
+      assert.equal(existsSync(new URL(`apps/${app}/src/proxy.ts`, root)), false)
     for (const file of [".env.example", "src/lib/api/server.ts"])
       assert.doesNotMatch(read(`apps/${app}/${file}`), forbidden)
   }
+  // The portal's proxy only passes the page address on; it never decides access.
+  const portalProxy = read("apps/portal/src/proxy.ts")
+  assert.match(portalProxy, /headers\.set\(RETURN_PATH_HEADER,/)
+  assert.doesNotMatch(portalProxy, forbidden)
+  assert.doesNotMatch(
+    portalProxy,
+    /redirect|rewrite|fetch\(|cookie|authorization|process\.env/i
+  )
   assert.match(read("services/api/bootstrap/app.php"), /ValidateOrigin::class/)
   assert.match(
     read("services/api/bootstrap/app.php"),
@@ -232,7 +241,7 @@ test("native candidate has no legacy origin credentials and retains application 
   )
 })
 
-test("optional developer database tooling is absent from the MVP", async () => {
+test("optional developer database tooling is absent", async () => {
   const { existsSync, readFileSync } = await import("node:fs")
   const root = new URL("../../", import.meta.url)
   for (const path of [".mcp.json", "docs/development/NEON_AGENT_SETUP.md"]) {

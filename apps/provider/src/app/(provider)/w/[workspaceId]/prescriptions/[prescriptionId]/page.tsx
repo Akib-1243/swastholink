@@ -1,33 +1,18 @@
-import { Button } from "@swastholink/ui/components/button"
+import { Records } from "@/features/workspace"
 import { PageHeader } from "@swastholink/ui/components/page-header"
 import type { Metadata } from "next"
 import { GuidanceCard } from "@/components/shared/guidance-card"
-import { PrescriptionDetails } from "@/features/prescriptions"
 
 export const metadata: Metadata = { title: "Prescription details" }
 
-export default async function PrescriptionPage({
-  params,
-}: {
-  readonly params: Promise<{ prescriptionId: string }>
-}) {
-  const { prescriptionId } = await params
-
+export default function PrescriptionPage() {
   return (
     <>
       <PageHeader
         title="Prescription details"
         description="Medications, instructions and changes."
-        actions={
-          <div className="flex gap-2">
-            <Button variant="outline" disabled>
-              Print
-            </Button>
-            <Button disabled>Edit</Button>
-          </div>
-        }
       />
-      <PrescriptionDetails prescriptionId={prescriptionId} />
+      <Records kind="prescriptions" />
       <GuidanceCard
         title="Before you authorize a prescription"
         points={[

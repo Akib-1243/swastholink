@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Health" }
 
 export default function HealthPage() {
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="xl" padding="none" className="space-y-6">
       <PageHeader
         title="Health"
         description="Explore your personal health information."

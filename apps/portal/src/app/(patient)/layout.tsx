@@ -3,6 +3,7 @@ import type { ReactNode } from "react"
 import { PatientShell } from "@/components/layout/patient-shell"
 import { siteConfig } from "@/config/site"
 import { requireAuth } from "@/lib/auth/require-auth"
+import { getReturnPath } from "@/lib/auth/return-path"
 
 export const dynamic = "force-dynamic"
 
@@ -11,7 +12,7 @@ export default async function Layout({
 }: {
   readonly children: ReactNode
 }) {
-  const session = await requireAuth("/dashboard")
+  const session = await requireAuth(await getReturnPath())
   const hasPatient = session.identity.participations.some(
     (p) => p.type === "patient" && p.verified
   )

@@ -1,25 +1,19 @@
+import { Connections } from "@/features/workspace"
 import { PageHeader } from "@swastholink/ui/components/page-header"
 import type { Metadata } from "next"
 import { GuidanceCard } from "@/components/shared/guidance-card"
-import { PatientRegistrationForm } from "@/features/patient-management"
 
 export const metadata: Metadata = { title: "Patient registration" }
 
-export default async function PatientRegistrationPage({
-  params,
-}: {
-  readonly params: Promise<{ workspaceId: string }>
-}) {
-  const { workspaceId } = await params
-
+export default function PatientRegistrationPage() {
   return (
     <>
       <PageHeader
         title="Patient registration"
-        description="Identity, contact and essential health information."
+        description="Connect an existing patient profile to this workspace."
       />
       <div className="grid items-start gap-6 lg:grid-cols-[1fr_20rem]">
-        <PatientRegistrationForm workspaceId={workspaceId} />
+        <Connections mode="registration" />
         <GuidanceCard
           title="Before you register"
           points={[

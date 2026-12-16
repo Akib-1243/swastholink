@@ -1,7 +1,7 @@
 {
   "domain": "Diagnostics",
   "module": "DiagnosticResults",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CorrectDiagnosticResult.php",
     "Actions/RecordDiagnosticResult.php",

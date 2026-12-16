@@ -17,10 +17,15 @@ export default async function IntelligenceLayout({
       label="Intelligence"
       tabs={[
         { label: "Overview", href: section.index(workspaceId), match: "exact" },
+        { label: "Assistant", href: section.assistant(workspaceId) },
         {
           label: "Clinical summary",
           href: section.clinicalSummary(workspaceId),
         },
+        { label: "Workflows", href: section.workflows(workspaceId) },
+        { label: "Tasks", href: section.tasks(workspaceId) },
+        { label: "Knowledge", href: section.knowledge(workspaceId) },
+        { label: "History", href: section.history(workspaceId) },
       ]}
     >
       {children}

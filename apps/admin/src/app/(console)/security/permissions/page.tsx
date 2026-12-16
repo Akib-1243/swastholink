@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Permissions" }
 export default async function SecurityPermissionsPage() {
   const session = await requireAdminAccess(routes.security.permissions)
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="full" padding="none" className="space-y-6">
       <PageHeader
         title="Permissions"
         description="Each permission and the roles that include it. Read only: changes are made from the server console."

@@ -9,6 +9,7 @@ import type {
   PagePaginationParams,
 } from "@swastholink/contracts"
 import type { Transport } from "../../transport/fetch"
+import type { ResponseValidator } from "../../transport/response"
 
 /**
  * The four calls every clinical module has. `TState` is what the server returns,
@@ -27,16 +28,23 @@ export function createClinicalEntryEndpoints<
     `${basePath}/${encodeURIComponent(assertIdentifier(id))}`
 
   return {
-    list(
-      params?: PagePaginationParams & { patientId?: string } & TFilter
-    ): Promise<OffsetPage<ClinicalEntry<TState>>> {
-      return transport.get<OffsetPage<ClinicalEntry<TState>>>(basePath, {
+    list<TResult = OffsetPage<ClinicalEntry<TState>>>(
+      params?: PagePaginationParams & { patientId?: string } & TFilter,
+      options?: { readonly validate?: ResponseValidator<TResult> }
+    ): Promise<TResult> {
+      return transport.get<TResult>(basePath, {
         query: { ...params, perPage: clampPageSize(params?.perPage) },
+        ...(options?.validate ? { validate: options.validate } : {}),
       })
     },
 
-    getById(id: string): Promise<TDetails> {
-      return transport.get<TDetails>(path(id))
+    getById<TResult = TDetails>(
+      id: string,
+      options?: { readonly validate?: ResponseValidator<TResult> }
+    ): Promise<TResult> {
+      return transport.get<TResult>(path(id), {
+        ...(options?.validate ? { validate: options.validate } : {}),
+      })
     },
 
     create(

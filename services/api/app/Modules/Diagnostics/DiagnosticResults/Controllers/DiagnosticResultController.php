@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Diagnostics\DiagnosticResults\Controllers;
 
+use App\Modules\CareDelivery\Appointments\Services\ProviderCare;
 use App\Modules\Clinical\Observations\Models\Observation;
 use App\Modules\Clinical\PatientRecords\Controllers\ClinicalEntryController;
 use App\Modules\Clinical\PatientRecords\Models\ClinicalEntry;
@@ -20,7 +21,25 @@ final class DiagnosticResultController extends ClinicalEntryController
 {
     public function store(StoreDiagnosticResultRequest $request): JsonResponse
     {
-        return $this->create($request);
+        $orderId = $request->validated('orderId');
+        if (! is_string($orderId)) {
+            return $this->create($request);
+        }
+
+        // The report and the order transition share the route transaction.
+        $care = app(ProviderCare::class);
+        $order = $care->owned('diagnostic_orders')->where('id', $orderId)
+            ->where('patient_id', $request->validated('patientId'))
+            ->whereIn('patient_id', $care->orderPatients('read'))
+            ->whereIn('patient_id', $care->orderPatients('write'))->lockForUpdate()->firstOrFail();
+        abort_unless($order->status === 'ordered' && $order->version === $request->integer('orderVersion'), 409);
+        $response = $this->create($request);
+        $care->owned('diagnostic_orders')->where('id', $orderId)->update([
+            'status' => 'reported', 'result_id' => $response->getData()->id, 'version' => $order->version + 1, 'updated_at' => now(),
+        ]);
+        $care->log($orderId, true);
+
+        return $response;
     }
 
     public function amend(StoreDiagnosticResultRequest $request, string $id): JsonResponse
@@ -42,7 +61,8 @@ final class DiagnosticResultController extends ClinicalEntryController
     protected function respond(Request $request, ClinicalEntry $entry, int $status = 200): JsonResponse
     {
         $response = parent::respond($request, $entry, $status);
-        $values = app(LongitudinalClinicalRecordQuery::class)->readableBy($request->user())->current()
+        $workspace = $request->validate(['workspaceId' => 'sometimes|uuid'])['workspaceId'] ?? null;
+        $values = app(LongitudinalClinicalRecordQuery::class)->readableBy($request->user(), $workspace)->current()
             ->whereIn('patient_records.id', Observation::query()
                 ->whereIn('id', $entry instanceof DiagnosticReport ? $entry->items()->reorder()->select('observation_id') : [])->select('record_id'))
             ->orderBy('event_at')->orderBy('id')->get();

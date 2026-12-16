@@ -18,7 +18,7 @@ export default async function WorkspaceOverviewPage({
   const session = await requireAuth(routes.workspaces)
   const { workspace } = requireWorkspaceAccess(session, workspaceId)
   return (
-    <Container padding="none" className="space-y-6">
+    <Container size="xl" padding="none" className="space-y-6">
       <PageHeader
         title={workspace.name}
         description={

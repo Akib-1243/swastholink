@@ -6,6 +6,7 @@ export type NavigationItem = HrefNavigationItem
 
 export interface WorkspaceNavigation {
   readonly main: readonly NavigationItem[]
+  readonly operations: readonly NavigationItem[]
   readonly organization: readonly NavigationItem[]
 }
 
@@ -71,6 +72,79 @@ export function buildWorkspaceNavigation(
         title: "Analytics",
         href: `${scope}/analytics`,
         icon: "chart",
+      },
+    ],
+
+    operations: [
+      {
+        title: "Care Programs",
+        href: routes.workspaceScoped.care.index(workspaceId),
+        icon: "heart",
+      },
+      {
+        title: "Telemedicine",
+        href: routes.workspaceScoped.telemedicine.index(workspaceId),
+        icon: "video",
+      },
+      {
+        title: "Pharmacy",
+        href: routes.workspaceScoped.pharmacy.index(workspaceId),
+        icon: "pill",
+      },
+      {
+        title: "Facility Operations",
+        href: routes.workspaceScoped.admissions.index(workspaceId),
+        icon: "hospital",
+      },
+      {
+        title: "Service Operations",
+        href: routes.workspaceScoped.offerings.index(workspaceId),
+        icon: "package",
+      },
+      {
+        title: "Billing",
+        href: routes.workspaceScoped.billing.index(workspaceId),
+        icon: "credit-card",
+      },
+      {
+        title: "Finance",
+        href: routes.workspaceScoped.finance.index(workspaceId),
+        icon: "wallet",
+      },
+      {
+        title: "Supply",
+        href: routes.workspaceScoped.supply.index(workspaceId),
+        icon: "truck",
+      },
+      {
+        title: "Response",
+        href: routes.workspaceScoped.response.index(workspaceId),
+        icon: "emergency",
+      },
+      {
+        title: "Messages",
+        href: routes.workspaceScoped.messages.index(workspaceId),
+        icon: "message",
+      },
+      {
+        title: "Reports",
+        href: routes.workspaceScoped.reports(workspaceId),
+        icon: "file-spreadsheet",
+      },
+      {
+        title: "Quality & Safety",
+        href: routes.workspaceScoped.quality(workspaceId),
+        icon: "clipboard-check",
+      },
+      {
+        title: "Safety",
+        href: routes.workspaceScoped.safety(workspaceId),
+        icon: "alert",
+      },
+      {
+        title: "Governance",
+        href: routes.workspaceScoped.governance(workspaceId),
+        icon: "shield",
       },
     ],
 

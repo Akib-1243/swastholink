@@ -32,3 +32,7 @@ test-results/
 *.log
 .phpunit.result.cache
 .neon
+
+/docs/navigation/
+/docs/page-contracts/
+/docs/enterprise-registry/

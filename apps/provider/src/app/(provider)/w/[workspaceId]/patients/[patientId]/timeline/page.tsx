@@ -1,6 +1,6 @@
+import { Timeline } from "@/features/workspace"
 import { PageHeader } from "@swastholink/ui/components/page-header"
 import type { Metadata } from "next"
-import { PatientTimeline } from "@/features/patient-management"
 
 export const metadata: Metadata = { title: "Clinical timeline" }
 
@@ -11,7 +11,7 @@ export default function PatientTimelinePage() {
         title="Clinical timeline"
         description="Care events and record changes, by date."
       />
-      <PatientTimeline />
+      <Timeline />
     </>
   )
 }

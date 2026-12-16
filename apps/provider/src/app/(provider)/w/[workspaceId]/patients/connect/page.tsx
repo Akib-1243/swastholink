@@ -1,7 +1,7 @@
+import { Connections } from "@/features/workspace"
 import { PageHeader } from "@swastholink/ui/components/page-header"
 import type { Metadata } from "next"
 import { GuidanceCard } from "@/components/shared/guidance-card"
-import { ConnectionRequestForm } from "@/features/patient-connections"
 
 export const metadata: Metadata = { title: "Connect with patients" }
 
@@ -13,7 +13,7 @@ export default function PatientConnectPage() {
         description="Invite a patient, or connect to an existing record."
       />
       <div className="grid items-start gap-6 lg:grid-cols-[1fr_20rem]">
-        <ConnectionRequestForm />
+        <Connections mode="connect" />
         <GuidanceCard
           title="Before you connect"
           points={[

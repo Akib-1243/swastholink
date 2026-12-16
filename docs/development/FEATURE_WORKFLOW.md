@@ -18,19 +18,19 @@ Take the next unfinished feature from this list. The stages in the [roadmap](DEV
 
 Paths below are inside `apps/portal/src/app/(patient)/` and `services/api/app/Modules/`. "Served" was checked against `php artisan route:list` on 2026-12-16. Served means the route exists, not that the feature is complete.
 
-| #   | Feature                                       | Backend modules                                                                                        | Operations (SL-API)                     | Served          | Main portal pages                                                                              |
-| --- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------ | --------------------------------------- | --------------- | ---------------------------------------------------------------------------------------------- |
-| 1   | Patient profile                               | `HealthcareNetwork/Patients`, `PersonalHealth/HealthProfiles`                                          | 055–058, 777, 111                       | Yes             | `settings/profile`, `health/overview`                                                          |
-| 2   | Records, diagnoses, allergies and lab results | `Clinical/PatientRecords`, `Clinical/Diagnoses`, `Clinical/Allergies`, `Diagnostics/DiagnosticResults` | 126–129, 139–142, 147–150, 254–257      | Yes             | `health/records`, `health/diagnoses`, `health/allergies`, `health/lab-reports`                 |
-| 3   | Timeline and health passport                  | `PersonalHealth/HealthTimeline`, `PersonalHealth/HealthPassport`                                       | 112, 114–115                            | Yes             | `health/timeline`, `health/passport`                                                           |
-| 4   | Consent and sharing                           | `Privacy/ConsentManagement`, `Privacy/RecordSharing`                                                   | 602–606, 611–615                        | Yes             | `settings/consent`, `share/[token]` (in the `(sharing)` route group)                           |
-| 5   | Family access                                 | `HealthcareNetwork/PatientRelationships`, `PersonalHealth/FamilyHealth`                                | 059–062, 122–125                        | No              | `family/members`, `family/add`, `family/access`                                                |
-| 6   | Appointments                                  | `CareDelivery/Scheduling`, `CareDelivery/Appointments`                                                 | 175–185                                 | No              | `appointments/*`, plus provider `w/[workspaceId]/appointments/*`                               |
-| 7   | Consultation and prescriptions                | `CareDelivery/Consultations`, `Clinical/Encounters`, `MedicationManagement/Prescriptions`              | 186–189, 130–134, 267–271               | Encounters only | `consultations/*`, `health/prescriptions/*`, plus the provider clinical and prescription pages |
-| 8   | Notifications                                 | `SharedServices/Notifications`                                                                         | 704–706                                 | No              | `notifications`, `settings/notifications`                                                      |
-| 9   | AI extraction                                 | `SharedServices/DocumentManagement`, then `services/ai/app/features/extraction`                        | 710–714, then the intelligence registry | No              | `documents/*`                                                                                  |
+| #   | Feature                                       | Backend modules                                                                                        | Operations (SL-API)                     | Served                                          | Main portal pages                                                                              |
+| --- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------ | --------------------------------------- | ----------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| 1   | Patient profile                               | `HealthcareNetwork/Patients`, `PersonalHealth/HealthProfiles`                                          | 055–058, 777, 111                       | Yes                                             | `settings/profile`, `health/overview`                                                          |
+| 2   | Records, diagnoses, allergies and lab results | `Clinical/PatientRecords`, `Clinical/Diagnoses`, `Clinical/Allergies`, `Diagnostics/DiagnosticResults` | 126–129, 139–142, 147–150, 254–257      | Yes                                             | `health/records`, `health/diagnoses`, `health/allergies`, `health/lab-reports`                 |
+| 3   | Timeline and health passport                  | `PersonalHealth/HealthTimeline`, `PersonalHealth/HealthPassport`                                       | 112, 114–115                            | Yes                                             | `health/timeline`, `health/passport`                                                           |
+| 4   | Consent and sharing                           | `Privacy/ConsentManagement`, `Privacy/RecordSharing`                                                   | 602–606, 611–615                        | Yes                                             | `settings/consent`, `share/[token]` (in the `(sharing)` route group)                           |
+| 5   | Family access                                 | `HealthcareNetwork/PatientRelationships`, `PersonalHealth/FamilyHealth`                                | 059–062, 122–125                        | No                                              | `family/members`, `family/add`, `family/access`                                                |
+| 6   | Appointments                                  | `CareDelivery/Scheduling`, `CareDelivery/Appointments`                                                 | 175–185                                 | Yes, for providers only; `slots` is not served  | `appointments/*`, plus provider `w/[workspaceId]/appointments/*`                               |
+| 7   | Consultation and prescriptions                | `CareDelivery/Consultations`, `Clinical/Encounters`, `MedicationManagement/Prescriptions`              | 186–189, 130–134, 267–271               | Encounters and prescriptions; not consultations | `consultations/*`, `health/prescriptions/*`, plus the provider clinical and prescription pages |
+| 8   | Notifications                                 | `SharedServices/Notifications`                                                                         | 704–706                                 | No                                              | `notifications`, `settings/notifications`                                                      |
+| 9   | AI extraction                                 | `SharedServices/DocumentManagement`, then `services/ai/app/features/extraction`                        | 710–714, then the intelligence registry | No                                              | `documents/*`                                                                                  |
 
-The notification module folder and its two pages are planned but not created yet.
+The notification module folder is planned but not created yet. Its two portal pages exist but show only a heading.
 
 Split the feature into slices. One slice is one user action that works from the page to the database, such as "view my profile", then "edit my profile". Aim for one to three days and one pull request per slice. Never split a slice into a backend half and a frontend half.
 
@@ -210,14 +210,14 @@ If a check already failed before your change, say so in the pull request. Do not
 - Update the [feature tracker](FEATURE_TRACKER.md).
 - Update the "Served" column in section 1 when it changes.
 - Update `module-plan.json` in each backend module you changed. See [module plan files](DEVELOPMENT_GUIDE.md#module-plan-files).
-- Open one small pull request for the slice and fill in the template: what changed, checks run, risks and how to undo it.
+- The project owner commits the work and opens one small pull request for the slice; agents only draft the text. Fill in the template: what changed, checks run, risks and how to undo it.
 - Merge only when CI passes and another person has reviewed it. Sign-in, permission, consent and health-data changes need an especially careful review.
 
 ## Working as a team
 
 - One person owns a slice from start to finish, even when someone helps with part of it.
 - Each person has one open slice at a time.
-- Use short-lived branches named after the slice, such as `feat/patient-profile-view`.
+- Use short-lived branches named after the slice, such as `feat/patient-profile-view`. A person creates them, never an agent.
 - Do not push directly to `main`.
 
 ## Done checklist

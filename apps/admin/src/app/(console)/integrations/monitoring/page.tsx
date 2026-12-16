@@ -1,3 +1,17 @@
+import { Container } from "@swastholink/ui/components/container"
+import { PageHeader } from "@swastholink/ui/components/page-header"
+import type { Metadata } from "next"
+
+export const metadata: Metadata = { title: "Monitoring" }
+
 export default function IntegrationsMonitoringPage() {
-  return null
+  return (
+    <Container size="full" padding="none" className="space-y-6">
+      <PageHeader
+        title="Monitoring"
+        description="Interoperability — Monitoring."
+      />
+      {/* Future implementation (SL-PG-ADMIN-039): <IntegrationsMonitoringContent /> */}
+    </Container>
+  )
 }

@@ -1,7 +1,6 @@
-import { Button } from "@swastholink/ui/components/button"
+import { OrganizationPage } from "@/features/workspace"
 import { PageHeader } from "@swastholink/ui/components/page-header"
 import type { Metadata } from "next"
-import { LocationList } from "@/features/workspace"
 
 export const metadata: Metadata = { title: "Locations" }
 
@@ -11,9 +10,8 @@ export default function LocationsPage() {
       <PageHeader
         title="Locations"
         description="Branches and facilities of the organization."
-        actions={<Button disabled>Add location</Button>}
       />
-      <LocationList />
+      <OrganizationPage view="locations" />
     </>
   )
 }

@@ -1,30 +1,18 @@
-import { Button } from "@swastholink/ui/components/button"
+import { Records } from "@/features/workspace"
 import { PageHeader } from "@swastholink/ui/components/page-header"
 import type { Metadata } from "next"
 import { GuidanceCard } from "@/components/shared/guidance-card"
-import { DiagnosticResultDetails } from "@/features/diagnostics"
 
 export const metadata: Metadata = { title: "Result details" }
 
-export default async function DiagnosticResultPage({
-  params,
-}: {
-  readonly params: Promise<{ resultId: string }>
-}) {
-  const { resultId } = await params
-
+export default function DiagnosticResultPage() {
   return (
     <>
       <PageHeader
         title="Result details"
         description="Findings, reference ranges and reviews."
-        actions={
-          <Button variant="outline" disabled>
-            Download report
-          </Button>
-        }
       />
-      <DiagnosticResultDetails resultId={resultId} />
+      <Records kind="diagnostic-results" />
       <GuidanceCard
         title="Before you act on a result"
         points={[

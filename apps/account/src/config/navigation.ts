@@ -47,9 +47,47 @@ export const navigation = {
       icon: "users",
     },
     {
+      title: "Invitations",
+      href: routes.account.invitations,
+      icon: "mail",
+    },
+    {
+      title: "Access",
+      href: routes.account.access,
+      icon: "key",
+    },
+    {
+      title: "Connected Apps",
+      href: routes.account.connectedApps,
+      icon: "plug",
+    },
+    {
       title: "Verification",
       href: routes.account.verification,
       icon: "shield-check",
+    },
+    {
+      title: "Notifications",
+      href: routes.account.notifications,
+      icon: "bell",
+    },
+    {
+      title: "Preferences",
+      href: routes.account.preferences,
+      icon: "sliders-horizontal",
+    },
+    {
+      title: "Privacy",
+      href: routes.account.privacy,
+      icon: "shield",
+    },
+  ],
+  security: [
+    {
+      title: "Security",
+      href: routes.security.index,
+      icon: "shield-check",
+      match: "exact",
     },
     {
       title: "Password",
@@ -60,6 +98,36 @@ export const navigation = {
       title: "Sessions",
       href: routes.security.sessions,
       icon: "monitor-smartphone",
+    },
+    {
+      title: "MFA",
+      href: routes.security.mfa,
+      icon: "shield",
+    },
+    {
+      title: "Authenticator",
+      href: routes.security.authenticator,
+      icon: "smartphone",
+    },
+    {
+      title: "Backup Codes",
+      href: routes.security.backupCodes,
+      icon: "key",
+    },
+    {
+      title: "Devices",
+      href: routes.security.devices,
+      icon: "monitor",
+    },
+    {
+      title: "Activity",
+      href: routes.security.activity,
+      icon: "history",
+    },
+    {
+      title: "Recovery",
+      href: routes.security.recovery,
+      icon: "refresh",
     },
   ],
 } as const satisfies Record<string, readonly NavigationItem[]>

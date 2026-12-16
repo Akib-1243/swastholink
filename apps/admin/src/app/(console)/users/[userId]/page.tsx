@@ -19,7 +19,7 @@ export default async function UserDetailPage({
   const session = await requireAdminAccess(routes.users.detail(userId))
   if (!canPlatform(session, "account.manage")) notFound()
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="xl" padding="none" className="space-y-6">
       <PageHeader
         title="User details"
         description="Viewing an account's security activity is recorded."

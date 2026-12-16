@@ -6,7 +6,7 @@ Owning/participating domains: Intelligence, Analytics. Cross-domain ownership is
 
 Required module coverage: Intelligence: AIFeedback, AIReview, AISettings, AIUsage, Assistance, AssistedTasks, AssistedWorkflows, Conversations, KnowledgeAccess; Analytics: BusinessAnalytics, ClinicalAnalytics, Dashboards, OperationalAnalytics, PopulationHealth, Reporting.
 
-Acceptance: each applicable page and operation supports the real authorized workflow, durable state, lifecycle transitions, negative access tests and audit; verify the owning tables and cross-product integration. See [business rules](BUSINESS_RULES.md), [route registry](../api/ROUTE_REGISTRY.md) and [schema](../database/DATABASE_SCHEMA.md).
+Acceptance: each applicable page and operation supports the real authorized workflow, durable state, lifecycle transitions, negative access tests and audit; verify the owning tables and cross-product integration. See [business rules](../BUSINESS_RULES.md), [route registry](../../api/ROUTE_REGISTRY.md) and [schema](../../database/DATABASE_SCHEMA.md).
 
 ## Proposed operational specification
 

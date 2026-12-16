@@ -4,6 +4,21 @@
 
 **Status:** Specification; implementation and release evidence are tracked separately.
 
+## Provider workspace operations
+
+The browser client uses the existing session and CSRF flow. The following local Laravel responses use a single resource or `{data, meta: {page, perPage, total}}` for lists. Requests send `page` and `perPage` for pagination. The proposed envelopes below describe the target inventory.
+
+| Workflow         | Request and scope                                                                                                                                                                                                                                                                                                                                                 |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dashboard        | GET `/api/v1/dashboards/workspace` with `workspaceId` returns visible patients, the clinician's visits today and pending future visits, and visible completed encounters. Appointment counts are null without a verified professional. Days follow Asia/Dhaka.                                                                                                    |
+| Patients         | Pass `workspaceId` on directory, patient detail and connection reads. Search uses `search`. A provider requests a connection with `patientId` and `workspaceId`. Patients register themselves. An accepted connection alone exposes the name and permits scheduling, without granting record access.                                                              |
+| Scheduling       | Schedules represent individual 30-minute slots for the signed-in professional. POST `workspaceId` and a future offset-qualified `startsAt` on a half hour. PATCH availability with `workspaceId`, `available` and `version`. Schedule and appointment lists accept a Dhaka `day` in YYYY-MM-DD format.                                                            |
+| Appointments     | POST `workspaceId`, `patientId` and `scheduleId`. Confirm, reschedule and cancel require `workspaceId` and the current `version`. Rescheduling requires a new `scheduleId` and returns the visit to pending. A cancelled slot becomes available again.                                                                                                            |
+| Clinical entries | Workspace-scoped reads require a current grant to that workspace. Pass an optional `patientId` to filter lists. Create entries with `patientId`, `workspaceId`, `eventAt` and the module fields. Amendments carry the record's `version`, a `reasonCode` and changed fields. Complete an encounter with its record version.                                       |
+| Prescriptions    | A verified author records one medication per entry using `medication` and `instructions`. Corrections retain prior content. Cancellation requires `cancelled: true`, `reasonCode` and `version` and prevents further edits. This records a clinical entry without electronic signing, pharmacy transmission or dispensing.                                        |
+| Diagnostics      | Orders require `workspaceId`, `patientId`, `testName` and diagnostic report read/write grants. The ordering professional can cancel with a version or attach a result using `orderId` and `orderVersion` on result creation. The report needs a title, status and observation IDs for the same patient and workspace. Values require separate observation access. |
+| Organization     | Resolve `organizationId` from the active workspace. Filter healthcare profiles with `mine=1` and `organizationId`. Facilities use the healthcare profile ID. Profile and facility edits require a version. Workspace invitations and membership transitions use the existing governance policies and recent password confirmation.                                |
+
 ## Contract policy
 
 Route registries are the path authority; schemas are persistence proposals, not public DTOs. The following operation-level contract candidates are not final OpenAPI schemas. Do not implement generic CRUD from the table fields. Each operation needs explicit request allowlists, response resources, examples, policy, status codes and tests. Secret, internal and clinical fields must never be exposed merely because a column exists. All operations are in product scope; precise DTOs and clinical/business rules require approval before implementation.
@@ -975,7 +990,7 @@ The input includes separately documented supporting identity, workspace and veri
 
 ## Served operations
 
-Every `/api/v1` operation that Laravel registers now, except the health check: 201 rows. `DocumentedContractParityTest` compares this table with the real routes in both directions, so add or remove a row in the same change as its route. The proposal tables above are not a list of working endpoints. Object, role, workspace and consent checks apply in addition to the session requirement shown.
+Every `/api/v1` operation that Laravel registers now, except the health check: 221 rows. `DocumentedContractParityTest` compares this table with the real routes in both directions, so add or remove a row in the same change as its route. The proposal tables above are not a list of working endpoints. Object, role, workspace and consent checks apply in addition to the session requirement shown.
 
 | Method | Path                                                             | Session requirement                                                                | Idempotency-Key |
 | ------ | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------- | --------------- |
@@ -1180,6 +1195,26 @@ Every `/api/v1` operation that Laravel registers now, except the health check: 2
 | GET    | `/api/v1/workspaces/{id}/operating-structure`                    | Signed-in, active account                                                          | No              |
 | POST   | `/api/v1/workspaces/{id}/restore`                                | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
 | POST   | `/api/v1/workspaces/{id}/suspend`                                | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| GET    | `/api/v1/appointments`                                           | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/appointments`                                           | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/appointments/{id}`                                      | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/appointments/{id}/cancel`                               | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/appointments/{id}/confirm`                              | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/appointments/{id}/reschedule`                           | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/dashboards/workspace`                                   | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/diagnostic-orders`                                      | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/diagnostic-orders`                                      | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/diagnostic-orders/{id}`                                 | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/diagnostic-orders/{id}/cancel`                          | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/prescriptions`                                          | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/prescriptions`                                          | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/prescriptions/{id}`                                     | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/prescriptions/{id}/amendments`                          | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/prescriptions/{id}/cancel`                              | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/schedules`                                              | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/schedules`                                              | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/schedules/{id}`                                         | Signed-in, active account                                                          | No              |
+| PATCH  | `/api/v1/schedules/{id}`                                         | Signed-in, active account                                                          | No              |
 
 ## Notes on served operations
 
