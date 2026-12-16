@@ -24,7 +24,7 @@ Nothing is marked Done yet.
 | Business API operations served      | 200 | 765       | 565  |
 | Modules with every operation served | 37  | 215       | 178  |
 | Page files that exist               | 465 | 465       | 0    |
-| Pages connected to real data        | 34  | 465       | 431  |
+| Pages connected to real data        | 35  | 465       | 430  |
 | AI service operations enabled       | 0   | 18        | 18   |
 
 Some pages are static or only link to others, so not all 465 need real data. `Platform/Participation` and `Platform/Security` have no active operation of their own.
@@ -35,7 +35,7 @@ Some pages are static or only link to others, so not all 465 need real data. `Pl
 | -------- | ------- | ----------- | ------------ | ----- | ----------------- | ----------- | --------- |
 | Web      | 30      | 0           | 7            | 23    | 0                 | 0           | 0         |
 | Account  | 39      | 0           | 19           | 0     | 1                 | 0           | 19        |
-| Portal   | 94      | 0           | 41           | 47    | 5                 | 0           | 1         |
+| Portal   | 94      | 0           | 40           | 47    | 5                 | 0           | 2         |
 | Provider | 199     | 0           | 139          | 3     | 5                 | 51          | 1         |
 | Admin    | 103     | 0           | 68           | 20    | 2                 | 0           | 13        |
 
@@ -51,9 +51,9 @@ Do these in order. Tick a line only when it meets the done checklist.
 - [x] Run the checks not run recently: full build, Laravel suite and AI service tests.
 - [ ] Test the built account and admin features in a browser, then mark them Done.
 
-### 1. Patient profile (API only)
+### 1. Patient profile (partly)
 
-- [ ] A patient views their own profile.
+- [ ] A patient views their own profile. Built and tried in a browser; CI and review remain.
 - [ ] A patient edits their own profile.
 - [ ] A patient sees the health overview.
 
@@ -147,7 +147,7 @@ This list covers backend modules and the pages that use them. Group 0 and the "B
 
 | Number | Feature         | Domain              | API | Status   | Build first |
 | ------ | --------------- | ------------------- | --- | -------- | ----------- |
-| 1.1    | Patients        | `HealthcareNetwork` | 5/5 | API only | -           |
+| 1.1    | Patients        | `HealthcareNetwork` | 5/5 | Partly   | -           |
 | 1.2    | Health Profiles | `PersonalHealth`    | 1/1 | API only | -           |
 
 ### 2. Records, diagnoses, allergies and lab results
