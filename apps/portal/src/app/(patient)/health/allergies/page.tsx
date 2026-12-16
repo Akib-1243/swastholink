@@ -3,10 +3,7 @@ import { PageHeader } from "@swastholink/ui/components/page-header"
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { routes } from "@/config/routes"
-import {
-  HealthRecordList,
-  parsePageNumber,
-} from "@/features/health-records"
+import { HealthRecordList, parsePageNumber } from "@/features/health-records"
 import { requireAuth } from "@/lib/auth/require-auth"
 
 export const dynamic = "force-dynamic"

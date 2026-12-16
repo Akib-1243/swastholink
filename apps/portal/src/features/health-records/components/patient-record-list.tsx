@@ -158,7 +158,7 @@ export async function PatientRecordList({
                         {statusInfo.label}
                       </Badge>
                     </div>
-                    <p className="text-sm text-muted-foreground break-words">
+                    <p className="text-sm break-words text-muted-foreground">
                       {formatRecordTimestamp(record.eventAt)} ·{" "}
                       {formatSourceSummary(record)}
                     </p>

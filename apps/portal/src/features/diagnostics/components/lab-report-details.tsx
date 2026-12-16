@@ -18,10 +18,7 @@ import Link from "next/link"
 import { routes } from "@/config/routes"
 import type { LabReportDetailData } from "../schemas/lab-report-detail"
 import { formatReportDate } from "../utils/format-report-date"
-import {
-  reportStatusBadgeVariants,
-  reportStatusLabels,
-} from "../utils/report-status"
+import { reportBadge } from "../utils/report-status"
 import { LabReportValues } from "./lab-report-values"
 
 export function LabReportDetails({
@@ -29,7 +26,8 @@ export function LabReportDetails({
 }: {
   readonly report: LabReportDetailData
 }) {
-  const statusLabel = reportStatusLabels[report.reportStatus]
+  const badge = reportBadge(report)
+  const isError = report.record.status === "entered_in_error"
   const conclusion = report.conclusion?.trim() ? report.conclusion : null
   const BackIcon = icons["arrow-left"]
 
@@ -44,7 +42,26 @@ export function LabReportDetails({
           Back to lab reports
         </Link>
       </div>
-      {report.reportStatus === "preliminary" ? (
+      {isError ? (
+        <Alert variant="destructive">
+          <icons.alert aria-hidden="true" />
+          <AlertTitle>Report entered in error</AlertTitle>
+          <AlertDescription>
+            This report is kept for history only and should not be relied on.
+          </AlertDescription>
+        </Alert>
+      ) : null}
+      {report.record.status === "amended" ? (
+        <Alert variant="warning">
+          <icons.alert aria-hidden="true" />
+          <AlertTitle>Corrected report</AlertTitle>
+          <AlertDescription>
+            This report was changed after it was first recorded. The latest
+            version is shown.
+          </AlertDescription>
+        </Alert>
+      ) : null}
+      {!isError && report.reportStatus === "preliminary" ? (
         <Alert variant="warning">
           <icons.alert aria-hidden="true" />
           <AlertTitle>Preliminary report</AlertTitle>
@@ -60,16 +77,14 @@ export function LabReportDetails({
           </CardTitle>
           <CardDescription>Lab report</CardDescription>
           <CardAction>
-            <Badge variant={reportStatusBadgeVariants[report.reportStatus]}>
-              {statusLabel}
-            </Badge>
+            <Badge variant={badge.variant}>{badge.label}</Badge>
           </CardAction>
         </CardHeader>
         <CardContent>
           <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
             <div className="min-w-0 space-y-1">
               <dt className="text-sm text-muted-foreground">Status</dt>
-              <dd className="font-medium">{statusLabel}</dd>
+              <dd className="font-medium">{badge.label}</dd>
             </div>
             <div className="min-w-0 space-y-1">
               <dt className="text-sm text-muted-foreground">Report date</dt>

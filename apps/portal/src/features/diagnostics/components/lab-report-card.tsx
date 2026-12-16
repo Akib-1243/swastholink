@@ -12,16 +12,15 @@ import Link from "next/link"
 import { routes } from "@/config/routes"
 import type { LabReportListItem } from "../schemas/lab-report-list"
 import { formatReportDate } from "../utils/format-report-date"
-import {
-  reportStatusBadgeVariants,
-  reportStatusLabels,
-} from "../utils/report-status"
+import { reportBadge } from "../utils/report-status"
 
 export function LabReportCard({
   report,
 }: {
   readonly report: LabReportListItem
 }) {
+  const badge = reportBadge(report)
+
   return (
     <li>
       <Card size="sm">
@@ -32,10 +31,11 @@ export function LabReportCard({
           <CardDescription>
             Report date: {formatReportDate(report.issuedAt)}
           </CardDescription>
-          <CardAction>
-            <Badge variant={reportStatusBadgeVariants[report.reportStatus]}>
-              {reportStatusLabels[report.reportStatus]}
-            </Badge>
+          <CardAction className="flex flex-wrap justify-end gap-2">
+            {report.record.status === "amended" ? (
+              <Badge variant="warning">Corrected</Badge>
+            ) : null}
+            <Badge variant={badge.variant}>{badge.label}</Badge>
           </CardAction>
         </CardHeader>
         <CardFooter>

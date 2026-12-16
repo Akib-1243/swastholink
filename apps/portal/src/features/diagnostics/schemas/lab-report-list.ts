@@ -6,11 +6,19 @@ export const reportStatusSchema = z.enum(["preliminary", "final"])
 
 export type ReportStatus = Readonly<z.infer<typeof reportStatusSchema>>
 
+/** The record's own status: a report can be corrected or withdrawn after it was final. */
+export const recordStatusSchema = z.enum([
+  "final",
+  "amended",
+  "entered_in_error",
+])
+
 const labReportSchema = z.object({
   id: z.guid(),
   title: filled,
   reportStatus: reportStatusSchema,
   issuedAt: z.iso.datetime().nullable(),
+  record: z.object({ status: recordStatusSchema }),
 })
 
 export type LabReportListItem = Readonly<z.infer<typeof labReportSchema>>

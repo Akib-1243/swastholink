@@ -13,21 +13,21 @@ import {
 } from "@swastholink/ui/components/card"
 import { EmptyState } from "@swastholink/ui/components/empty-state"
 import { icons } from "@swastholink/ui/icons"
+import { cn } from "@swastholink/ui/lib/utils"
 import Link from "next/link"
 import { routes } from "@/config/routes"
 import { getHealthRecords } from "../api/get-health-records"
 import type { HealthRecordKind } from "../schemas/health-record-list"
+import {
+  formatRecordTimestamp,
+  recordStatusDisplay,
+} from "../utils/record-display"
 
-function formatDate(value: string) {
-  const date = new Date(value)
-  return Number.isNaN(date.getTime())
-    ? "Date unavailable"
-    : new Intl.DateTimeFormat("en-GB", {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-      }).format(date)
-}
+const clinicalStatusLabels = {
+  active: "Active",
+  inactive: "Inactive",
+  resolved: "Resolved",
+} as const
 
 export async function HealthRecordList({
   kind,
@@ -51,7 +51,7 @@ export async function HealthRecordList({
           <p>Access may be restricted or the service may be unavailable.</p>
           <Link
             className={buttonVariants({ variant: "outline", size: "sm" })}
-            href={basePath}
+            href={page > 1 ? `${basePath}?page=${page}` : basePath}
           >
             Try again
           </Link>
@@ -60,12 +60,30 @@ export async function HealthRecordList({
     )
   }
 
+  if (result.data.length === 0 && page > 1) {
+    return (
+      <EmptyState
+        icon={kind === "diagnosis" ? "activity" : "shield"}
+        title="Nothing on this page"
+        description="There are no entries at this page number."
+        action={
+          <Link
+            className={buttonVariants({ variant: "outline", size: "sm" })}
+            href={basePath}
+          >
+            Return to first page
+          </Link>
+        }
+      />
+    )
+  }
+
   if (result.data.length === 0) {
     return (
       <EmptyState
         icon={kind === "diagnosis" ? "activity" : "shield"}
         title={`No ${kind === "diagnosis" ? "diagnoses" : "allergies"} recorded`}
-        description={`No ${kind === "diagnosis" ? "diagnoses" : "allergies"} are recorded on this page.`}
+        description={`No ${kind === "diagnosis" ? "diagnoses" : "allergies"} have been recorded for you here. This does not mean that you have none.`}
       />
     )
   }
@@ -88,23 +106,45 @@ export async function HealthRecordList({
               ? "External system"
               : "Clinician")
 
+          const recordStatus = recordStatusDisplay[item.record.status]
+          const isError = item.record.status === "entered_in_error"
+
           return (
             <li key={item.id}>
               <Card size="sm">
                 <CardHeader>
-                  <CardTitle>{title}</CardTitle>
+                  <CardTitle>
+                    <h2
+                      className={cn("break-words", isError && "line-through")}
+                    >
+                      {title}
+                    </h2>
+                  </CardTitle>
                   <CardDescription>
-                    {formatDate(item.record.eventAt)} - Source: {source}
+                    {formatRecordTimestamp(item.record.eventAt)} · Source:{" "}
+                    {source}
                   </CardDescription>
-                  <Badge
-                    variant={
-                      item.clinicalStatus === "active"
-                        ? "destructive"
-                        : "secondary"
-                    }
-                  >
-                    {item.clinicalStatus}
-                  </Badge>
+                  <div className="flex flex-wrap gap-2">
+                    {isError ? null : (
+                      <Badge
+                        variant={
+                          item.clinicalStatus === "active" ? "info" : "outline"
+                        }
+                      >
+                        {clinicalStatusLabels[item.clinicalStatus]}
+                      </Badge>
+                    )}
+                    {item.record.status === "final" ? null : (
+                      <Badge variant={recordStatus.badgeVariant}>
+                        {recordStatus.label}
+                      </Badge>
+                    )}
+                  </div>
+                  {isError ? (
+                    <p className="text-xs text-destructive">
+                      Kept for history only. Do not rely on this entry.
+                    </p>
+                  ) : null}
                 </CardHeader>
               </Card>
             </li>
@@ -112,7 +152,10 @@ export async function HealthRecordList({
         })}
       </ul>
       {(page > 1 || result.hasNext) && (
-        <nav aria-label={`${kind === "diagnosis" ? "Diagnosis" : "Allergy"} pages`} className="flex gap-3">
+        <nav
+          aria-label={`${kind === "diagnosis" ? "Diagnosis" : "Allergy"} pages`}
+          className="flex gap-3"
+        >
           {page > 1 && (
             <Link
               className={buttonVariants({ variant: "outline", size: "sm" })}

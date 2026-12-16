@@ -1,3 +1,4 @@
+import { ApiError } from "@swastholink/api-client"
 import { cleanup, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
 import { LabReportDetail } from "@/features/diagnostics"
@@ -23,7 +24,8 @@ const report = (changes: Record<string, unknown> = {}) => ({
   title: "Blood count",
   conclusion: "Haemoglobin is within the reference range.",
   reportStatus: "preliminary",
-  issuedAt: "2026-01-02T12:00:00Z",
+  issuedAt: "2026-01-02T20:30:00Z",
+  record: { patientId: "patient", status: "final" },
   observationIds: [observationId],
   results: [
     {
@@ -74,7 +76,7 @@ it("shows a preliminary report with its values and clearly marks it", async () =
   ).toBeTruthy()
   expect(screen.getAllByText("Preliminary")).toHaveLength(2)
   expect(screen.getByText("Blood count")).toBeTruthy()
-  expect(screen.getByText("2 Jan 2026")).toBeTruthy()
+  expect(screen.getByText("3 Jan 2026")).toBeTruthy()
   expect(
     screen.getByText("Haemoglobin is within the reference range.")
   ).toBeTruthy()
@@ -132,8 +134,64 @@ it("names missing values when none can be shown", async () => {
   ).toBeTruthy()
 })
 
+it("warns about a report entered in error and does not call it final", async () => {
+  api.getById.mockResolvedValue(
+    report({
+      reportStatus: "final",
+      record: { patientId: "patient", status: "entered_in_error" },
+    })
+  )
+
+  render(
+    await LabReportDetail({ reportId: "00000000-0000-4000-8000-000000000001" })
+  )
+
+  expect(screen.getByRole("alert").textContent).toContain(
+    "should not be relied on"
+  )
+  expect(screen.queryByText("Final")).toBeNull()
+})
+
+it("says when a report has been corrected", async () => {
+  api.getById.mockResolvedValue(
+    report({
+      reportStatus: "final",
+      record: { patientId: "patient", status: "amended" },
+    })
+  )
+
+  render(
+    await LabReportDetail({ reportId: "00000000-0000-4000-8000-000000000001" })
+  )
+
+  expect(screen.getByText("Corrected report")).toBeTruthy()
+  expect(screen.getAllByText("Final")).toHaveLength(2)
+})
+
+it("shows not found for a missing, invalid or another patient's report", async () => {
+  const reportId = "00000000-0000-4000-8000-000000000001"
+  api.getById.mockRejectedValue(new ApiError(404))
+  render(await LabReportDetail({ reportId }))
+  expect(screen.getByText("Lab report not found")).toBeTruthy()
+
+  cleanup()
+  // For example, one that a family member shares with this account.
+  api.getById.mockResolvedValue(
+    report({ record: { patientId: "someone-else", status: "final" } })
+  )
+  render(await LabReportDetail({ reportId }))
+  expect(screen.getByText("Lab report not found")).toBeTruthy()
+  expect(screen.queryByText("Blood count")).toBeNull()
+
+  cleanup()
+  api.getById.mockReset()
+  render(await LabReportDetail({ reportId: "../bad-id" }))
+  expect(screen.getByText("Lab report not found")).toBeTruthy()
+  expect(api.getById).not.toHaveBeenCalled()
+})
+
 it("offers another try and a way back when a report cannot be loaded", async () => {
-  api.getById.mockRejectedValue(new Error("not found"))
+  api.getById.mockRejectedValue(new ApiError(500))
 
   render(
     await LabReportDetail({

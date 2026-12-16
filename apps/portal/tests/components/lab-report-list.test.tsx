@@ -19,12 +19,14 @@ vi.mock("@/lib/api/server", () => ({
 const report = (
   id: string,
   title: string,
-  reportStatus: "preliminary" | "final"
+  reportStatus: "preliminary" | "final",
+  recordStatus: "final" | "amended" | "entered_in_error" = "final"
 ) => ({
   id,
   title,
   reportStatus,
-  issuedAt: "2026-01-02T12:00:00Z",
+  issuedAt: "2026-01-02T20:30:00Z",
+  record: { patientId: "patient", status: recordStatus },
 })
 
 beforeEach(() => {
@@ -60,7 +62,7 @@ it("shows the patient's own preliminary and final reports", async () => {
   expect(screen.getByText("Liver panel")).toBeTruthy()
   expect(screen.getByText("Final")).toBeTruthy()
   expect(screen.getByText("Preliminary")).toBeTruthy()
-  expect(screen.getAllByText("Report date: 2 Jan 2026")).toHaveLength(2)
+  expect(screen.getAllByText("Report date: 3 Jan 2026")).toHaveLength(2)
   expect(
     screen
       .getAllByRole("link", { name: "View report" })
@@ -72,6 +74,33 @@ it("shows the patient's own preliminary and final reports", async () => {
   expect(screen.getByRole("link", { name: "Next" }).getAttribute("href")).toBe(
     "/health/lab-reports?page=2"
   )
+})
+
+it("marks corrected reports and reports entered in error", async () => {
+  api.list.mockResolvedValue({
+    data: [
+      report(
+        "00000000-0000-4000-8000-000000000001",
+        "Wrong report",
+        "final",
+        "entered_in_error"
+      ),
+      report(
+        "00000000-0000-4000-8000-000000000002",
+        "Corrected one",
+        "final",
+        "amended"
+      ),
+    ],
+    hasNext: false,
+  })
+
+  render(await LabReportList({ page: 1 }))
+
+  expect(screen.getByText("Entered in error")).toBeTruthy()
+  expect(screen.getByText("Corrected")).toBeTruthy()
+  // A report entered in error must not read as a final result.
+  expect(screen.getAllByText("Final")).toHaveLength(1)
 })
 
 it("offers the previous page and hides next on the last page", async () => {

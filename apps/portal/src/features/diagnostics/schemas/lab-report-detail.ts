@@ -1,5 +1,5 @@
 import { z } from "zod"
-import { reportStatusSchema } from "./lab-report-list"
+import { recordStatusSchema, reportStatusSchema } from "./lab-report-list"
 
 const filled = z.string().refine((text) => text.trim() !== "")
 
@@ -23,6 +23,7 @@ const labReportDetailSchema = z.object({
   conclusion: z.string().nullable(),
   reportStatus: reportStatusSchema,
   issuedAt: z.iso.datetime().nullable(),
+  record: z.object({ patientId: z.guid(), status: recordStatusSchema }),
   observationIds: z.array(z.guid()),
   results: z.array(
     z.object({

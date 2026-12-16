@@ -16,7 +16,10 @@ describe("lab report schemas", () => {
             reportStatus: "final",
             issuedAt: "2026-01-02T12:00:00Z",
             observationIds: [],
-            record: { id: "00000000-0000-4000-8000-000000000002" },
+            record: {
+              id: "00000000-0000-4000-8000-000000000002",
+              status: "amended",
+            },
           },
         ],
         meta: { page: 1, perPage: 20, total: 21 },
@@ -32,6 +35,7 @@ describe("lab report schemas", () => {
         title: "Blood count",
         reportStatus: "final",
         issuedAt: "2026-01-02T12:00:00Z",
+        record: { status: "amended" },
       },
     ])
   })
@@ -61,6 +65,10 @@ describe("lab report schemas", () => {
       reportStatus: "preliminary",
       issuedAt: "2026-01-02T12:00:00Z",
       observationIds: ["00000000-0000-4000-8000-000000000011"],
+      record: {
+        patientId: "00000000-0000-4000-8000-000000000031",
+        status: "final",
+      },
       results: [
         {
           record: {
@@ -94,6 +102,10 @@ describe("lab report schemas", () => {
         reportStatus: "released",
         issuedAt: null,
         observationIds: [],
+        record: {
+          patientId: "00000000-0000-4000-8000-000000000031",
+          status: "final",
+        },
         results: [],
       })
     ).toThrow()

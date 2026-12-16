@@ -161,7 +161,9 @@ describe("PatientRecordList", () => {
     })
     expect(screen.getByText("Page 2 of 3")).toBeTruthy()
     expect(
-      screen.getByRole("link", { name: "Go to previous page" }).getAttribute("href")
+      screen
+        .getByRole("link", { name: "Go to previous page" })
+        .getAttribute("href")
     ).toBe("/health/records?recordKind=diagnosis")
     expect(
       screen.getByRole("link", { name: "Go to next page" }).getAttribute("href")
@@ -181,7 +183,9 @@ describe("PatientRecordList", () => {
     render(await PatientRecordList({ recordKind: "allergy", page: 1 }))
     expect(screen.getByText("No matching health records")).toBeTruthy()
     expect(
-      screen.getByRole("link", { name: "Show all records" }).getAttribute("href")
+      screen
+        .getByRole("link", { name: "Show all records" })
+        .getAttribute("href")
     ).toBe("/health/records")
   })
 

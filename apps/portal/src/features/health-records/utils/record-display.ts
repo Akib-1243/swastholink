@@ -127,9 +127,7 @@ export function parseRecordKind(
     : undefined
 }
 
-export function parsePage(
-  raw: string | readonly string[] | undefined
-): number {
+export function parsePage(raw: string | readonly string[] | undefined): number {
   const value = firstQueryValue(raw)
   if (!value || !/^[1-9]\d*$/.test(value)) {
     return 1

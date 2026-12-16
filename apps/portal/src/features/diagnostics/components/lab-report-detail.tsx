@@ -4,6 +4,7 @@ import {
   AlertTitle,
 } from "@swastholink/ui/components/alert"
 import { buttonVariants } from "@swastholink/ui/components/button"
+import { EmptyState } from "@swastholink/ui/components/empty-state"
 import { icons } from "@swastholink/ui/icons"
 import Link from "next/link"
 import { routes } from "@/config/routes"
@@ -15,17 +16,35 @@ export async function LabReportDetail({
 }: {
   readonly reportId: string
 }) {
-  const report = await getLabReport(reportId).catch(() => null)
+  const result = await getLabReport(reportId)
   const BackIcon = icons["arrow-left"]
 
-  if (report === null) {
+  if (result.status === "not_found") {
+    return (
+      <EmptyState
+        icon="flask"
+        title="Lab report not found"
+        description="This lab report could not be found in your records."
+        action={
+          <Link
+            className={buttonVariants({ variant: "outline", size: "sm" })}
+            href={routes.health.labReports}
+          >
+            Back to lab reports
+          </Link>
+        }
+      />
+    )
+  }
+
+  if (result.status === "error") {
     return (
       <div className="space-y-4">
         <Alert variant="destructive">
           <icons.alert aria-hidden="true" />
           <AlertTitle>Lab report could not be loaded</AlertTitle>
           <AlertDescription className="space-y-3">
-            <p>It may not exist, or access may be restricted.</p>
+            <p>Access may be restricted or the service may be unavailable.</p>
             <Link
               className={buttonVariants({ variant: "outline", size: "sm" })}
               href={routes.health.labReport(reportId)}
@@ -47,5 +66,5 @@ export async function LabReportDetail({
     )
   }
 
-  return <LabReportDetails report={report} />
+  return <LabReportDetails report={result.report} />
 }
