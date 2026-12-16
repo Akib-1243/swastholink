@@ -1,5 +1,7 @@
 .next/
 coverage/
+# Insurance and response coverage are pages, not test reports.
+!src/app/**/coverage/
 .env*
 !.env.example
 next-env.d.ts
