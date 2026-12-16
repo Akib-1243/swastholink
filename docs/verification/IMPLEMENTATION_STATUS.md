@@ -32,6 +32,30 @@ The first run found two problems, both now resolved. The first fix has a test th
 Double booking was tested with four separate Laravel processes on PostgreSQL, while a held lock made the requests wait together. In five of five rounds exactly one booking succeeded and the others got 409: three rounds with four requests for one time, and two rounds with two doctors booking one patient at the same time. A request that waits longer than the one second `lock_timeout` also gets 409.
 
 Not covered: receptionist and other member roles, and paging of long lists.
+<<<<<<< HEAD
+=======
+
+## Provider browser check, 16 December 2026
+
+A scripted Chromium run on the local stack (PostgreSQL, synthetic accounts, a production build of the provider app) passed all 27 checks, after one fix:
+
+| Area                          | Passed                                                                                                                                     |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Appointments                  | Add, close and reopen a time; book; confirm; reschedule; cancel, which frees the time; a clear message when the time is taken              |
+| Clinical                      | Add and correct an encounter, note, diagnosis, allergy and observation; complete an encounter; link a note and a diagnosis to an encounter |
+| Prescriptions and diagnostics | Add, correct and cancel a prescription; place and cancel an order; record its result and open the report; correct a result to final        |
+| Refused                       | No consent, revoked consent and another workspace, for reading and writing; a patient account; a signed-out visitor                        |
+| Display                       | The patient pages show the entries; the dashboard, schedule, reports and analytics pages open; six pages fit phone width                   |
+
+The first run found two problems, both now resolved. The first fix has a test that failed before it:
+
+- A correction could not clear an optional value, such as a wrong allergy reaction, because the form left out empty fields. It now sends the removed reaction, encounter or conclusion as empty, and the history keeps the old value.
+- The Preview notice, which says that nothing is saved, was shown on connected screens too. The owner then decided to remove the notice from the provider app, so unconnected screens no longer carry a warning.
+
+Double booking was tested with four separate Laravel processes on PostgreSQL, while a held lock made the requests wait together. In five of five rounds exactly one booking succeeded and the others got 409: three rounds with four requests for one time, and two rounds with two doctors booking one patient at the same time. A request that waits longer than the one second `lock_timeout` also gets 409.
+
+Not covered: receptionist and other member roles, paging of long lists, and `pnpm test:browser`, which still needs the provider development server restarted.
+>>>>>>> 9e93f58ef9037602a4fb38794e9d1896812077ddefb83d253d17d07814e1bd54
 
 ## Diagnoses and allergies view, 16 December 2026
 
