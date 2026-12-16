@@ -258,6 +258,12 @@ export function Records({ kind, title }: { kind: Kind; title?: string }) {
           refresh={refresh}
           body={row ? { version: row.record.version } : scope}
           transform={(fields) => {
+            // The form leaves out empty fields, so name the values that were removed.
+            const cleared = Object.fromEntries(
+              (["reaction", "encounterId", "conclusion"] as const)
+                .filter((name) => row?.[name] && !fields[name])
+                .map((name) => [name, null])
+            )
             // Leave the measurement intact when correcting only its description.
             if (
               row &&
@@ -268,10 +274,11 @@ export function Records({ kind, title }: { kind: Kind; title?: string }) {
               fields.unitCode === (row.unitCode ?? undefined)
             ) {
               const { display, encounterId, reasonCode } = fields
-              return { display, encounterId, reasonCode }
+              return { display, encounterId, reasonCode, ...cleared }
             }
             return {
               ...fields,
+              ...cleared,
               ...(!row && {
                 eventAt: new Date(fields.eventAt + "+06:00").toISOString(),
               }),

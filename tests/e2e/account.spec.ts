@@ -54,7 +54,8 @@ test("a synthetic user can sign in through the mounted account application", asy
     page.getByText("Your account has no eligible workspaces.")
   ).toBeVisible()
   expect((await page.goto("/portal/dashboard"))?.status()).toBe(200)
-  await expect(page).toHaveURL(origin + "/portal/dashboard")
+  // Without a patient profile, the portal sends the user to enrolment.
+  await page.waitForURL(origin + "/account/onboarding/patient")
   await page.goto("/admin/users")
   await expect(page.getByText("User accounts", { exact: true })).toHaveCount(0)
   expect(errors).toEqual([])

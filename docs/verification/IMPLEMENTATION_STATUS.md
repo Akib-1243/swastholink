@@ -10,7 +10,28 @@ A scripted Chromium run on the local stack (PostgreSQL, Mailpit, synthetic accou
 | Admin   | List users; suspend and restore an account; grant and revoke a platform role; roles and permissions pages; audit log; reject a professional; approve an organization; organization list and details; verification lists                                                               |
 | Refused | Enrolment before the email is verified; a wrong password; a signed-out visitor in both apps; an ordinary member inviting others (403); an ordinary user opening admin pages or calling the admin API (403)                                                                            |
 
-Not covered: phone width, the `platform_reviewer` and `audit_reader` roles, closing duplicate accounts, and suspending an organization or workspace. `pnpm test:browser` still fails at `/provider/workspaces`, because the running provider development server answers 500 from an old CSS cache; rerun it after restarting that server.
+Not covered: phone width, the `platform_reviewer` and `audit_reader` roles, closing duplicate accounts, and suspending an organization or workspace. `pnpm test:browser` passes (2 of 2) since the provider development server was restarted and its portal step was corrected to expect enrolment for a user without a patient profile.
+
+## Provider browser check, 16 December 2026
+
+A scripted Chromium run on the local stack (PostgreSQL, synthetic accounts, a production build of the provider app) passed all 27 checks, after one fix:
+
+| Area                          | Passed                                                                                                                                     |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Appointments                  | Add, close and reopen a time; book; confirm; reschedule; cancel, which frees the time; a clear message when the time is taken              |
+| Clinical                      | Add and correct an encounter, note, diagnosis, allergy and observation; complete an encounter; link a note and a diagnosis to an encounter |
+| Prescriptions and diagnostics | Add, correct and cancel a prescription; place and cancel an order; record its result and open the report; correct a result to final        |
+| Refused                       | No consent, revoked consent and another workspace, for reading and writing; a patient account; a signed-out visitor                        |
+| Display                       | The patient pages show the entries; the dashboard, schedule, reports and analytics pages open; six pages fit phone width                   |
+
+The first run found two problems, both now resolved. The first fix has a test that failed before it:
+
+- A correction could not clear an optional value, such as a wrong allergy reaction, because the form left out empty fields. It now sends the removed reaction, encounter or conclusion as empty, and the history keeps the old value.
+- The Preview notice, which says that nothing is saved, was shown on connected screens too. The owner then decided to remove the notice from the provider app, so unconnected screens no longer carry a warning.
+
+Double booking was tested with four separate Laravel processes on PostgreSQL, while a held lock made the requests wait together. In five of five rounds exactly one booking succeeded and the others got 409: three rounds with four requests for one time, and two rounds with two doctors booking one patient at the same time. A request that waits longer than the one second `lock_timeout` also gets 409.
+
+Not covered: receptionist and other member roles, and paging of long lists.
 
 ## Diagnoses and allergies view, 16 December 2026
 
@@ -24,7 +45,7 @@ Laravel tests (`PatientRecordViewTest`) cover the patient's own list/filter/pagi
 
 ## Patient lab results view, 16 December 2026
 
-`/portal/health/lab-reports` lists the signed-in patient's own lab reports with paging from `GET /api/v1/diagnostic-results`, and `/portal/health/lab-reports/[reportId]` shows one report's title, conclusion, status, date and measured values from `GET /api/v1/diagnostic-results/{id}`. The patient ID comes from `GET /api/v1/identity/participations`, never from the URL; Laravel decides access. Both preliminary and final reports are shown and clearly marked; the owner has not yet decided whether patients may see preliminary reports. Corrected reports and reports entered in error are marked, and one entered in error never shows as final. A missing report, or one that belongs to another patient, shows "Lab report not found". Dates use Bangladesh time, as on the records pages. Also, the detail page says when fewer measured values are returned than the report lists. Laravel tests cover the patient, another patient and a signed-out visitor, preliminary and final reports, paging and invalid input. Portal tests cover normal, empty, error and fewer-values states. Lint, typecheck, contracts, native tests, production build, the full Laravel suite and the portal tests ran locally. A local browser check with synthetic data covered all of these states, phone width and opening a report with the keyboard. Pull request review remains.
+`/portal/health/lab-reports` lists the signed-in patient's own lab reports with paging from `GET /api/v1/diagnostic-results`, and `/portal/health/lab-reports/[reportId]` shows one report's title, conclusion, status, date and measured values from `GET /api/v1/diagnostic-results/{id}`. The patient ID comes from `GET /api/v1/identity/participations`, never from the URL; Laravel decides access. Both preliminary and final reports are shown and clearly marked. The owner decided on 16 December 2026 that patients may see preliminary reports, with the warning that they are not final and may change. Corrected reports and reports entered in error are marked, and one entered in error never shows as final. A missing report, or one that belongs to another patient, shows "Lab report not found". Dates use Bangladesh time, as on the records pages. Also, the detail page says when fewer measured values are returned than the report lists. Laravel tests cover the patient, another patient and a signed-out visitor, preliminary and final reports, paging and invalid input. Portal tests cover normal, empty, error and fewer-values states. Lint, typecheck, contracts, native tests, production build, the full Laravel suite and the portal tests ran locally. A local browser check with synthetic data covered all of these states, phone width and opening a report with the keyboard. Pull request review remains.
 
 ## Patient profile view, 16 December 2026
 
@@ -36,7 +57,7 @@ After signing in, a visitor returns to the portal page they opened. `apps/portal
 
 The provider dashboard, directory and connections, appointments and availability, clinical entries, prescriptions, diagnostic orders and results, and organization screens use the Laravel session API. See the [provider operation contracts](../api/API_CONTRACTS.md#provider-workspace-operations). These changes preserve patient self-registration and use synthetic records only. The dashboard and lists count records visible in the active workspace. Scheduling and orders are specific to the signed-in professional.
 
-Local checks use the Laravel in-memory SQLite suite, provider component tests with simulated responses through the browser client, API client tests, static analysis and a Next.js build. Browser-to-server workflows, concurrent booking on PostgreSQL, restricted-role grants, live rewrites and direct-origin release checks remain unverified. Prescription signing, clinical verification and critical-result notifications remain separate work.
+Local checks use the Laravel in-memory SQLite suite, provider component tests with simulated responses through the browser client, API client tests, static analysis and a Next.js build. The browser workflows and concurrent booking were checked later, as recorded above. Restricted-role grants, live rewrites and direct-origin release checks remain unverified. Prescription signing, clinical verification and critical-result notifications remain separate work.
 
 The confirmed isolated synthetic Neon project received `2026_12_16_000001_create_provider_care_tables.php` in batch 2 via a direct connection with verified TLS. A fresh connection confirmed 22 applied migrations, none pending, four new tables and 11 foreign keys. The Laravel role passed the runtime check. Catalog checks confirmed no AI table privileges on the four tables. This evidence covers the database only.
 

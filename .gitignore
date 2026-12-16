@@ -36,3 +36,4 @@ test-results/
 /docs/navigation/
 /docs/page-contracts/
 /docs/enterprise-registry/
+.claude/launch.json
