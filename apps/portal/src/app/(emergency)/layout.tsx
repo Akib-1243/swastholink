@@ -1,0 +1,23 @@
+import { redirect } from "next/navigation"
+import type { ReactNode } from "react"
+import { PatientShell } from "@/components/layout/patient-shell"
+import { siteConfig } from "@/config/site"
+import { requireAuth } from "@/lib/auth/require-auth"
+
+export const dynamic = "force-dynamic"
+
+export default async function Layout({
+  children,
+}: {
+  readonly children: ReactNode
+}) {
+  const session = await requireAuth("/emergency")
+  const hasPatient = session.identity.participations.some(
+    (p) => p.type === "patient" && p.verified
+  )
+  if (!hasPatient) {
+    redirect(`${siteConfig.accountUrl}/onboarding/patient`)
+  }
+
+  return <PatientShell>{children}</PatientShell>
+}

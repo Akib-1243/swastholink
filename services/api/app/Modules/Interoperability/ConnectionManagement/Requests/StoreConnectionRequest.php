@@ -21,7 +21,7 @@ final class StoreConnectionRequest extends FormRequest
     {
         return [
             'externalSystemId' => ['required', 'uuid'],
-            // Sending data out is not part of the MVP.
+            // Sending data out is not supported yet.
             'allowedDirection' => ['required', 'in:inbound'],
         ];
     }

@@ -23,7 +23,7 @@ Nothing is marked Done yet.
 | ----------------------------------- | --- | --------- | ---- |
 | Business API operations served      | 200 | 765       | 565  |
 | Modules with every operation served | 37  | 215       | 178  |
-| Page files that exist               | 191 | 465       | 274  |
+| Page files that exist               | 465 | 465       | 0    |
 | Pages connected to real data        | 34  | 465       | 431  |
 | AI service operations enabled       | 0   | 18        | 18   |
 
@@ -31,15 +31,15 @@ Some pages are static or only link to others, so not all 465 need real data. `Pl
 
 ### Pages by app
 
-| App      | Planned | Not created | Empty | Links or redirect | Screen only | Connected |
-| -------- | ------- | ----------- | ----- | ----------------- | ----------- | --------- |
-| Web      | 30      | 7           | 23    | 0                 | 0           | 0         |
-| Account  | 39      | 19          | 0     | 1                 | 0           | 19        |
-| Portal   | 94      | 41          | 47    | 5                 | 0           | 1         |
-| Provider | 199     | 139         | 3     | 5                 | 51          | 1         |
-| Admin    | 103     | 68          | 20    | 2                 | 0           | 13        |
+| App      | Planned | Not created | Heading only | Empty | Links or redirect | Screen only | Connected |
+| -------- | ------- | ----------- | ------------ | ----- | ----------------- | ----------- | --------- |
+| Web      | 30      | 0           | 7            | 23    | 0                 | 0           | 0         |
+| Account  | 39      | 0           | 19           | 0     | 1                 | 0           | 19        |
+| Portal   | 94      | 0           | 41           | 47    | 5                 | 0           | 1         |
+| Provider | 199     | 0           | 139          | 3     | 5                 | 51          | 1         |
+| Admin    | 103     | 0           | 68           | 20    | 2                 | 0           | 13        |
 
-"Screen only" means the page shows an interface but does not call the API.
+"Heading only" means the page shows a title and description, with no feature behind it. "Screen only" means the page shows an interface but does not call the API.
 
 ## Next tasks
 

@@ -12,7 +12,7 @@ export default async function AuditLogsPage() {
   const session = await requireAdminAccess("/security/audit-logs")
   if (!canPlatform(session, "audit.read.scoped")) notFound()
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="full" padding="none" className="space-y-6">
       <PageHeader
         title="Audit events"
         description="Activity over the last seven days. Access to this directory is recorded."

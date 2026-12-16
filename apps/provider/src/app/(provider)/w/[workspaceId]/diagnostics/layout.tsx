@@ -17,6 +17,10 @@ export default async function DiagnosticsLayout({
       label="Diagnostics"
       tabs={[
         { label: "Orders", href: section.orders(workspaceId) },
+        { label: "Specimens", href: section.specimens(workspaceId) },
+        { label: "Laboratory", href: section.laboratory(workspaceId) },
+        { label: "Imaging", href: section.imaging(workspaceId) },
+        { label: "Processing", href: section.processing(workspaceId) },
         { label: "Results", href: section.results(workspaceId) },
         { label: "Reports", href: section.reports(workspaceId) },
       ]}

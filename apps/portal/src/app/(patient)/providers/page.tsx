@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Providers" }
 
 export default function ProvidersPage() {
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="xl" padding="none" className="space-y-6">
       <PageHeader
         title="Providers"
         description="Manage your healthcare connections."

@@ -1,3 +1,14 @@
+import { Container } from "@swastholink/ui/components/container"
+import { PageHeader } from "@swastholink/ui/components/page-header"
+import type { Metadata } from "next"
+
+export const metadata: Metadata = { title: "Privacy" }
+
 export default function PrivacyPage() {
-  return null
+  return (
+    <Container size="lg" className="space-y-6 py-8">
+      <PageHeader title="Privacy" description="Legal — Privacy." />
+      {/* Future implementation (SL-PG-WEB-019): <PrivacyContent /> */}
+    </Container>
+  )
 }

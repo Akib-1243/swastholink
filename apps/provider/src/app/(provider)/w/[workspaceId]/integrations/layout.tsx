@@ -20,6 +20,8 @@ export default async function IntegrationsLayout({
         { label: "Systems", href: section.systems(workspaceId) },
         { label: "Connections", href: section.connections(workspaceId) },
         { label: "Exchanges", href: section.exchanges(workspaceId) },
+        { label: "Mappings", href: section.mappings(workspaceId) },
+        { label: "Reconciliation", href: section.reconciliation(workspaceId) },
         {
           label: "Synchronization",
           href: section.synchronization(workspaceId),

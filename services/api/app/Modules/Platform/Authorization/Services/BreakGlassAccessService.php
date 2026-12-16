@@ -10,7 +10,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 /**
  * Emergency access. Off unless EMERGENCY_ACCESS_ENABLED is set, because the
- * emergency policy is not approved and is outside the MVP.
+ * emergency policy is not approved.
  */
 final class BreakGlassAccessService
 {

@@ -232,7 +232,7 @@ test("native candidate has no legacy origin credentials and retains application 
   )
 })
 
-test("optional developer database tooling is absent from the MVP", async () => {
+test("optional developer database tooling is absent", async () => {
   const { existsSync, readFileSync } = await import("node:fs")
   const root = new URL("../../", import.meta.url)
   for (const path of [".mcp.json", "docs/development/NEON_AGENT_SETUP.md"]) {

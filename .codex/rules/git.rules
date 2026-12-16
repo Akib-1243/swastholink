@@ -1,0 +1,35 @@
+# Only the human owner writes to Git or GitHub, or deploys. See docs/ai/GIT_SAFETY.md.
+prefix_rule(
+    pattern = ["git", ["add", "am", "apply", "checkout", "cherry-pick", "clean", "commit", "fetch", "merge", "mv", "pull", "push", "rebase", "reset", "restore", "revert", "rm", "switch", "update-ref"]],
+    decision = "forbidden",
+    justification = "Only the human owner writes to Git. Suggest the command instead.",
+    match = ["git push origin main", "git commit -m x"],
+    not_match = ["git status", "git diff", "git log"],
+)
+
+# These can read or write, and global options can hide a write, so a person decides.
+prefix_rule(
+    pattern = ["git", ["branch", "config", "remote", "stash", "tag", "worktree", "-C", "-c", "--git-dir", "--work-tree"]],
+    decision = "prompt",
+    justification = "Check that this Git command only reads.",
+)
+
+prefix_rule(
+    pattern = ["gh", "pr", ["close", "comment", "create", "edit", "merge", "ready", "reopen", "review"]],
+    decision = "forbidden",
+    justification = "Only the human owner creates, approves or merges pull requests.",
+    match = ["gh pr create", "gh pr merge 1"],
+    not_match = ["gh pr view 1", "gh pr diff 1"],
+)
+
+prefix_rule(
+    pattern = ["gh", ["-R", "--repo", "api", "pr", "release", "repo", "run", "workflow"]],
+    decision = "prompt",
+    justification = "Reading is fine. Changing GitHub or releasing is the owner's job.",
+)
+
+prefix_rule(
+    pattern = [["vercel", "wrangler", "neonctl"]],
+    decision = "forbidden",
+    justification = "Only the human owner deploys or changes hosted services.",
+)

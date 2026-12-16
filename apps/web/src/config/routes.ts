@@ -10,9 +10,13 @@ export const routes = {
 
   public: {
     about: "/about",
+    careers: "/careers",
     contact: "/contact",
+    cookies: "/cookies",
     faq: "/faq",
+    help: "/help",
     howItWorks: "/how-it-works",
+    news: "/news",
     partners: "/partners",
     terms: "/terms",
     privacy: "/privacy",
@@ -38,8 +42,15 @@ export type DiscoveryRoute =
 
 /** Builds a detail path for a resource that is addressed by slug. */
 export const slugRoute = {
+  career: (slug: string) => `/careers/${encodeURIComponent(slug)}` as const,
+  help: (slug: string) => `/help/${encodeURIComponent(slug)}` as const,
+  news: (slug: string) => `/news/${encodeURIComponent(slug)}` as const,
+  organizationCategory: (organizationType: string) =>
+    `/organizations/${encodeURIComponent(organizationType)}` as const,
   organizationType: (organizationType: string, slug: string) =>
     `/organizations/${encodeURIComponent(organizationType)}/${encodeURIComponent(slug)}` as const,
+  professionDirectory: (profession: string) =>
+    `/professionals/${encodeURIComponent(profession)}` as const,
   profession: (profession: string, slug: string) =>
     `/professionals/${encodeURIComponent(profession)}/${encodeURIComponent(slug)}` as const,
   package: (slug: string) => `/packages/${encodeURIComponent(slug)}` as const,

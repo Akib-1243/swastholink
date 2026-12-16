@@ -16,9 +16,11 @@ export default async function PracticeLayout({
     <WorkspaceSection
       label="Practice"
       tabs={[
+        { label: "Overview", href: section.index(workspaceId), match: "exact" },
         { label: "Profile", href: section.profile(workspaceId) },
         { label: "Schedule", href: section.schedule(workspaceId) },
         { label: "Credentials", href: section.credentials(workspaceId) },
+        { label: "Specialties", href: section.specialties(workspaceId) },
       ]}
     >
       {children}

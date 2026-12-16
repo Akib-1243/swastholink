@@ -6,6 +6,7 @@
  * that callers never hand-build URLs.
  */
 export const routes = {
+  root: "/",
   home: "/overview",
 
   auth: {
@@ -14,28 +15,47 @@ export const routes = {
     forgotPassword: "/forgot-password",
     resetPassword: "/reset-password",
     verifyEmail: "/verify-email",
+    mfa: "/mfa",
+    verifyOtp: "/verify-otp",
+    verifyPhone: "/verify-phone",
   },
 
   onboarding: {
     accountType: "/onboarding/account-type",
+    identity: "/onboarding/identity",
     patient: "/onboarding/patient",
     professional: "/onboarding/professional",
+    provider: "/onboarding/provider",
     organization: "/onboarding/organization",
     complete: "/onboarding/complete",
+    welcome: "/welcome",
   },
 
   account: {
     overview: "/overview",
+    access: "/access",
+    connectedApps: "/connected-apps",
     identity: "/identity",
+    invitations: "/invitations",
     memberships: "/memberships",
+    notifications: "/notifications",
     organizations: "/organizations",
     participation: "/participation",
+    preferences: "/preferences",
+    privacy: "/privacy",
     profile: "/profile",
     verification: "/verification",
   },
 
   security: {
+    index: "/security",
+    activity: "/security/activity",
+    authenticator: "/security/authenticator",
+    backupCodes: "/security/backup-codes",
+    devices: "/security/devices",
+    mfa: "/security/mfa",
     password: "/security/password",
+    recovery: "/security/recovery",
     sessions: "/security/sessions",
   },
 } as const

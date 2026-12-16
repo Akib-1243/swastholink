@@ -12,7 +12,7 @@ export default async function ProfessionalsVerifiedPage() {
   const session = await requireAdminAccess("/professionals/verified")
   if (!canPlatform(session, "verification.read.scoped")) notFound()
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="full" padding="none" className="space-y-6">
       <PageHeader
         title="Professionals: approved"
         description="Approved requests and whether each approval still stands."

@@ -1,0 +1,14 @@
+import { Container } from "@swastholink/ui/components/container"
+import { PageHeader } from "@swastholink/ui/components/page-header"
+import type { Metadata } from "next"
+
+export const metadata: Metadata = { title: "Session" }
+
+export default function ConsultationsDetailSessionPage() {
+  return (
+    <Container size="xl" padding="none" className="space-y-6">
+      <PageHeader title="Session" description="Consultations — Session." />
+      {/* Future implementation (SL-PG-PORTAL-015): <ConsultationsDetailSessionContent /> */}
+    </Container>
+  )
+}

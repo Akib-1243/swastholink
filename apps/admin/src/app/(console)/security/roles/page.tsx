@@ -12,7 +12,7 @@ export default async function RolesPage() {
   const session = await requireAdminAccess("/security/roles")
   if (!canPlatform(session, "role.manage")) notFound()
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="full" padding="none" className="space-y-6">
       <PageHeader
         title="Platform roles"
         description="Grant or revoke a fixed platform role for a verified account."
