@@ -10,7 +10,7 @@ This revision changes only root README and `docs/`. Earlier runtime results belo
 
 ## Latest source-level evidence: session and headers
 
-Based on `SwasthoLink-Hackathon-MVP-Build-Fixed.zip`. Existing native routing, five apps, platform session guard, CSRF and protected route middleware are retained. No legacy origin-secret runtime references were found in the input. References in negative security tests and removal documentation are intentional.
+Based on the supplied source archive. Existing native routing, five apps, platform session guard, CSRF and protected route middleware are retained. No legacy origin-secret runtime references were found in the input. References in negative security tests and removal documentation are intentional.
 
 - Explicit canonical browser URL, account URL, CORS allowlist and session flags in Render. Local template includes matching local cookie defaults. Existing Render `SESSION_DOMAIN` must be manually unset.
 - Laravel native trusted proxy configuration accepts only explicit verified IPs/CIDRs. No addresses trusted by default; only X-Forwarded-For and X-Forwarded-Proto may be trusted. Real ingress IP ranges and forwarding behavior remain unverified. Shared IP limits are possible until verified. No new gateway or Sanctum dependency.
@@ -23,7 +23,7 @@ Based on `SwasthoLink-Hackathon-MVP-Build-Fixed.zip`. Existing native routing, f
 
 ### Native migration candidate
 
-Baseline: `SwasthoLink-Hackathon-MVP-Final-Clean.zip` (SHA-256 `20ff0ab791294b2c6175d9639200b21b5dfcae64a1999379c1e4147030e3865a`). This revision removes the shared origin credential system at the user's direction. It is a source-level migration and tested standalone candidate, not a fully verified deployment. Do not use real patient data.
+Baseline: the supplied source archive (SHA-256 `20ff0ab791294b2c6175d9639200b21b5dfcae64a1999379c1e4147030e3865a`). This revision removes the shared origin credential system at the user's direction. It is a source-level migration and tested standalone candidate, not a fully verified deployment. Do not use real patient data.
 
 ## Changes
 
@@ -109,9 +109,7 @@ Baseline: `SwasthoLink-Hackathon-MVP-Final-Clean.zip` (SHA-256 `20ff0ab791294b2c
 - `docs/development/DEVELOPMENT_GUIDE.md`
 - `docs/development/TESTING_STRATEGY.md`
 - `docs/development/VERIFICATION_REPORT.md`
-- `docs/mvp/IMPLEMENTATION_STATUS.md`
-- `docs/mvp/MVP_ACCEPTANCE_CRITERIA.md`
-- `docs/mvp/MVP_DEMO_GUIDE.md`
+- Earlier status, acceptance and demo guide documents, since removed
 - `docs/security/AUTHENTICATION.md`
 - `docs/security/SECURITY_PRIVACY.md`
 - `packages/auth/src/redirects/application-url.ts`

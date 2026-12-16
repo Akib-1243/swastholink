@@ -19,10 +19,16 @@ const json = (p) => JSON.parse(read(p))
 const operations = json("docs/api/registry/business-operations.json")
 const active = operations.filter((o) => o.approval !== "REPLACED")
 
-// Pages and modules are added one feature at a time, so the built count may grow
-// toward the v1.0 registers. It must never fall below what already exists.
+// Every registered v1.0 page file now exists, so the minimum is the full register.
+// Modules are still added one feature at a time. Neither may lose what exists.
 test("every page file is registered and none is lost", () => {
-  const minimum = { web: 23, account: 20, portal: 53, provider: 60, admin: 35 }
+  const minimum = {
+    web: 30,
+    account: 39,
+    portal: 94,
+    provider: 199,
+    admin: 103,
+  }
   const pages = files("apps").filter((p) =>
     /\/src\/app\/(.*\/)?page\.tsx$/.test(p)
   )

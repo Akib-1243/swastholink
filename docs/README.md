@@ -1,6 +1,6 @@
 # SwasthoLink — Full Product Master Documentation v1.0
 
-**Full healthcare product target; no reduced MVP scope.** This v1.0 specification defines the intended product scope; it is not a completed implementation, approved clinical protocol, or production certification.
+**Full healthcare product target.** This v1.0 specification defines the intended product scope; it is not a completed implementation, approved clinical protocol, or production certification.
 
 `/api/v1` is the HTTP API route namespace, not a separate product version. The v1.0 label identifies the full-product specification baseline, not a release claim.
 

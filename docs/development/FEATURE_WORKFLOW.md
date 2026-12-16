@@ -30,7 +30,7 @@ Paths below are inside `apps/portal/src/app/(patient)/` and `services/api/app/Mo
 | 8   | Notifications                                 | `SharedServices/Notifications`                                                                         | 704–706                                 | No              | `notifications`, `settings/notifications`                                                      |
 | 9   | AI extraction                                 | `SharedServices/DocumentManagement`, then `services/ai/app/features/extraction`                        | 710–714, then the intelligence registry | No              | `documents/*`                                                                                  |
 
-The notification module folder and its two pages are planned but not created yet.
+The notification module folder is planned but not created yet. Its two portal pages exist but show only a heading.
 
 Split the feature into slices. One slice is one user action that works from the page to the database, such as "view my profile", then "edit my profile". Aim for one to three days and one pull request per slice. Never split a slice into a backend half and a frontend half.
 
