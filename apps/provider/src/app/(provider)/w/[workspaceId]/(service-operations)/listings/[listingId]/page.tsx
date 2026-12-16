@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Listings detail" }
 
 export default function ListingsDetailPage() {
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="full" padding="none" className="space-y-6">
       <PageHeader
         title="Listings detail"
         description="Access — Listings detail."

@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Configuration" }
 
 export default function PlatformConfigurationPage() {
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="xl" padding="none" className="space-y-6">
       <PageHeader
         title="Configuration"
         description="Platform — Configuration."

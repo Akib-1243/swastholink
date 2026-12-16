@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Dispensing" }
 
 export default function PharmacyDispensingPage() {
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="full" padding="none" className="space-y-6">
       <PageHeader title="Dispensing" description="Provider — Dispensing." />
       {/* Future implementation (SL-PG-PROVIDER-134): <PharmacyDispensingContent /> */}
     </Container>

@@ -12,7 +12,7 @@ export default async function OrganizationsPendingPage() {
   const session = await requireAdminAccess("/organizations/pending")
   if (!canPlatform(session, "verification.read.scoped")) notFound()
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="full" padding="none" className="space-y-6">
       <PageHeader
         title="Organizations: awaiting review"
         description="Oldest requests first. You cannot decide your own request."

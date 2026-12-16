@@ -20,7 +20,7 @@ export default async function OrganizationDetailPage({
   )
   if (!canPlatform(session, "organization.lifecycle")) notFound()
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="xl" padding="none" className="space-y-6">
       <PageHeader
         title="Organization details"
         description="Standing and workspaces only. Members and patient data are not shown."

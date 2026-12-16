@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Quality" }
 
 export default function QualityPage() {
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="xl" padding="none" className="space-y-6">
       <PageHeader title="Quality" description="Provider — Quality." />
       {/* Future implementation (SL-PG-PROVIDER-145): <QualityContent /> */}
     </Container>

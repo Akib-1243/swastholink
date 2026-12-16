@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Help detail" }
 
 export default function HelpDetailPage() {
   return (
-    <Container size="xl" className="space-y-6 py-8">
+    <Container size="lg" className="space-y-6 py-8">
       <PageHeader title="Help detail" description="Marketing — Help detail." />
       {/* Future implementation (SL-PG-WEB-009): <HelpDetailContent /> */}
     </Container>

@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Episodes detail" }
 
 export default function CareEpisodesDetailPage() {
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="full" padding="none" className="space-y-6">
       <PageHeader
         title="Episodes detail"
         description="Care — Episodes detail."

@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Appointments" }
 
 export default function AppointmentsPage() {
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="xl" padding="none" className="space-y-6">
       <PageHeader title="Appointments" description="Manage scheduled care." />
       <SectionLinks
         label="Appointments"

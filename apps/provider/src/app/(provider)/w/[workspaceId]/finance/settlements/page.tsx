@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Settlements" }
 
 export default function FinanceSettlementsPage() {
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="full" padding="none" className="space-y-6">
       <PageHeader title="Settlements" description="Finance — Settlements." />
       {/* Future implementation (SL-PG-PROVIDER-085): <FinanceSettlementsContent /> */}
     </Container>

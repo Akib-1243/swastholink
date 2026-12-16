@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Dispatch" }
 
 export default function ResponseDispatchPage() {
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="full" padding="none" className="space-y-6">
       <PageHeader title="Dispatch" description="Response — Dispatch." />
       {/* Future implementation (SL-PG-PROVIDER-153): <ResponseDispatchContent /> */}
     </Container>

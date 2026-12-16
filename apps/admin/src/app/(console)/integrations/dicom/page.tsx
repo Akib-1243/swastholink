@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Dicom" }
 
 export default function IntegrationsDicomPage() {
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="full" padding="none" className="space-y-6">
       <PageHeader title="Dicom" description="Interoperability — Dicom." />
       {/* Future implementation (SL-PG-ADMIN-034): <IntegrationsDicomContent /> */}
     </Container>

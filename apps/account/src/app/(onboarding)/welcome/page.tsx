@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Welcome" }
 
 export default function WelcomePage() {
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="md" padding="none" className="space-y-6">
       <PageHeader title="Welcome" description="Onboarding — Welcome." />
       {/* Future implementation (SL-PG-ACCOUNT-039): <WelcomeContent /> */}
     </Container>

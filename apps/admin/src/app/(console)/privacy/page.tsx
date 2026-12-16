@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Privacy" }
 
 export default function PrivacyPage() {
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="xl" padding="none" className="space-y-6">
       <PageHeader title="Privacy" description="Manage privacy." />
       {/* Future implementation (SL-PG-ADMIN-069): <PrivacyContent /> */}
     </Container>

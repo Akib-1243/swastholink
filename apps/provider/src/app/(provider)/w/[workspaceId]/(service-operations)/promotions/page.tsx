@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Promotions" }
 
 export default function PromotionsPage() {
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="full" padding="none" className="space-y-6">
       <PageHeader title="Promotions" description="Access — Promotions." />
       {/* Future implementation (SL-PG-PROVIDER-144): <PromotionsContent /> */}
     </Container>

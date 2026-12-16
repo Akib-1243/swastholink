@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Inventory" }
 
 export default function SupplyInventoryPage() {
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="full" padding="none" className="space-y-6">
       <PageHeader title="Inventory" description="Supply — Inventory." />
       {/* Future implementation (SL-PG-PROVIDER-171): <SupplyInventoryContent /> */}
     </Container>

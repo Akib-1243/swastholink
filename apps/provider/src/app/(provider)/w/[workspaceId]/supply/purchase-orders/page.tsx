@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Purchase Orders" }
 
 export default function SupplyPurchaseOrdersPage() {
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="full" padding="none" className="space-y-6">
       <PageHeader
         title="Purchase Orders"
         description="Supply — Purchase Orders."

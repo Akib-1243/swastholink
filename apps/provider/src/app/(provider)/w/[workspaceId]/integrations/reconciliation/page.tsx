@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Reconciliation" }
 
 export default function IntegrationsReconciliationPage() {
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="full" padding="none" className="space-y-6">
       <PageHeader
         title="Reconciliation"
         description="Connect — Reconciliation."

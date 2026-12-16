@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Resources" }
 
 export default function WorkspaceResourcesPage() {
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="full" padding="none" className="space-y-6">
       <PageHeader title="Resources" description="Manage resources." />
       {/* Future implementation (SL-PG-PROVIDER-196): <WorkspaceResourcesContent /> */}
     </Container>

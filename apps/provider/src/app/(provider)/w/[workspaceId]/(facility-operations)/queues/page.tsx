@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Queues" }
 
 export default function QueuesPage() {
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="full" padding="none" className="space-y-6">
       <PageHeader title="Queues" description="Provider — Queues." />
       {/* Future implementation (SL-PG-PROVIDER-146): <QueuesContent /> */}
     </Container>

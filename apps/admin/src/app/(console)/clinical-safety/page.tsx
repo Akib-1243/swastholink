@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Clinical Safety" }
 
 export default function ClinicalSafetyPage() {
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="xl" padding="none" className="space-y-6">
       <PageHeader
         title="Clinical Safety"
         description="Manage clinical safety."

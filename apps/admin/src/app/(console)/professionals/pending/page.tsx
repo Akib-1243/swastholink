@@ -12,7 +12,7 @@ export default async function ProfessionalsPendingPage() {
   const session = await requireAdminAccess("/professionals/pending")
   if (!canPlatform(session, "verification.read.scoped")) notFound()
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="full" padding="none" className="space-y-6">
       <PageHeader
         title="Professionals: awaiting review"
         description="Oldest requests first. You cannot decide your own request."

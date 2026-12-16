@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Messages detail" }
 
 export default function MessagesDetailPage() {
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="xl" padding="none" className="space-y-6">
       <PageHeader
         title="Messages detail"
         description="Connect — Messages detail."

@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Escalations" }
 
 export default function SupportEscalationsPage() {
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="full" padding="none" className="space-y-6">
       <PageHeader title="Escalations" description="Support — Escalations." />
       {/* Future implementation (SL-PG-ADMIN-096): <SupportEscalationsContent /> */}
     </Container>

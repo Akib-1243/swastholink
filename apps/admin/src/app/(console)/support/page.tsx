@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Support" }
 
 export default function SupportPage() {
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="full" padding="none" className="space-y-6">
       <PageHeader title="Support" description="Manage support." />
       {/* Future implementation (SL-PG-ADMIN-093): <SupportContent /> */}
     </Container>

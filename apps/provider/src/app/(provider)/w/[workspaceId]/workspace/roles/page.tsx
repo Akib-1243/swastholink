@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Roles" }
 
 export default function WorkspaceRolesPage() {
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="full" padding="none" className="space-y-6">
       <PageHeader title="Roles" description="Manage roles." />
       {/* Future implementation (SL-PG-PROVIDER-197): <WorkspaceRolesContent /> */}
     </Container>

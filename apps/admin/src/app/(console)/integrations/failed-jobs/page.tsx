@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Failed Jobs" }
 
 export default function IntegrationsFailedJobsPage() {
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="full" padding="none" className="space-y-6">
       <PageHeader
         title="Failed Jobs"
         description="Interoperability — Failed Jobs."

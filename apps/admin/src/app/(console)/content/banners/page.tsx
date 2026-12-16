@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Banners" }
 
 export default function ContentBannersPage() {
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="full" padding="none" className="space-y-6">
       <PageHeader title="Banners" description="Content — Banners." />
       {/* Future implementation (SL-PG-ADMIN-005): <ContentBannersContent /> */}
     </Container>

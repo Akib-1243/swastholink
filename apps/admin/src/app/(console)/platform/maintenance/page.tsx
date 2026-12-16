@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Maintenance" }
 
 export default function PlatformMaintenancePage() {
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="xl" padding="none" className="space-y-6">
       <PageHeader title="Maintenance" description="Platform — Maintenance." />
       {/* Future implementation (SL-PG-ADMIN-067): <PlatformMaintenanceContent /> */}
     </Container>

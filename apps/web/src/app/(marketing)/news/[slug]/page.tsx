@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "News detail" }
 
 export default function NewsDetailPage() {
   return (
-    <Container size="xl" className="space-y-6 py-8">
+    <Container size="lg" className="space-y-6 py-8">
       <PageHeader title="News detail" description="Marketing — News detail." />
       {/* Future implementation (SL-PG-WEB-012): <NewsDetailContent /> */}
     </Container>

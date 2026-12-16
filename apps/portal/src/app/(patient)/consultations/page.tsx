@@ -24,7 +24,7 @@ export default async function ConsultationsPage({
   const page = parsePageNumber((await searchParams).page)
   if (page === null) notFound()
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="xl" padding="none" className="space-y-6">
       <PageHeader
         title="Consultations"
         description="Your authorized consultation history."

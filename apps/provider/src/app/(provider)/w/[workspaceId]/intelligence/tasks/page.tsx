@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Tasks" }
 
 export default function IntelligenceTasksPage() {
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="full" padding="none" className="space-y-6">
       <PageHeader title="Tasks" description="Intelligence — Tasks." />
       {/* Future implementation (SL-PG-PROVIDER-104): <IntelligenceTasksContent /> */}
     </Container>

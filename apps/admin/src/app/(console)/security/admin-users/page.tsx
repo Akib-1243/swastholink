@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Admin Users" }
 
 export default function SecurityAdminUsersPage() {
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="full" padding="none" className="space-y-6">
       <PageHeader title="Admin Users" description="Security — Admin Users." />
       {/* Future implementation (SL-PG-ADMIN-085): <SecurityAdminUsersContent /> */}
     </Container>

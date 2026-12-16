@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Availability" }
 
 export default function AvailabilityPage() {
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="full" padding="none" className="space-y-6">
       <PageHeader
         title="Availability"
         description="Professional — Availability."

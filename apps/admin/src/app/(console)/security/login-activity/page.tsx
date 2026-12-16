@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Login Activity" }
 
 export default function SecurityLoginActivityPage() {
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="full" padding="none" className="space-y-6">
       <PageHeader
         title="Login Activity"
         description="Security — Login Activity."

@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Telemedicine detail" }
 
 export default function TelemedicineDetailPage() {
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="full" padding="none" className="space-y-6">
       <PageHeader
         title="Telemedicine detail"
         description="Care — Telemedicine detail."

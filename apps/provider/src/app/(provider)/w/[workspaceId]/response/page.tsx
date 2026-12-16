@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Response" }
 
 export default function ResponsePage() {
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="full" padding="none" className="space-y-6">
       <PageHeader title="Response" description="Manage response." />
       {/* Future implementation (SL-PG-PROVIDER-149): <ResponseContent /> */}
     </Container>

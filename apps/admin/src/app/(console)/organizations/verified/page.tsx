@@ -12,7 +12,7 @@ export default async function OrganizationsVerifiedPage() {
   const session = await requireAdminAccess("/organizations/verified")
   if (!canPlatform(session, "verification.read.scoped")) notFound()
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="full" padding="none" className="space-y-6">
       <PageHeader
         title="Organizations: approved"
         description="Approved requests and whether each approval still stands."

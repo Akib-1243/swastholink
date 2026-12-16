@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Session" }
 
 export default function TelemedicineDetailSessionPage() {
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="full" padding="none" className="space-y-6">
       <PageHeader title="Session" description="Care — Session." />
       {/* Future implementation (SL-PG-PROVIDER-184): <TelemedicineDetailSessionContent /> */}
     </Container>

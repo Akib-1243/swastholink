@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Transfers" }
 
 export default function SupplyTransfersPage() {
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="full" padding="none" className="space-y-6">
       <PageHeader title="Transfers" description="Supply — Transfers." />
       {/* Future implementation (SL-PG-PROVIDER-180): <SupplyTransfersContent /> */}
     </Container>

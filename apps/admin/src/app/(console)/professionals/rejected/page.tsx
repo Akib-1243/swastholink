@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Rejected" }
 
 export default function ProfessionalsRejectedPage() {
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="full" padding="none" className="space-y-6">
       <PageHeader title="Rejected" description="Professionals — Rejected." />
       {/* Future implementation (SL-PG-ADMIN-074): <ProfessionalsRejectedContent /> */}
     </Container>

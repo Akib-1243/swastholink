@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Departments" }
 
 export default function WorkspaceDepartmentsPage() {
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="full" padding="none" className="space-y-6">
       <PageHeader title="Departments" description="Manage departments." />
       {/* Future implementation (SL-PG-PROVIDER-189): <WorkspaceDepartmentsContent /> */}
     </Container>

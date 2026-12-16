@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Blood Services" }
 
 export default function BloodServicesPage() {
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="xl" padding="none" className="space-y-6">
       <PageHeader
         title="Blood Services"
         description="Response — Blood Services."

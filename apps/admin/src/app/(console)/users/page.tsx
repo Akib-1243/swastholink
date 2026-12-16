@@ -12,7 +12,7 @@ export default async function UsersPage() {
   const session = await requireAdminAccess("/users")
   if (!canPlatform(session, "account.manage")) notFound()
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="full" padding="none" className="space-y-6">
       <PageHeader
         title="User accounts"
         description="Suspending an account signs it out across all devices."

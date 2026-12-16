@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Verify Phone" }
 
 export default function VerifyPhonePage() {
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="sm" padding="none" className="space-y-6">
       <PageHeader
         title="Verify Phone"
         description="Authentication — Verify Phone."

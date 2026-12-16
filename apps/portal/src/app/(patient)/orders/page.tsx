@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Orders" }
 
 export default function OrdersPage() {
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="xl" padding="none" className="space-y-6">
       <PageHeader title="Orders" description="Manage orders." />
       {/* Future implementation (SL-PG-PORTAL-075): <OrdersContent /> */}
     </Container>

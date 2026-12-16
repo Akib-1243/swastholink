@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Warehouses" }
 
 export default function SupplyWarehousesPage() {
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="full" padding="none" className="space-y-6">
       <PageHeader title="Warehouses" description="Supply — Warehouses." />
       {/* Future implementation (SL-PG-PROVIDER-181): <SupplyWarehousesContent /> */}
     </Container>

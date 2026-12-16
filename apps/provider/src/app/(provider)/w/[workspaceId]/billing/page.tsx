@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Billing" }
 
 export default function BillingPage() {
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="full" padding="none" className="space-y-6">
       <PageHeader title="Billing" description="Finance — Billing." />
       {/* Future implementation (SL-PG-PROVIDER-021): <BillingContent /> */}
     </Container>

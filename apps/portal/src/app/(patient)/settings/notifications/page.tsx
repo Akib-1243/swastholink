@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Notifications" }
 
 export default function SettingsNotificationsPage() {
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="md" padding="none" className="space-y-6">
       <PageHeader
         title="Notifications"
         description="Account and Consent — Notifications."

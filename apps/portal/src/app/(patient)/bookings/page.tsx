@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Bookings" }
 
 export default function BookingsPage() {
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="xl" padding="none" className="space-y-6">
       <PageHeader title="Bookings" description="Manage bookings." />
       {/* Future implementation (SL-PG-PORTAL-010): <BookingsContent /> */}
     </Container>

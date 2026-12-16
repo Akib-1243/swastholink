@@ -13,7 +13,7 @@ export default async function WorkspacesPage() {
   const session = await requireAuth(routes.workspaces)
 
   return (
-    <Container size="lg" className="space-y-6 py-10">
+    <Container size="xl" className="space-y-6 py-10">
       <PageHeader
         title="Choose a workspace"
         description="Each tab stays in the workspace you open here."

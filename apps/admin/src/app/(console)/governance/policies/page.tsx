@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Policies" }
 
 export default function GovernancePoliciesPage() {
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="full" padding="none" className="space-y-6">
       <PageHeader title="Policies" description="Governance — Policies." />
       {/* Future implementation (SL-PG-ADMIN-025): <GovernancePoliciesContent /> */}
     </Container>

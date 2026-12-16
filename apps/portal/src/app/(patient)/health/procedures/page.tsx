@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Procedures" }
 
 export default function HealthProceduresPage() {
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="xl" padding="none" className="space-y-6">
       <PageHeader title="Procedures" description="Health — Procedures." />
       {/* Future implementation (SL-PG-PORTAL-055): <HealthProceduresContent /> */}
     </Container>

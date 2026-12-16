@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Transportation" }
 
 export default function ResponseTransportationPage() {
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="full" padding="none" className="space-y-6">
       <PageHeader
         title="Transportation"
         description="Response — Transportation."

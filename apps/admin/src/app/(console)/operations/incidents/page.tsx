@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Incidents" }
 
 export default function OperationsIncidentsPage() {
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="full" padding="none" className="space-y-6">
       <PageHeader title="Incidents" description="Operations — Incidents." />
       {/* Future implementation (SL-PG-ADMIN-051): <OperationsIncidentsContent /> */}
     </Container>

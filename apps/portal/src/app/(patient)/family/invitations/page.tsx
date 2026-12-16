@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Invitations" }
 
 export default function FamilyInvitationsPage() {
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="xl" padding="none" className="space-y-6">
       <PageHeader title="Invitations" description="Family — Invitations." />
       {/* Future implementation (SL-PG-PORTAL-025): <FamilyInvitationsContent /> */}
     </Container>

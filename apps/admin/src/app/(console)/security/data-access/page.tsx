@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Data Access" }
 
 export default function SecurityDataAccessPage() {
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="full" padding="none" className="space-y-6">
       <PageHeader title="Data Access" description="Security — Data Access." />
       {/* Future implementation (SL-PG-ADMIN-088): <SecurityDataAccessContent /> */}
     </Container>

@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Notifications" }
 
 export default function NotificationsPage() {
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="xl" padding="none" className="space-y-6">
       <PageHeader title="Notifications" description="Manage notifications." />
       {/* Future implementation (SL-PG-PORTAL-074): <NotificationsContent /> */}
     </Container>

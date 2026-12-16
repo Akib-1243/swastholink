@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Editorial" }
 
 export default function ContentEditorialPage() {
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="full" padding="none" className="space-y-6">
       <PageHeader title="Editorial" description="Content — Editorial." />
       {/* Future implementation (SL-PG-ADMIN-006): <ContentEditorialContent /> */}
     </Container>

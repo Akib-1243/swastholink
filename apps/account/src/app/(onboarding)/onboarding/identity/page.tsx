@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Identity" }
 
 export default function OnboardingIdentityPage() {
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="md" padding="none" className="space-y-6">
       <PageHeader title="Identity" description="Onboarding — Identity." />
       {/* Future implementation (SL-PG-ACCOUNT-013): <OnboardingIdentityContent /> */}
     </Container>

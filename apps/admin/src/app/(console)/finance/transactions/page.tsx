@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Transactions" }
 
 export default function FinanceTransactionsPage() {
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="full" padding="none" className="space-y-6">
       <PageHeader title="Transactions" description="Finance — Transactions." />
       {/* Future implementation (SL-PG-ADMIN-016): <FinanceTransactionsContent /> */}
     </Container>

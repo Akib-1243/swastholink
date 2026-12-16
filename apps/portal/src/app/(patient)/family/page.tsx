@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Family" }
 
 export default function FamilyPage() {
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="xl" padding="none" className="space-y-6">
       <PageHeader title="Family" description="Manage family." />
       {/* Future implementation (SL-PG-PORTAL-022): <FamilyContent /> */}
     </Container>

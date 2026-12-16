@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Batches" }
 
 export default function SupplyBatchesPage() {
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="full" padding="none" className="space-y-6">
       <PageHeader title="Batches" description="Supply — Batches." />
       {/* Future implementation (SL-PG-PROVIDER-168): <SupplyBatchesContent /> */}
     </Container>

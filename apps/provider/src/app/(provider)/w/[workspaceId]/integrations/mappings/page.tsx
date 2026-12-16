@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Mappings" }
 
 export default function IntegrationsMappingsPage() {
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="full" padding="none" className="space-y-6">
       <PageHeader title="Mappings" description="Connect — Mappings." />
       {/* Future implementation (SL-PG-PROVIDER-094): <IntegrationsMappingsContent /> */}
     </Container>

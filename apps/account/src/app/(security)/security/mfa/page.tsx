@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Mfa" }
 
 export default function SecurityMfaPage() {
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="md" padding="none" className="space-y-6">
       <PageHeader title="Mfa" description="Security — Mfa." />
       {/* Future implementation (SL-PG-ACCOUNT-031): <SecurityMfaContent /> */}
     </Container>

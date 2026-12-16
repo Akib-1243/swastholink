@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Verification" }
 
 export default function ProvidersVerificationPage() {
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="full" padding="none" className="space-y-6">
       <PageHeader
         title="Verification"
         description="Providers — Verification."

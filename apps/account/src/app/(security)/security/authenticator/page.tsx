@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Authenticator" }
 
 export default function SecurityAuthenticatorPage() {
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="md" padding="none" className="space-y-6">
       <PageHeader
         title="Authenticator"
         description="Security — Authenticator."

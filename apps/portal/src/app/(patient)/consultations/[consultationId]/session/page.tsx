@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Session" }
 
 export default function ConsultationsDetailSessionPage() {
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="xl" padding="none" className="space-y-6">
       <PageHeader title="Session" description="Consultations — Session." />
       {/* Future implementation (SL-PG-PORTAL-015): <ConsultationsDetailSessionContent /> */}
     </Container>

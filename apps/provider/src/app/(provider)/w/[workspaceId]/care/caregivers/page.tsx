@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Caregivers" }
 
 export default function CareCaregiversPage() {
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="full" padding="none" className="space-y-6">
       <PageHeader title="Caregivers" description="Care — Caregivers." />
       {/* Future implementation (SL-PG-PROVIDER-031): <CareCaregiversContent /> */}
     </Container>

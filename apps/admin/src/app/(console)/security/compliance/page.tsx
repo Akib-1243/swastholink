@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Compliance" }
 
 export default function SecurityCompliancePage() {
   return (
-    <Container size="lg" padding="none" className="space-y-6">
+    <Container size="full" padding="none" className="space-y-6">
       <PageHeader title="Compliance" description="Security — Compliance." />
       {/* Future implementation (SL-PG-ADMIN-087): <SecurityComplianceContent /> */}
     </Container>
