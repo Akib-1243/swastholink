@@ -150,6 +150,30 @@ uv run --locked uvicorn app.main:app --env-file .env --host 127.0.0.1 --port 800
 
 See the [development guide](docs/development/DEVELOPMENT_GUIDE.md) and [configuration](docs/development/CONFIGURATION.md) for testing and environment setup.
 
+### Optional: run backend services in Docker
+
+If teammates want identical PHP 8.5, Python 3.14, PostgreSQL (`pgvector`), and Mailpit versions without installing them locally, run the backend services with Docker while keeping the frontend apps (`pnpm dev`) native:
+
+1. Copy each `apps/*/.env.example` to `.env.local` and `services/api/.env.example` to `services/api/.env`.
+2. Start PostgreSQL, Mailpit, and the Laravel API (`127.0.0.1:5432`, `127.0.0.1:8025`, `127.0.0.1:8000`):
+
+```bash
+docker compose up -d --build
+```
+
+Add `--profile ai` to also start the disabled-mode FastAPI service on `127.0.0.1:8001`.
+
+3. On first setup, generate an `APP_KEY` and paste it into `services/api/.env`, then restart `api` and run migrations:
+
+```bash
+docker compose run --rm api php artisan key:generate --show
+docker compose up -d api
+docker compose exec api php artisan migrate
+docker compose exec api php artisan admin:bootstrap you@example.test
+```
+
+4. From the repository root, run `pnpm dev` and open [localhost:3000](http://localhost:3000) (Mailpit inbox at [localhost:8025](http://localhost:8025)).
+
 ## Quality checks
 
 ```bash
