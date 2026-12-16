@@ -24,9 +24,14 @@ const groups: readonly { label: string; items: readonly NavigationItem[] }[] = [
   { label: "Overview", items: navigation.main },
   { label: "Organizations", items: navigation.organizations },
   { label: "Professionals", items: navigation.professionals },
+  { label: "Providers", items: navigation.providers },
   { label: "Governance", items: navigation.governance },
   { label: "Operations", items: navigation.operations },
+  { label: "Finance", items: navigation.finance },
+  { label: "Content", items: navigation.content },
   { label: "Integrations", items: navigation.integrations },
+  { label: "Platform", items: navigation.platform },
+  { label: "Support", items: navigation.support },
   { label: "Security", items: navigation.security },
 ]
 

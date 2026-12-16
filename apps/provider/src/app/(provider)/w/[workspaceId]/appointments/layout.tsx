@@ -18,6 +18,7 @@ export default async function AppointmentsLayout({
       tabs={[
         { label: "Calendar", href: section.calendar(workspaceId) },
         { label: "Upcoming", href: section.upcoming(workspaceId) },
+        { label: "Completed", href: section.completed(workspaceId) },
         { label: "Requests", href: section.requests(workspaceId) },
         { label: "Availability", href: section.availability(workspaceId) },
       ]}

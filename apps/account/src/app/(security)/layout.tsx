@@ -10,7 +10,7 @@ export default async function SecurityLayout({
 }: {
   readonly children: ReactNode
 }) {
-  const session = await requireAuth(routes.security.password)
+  const session = await requireAuth(routes.security.index)
   const primaryRole =
     session.identity.participations[0]?.type ?? "account_holder"
 

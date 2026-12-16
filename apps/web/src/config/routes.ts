@@ -45,8 +45,12 @@ export const slugRoute = {
   career: (slug: string) => `/careers/${encodeURIComponent(slug)}` as const,
   help: (slug: string) => `/help/${encodeURIComponent(slug)}` as const,
   news: (slug: string) => `/news/${encodeURIComponent(slug)}` as const,
+  organizationCategory: (organizationType: string) =>
+    `/organizations/${encodeURIComponent(organizationType)}` as const,
   organizationType: (organizationType: string, slug: string) =>
     `/organizations/${encodeURIComponent(organizationType)}/${encodeURIComponent(slug)}` as const,
+  professionDirectory: (profession: string) =>
+    `/professionals/${encodeURIComponent(profession)}` as const,
   profession: (profession: string, slug: string) =>
     `/professionals/${encodeURIComponent(profession)}/${encodeURIComponent(slug)}` as const,
   package: (slug: string) => `/packages/${encodeURIComponent(slug)}` as const,

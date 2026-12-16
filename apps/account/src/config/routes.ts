@@ -6,6 +6,7 @@
  * that callers never hand-build URLs.
  */
 export const routes = {
+  root: "/",
   home: "/overview",
 
   auth: {

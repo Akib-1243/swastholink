@@ -13,7 +13,7 @@ const APP_DIR = join(process.cwd())
 describe("account navigation configuration", () => {
   it("declares only navigation entries that resolve to a page", () => {
     const real = realRoutes(APP_DIR)
-    const broken = navigationHrefs(navigation.main).filter(
+    const broken = navigationHrefs(navigation).filter(
       (href) => !real.some((page) => matches(href, page))
     )
 

@@ -2,6 +2,7 @@ import { BrandLockup } from "@swastholink/ui/components/brand"
 import { Container } from "@swastholink/ui/components/container"
 import Link from "next/link"
 import { routes } from "@/lib/routes"
+import { navigation } from "@/config/navigation"
 import { siteConfig } from "@/config/site"
 
 export function PublicFooter() {
@@ -30,42 +31,15 @@ export function PublicFooter() {
           aria-label="Footer"
           className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted-foreground"
         >
-          <Link
-            href={routes.public.about}
-            className="underline-offset-4 hover:text-foreground hover:underline"
-          >
-            About
-          </Link>
-          <Link
-            href={routes.public.contact}
-            className="underline-offset-4 hover:text-foreground hover:underline"
-          >
-            Contact
-          </Link>
-          <Link
-            href={routes.public.specialties}
-            className="underline-offset-4 hover:text-foreground hover:underline"
-          >
-            Specialties
-          </Link>
-          <Link
-            href={routes.public.laboratories}
-            className="underline-offset-4 hover:text-foreground hover:underline"
-          >
-            Laboratories
-          </Link>
-          <Link
-            href={routes.public.terms}
-            className="underline-offset-4 hover:text-foreground hover:underline"
-          >
-            Terms
-          </Link>
-          <Link
-            href={routes.public.privacy}
-            className="underline-offset-4 hover:text-foreground hover:underline"
-          >
-            Privacy
-          </Link>
+          {navigation.footer.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="rounded-sm underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
+              {item.title}
+            </Link>
+          ))}
         </nav>
       </Container>
 

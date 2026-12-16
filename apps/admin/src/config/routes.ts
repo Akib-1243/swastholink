@@ -118,6 +118,7 @@ export type AdminRoutePattern = (typeof routePatterns)[number]
  * that callers never hand-build URLs.
  */
 export const routes = {
+  root: "/",
   home: "/dashboard",
   dashboard: "/dashboard",
   analytics: "/analytics",

@@ -20,7 +20,12 @@ export default async function ClinicalLayout({
         { label: "Notes", href: section.notes(workspaceId) },
         { label: "Observations", href: section.observations(workspaceId) },
         { label: "Diagnoses", href: section.diagnoses(workspaceId) },
+        { label: "Conditions", href: section.conditions(workspaceId) },
         { label: "Allergies", href: section.allergies(workspaceId) },
+        { label: "Procedures", href: section.procedures(workspaceId) },
+        { label: "Care Plans", href: section.carePlans(workspaceId) },
+        { label: "Referrals", href: section.referrals(workspaceId) },
+        { label: "Collaboration", href: section.collaboration(workspaceId) },
       ]}
     >
       {children}

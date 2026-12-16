@@ -6,6 +6,7 @@
  * throughout the UI; values are the concrete paths served by the App Router.
  */
 export const routes = {
+  root: "/",
   home: "/workspaces",
   workspaces: "/workspaces",
   join: "/join",
