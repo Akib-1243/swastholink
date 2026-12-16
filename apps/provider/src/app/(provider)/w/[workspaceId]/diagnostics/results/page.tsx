@@ -1,8 +1,7 @@
-import { Button } from "@swastholink/ui/components/button"
+import { Records } from "@/features/workspace"
 import { PageHeader } from "@swastholink/ui/components/page-header"
 import type { Metadata } from "next"
 import { GuidanceCard } from "@/components/shared/guidance-card"
-import { DiagnosticResultList } from "@/features/diagnostics"
 
 export const metadata: Metadata = { title: "Diagnostic results" }
 
@@ -12,13 +11,8 @@ export default function DiagnosticResultsPage() {
       <PageHeader
         title="Diagnostic results"
         description="Findings and their review status."
-        actions={
-          <Button variant="outline" disabled>
-            Export results
-          </Button>
-        }
       />
-      <DiagnosticResultList />
+      <Records kind="diagnostic-results" />
       <GuidanceCard
         title="Before you act on a result"
         points={[

@@ -1,9 +1,9 @@
+import { Directory } from "@/features/workspace"
 import { buttonVariants } from "@swastholink/ui/components/button"
 import { PageHeader } from "@swastholink/ui/components/page-header"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { routes } from "@/config/routes"
-import { PatientList, PatientSummary } from "@/features/patient-management"
 
 export const metadata: Metadata = { title: "Patient directory" }
 
@@ -28,8 +28,7 @@ export default async function PatientDirectoryPage({
           </Link>
         }
       />
-      <PatientSummary />
-      <PatientList workspaceId={workspaceId} />
+      <Directory />
     </>
   )
 }

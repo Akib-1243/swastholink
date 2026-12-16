@@ -36,16 +36,6 @@ final class ClinicalEntryTest extends TestCase
     }
 
     /**
-     * The entries without their correction.
-     *
-     * @return array<string, array{string, string, array<string, mixed>}>
-     */
-    public static function newEntries(): array
-    {
-        return array_map(fn (array $entry): array => array_slice($entry, 0, 3), self::entries());
-    }
-
-    /**
      * @param  array<string, mixed>  $content
      * @param  array<string, mixed>  $correction
      */
@@ -73,8 +63,8 @@ final class ClinicalEntryTest extends TestCase
     /**
      * @param  array<string, mixed>  $content
      */
-    #[DataProvider('newEntries')]
-    public function test_only_consent_opens_an_entry(string $path, string $kind, array $content): void
+    #[DataProvider('entries')]
+    public function test_only_consent_opens_an_entry(string $path, string $kind, array $content, array $correction): void
     {
         $url = "/api/v1/{$path}/".$this->enter($path, $content)->assertCreated()->json('id');
         $this->as($this->rival)->getJson($url)->assertNotFound();
@@ -86,6 +76,7 @@ final class ClinicalEntryTest extends TestCase
 
         $this->as($this->patientUser)->postJson("/api/v1/consents/{$this->consent}/revoke")->assertOk();
         $this->as($this->doctor)->getJson($url)->assertNotFound();
+        $this->postJson("{$url}/amendments?workspaceId={$this->workspace}", ['version' => 1, 'reasonCode' => 'incorrect_entry', ...$correction])->assertNotFound();
         $this->enter($path, $content, '2026-01-05T09:00:00Z')->assertForbidden();
         $this->as($this->patientUser)->getJson($url)->assertOk();
     }
@@ -93,8 +84,8 @@ final class ClinicalEntryTest extends TestCase
     /**
      * @param  array<string, mixed>  $content
      */
-    #[DataProvider('newEntries')]
-    public function test_an_empty_record_is_filled_once_by_its_author(string $path, string $kind, array $content): void
+    #[DataProvider('entries')]
+    public function test_an_empty_record_is_filled_once_by_its_author(string $path, string $kind, array $content, array $correction): void
     {
         $record = $this->writeRecord($kind)->assertCreated()->assertJsonPath('hasContent', false)->json('id');
         $body = ['recordId' => $record, ...$content];
@@ -105,6 +96,7 @@ final class ClinicalEntryTest extends TestCase
         $this->postJson($url, [...$body, 'recordId' => $wrongKind])->assertUnprocessable();
         $this->postJson($url, $body)->assertCreated()->assertJsonPath('record.id', $record);
         $this->postJson($url, $body)->assertConflict();
+        $this->postJson($url, [...$body, ...$correction])->assertConflict();
     }
 
     public function test_a_left_out_field_does_not_make_two_entries_the_same(): void

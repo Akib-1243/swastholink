@@ -21,6 +21,8 @@ final class StoreDiagnosticResultRequest extends ClinicalEntryRequest
     protected function contentRules(): array
     {
         return [
+            'orderId' => $this->amending() ? ['missing'] : ['sometimes', 'uuid', 'required_with:orderVersion', 'prohibits:recordId'],
+            'orderVersion' => $this->amending() ? ['missing'] : ['required_with:orderId', 'integer', 'min:1'],
             'title' => [$this->need(), 'required', 'string', 'max:255'],
             'conclusion' => ['sometimes', 'nullable', 'string', 'max:5000'],
             'reportStatus' => [$this->need(), 'required', Rule::enum(DiagnosticResultStatus::class)],

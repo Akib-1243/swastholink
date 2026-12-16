@@ -38,7 +38,7 @@ final class ClinicalEntryService
      */
     public function paginate(User $user, ClinicalEntry $kind, array $filters, int $perPage): LengthAwarePaginator
     {
-        $query = $this->readable($user, $kind)->select("{$kind->getTable()}.*")
+        $query = $this->readable($user, $kind, $filters['patient_records.workspace_id'] ?? null)->select("{$kind->getTable()}.*")
             ->join('patient_records', 'patient_records.id', '=', "{$kind->getTable()}.record_id");
         foreach (array_filter($filters) as $column => $value) {
             $query->where($column, $value);
@@ -50,9 +50,9 @@ final class ClinicalEntryService
     /**
      * @return Builder<covariant ClinicalEntry>
      */
-    public function readable(User $user, ClinicalEntry $kind): Builder
+    public function readable(User $user, ClinicalEntry $kind, ?string $workspaceId = null): Builder
     {
-        return $kind->newQuery()->whereIn('record_id', $this->consents->readable($user)->select('patient_records.id'))
+        return $kind->newQuery()->whereIn('record_id', $this->consents->readable($user, $workspaceId)->select('patient_records.id'))
             ->with(ClinicalEntry::SHOWN_WITH);
     }
 

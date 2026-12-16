@@ -2,7 +2,7 @@
 
 import { Calendar } from "@swastholink/ui/components/calendar"
 import { Card, CardContent } from "@swastholink/ui/components/card"
-import { EmptyState } from "@swastholink/ui/components/empty-state"
+import { Appointments } from "@/features/workspace"
 import { useState } from "react"
 import { SectionCard } from "@/components/shared/section-card"
 import { formatCalendarDay } from "@/lib/utils/format"
@@ -34,11 +34,12 @@ export function AppointmentCalendar() {
             : "Select a date to see its schedule."
         }
       >
-        <EmptyState
-          icon="calendar"
-          title="No appointments to show"
-          description="Appointments on the selected date will be listed here."
-        />
+        {day && (
+          <Appointments
+            view="calendar"
+            date={day.toLocaleDateString("sv-SE", { timeZone })}
+          />
+        )}
       </SectionCard>
     </div>
   )

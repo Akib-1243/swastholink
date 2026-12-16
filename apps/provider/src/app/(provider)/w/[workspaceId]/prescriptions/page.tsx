@@ -1,7 +1,6 @@
-import { Button } from "@swastholink/ui/components/button"
+import { Records } from "@/features/workspace"
 import { PageHeader } from "@swastholink/ui/components/page-header"
 import type { Metadata } from "next"
-import { PrescriptionList } from "@/features/prescriptions"
 
 export const metadata: Metadata = { title: "Prescriptions" }
 
@@ -11,9 +10,8 @@ export default function PrescriptionsPage() {
       <PageHeader
         title="Prescriptions"
         description="Medication orders and their history."
-        actions={<Button disabled>New prescription</Button>}
       />
-      <PrescriptionList />
+      <Records kind="prescriptions" />
     </>
   )
 }

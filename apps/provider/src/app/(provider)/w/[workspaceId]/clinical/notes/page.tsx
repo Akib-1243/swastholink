@@ -1,7 +1,7 @@
+import { Records } from "@/features/workspace"
 import { PageHeader } from "@swastholink/ui/components/page-header"
 import type { Metadata } from "next"
 import { GuidanceCard } from "@/components/shared/guidance-card"
-import { ClinicalNoteForm } from "@/features/clinical-records"
 
 export const metadata: Metadata = { title: "Clinical notes" }
 
@@ -13,7 +13,7 @@ export default function ClinicalNotesPage() {
         description="Write a structured consultation note."
       />
       <div className="grid items-start gap-6 lg:grid-cols-[1fr_20rem]">
-        <ClinicalNoteForm />
+        <Records kind="clinical-notes" />
         <GuidanceCard
           title="SOAP structure"
           points={[

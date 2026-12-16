@@ -35,10 +35,12 @@ abstract class ClinicalEntryController
     {
         $linked = $this->entry()->isFillable('encounter_id');
         $filters = $request->validate([
+            'workspaceId' => ['sometimes', 'uuid'],
             'patientId' => ['sometimes', 'nullable', 'uuid'],
             'encounterId' => $linked ? ['sometimes', 'nullable', 'uuid'] : ['prohibited'],
         ]);
         $page = $this->entries->paginate($request->user(), $this->entry(), [
+            'patient_records.workspace_id' => $filters['workspaceId'] ?? null,
             'patient_records.patient_id' => $filters['patientId'] ?? null,
             'encounter_id' => $filters['encounterId'] ?? null,
         ], Page::size($request));
@@ -75,7 +77,9 @@ abstract class ClinicalEntryController
 
     protected function find(Request $request, string $id): ClinicalEntry
     {
-        return $this->entries->readable($request->user(), $this->entry())->findOrFail($id);
+        $workspace = $request->validate(['workspaceId' => 'sometimes|uuid'])['workspaceId'] ?? null;
+
+        return $this->entries->readable($request->user(), $this->entry(), $workspace)->findOrFail($id);
     }
 
     protected function respond(Request $request, ClinicalEntry $entry, int $status = 200): JsonResponse

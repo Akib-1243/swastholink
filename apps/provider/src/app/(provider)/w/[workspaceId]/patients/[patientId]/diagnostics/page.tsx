@@ -1,6 +1,6 @@
+import { Orders, Records } from "@/features/workspace"
 import { PageHeader } from "@swastholink/ui/components/page-header"
 import type { Metadata } from "next"
-import { PatientDiagnosticList } from "@/features/patient-management"
 
 export const metadata: Metadata = { title: "Diagnostics" }
 
@@ -11,7 +11,8 @@ export default function PatientDiagnosticsPage() {
         title="Diagnostics"
         description="Orders, reports and results. Check each result against the authorized report."
       />
-      <PatientDiagnosticList />
+      <Orders />
+      <Records kind="diagnostic-results" />
     </>
   )
 }

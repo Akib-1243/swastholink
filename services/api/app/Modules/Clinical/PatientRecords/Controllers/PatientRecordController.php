@@ -31,6 +31,7 @@ final class PatientRecordController
     public function index(Request $request): JsonResponse
     {
         $filters = $request->validate([
+            'workspaceId' => ['sometimes', 'uuid'],
             'patientId' => ['sometimes', 'nullable', 'uuid'],
             'recordKind' => ['sometimes', 'nullable', Rule::enum(ClinicalRecordKind::class)],
         ]);
