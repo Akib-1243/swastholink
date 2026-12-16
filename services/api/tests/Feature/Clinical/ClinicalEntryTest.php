@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Clinical;
 
 use App\Modules\Platform\Audit\Models\AuditEvent;
+use App\Modules\Platform\Identity\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature\Support\ClinicalScenario;
@@ -97,6 +98,42 @@ final class ClinicalEntryTest extends TestCase
         $this->postJson($url, $body)->assertCreated()->assertJsonPath('record.id', $record);
         $this->postJson($url, $body)->assertConflict();
         $this->postJson($url, [...$body, ...$correction])->assertConflict();
+    }
+
+    public function test_diagnoses_and_allergies_are_patient_scoped(): void
+    {
+        $this->enter('diagnoses', ['display' => 'Asthma', 'clinicalStatus' => 'active'])->assertCreated();
+        $this->enter('allergies', ['substance' => 'Penicillin', 'clinicalStatus' => 'resolved'])->assertCreated();
+
+        $this->as($this->patientUser)
+            ->getJson("/api/v1/diagnoses?patientId={$this->patient}")
+            ->assertOk()
+            ->assertJsonPath('meta.total', 1)
+            ->assertJsonPath('data.0.display', 'Asthma');
+        $this->getJson("/api/v1/allergies?patientId={$this->patient}")
+            ->assertOk()
+            ->assertJsonPath('meta.total', 1)
+            ->assertJsonPath('data.0.substance', 'Penicillin');
+
+        $other = User::factory()->create(['name' => 'Other Patient']);
+        $otherPatient = $this->as($other)->postJson('/api/v1/patients', [
+            'displayName' => 'Other Patient',
+            'birthDate' => '1995-06-01',
+            'administrativeGender' => 'other',
+        ])->assertCreated()->json('id');
+
+        $this->as($other)
+            ->getJson("/api/v1/diagnoses?patientId={$this->patient}")
+            ->assertOk()
+            ->assertJsonPath('meta.total', 0);
+        $this->getJson("/api/v1/allergies?patientId={$otherPatient}")
+            ->assertOk()
+            ->assertJsonPath('meta.total', 0);
+
+        $this->app['auth']->forgetGuards();
+        $this->flushSession();
+        $this->getJson("/api/v1/diagnoses?patientId={$this->patient}")->assertUnauthorized();
+        $this->getJson("/api/v1/allergies?patientId={$this->patient}")->assertUnauthorized();
     }
 
     public function test_a_left_out_field_does_not_make_two_entries_the_same(): void

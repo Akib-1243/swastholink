@@ -1,5 +1,15 @@
 # Product implementation and release status
 
+## Health records view, 16 December 2026
+
+`/portal/health/records` lists the signed-in patient's own records newest first with paging and a `recordKind` filter from `GET /api/v1/patient-records`, and `/portal/health/records/[recordId]` shows one record's event/recorded dates, source, status and correction history (`amendments`) from `GET /api/v1/patient-records/{id}`. The patient ID is resolved via `getOwnPatientId()` from `GET /api/v1/identity/participations`, never from the URL; Laravel decides access, and the portal detail view also treats mismatched `patientId` or 404 as `"Record not found"`. Corrected (`amended`) and `entered_in_error` records are clearly marked on both the list and detail pages.
+
+Laravel tests (`PatientRecordViewTest`) cover the patient's own list/filter/paging, detail view with amendments, another patient refused (empty list / 404) and a signed-out visitor (401). Portal unit and component tests cover display formatting, normal/filtered/paginated lists, empty and error states, missing patient profile, corrected and entered-in-error markings, 404/cross-patient not-found states and unexpected errors. Lint, typecheck, contracts, native tests, full Laravel suite (`867` tests: `824` passed, `43` pre-existing skipped), workspace build and a local browser check with synthetic PostgreSQL records (including sign-in redirect, filtering, pagination, keyboard navigation, reload persistence, cross-patient refusal and 375px phone viewport layout) passed. Adding, correcting or sharing records and file downloads remain separate work; pull request review remains.
+
+## Patient lab results view, 16 December 2026
+
+`/portal/health/lab-reports` lists the signed-in patient's own lab reports with paging from `GET /api/v1/diagnostic-results`, and `/portal/health/lab-reports/[reportId]` shows one report's title, conclusion, status, date and measured values from `GET /api/v1/diagnostic-results/{id}`. The patient ID comes from `GET /api/v1/identity/participations`, never from the URL; Laravel decides access. Both preliminary and final reports are shown and clearly marked, and the detail page says when fewer measured values are returned than the report lists. Laravel tests cover the patient, another patient and a signed-out visitor, preliminary and final reports, paging and invalid input. Portal tests cover normal, empty, error and fewer-values states. Lint, typecheck, contracts, native tests, production build, the full Laravel suite and the portal tests ran locally. A browser check with synthetic data on phone width and keyboard and the pull request review have not been done yet.
+
 ## Patient profile view, 16 December 2026
 
 `/portal/settings/profile` shows the signed-in patient's own name, date of birth and gender from `GET /api/v1/patients/{id}`. The patient ID comes from `GET /api/v1/identity/participations`, never from the URL. Laravel tests cover the owner, another patient and a signed-out visitor. A local browser check with synthetic accounts on PostgreSQL covered full and missing details, an account without a patient profile, phone width and a failed patient request.

@@ -24,7 +24,7 @@ Nothing is marked Done yet.
 | Business API operations served      | 220 | 765       | 545  |
 | Modules with every operation served | 40  | 215       | 175  |
 | Page files that exist               | 465 | 465       | 0    |
-| Pages connected to real data        | 69  | 465       | 396  |
+| Pages connected to real data        | 73  | 465       | 392  |
 | AI service operations enabled       | 0   | 18        | 18   |
 
 Some pages are static or only link to others, so not all 465 need real data. `Platform/Participation` and `Platform/Security` have no active operation of their own.
@@ -35,7 +35,7 @@ Some pages are static or only link to others, so not all 465 need real data. `Pl
 | -------- | ------- | ----------- | ------------ | ----- | ----------------- | ----------- | --------- |
 | Web      | 30      | 0           | 30           | 0     | 0                 | 0           | 0         |
 | Account  | 39      | 0           | 19           | 0     | 1                 | 1           | 18        |
-| Portal   | 94      | 0           | 87           | 0     | 5                 | 0           | 2         |
+| Portal   | 94      | 0           | 83           | 0     | 5                 | 0           | 6         |
 | Provider | 199     | 0           | 139          | 0     | 8                 | 16          | 36        |
 | Admin    | 103     | 0           | 88           | 0     | 2                 | 0           | 13        |
 
@@ -62,9 +62,9 @@ Do these in order. Tick a line only when it meets the done checklist. A number s
 
 ### 2. Records, diagnoses, allergies and lab results (partly: the provider side is built)
 
-- [ ] A patient views their records. [#32](https://github.com/sihab-hasan/swastholink/issues/32)
+- [ ] A patient views their records. Built and tried in a browser with synthetic data; pull request review remains. [#32](https://github.com/sihab-hasan/swastholink/issues/32)
 - [ ] A patient views diagnoses and allergies. [#33](https://github.com/sihab-hasan/swastholink/issues/33)
-- [ ] A patient views lab results. [#34](https://github.com/sihab-hasan/swastholink/issues/34)
+- [ ] A patient views lab results. Built; browser check and review remain. [#34](https://github.com/sihab-hasan/swastholink/issues/34)
 - [ ] A clinician adds and corrects entries, with consent checked. Built in the provider app; the browser test remains. [#36](https://github.com/sihab-hasan/swastholink/issues/36)
 
 ### 3. Timeline and health passport (API only)
@@ -163,7 +163,7 @@ This list covers backend modules and the pages that use them. Group 0 and the "B
 | 2.1    | Patient Records    | `Clinical`    | 4/4 | Partly | -           |
 | 2.2    | Diagnoses          | `Clinical`    | 4/4 | Partly | -           |
 | 2.3    | Allergies          | `Clinical`    | 4/4 | Partly | -           |
-| 2.4    | Diagnostic Results | `Diagnostics` | 4/4 | Partly | -           |
+| 2.4    | Diagnostic Results | `Diagnostics` | 4/4 | Built  | -           |
 
 ### 3. Timeline and health passport
 

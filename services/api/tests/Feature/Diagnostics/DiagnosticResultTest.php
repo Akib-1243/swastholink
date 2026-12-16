@@ -55,6 +55,73 @@ final class DiagnosticResultTest extends TestCase
         $this->assertContains('part_of_report', array_column($edges, 'type'));
     }
 
+    public function test_patients_see_preliminary_and_final_reports_with_paging(): void
+    {
+        $preliminary = $this->enter('diagnostic-results', $this->report(['title' => 'Blood count', 'reportStatus' => 'preliminary']), '2026-01-01T09:00:00Z')
+            ->assertCreated()->json('id');
+        $final = $this->enter('diagnostic-results', $this->report(['title' => 'Liver panel', 'reportStatus' => 'final']), '2026-01-02T09:00:00Z')
+            ->assertCreated()->json('id');
+
+        $this->as($this->patientUser)
+            ->getJson(self::PATH."?patientId={$this->patient}&perPage=1&page=1")
+            ->assertOk()
+            ->assertJsonPath('meta.page', 1)
+            ->assertJsonPath('meta.perPage', 1)
+            ->assertJsonPath('meta.total', 2)
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $final)
+            ->assertJsonPath('data.0.title', 'Liver panel')
+            ->assertJsonPath('data.0.reportStatus', 'final');
+
+        $this->getJson(self::PATH."?patientId={$this->patient}&perPage=1&page=2")
+            ->assertOk()
+            ->assertJsonPath('meta.page', 2)
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $preliminary)
+            ->assertJsonPath('data.0.title', 'Blood count')
+            ->assertJsonPath('data.0.reportStatus', 'preliminary');
+
+        $this->getJson(self::PATH."/{$preliminary}")
+            ->assertOk()
+            ->assertJsonPath('title', 'Blood count')
+            ->assertJsonPath('conclusion', null)
+            ->assertJsonPath('reportStatus', 'preliminary')
+            ->assertJsonPath('issuedAt', '2026-01-02T12:00:00Z')
+            ->assertJsonPath('observationIds', [$this->observation])
+            ->assertJsonPath('results.0.record.recordKind', 'observation')
+            ->assertJsonPath('results.0.content.display', 'Haemoglobin')
+            ->assertJsonPath('results.0.content.value', '13.5');
+
+        $this->getJson(self::PATH."/{$final}")
+            ->assertOk()
+            ->assertJsonPath('title', 'Liver panel')
+            ->assertJsonPath('reportStatus', 'final');
+    }
+
+    public function test_another_patient_cannot_list_or_open_reports(): void
+    {
+        $id = $this->enter('diagnostic-results', $this->report())->assertCreated()->json('id');
+
+        $this->as($this->rival)->postJson('/api/v1/patients', ['displayName' => 'Other Patient'])->assertCreated();
+
+        $this->getJson(self::PATH."?patientId={$this->patient}")
+            ->assertOk()
+            ->assertJsonPath('meta.total', 0)
+            ->assertJsonCount(0, 'data');
+        $this->getJson(self::PATH."/{$id}")->assertNotFound();
+    }
+
+    public function test_a_signed_out_visitor_cannot_list_or_open_reports(): void
+    {
+        $id = $this->enter('diagnostic-results', $this->report())->assertCreated()->json('id');
+
+        $this->flushSession();
+        $this->app->make('auth')->forgetGuards();
+
+        $this->getJson(self::PATH)->assertUnauthorized();
+        $this->getJson(self::PATH."/{$id}")->assertUnauthorized();
+    }
+
     public function test_wrong_input_is_refused(): void
     {
         foreach (['title' => '', 'reportStatus' => 'released', 'issuedAt' => 'yesterday', 'observationIds' => []] as $field => $value) {
