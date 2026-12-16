@@ -210,14 +210,14 @@ If a check already failed before your change, say so in the pull request. Do not
 - Update the [feature tracker](FEATURE_TRACKER.md).
 - Update the "Served" column in section 1 when it changes.
 - Update `module-plan.json` in each backend module you changed. See [module plan files](DEVELOPMENT_GUIDE.md#module-plan-files).
-- Open one small pull request for the slice and fill in the template: what changed, checks run, risks and how to undo it.
+- The project owner commits the work and opens one small pull request for the slice; agents only draft the text. Fill in the template: what changed, checks run, risks and how to undo it.
 - Merge only when CI passes and another person has reviewed it. Sign-in, permission, consent and health-data changes need an especially careful review.
 
 ## Working as a team
 
 - One person owns a slice from start to finish, even when someone helps with part of it.
 - Each person has one open slice at a time.
-- Use short-lived branches named after the slice, such as `feat/patient-profile-view`.
+- Use short-lived branches named after the slice, such as `feat/patient-profile-view`. A person creates them, never an agent.
 - Do not push directly to `main`.
 
 ## Done checklist

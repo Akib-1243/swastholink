@@ -22,7 +22,7 @@
     "test:api": "composer --working-dir=services/api test",
     "test:ai": "uv run --locked --project services/ai --extra dev pytest services/ai/tests",
     "contracts:check": "pnpm --filter @swastholink/contracts test",
-    "test:native": "node --test tests/integration/native-routing.test.mjs tests/integration/mvp-inventory.test.mjs tests/integration/frontend-structure.test.mjs"
+    "test:native": "node --test tests/integration/native-routing.test.mjs tests/integration/mvp-inventory.test.mjs tests/integration/frontend-structure.test.mjs tests/integration/agent-guard.test.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.66.0",

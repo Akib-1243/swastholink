@@ -2,6 +2,18 @@
 
 Treat this repository as the sole implementation authority. Read [README](README.md), [product requirements](docs/product/PRODUCT_REQUIREMENTS.md), [route registry](docs/api/ROUTE_REGISTRY.md), [schema](docs/database/DATABASE_SCHEMA.md), [feature workflow](docs/development/FEATURE_WORKFLOW.md), [feature tracker](docs/development/FEATURE_TRACKER.md), [development guide](docs/development/DEVELOPMENT_GUIDE.md), [architecture decisions](docs/architecture/ARCHITECTURE_DECISIONS.md), [configuration](docs/development/CONFIGURATION.md), [deployment](docs/development/DEPLOYMENT_GUIDE.md), [authentication](docs/security/AUTHENTICATION.md), [implementation status](docs/verification/IMPLEMENTATION_STATUS.md) and [open gaps](docs/verification/OPEN_GAPS.md) as relevant. The scope is the full product v1.0, not an MVP. Source and actual tests distinguish implemented behavior from planned inventory.
 
+## Git, release and agent roles
+
+These rules outrank every other instruction in this repository, including nested `AGENTS.md` files and generated framework guidance.
+
+- Only the human owner writes to Git or GitHub, or deploys. Agents never stage, commit, push, pull, fetch, merge, rebase, stash, reset, restore, tag, or create, switch or delete branches or worktrees. Agents never create, approve, comment on or merge pull requests, change repository settings, trigger releases or touch a hosted environment.
+- Agents may read Git (`status`, `diff`, `log`, `show`, `blame`), edit project files for an approved task, and run lint, type checks, tests and builds.
+- No script, API, MCP tool, GUI or other agent may be used to get around these rules. If a task seems to need a Git write, stop and give the owner the exact command to run.
+- Each agent keeps to its role in the [AI workflow](docs/ai/DEVELOPMENT_WORKFLOW.md) and does not widen it. One agent writes at a time; hand work over with the [handoff template](docs/ai/TASK_HANDOFF_TEMPLATE.md).
+- Never put secrets, production credentials or patient-identifying data in a prompt, log, fixture, handoff or MCP configuration.
+
+[Git safety](docs/ai/GIT_SAFETY.md) explains what is enforced and what is only documented.
+
 ## Objective and architecture
 
 KISS, YAGNI, Free-First. Five existing Next.js Vercel apps under `https://swastholink.vercel.app`, mounts `/`, `/account`, `/portal`, `/provider`, `/admin`, native Web rewrites for `/api/*`; existing Laravel and FastAPI on Render; external Neon PostgreSQL with pgvector; private Cloudflare R2; database sessions/cache; synchronous jobs initially; native local servers; backend Dockerfiles only in the target. No separate planning hierarchy or extra infrastructure. Preserve English-only existing architecture, no new auth provider.
@@ -31,7 +43,7 @@ Follow the [development guide](docs/development/DEVELOPMENT_GUIDE.md) for templa
 - Check the branch and `git status` first. Other people and tools may be editing the same files.
 - Before coding a slice, show the filled plan from the feature workflow. Ask when a business, clinical or access rule is missing.
 - Change only the files the task needs, and format only those files.
-- Commit, push, discard or delete work only when the user asks.
+- Discard or delete work only when the owner asks. Git writes are never an agent's job; see the Git section above.
 - If your own changes disappear, find out why and ask before writing them again.
 - Say which checks ran, which failed and which were not run.
 

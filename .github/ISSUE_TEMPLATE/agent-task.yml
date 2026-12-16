@@ -1,0 +1,45 @@
+name: Agent task
+description: Hand an approved task to an AI agent (see docs/ai/TASK_HANDOFF_TEMPLATE.md)
+body:
+  - type: markdown
+    attributes:
+      value: Do not include patient data or secrets. Agents never commit, push, open pull requests, merge or deploy.
+  - type: dropdown
+    id: agent
+    attributes:
+      label: Agent
+      options:
+        - ChatGPT (plan or audit)
+        - Claude Code (implementation)
+        - Codex (read-only review)
+        - Antigravity (visual QA)
+        - GitHub Copilot (small edit)
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal and slice
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope
+      description: What may change, what must not change, and which documents to read.
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: Expected behaviour and the checks to run.
+    validations:
+      required: true
+  - type: checkboxes
+    id: approval
+    attributes:
+      label: Owner approval
+      options:
+        - label: I am the project owner and I approve this task.
+          required: true
