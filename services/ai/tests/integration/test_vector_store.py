@@ -2,7 +2,11 @@
 import unittest
 from unittest.mock import MagicMock
 
-from app.integrations.vector_store.pgvector import AuthorizedScope, PgvectorStore, RetrievedChunk
+from app.integrations.vector_store.pgvector import (
+    AuthorizedScope,
+    PgvectorStore,
+    RetrievedChunk,
+)
 
 PATIENT = "00000000-0000-4000-8000-000000000001"
 VERSION = "00000000-0000-4000-8000-000000000002"

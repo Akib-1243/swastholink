@@ -11,7 +11,10 @@ def test_private_surface():
     disabled = create_app(Settings(mode="disabled")).openapi()
     assert set(disabled["paths"]) == probes
     schema = private_schema()
-    assert set(schema["paths"]) == probes | {"/v1/evaluation/evaluate"}
+    assert set(schema["paths"]) == probes | {
+        "/v1/evaluation/evaluate",
+        "/v1/extraction/extract",
+    }
     operation = schema["paths"]["/v1/evaluation/evaluate"]["post"]
     assert operation["security"] == [{"HTTPBearer": []}]
     committed = Path(__file__).resolve().parents[2] / "openapi.json"

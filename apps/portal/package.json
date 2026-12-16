@@ -21,7 +21,8 @@
     "server-only": "catalog:",
     "zod": "catalog:",
     "@swastholink/auth": "workspace:*",
-    "@swastholink/permissions": "workspace:*"
+    "@swastholink/permissions": "workspace:*",
+    "@tanstack/react-query": "catalog:"
   },
   "devDependencies": {
     "typescript": "catalog:",

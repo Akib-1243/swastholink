@@ -22,6 +22,10 @@ class Settings(BaseSettings):
     service_token: str = Field(
         default="", validation_alias="AI_SERVICE_TOKEN", repr=False, exclude=True
     )
+    ocr_tools: str = Field(default="", validation_alias="SWASTHOLINK_OCR_TOOLS")
+    ocr_fixture_hashes: str = Field(
+        default="", validation_alias="AI_OCR_SYNTHETIC_SHA256"
+    )
     request_timeout: float = Field(
         default=20, gt=0, le=20, validation_alias="AI_REQUEST_TIMEOUT"
     )

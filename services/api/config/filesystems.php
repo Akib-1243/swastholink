@@ -14,6 +14,9 @@ return [
     */
 
     'default' => env('FILESYSTEM_DISK', 'local'),
+    'document_scanner' => env('DOCUMENT_CLAMSCAN_EXECUTABLE'),
+    'document_scanner_database' => env('DOCUMENT_CLAMAV_DATABASE'),
+
     'documents' => env('DOCUMENT_DISK', 'local'),
 
     /*

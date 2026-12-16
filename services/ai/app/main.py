@@ -8,6 +8,7 @@ from starlette.responses import Response
 
 from app.api.router import router
 from app.api.v1.evaluations import router as evaluations
+from app.api.v1.extraction import router as extraction
 from app.core.config import Settings, settings
 from app.core.exceptions import problem
 from app.core.lifecycle import lifespan
@@ -79,6 +80,7 @@ def create_app(config: Settings) -> FastAPI:
     instance.include_router(router)
     if config.mode == "synthetic" and config.environment in {"local", "testing"}:
         instance.include_router(evaluations, prefix="/v1")
+        instance.include_router(extraction, prefix="/v1")
     instance.exception_handler(HTTPException)(http_error)
     instance.exception_handler(RequestValidationError)(validation_error)
     instance.middleware("http")(security_headers)
