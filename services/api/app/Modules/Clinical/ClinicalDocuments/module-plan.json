@@ -1,0 +1,22 @@
+{
+  "domain": "Clinical",
+  "module": "ClinicalDocuments",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/AmendClinicalDocument.php",
+    "Actions/CreateClinicalDocument.php",
+    "Controllers/ClinicalDocumentController.php",
+    "Policies/ClinicalDocumentPolicy.php",
+    "Queries/ClinicalDocumentQuery.php",
+    "Requests/AmendClinicalDocumentRequest.php",
+    "Requests/StoreClinicalDocumentRequest.php",
+    "Resources/ClinicalDocumentResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

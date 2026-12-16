@@ -1,0 +1,23 @@
+{
+  "domain": "CareDelivery",
+  "module": "CarePrograms",
+  "publicApiStatus": "served",
+  "existingPhpFiles": [
+    "Actions/ChangeCareProgramStatus.php",
+    "Actions/CreateCareProgram.php",
+    "Controllers/CareProgramController.php",
+    "Enums/CareProgramStatus.php",
+    "Models/CareProgram.php",
+    "Policies/CareProgramPolicy.php",
+    "Queries/CareProgramQuery.php",
+    "Requests/StoreCareProgramRequest.php",
+    "Resources/CareProgramResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

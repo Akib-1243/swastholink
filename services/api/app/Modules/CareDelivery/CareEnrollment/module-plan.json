@@ -1,0 +1,23 @@
+{
+  "domain": "CareDelivery",
+  "module": "CareEnrollment",
+  "publicApiStatus": "served",
+  "existingPhpFiles": [
+    "Actions/CreateCareEnrollment.php",
+    "Controllers/CareEnrollmentController.php",
+    "Enums/CareEnrollmentStatus.php",
+    "Models/CareEnrollment.php",
+    "Policies/CareEnrollmentPolicy.php",
+    "Queries/CareEnrollmentQuery.php",
+    "Requests/StoreCareEnrollmentRequest.php",
+    "Requests/WithdrawCareEnrollmentRequest.php",
+    "Resources/CareEnrollmentResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

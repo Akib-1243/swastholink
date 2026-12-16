@@ -1,11 +1,17 @@
 <?php
 
+use App\Modules\HealthcareNetwork\HealthcareDirectory\Controllers\HealthcareDirectoryController;
 use App\Modules\HealthcareNetwork\HealthcareFacilities\Controllers\FacilityController;
 use App\Modules\HealthcareNetwork\HealthcareOrganizations\Controllers\ProviderProfileController;
+use App\Modules\HealthcareNetwork\OrganizationTypes\Controllers\OrganizationTypeController;
 use App\Modules\HealthcareNetwork\PatientConnections\Controllers\ConnectionController;
 use App\Modules\HealthcareNetwork\Patients\Controllers\PatientController;
 use App\Modules\HealthcareNetwork\ProfessionalCredentials\Controllers\CredentialController;
+use App\Modules\HealthcareNetwork\ProfessionalPractice\Controllers\ProfessionalPracticeController;
 use App\Modules\HealthcareNetwork\Professionals\Controllers\ProfessionalController;
+use App\Modules\HealthcareNetwork\ProfessionalScopes\Controllers\ProfessionalScopeController;
+use App\Modules\HealthcareNetwork\Professions\Controllers\ProfessionController;
+use App\Modules\HealthcareNetwork\Providers\Controllers\ProviderProfileController as WorkspaceProfileController;
 use App\Modules\HealthcareNetwork\Specialties\Controllers\SpecialtyController;
 use Illuminate\Support\Facades\Route;
 
@@ -48,4 +54,32 @@ Route::middleware(['auth:web', 'account.active', 'throttle:api'])->whereUuid('id
     Route::get('/healthcare-facilities/{id}', [FacilityController::class, 'show']);
     Route::post('/healthcare-facilities', [FacilityController::class, 'store'])->middleware(['fresh', 'transactional']);
     Route::patch('/healthcare-facilities/{id}', [FacilityController::class, 'update'])->middleware(['fresh', 'transactional']);
+
+    Route::get('/healthcare-network/professions', [ProfessionController::class, 'index']);
+    Route::get('/healthcare-network/professions/{id}', [ProfessionController::class, 'show']);
+    Route::post('/healthcare-network/professions', [ProfessionController::class, 'store'])->middleware(['fresh', 'transactional']);
+    Route::patch('/healthcare-network/professions/{id}', [ProfessionController::class, 'update'])->middleware(['fresh', 'transactional']);
+
+    Route::get('/healthcare-network/organization-types', [OrganizationTypeController::class, 'index']);
+    Route::get('/healthcare-network/organization-types/{id}', [OrganizationTypeController::class, 'show']);
+    Route::post('/healthcare-network/organization-types', [OrganizationTypeController::class, 'store'])->middleware(['fresh', 'transactional']);
+    Route::patch('/healthcare-network/organization-types/{id}', [OrganizationTypeController::class, 'update'])->middleware(['fresh', 'transactional']);
+
+    Route::get('/healthcare-network/professional-scopes', [ProfessionalScopeController::class, 'index']);
+    Route::get('/healthcare-network/professional-scopes/{id}', [ProfessionalScopeController::class, 'show']);
+    Route::post('/healthcare-network/professional-scopes', [ProfessionalScopeController::class, 'store'])->middleware(['fresh', 'transactional']);
+    Route::patch('/healthcare-network/professional-scopes/{id}', [ProfessionalScopeController::class, 'update'])->middleware(['fresh', 'transactional']);
+
+    Route::get('/healthcare-network/professional-practice', [ProfessionalPracticeController::class, 'index']);
+    Route::get('/healthcare-network/professional-practice/{id}', [ProfessionalPracticeController::class, 'show']);
+    Route::post('/healthcare-network/professional-practice', [ProfessionalPracticeController::class, 'store'])->middleware('transactional');
+    Route::patch('/healthcare-network/professional-practice/{id}', [ProfessionalPracticeController::class, 'update'])->middleware('transactional');
+
+    Route::get('/healthcare-network/providers', [WorkspaceProfileController::class, 'index']);
+    Route::get('/healthcare-network/providers/{id}', [WorkspaceProfileController::class, 'show']);
+    Route::post('/healthcare-network/providers', [WorkspaceProfileController::class, 'store'])->middleware(['fresh', 'transactional']);
+    Route::patch('/healthcare-network/providers/{id}', [WorkspaceProfileController::class, 'update'])->middleware(['fresh', 'transactional']);
+
+    Route::get('/healthcare-network/healthcare-directory', [HealthcareDirectoryController::class, 'index']);
+    Route::get('/healthcare-network/healthcare-directory/{id}', [HealthcareDirectoryController::class, 'show']);
 });

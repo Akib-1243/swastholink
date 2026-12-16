@@ -1,9 +1,18 @@
 {
   "domain": "CareDelivery",
   "module": "Consultations",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
-    "Providers/CareServiceProvider.php"
+    "Actions/StartConsultation.php",
+    "Controllers/ConsultationController.php",
+    "Enums/ConsultationModality.php",
+    "Enums/ConsultationStatus.php",
+    "Models/Consultation.php",
+    "Policies/ConsultationPolicy.php",
+    "Providers/CareServiceProvider.php",
+    "Queries/ConsultationQuery.php",
+    "Requests/StoreConsultationRequest.php",
+    "Resources/ConsultationResource.php"
   ],
   "requiredBeforeActivation": [
     "review implementation and migrations",

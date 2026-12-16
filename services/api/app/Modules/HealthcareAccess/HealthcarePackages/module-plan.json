@@ -1,8 +1,17 @@
 {
   "domain": "HealthcareAccess",
   "module": "HealthcarePackages",
-  "publicApiStatus": "planned",
-  "existingPhpFiles": [],
+  "publicApiStatus": "served",
+  "existingPhpFiles": [
+    "Controllers/HealthcarePackageController.php",
+    "Models/HealthcarePackage.php",
+    "Models/PackageItem.php",
+    "Policies/HealthcarePackagePolicy.php",
+    "Queries/HealthcarePackageQuery.php",
+    "Requests/SaveHealthcarePackageRequest.php",
+    "Resources/HealthcarePackageResource.php",
+    "Services/HealthcarePackageService.php"
+  ],
   "requiredBeforeActivation": [
     "review implementation and migrations",
     "define request and response contracts",

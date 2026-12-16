@@ -162,8 +162,11 @@ export interface WorkspaceInvitation {
   readonly id: string
   readonly workspaceId: string
   readonly invitedBy: string | null
+  readonly status: "open" | "accepted" | "revoked" | "expired"
   readonly createdAt: string | null
   readonly expiresAt: string
+  readonly acceptedAt: string | null
+  readonly revokedAt: string | null
 }
 
 export interface AccountWorkspace {

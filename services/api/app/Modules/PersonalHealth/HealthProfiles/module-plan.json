@@ -1,13 +1,14 @@
 {
   "domain": "PersonalHealth",
   "module": "HealthProfiles",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/UpdateHealthGoal.php",
     "Actions/UpdateHealthProfile.php",
     "Controllers/HealthMeasurementController.php",
     "Controllers/HealthProfileController.php",
     "Enums/HealthGoalStatus.php",
+    "Enums/HealthSection.php",
     "Enums/MeasurementType.php",
     "Events/HealthProfileUpdated.php",
     "Exceptions/InvalidHealthMeasurementException.php",

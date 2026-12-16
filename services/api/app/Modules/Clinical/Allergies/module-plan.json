@@ -1,7 +1,7 @@
 {
   "domain": "Clinical",
   "module": "Allergies",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/RecordAllergy.php",
     "Controllers/AllergyController.php",

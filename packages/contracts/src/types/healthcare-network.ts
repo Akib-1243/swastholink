@@ -69,3 +69,73 @@ export interface HealthcareFacility {
   readonly status: "active" | "inactive"
   readonly version: number
 }
+
+export interface Profession extends CatalogEntry {
+  /** The body that licenses the profession, for example BMDC. */
+  readonly regulatorCode: string | null
+}
+
+export type OrganizationTypeEntry = CatalogEntry
+
+export interface NamedReference {
+  readonly id: string
+  readonly name: string | null
+}
+
+export type ProfessionalScopeCode = "prescribing" | "reporting" | "operating"
+
+export type ProfessionalScopeStatus =
+  "requested" | "approved" | "expired" | "revoked"
+
+export interface ProfessionalScope {
+  readonly id: string
+  readonly professional: NamedReference
+  /** Null when the scope is not limited to one specialty. */
+  readonly specialty: NamedReference | null
+  readonly scopeCode: ProfessionalScopeCode
+  readonly status: ProfessionalScopeStatus
+  readonly validUntil: string | null
+  readonly createdAt: string | null
+  readonly version: number
+}
+
+export type AffiliationType = "owner" | "employee" | "visiting"
+
+export type AffiliationStatus = "requested" | "active" | "ended"
+
+/** Where a professional works. It gives no access by itself. */
+export interface ProfessionalAffiliation {
+  readonly id: string
+  readonly professional: NamedReference
+  readonly workspace: NamedReference
+  readonly facility: NamedReference | null
+  readonly department: NamedReference | null
+  readonly affiliationType: AffiliationType
+  readonly status: AffiliationStatus
+  readonly startsOn: string | null
+  readonly endsOn: string | null
+  readonly version: number
+}
+
+/** How one workspace presents itself to the public. */
+export interface WorkspaceProviderProfile {
+  readonly id: string
+  readonly workspaceId: string
+  readonly publicName: string
+  readonly slug: string
+  readonly summary: string | null
+  readonly publicationStatus: PublicationStatus
+  readonly version: number
+}
+
+export type DirectoryEntryKind =
+  "professional" | "organization" | "facility" | "provider"
+
+export interface DirectoryEntry {
+  readonly id: string
+  readonly kind: DirectoryEntryKind
+  readonly type: string | null
+  readonly name: string
+  readonly slug: string
+  readonly district: string | null
+}

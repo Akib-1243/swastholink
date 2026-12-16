@@ -1,0 +1,21 @@
+{
+  "domain": "Intelligence",
+  "module": "AIFeedback",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateAiFeedback.php",
+    "Controllers/AiFeedbackController.php",
+    "Models/AiFeedback.php",
+    "Policies/AiFeedbackPolicy.php",
+    "Queries/AiFeedbackQuery.php",
+    "Requests/StoreAiFeedbackRequest.php",
+    "Resources/AiFeedbackResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

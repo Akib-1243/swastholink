@@ -1,0 +1,19 @@
+{
+  "domain": "Intelligence",
+  "module": "AIUsage",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Controllers/AiUsageEventController.php",
+    "Models/AiUsageEvent.php",
+    "Policies/AiUsageEventPolicy.php",
+    "Queries/AiUsageEventQuery.php",
+    "Resources/AiUsageEventResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

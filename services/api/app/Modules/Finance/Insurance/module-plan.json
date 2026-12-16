@@ -1,0 +1,21 @@
+{
+  "domain": "Finance",
+  "module": "Insurance",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateInsurer.php",
+    "Controllers/InsurerController.php",
+    "Models/Insurer.php",
+    "Policies/InsurerPolicy.php",
+    "Queries/InsurerQuery.php",
+    "Requests/StoreInsurerRequest.php",
+    "Resources/InsurerResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

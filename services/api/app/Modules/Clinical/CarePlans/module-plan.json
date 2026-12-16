@@ -1,0 +1,24 @@
+{
+  "domain": "Clinical",
+  "module": "CarePlans",
+  "publicApiStatus": "served",
+  "existingPhpFiles": [
+    "Actions/ChangeCarePlanStatus.php",
+    "Actions/CreateCarePlan.php",
+    "Controllers/CarePlanController.php",
+    "Enums/CarePlanStatus.php",
+    "Models/CarePlan.php",
+    "Policies/CarePlanPolicy.php",
+    "Queries/CarePlanQuery.php",
+    "Requests/ChangeCarePlanStatusRequest.php",
+    "Requests/StoreCarePlanRequest.php",
+    "Resources/CarePlanResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

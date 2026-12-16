@@ -3,6 +3,7 @@
 use App\Modules\HealthcareNetwork\HealthcareOrganizations\Controllers\OrganizationEnrollmentController;
 use App\Modules\HealthcareNetwork\Patients\Controllers\PatientEnrollmentController;
 use App\Modules\HealthcareNetwork\Professionals\Controllers\ProfessionalEnrollmentController;
+use App\Modules\Platform\AccessManagement\Controllers\AccessReviewController;
 use App\Modules\Platform\Audit\Controllers\AuditController;
 use App\Modules\Platform\Audit\Controllers\AuditLogController;
 use App\Modules\Platform\Audit\Controllers\SecurityEventController;
@@ -18,10 +19,13 @@ use App\Modules\Platform\Authorization\Controllers\PermissionController;
 use App\Modules\Platform\Authorization\Controllers\RoleAssignmentController;
 use App\Modules\Platform\Authorization\Controllers\RoleController;
 use App\Modules\Platform\Authorization\Controllers\TemporaryAccessController;
+use App\Modules\Platform\Configuration\Controllers\WorkspaceSettingController;
 use App\Modules\Platform\Identity\Controllers\AccountAdministrationController;
 use App\Modules\Platform\Identity\Controllers\AccountController;
 use App\Modules\Platform\Identity\Controllers\PersonController;
 use App\Modules\Platform\Identity\Controllers\ProfileController;
+use App\Modules\Platform\Locations\Controllers\LocationController;
+use App\Modules\Platform\MasterData\Controllers\MasterDataEntryController;
 use App\Modules\Platform\Memberships\Controllers\InvitationController;
 use App\Modules\Platform\Memberships\Controllers\MembershipController;
 use App\Modules\Platform\Organizations\Controllers\DepartmentController;
@@ -108,6 +112,7 @@ Route::middleware(['auth:web', 'account.active', 'throttle:api'])->group(functio
 
     Route::get('/memberships', [MembershipController::class, 'index']);
     Route::get('/memberships/invitations', [InvitationController::class, 'index']);
+    Route::get('/memberships/invitations/{id}', [InvitationController::class, 'show'])->whereUuid('id');
     Route::get('/memberships/{id}', [MembershipController::class, 'show']);
     Route::post('/memberships', [MembershipController::class, 'store'])->middleware(['fresh', 'idempotent']);
     Route::post('/memberships/{id}/revoke', [MembershipController::class, 'transition'])->middleware(['fresh', 'idempotent'])->name('memberships.revoke');
@@ -135,4 +140,22 @@ Route::middleware(['auth:web', 'account.active', 'throttle:api'])->group(functio
     Route::get('/audit-events/export', [AuditLogController::class, 'export'])->middleware(['fresh', 'transactional']);
     Route::get('/audit-events/history', [AuditLogController::class, 'history'])->middleware(['fresh', 'transactional']);
     Route::get('/audit-events/{id}', [AuditController::class, 'show'])->middleware(['fresh', 'transactional']);
+});
+
+Route::middleware(['auth:web', 'account.active', 'throttle:api'])->whereUuid('id')->group(function (): void {
+    Route::get('/authorization/access-reviews', [AccessReviewController::class, 'index']);
+    Route::get('/authorization/access-reviews/{id}', [AccessReviewController::class, 'show']);
+    Route::post('/authorization/access-reviews', [AccessReviewController::class, 'store'])->middleware(['fresh', 'transactional']);
+    Route::patch('/authorization/access-reviews/{id}', [AccessReviewController::class, 'update'])->middleware(['fresh', 'transactional']);
+
+    Route::get('/platform/configuration', [WorkspaceSettingController::class, 'index']);
+    Route::get('/platform/configuration/{id}', [WorkspaceSettingController::class, 'show']);
+    Route::post('/platform/configuration', [WorkspaceSettingController::class, 'store'])->middleware(['fresh', 'transactional']);
+    Route::patch('/platform/configuration/{id}', [WorkspaceSettingController::class, 'update'])->middleware(['fresh', 'transactional']);
+
+    Route::get('/platform/locations', [LocationController::class, 'index']);
+    Route::get('/platform/locations/{id}', [LocationController::class, 'show']);
+
+    Route::get('/platform/master-data', [MasterDataEntryController::class, 'index']);
+    Route::get('/platform/master-data/{id}', [MasterDataEntryController::class, 'show']);
 });

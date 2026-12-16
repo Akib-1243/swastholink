@@ -1,0 +1,21 @@
+{
+  "domain": "MedicalResponse",
+  "module": "ResponseAssignments",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateResponseAssignment.php",
+    "Controllers/ResponseAssignmentController.php",
+    "Models/ResponseAssignment.php",
+    "Policies/ResponseAssignmentPolicy.php",
+    "Queries/ResponseAssignmentQuery.php",
+    "Requests/StoreResponseAssignmentRequest.php",
+    "Resources/ResponseAssignmentResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

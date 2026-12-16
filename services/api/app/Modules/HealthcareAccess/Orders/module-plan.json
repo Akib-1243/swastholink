@@ -1,0 +1,22 @@
+{
+  "domain": "HealthcareAccess",
+  "module": "Orders",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateAccessOrder.php",
+    "Controllers/AccessOrderController.php",
+    "Models/AccessOrder.php",
+    "Models/AccessOrderItem.php",
+    "Policies/AccessOrderPolicy.php",
+    "Queries/AccessOrderQuery.php",
+    "Requests/StoreAccessOrderRequest.php",
+    "Resources/AccessOrderResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

@@ -7,6 +7,8 @@ Source-derived ownership and route inventory; candidate persistence, DTOs and ac
 Implementation boundary: `services/api/app/Modules/CareDelivery/Appointments`.
 Owned table definitions: appointments (SL-DB-053)
 
+Appointments owns booking and appointment state transitions. It reserves and releases availability through the Scheduling module within the same request transaction.
+
 | Operation ID | Method/path                                 | Purpose                          |
 | ------------ | ------------------------------------------- | -------------------------------- |
 | SL-API-175   | `GET /api/v1/appointments`                  | List scoped records              |
@@ -22,6 +24,8 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 
 Implementation boundary: `services/api/app/Modules/CareDelivery/Scheduling`.
 Owned table definitions: schedules (SL-DB-051), schedule_slots (SL-DB-052), schedule_rules (SL-DB-261), schedule_exceptions (SL-DB-262)
+
+Scheduling handles the existing provider schedule routes and owns schedule availability changes. It uses appointment state to prevent changes to a booked schedule and to preserve the existing double-booking rules.
 
 | Operation ID | Method/path                        | Purpose                           |
 | ------------ | ---------------------------------- | --------------------------------- |

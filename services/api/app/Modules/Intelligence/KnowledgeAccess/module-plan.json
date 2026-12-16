@@ -1,0 +1,21 @@
+{
+  "domain": "Intelligence",
+  "module": "KnowledgeAccess",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateKnowledgeSource.php",
+    "Controllers/KnowledgeSourceController.php",
+    "Models/KnowledgeSource.php",
+    "Policies/KnowledgeSourcePolicy.php",
+    "Queries/KnowledgeSourceQuery.php",
+    "Requests/StoreKnowledgeSourceRequest.php",
+    "Resources/KnowledgeSourceResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

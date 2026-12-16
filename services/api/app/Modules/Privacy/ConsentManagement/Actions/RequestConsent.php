@@ -10,6 +10,8 @@ use App\Modules\Privacy\ConsentManagement\Models\Consent;
 use App\Modules\Privacy\ConsentManagement\Requests\GrantConsentRequest;
 use App\Modules\Privacy\ConsentManagement\Services\ConsentHistoryService;
 use App\Modules\Privacy\ConsentManagement\Services\ConsentService;
+use App\Modules\SharedServices\Notifications\Enums\NotificationTemplate;
+use App\Modules\SharedServices\Notifications\Services\NotificationService;
 
 /** A connected provider asks. Nothing is shared until the patient agrees. Call inside a transaction. */
 final class RequestConsent
@@ -18,6 +20,7 @@ final class RequestConsent
         private ConsentService $consents,
         private ProfessionalConnectionQuery $connections,
         private ConsentHistoryService $history,
+        private NotificationService $notifications,
     ) {}
 
     public function handle(GrantConsentRequest $request): Consent
@@ -44,6 +47,7 @@ final class RequestConsent
         ]);
         $consent->scopes()->createMany($request->scopes());
         $this->history->record($consent, $request->actor(), ConsentStatus::Requested);
+        $this->notifications->toPatient($patient->id, NotificationTemplate::ConsentRequested, 'consent', $consent->id);
 
         return $consent;
     }

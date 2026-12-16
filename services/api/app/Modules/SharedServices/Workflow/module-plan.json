@@ -1,0 +1,22 @@
+{
+  "domain": "SharedServices",
+  "module": "Workflow",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateWorkflowInstance.php",
+    "Controllers/WorkflowInstanceController.php",
+    "Models/WorkflowInstance.php",
+    "Models/WorkflowStep.php",
+    "Policies/WorkflowInstancePolicy.php",
+    "Queries/WorkflowInstanceQuery.php",
+    "Requests/StoreWorkflowInstanceRequest.php",
+    "Resources/WorkflowInstanceResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

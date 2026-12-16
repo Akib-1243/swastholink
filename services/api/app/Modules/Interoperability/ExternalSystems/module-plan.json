@@ -1,7 +1,7 @@
 {
   "domain": "Interoperability",
   "module": "ExternalSystems",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/DisableIntegration.php",
     "Actions/RegisterIntegration.php",
@@ -9,6 +9,7 @@
     "Enums/IntegrationStatus.php",
     "Exceptions/IntegrationUnavailableException.php",
     "Listeners/NotifyIntegrationFailure.php",
+    "Models/ExternalSystem.php",
     "Policies/IntegrationPolicy.php",
     "Providers/IntegrationServiceProvider.php",
     "Requests/StoreIntegrationRequest.php",

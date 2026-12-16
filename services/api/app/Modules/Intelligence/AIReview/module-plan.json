@@ -1,0 +1,21 @@
+{
+  "domain": "Intelligence",
+  "module": "AIReview",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateAiReview.php",
+    "Controllers/AiReviewController.php",
+    "Models/AiReview.php",
+    "Policies/AiReviewPolicy.php",
+    "Queries/AiReviewQuery.php",
+    "Requests/StoreAiReviewRequest.php",
+    "Resources/AiReviewResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

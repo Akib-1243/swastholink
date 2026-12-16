@@ -1,0 +1,19 @@
+{
+  "domain": "Diagnostics",
+  "module": "DiagnosticQuality",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Controllers/DiagnosticQualityReviewController.php",
+    "Models/DiagnosticQualityReview.php",
+    "Policies/DiagnosticQualityReviewPolicy.php",
+    "Queries/DiagnosticQualityReviewQuery.php",
+    "Resources/DiagnosticQualityReviewResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

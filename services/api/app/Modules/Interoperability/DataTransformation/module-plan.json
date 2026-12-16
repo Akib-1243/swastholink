@@ -1,8 +1,13 @@
 {
   "domain": "Interoperability",
   "module": "DataTransformation",
-  "publicApiStatus": "planned",
-  "existingPhpFiles": [],
+  "publicApiStatus": "served",
+  "existingPhpFiles": [
+    "Controllers/TransformationController.php",
+    "Models/TransformationOutcome.php",
+    "Resources/TransformationOutcomeResource.php",
+    "Services/FhirBundleImporter.php"
+  ],
   "requiredBeforeActivation": [
     "review implementation and migrations",
     "define request and response contracts",

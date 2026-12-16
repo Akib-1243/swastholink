@@ -1,16 +1,24 @@
 {
   "domain": "HealthcareNetwork",
   "module": "HealthcareOrganizations",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
+    "Actions/CreateProviderProfile.php",
+    "Controllers/OrganizationEnrollmentController.php",
     "Controllers/ProviderProfileController.php",
     "Jobs/CheckProviderAccreditationExpiry.php",
+    "Models/HealthcareOrganization.php",
     "Models/ProviderAccreditation.php",
     "Models/ProviderProfile.php",
     "Policies/ProviderProfilePolicy.php",
     "Providers/ProviderServiceProvider.php",
+    "Queries/HealthcareOrganizationQuery.php",
+    "Queries/ProviderWorkspaceQuery.php",
+    "Requests/SaveProviderProfileRequest.php",
+    "Requests/StoreHealthcareOrganizationRequest.php",
     "Resources/ProviderAccreditationResource.php",
-    "Resources/ProviderProfileResource.php"
+    "Resources/ProviderProfileResource.php",
+    "Services/OrganizationEnrollmentService.php"
   ],
   "requiredBeforeActivation": [
     "review implementation and migrations",

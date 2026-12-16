@@ -1,0 +1,21 @@
+{
+  "domain": "Finance",
+  "module": "Billing",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateBillingAccount.php",
+    "Controllers/BillingAccountController.php",
+    "Models/BillingAccount.php",
+    "Policies/BillingAccountPolicy.php",
+    "Queries/BillingAccountQuery.php",
+    "Requests/StoreBillingAccountRequest.php",
+    "Resources/BillingAccountResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

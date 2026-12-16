@@ -1,0 +1,22 @@
+{
+  "domain": "SupplyChain",
+  "module": "Distribution",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateDistributionOrder.php",
+    "Controllers/DistributionOrderController.php",
+    "Models/DistributionItem.php",
+    "Models/DistributionOrder.php",
+    "Policies/DistributionOrderPolicy.php",
+    "Queries/DistributionOrderQuery.php",
+    "Requests/StoreDistributionOrderRequest.php",
+    "Resources/DistributionOrderResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

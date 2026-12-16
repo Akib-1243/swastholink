@@ -1,0 +1,22 @@
+{
+  "domain": "Governance",
+  "module": "QualityManagement",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateQualityEvent.php",
+    "Controllers/QualityEventController.php",
+    "Models/CorrectiveAction.php",
+    "Models/QualityEvent.php",
+    "Policies/QualityEventPolicy.php",
+    "Queries/QualityEventQuery.php",
+    "Requests/StoreQualityEventRequest.php",
+    "Resources/QualityEventResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

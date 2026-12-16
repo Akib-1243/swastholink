@@ -1,11 +1,20 @@
 import type {
   AllergyContent,
+  CarePlanState,
   ClinicalNoteContent,
+  ConditionContent,
   DiagnosisContent,
   EncounterState,
+  ImmunizationContent,
   ObservationState,
+  ProcedureContent,
+  ReferralState,
 } from "./clinical"
 import type { DiagnosticResultContent } from "./diagnostics"
+import type {
+  MedicationReconciliationState,
+  PrescriptionState,
+} from "./medication"
 import type {
   ClinicalRecordKind,
   ConsentPurpose,
@@ -38,7 +47,13 @@ export type HealthRecord =
   | EncounterRecord
   | ClinicalNoteRecord
   | DiagnosticReportRecord
-  | RecordOf<"prescription", never>
+  | RecordOf<"prescription", PrescriptionState>
+  | RecordOf<"condition", ConditionContent>
+  | RecordOf<"procedure", ProcedureContent>
+  | RecordOf<"immunization", ImmunizationContent>
+  | RecordOf<"care_plan", CarePlanState>
+  | RecordOf<"referral", ReferralState>
+  | RecordOf<"medication_reconciliation", MedicationReconciliationState>
 
 export interface HealthSummarySection<TRecord> {
   /**

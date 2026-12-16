@@ -1,0 +1,24 @@
+{
+  "domain": "Platform",
+  "module": "AccessManagement",
+  "publicApiStatus": "served",
+  "existingPhpFiles": [
+    "Actions/CreateAccessReview.php",
+    "Actions/UpdateAccessReview.php",
+    "Controllers/AccessReviewController.php",
+    "Enums/AccessReviewDecision.php",
+    "Models/AccessReview.php",
+    "Policies/AccessReviewPolicy.php",
+    "Queries/AccessReviewQuery.php",
+    "Requests/StoreAccessReviewRequest.php",
+    "Requests/UpdateAccessReviewRequest.php",
+    "Resources/AccessReviewResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

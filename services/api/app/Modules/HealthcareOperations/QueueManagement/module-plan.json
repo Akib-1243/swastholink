@@ -1,0 +1,22 @@
+{
+  "domain": "HealthcareOperations",
+  "module": "QueueManagement",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateQueueTicket.php",
+    "Controllers/QueueTicketController.php",
+    "Models/CheckInPoint.php",
+    "Models/QueueTicket.php",
+    "Policies/QueueTicketPolicy.php",
+    "Queries/QueueTicketQuery.php",
+    "Requests/StoreQueueTicketRequest.php",
+    "Resources/QueueTicketResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

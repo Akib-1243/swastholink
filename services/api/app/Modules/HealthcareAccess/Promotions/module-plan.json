@@ -1,0 +1,23 @@
+{
+  "domain": "HealthcareAccess",
+  "module": "Promotions",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreatePromotion.php",
+    "Actions/UpdatePromotion.php",
+    "Controllers/PromotionController.php",
+    "Models/Promotion.php",
+    "Policies/PromotionPolicy.php",
+    "Queries/PromotionQuery.php",
+    "Requests/StorePromotionRequest.php",
+    "Requests/UpdatePromotionRequest.php",
+    "Resources/PromotionResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

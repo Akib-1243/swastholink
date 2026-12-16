@@ -1,0 +1,21 @@
+{
+  "domain": "SharedServices",
+  "module": "Communication",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateCommunicationPreference.php",
+    "Controllers/CommunicationPreferenceController.php",
+    "Models/CommunicationPreference.php",
+    "Policies/CommunicationPreferencePolicy.php",
+    "Queries/CommunicationPreferenceQuery.php",
+    "Requests/StoreCommunicationPreferenceRequest.php",
+    "Resources/CommunicationPreferenceResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

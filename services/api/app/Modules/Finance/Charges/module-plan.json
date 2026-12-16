@@ -1,0 +1,21 @@
+{
+  "domain": "Finance",
+  "module": "Charges",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateCharge.php",
+    "Controllers/ChargeController.php",
+    "Models/Charge.php",
+    "Policies/ChargePolicy.php",
+    "Queries/ChargeQuery.php",
+    "Requests/StoreChargeRequest.php",
+    "Resources/ChargeResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

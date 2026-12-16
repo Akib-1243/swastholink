@@ -19,8 +19,8 @@ const json = (p) => JSON.parse(read(p))
 const operations = json("docs/api/registry/business-operations.json")
 const active = operations.filter((o) => o.approval !== "REPLACED")
 
-// Every registered v1.0 page file now exists, so the minimum is the full register.
-// Modules are still added one feature at a time. Neither may lose what exists.
+// Every registered v1.0 page file and module folder now exists, so the minimum is
+// the full register. A folder may still be an empty scaffold.
 test("every page file is registered and none is lost", () => {
   const minimum = {
     web: 30,
@@ -63,7 +63,51 @@ test("modules, operations and tables match the v1.0 registers", () => {
     built.filter((m) => !planned.has(m)),
     []
   )
-  assert.ok(built.length >= 47, `modules were lost: ${built.length}`)
+  assert.deepEqual(
+    [...planned].filter((m) => !built.includes(m)),
+    [],
+    "modules were lost"
+  )
+
+  const servedSection = read("docs/api/API_CONTRACTS.md")
+    .split(/^## Served operations\r?$/m)[1]
+    ?.split(/^## /m, 1)[0]
+  assert.ok(servedSection, "missing served operations section")
+  const operationKey = (method, path) =>
+    `${method} ${path.replace(/\{[^}]+\}/g, "{}")}`
+  const served = new Set(
+    [
+      ...servedSection.matchAll(
+        /\|\s*(GET|POST|PATCH|PUT|DELETE)\s*\|\s*`(\/api\/v1\/[^\x60]+)`/g
+      ),
+    ].map(([, method, path]) => operationKey(method, path))
+  )
+  for (const modulePath of built) {
+    const path = `services/api/app/Modules/${modulePath}`
+    const plan = json(`${path}/module-plan.json`)
+    assert.equal(`${plan.domain}/${plan.module}`, modulePath)
+    assert.deepEqual(
+      [...plan.existingPhpFiles].sort(),
+      files(path)
+        .filter((file) => file.endsWith(".php"))
+        .map((file) => file.slice(path.length + 1))
+        .sort(),
+      `${modulePath} PHP file inventory`
+    )
+    const moduleOperations = active.filter(
+      (row) => `${row.domain}/${row.module}` === modulePath
+    )
+    const servedCount = moduleOperations.filter((row) =>
+      served.has(operationKey(row.method, row.path))
+    ).length
+    const status =
+      servedCount === 0
+        ? "planned"
+        : servedCount === moduleOperations.length
+          ? "served"
+          : "partial"
+    assert.equal(plan.publicApiStatus, status, `${modulePath} route coverage`)
+  }
 
   assert.equal(
     dirs("services/ai/app/features").filter((d) => d !== "__pycache__").length,
@@ -79,7 +123,7 @@ test("modules, operations and tables match the v1.0 registers", () => {
       ),
     ].map((m) => `${m[1]} ${m[2]}`)
   )
-  assert.equal(active.length, 765)
+  assert.equal(active.length, 823)
   assert.deepEqual(
     active
       .map((o) => `${o.method} ${o.path}`)

@@ -1,0 +1,19 @@
+{
+  "domain": "Platform",
+  "module": "Locations",
+  "publicApiStatus": "served",
+  "existingPhpFiles": [
+    "Controllers/LocationController.php",
+    "Models/Location.php",
+    "Policies/LocationPolicy.php",
+    "Queries/LocationQuery.php",
+    "Resources/LocationResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

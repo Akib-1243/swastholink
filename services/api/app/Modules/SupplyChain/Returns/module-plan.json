@@ -1,0 +1,21 @@
+{
+  "domain": "SupplyChain",
+  "module": "Returns",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateStockReturn.php",
+    "Controllers/StockReturnController.php",
+    "Models/StockReturn.php",
+    "Policies/StockReturnPolicy.php",
+    "Queries/StockReturnQuery.php",
+    "Requests/StoreStockReturnRequest.php",
+    "Resources/StockReturnResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

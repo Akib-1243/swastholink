@@ -52,7 +52,7 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 ## Authorization
 
 Implementation boundary: `services/api/app/Modules/Platform/Authorization`.
-Owned table definitions: roles (SL-DB-004), capabilities (SL-DB-005), role_capabilities (SL-DB-006), user_roles (SL-DB-007), membership_roles (SL-DB-011)
+Owned table definitions: roles (SL-DB-004), capabilities (SL-DB-005), role_capabilities (SL-DB-006), user_roles (SL-DB-007), membership_roles (SL-DB-011), break_glass_accesses (SL-DB-245), temporary_access_grants (SL-DB-246)
 
 | Operation ID | Method/path                                                       | Purpose                                |
 | ------------ | ----------------------------------------------------------------- | -------------------------------------- |
@@ -74,9 +74,9 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 ## AccessManagement
 
 Implementation boundary: `services/api/app/Modules/Platform/AccessManagement`.
-Owned table definitions: access_reviews (SL-DB-014), break_glass_accesses (SL-DB-245), temporary_access_grants (SL-DB-246)
+Owned table definitions: access_reviews (SL-DB-014)
 
-Opening and ending emergency or temporary access is served under Authorization. This module adds regular access reviews.
+Opening and ending emergency or temporary access is served under Authorization. This module adds regular access reviews. See [MO-02](../../architecture/ARCHITECTURE_DECISIONS.md#module-ownership-decisions).
 
 | Operation ID | Method/path                                       | Purpose                  |
 | ------------ | ------------------------------------------------- | ------------------------ |
@@ -106,7 +106,9 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 ## Organizations
 
 Implementation boundary: `services/api/app/Modules/Platform/Organizations`.
-Owned table definitions: organizations (SL-DB-008)
+Owned table definitions: organizations (SL-DB-008), departments (SL-DB-090)
+
+See [MO-01](../../architecture/ARCHITECTURE_DECISIONS.md#module-ownership-decisions).
 
 | Operation ID | Method/path                                                            | Purpose                                |
 | ------------ | ---------------------------------------------------------------------- | -------------------------------------- |
@@ -128,7 +130,7 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 ## Memberships
 
 Implementation boundary: `services/api/app/Modules/Platform/Memberships`.
-Owned table definitions: memberships (SL-DB-010)
+Owned table definitions: memberships (SL-DB-010), membership_invitations (SL-DB-251)
 
 | Operation ID | Method/path                                | Purpose                          |
 | ------------ | ------------------------------------------ | -------------------------------- |
@@ -145,7 +147,9 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 ## Invitations
 
 Implementation boundary: `services/api/app/Modules/Platform/Invitations`.
-Owned table definitions: membership_invitations (SL-DB-251)
+Owned table definitions: No own table. Uses membership_invitations (SL-DB-251).
+
+Its operations are built in `Platform/Memberships`. See [MO-03](../../architecture/ARCHITECTURE_DECISIONS.md#module-ownership-decisions).
 
 | Operation ID | Method/path                                        | Purpose                  |
 | ------------ | -------------------------------------------------- | ------------------------ |

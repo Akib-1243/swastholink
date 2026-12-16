@@ -1,0 +1,23 @@
+{
+  "domain": "HealthcareOperations",
+  "module": "EquipmentManagement",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateEquipmentAsset.php",
+    "Actions/UpdateEquipmentAsset.php",
+    "Controllers/EquipmentAssetController.php",
+    "Models/EquipmentAsset.php",
+    "Policies/EquipmentAssetPolicy.php",
+    "Queries/EquipmentAssetQuery.php",
+    "Requests/StoreEquipmentAssetRequest.php",
+    "Requests/UpdateEquipmentAssetRequest.php",
+    "Resources/EquipmentAssetResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

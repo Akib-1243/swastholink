@@ -1,7 +1,7 @@
 {
   "domain": "Clinical",
   "module": "Observations",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/AmendObservation.php",
     "Actions/RecordAssessment.php",

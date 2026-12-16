@@ -1,14 +1,16 @@
 {
   "domain": "Interoperability",
   "module": "Synchronization",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Controllers/SynchronizationController.php",
+    "Enums/SynchronizationStatus.php",
     "Jobs/SynchronizeIntegration.php",
     "Models/Synchronization.php",
     "Models/SynchronizationRun.php",
     "Policies/SynchronizationPolicy.php",
-    "Resources/SynchronizationResource.php"
+    "Resources/SynchronizationResource.php",
+    "Services/SynchronizationService.php"
   ],
   "requiredBeforeActivation": [
     "review implementation and migrations",

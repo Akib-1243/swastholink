@@ -1,70 +1,56 @@
-import { assertIdentifier } from "@swastholink/contracts"
-import type { Transport, TransportRequestOptions } from "../../transport/fetch"
+import type {
+  AmendmentReason,
+  ClinicalCorrection,
+  ClinicalEntryDetails,
+  ClinicalEntryTarget,
+  PrescriptionChange,
+  PrescriptionContent,
+  PrescriptionState,
+} from "@swastholink/contracts"
+import type { Transport } from "../../transport/fetch"
+import { createClinicalEntryEndpoints } from "../clinical/entries"
+import { resourcePath } from "../resource"
 
-// Contract-aligned client; the backend must enforce scope, consent and transitions.
-// Response DTOs remain subject to backend implementation and validation.
 const BASE_PATH = "/api/v1/prescriptions"
 
+type PrescriptionDetails = ClinicalEntryDetails<PrescriptionState>
+
 export function createMedicationPrescriptionsEndpoints(transport: Transport) {
+  const { list, getById } = createClinicalEntryEndpoints<
+    PrescriptionContent,
+    PrescriptionState,
+    PrescriptionChange,
+    { workspaceId?: string }
+  >(transport, BASE_PATH)
+
   return {
-    list<T = unknown>(
-      params: {
-        readonly workspaceId?: string
-        readonly patientId?: string
-        readonly page?: number
-        readonly perPage?: number
-      } = {},
-      options: Omit<TransportRequestOptions<T>, "query"> = {}
-    ): Promise<T> {
-      const page = params.page ?? 1
-      const perPage = params.perPage ?? 20
-      if (
-        !Number.isSafeInteger(page) ||
-        page < 1 ||
-        !Number.isSafeInteger(perPage) ||
-        perPage < 1 ||
-        perPage > 50
-      ) {
-        throw new Error("Invalid pagination")
-      }
-      return transport.get<T>(BASE_PATH, {
-        ...options,
-        query: { ...params, page, perPage },
-      })
+    list,
+    getById,
+
+    create(
+      body: ClinicalEntryTarget & PrescriptionContent
+    ): Promise<PrescriptionDetails> {
+      return transport.post<PrescriptionDetails>(BASE_PATH, { body })
     },
-    getById<T = unknown>(
+
+    /** The lines cannot change once a pharmacy or the clinic has used them. */
+    amend(
       id: string,
-      options: TransportRequestOptions<T> = {}
-    ): Promise<T> {
-      return transport.get<T>(
-        `${BASE_PATH}/${encodeURIComponent(assertIdentifier(id))}`,
-        options
+      body: ClinicalCorrection<PrescriptionChange>
+    ): Promise<PrescriptionDetails> {
+      return transport.post<PrescriptionDetails>(
+        `${resourcePath(BASE_PATH, id)}/amendments`,
+        { body }
       )
     },
-    create<TResponse = unknown, TInput = Readonly<Record<string, unknown>>>(
-      payload: TInput,
-      options: Omit<TransportRequestOptions<TResponse>, "body"> = {}
-    ): Promise<TResponse> {
-      return transport.post<TResponse>(BASE_PATH, { ...options, body: payload })
-    },
-    amend<TResponse = unknown, TInput = Readonly<Record<string, unknown>>>(
+
+    cancel(
       id: string,
-      payload: TInput,
-      options: Omit<TransportRequestOptions<TResponse>, "body"> = {}
-    ): Promise<TResponse> {
-      return transport.post<TResponse>(
-        `${BASE_PATH}/${encodeURIComponent(assertIdentifier(id))}/amendments`,
-        { ...options, body: payload }
-      )
-    },
-    cancel<TResponse = unknown, TInput = Readonly<Record<string, unknown>>>(
-      id: string,
-      payload: TInput,
-      options: Omit<TransportRequestOptions<TResponse>, "body"> = {}
-    ): Promise<TResponse> {
-      return transport.post<TResponse>(
-        `${BASE_PATH}/${encodeURIComponent(assertIdentifier(id))}/cancel`,
-        { ...options, body: payload }
+      body: { version: number; reasonCode: AmendmentReason }
+    ): Promise<PrescriptionDetails> {
+      return transport.post<PrescriptionDetails>(
+        `${resourcePath(BASE_PATH, id)}/cancel`,
+        { body: { ...body, cancelled: true } }
       )
     },
   }

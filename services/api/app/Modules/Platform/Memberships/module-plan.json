@@ -1,13 +1,15 @@
 {
   "domain": "Platform",
   "module": "Memberships",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/AcceptOrganizationInvitation.php",
     "Actions/InviteOrganizationMember.php",
     "Actions/RemoveOrganizationMember.php",
     "Actions/SuspendOrganizationMembership.php",
+    "Controllers/InvitationController.php",
     "Controllers/MembershipController.php",
+    "Enums/InvitationStatus.php",
     "Enums/MembershipStatus.php",
     "Events/OrganizationMemberAdded.php",
     "Events/OrganizationMemberRemoved.php",
@@ -20,7 +22,11 @@
     "Policies/MembershipPolicy.php",
     "Queries/OrganizationMembershipQuery.php",
     "Requests/InviteMemberRequest.php",
+    "Requests/StoreMembershipRequest.php",
+    "Resources/InvitationResource.php",
     "Resources/MembershipResource.php",
+    "Services/InvitationService.php",
+    "Services/MembershipAccess.php",
     "Services/OrganizationMembershipService.php"
   ],
   "requiredBeforeActivation": [

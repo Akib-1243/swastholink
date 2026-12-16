@@ -1,0 +1,21 @@
+{
+  "domain": "Diagnostics",
+  "module": "Laboratory",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateLaboratoryWorkItem.php",
+    "Controllers/LaboratoryWorkItemController.php",
+    "Models/LaboratoryWorkItem.php",
+    "Policies/LaboratoryWorkItemPolicy.php",
+    "Queries/LaboratoryWorkItemQuery.php",
+    "Requests/StoreLaboratoryWorkItemRequest.php",
+    "Resources/LaboratoryWorkItemResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

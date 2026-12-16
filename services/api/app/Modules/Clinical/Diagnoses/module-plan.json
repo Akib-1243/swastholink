@@ -1,7 +1,7 @@
 {
   "domain": "Clinical",
   "module": "Diagnoses",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/RecordDiagnosis.php",
     "Controllers/DiagnosisController.php",

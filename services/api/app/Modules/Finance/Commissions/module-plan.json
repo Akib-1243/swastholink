@@ -1,0 +1,21 @@
+{
+  "domain": "Finance",
+  "module": "Commissions",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateCommission.php",
+    "Controllers/CommissionController.php",
+    "Models/Commission.php",
+    "Policies/CommissionPolicy.php",
+    "Queries/CommissionQuery.php",
+    "Requests/StoreCommissionRequest.php",
+    "Resources/CommissionResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

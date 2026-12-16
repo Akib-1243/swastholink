@@ -1,0 +1,21 @@
+{
+  "domain": "Governance",
+  "module": "Assurance",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateAssuranceReview.php",
+    "Controllers/AssuranceReviewController.php",
+    "Models/AssuranceReview.php",
+    "Policies/AssuranceReviewPolicy.php",
+    "Queries/AssuranceReviewQuery.php",
+    "Requests/StoreAssuranceReviewRequest.php",
+    "Resources/AssuranceReviewResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "domain": "Platform",
+  "module": "MasterData",
+  "publicApiStatus": "served",
+  "existingPhpFiles": [
+    "Controllers/MasterDataEntryController.php",
+    "Models/AdministrativeArea.php",
+    "Models/MasterDataEntry.php",
+    "Policies/MasterDataEntryPolicy.php",
+    "Queries/MasterDataEntryQuery.php",
+    "Resources/MasterDataEntryResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

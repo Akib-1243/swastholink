@@ -1,7 +1,7 @@
 {
   "domain": "HealthcareAccess",
   "module": "ServiceCatalog",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/PublishHealthcareService.php",
     "Actions/UnpublishHealthcareService.php",

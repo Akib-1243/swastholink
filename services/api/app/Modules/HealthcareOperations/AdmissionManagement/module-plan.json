@@ -1,0 +1,21 @@
+{
+  "domain": "HealthcareOperations",
+  "module": "AdmissionManagement",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateAdmissionRequest.php",
+    "Controllers/AdmissionRequestController.php",
+    "Models/AdmissionRequest.php",
+    "Policies/AdmissionRequestPolicy.php",
+    "Queries/AdmissionRequestQuery.php",
+    "Requests/StoreAdmissionRequestRequest.php",
+    "Resources/AdmissionRequestResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "domain": "Finance",
+  "module": "Estimates",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateEstimate.php",
+    "Controllers/EstimateController.php",
+    "Models/Estimate.php",
+    "Models/EstimateItem.php",
+    "Policies/EstimatePolicy.php",
+    "Queries/EstimateQuery.php",
+    "Requests/StoreEstimateRequest.php",
+    "Resources/EstimateResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

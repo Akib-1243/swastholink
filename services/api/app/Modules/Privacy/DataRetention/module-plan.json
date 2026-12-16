@@ -1,0 +1,23 @@
+{
+  "domain": "Privacy",
+  "module": "DataRetention",
+  "publicApiStatus": "served",
+  "existingPhpFiles": [
+    "Actions/ReviewRetentionRule.php",
+    "Controllers/RetentionRuleController.php",
+    "Enums/RetentionStatus.php",
+    "Models/LegalHold.php",
+    "Models/RetentionRule.php",
+    "Policies/RetentionRulePolicy.php",
+    "Queries/RetentionRuleQuery.php",
+    "Requests/ReviewRetentionRuleRequest.php",
+    "Resources/RetentionRuleResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

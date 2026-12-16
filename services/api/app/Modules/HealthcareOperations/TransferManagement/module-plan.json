@@ -1,0 +1,21 @@
+{
+  "domain": "HealthcareOperations",
+  "module": "TransferManagement",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreatePatientTransfer.php",
+    "Controllers/PatientTransferController.php",
+    "Models/PatientTransfer.php",
+    "Policies/PatientTransferPolicy.php",
+    "Queries/PatientTransferQuery.php",
+    "Requests/StorePatientTransferRequest.php",
+    "Resources/PatientTransferResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

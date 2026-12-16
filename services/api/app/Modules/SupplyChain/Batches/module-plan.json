@@ -1,0 +1,21 @@
+{
+  "domain": "SupplyChain",
+  "module": "Batches",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateProductBatch.php",
+    "Controllers/ProductBatchController.php",
+    "Models/ProductBatch.php",
+    "Policies/ProductBatchPolicy.php",
+    "Queries/ProductBatchQuery.php",
+    "Requests/StoreProductBatchRequest.php",
+    "Resources/ProductBatchResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

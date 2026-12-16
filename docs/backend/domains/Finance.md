@@ -153,7 +153,9 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 ## Receivables
 
 Implementation boundary: `services/api/app/Modules/Finance/Receivables`.
-Owned table definitions: No own table. Read from invoices (SL-DB-140) and payments (SL-DB-142). Creating a receivable issues a draft invoice with its due date.
+Owned table definitions: No own table. Read from invoices (SL-DB-140) and payments (SL-DB-142).
+
+A read view. SL-API-480 is under review. See [MO-06](../../architecture/ARCHITECTURE_DECISIONS.md#module-ownership-decisions).
 
 | Operation ID | Method/path                            | Purpose                          |
 | ------------ | -------------------------------------- | -------------------------------- |

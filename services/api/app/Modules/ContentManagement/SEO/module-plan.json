@@ -1,0 +1,23 @@
+{
+  "domain": "ContentManagement",
+  "module": "SEO",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateSeoMetadata.php",
+    "Actions/UpdateSeoMetadata.php",
+    "Controllers/SeoMetadataController.php",
+    "Models/SeoMetadata.php",
+    "Policies/SeoMetadataPolicy.php",
+    "Queries/SeoMetadataQuery.php",
+    "Requests/StoreSeoMetadataRequest.php",
+    "Requests/UpdateSeoMetadataRequest.php",
+    "Resources/SeoMetadataResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "domain": "PersonalHealth",
   "module": "HealthTimeline",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/RecordHealthGoal.php",
     "Actions/RecordHealthMeasurement.php",
@@ -20,6 +20,7 @@
     "Policies/HealthRecordPolicy.php",
     "Policies/MedicalHistoryPolicy.php",
     "Queries/HealthTimelineQuery.php",
+    "Requests/HealthTimelineRequest.php",
     "Resources/FamilyHistoryResource.php",
     "Resources/HealthRecordResource.php",
     "Resources/MedicalHistoryResource.php",

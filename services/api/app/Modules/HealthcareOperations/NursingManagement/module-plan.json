@@ -1,0 +1,21 @@
+{
+  "domain": "HealthcareOperations",
+  "module": "NursingManagement",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateNursingNote.php",
+    "Controllers/NursingNoteController.php",
+    "Models/NursingNote.php",
+    "Policies/NursingNotePolicy.php",
+    "Queries/NursingNoteQuery.php",
+    "Requests/StoreNursingNoteRequest.php",
+    "Resources/NursingNoteResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

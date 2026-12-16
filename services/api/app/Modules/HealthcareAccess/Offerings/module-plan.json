@@ -1,0 +1,22 @@
+{
+  "domain": "HealthcareAccess",
+  "module": "Offerings",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateOffering.php",
+    "Actions/UpdateOffering.php",
+    "Controllers/OfferingController.php",
+    "Policies/OfferingPolicy.php",
+    "Queries/OfferingQuery.php",
+    "Requests/StoreOfferingRequest.php",
+    "Requests/UpdateOfferingRequest.php",
+    "Resources/OfferingResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

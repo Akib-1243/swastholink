@@ -1,0 +1,23 @@
+{
+  "domain": "Intelligence",
+  "module": "AISettings",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateAiSetting.php",
+    "Actions/UpdateAiSetting.php",
+    "Controllers/AiSettingController.php",
+    "Models/AiSetting.php",
+    "Policies/AiSettingPolicy.php",
+    "Queries/AiSettingQuery.php",
+    "Requests/StoreAiSettingRequest.php",
+    "Requests/UpdateAiSettingRequest.php",
+    "Resources/AiSettingResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

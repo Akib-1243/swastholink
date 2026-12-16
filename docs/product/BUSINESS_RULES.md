@@ -44,14 +44,15 @@ One canonical identity; participation is not role; membership is not consent. Ev
 | mfa_recovery_codes      | Authentication   | Each code works once.                                                                                                              |
 | legacy_user_ids         | Identity         | Lookup from old numeric user IDs to UUIDs, so audit history recorded before the change can still be checked. Not a business table. |
 | audit_checkpoints       | Audit            | A daily seal over the audit list, to detect changes. `format` tells how the seal was calculated.                                   |
-| break_glass_accesses    | AccessManagement | Records an emergency claim. It opens nothing until a clinical policy is approved.                                                  |
-| temporary_access_grants | AccessManagement | A short, recorded permission for one staff member.                                                                                 |
+| break_glass_accesses    | Authorization    | Records an emergency claim. It opens nothing until a clinical policy is approved.                                                  |
+| temporary_access_grants | Authorization    | A short, recorded permission for one staff member.                                                                                 |
 | devices                 | Security         | Signed-in devices the person can review and remove.                                                                                |
 | idempotency_keys        | Configuration    | Stops a repeated request from doing its work twice.                                                                                |
 | feature_flags           | Configuration    | Unique (flag_key, workspace_id), empty values count as equal.                                                                      |
 | maintenance_windows     | Configuration    | ends_at > starts_at.                                                                                                               |
-| membership_invitations  | Invitations      | Only a digest of the invitation code and the recipient is stored.                                                                  |
+| membership_invitations  | Memberships      | Only a digest of the invitation code and the recipient is stored.                                                                  |
 | administrative_areas    | MasterData       | Divisions, districts and upazilas from the national code list. Used by patients, facilities, coverage and emergency requests.      |
+| departments             | Organizations    | Belongs to an organization and, when known, one facility.                                                                          |
 
 ### HealthcareNetwork
 
@@ -65,7 +66,7 @@ One canonical identity; participation is not role; membership is not consent. Ev
 | healthcare_facilities     | HealthcareFacilities    | unique healthcare_organization_id,slug; index district.                                                                                        |
 | specialties               | Specialties             | unique code and slug.                                                                                                                          |
 | professional_specialties  | Specialties             | unique pair.                                                                                                                                   |
-| professional_affiliations | Professionals           | unique active professional/workspace/facility; validate ownership.                                                                             |
+| professional_affiliations | ProfessionalPractice    | unique active professional/workspace/facility; validate ownership.                                                                             |
 | patient_connections       | PatientConnections      | exactly one recipient; partial unique active/requested recipient pair; no implied record permission.                                           |
 | professional_scopes       | ProfessionalScopes      | Prescribing, reporting and operating each need an approved scope.                                                                              |
 | professions               | Professions             | `regulator_code` names the body that licenses the profession, for example BMDC.                                                                |
@@ -167,7 +168,6 @@ One canonical identity; participation is not role; membership is not consent. Ev
 | Table                  | Module                  | Schema constraint to enforce                                                                                                                                                              |
 | ---------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | institutional_profiles | InstitutionalManagement | Unique (institution_code); Unique (organization_id); licensed_beds >= 0.                                                                                                                  |
-| departments            | DepartmentManagement    | Belongs to an organization and, when known, one facility.                                                                                                                                 |
 | outpatient_visits      | OutpatientManagement    | Unique (encounter_id).                                                                                                                                                                    |
 | inpatient_stays        | InpatientManagement     | Unique (workspace_id, admission_number); Unique (patient_id, workspace_id) when status = 'admitted'; discharged_at >= admitted_at; (status = 'discharged') = (discharged_at is not null). |
 | admission_requests     | AdmissionManagement     | Unique (stay_id) when stay_id IS NOT NULL; (status = 'admitted') = (stay_id is not null).                                                                                                 |

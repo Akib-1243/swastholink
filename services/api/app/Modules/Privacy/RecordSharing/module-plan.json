@@ -1,8 +1,18 @@
 {
   "domain": "Privacy",
   "module": "RecordSharing",
-  "publicApiStatus": "planned",
-  "existingPhpFiles": [],
+  "publicApiStatus": "served",
+  "existingPhpFiles": [
+    "Actions/CreateShareLink.php",
+    "Actions/RevokeShareLink.php",
+    "Controllers/ShareLinkController.php",
+    "Enums/ShareLinkStatus.php",
+    "Models/ShareLink.php",
+    "Models/ShareLinkRecord.php",
+    "Queries/ShareLinkQuery.php",
+    "Requests/StoreShareLinkRequest.php",
+    "Resources/ShareLinkResource.php"
+  ],
   "requiredBeforeActivation": [
     "review implementation and migrations",
     "define request and response contracts",

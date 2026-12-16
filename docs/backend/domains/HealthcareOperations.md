@@ -19,7 +19,9 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 ## DepartmentManagement
 
 Implementation boundary: `services/api/app/Modules/HealthcareOperations/DepartmentManagement`.
-Owned table definitions: departments (SL-DB-090)
+Owned table definitions: No own table. Uses departments (SL-DB-090).
+
+`Platform/Organizations` writes the table. See [MO-01](../../architecture/ARCHITECTURE_DECISIONS.md#module-ownership-decisions).
 
 | Operation ID | Method/path                                                          | Purpose                |
 | ------------ | -------------------------------------------------------------------- | ---------------------- |

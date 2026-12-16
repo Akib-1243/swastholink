@@ -1,0 +1,21 @@
+{
+  "domain": "Governance",
+  "module": "AIGovernance",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateAiGovernanceReview.php",
+    "Controllers/AiGovernanceReviewController.php",
+    "Models/AiGovernanceReview.php",
+    "Policies/AiGovernanceReviewPolicy.php",
+    "Queries/AiGovernanceReviewQuery.php",
+    "Requests/StoreAiGovernanceReviewRequest.php",
+    "Resources/AiGovernanceReviewResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

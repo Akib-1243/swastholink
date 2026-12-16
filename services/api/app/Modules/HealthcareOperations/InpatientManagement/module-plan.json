@@ -1,0 +1,21 @@
+{
+  "domain": "HealthcareOperations",
+  "module": "InpatientManagement",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateInpatientStay.php",
+    "Controllers/InpatientStayController.php",
+    "Models/InpatientStay.php",
+    "Policies/InpatientStayPolicy.php",
+    "Queries/InpatientStayQuery.php",
+    "Requests/StoreInpatientStayRequest.php",
+    "Resources/InpatientStayResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

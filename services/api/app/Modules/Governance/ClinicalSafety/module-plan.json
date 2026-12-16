@@ -1,0 +1,21 @@
+{
+  "domain": "Governance",
+  "module": "ClinicalSafety",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateClinicalSafetyCase.php",
+    "Controllers/ClinicalSafetyCaseController.php",
+    "Models/ClinicalSafetyCase.php",
+    "Policies/ClinicalSafetyCasePolicy.php",
+    "Queries/ClinicalSafetyCaseQuery.php",
+    "Requests/StoreClinicalSafetyCaseRequest.php",
+    "Resources/ClinicalSafetyCaseResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

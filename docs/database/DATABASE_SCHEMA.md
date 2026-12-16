@@ -8,8 +8,8 @@
 | State                                   |  Tables |
 | --------------------------------------- | ------: |
 | In the code today, no structural change |      27 |
-| In the code today, changes designed     |      27 |
-| Designed, no migration yet              |     222 |
+| In the code today, changes designed     |      28 |
+| Designed, no migration yet              |     221 |
 | **Total**                               | **276** |
 
 ## Source baseline
@@ -113,14 +113,14 @@ Full AI feature persistence map: agents/operational intelligence/population heal
 
 | Domain               | Modules |  Tables |
 | -------------------- | ------: | ------: |
-| Platform             |      15 |      28 |
+| Platform             |      15 |      29 |
 | HealthcareNetwork    |      14 |      18 |
 | PersonalHealth       |       8 |       6 |
 | Clinical             |      13 |      13 |
 | CareDelivery         |      18 |      21 |
 | Diagnostics          |       9 |      12 |
 | MedicationManagement |       7 |       9 |
-| HealthcareOperations |      18 |      23 |
+| HealthcareOperations |      18 |      22 |
 | MedicalResponse      |      13 |      13 |
 | HealthcareAccess     |      12 |      14 |
 | Finance              |      20 |      26 |
@@ -181,23 +181,23 @@ Tables are in domain order, not build order.
 
 ### Platform
 
-| Module           | Tables                                                                           |
-| ---------------- | -------------------------------------------------------------------------------- |
-| Identity         | `users`, `legacy_user_ids`                                                       |
-| Authentication   | `account_tokens`, `mfa_methods`, `mfa_recovery_codes`                            |
-| Authorization    | `roles`, `capabilities`, `role_capabilities`, `user_roles`, `membership_roles`   |
-| AccessManagement | `access_reviews`, `break_glass_accesses`, `temporary_access_grants`              |
-| Participation    | read from `patients`, `professionals` and `memberships`                          |
-| Organizations    | `organizations`                                                                  |
-| Memberships      | `memberships`                                                                    |
-| Invitations      | `membership_invitations`                                                         |
-| Workspaces       | `workspaces`                                                                     |
-| Locations        | `locations`                                                                      |
-| Configuration    | `workspace_settings`, `idempotency_keys`, `feature_flags`, `maintenance_windows` |
-| MasterData       | `master_data_entries`, `administrative_areas`                                    |
-| Verification     | `verification_requests`                                                          |
-| Security         | `devices`, and `audit_events` for security activity                              |
-| Audit            | `audit_events`, `audit_checkpoints`                                              |
+| Module           | Tables                                                                                                                            |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Identity         | `users`, `legacy_user_ids`                                                                                                        |
+| Authentication   | `account_tokens`, `mfa_methods`, `mfa_recovery_codes`                                                                             |
+| Authorization    | `roles`, `capabilities`, `role_capabilities`, `user_roles`, `membership_roles`, `break_glass_accesses`, `temporary_access_grants` |
+| AccessManagement | `access_reviews`                                                                                                                  |
+| Participation    | read from `patients`, `professionals` and `memberships`                                                                           |
+| Organizations    | `organizations`, `departments`                                                                                                    |
+| Memberships      | `memberships`, `membership_invitations`                                                                                           |
+| Invitations      | Uses `membership_invitations`; stores nothing of its own                                                                          |
+| Workspaces       | `workspaces`                                                                                                                      |
+| Locations        | `locations`                                                                                                                       |
+| Configuration    | `workspace_settings`, `idempotency_keys`, `feature_flags`, `maintenance_windows`                                                  |
+| MasterData       | `master_data_entries`, `administrative_areas`                                                                                     |
+| Verification     | `verification_requests`                                                                                                           |
+| Security         | `devices`, and `audit_events` for security activity                                                                               |
+| Audit            | `audit_events`, `audit_checkpoints`                                                                                               |
 
 #### `users` — Identity
 
@@ -551,7 +551,7 @@ State: in the code today, changes designed. A daily seal over the audit list, to
 - Primary key (day)
 - Append only: the database refuses changes and deletion
 
-#### `break_glass_accesses` — AccessManagement
+#### `break_glass_accesses` — Authorization
 
 State: in the code today, changes designed. Records an emergency claim. It opens nothing until a clinical policy is approved.
 
@@ -569,7 +569,7 @@ State: in the code today, changes designed. Records an emergency claim. It opens
 
 - Index: (user_id, expires_at), (workspace_id, created_at)
 
-#### `temporary_access_grants` — AccessManagement
+#### `temporary_access_grants` — Authorization
 
 State: in the code today, changes designed. A short, recorded permission for one staff member.
 
@@ -662,7 +662,7 @@ State: designed, no migration yet.
 - Check: `ends_at > starts_at`
 - Index: (created_by)
 
-#### `membership_invitations` — Invitations
+#### `membership_invitations` — Memberships
 
 State: in the code today, changes designed. Only a digest of the invitation code and the recipient is stored.
 
@@ -702,6 +702,23 @@ State: designed, no migration yet. Divisions, districts and upazilas from the na
 - Unique (level, code)
 - Check: `(level = 'division') = (parent_id IS NULL)`
 
+#### `departments` — Organizations
+
+State: in the code today, changes designed. Belongs to an organization and, when known, one facility.
+
+| Column            | Type           | Nullable | Reference / rule                                |
+| ----------------- | -------------- | -------- | ----------------------------------------------- |
+| `organization_id` | `uuid`         | No       | FK → `organizations.id`                         |
+| `name`            | `varchar(150)` | No       | —                                               |
+| `code`            | `varchar(32)`  | No       | —                                               |
+| `status`          | `varchar(32)`  | No       | Allowed: `active`, `inactive`; Default `active` |
+| `facility_id`     | `uuid`         | Yes      | FK → `healthcare_facilities.id`; New column     |
+
+**Constraints / indexes:**
+
+- Unique (organization_id, code)
+- Index: (facility_id)
+
 ### HealthcareNetwork
 
 | Module                  | Tables                                                                                              |
@@ -709,7 +726,7 @@ State: designed, no migration yet. Divisions, districts and upazilas from the na
 | Patients                | `patients`, `patient_identifiers`, `patient_addresses`, `patient_contacts`, `patient_registrations` |
 | PatientRelationships    | `patient_relationships`                                                                             |
 | PatientConnections      | `patient_connections`                                                                               |
-| Professionals           | `professionals`, `professional_affiliations`                                                        |
+| Professionals           | `professionals`; reads `professional_affiliations`                                                  |
 | ProfessionalCredentials | `professional_credentials`                                                                          |
 | ProfessionalPractice    | `professional_affiliations`                                                                         |
 | ProfessionalScopes      | `professional_scopes`                                                                               |
@@ -895,7 +912,7 @@ State: in the code today. Links a professional to a specialty.
 - Primary key (professional_id, specialty_id)
 - Index: (specialty_id)
 
-#### `professional_affiliations` — Professionals
+#### `professional_affiliations` — ProfessionalPractice
 
 State: designed, no migration yet. The facility and department must belong to the workspace's organization (service rule).
 
@@ -2462,7 +2479,7 @@ State: designed, no migration yet.
 | Module                  | Tables                                                |
 | ----------------------- | ----------------------------------------------------- |
 | InstitutionalManagement | `institutional_profiles`                              |
-| DepartmentManagement    | `departments`                                         |
+| DepartmentManagement    | Uses `departments`; stores nothing of its own         |
 | OutpatientManagement    | `outpatient_visits`                                   |
 | InpatientManagement     | `inpatient_stays`                                     |
 | AdmissionManagement     | `admission_requests`                                  |
@@ -2499,23 +2516,6 @@ State: designed, no migration yet.
 - Unique (institution_code)
 - Unique (organization_id)
 - Check: `licensed_beds >= 0`
-
-#### `departments` — DepartmentManagement
-
-State: in the code today, changes designed. Belongs to an organization and, when known, one facility.
-
-| Column            | Type           | Nullable | Reference / rule                                |
-| ----------------- | -------------- | -------- | ----------------------------------------------- |
-| `organization_id` | `uuid`         | No       | FK → `organizations.id`                         |
-| `name`            | `varchar(150)` | No       | —                                               |
-| `code`            | `varchar(32)`  | No       | —                                               |
-| `status`          | `varchar(32)`  | No       | Allowed: `active`, `inactive`; Default `active` |
-| `facility_id`     | `uuid`         | Yes      | FK → `healthcare_facilities.id`; New column     |
-
-**Constraints / indexes:**
-
-- Unique (organization_id, code)
-- Index: (facility_id)
 
 #### `outpatient_visits` — OutpatientManagement
 
@@ -5900,11 +5900,11 @@ State: designed, no migration yet. Security messages cannot be turned off.
 
 #### `notifications` — Notifications
 
-State: designed, no migration yet. The text is built from the template when shown, so no health detail is stored here.
+State: in the code today, changes designed. The text is built from the template when shown, so no health detail is stored here.
 
 | Column         | Type           | Nullable | Reference / rule                                                          |
 | -------------- | -------------- | -------- | ------------------------------------------------------------------------- |
-| `user_id`      | `uuid`         | No       | FK → `users.id`                                                           |
+| `user_id`      | `uuid`         | No       | FK → `users.id`; Changes from bigint                                      |
 | `category`     | `varchar(16)`  | No       | Allowed: `appointments`, `results`, `billing`, `care`, `security`, `news` |
 | `template_key` | `varchar(100)` | No       | —                                                                         |
 | `subject_type` | `varchar(64)`  | Yes      | —                                                                         |

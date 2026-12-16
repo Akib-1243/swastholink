@@ -9,6 +9,8 @@ use App\Modules\Privacy\ConsentManagement\Models\Consent;
 use App\Modules\Privacy\ConsentManagement\Requests\GrantConsentRequest;
 use App\Modules\Privacy\ConsentManagement\Services\ConsentHistoryService;
 use App\Modules\Privacy\ConsentManagement\Services\ConsentService;
+use App\Modules\SharedServices\Notifications\Enums\NotificationTemplate;
+use App\Modules\SharedServices\Notifications\Services\NotificationService;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -19,7 +21,11 @@ use Illuminate\Validation\ValidationException;
  */
 final class GrantConsent
 {
-    public function __construct(private ConsentService $consents, private ConsentHistoryService $history) {}
+    public function __construct(
+        private ConsentService $consents,
+        private ConsentHistoryService $history,
+        private NotificationService $notifications,
+    ) {}
 
     public function handle(GrantConsentRequest $request): Consent
     {
@@ -45,6 +51,9 @@ final class GrantConsent
         }
         $consent->scopes()->createMany($request->scopes());
         $this->history->record($consent, $actor, ConsentStatus::Active);
+        if ($requestId !== null) {
+            $this->notifications->toUser($consent->requested_by, NotificationTemplate::ConsentGranted, 'consent', $consent->id);
+        }
 
         return $consent;
     }

@@ -1,0 +1,20 @@
+{
+  "domain": "Diagnostics",
+  "module": "DiagnosticReports",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateDiagnosticReport.php",
+    "Controllers/DiagnosticReportController.php",
+    "Policies/DiagnosticReportPolicy.php",
+    "Queries/DiagnosticReportQuery.php",
+    "Requests/StoreDiagnosticReportRequest.php",
+    "Resources/DiagnosticReportResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

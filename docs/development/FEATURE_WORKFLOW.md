@@ -27,14 +27,14 @@ Paths below are inside `apps/portal/src/app/(patient)/` and `services/api/app/Mo
 | 5   | Family access                                 | `HealthcareNetwork/PatientRelationships`, `PersonalHealth/FamilyHealth`                                | 059–062, 122–125                        | No                                              | `family/members`, `family/add`, `family/access`                                                |
 | 6   | Appointments                                  | `CareDelivery/Scheduling`, `CareDelivery/Appointments`                                                 | 175–185                                 | Yes, for providers only; `slots` is not served  | `appointments/*`, plus provider `w/[workspaceId]/appointments/*`                               |
 | 7   | Consultation and prescriptions                | `CareDelivery/Consultations`, `Clinical/Encounters`, `MedicationManagement/Prescriptions`              | 186–189, 130–134, 267–271               | Encounters and prescriptions; not consultations | `consultations/*`, `health/prescriptions/*`, plus the provider clinical and prescription pages |
-| 8   | Notifications                                 | `SharedServices/Notifications`                                                                         | 704–706                                 | No                                              | `notifications`, `settings/notifications`                                                      |
+| 8   | Notifications                                 | `SharedServices/Notifications`                                                                         | 704–706                                 | Yes                                             | `notifications`, `settings/notifications`                                                      |
 | 9   | AI extraction                                 | `SharedServices/DocumentManagement`, then `services/ai/app/features/extraction`                        | 710–714, then the intelligence registry | No                                              | `documents/*`                                                                                  |
 
-The notification module folder is planned but not created yet. Its two portal pages exist but show only a heading.
+The notification API is served. The notification pages exist but show only a heading.
 
 Split the feature into slices. One slice is one user action that works from the page to the database, such as "view my profile", then "edit my profile". Aim for one to three days and one pull request per slice. Never split a slice into a backend half and a frontend half.
 
-Family access follows consent because it lets one person act for another. Before its contract is agreed, decide how the two modules divide the work: `patient-relationships` and `family-members` now plan very similar operations, and `FamilyHealth` has no table of its own. Also decide who may act for a child or another adult, and how that right ends.
+Family access follows consent because it lets one person act for another. `PatientRelationships` owns the data and `FamilyHealth` is the patient's view of it ([MO-07](../architecture/ARCHITECTURE_DECISIONS.md#module-ownership-decisions)). Before the contract is agreed, decide who may act for a child or another adult, and how that right ends.
 
 Two rules apply from feature 1:
 

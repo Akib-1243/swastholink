@@ -1,7 +1,7 @@
 {
   "domain": "CareDelivery",
   "module": "Appointments",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/BookAppointment.php",
     "Actions/CancelAppointment.php",
@@ -29,7 +29,8 @@
     "Requests/StoreAppointmentRequest.php",
     "Requests/UpdateAppointmentRequest.php",
     "Resources/AppointmentResource.php",
-    "Services/AppointmentConflictService.php"
+    "Services/AppointmentConflictService.php",
+    "Services/ProviderCare.php"
   ],
   "requiredBeforeActivation": [
     "review implementation and migrations",

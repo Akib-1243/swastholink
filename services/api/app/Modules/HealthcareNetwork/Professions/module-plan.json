@@ -1,0 +1,23 @@
+{
+  "domain": "HealthcareNetwork",
+  "module": "Professions",
+  "publicApiStatus": "served",
+  "existingPhpFiles": [
+    "Actions/CreateProfession.php",
+    "Actions/UpdateProfession.php",
+    "Controllers/ProfessionController.php",
+    "Models/Profession.php",
+    "Policies/ProfessionPolicy.php",
+    "Queries/ProfessionQuery.php",
+    "Requests/StoreProfessionRequest.php",
+    "Requests/UpdateProfessionRequest.php",
+    "Resources/ProfessionResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

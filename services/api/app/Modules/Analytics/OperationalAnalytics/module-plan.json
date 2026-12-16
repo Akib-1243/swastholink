@@ -1,0 +1,18 @@
+{
+  "domain": "Analytics",
+  "module": "OperationalAnalytics",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Controllers/OperationalAnalyticsController.php",
+    "Policies/OperationalAnalyticsPolicy.php",
+    "Queries/OperationalAnalyticsQuery.php",
+    "Resources/OperationalAnalyticsResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "domain": "Platform",
+  "module": "Configuration",
+  "publicApiStatus": "served",
+  "existingPhpFiles": [
+    "Actions/CreateWorkspaceSetting.php",
+    "Actions/UpdateWorkspaceSetting.php",
+    "Controllers/WorkspaceSettingController.php",
+    "Enums/WorkspaceSettingKey.php",
+    "Models/FeatureFlag.php",
+    "Models/MaintenanceWindow.php",
+    "Models/WorkspaceSetting.php",
+    "Policies/WorkspaceSettingPolicy.php",
+    "Queries/WorkspaceSettingQuery.php",
+    "Requests/StoreWorkspaceSettingRequest.php",
+    "Requests/UpdateWorkspaceSettingRequest.php",
+    "Resources/WorkspaceSettingResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}
