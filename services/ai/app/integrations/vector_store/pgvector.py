@@ -6,8 +6,9 @@ wire a locked PostgreSQL driver and a restricted role before enabling retrieval.
 """
 
 import math
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Any, Sequence
+from typing import Any
 from uuid import UUID
 
 

@@ -988,9 +988,25 @@ All 18 operations use the task-specific typed envelope, service authorization, b
 
 The input includes separately documented supporting identity, workspace and verification operations. Preserve these contracts when reconciling with actual registered routes; the 53 that were missing are now registered as SL-API-727 to SL-API-779. Health checks and the CSRF token are not business operations, so they are not counted. 14 planned operations that repeated a served one are [marked as replaced](ROUTE_REGISTRY.md#replaced-operations). The root API_INVENTORY.md cited in the original archive was not supplied. See [source evidence](../verification/SOURCE_EVIDENCE.md).
 
+### Private patient upload
+
+SL-API-712 accepts `POST /api/v1/documents` with the active browser session, CSRF token, and a UUID in `Idempotency-Key`. The multipart body contains `title` (1–255 characters) and `file` (PDF, PNG, or JPEG, up to 10 MiB). Laravel resolves the patient from the session. The response is `201` with `id` and `scan_status`. The initial scan status is `pending`. A configured local scanner can complete the scan before the response, returning `clean`, `infected`, or `failed`. A repeated upload with the same key and input returns the same document. Reusing the key for different input returns `409`. A storage failure returns `503` and leaves the document unavailable. Responses are private and uncached.
+
+### Private patient document access
+
+SL-API-710 lists the signed-in patient's documents in pages of 20, newest first. Optional filters are `content_type` (PDF, PNG, or JPEG MIME type), `status` (`active` or `archived`), `from` and `to` (inclusive UTC upload dates in YYYY-MM-DD), and `page`. The response contains `items`, `page`, and `last_page`. SL-API-711 returns one scoped document. Metadata exposes only `id`, `title`, `content_type`, `size_bytes`, `created_at`, `scan_status`, `status`, and `version`.
+
+SL-API-713 returns a private attachment only when the stored bytes pass the integrity check and the scan status is `clean`. A pending, refused or failed scan returns `409`. A missing or out-of-scope document returns `404`, including at the download address. SL-API-714 archives the document with a CSRF-protected request containing its current integer `version`. A change since the page was loaded returns `409`. Archiving retains the file and its scan status. Clean archived documents remain downloadable by their owner. Responses are private and uncached.
+
+### Synthetic image transcription
+
+SL-API-583 uses the registered `POST /api/v1/intelligence/assisted-tasks` operation with `task_type: "document_extraction"` and `document_id`. Laravel accepts only an owned, active, clean PNG or JPEG up to 2 MiB whose SHA-256 is in the configured synthetic fixture allowlist. In local/testing mode with AI explicitly enabled, Laravel sends only the selected bytes to the service-authenticated SL-AI-012 operation. The response contains a separate, encrypted, expiring draft for patient review. The service receives the image MIME type and a correlation ID, and has no clinical database access.
+
+SL-API-599 lists the patient's latest unexpired result for a specified `document_id`. SL-API-600 reads a result by its output ID. SL-API-601 records the patient's decision using `output_id`, `version` and `decision` (`approved` or `rejected`). An approval may supply `corrected_text`. Writes to clinical records are outside this operation. Each request rechecks active patient ownership, clean scan status and synthetic fixture scope. AI disabled or unavailable returns `503` without affecting access to the document itself.
+
 ## Served operations
 
-Every `/api/v1` operation that Laravel registers now, except the health check: 221 rows. `DocumentedContractParityTest` compares this table with the real routes in both directions, so add or remove a row in the same change as its route. The proposal tables above are not a list of working endpoints. Object, role, workspace and consent checks apply in addition to the session requirement shown.
+Every `/api/v1` operation that Laravel registers now, except the health check: 230 rows. `DocumentedContractParityTest` compares this table with the real routes in both directions, so add or remove a row in the same change as its route. The proposal tables above are not a list of working endpoints. Object, role, workspace and consent checks apply in addition to the session requirement shown.
 
 | Method | Path                                                             | Session requirement                                                                | Idempotency-Key |
 | ------ | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------- | --------------- |
@@ -1046,6 +1062,15 @@ Every `/api/v1` operation that Laravel registers now, except the health check: 2
 | GET    | `/api/v1/diagnoses`                                              | Signed-in, active account                                                          | No              |
 | POST   | `/api/v1/diagnoses`                                              | Signed-in, active account                                                          | No              |
 | GET    | `/api/v1/diagnoses/{id}`                                         | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/documents`                                              | Signed-in, active patient                                                          | No              |
+| POST   | `/api/v1/documents`                                              | Signed-in, active patient                                                          | Yes (UUID)      |
+| POST   | `/api/v1/intelligence/assisted-tasks`                             | Signed-in, active patient; synthetic local/testing mode                            | No              |
+| GET    | `/api/v1/intelligence/ai-review`                                  | Signed-in, active patient; synthetic local/testing mode                            | No              |
+| GET    | `/api/v1/intelligence/ai-review/{id}`                             | Signed-in, active patient; synthetic local/testing mode                            | No              |
+| POST   | `/api/v1/intelligence/ai-review`                                  | Signed-in, active patient; synthetic local/testing mode                            | No              |
+| GET    | `/api/v1/documents/{id}`                                         | Signed-in, active patient                                                          | No              |
+| POST   | `/api/v1/documents/{id}/archive`                                 | Signed-in, active patient                                                          | No              |
+| GET    | `/api/v1/documents/{id}/download`                                | Signed-in, active patient                                                          | No              |
 | POST   | `/api/v1/diagnoses/{id}/amendments`                              | Signed-in, active account                                                          | No              |
 | GET    | `/api/v1/diagnostic-results`                                     | Signed-in, active account                                                          | No              |
 | POST   | `/api/v1/diagnostic-results`                                     | Signed-in, active account                                                          | No              |

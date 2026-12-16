@@ -101,7 +101,11 @@ export function createTransport(config: ApiClientConfig): Transport {
     }
 
     const url = buildSafeUrl(origin, path, options.query)
-    const hasJsonBody = method !== "GET" && options.body !== undefined
+    const form =
+      method !== "GET" && options.body instanceof FormData
+        ? options.body
+        : undefined
+    const hasJsonBody = method !== "GET" && options.body !== undefined && !form
     const headers = buildRequestHeaders({
       defaultHeaders: config.defaultHeaders,
       headers: options.headers,
@@ -124,7 +128,7 @@ export function createTransport(config: ApiClientConfig): Transport {
       response = await fetcher(url, {
         method,
         headers,
-        body: hasJsonBody ? JSON.stringify(options.body) : undefined,
+        body: form ?? (hasJsonBody ? JSON.stringify(options.body) : undefined),
         credentials: config.credentials ?? "omit",
         redirect: "error",
         cache: "no-store",

@@ -4897,7 +4897,7 @@ State: designed, no migration yet.
 
 #### `ai_requests` — Assistance
 
-State: designed, no migration yet. The prompt itself is not stored.
+The synthetic document slice persists the requesting user, patient, model, correlation ID, and immutable document ID and document version. The remaining generic assistance fields are planned. The prompt itself is not stored.
 
 | Column            | Type           | Nullable | Reference / rule                                               |
 | ----------------- | -------------- | -------- | -------------------------------------------------------------- |
@@ -4939,7 +4939,7 @@ State: designed, no migration yet.
 
 #### `ai_outputs` — Assistance
 
-State: designed, no migration yet. Never copied into a clinical record automatically. Access is checked again every time it is read.
+The synthetic extraction slice encrypts suggestions, applies a 24-hour read expiry, and rechecks source ownership on every read. The document workflow does not copy suggestions into clinical records.
 
 | Column                  | Type          | Nullable | Reference / rule                                           |
 | ----------------------- | ------------- | -------- | ---------------------------------------------------------- |
@@ -5113,7 +5113,7 @@ State: designed, no migration yet.
 
 #### `ai_reviews` — AIReview
 
-State: designed, no migration yet.
+The synthetic extraction slice stores one review per output with the actual user key, decision, review time and an optional encrypted correction. A stale or repeated decision is rejected.
 
 | Column        | Type          | Nullable | Reference / rule                |
 | ------------- | ------------- | -------- | ------------------------------- |
@@ -5843,13 +5843,13 @@ State: designed, no migration yet.
 
 #### `documents` — DocumentManagement
 
-State: designed, no migration yet. Private storage. A file opens only after a clean scan and an access check.
+The patient upload migration uses `documents.id` as the foreign key to `private_object_writes.id`. This slice requires `patient_id` and leaves the planned `workspace_id` column for a future workspace upload flow. A file opens only after a clean scan and an access check.
 
 | Column          | Type           | Nullable | Reference / rule                                        |
 | --------------- | -------------- | -------- | ------------------------------------------------------- |
 | `patient_id`    | `uuid`         | Yes      | FK → `patients.id`                                      |
 | `workspace_id`  | `uuid`         | Yes      | FK → `workspaces.id`                                    |
-| `uploaded_by`   | `uuid`         | No       | FK → `users.id`                                         |
+| `uploaded_by`   | `bigint`       | No       | FK → `users.id`                                         |
 | `title`         | `varchar(255)` | No       | —                                                       |
 | `document_type` | `varchar(64)`  | No       | —                                                       |
 | `storage_disk`  | `varchar(24)`  | No       | —                                                       |

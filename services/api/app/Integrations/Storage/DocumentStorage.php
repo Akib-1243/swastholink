@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Integrations\Storage;
 
+use DomainException;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Filesystem\AwsS3V3Adapter;
 use Illuminate\Support\Facades\DB;
@@ -16,7 +17,7 @@ use RuntimeException;
 /** Internal transport only. DocumentManagement owns access, version IDs and retention. */
 final class DocumentStorage
 {
-    private const int MAX_BYTES = 10 * 1024 * 1024;
+    public const int MAX_BYTES = 10 * 1024 * 1024;
 
     public function write(string $operationId, string $bytes): void
     {
@@ -87,7 +88,7 @@ final class DocumentStorage
     private function replay(string $operationId, ?object $existing, string $digest): void
     {
         if (! $existing || ! hash_equals($existing->sha256, $digest)) {
-            throw new LogicException('Conflicting document version.');
+            throw new DomainException('Conflicting document version.');
         }
         // Never overwrite after an uncertain outcome.
         if ($existing->finalized_at === null) {

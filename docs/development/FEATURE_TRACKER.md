@@ -2,7 +2,7 @@
 
 This is the task list for the full product v1.0: what is built, what is left and what comes next. Follow the [feature workflow](FEATURE_WORKFLOW.md) to build each item.
 
-The numbers were counted on 2026-12-16 from the page registers, the [operation registry](../api/registry/business-operations.json), `php artisan route:list` and the source files. They show what exists. They do not prove that a feature works, because only the account, admin and patient records flows have been tried in a browser.
+The numbers were counted on 2026-12-16 from the page registers, the [operation registry](../api/registry/business-operations.json), `php artisan route:list` and the source files. They show what exists. Browser-tested flows and their scope are listed in the implementation status.
 
 ## Status words
 
@@ -21,10 +21,10 @@ Nothing is marked Done yet.
 
 | Area                                | Now | Full v1.0 | Left |
 | ----------------------------------- | --- | --------- | ---- |
-| Business API operations served      | 220 | 765       | 545  |
-| Modules with every operation served | 40  | 215       | 175  |
+| Business API operations served      | 229 | 765       | 536  |
+| Modules with every operation served | 42  | 215       | 173  |
 | Page files that exist               | 465 | 465       | 0    |
-| Pages connected to real data        | 75  | 465       | 390  |
+| Pages connected to real data        | 78  | 465       | 387  |
 | AI service operations enabled       | 0   | 18        | 18   |
 
 Some pages are static or only link to others, so not all 465 need real data. `Platform/Participation` and `Platform/Security` have no active operation of their own.
@@ -35,7 +35,7 @@ Some pages are static or only link to others, so not all 465 need real data. `Pl
 | -------- | ------- | ----------- | ------------ | ----- | ----------------- | ----------- | --------- |
 | Web      | 30      | 0           | 30           | 0     | 0                 | 0           | 0         |
 | Account  | 39      | 0           | 19           | 0     | 1                 | 1           | 18        |
-| Portal   | 94      | 0           | 81           | 0     | 5                 | 0           | 8         |
+| Portal   | 94      | 0           | 78           | 0     | 5                 | 0           | 11        |
 | Provider | 199     | 0           | 139          | 0     | 8                 | 16          | 36        |
 | Admin    | 103     | 0           | 88           | 0     | 2                 | 0           | 13        |
 
@@ -103,12 +103,12 @@ Do these in order. Tick a line only when it meets the done checklist. A number s
 - [ ] A user sees and reads notifications. [#51](https://github.com/sihab-hasan/swastholink/issues/51)
 - [ ] A user changes notification settings. [#52](https://github.com/sihab-hasan/swastholink/issues/52)
 
-### 9. AI extraction (Not started, and AI stays off)
+### 9. Private documents and AI extraction (AI stays off)
 
-- [ ] A patient uploads a private document. [#53](https://github.com/sihab-hasan/swastholink/issues/53)
-- [ ] A patient views, downloads and archives their documents. [#54](https://github.com/sihab-hasan/swastholink/issues/54)
-- [ ] Verify the model and workflow before enabling AI. [#55](https://github.com/sihab-hasan/swastholink/issues/55)
-- [ ] Extract text from a document, with human review. [#56](https://github.com/sihab-hasan/swastholink/issues/56)
+- [ ] A patient uploads a private document. Upload passed a synthetic mobile keyboard check. Laravel also persisted a clean result from the signed local ClamAV executable. Review remains. [#53](https://github.com/sihab-hasan/swastholink/issues/53)
+- [ ] A patient views, downloads and archives their documents. The synthetic mobile browser check passed list, detail and archive. Laravel tests covered authorized downloads, quarantine, and cross-patient denial. Review remains. [#54](https://github.com/sihab-hasan/swastholink/issues/54)
+- [ ] Verify the model and workflow before enabling AI. The local OCR benchmark passed seven synthetic fixtures. The owner approved synthetic PNG/JPEG extraction and patient review. Deployed AI stays disabled. [#55](https://github.com/sihab-hasan/swastholink/issues/55)
+- [ ] Extract text from a document, with human review. The mounted mobile browser passed local OCR, original preview and persistent correction with a synthetic image seeded as clean. Review remains. [#56](https://github.com/sihab-hasan/swastholink/issues/56)
 
 ## Built features
 
@@ -211,7 +211,7 @@ This list covers backend modules and the pages that use them. Group 0 passed a l
 
 | Number | Feature             | Domain           | API | Status       | Build first |
 | ------ | ------------------- | ---------------- | --- | ------------ | ----------- |
-| 9.1    | Document Management | `SharedServices` | 0/5 | Code started | -           |
+| 9.1    | Document Management | `SharedServices` | 5/5 | Built, review remains | -           |
 
 ### Account, privacy and platform setup
 
