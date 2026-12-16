@@ -12,6 +12,27 @@ A scripted Chromium run on the local stack (PostgreSQL, Mailpit, synthetic accou
 
 Not covered: phone width, the `platform_reviewer` and `audit_reader` roles, closing duplicate accounts, and suspending an organization or workspace. `pnpm test:browser` still fails at `/provider/workspaces`, because the running provider development server answers 500 from an old CSS cache; rerun it after restarting that server.
 
+## Provider browser check, 16 December 2026
+
+A scripted Chromium run on the local stack (PostgreSQL, synthetic accounts, a production build of the provider app) passed all 27 checks, after one fix:
+
+| Area                          | Passed                                                                                                                                     |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Appointments                  | Add, close and reopen a time; book; confirm; reschedule; cancel, which frees the time; a clear message when the time is taken              |
+| Clinical                      | Add and correct an encounter, note, diagnosis, allergy and observation; complete an encounter; link a note and a diagnosis to an encounter |
+| Prescriptions and diagnostics | Add, correct and cancel a prescription; place and cancel an order; record its result and open the report; correct a result to final        |
+| Refused                       | No consent, revoked consent and another workspace, for reading and writing; a patient account; a signed-out visitor                        |
+| Display                       | The patient pages show the entries; the dashboard, schedule, reports and analytics pages open; six pages fit phone width                   |
+
+The first run found two problems, both now resolved. The first fix has a test that failed before it:
+
+- A correction could not clear an optional value, such as a wrong allergy reaction, because the form left out empty fields. It now sends the removed reaction, encounter or conclusion as empty, and the history keeps the old value.
+- The Preview notice, which says that nothing is saved, was shown on connected screens too. The owner then decided to remove the notice from the provider app, so unconnected screens no longer carry a warning.
+
+Double booking was tested with four separate Laravel processes on PostgreSQL, while a held lock made the requests wait together. In five of five rounds exactly one booking succeeded and the others got 409: three rounds with four requests for one time, and two rounds with two doctors booking one patient at the same time. A request that waits longer than the one second `lock_timeout` also gets 409.
+
+Not covered: receptionist and other member roles, paging of long lists, and `pnpm test:browser`, which still needs the provider development server restarted.
+
 ## Diagnoses and allergies view, 16 December 2026
 
 `/portal/health/diagnoses` and `/portal/health/allergies` list the signed-in patient's own entries with paging from `GET /api/v1/diagnoses` and `GET /api/v1/allergies`, with clinical status, date and source. Corrected entries and entries made in error are marked, and an entry made in error never shows as active. An empty list says that none have been recorded, not that the patient has none. Both pages first failed for every patient, because the response check expected `per_page` where the API sends `perPage`; the portal tests now run that check on the real response shape. Laravel tests cover the patient, another patient and a signed-out visitor. A local browser check with synthetic data covered both lists, paging, an empty list, a signed-out visitor and phone width. Pull request review remains.
@@ -36,7 +57,7 @@ After signing in, a visitor returns to the portal page they opened. `apps/portal
 
 The provider dashboard, directory and connections, appointments and availability, clinical entries, prescriptions, diagnostic orders and results, and organization screens use the Laravel session API. See the [provider operation contracts](../api/API_CONTRACTS.md#provider-workspace-operations). These changes preserve patient self-registration and use synthetic records only. The dashboard and lists count records visible in the active workspace. Scheduling and orders are specific to the signed-in professional.
 
-Local checks use the Laravel in-memory SQLite suite, provider component tests with simulated responses through the browser client, API client tests, static analysis and a Next.js build. Browser-to-server workflows, concurrent booking on PostgreSQL, restricted-role grants, live rewrites and direct-origin release checks remain unverified. Prescription signing, clinical verification and critical-result notifications remain separate work.
+Local checks use the Laravel in-memory SQLite suite, provider component tests with simulated responses through the browser client, API client tests, static analysis and a Next.js build. The browser workflows and concurrent booking were checked later, as recorded above. Restricted-role grants, live rewrites and direct-origin release checks remain unverified. Prescription signing, clinical verification and critical-result notifications remain separate work.
 
 The confirmed isolated synthetic Neon project received `2026_12_16_000001_create_provider_care_tables.php` in batch 2 via a direct connection with verified TLS. A fresh connection confirmed 22 applied migrations, none pending, four new tables and 11 foreign keys. The Laravel role passed the runtime check. Catalog checks confirmed no AI table privileges on the four tables. This evidence covers the database only.
 

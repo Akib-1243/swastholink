@@ -146,7 +146,7 @@ export default async function PatientDirectoryPage({ params }: Props) {
 9. Colours come from the theme tokens (`bg-card`, `text-muted-foreground`, `border-border`), and controls come from `packages/ui`. No `slate-200`, `bg-white` or hand-written `<button>`.
 10. A value that was not loaded reads "Not available". Never show it as 0 or "none".
 
-In `provider`, the workspace shell sets the padding of a page; sections and pages add none. A screen that is not connected to the API shows `PreviewNotice` through `WorkspaceSection`; remove the notice when the whole section reads and saves real records.
+In `provider`, the workspace shell sets the padding of a page; sections and pages add none.
 
 ### Names
 

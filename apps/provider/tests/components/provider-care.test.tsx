@@ -137,6 +137,85 @@ describe("provider API integration", () => {
       eventAt: "2026-01-02T06:00:00.000Z",
     })
   })
+  it.each([
+    ["allergies", "Reaction (optional)", { reaction: "Wrong reaction" }],
+    [
+      "observations",
+      "Encounter ID (optional)",
+      { encounterId: "encounter", valueKind: "text", value: "Normal" },
+    ],
+    [
+      "diagnostic-results",
+      "Conclusion (optional)",
+      { conclusion: "Wrong conclusion", observationIds: ["observation"] },
+    ],
+  ] as const)(
+    "clears an optional field when correcting %s",
+    async (kind, label, content) => {
+      fetcher.mockImplementation(async (url, init) => {
+        if (String(url).endsWith("/csrf"))
+          return Response.json({ token: "fixture" })
+        if (init?.method === "POST") return Response.json({ id: "entry" })
+        return page([
+          {
+            id: "entry",
+            display: "Synthetic",
+            ...content,
+            record: {
+              patientId: "patient",
+              eventAt: "2026-01-02T09:00:00Z",
+              version: 1,
+              status: "final",
+              recordKind: kind,
+            },
+          },
+        ])
+      })
+      render(<Records kind={kind} />)
+      fireEvent.click(await screen.findByText("Correct record"))
+      const field = await screen.findByLabelText(label)
+      fireEvent.change(field, { target: { value: "" } })
+      fireEvent.submit(field.closest("form")!)
+      await screen.findByText("Up to date")
+      const request = fetcher.mock.calls.find(
+        ([, init]) => init?.method === "POST"
+      )
+      const name = field.getAttribute("name")!
+      expect(JSON.parse(String(request?.[1]?.body))).toHaveProperty(name, null)
+    }
+  )
+  it("does not mention an optional field that was already empty", async () => {
+    fetcher.mockImplementation(async (url, init) => {
+      if (String(url).endsWith("/csrf"))
+        return Response.json({ token: "fixture" })
+      if (init?.method === "POST") return Response.json({ id: "entry" })
+      return page([
+        {
+          id: "entry",
+          substance: "Synthetic dust",
+          reaction: null,
+          record: {
+            patientId: "patient",
+            eventAt: "2026-01-02T09:00:00Z",
+            version: 1,
+            status: "final",
+            recordKind: "allergy",
+          },
+        },
+      ])
+    })
+    render(<Records kind="allergies" />)
+    fireEvent.click(await screen.findByText("Correct record"))
+    const field = await screen.findByLabelText("Substance")
+    fireEvent.submit(field.closest("form")!)
+    await screen.findByText("Up to date")
+    const request = fetcher.mock.calls.find(
+      ([, init]) => init?.method === "POST"
+    )
+    expect(JSON.parse(String(request?.[1]?.body))).not.toHaveProperty(
+      "reaction"
+    )
+  })
   it("reads diagnostic orders", async () => {
     fetcher.mockResolvedValueOnce(
       page([

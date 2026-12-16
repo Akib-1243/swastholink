@@ -52,7 +52,7 @@ Do these in order. Tick a line only when it meets the done checklist. A number s
 - [x] Fix the failing CI checks: the unused import in the provider integrations page, the nine provider pages that are client components, the inventory test and the extension SDK test.
 - [x] Run the checks not run recently: full build, Laravel suite and AI service tests.
 - [ ] Test the built account and admin features in a browser, then mark them Done. All 26 checks passed locally on 2026-12-16; CI and review remain. [#35](https://github.com/sihab-hasan/swastholink/issues/35)
-- [ ] Test the provider workspace in a browser. [#36](https://github.com/sihab-hasan/swastholink/issues/36)
+- [ ] Test the provider workspace in a browser. All 27 checks passed locally on 2026-12-16 after one fix; CI and review remain. [#36](https://github.com/sihab-hasan/swastholink/issues/36)
 
 ### 1. Patient profile (partly)
 
@@ -65,7 +65,7 @@ Do these in order. Tick a line only when it meets the done checklist. A number s
 - [ ] A patient views their records. Built and tried in a browser with synthetic data; pull request review remains. [#32](https://github.com/sihab-hasan/swastholink/issues/32)
 - [ ] A patient views diagnoses and allergies. Built and tried in a browser with synthetic data; pull request review remains. [#33](https://github.com/sihab-hasan/swastholink/issues/33)
 - [ ] A patient views lab results. Built and tried in a browser with synthetic data; pull request review remains. [#34](https://github.com/sihab-hasan/swastholink/issues/34)
-- [ ] A clinician adds and corrects entries, with consent checked. Built in the provider app; the browser test remains. [#36](https://github.com/sihab-hasan/swastholink/issues/36)
+- [ ] A clinician adds and corrects entries, with consent checked. Built and tried in a browser; review remains. [#36](https://github.com/sihab-hasan/swastholink/issues/36)
 
 ### 3. Timeline and health passport (API only)
 
@@ -86,15 +86,15 @@ Do these in order. Tick a line only when it meets the done checklist. A number s
 
 ### 6. Appointments (partly: the provider side is built)
 
-- [ ] A provider sets availability. Built in the provider app; the browser test remains. [#36](https://github.com/sihab-hasan/swastholink/issues/36)
+- [ ] A provider sets availability. Built and tried in a browser; review remains. [#36](https://github.com/sihab-hasan/swastholink/issues/36)
 - [ ] A patient books an appointment. [#43](https://github.com/sihab-hasan/swastholink/issues/43)
-- [ ] A provider books, confirms, cancels or reschedules. Built in the provider app; the browser test remains. [#36](https://github.com/sihab-hasan/swastholink/issues/36)
+- [ ] A provider books, confirms, cancels or reschedules. Built and tried in a browser; review remains. [#36](https://github.com/sihab-hasan/swastholink/issues/36)
 - [ ] A patient views, cancels or reschedules. [#44](https://github.com/sihab-hasan/swastholink/issues/44)
 
 ### 7. Consultation and prescriptions (partly: the provider side is built, except consultations)
 
 - [ ] A provider starts and completes a consultation. Encounters are built in the provider app; consultations are not served. [#48](https://github.com/sihab-hasan/swastholink/issues/48)
-- [ ] A provider writes a prescription. Built in the provider app; the browser test remains. [#36](https://github.com/sihab-hasan/swastholink/issues/36)
+- [ ] A provider writes a prescription. Built and tried in a browser; review remains. [#36](https://github.com/sihab-hasan/swastholink/issues/36)
 - [ ] A patient views their consultations. [#49](https://github.com/sihab-hasan/swastholink/issues/49)
 - [ ] A patient views their prescriptions. [#50](https://github.com/sihab-hasan/swastholink/issues/50)
 
