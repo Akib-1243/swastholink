@@ -1,5 +1,6 @@
 import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
+import { readFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 import test from "node:test"
 
@@ -75,4 +76,21 @@ test("agent guard exits with the blocking code, also on bad input", () => {
   assert.equal(run(call("git push")), 2)
   assert.equal(run(call("git status")), 0)
   assert.equal(run("not json"), 2)
+  assert.equal(run(JSON.stringify({ tool_input: { input: "git push" } })), 2)
+})
+
+test("agent guard runs for every tool that can send a command", () => {
+  const { hooks } = JSON.parse(
+    readFileSync(new URL("../../.claude/settings.json", import.meta.url))
+  )
+  const matcher = new RegExp(`^(?:${hooks.PreToolUse[0].matcher})$`)
+  for (const tool of [
+    "Bash",
+    "PowerShell",
+    "Monitor",
+    "mcp__terminal__run_in_terminal",
+    "mcp__plugin_desktop-commander_desktop-commander__start_process",
+    "mcp__plugin_desktop-commander_desktop-commander__interact_with_process",
+  ])
+    assert.match(tool, matcher)
 })

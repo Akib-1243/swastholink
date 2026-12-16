@@ -51,7 +51,8 @@ export function blockedReason(command) {
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   try {
     const { tool_input } = JSON.parse(readFileSync(0, "utf8"))
-    const reason = blockedReason(String(tool_input?.command ?? ""))
+    const { command, input } = tool_input ?? {}
+    const reason = blockedReason(String(command ?? input ?? ""))
     if (reason) {
       console.error(
         `Blocked "${reason}": only the human owner writes to Git or GitHub, or deploys (AGENTS.md). Give the owner the command to run instead.`
