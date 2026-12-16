@@ -2,18 +2,18 @@
 
 This is the task list for the full product v1.0: what is built, what is left and what comes next. Follow the [feature workflow](FEATURE_WORKFLOW.md) to build each item.
 
-The numbers were counted on 2026-12-16 from the page registers, the [operation registry](../api/registry/business-operations.json), `php artisan route:list` and the source files. They show what exists. They do not prove that a feature works, because no full browser test has been run.
+The numbers were counted on 2026-12-16 from the page registers, the [operation registry](../api/registry/business-operations.json), `php artisan route:list` and the source files. They show what exists. They do not prove that a feature works, because only the account, admin and patient records flows have been tried in a browser.
 
 ## Status words
 
-| Word         | Meaning                                                                                         |
-| ------------ | ----------------------------------------------------------------------------------------------- |
-| Done         | Every line of the [done checklist](FEATURE_WORKFLOW.md#done-checklist) is true                  |
-| Built        | Backend routes are served and the pages call them; the full flow is not tested in a browser yet |
-| API only     | Backend routes are served, but no page uses them yet                                            |
-| Partly       | Some of the needed routes or pages exist                                                        |
-| Code started | Real code exists, but no route is served                                                        |
-| Not started  | No route is served and no page is connected; planned files may exist                            |
+| Word         | Meaning                                                                                            |
+| ------------ | -------------------------------------------------------------------------------------------------- |
+| Done         | Every line of the [done checklist](FEATURE_WORKFLOW.md#done-checklist) is true                     |
+| Built        | Backend routes are served and the pages call them; a browser check, CI or review may still be left |
+| API only     | Backend routes are served, but no page uses them yet                                               |
+| Partly       | Some of the needed routes or pages exist                                                           |
+| Code started | Real code exists, but no route is served                                                           |
+| Not started  | No route is served and no page is connected; planned files may exist                               |
 
 Nothing is marked Done yet.
 
@@ -24,7 +24,7 @@ Nothing is marked Done yet.
 | Business API operations served      | 220 | 765       | 545  |
 | Modules with every operation served | 40  | 215       | 175  |
 | Page files that exist               | 465 | 465       | 0    |
-| Pages connected to real data        | 69  | 465       | 396  |
+| Pages connected to real data        | 75  | 465       | 390  |
 | AI service operations enabled       | 0   | 18        | 18   |
 
 Some pages are static or only link to others, so not all 465 need real data. `Platform/Participation` and `Platform/Security` have no active operation of their own.
@@ -35,9 +35,9 @@ Some pages are static or only link to others, so not all 465 need real data. `Pl
 | -------- | ------- | ----------- | ------------ | ----- | ----------------- | ----------- | --------- |
 | Web      | 30      | 0           | 30           | 0     | 0                 | 0           | 0         |
 | Account  | 39      | 0           | 19           | 0     | 1                 | 1           | 18        |
-| Portal   | 94      | 0           | 87           | 0     | 5                 | 0           | 2         |
+| Portal   | 94      | 0           | 81           | 0     | 5                 | 0           | 8         |
 | Provider | 199     | 0           | 139          | 0     | 8                 | 16          | 36        |
-| Admin    | 103     | 0           | 87           | 0     | 2                 | 1           | 13        |
+| Admin    | 103     | 0           | 88           | 0     | 2                 | 0           | 13        |
 
 "Heading only" means the page shows a title and description, with no feature behind it. "Screen only" means the page shows an interface but does not call the API.
 
@@ -51,7 +51,7 @@ Do these in order. Tick a line only when it meets the done checklist. A number s
 
 - [x] Fix the failing CI checks: the unused import in the provider integrations page, the nine provider pages that are client components, the inventory test and the extension SDK test.
 - [x] Run the checks not run recently: full build, Laravel suite and AI service tests.
-- [ ] Test the built account and admin features in a browser, then mark them Done. [#35](https://github.com/sihab-hasan/swastholink/issues/35)
+- [ ] Test the built account and admin features in a browser, then mark them Done. All 26 checks passed locally on 2026-12-16; CI and review remain. [#35](https://github.com/sihab-hasan/swastholink/issues/35)
 - [ ] Test the provider workspace in a browser. [#36](https://github.com/sihab-hasan/swastholink/issues/36)
 
 ### 1. Patient profile (partly)
@@ -62,9 +62,9 @@ Do these in order. Tick a line only when it meets the done checklist. A number s
 
 ### 2. Records, diagnoses, allergies and lab results (partly: the provider side is built)
 
-- [ ] A patient views their records. [#32](https://github.com/sihab-hasan/swastholink/issues/32)
-- [ ] A patient views diagnoses and allergies. [#33](https://github.com/sihab-hasan/swastholink/issues/33)
-- [ ] A patient views lab results. [#34](https://github.com/sihab-hasan/swastholink/issues/34)
+- [ ] A patient views their records. Built and tried in a browser with synthetic data; pull request review remains. [#32](https://github.com/sihab-hasan/swastholink/issues/32)
+- [ ] A patient views diagnoses and allergies. Built and tried in a browser with synthetic data; pull request review remains. [#33](https://github.com/sihab-hasan/swastholink/issues/33)
+- [ ] A patient views lab results. Built and tried in a browser with synthetic data; pull request review remains. [#34](https://github.com/sihab-hasan/swastholink/issues/34)
 - [ ] A clinician adds and corrects entries, with consent checked. Built in the provider app; the browser test remains. [#36](https://github.com/sihab-hasan/swastholink/issues/36)
 
 ### 3. Timeline and health passport (API only)
@@ -112,7 +112,7 @@ Do these in order. Tick a line only when it meets the done checklist. A number s
 
 ## Built features
 
-These have served routes and connected pages. Each still needs a full browser test.
+These have served routes and connected pages. Each passed a local browser check on 2026-12-16; see the [implementation status](../verification/IMPLEMENTATION_STATUS.md). CI and review remain before any is Done.
 
 | Feature                                                    | App     |
 | ---------------------------------------------------------- | ------- |
@@ -133,9 +133,9 @@ Every one of the 215 planned modules has one number. To start work, name a numbe
 - "API" is served operations out of active operations. "Code started" means real code exists but no route is served.
 - "Build first" lists known needs only. Check for others when you plan the slice.
 
-This list covers backend modules and the pages that use them. Group 0 and the "Built" status still need a full browser test.
+This list covers backend modules and the pages that use them. Group 0 passed a local browser check, except Workspaces, which belongs to the provider test.
 
-### 0. Foundation: built, needs a browser test
+### 0. Foundation: built, review remains
 
 | Number | Feature        | Domain     | API   | Status | Build first |
 | ------ | -------------- | ---------- | ----- | ------ | ----------- |
@@ -163,7 +163,7 @@ This list covers backend modules and the pages that use them. Group 0 and the "B
 | 2.1    | Patient Records    | `Clinical`    | 4/4 | Partly | -           |
 | 2.2    | Diagnoses          | `Clinical`    | 4/4 | Partly | -           |
 | 2.3    | Allergies          | `Clinical`    | 4/4 | Partly | -           |
-| 2.4    | Diagnostic Results | `Diagnostics` | 4/4 | Partly | -           |
+| 2.4    | Diagnostic Results | `Diagnostics` | 4/4 | Built  | -           |
 
 ### 3. Timeline and health passport
 
@@ -214,6 +214,8 @@ This list covers backend modules and the pages that use them. Group 0 and the "B
 | 9.1    | Document Management | `SharedServices` | 0/5 | Code started | -           |
 
 ### Account, privacy and platform setup
+
+Issues: 10: [#58](https://github.com/sihab-hasan/swastholink/issues/58), [#59](https://github.com/sihab-hasan/swastholink/issues/59); 11: [#60](https://github.com/sihab-hasan/swastholink/issues/60); 12: [#61](https://github.com/sihab-hasan/swastholink/issues/61); 13: [#62](https://github.com/sihab-hasan/swastholink/issues/62); 14: [#63](https://github.com/sihab-hasan/swastholink/issues/63), [#64](https://github.com/sihab-hasan/swastholink/issues/64); 15: [#65](https://github.com/sihab-hasan/swastholink/issues/65); 16: [#66](https://github.com/sihab-hasan/swastholink/issues/66); 17: [#67](https://github.com/sihab-hasan/swastholink/issues/67); 18: [#68](https://github.com/sihab-hasan/swastholink/issues/68), [#69](https://github.com/sihab-hasan/swastholink/issues/69); 19: [#70](https://github.com/sihab-hasan/swastholink/issues/70).
 
 | Number | Feature               | Domain     | API | Status      | Build first |
 | ------ | --------------------- | ---------- | --- | ----------- | ----------- |
