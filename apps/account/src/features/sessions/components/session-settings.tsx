@@ -13,7 +13,7 @@ import { SecurityActivityList } from "./security-activity-list"
 
 export function SessionSettings() {
   const security = useSessionSecurity()
-  const { data, loading, error, notice, pending } = security
+  const { data, loading, failed, notice, pending } = security
 
   return (
     <Container size="lg" padding="none" className="space-y-6">
@@ -40,9 +40,9 @@ export function SessionSettings() {
       ) : null}
       {loading ? (
         <Skeleton className="h-56 w-full rounded-xl" />
-      ) : error || !data ? (
+      ) : failed || !data ? (
         <ErrorState
-          description={error ?? undefined}
+          description="Could not load sessions and security activity."
           onRetry={security.reload}
         />
       ) : (

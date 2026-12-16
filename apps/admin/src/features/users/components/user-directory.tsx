@@ -1,15 +1,13 @@
 "use client"
 
 import { DirectoryPanel } from "@/components/shared"
-import { useDirectory } from "@/hooks/use-directory"
-import { changeAccountStatus } from "../api/change-account-status"
-import { getAccounts } from "../api/get-accounts"
+import { useAccounts } from "../hooks/use-accounts"
 import { canManageUser } from "../utils/can-manage-user"
 import { UserRow } from "./user-row"
 import { UserStatusButton } from "./user-status-button"
 
 export function UserDirectory({ actorId }: { readonly actorId: string }) {
-  const directory = useDirectory(getAccounts)
+  const { directory, changeStatus } = useAccounts()
 
   return (
     <DirectoryPanel
@@ -20,12 +18,7 @@ export function UserDirectory({ actorId }: { readonly actorId: string }) {
             <UserStatusButton
               user={user}
               disabled={directory.busy}
-              onConfirm={(action) =>
-                directory.update(
-                  () => changeAccountStatus(user, action),
-                  "Account updated."
-                )
-              }
+              onConfirm={(action) => changeStatus(user, action)}
             />
           ) : null}
         </UserRow>

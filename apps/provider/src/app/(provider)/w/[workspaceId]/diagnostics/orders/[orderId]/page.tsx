@@ -1,5 +1,23 @@
-import { DiagnosticOrderDetailPage } from "../../../prescription-diagnostics-pages"
+import { PageHeader } from "@swastholink/ui/components/page-header"
+import type { Metadata } from "next"
+import { DiagnosticOrderDetails } from "@/features/diagnostics"
 
-export default function Page() {
-  return <DiagnosticOrderDetailPage />
+export const metadata: Metadata = { title: "Order details" }
+
+export default async function DiagnosticOrderPage({
+  params,
+}: {
+  readonly params: Promise<{ orderId: string }>
+}) {
+  const { orderId } = await params
+
+  return (
+    <>
+      <PageHeader
+        title="Order details"
+        description="The test, its specimen and its progress."
+      />
+      <DiagnosticOrderDetails orderId={orderId} />
+    </>
+  )
 }

@@ -1,16 +1,11 @@
 import { ApiError } from "@swastholink/api-client"
-import {
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-} from "@testing-library/react"
+import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
 import { ConfirmLinkCard } from "@/features/identity/components/confirm-link-card"
 import { InviteMemberForm } from "@/features/memberships/components/invite-member-form"
 import { ChangeEmailForm } from "@/features/profile/components/change-email-form"
 import { SessionSettings } from "@/features/sessions/components/session-settings"
+import { render } from "../render"
 
 const api = vi.hoisted(() => ({
   auth: {

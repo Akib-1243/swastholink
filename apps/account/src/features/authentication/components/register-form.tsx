@@ -5,9 +5,8 @@ import { Input } from "@swastholink/ui/components/input"
 import Link from "next/link"
 import { useState, type FormEvent } from "react"
 import { FormField } from "@/components/shared"
-import { useSubmit } from "@/hooks/use-submit"
 import { accountPath, routes } from "@/lib/routes"
-import { register } from "../api/account-access"
+import { useRegister } from "../hooks/use-account-access"
 import { AuthFormCard } from "./auth-form-card"
 import { NewPasswordFields } from "./new-password-fields"
 
@@ -16,17 +15,17 @@ export function RegisterForm() {
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [confirmation, setConfirmation] = useState("")
-  const { pending, error, fieldErrors, submit } = useSubmit({
-    fallback: "Unable to create your account. Please try again.",
-    navigates: true,
-  })
+  const { pending, error, fieldErrors, submit } = useRegister()
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (
-      await submit(() =>
-        register({ name, email, password, password_confirmation: confirmation })
-      )
+      await submit({
+        name,
+        email,
+        password,
+        password_confirmation: confirmation,
+      })
     ) {
       window.location.assign(accountPath(routes.auth.verifyEmail))
     }

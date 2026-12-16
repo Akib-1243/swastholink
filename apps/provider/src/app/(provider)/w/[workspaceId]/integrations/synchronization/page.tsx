@@ -1,5 +1,17 @@
-import { IntegrationSynchronizationPage } from "../integration-subpages"
+import { PageHeader } from "@swastholink/ui/components/page-header"
+import type { Metadata } from "next"
+import { SynchronizationList } from "@/features/interoperability"
 
-export default function Page() {
-  return <IntegrationSynchronizationPage />
+export const metadata: Metadata = { title: "Synchronization" }
+
+export default function SynchronizationPage() {
+  return (
+    <>
+      <PageHeader
+        title="Synchronization"
+        description="The health and history of data synchronization."
+      />
+      <SynchronizationList />
+    </>
+  )
 }

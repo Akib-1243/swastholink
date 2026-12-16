@@ -1,9 +1,13 @@
+import { Container } from "@swastholink/ui/components/container"
+import { PageHeader } from "@swastholink/ui/components/page-header"
+import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { routes } from "@/config/routes"
 import { ConsultationList, parsePageNumber } from "@/features/consultations"
 import { requireAuth } from "@/lib/auth/require-auth"
 
 export const dynamic = "force-dynamic"
+export const metadata: Metadata = { title: "Consultations" }
 
 export default async function ConsultationsPage({
   searchParams,
@@ -20,22 +24,12 @@ export default async function ConsultationsPage({
   const page = parsePageNumber((await searchParams).page)
   if (page === null) notFound()
   return (
-    <section
-      className="mx-auto w-full max-w-5xl space-y-6 p-4 md:p-8"
-      aria-labelledby="consultations-title"
-    >
-      <header className="space-y-2">
-        <h1
-          id="consultations-title"
-          className="text-2xl font-semibold tracking-tight"
-        >
-          Consultations
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Your authorized consultation history.
-        </p>
-      </header>
+    <Container size="lg" padding="none" className="space-y-6">
+      <PageHeader
+        title="Consultations"
+        description="Your authorized consultation history."
+      />
       <ConsultationList page={page} />
-    </section>
+    </Container>
   )
 }

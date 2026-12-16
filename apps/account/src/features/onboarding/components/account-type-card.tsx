@@ -8,7 +8,7 @@ import {
   CardTitle,
 } from "@swastholink/ui/components/card"
 import { accountPath } from "@/lib/routes"
-import type { AccountType } from "../constants"
+import type { AccountType } from "../utils/enrollment-options"
 
 export function AccountTypeCard({
   accountType,

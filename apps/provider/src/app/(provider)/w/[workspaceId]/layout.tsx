@@ -1,4 +1,3 @@
-
 import { can, canAccessWorkspace } from "@swastholink/permissions"
 import { notFound } from "next/navigation"
 import type { ReactNode } from "react"

@@ -1,6 +1,17 @@
+import { PageHeader } from "@swastholink/ui/components/page-header"
+import type { Metadata } from "next"
+import { ConnectionRequestList } from "@/features/patient-connections"
 
-import { PatientRequestsPage } from "../patient-pages"
+export const metadata: Metadata = { title: "Patient requests" }
 
-export default function Page() {
-  return <PatientRequestsPage />
+export default function PatientRequestsPage() {
+  return (
+    <>
+      <PageHeader
+        title="Patient requests"
+        description="Requests from patients that need a review."
+      />
+      <ConnectionRequestList />
+    </>
+  )
 }

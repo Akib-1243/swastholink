@@ -4,7 +4,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { BrandLockup } from "@swastholink/ui/components/brand"
 import { icons } from "@swastholink/ui/icons"
-import { isHrefNavigationActive } from "@swastholink/ui/lib/navigation"
+import { findActiveHrefNavigationItem } from "@swastholink/ui/lib/navigation"
 import {
   Sidebar,
   SidebarContent,
@@ -26,11 +26,11 @@ import { routes } from "@/lib/routes"
 function NavigationGroup({
   label,
   items,
-  pathname,
+  activeItem,
 }: {
   label: string
   items: readonly NavigationItem[]
-  pathname: string
+  activeItem: NavigationItem | undefined
 }) {
   return (
     <SidebarGroup>
@@ -45,7 +45,7 @@ function NavigationGroup({
             return (
               <SidebarMenuItem key={item.href}>
                 <SidebarMenuButton
-                  isActive={isHrefNavigationActive(pathname, item.href)}
+                  isActive={item === activeItem}
                   tooltip={item.title}
                   render={<Link href={item.href} />}
                 >
@@ -64,6 +64,10 @@ function NavigationGroup({
 export function ProviderSidebar({ workspaceId }: { workspaceId: string }) {
   const pathname = usePathname()
   const navigation = buildWorkspaceNavigation(workspaceId)
+  const activeItem = findActiveHrefNavigationItem(pathname, [
+    ...navigation.main,
+    ...navigation.organization,
+  ])
 
   return (
     <Sidebar collapsible="icon">
@@ -84,12 +88,12 @@ export function ProviderSidebar({ workspaceId }: { workspaceId: string }) {
         <NavigationGroup
           label="Care"
           items={navigation.main}
-          pathname={pathname}
+          activeItem={activeItem}
         />
         <NavigationGroup
           label="Organization"
           items={navigation.organization}
-          pathname={pathname}
+          activeItem={activeItem}
         />
       </SidebarContent>
     </Sidebar>

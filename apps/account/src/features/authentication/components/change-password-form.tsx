@@ -13,8 +13,7 @@ import { PasswordInput } from "@swastholink/ui/components/password-input"
 import { StatusBanner } from "@swastholink/ui/components/status-banner"
 import { useState, type FormEvent } from "react"
 import { FormField } from "@/components/shared"
-import { useSubmit } from "@/hooks/use-submit"
-import { updatePassword } from "../api/password"
+import { useUpdatePassword } from "../hooks/use-password"
 import { NewPasswordFields } from "./new-password-fields"
 
 export function ChangePasswordForm() {
@@ -22,20 +21,16 @@ export function ChangePasswordForm() {
   const [password, setPassword] = useState("")
   const [confirmation, setConfirmation] = useState("")
   const [saved, setSaved] = useState(false)
-  const { pending, error, fieldErrors, submit } = useSubmit({
-    fallback: "Unable to update password right now.",
-  })
+  const { pending, error, fieldErrors, submit } = useUpdatePassword()
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setSaved(false)
-    const updated = await submit(() =>
-      updatePassword({
-        current_password: currentPassword,
-        password,
-        password_confirmation: confirmation,
-      })
-    )
+    const updated = await submit({
+      current_password: currentPassword,
+      password,
+      password_confirmation: confirmation,
+    })
     if (!updated) return
     setCurrentPassword("")
     setPassword("")

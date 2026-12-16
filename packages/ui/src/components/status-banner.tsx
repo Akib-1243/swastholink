@@ -14,11 +14,16 @@ export interface StatusBannerProps {
 
 const toneStyles: Record<StatusBannerTone, string> = {
   info: "border-border bg-muted/50 text-foreground",
-  success:
-    "border-emerald-500/30 bg-emerald-500/10 text-emerald-950 dark:text-emerald-100",
-  warning:
-    "border-amber-500/30 bg-amber-500/10 text-amber-950 dark:text-amber-100",
+  success: "border-success/30 bg-success/10 text-foreground",
+  warning: "border-warning/30 bg-warning/10 text-foreground",
   error: "border-destructive/30 bg-destructive/10 text-destructive",
+}
+
+const iconStyles: Record<StatusBannerTone, string> = {
+  info: "text-muted-foreground",
+  success: "text-success",
+  warning: "text-warning",
+  error: "text-destructive",
 }
 
 export function StatusBanner({
@@ -47,7 +52,10 @@ export function StatusBanner({
       )}
     >
       <div className="flex items-start gap-3">
-        <Icon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+        <Icon
+          className={cn("mt-0.5 size-4 shrink-0", iconStyles[tone])}
+          aria-hidden="true"
+        />
         <div className="min-w-0 space-y-0.5">
           <p className="text-sm font-medium">{title}</p>
           {description ? (

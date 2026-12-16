@@ -11,6 +11,8 @@ export interface NavigationItem {
 export interface HrefNavigationItem {
   readonly title: string
   readonly href: string
+  /** The path that makes the item active, when it is not `href`. */
+  readonly section?: string
   readonly icon?: IconName
   readonly match?: "exact" | "prefix"
 }
@@ -43,9 +45,10 @@ export function findActiveHrefNavigationItem<T extends HrefNavigationItem>(
   pathname: string,
   items: readonly T[]
 ): T | undefined {
+  const scope = (item: T) => item.section ?? item.href
   return items
-    .filter((item) => isHrefNavigationActive(pathname, item.href, item.match))
-    .sort((a, b) => b.href.length - a.href.length)[0]
+    .filter((item) => isHrefNavigationActive(pathname, scope(item), item.match))
+    .sort((a, b) => scope(b).length - scope(a).length)[0]
 }
 
 export function activeNavigation(path: string, items: NavigationItem[]) {

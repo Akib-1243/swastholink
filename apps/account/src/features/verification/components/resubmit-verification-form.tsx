@@ -9,9 +9,8 @@ import {
 } from "@swastholink/ui/components/native-select"
 import { StatusBanner } from "@swastholink/ui/components/status-banner"
 import type { FormEvent } from "react"
-import { useSubmit } from "@/hooks/use-submit"
-import { resubmitVerification } from "../api/resubmit-verification"
-import { credentialTypeOptions } from "../constants"
+import { useResubmitVerification } from "../hooks/use-resubmit-verification"
+import { credentialTypeOptions } from "../utils/credential-options"
 import type { CredentialType } from "../types/credential"
 
 export function ResubmitVerificationForm({
@@ -21,10 +20,7 @@ export function ResubmitVerificationForm({
   readonly request: AccountVerificationRequest
   readonly onSubmitted: () => void
 }) {
-  const { pending, error, submit } = useSubmit({
-    fallback: "Could not submit the request. Try again.",
-    navigates: true,
-  })
+  const { pending, error, submit } = useResubmitVerification(request)
   const isProfessional = request.subjectType === "professional"
   const previous = request.credential
 
@@ -38,8 +34,7 @@ export function ResubmitVerificationForm({
           identifier: String(values.get("identifier")).trim(),
         }
       : undefined
-    if (await submit(() => resubmitVerification(request, credential)))
-      onSubmitted()
+    if (await submit(credential)) onSubmitted()
   }
 
   return (

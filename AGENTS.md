@@ -20,7 +20,7 @@ KISS, YAGNI, Free-First. Five existing Next.js Vercel apps under `https://swasth
 
 Follow the [development guide](docs/development/DEVELOPMENT_GUIDE.md) for templates.
 
-- Frontend: thin server `page.tsx` -> `apps/<app>/src/features/<feature>/` (`api`, `components`, `hooks`, `schemas`, `types`, `utils`, `index.ts`). Import a feature only through its `index.ts`.
+- Frontend: thin server `page.tsx` -> `apps/<app>/src/features/<feature>/` (`api`, `components`, `hooks`, `schemas`, `types`, `utils`, `index.ts`). Page -> component -> hook -> `api/`: components never call `api/`, hooks use React Query, schemas use Zod. No `services/`, `repositories/` or `constants/` in a feature. Import a feature only through its `index.ts`. Follow the [feature template](docs/development/DEVELOPMENT_GUIDE.md#feature-template).
 - App shell and navigation go in `apps/<app>/src/components/`. Generic UI without health logic goes in `packages/ui`.
 - Backend: `services/api/app/Modules/<Domain>/<Module>/`. Copy the pattern of `Privacy/ConsentManagement`. Use `ConsentEvaluationService` for patient record access; do not write a second consent check.
 - Laravel makes every access decision. The frontend only hides or shows controls.

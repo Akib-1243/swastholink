@@ -1,6 +1,5 @@
 "use client"
 
-import type { ApiError } from "@swastholink/api-client"
 import { Button } from "@swastholink/ui/components/button"
 import { Input } from "@swastholink/ui/components/input"
 import { PasswordInput } from "@swastholink/ui/components/password-input"
@@ -8,19 +7,11 @@ import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 import { useState, type FormEvent } from "react"
 import { FormField } from "@/components/shared"
-import { useSubmit } from "@/hooks/use-submit"
 import { safeLocalRedirect } from "@/lib/auth/redirects"
 import { accountPath, routes } from "@/lib/routes"
-import { login } from "../api/account-access"
+import { useLogin } from "../hooks/use-account-access"
 import { loginDestination } from "../utils/login-destination"
 import { AuthFormCard } from "./auth-form-card"
-
-function describeLoginError(error: ApiError) {
-  if (error.status === 401) return "Invalid email or password."
-  if (error.status === 429)
-    return "Too many sign-in attempts. Please wait a moment and try again."
-  return error.message
-}
 
 export function LoginForm() {
   const searchParams = useSearchParams()
@@ -30,15 +21,11 @@ export function LoginForm() {
   )
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
-  const { pending, error, fieldErrors, submit } = useSubmit({
-    fallback: "Unable to sign in right now. Please try again.",
-    describe: describeLoginError,
-    navigates: true,
-  })
+  const { pending, error, fieldErrors, submit } = useLogin()
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (await submit(() => login({ email, password }))) {
+    if (await submit({ email, password })) {
       window.location.assign(loginDestination(window.location.hash, returnTo))
     }
   }

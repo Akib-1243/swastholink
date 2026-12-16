@@ -13,9 +13,9 @@ import { ConfirmLinkCard } from "./confirm-link-card"
 import { IdentityStatusCard } from "./identity-status-card"
 
 export function AccountOverview() {
-  const { data: session, loading, error, reload } = useAccountSession()
+  const { data: session, isPending, isError, refetch } = useAccountSession()
 
-  if (loading) {
+  if (isPending) {
     return (
       <Container padding="none" className="max-w-5xl space-y-6">
         <Skeleton className="h-10 w-64" />
@@ -27,13 +27,13 @@ export function AccountOverview() {
     )
   }
 
-  if (error || !session) {
+  if (isError) {
     return (
       <Container padding="none" className="max-w-3xl">
         <ErrorState
           title="Unable to load overview"
-          description={error ?? "Your session could not be resolved."}
-          onRetry={reload}
+          description="Could not load your account overview."
+          onRetry={() => void refetch()}
         />
       </Container>
     )

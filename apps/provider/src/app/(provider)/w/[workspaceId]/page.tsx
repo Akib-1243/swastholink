@@ -1,8 +1,13 @@
 import Link from "next/link"
+import { buttonVariants } from "@swastholink/ui/components/button"
+import { Container } from "@swastholink/ui/components/container"
 import { PageHeader } from "@swastholink/ui/components/page-header"
+import type { Metadata } from "next"
 import { requireWorkspaceAccess } from "@swastholink/auth"
 import { requireAuth } from "@/lib/auth/require-auth"
 import { routes } from "@/config/routes"
+
+export const metadata: Metadata = { title: "Workspace" }
 
 export default async function WorkspaceOverviewPage({
   params,
@@ -13,7 +18,7 @@ export default async function WorkspaceOverviewPage({
   const session = await requireAuth(routes.workspaces)
   const { workspace } = requireWorkspaceAccess(session, workspaceId)
   return (
-    <section className="space-y-5 p-6">
+    <Container padding="none" className="space-y-6">
       <PageHeader
         title={workspace.name}
         description={
@@ -21,14 +26,16 @@ export default async function WorkspaceOverviewPage({
             ? "Organization workspace"
             : "Personal practice"
         }
+        actions={
+          <Link
+            prefetch={false}
+            className={buttonVariants({ variant: "outline" })}
+            href={routes.workspaces}
+          >
+            Switch workspace
+          </Link>
+        }
       />
-      <Link
-        prefetch={false}
-        className="text-sm font-medium underline"
-        href={routes.workspaces}
-      >
-        Switch workspace
-      </Link>
-    </section>
+    </Container>
   )
 }

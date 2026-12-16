@@ -1,11 +1,14 @@
 import { Container } from "@swastholink/ui/components/container"
 import { PageHeader } from "@swastholink/ui/components/page-header"
+import type { Metadata } from "next"
 import { SectionLinks } from "@/components/layout/section-links"
 import { routes } from "@/config/routes"
 
+export const metadata: Metadata = { title: "Healthcare" }
+
 export default function HealthcarePage() {
   return (
-    <Container padding="none" className="max-w-5xl space-y-6 p-4 md:p-8">
+    <Container size="lg" padding="none" className="space-y-6">
       <PageHeader
         title="Healthcare"
         description="Explore healthcare resources."

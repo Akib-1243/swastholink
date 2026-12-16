@@ -19,6 +19,7 @@
     "@swastholink/contracts": "workspace:*",
     "@swastholink/ui": "workspace:*",
     "server-only": "catalog:",
+    "zod": "catalog:",
     "@swastholink/auth": "workspace:*",
     "@swastholink/permissions": "workspace:*"
   },

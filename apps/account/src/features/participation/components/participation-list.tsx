@@ -9,11 +9,16 @@ import { useParticipations } from "../hooks/use-participations"
 import { ParticipationCard } from "./participation-card"
 
 export function ParticipationList() {
-  const { data: items, loading, error, reload } = useParticipations()
+  const { data: items, isPending, isError, refetch } = useParticipations()
 
-  if (loading) return <Skeleton className="h-44 w-full rounded-xl" />
-  if (error || !items)
-    return <ErrorState description={error ?? undefined} onRetry={reload} />
+  if (isPending) return <Skeleton className="h-44 w-full rounded-xl" />
+  if (isError)
+    return (
+      <ErrorState
+        description="Could not load participations."
+        onRetry={() => void refetch()}
+      />
+    )
   if (items.length === 0)
     return (
       <EmptyCard

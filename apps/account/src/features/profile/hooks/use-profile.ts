@@ -1,6 +1,6 @@
-import { useResource } from "@/hooks/use-resource"
+import { useQuery } from "@tanstack/react-query"
 import { getProfile } from "../api/get-profile"
 
 export function useProfile() {
-  return useResource(getProfile, "Could not load your profile.")
+  return useQuery({ queryKey: ["profile"], queryFn: getProfile })
 }

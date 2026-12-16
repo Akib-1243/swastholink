@@ -1,5 +1,6 @@
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
+import { findActiveHrefNavigationItem } from "@swastholink/ui/lib/navigation"
 import { buildWorkspaceNavigation } from "@/config/navigation"
 import { routes } from "@/lib/routes"
 import {
@@ -32,4 +33,19 @@ it("exposes approved v1.2 section entries", () => {
   expect(hrefs).toContain(routes.workspaceScoped.appointments.index("ws_1"))
   expect(hrefs).toContain(routes.workspaceScoped.clinical.index("ws_1"))
   expect(hrefs).toContain(routes.workspaceScoped.diagnostics.index("ws_1"))
+})
+
+it.each([
+  ["workspace", "Workspace"],
+  ["workspace/profile", "Workspace"],
+  ["workspace/locations", "Locations"],
+  ["practice/schedule", "Practice"],
+  ["practice/credentials", "Practice"],
+])("marks one entry active on %s", (path, title) => {
+  const { main, organization } = buildWorkspaceNavigation("ws_1")
+  const active = findActiveHrefNavigationItem(`/w/ws_1/${path}`, [
+    ...main,
+    ...organization,
+  ])
+  expect(active?.title).toBe(title)
 })
