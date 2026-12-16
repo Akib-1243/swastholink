@@ -37,7 +37,7 @@ Some pages are static or only link to others, so not all 465 need real data. `Pl
 | Account  | 39      | 0           | 19           | 0     | 1                 | 1           | 18        |
 | Portal   | 94      | 0           | 87           | 0     | 5                 | 0           | 2         |
 | Provider | 199     | 0           | 139          | 0     | 8                 | 16          | 36        |
-| Admin    | 103     | 0           | 87           | 0     | 2                 | 1           | 13        |
+| Admin    | 103     | 0           | 88           | 0     | 2                 | 0           | 13        |
 
 "Heading only" means the page shows a title and description, with no feature behind it. "Screen only" means the page shows an interface but does not call the API.
 
@@ -214,6 +214,8 @@ This list covers backend modules and the pages that use them. Group 0 and the "B
 | 9.1    | Document Management | `SharedServices` | 0/5 | Code started | -           |
 
 ### Account, privacy and platform setup
+
+Issues: 10: [#58](https://github.com/sihab-hasan/swastholink/issues/58), [#59](https://github.com/sihab-hasan/swastholink/issues/59); 11: [#60](https://github.com/sihab-hasan/swastholink/issues/60); 12: [#61](https://github.com/sihab-hasan/swastholink/issues/61); 13: [#62](https://github.com/sihab-hasan/swastholink/issues/62); 14: [#63](https://github.com/sihab-hasan/swastholink/issues/63), [#64](https://github.com/sihab-hasan/swastholink/issues/64); 15: [#65](https://github.com/sihab-hasan/swastholink/issues/65); 16: [#66](https://github.com/sihab-hasan/swastholink/issues/66); 17: [#67](https://github.com/sihab-hasan/swastholink/issues/67); 18: [#68](https://github.com/sihab-hasan/swastholink/issues/68), [#69](https://github.com/sihab-hasan/swastholink/issues/69); 19: [#70](https://github.com/sihab-hasan/swastholink/issues/70).
 
 | Number | Feature               | Domain     | API | Status      | Build first |
 | ------ | --------------------- | ---------- | --- | ----------- | ----------- |
