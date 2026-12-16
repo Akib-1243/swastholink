@@ -1,5 +1,11 @@
 # Product implementation and release status
 
+## Patient profile view, 16 December 2026
+
+`/portal/settings/profile` shows the signed-in patient's own name, date of birth and gender from `GET /api/v1/patients/{id}`. The patient ID comes from `GET /api/v1/identity/participations`, never from the URL. Laravel tests cover the owner, another patient and a signed-out visitor. A local browser check with synthetic accounts on PostgreSQL covered full and missing details, an account without a patient profile, phone width and a failed patient request.
+
+After signing in, a visitor returns to the portal page they opened. `apps/portal/src/proxy.ts` passes the address, without its query string, to the shared layout and makes no access decision. The routing test allows this file in the portal only. Editing the profile and the health overview are not built.
+
 ## Provider workspace candidate, 16 December 2026
 
 The provider dashboard, directory and connections, appointments and availability, clinical entries, prescriptions, diagnostic orders and results, and organization screens use the Laravel session API. See the [provider operation contracts](../api/API_CONTRACTS.md#provider-workspace-operations). These changes preserve patient self-registration and use synthetic records only. The dashboard and lists count records visible in the active workspace. Scheduling and orders are specific to the signed-in professional.
@@ -22,7 +28,7 @@ Follow the [deployment guide](../development/DEPLOYMENT_GUIDE.md) for other envi
 
 | Area          | Current evidence                                                                                                                                       | Remaining gates                                                                  |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
-| Repository    | All 465 registered page files exist, 274 of them with only a heading; inventory tests pass                                                             | Full frontend builds and functional E2E                                          |
+| Repository    | All 465 registered page files exist, 273 of them with only a heading; inventory tests pass                                                             | Full frontend builds and functional E2E                                          |
 | Routing       | Fixed native base paths, canonical URL resolver, Web rewrites                                                                                          | Full builds, mounted assets/redirects and hosted routing                         |
 | Auth          | Native Laravel web guard, CSRF and SSR cookie narrowing; explicit hosted cookie flags and CORS; opt-in trusted proxies                                 | Full Laravel and browser tests, direct-origin verification                       |
 | PostgreSQL    | Neon external connection/CA guidance; `neondb` and `swastholink_api` hosted defaults; bootstrap, guarded grants and read-only SQL check prepared       | Real Neon roles, migrations and TLS                                              |

@@ -1,19 +1,27 @@
 {
   "domain": "HealthcareNetwork",
   "module": "Patients",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
+    "Controllers/PatientController.php",
+    "Controllers/PatientEnrollmentController.php",
     "Controllers/PatientIdentifierController.php",
+    "Models/Patient.php",
     "Models/PatientIdentifier.php",
     "Policies/PatientIdentifierPolicy.php",
+    "Policies/PatientPolicy.php",
+    "Queries/PatientQuery.php",
+    "Requests/EnrollPatientRequest.php",
     "Requests/StorePatientIdentifierRequest.php",
-    "Resources/PatientIdentifierResource.php"
+    "Requests/UpdatePatientRequest.php",
+    "Resources/PatientIdentifierResource.php",
+    "Resources/PatientResource.php",
+    "Services/PatientEnrollmentService.php"
   ],
   "requiredBeforeActivation": [
     "review implementation and migrations",
     "define request and response contracts",
     "enforce authorization and consent where applicable",
-    "register routes",
     "integration and negative authorization tests"
   ]
 }
