@@ -64,7 +64,7 @@ Do these in order. Tick a line only when it meets the done checklist. A number s
 
 - [ ] A patient views their records. Built and tried in a browser with synthetic data; pull request review remains. [#32](https://github.com/sihab-hasan/swastholink/issues/32)
 - [ ] A patient views diagnoses and allergies. Built and tried in a browser with synthetic data; pull request review remains. [#33](https://github.com/sihab-hasan/swastholink/issues/33)
-- [ ] A patient views lab results. Built and tried in a browser with synthetic data; the owner must decide whether patients may see preliminary reports, and review remains. [#34](https://github.com/sihab-hasan/swastholink/issues/34)
+- [ ] A patient views lab results. Built and tried in a browser with synthetic data; pull request review remains. [#34](https://github.com/sihab-hasan/swastholink/issues/34)
 - [ ] A clinician adds and corrects entries, with consent checked. Built in the provider app; the browser test remains. [#36](https://github.com/sihab-hasan/swastholink/issues/36)
 
 ### 3. Timeline and health passport (API only)
