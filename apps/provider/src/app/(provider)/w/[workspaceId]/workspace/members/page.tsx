@@ -1,4 +1,4 @@
-import { OrganizationPage } from "@/features/workspace/organization"
+import { OrganizationPage } from "@/features/workspace"
 import { PageHeader } from "@swastholink/ui/components/page-header"
 import type { Metadata } from "next"
 

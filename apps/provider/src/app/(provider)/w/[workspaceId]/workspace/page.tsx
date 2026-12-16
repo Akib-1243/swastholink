@@ -2,7 +2,7 @@ import { PageHeader } from "@swastholink/ui/components/page-header"
 import type { Metadata } from "next"
 import { SectionLinks } from "@/components/layout/section-links"
 import { routes } from "@/config/routes"
-import { OrganizationPage as OrganizationDetails } from "@/features/workspace/organization"
+import { OrganizationPage as OrganizationDetails } from "@/features/workspace"
 
 export const metadata: Metadata = { title: "Organization" }
 

@@ -1,5 +1,5 @@
 "use client"
-import { Read, useScope } from "@/features/workspace/care"
+import { Read, useScope } from "@/features/workspace"
 import { StatGrid } from "@/components/shared/stat-grid"
 
 export function DashboardSummary() {

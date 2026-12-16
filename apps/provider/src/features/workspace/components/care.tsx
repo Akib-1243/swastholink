@@ -1,9 +1,16 @@
 "use client"
+import { Input } from "@swastholink/ui/components/input"
+import { Textarea } from "@swastholink/ui/components/textarea"
+import { NativeSelect } from "@swastholink/ui/components/native-select"
+import { Button } from "@swastholink/ui/components/button"
 
 import Link from "next/link"
 import { useParams } from "next/navigation"
-import { useEffect, useState, type ReactNode } from "react"
-import { apiClient } from "@/lib/api/client"
+import { useState, type ReactNode } from "react"
+import {
+  useProviderRead,
+  useProviderSave,
+} from "../hooks/use-provider-requests"
 
 export type Query = Record<string, string | number | undefined>
 export type Page<T> = {
@@ -17,14 +24,12 @@ export type Patient = {
   birthDate?: string
   administrativeGender?: string
 }
-export const input =
-  "block w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
-export const button =
-  "rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-50"
-export const link = "font-semibold text-teal-700 hover:underline"
+export const input = "w-full min-w-0"
+export const button = "font-semibold"
+export const link = "font-semibold text-primary hover:underline"
 export const grid = "grid gap-3 sm:grid-cols-2"
 export const card =
-  "space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+  "space-y-3 rounded-2xl border border-border bg-card p-5 shadow-sm"
 export function useScope() {
   const { workspaceId, patientId } = useParams<{
     workspaceId: string
@@ -55,32 +60,6 @@ export function Panel({
     </section>
   )
 }
-function message(error: unknown) {
-  const e = error as { status?: number; fieldErrors?: Record<string, string[]> }
-  switch (e?.status) {
-    case 401:
-    case 419:
-      return "Your session expired. Sign in again."
-    case 403:
-      return "Access denied. Check workspace permissions and patient consent."
-    case 404:
-      return "This record is unavailable."
-    case 409:
-      return "The record changed or conflicts with an existing entry. Refresh before retrying."
-    case 422:
-      return (
-        Object.values(e.fieldErrors ?? {})
-          .flat()
-          .join(" ") || "Check the required fields and dates."
-      )
-    case 423:
-      return "Confirm your password in Account and try again."
-    case 429:
-      return "Too many requests. Please wait before retrying."
-    default:
-      return "Request failed. Refresh to check the latest data."
-  }
-}
 export function Read<T>({
   path,
   query = {},
@@ -90,52 +69,25 @@ export function Read<T>({
   query?: Query
   children: (data: T, refresh: () => void) => ReactNode
 }) {
-  const [revision, setRevision] = useState(0)
-  const [saved, setSaved] = useState(false)
-  const key = JSON.stringify(query)
-  const request = path + key + revision
-  const [result, setResult] = useState<
-    { request: string; data: T } | { request: string; error: string }
-  >()
-  const refresh = () => {
-    setSaved(true)
-    setRevision((n) => n + 1)
-  }
-  useEffect(() => {
-    const controller = new AbortController()
-    apiClient.transport
-      .get<T>("/api/v1/" + path, {
-        query: JSON.parse(key),
-        signal: controller.signal,
-      })
-      .then((data) => {
-        if (!controller.signal.aborted) setResult({ request, data })
-      })
-      .catch((error) => {
-        if (!controller.signal.aborted)
-          setResult({ request, error: message(error) })
-      })
-    return () => controller.abort()
-  }, [path, key, request])
+  const { result, request, saved, refresh, retry } = useProviderRead<T>(
+    path,
+    query
+  )
   if (!result || result.request !== request)
     return <p role="status">Loading…</p>
   if ("error" in result)
     return (
       <p role="alert">
         {result.error}{" "}
-        <button
-          type="button"
-          className={link}
-          onClick={() => setRevision((n) => n + 1)}
-        >
+        <Button variant="link" type="button" className={link} onClick={retry}>
           Retry
-        </button>
+        </Button>
       </p>
     )
   return (
     <>
       {saved && (
-        <p role="status" className="text-sm font-medium text-teal-700">
+        <p role="status" className="text-sm font-medium text-primary">
           Up to date
         </p>
       )}
@@ -174,9 +126,14 @@ export function List<T extends { id: string }>({
             {meta && (
               <div className="flex items-center justify-between">
                 <span>{meta.total} records</span>
-                <button className={link} onClick={refresh}>
+                <Button
+                  type="button"
+                  variant="link"
+                  className={link}
+                  onClick={refresh}
+                >
                   Refresh
-                </button>
+                </Button>
               </div>
             )}
             {rows.length === 0 && <p className={card}>{empty}</p>}
@@ -187,21 +144,23 @@ export function List<T extends { id: string }>({
             ))}
             {meta && (page > 1 || meta.total > meta.perPage) && (
               <div className="flex items-center gap-4">
-                <button
+                <Button
+                  type="button"
                   className={button}
                   disabled={page === 1}
                   onClick={() => setPage(page - 1)}
                 >
                   Previous
-                </button>
+                </Button>
                 Page {page}
-                <button
+                <Button
+                  type="button"
                   className={button}
                   disabled={page * meta.perPage >= meta.total}
                   onClick={() => setPage(page + 1)}
                 >
                   Next
-                </button>
+                </Button>
               </div>
             )}
           </div>
@@ -231,8 +190,7 @@ export function Save({
   transform?: (fields: Record<string, string>) => Record<string, unknown>
   confirm?: string
 }) {
-  const [pending, setPending] = useState(false)
-  const [error, setError] = useState("")
+  const { pending, error, save } = useProviderSave()
   return (
     <form
       className="space-y-3"
@@ -245,24 +203,14 @@ export function Save({
           const text = String(v).trim()
           if (text) fields[k] = text
         })
-        setPending(true)
-        setError("")
-        try {
-          await apiClient.transport.request(
-            patch ? "PATCH" : "POST",
-            "/api/v1/" + path,
-            {
-              body: { ...(transform ? transform(fields) : fields), ...body },
-              query,
-            }
-          )
+        await save(async (request) => {
+          await request(patch ? "PATCH" : "POST", "/api/v1/" + path, {
+            body: { ...(transform ? transform(fields) : fields), ...body },
+            query,
+          })
           form.reset()
           refresh()
-        } catch (e) {
-          setError(message(e))
-        } finally {
-          setPending(false)
-        }
+        })
       }}
     >
       {children && (
@@ -270,11 +218,11 @@ export function Save({
           {children}
         </fieldset>
       )}
-      <button disabled={pending} className={button}>
+      <Button type="submit" disabled={pending} className={button}>
         {pending ? "Saving…" : label}
-      </button>
+      </Button>
       {error && (
-        <p role="alert" className="text-red-700">
+        <p role="alert" className="text-destructive">
           {error}
         </p>
       )}
@@ -306,18 +254,18 @@ export function Field({
     <label className="block space-y-1 font-medium">
       {label}
       {options ? (
-        <select {...props}>
+        <NativeSelect {...props}>
           <option value="">Select…</option>
           {options.map((o) => (
             <option key={o} value={o}>
               {o.replaceAll("_", " ")}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       ) : type === "textarea" ? (
-        <textarea {...props} />
+        <Textarea {...props} />
       ) : (
-        <input {...props} type={type} />
+        <Input {...props} type={type} />
       )}
     </label>
   )
@@ -343,7 +291,7 @@ export function PatientPicker() {
         {(patient) => (
           <p>
             {patient.displayName}
-            <input type="hidden" name="patientId" value={patient.id} />
+            <Input type="hidden" name="patientId" value={patient.id} />
           </p>
         )}
       </Read>
@@ -351,20 +299,21 @@ export function PatientPicker() {
   return (
     <div className="space-y-2 sm:col-span-2">
       <div className="flex gap-2">
-        <input
+        <Input
           aria-label="Patient name"
           className={input}
           placeholder="Search patients by name"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
-        <button
+        <Button
+          variant="link"
           type="button"
           className={link}
           onClick={() => setTerm(search.trim())}
         >
           Search
-        </button>
+        </Button>
       </div>
       <Read<Page<Patient>>
         path="patients"
@@ -373,14 +322,19 @@ export function PatientPicker() {
         {(page) => (
           <label>
             Patient
-            <select required name="patientId" className={input} defaultValue="">
+            <NativeSelect
+              required
+              name="patientId"
+              className={input}
+              defaultValue=""
+            >
               <option value="">Select patient</option>
               {page.data.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.displayName} · {p.id}
                 </option>
               ))}
-            </select>
+            </NativeSelect>
             {page.meta.total > 50 &&
               "Showing the first 50. Refine your search."}
           </label>

@@ -1,4 +1,4 @@
-import { Orders } from "@/features/workspace/records"
+import { Orders } from "@/features/workspace"
 import { PageHeader } from "@swastholink/ui/components/page-header"
 import type { Metadata } from "next"
 

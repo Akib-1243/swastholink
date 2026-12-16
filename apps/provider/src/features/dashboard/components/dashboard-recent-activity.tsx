@@ -1,5 +1,5 @@
 "use client"
-import { Read, moment, type Page, useScope } from "@/features/workspace/care"
+import { Read, moment, type Page, useScope } from "@/features/workspace"
 import Link from "next/link"
 import { EmptyState } from "@swastholink/ui/components/empty-state"
 import { SectionCard } from "@/components/shared/section-card"

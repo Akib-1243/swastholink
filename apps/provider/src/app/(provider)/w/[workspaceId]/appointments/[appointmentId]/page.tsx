@@ -1,4 +1,4 @@
-import { Appointments } from "@/features/workspace/appointments"
+import { Appointments } from "@/features/workspace"
 import { PageHeader } from "@swastholink/ui/components/page-header"
 import type { Metadata } from "next"
 

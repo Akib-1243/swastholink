@@ -1,4 +1,6 @@
 "use client"
+import { Input } from "@swastholink/ui/components/input"
+import { Button } from "@swastholink/ui/components/button"
 
 import { useState } from "react"
 import Link from "next/link"
@@ -30,14 +32,16 @@ export function Directory({ search = false }: { search?: boolean }) {
           setName(String(new FormData(event.currentTarget).get("name")).trim())
         }}
       >
-        <input
+        <Input
           className={input}
           name="name"
           aria-label="Patient name"
           placeholder="Search by patient name"
           maxLength={100}
         />
-        <button className={button}>Search</button>
+        <Button type="submit" className={button}>
+          Search
+        </Button>
       </form>
       <List<Patient>
         key={name}
@@ -198,9 +202,15 @@ export function Health() {
         {(
           ["allergies", "diagnoses", "observations", "clinical-notes"] as const
         ).map((k) => (
-          <button className={link} key={k} onClick={() => setSection(k)}>
+          <Button
+            type="button"
+            variant="link"
+            className={link}
+            key={k}
+            onClick={() => setSection(k)}
+          >
             {k.replace("-", " ")}
-          </button>
+          </Button>
         ))}
       </div>
       <Records key={section} kind={section} />

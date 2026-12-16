@@ -2,7 +2,7 @@
 
 import { Calendar } from "@swastholink/ui/components/calendar"
 import { Card, CardContent } from "@swastholink/ui/components/card"
-import { Appointments } from "@/features/workspace/appointments"
+import { Appointments } from "@/features/workspace"
 import { useState } from "react"
 import { SectionCard } from "@/components/shared/section-card"
 import { formatCalendarDay } from "@/lib/utils/format"

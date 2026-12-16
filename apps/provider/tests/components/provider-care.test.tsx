@@ -6,10 +6,10 @@ import {
   waitFor,
 } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { Appointments } from "@/features/workspace/appointments"
-import { Directory } from "@/features/workspace/patients"
-import { Orders, Records } from "@/features/workspace/records"
-import { OrganizationPage } from "@/features/workspace/organization"
+import { Appointments } from "@/features/workspace"
+import { Directory } from "@/features/workspace"
+import { Orders, Records } from "@/features/workspace"
+import { OrganizationPage } from "@/features/workspace"
 import Dashboard from "@/app/(provider)/w/[workspaceId]/dashboard/page"
 
 const { fetcher, workspaceId } = vi.hoisted(() => ({

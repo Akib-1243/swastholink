@@ -1,4 +1,7 @@
 "use client"
+import { Input } from "@swastholink/ui/components/input"
+import { NativeSelect } from "@swastholink/ui/components/native-select"
+import { Button } from "@swastholink/ui/components/button"
 
 import Link from "next/link"
 import { useParams } from "next/navigation"
@@ -57,7 +60,7 @@ export function Availability() {
             >
               <label>
                 Start time
-                <input
+                <Input
                   className={input}
                   name="start"
                   type="datetime-local"
@@ -106,7 +109,7 @@ function Slots({ day }: { day?: string }) {
         <div>
           <label>
             Available time
-            <select
+            <NativeSelect
               name="scheduleId"
               className={input}
               required
@@ -118,25 +121,27 @@ function Slots({ day }: { day?: string }) {
                   {moment(s.startsAt)}
                 </option>
               ))}
-            </select>
+            </NativeSelect>
           </label>
           {page > 1 && (
-            <button
+            <Button
+              variant="link"
               type="button"
               className={link}
               onClick={() => setPage(page - 1)}
             >
               Earlier times
-            </button>
+            </Button>
           )}
           {page * 50 < meta.total && (
-            <button
+            <Button
+              variant="link"
               type="button"
               className={link}
               onClick={() => setPage(page + 1)}
             >
               Later times
-            </button>
+            </Button>
           )}
           <Link
             className={link + " block"}
@@ -173,7 +178,7 @@ export function Appointments({
       {(view === "calendar" || view === "upcoming") && (
         <label>
           Visit status
-          <select
+          <NativeSelect
             className={input}
             value={status}
             onChange={(event) => setStatus(event.target.value)}
@@ -184,7 +189,7 @@ export function Appointments({
             {view === "calendar" && (
               <option value="cancelled">Cancelled</option>
             )}
-          </select>
+          </NativeSelect>
         </label>
       )}
       <List<Visit>

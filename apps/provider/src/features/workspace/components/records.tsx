@@ -1,4 +1,6 @@
 "use client"
+import { NativeSelect } from "@swastholink/ui/components/native-select"
+import { Button } from "@swastholink/ui/components/button"
 
 import Link from "next/link"
 import { useState, type ReactNode } from "react"
@@ -323,7 +325,7 @@ export function Records({ kind, title }: { kind: Kind; title?: string }) {
           const path = kind + "/" + row.id
           return (
             <>
-              <h2 className="font-semibold text-slate-900">
+              <h2 className="font-semibold text-foreground">
                 {row.medication ||
                   row.title ||
                   row.substance ||
@@ -361,7 +363,7 @@ export function Records({ kind, title }: { kind: Kind; title?: string }) {
               {row.observationIds?.map((o) => (
                 <p key={o}>Observation {o}</p>
               ))}
-              <p className="text-xs text-slate-500">ID {row.id}</p>
+              <p className="text-xs text-muted-foreground">ID {row.id}</p>
               {route && !id && (
                 <Link className={link} href={base + "/" + route + "/" + row.id}>
                   View details
@@ -459,7 +461,7 @@ function ReportOrder({
               />
               <label>
                 Observation
-                <select
+                <NativeSelect
                   required
                   className="block w-full rounded-lg border p-2"
                   name="observationId"
@@ -474,7 +476,7 @@ function ReportOrder({
                         {moment(o.record.eventAt)}
                       </option>
                     ))}
-                </select>
+                </NativeSelect>
               </label>
               <Field
                 name="conclusion"
@@ -484,14 +486,24 @@ function ReportOrder({
               />
             </Save>
             {page > 1 && (
-              <button className={link} onClick={() => setPage(page - 1)}>
+              <Button
+                type="button"
+                variant="link"
+                className={link}
+                onClick={() => setPage(page - 1)}
+              >
                 Newer observations
-              </button>
+              </Button>
             )}
             {page * meta.perPage < meta.total && (
-              <button className={link} onClick={() => setPage(page + 1)}>
+              <Button
+                type="button"
+                variant="link"
+                className={link}
+                onClick={() => setPage(page + 1)}
+              >
                 Older observations
-              </button>
+              </Button>
             )}
           </>
         )}

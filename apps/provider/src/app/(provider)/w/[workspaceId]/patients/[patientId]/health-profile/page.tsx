@@ -1,4 +1,4 @@
-import { Health } from "@/features/workspace/patients"
+import { Health } from "@/features/workspace"
 import { PageHeader } from "@swastholink/ui/components/page-header"
 import type { Metadata } from "next"
 
