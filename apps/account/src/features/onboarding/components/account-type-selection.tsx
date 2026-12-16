@@ -3,7 +3,7 @@
 import { Badge } from "@swastholink/ui/components/badge"
 import { ButtonLink } from "@swastholink/ui/components/button"
 import { accountPath, routes } from "@/lib/routes"
-import { accountTypes } from "../constants"
+import { accountTypes } from "../utils/enrollment-options"
 import { AccountTypeCard } from "./account-type-card"
 
 export function AccountTypeSelection() {

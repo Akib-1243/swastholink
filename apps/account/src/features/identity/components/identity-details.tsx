@@ -6,11 +6,16 @@ import { useIdentity } from "../hooks/use-identity"
 import { IdentityDetailsCard } from "./identity-details-card"
 
 export function IdentityDetails() {
-  const { data: identity, loading, error, reload } = useIdentity()
+  const { data: identity, isPending, isError, refetch } = useIdentity()
 
-  if (loading) return <Skeleton className="h-44 w-full rounded-xl" />
-  if (error || !identity)
-    return <ErrorState description={error ?? undefined} onRetry={reload} />
+  if (isPending) return <Skeleton className="h-44 w-full rounded-xl" />
+  if (isError)
+    return (
+      <ErrorState
+        description="Could not load identity details."
+        onRetry={() => void refetch()}
+      />
+    )
 
   return <IdentityDetailsCard identity={identity} />
 }

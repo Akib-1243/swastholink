@@ -1,6 +1,6 @@
-import { useResource } from "@/hooks/use-resource"
+import { useQuery } from "@tanstack/react-query"
 import { getIdentity } from "../api/get-identity"
 
 export function useIdentity() {
-  return useResource(getIdentity, "Could not load identity details.")
+  return useQuery({ queryKey: ["identity"], queryFn: getIdentity })
 }

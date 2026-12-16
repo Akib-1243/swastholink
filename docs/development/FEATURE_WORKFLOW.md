@@ -162,15 +162,15 @@ Work in `apps/<app>/src/`. The [development guide](DEVELOPMENT_GUIDE.md#feature-
 
 | Order | What to add                                                      | Where                                                 |
 | ----- | ---------------------------------------------------------------- | ----------------------------------------------------- |
-| 1     | Server function that calls `packages/api-client`                 | `features/<feature>/api/`                             |
-| 2     | Form or response checks, and view types                          | `features/<feature>/schemas/`, `types/` (plain `.ts`) |
-| 3     | Components                                                       | `features/<feature>/components/`                      |
-| 4     | Hooks, only for real browser interaction                         | `features/<feature>/hooks/`                           |
+| 1     | Requests that call `packages/api-client`                         | `features/<feature>/api/`                             |
+| 2     | Zod checks and view types, only if needed                        | `features/<feature>/schemas/`, `types/` (plain `.ts`) |
+| 3     | React Query hooks that call those requests                       | `features/<feature>/hooks/`                           |
+| 4     | Components that use the hooks, never `api/`                      | `features/<feature>/components/`                      |
 | 5     | Public exports                                                   | `features/<feature>/index.ts`                         |
 | 6     | The existing page: check access, then show the feature component | `app/**/page.tsx`                                     |
 | 7     | Tests                                                            | `apps/<app>/tests/`                                   |
 
-`apps/portal/src/features/consultations` shows this file layout. Its API route is not served yet, so copy the structure, not the claim that it works.
+Copy `apps/account/src/features/memberships` for a screen with client requests. `apps/portal/src/features/consultations` shows a server component; its API route is not served yet, so copy the structure, not the claim that it works.
 
 Every page needs these states: loading, data, empty, error with a way to retry, and no access. Forms also need field errors, a waiting state that stops a second submit, and a success message. Check the page on a phone-sized screen and with the keyboard.
 

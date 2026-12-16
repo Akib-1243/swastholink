@@ -1,10 +1,13 @@
 import { canPlatform } from "@swastholink/permissions"
 import { Container } from "@swastholink/ui/components/container"
 import { PageHeader } from "@swastholink/ui/components/page-header"
+import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { routes } from "@/config/routes"
 import { OrganizationDetails } from "@/features/organizations"
 import { requireAdminAccess } from "@/lib/auth/require-auth"
+
+export const metadata: Metadata = { title: "Organization details" }
 
 export default async function OrganizationDetailPage({
   params,
@@ -17,7 +20,7 @@ export default async function OrganizationDetailPage({
   )
   if (!canPlatform(session, "organization.lifecycle")) notFound()
   return (
-    <Container padding="none" className="max-w-5xl space-y-6 p-4 md:p-6">
+    <Container size="lg" padding="none" className="space-y-6">
       <PageHeader
         title="Organization details"
         description="Standing and workspaces only. Members and patient data are not shown."

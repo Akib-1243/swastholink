@@ -2,7 +2,7 @@ import {
   NativeSelect,
   NativeSelectOption,
 } from "@swastholink/ui/components/native-select"
-import { reviewStatuses, statusLabels } from "../constants"
+import { reviewStatuses, statusLabels } from "../utils/review-status"
 import type { ReviewStatus } from "../types/verification-review"
 
 export function VerificationStatusFilter({

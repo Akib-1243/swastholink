@@ -1,15 +1,18 @@
 import { canPlatform } from "@swastholink/permissions"
 import { Container } from "@swastholink/ui/components/container"
 import { PageHeader } from "@swastholink/ui/components/page-header"
+import type { Metadata } from "next"
 import { SectionLinks } from "@/components/layout/section-links"
 import { routes } from "@/config/routes"
 import { OrganizationDirectory } from "@/features/organizations"
 import { requireAdminAccess } from "@/lib/auth/require-auth"
 
+export const metadata: Metadata = { title: "Organizations" }
+
 export default async function OrganizationsPage() {
   const session = await requireAdminAccess(routes.organizations.index)
   return (
-    <Container padding="none" className="max-w-5xl space-y-6 p-4 md:p-6">
+    <Container size="lg" padding="none" className="space-y-6">
       <PageHeader
         title="Organizations"
         description="Navigate organization governance."

@@ -36,6 +36,16 @@ final class ClinicalEntryTest extends TestCase
     }
 
     /**
+     * The entries without their correction.
+     *
+     * @return array<string, array{string, string, array<string, mixed>}>
+     */
+    public static function newEntries(): array
+    {
+        return array_map(fn (array $entry): array => array_slice($entry, 0, 3), self::entries());
+    }
+
+    /**
      * @param  array<string, mixed>  $content
      * @param  array<string, mixed>  $correction
      */
@@ -63,7 +73,7 @@ final class ClinicalEntryTest extends TestCase
     /**
      * @param  array<string, mixed>  $content
      */
-    #[DataProvider('entries')]
+    #[DataProvider('newEntries')]
     public function test_only_consent_opens_an_entry(string $path, string $kind, array $content): void
     {
         $url = "/api/v1/{$path}/".$this->enter($path, $content)->assertCreated()->json('id');
@@ -83,7 +93,7 @@ final class ClinicalEntryTest extends TestCase
     /**
      * @param  array<string, mixed>  $content
      */
-    #[DataProvider('entries')]
+    #[DataProvider('newEntries')]
     public function test_an_empty_record_is_filled_once_by_its_author(string $path, string $kind, array $content): void
     {
         $record = $this->writeRecord($kind)->assertCreated()->assertJsonPath('hasContent', false)->json('id');

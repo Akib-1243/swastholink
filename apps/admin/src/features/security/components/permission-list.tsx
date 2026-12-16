@@ -2,12 +2,11 @@
 
 import { Card, CardContent } from "@swastholink/ui/components/card"
 import { RecordPanel } from "@/components/shared"
-import { useRecord } from "@/hooks/use-record"
-import { getPermissions } from "../api/get-permissions"
+import { usePermissions } from "../hooks/use-permissions"
 import { PermissionRow } from "./permission-row"
 
 export function PermissionList() {
-  const record = useRecord(getPermissions)
+  const record = usePermissions()
 
   return (
     <RecordPanel record={record}>

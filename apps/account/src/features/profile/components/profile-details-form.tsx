@@ -14,8 +14,7 @@ import { Input } from "@swastholink/ui/components/input"
 import { StatusBanner } from "@swastholink/ui/components/status-banner"
 import { useState, type FormEvent } from "react"
 import { FormField } from "@/components/shared"
-import { useSubmit } from "@/hooks/use-submit"
-import { updateProfile } from "../api/update-profile"
+import { useUpdateProfile } from "../hooks/use-update-profile"
 
 export function ProfileDetailsForm({
   profile,
@@ -24,16 +23,14 @@ export function ProfileDetailsForm({
 }) {
   const [name, setName] = useState(profile.name)
   const [saved, setSaved] = useState(false)
-  const { pending, error, submit } = useSubmit({
-    fallback: "Unable to save profile.",
-  })
+  const { pending, error, submit } = useUpdateProfile((updated) =>
+    setName(updated.name)
+  )
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setSaved(false)
-    setSaved(
-      await submit(async () => setName((await updateProfile(name)).name))
-    )
+    setSaved(await submit(name))
   }
 
   return (

@@ -22,7 +22,10 @@ export function ProviderHeader({ workspaceId }: { workspaceId: string }) {
     <header className="sticky top-0 z-20 flex h-12 shrink-0 items-center justify-between gap-2 border-b bg-background/95 px-4 backdrop-blur">
       <div className="flex min-w-0 items-center gap-2">
         <SidebarTrigger />
-        <Separator orientation="vertical" className="h-4" />
+        <Separator
+          orientation="vertical"
+          className="h-4 data-vertical:self-center"
+        />
         {activeItem ? (
           <nav
             aria-label="Breadcrumb"

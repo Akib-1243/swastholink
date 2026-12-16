@@ -1,42 +1,42 @@
 import { ApiError } from "@swastholink/api-client"
-import { useState } from "react"
+import { useMutation } from "@tanstack/react-query"
 
 export type FieldErrors = Readonly<Record<string, readonly string[]>>
 
-interface SubmitOptions {
+interface SubmitOptions<TResult> {
   /** Shown when the failure did not come from the API. */
   readonly fallback: string
   /** Replaces the API's own message. */
   readonly describe?: (error: ApiError) => string
   /** Keeps the form busy after success because the page is about to change. */
   readonly navigates?: boolean
+  readonly onSuccess?: (result: TResult) => void
 }
 
 /** Pending and error state for a form. `submit` resolves to whether it succeeded. */
-export function useSubmit({ fallback, describe, navigates }: SubmitOptions) {
-  const [pending, setPending] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
+export function useSubmit<TInput = void, TResult = unknown>(
+  send: (input: TInput) => Promise<TResult>,
+  { fallback, describe, navigates, onSuccess }: SubmitOptions<TResult>
+) {
+  const { mutateAsync, isPending, isSuccess, error } = useMutation({
+    mutationFn: send,
+    onSuccess,
+  })
+  const apiError = error instanceof ApiError ? error : null
+  const fieldErrors: FieldErrors = apiError?.fieldErrors ?? {}
 
-  async function submit(action: () => Promise<unknown>): Promise<boolean> {
-    setPending(true)
-    setError(null)
-    setFieldErrors({})
-    try {
-      await action()
-      if (!navigates) setPending(false)
-      return true
-    } catch (err) {
-      if (err instanceof ApiError) {
-        if (err.fieldErrors) setFieldErrors(err.fieldErrors)
-        setError(describe ? describe(err) : err.message)
-      } else {
-        setError(fallback)
-      }
-      setPending(false)
-      return false
-    }
+  return {
+    pending: isPending || (navigates === true && isSuccess),
+    error: apiError
+      ? (describe?.(apiError) ?? apiError.message)
+      : error
+        ? fallback
+        : null,
+    fieldErrors,
+    submit: (input: TInput): Promise<boolean> =>
+      mutateAsync(input).then(
+        () => true,
+        () => false
+      ),
   }
-
-  return { pending, error, fieldErrors, submit }
 }

@@ -1,8 +1,10 @@
 import Link from "next/link"
 import type { WorkspaceMembership } from "@swastholink/contracts"
+import { buttonVariants } from "@swastholink/ui/components/button"
 import {
   Card,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from "@swastholink/ui/components/card"
@@ -20,10 +22,12 @@ export function WorkspaceCard({
         <CardDescription>
           {workspace.organizationId ? "Organization" : "Personal practice"}
         </CardDescription>
+      </CardHeader>
+      <CardFooter>
         {capabilities.includes("provider.enter") ? (
           <Link
             prefetch={false}
-            className="text-sm font-medium underline underline-offset-4"
+            className={buttonVariants({ variant: "outline" })}
             href={routes.workspace(workspace.workspaceId)}
           >
             Open workspace
@@ -33,7 +37,7 @@ export function WorkspaceCard({
             Professional verification is required to enter.
           </p>
         )}
-      </CardHeader>
+      </CardFooter>
     </Card>
   )
 }

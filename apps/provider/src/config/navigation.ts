@@ -78,6 +78,7 @@ export function buildWorkspaceNavigation(
       {
         title: "Workspace",
         href: `${scope}/workspace/profile`,
+        section: `${scope}/workspace`,
         icon: "building",
       },
       {
@@ -93,6 +94,7 @@ export function buildWorkspaceNavigation(
       {
         title: "Practice",
         href: `${scope}/practice/profile`,
+        section: `${scope}/practice`,
         icon: "stethoscope",
       },
       {

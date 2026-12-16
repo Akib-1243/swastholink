@@ -1,6 +1,6 @@
-import { useResource } from "@/hooks/use-resource"
+import { useQuery } from "@tanstack/react-query"
 import { getMemberships } from "../api/get-memberships"
 
 export function useMemberships() {
-  return useResource(getMemberships, "Could not load workspace memberships.")
+  return useQuery({ queryKey: ["memberships"], queryFn: getMemberships })
 }

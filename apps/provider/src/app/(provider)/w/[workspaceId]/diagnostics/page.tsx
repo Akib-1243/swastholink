@@ -1,7 +1,9 @@
-import { Container } from "@swastholink/ui/components/container"
 import { PageHeader } from "@swastholink/ui/components/page-header"
+import type { Metadata } from "next"
 import { SectionLinks } from "@/components/layout/section-links"
 import { routes } from "@/config/routes"
+
+export const metadata: Metadata = { title: "Diagnostics" }
 
 export default async function DiagnosticsPage({
   params,
@@ -10,7 +12,7 @@ export default async function DiagnosticsPage({
 }) {
   const { workspaceId } = await params
   return (
-    <Container padding="none" className="max-w-5xl space-y-6 p-4 md:p-8">
+    <>
       <PageHeader
         title="Diagnostics"
         description="Navigate diagnostic operations in this workspace."
@@ -32,6 +34,6 @@ export default async function DiagnosticsPage({
           },
         ]}
       />
-    </Container>
+    </>
   )
 }

@@ -12,11 +12,10 @@ apps/<app>/src/
 ├── features/<feature>/
 │   ├── api/             # requests through the API client; no React
 │   ├── components/
-│   ├── hooks/
-│   ├── schemas/         # form-specific validation
+│   ├── hooks/           # React Query and custom hooks
+│   ├── schemas/         # Zod validation
 │   ├── types/           # local view types only
-│   ├── utils/           # pure transforms
-│   ├── constants.ts
+│   ├── utils/           # pure helpers and fixed lists
 │   └── index.ts         # selective public exports
 ├── components/          # app-wide shells
 ├── hooks/
@@ -41,32 +40,129 @@ apps/<app>/src/
 
 ### Feature template
 
-Example: diagnoses in the portal. The names show the pattern; add a file only when it has a real job, and use an existing feature folder when one already owns the work.
+Every feature in `web`, `account`, `portal`, `provider` and `admin` uses the same folders. The folder boundaries are fixed; the number of files is not.
 
 ```text
-app/(patient)/health/diagnoses/page.tsx
-features/<feature>/
-├── api/list-diagnoses.ts
+features/appointments/
 ├── components/
-│   ├── diagnosis-list.tsx       # loading, empty, error and data states
-│   ├── diagnosis-card.tsx       # display only
-│   └── diagnosis-form.tsx
-├── hooks/use-diagnoses.ts       # only for browser interaction
-├── schemas/diagnosis-list.ts    # checks a form or a response
-├── types/diagnosis.ts           # view types that are not wire types
-├── utils/format-diagnosis.ts    # pure functions
-└── index.ts                     # only what pages need
+│   ├── appointment-card.tsx         # display only
+│   ├── appointment-list.tsx         # loading, empty, error and data states
+│   ├── appointment-form.tsx
+│   └── appointment-filters.tsx
+├── api/
+│   ├── get-appointments.ts
+│   ├── get-appointment.ts
+│   ├── create-appointment.ts
+│   └── cancel-appointment.ts
+├── hooks/
+│   ├── use-appointments.ts
+│   ├── use-appointment.ts
+│   ├── use-create-appointment.ts
+│   └── use-cancel-appointment.ts
+├── schemas/create-appointment.ts
+├── types/appointment.ts
+├── utils/appointment.ts
+└── index.ts
 ```
 
-Call order: page -> component -> hook or `api/` -> `packages/api-client` -> Laravel.
+| Folder        | Responsibility                                          | File name                            |
+| ------------- | ------------------------------------------------------- | ------------------------------------ |
+| `components/` | UI of this feature                                      | kebab-case: `appointment-card.tsx`   |
+| `api/`        | Backend operations, without React                       | verb and noun: `get-appointments.ts` |
+| `hooks/`      | React Query hooks and custom hooks                      | `use-appointments.ts`                |
+| `schemas/`    | Zod checks of a form or a response                      | by action: `create-appointment.ts`   |
+| `types/`      | View types that `packages/contracts` does not have      | by subject: `appointment.ts`         |
+| `utils/`      | Pure helpers and fixed lists, such as options of a form | by subject: `appointment.ts`         |
+| `index.ts`    | Only what pages and other features need                 | fixed                                |
 
-`tests/integration/frontend-structure.test.mjs` enforces these rules:
+Call order: page -> component -> hook -> `api/` -> `packages/api-client` -> Laravel.
 
-- `page.tsx` stays a server component. Put interaction in a feature component that starts with `"use client"`.
-- Only `features/*/api/` and `lib/` use the API client.
-- Other code imports a feature only through its `index.ts`, and `index.ts` never exports `api/` or `schemas/`.
-- `api/` has no React. Files ending in `-card.tsx` or `-row.tsx` never request data.
-- Feature files sit in `api`, `components`, `hooks`, `schemas`, `types` or `utils`, with kebab-case names. Hooks start with `use-`. Use plain `.ts` names, not `.types.ts`.
+```ts
+// api/get-memberships.ts
+import { apiClient } from "@/lib/api/client"
+
+export async function getMemberships() {
+  return (await apiClient.platform.memberships.list()).data
+}
+```
+
+```ts
+// hooks/use-memberships.ts
+import { useQuery } from "@tanstack/react-query"
+import { getMemberships } from "../api/get-memberships"
+
+export function useMemberships() {
+  return useQuery({ queryKey: ["memberships"], queryFn: getMemberships })
+}
+```
+
+Rules:
+
+1. A feature owns all code of its own business area.
+2. `api/` holds requests only, never a hook.
+3. Hooks call `api/`. Components call hooks and never `api/`.
+4. A server component cannot use hooks, so it may call an `api/` file that starts with `import "server-only"`. `apps/portal/src/features/consultations` is the example.
+5. Zod schemas stay in the feature. A shape that the API sends or receives comes from `packages/contracts` and is not written again.
+6. Other code imports a feature only through its `index.ts`, and `index.ts` never exports `api/` or `schemas/`.
+7. Generic UI goes to `packages/ui`.
+8. No `services/`, `repositories/` or `constants/` in a feature. A fixed list goes to `utils/`.
+9. Create a file only when there is real work for it, and no new empty folders. In a small feature one `api/appointments.ts` and one `hooks/use-appointments.ts` can hold all related functions. Split them when they grow.
+10. `page.tsx` stays a server component. Interaction starts in a feature component with `"use client"`.
+
+React Query:
+
+- An app that needs it has `@tanstack/react-query` from the catalog and `src/providers/query-provider.tsx` in its root layout. `account` and `provider` do. Add it to `web` or `portal` with their first client request.
+- The provider keeps nothing after a screen closes and does not retry or reload on its own, because the cache holds personal data and some reads are written to the audit log. Do not raise these limits for health data.
+- Put every value the request depends on in the `queryKey`, such as the workspace, patient and page.
+- A form uses `hooks/use-submit.ts`, which adds the API's field errors to `useMutation`. Reload changed data with `invalidateQueries`.
+- `admin` screens use `use-directory.ts` and `use-record.ts`, because they also handle the password step.
+
+### Page template
+
+`page.tsx` reads the parameters, sets the title and places feature components. It holds no business logic, request or form.
+
+```tsx
+export const metadata: Metadata = { title: "Patient directory" }
+
+export default async function PatientDirectoryPage({ params }: Props) {
+  const { workspaceId } = await params
+  return (
+    <Container padding="none" className="space-y-6">
+      <PageHeader title="Patient directory" actions={<RegisterLink />} />
+      <PatientList workspaceId={workspaceId} />
+    </Container>
+  )
+}
+```
+
+1. `<main>` belongs to the app shell (`SidebarInset` renders it), so a page, layout or feature never adds one.
+2. `Container` is the outermost element: `md` for forms, `lg` for one record, `xl` for lists and dashboards. When the pages of a section share tabs, the section's `layout.tsx` holds the `Container` and the tabs, and each page starts with `PageHeader`. In `provider`, `WorkspaceSection` is that frame; `patients` is the example.
+3. `PageHeader` is the only `h1`. Do not write a header component for each feature. Cards use an `h2` inside `CardTitle`.
+4. `Section` is for public `web` pages, with the `Container` inside it.
+5. `Suspense` goes around an async server component or a component that uses `useSearchParams`, not around a component that uses `useQuery`.
+6. Add `loading.tsx` and `error.tsx` only where the server reads data.
+7. Never put a patient's name in a page title, or a name or health data in a URL.
+8. Links between the pages of one section use `RouteTabs` in `provider`. `Tabs` from `packages/ui` is for panels on one page.
+9. Colours come from the theme tokens (`bg-card`, `text-muted-foreground`, `border-border`), and controls come from `packages/ui`. No `slate-200`, `bg-white` or hand-written `<button>`.
+10. A value that was not loaded reads "Not available". Never show it as 0 or "none".
+
+In `provider`, the workspace shell sets the padding of a page; sections and pages add none. A screen that is not connected to the API shows `PreviewNotice` through `WorkspaceSection`; remove the notice when the whole section reads and saves real records.
+
+### Names
+
+The file name is the export name in kebab-case.
+
+| Kind                 | Form                                                                                                                                | Example                                    |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| Component            | subject and `-list`, `-table`, `-card`, `-row`, `-details`, `-detail-header`, `-form`, `-fields`, `-filters`, `-dialog`, `-summary` | `patient-list.tsx`                         |
+| Request              | `get`, `create`, `update`, `delete`, `cancel`, `approve`, `revoke` and the subject                                                  | `get-patients.ts`                          |
+| Read and write hook  | `use-` and the subject; `use-`, verb and subject                                                                                    | `use-patients.ts`, `use-create-patient.ts` |
+| Schema and form type | verb, subject and `Schema`; the type is `z.infer`                                                                                   | `createPatientSchema`                      |
+| Helper               | subject and job                                                                                                                     | `patient-options.ts`                       |
+
+Do not use `-parts`, `-subpages`, `-page`, `common`, `helpers` or `data` as a name. Rename an old file when you work on its feature.
+
+`tests/integration/frontend-structure.test.mjs` checks feature rules 2 to 4, 6, 8 and 10, page rules 1 and 9, the names, and that a schema uses Zod.
 
 ### Where new frontend code goes
 
@@ -75,7 +171,7 @@ Call order: page -> component -> hook or `api/` -> `packages/api-client` -> Lara
 3. Used by several apps, with no health logic: `packages/ui`.
 4. An API request or response shape: `packages/contracts`.
 
-Folders that hold only `.gitkeep` are planned places. Keep them, and do not add placeholder code to fill them. Prefer server rendering for public profiles and authorized server reads; client components only for interaction. Avoid passing sensitive credentials to client props or public env. Keep sensitive pages and API responses out of shared caches; use explicit no-store behavior where needed. Route-level guards improve UX but never replace Laravel policies. Use route groups for layouts without changing URLs. Keep canonical route paths from the registries; no locale prefixes. Do not introduce Next.js API route handlers duplicating Laravel; use narrowly scoped server adapters/BFF only where needed for secure session handling.
+Folders that hold only `.gitkeep` are planned places. Keep the existing ones, add no new ones, and do not add placeholder code to fill them. Prefer server rendering for public profiles and authorized server reads; client components only for interaction. Avoid passing sensitive credentials to client props or public env. Keep sensitive pages and API responses out of shared caches; use explicit no-store behavior where needed. Route-level guards improve UX but never replace Laravel policies. Use route groups for layouts without changing URLs. Keep canonical route paths from the registries; no locale prefixes. Do not introduce Next.js API route handlers duplicating Laravel; use narrowly scoped server adapters/BFF only where needed for secure session handling.
 
 | App      | Feature priorities                                                                                           | Ownership                                         |
 | -------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------- |

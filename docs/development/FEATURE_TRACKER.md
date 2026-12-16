@@ -47,8 +47,8 @@ Do these in order. Tick a line only when it meets the done checklist.
 
 ### 0. Before the first feature
 
-- [ ] Fix the failing CI checks: the unused import in the provider integrations page, the nine provider pages that are client components, the inventory test and the extension SDK test.
-- [ ] Run the checks not run recently: full build, Laravel suite and AI service tests.
+- [x] Fix the failing CI checks: the unused import in the provider integrations page, the nine provider pages that are client components, the inventory test and the extension SDK test.
+- [x] Run the checks not run recently: full build, Laravel suite and AI service tests.
 - [ ] Test the built account and admin features in a browser, then mark them Done.
 
 ### 1. Patient profile (API only)

@@ -7,9 +7,8 @@ import {
   credentialTypeOptions,
   type CredentialType,
 } from "@/features/verification"
-import { enrollProfessional } from "../api/enroll"
-import { professionOptions } from "../constants"
-import { useEnrollment } from "../hooks/use-enrollment"
+import { professionOptions } from "../utils/enrollment-options"
+import { useEnrollProfessional } from "../hooks/use-enrollment"
 import type { ProfessionCode } from "../types/enrollment"
 import { EnrollmentFormCard } from "./enrollment-form-card"
 
@@ -21,18 +20,14 @@ export function ProfessionalEnrollmentForm() {
   const [credentialType, setCredentialType] =
     useState<CredentialType>("medical_license")
   const [identifier, setIdentifier] = useState("")
-  const { pending, error, enroll } = useEnrollment(
-    "Could not complete professional enrollment."
-  )
+  const { pending, error, enroll } = useEnrollProfessional()
 
   function handleSubmit() {
-    void enroll(() =>
-      enrollProfessional({
-        publicName,
-        professionCode,
-        credential: { issuer, credentialType, identifier },
-      })
-    )
+    void enroll({
+      publicName,
+      professionCode,
+      credential: { issuer, credentialType, identifier },
+    })
   }
 
   return (

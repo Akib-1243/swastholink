@@ -15,7 +15,7 @@
 | ADR-005 | Full connected healthcare product including Response, Finance and Supply; activation gated                | Working scope                                                                                     |
 | ADR-006 | Homepage Premium Concept B                                                                                | Explicit approved design                                                                          |
 | ADR-007 | Search Concept A                                                                                          | Pending approval                                                                                  |
-| ADR-008 | Feature api/ and optional services/                                                                       | Recommended, pending final approval                                                               |
+| ADR-008 | Feature folders api, hooks, components, schemas, types, utils; no services/; React Query and Zod          | Approved by the project owner on 2026-12-16                                                       |
 | ADR-009 | SDK endpoints/ with transport and contracts                                                               | Recommended                                                                                       |
 | ADR-010 | PostgreSQL UUID, projections, 276 target business tables                                                  | Proposed schema                                                                                   |
 | ADR-011 | Laravel-owned centralized opaque session on the single public origin; preserve existing handoff contracts | Approved engineering direction; physical session mechanism and handoff compatibility remain gated |
