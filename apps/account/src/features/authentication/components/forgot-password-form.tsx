@@ -6,21 +6,18 @@ import { StatusBanner } from "@swastholink/ui/components/status-banner"
 import Link from "next/link"
 import { useState, type FormEvent } from "react"
 import { FormField } from "@/components/shared"
-import { useSubmit } from "@/hooks/use-submit"
 import { routes } from "@/lib/routes"
-import { requestPasswordReset } from "../api/password"
+import { useRequestPasswordReset } from "../hooks/use-password"
 import { AuthFormCard } from "./auth-form-card"
 
 export function ForgotPasswordForm() {
   const [email, setEmail] = useState("")
   const [submitted, setSubmitted] = useState(false)
-  const { pending, error, submit } = useSubmit({
-    fallback: "Unable to process recovery request. Please try again.",
-  })
+  const { pending, error, submit } = useRequestPasswordReset()
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    setSubmitted(await submit(() => requestPasswordReset(email)))
+    setSubmitted(await submit(email))
   }
 
   return (

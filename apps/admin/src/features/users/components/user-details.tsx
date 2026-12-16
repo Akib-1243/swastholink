@@ -1,11 +1,8 @@
 "use client"
 
-import { useCallback, type ReactNode } from "react"
+import type { ReactNode } from "react"
 import { RecordPanel } from "@/components/shared"
-import { useRecord } from "@/hooks/use-record"
-import { changeAccountStatus } from "../api/change-account-status"
-import { closeDuplicate } from "../api/close-duplicate"
-import { getUser } from "../api/get-user"
+import { useUser } from "../hooks/use-user"
 import { canManageUser } from "../utils/can-manage-user"
 import { PossibleDuplicatesCard } from "./possible-duplicates-card"
 import { UserRoles } from "./user-roles"
@@ -24,8 +21,7 @@ export function UserDetails({
   /** Further sections, shown only once the account has loaded. */
   readonly children?: ReactNode
 }) {
-  const load = useCallback(() => getUser(userId), [userId])
-  const record = useRecord(load)
+  const { record, changeStatus, closeDuplicate } = useUser(userId)
 
   return (
     <RecordPanel record={record}>
@@ -38,12 +34,7 @@ export function UserDetails({
                 <UserStatusButton
                   user={user}
                   disabled={record.busy}
-                  onConfirm={(action) =>
-                    record.update(
-                      () => changeAccountStatus(user, action),
-                      "Account updated."
-                    )
-                  }
+                  onConfirm={(action) => changeStatus(user, action)}
                 />
               ) : null
             }
@@ -54,12 +45,7 @@ export function UserDetails({
               user={user}
               actorId={actorId}
               disabled={record.busy}
-              onClose={(duplicateId) =>
-                record.update(
-                  () => closeDuplicate(user.id, duplicateId),
-                  "Duplicate account closed."
-                )
-              }
+              onClose={closeDuplicate}
             />
           ) : null}
           {children}

@@ -7,11 +7,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@swastholink/ui/components/card"
-import { useCallback } from "react"
 import { RecordPanel } from "@/components/shared"
-import { useRecord } from "@/hooks/use-record"
-import { changeRole } from "../api/change-role"
-import { getUserRoles } from "../api/get-user-roles"
+import { useUserRoles } from "../hooks/use-user-roles"
 import { canManageUser } from "../utils/can-manage-user"
 import { confirmRoleChange } from "../utils/confirm-role-change"
 import { RoleChangeForm } from "./role-change-form"
@@ -23,8 +20,7 @@ export function UserRoles({
   readonly user: AccountIdentity
   readonly actorId: string
 }) {
-  const load = useCallback(() => getUserRoles(user.id), [user.id])
-  const record = useRecord(load)
+  const { record, changeRole } = useUserRoles(user)
 
   return (
     <Card>
@@ -59,11 +55,7 @@ export function UserRoles({
                 <RoleChangeForm
                   disabled={record.busy}
                   onSubmit={(change) => {
-                    if (confirmRoleChange(user, change))
-                      record.update(
-                        () => changeRole(user, change),
-                        "Roles updated."
-                      )
+                    if (confirmRoleChange(user, change)) changeRole(change)
                   }}
                 />
               ) : null}

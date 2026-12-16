@@ -17,7 +17,7 @@ import { accountPath, routes } from "@/lib/routes"
 import { EnrolledParticipationList } from "./enrolled-participation-list"
 
 export function OnboardingComplete() {
-  const { data, loading } = useParticipations()
+  const { data, isPending } = useParticipations()
   const participations = data ?? []
   const hasPatient = participations.some((p) => p.kind === "patient")
   const workspaceId = participations.find((p) => p.workspaceId)?.workspaceId
@@ -37,7 +37,7 @@ export function OnboardingComplete() {
           title="Setup recorded"
           description="Professional and organization profiles remain pending until verified by a platform reviewer."
         />
-        {loading ? (
+        {isPending ? (
           <Skeleton className="h-20 w-full" />
         ) : (
           <EnrolledParticipationList participations={participations} />

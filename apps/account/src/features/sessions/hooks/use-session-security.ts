@@ -1,6 +1,6 @@
 import { ApiError } from "@swastholink/api-client"
+import { useQuery } from "@tanstack/react-query"
 import { useState } from "react"
-import { useResource } from "@/hooks/use-resource"
 import { getSessionSecurity } from "../api/get-session-security"
 import {
   confirmPassword,
@@ -11,10 +11,10 @@ import type { SessionNotice } from "../types/session-security"
 
 /** Session data plus the actions on it, including the password step they may need. */
 export function useSessionSecurity() {
-  const resource = useResource(
-    getSessionSecurity,
-    "Could not load sessions and security activity."
-  )
+  const { data, isPending, isError, refetch } = useQuery({
+    queryKey: ["session-security"],
+    queryFn: getSessionSecurity,
+  })
   const [notice, setNotice] = useState<SessionNotice | null>(null)
   const [needsPassword, setNeedsPassword] = useState(false)
   const [pending, setPending] = useState(false)
@@ -38,7 +38,7 @@ export function useSessionSecurity() {
     return run(
       async () => {
         const message = await action()
-        resource.reload()
+        void refetch()
         return message
       },
       (err) => {
@@ -50,7 +50,10 @@ export function useSessionSecurity() {
   }
 
   return {
-    ...resource,
+    data,
+    loading: isPending,
+    failed: isError,
+    reload: () => void refetch(),
     notice,
     needsPassword,
     pending,

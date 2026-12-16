@@ -1,14 +1,13 @@
 "use client"
 
 import { DirectoryPanel } from "@/components/shared"
-import { useDirectory } from "@/hooks/use-directory"
-import { getAuditEvents } from "../api/get-audit-events"
+import { useAuditEvents } from "../hooks/use-audit-events"
 import { AuditEventRow } from "./audit-event-row"
 
 export function AuditEventList() {
   return (
     <DirectoryPanel
-      directory={useDirectory(getAuditEvents)}
+      directory={useAuditEvents()}
       renderRow={(event) => <AuditEventRow key={event.id} event={event} />}
     />
   )

@@ -8,11 +8,16 @@ import { VerificationCard } from "./verification-card"
 import { isLatestRequest } from "../utils/is-latest-request"
 
 export function VerificationList() {
-  const { data: items, loading, error, reload } = useVerificationRequests()
+  const { data: items, isPending, isError, refetch } = useVerificationRequests()
 
-  if (loading) return <Skeleton className="h-44 w-full rounded-xl" />
-  if (error || !items)
-    return <ErrorState description={error ?? undefined} onRetry={reload} />
+  if (isPending) return <Skeleton className="h-44 w-full rounded-xl" />
+  if (isError)
+    return (
+      <ErrorState
+        description="Could not load verification requests."
+        onRetry={() => void refetch()}
+      />
+    )
   if (items.length === 0)
     return <EmptyCard message="No verification requests submitted yet." />
 
@@ -25,7 +30,7 @@ export function VerificationList() {
           canResubmit={
             item.status === "rejected" && isLatestRequest(items, item)
           }
-          onResubmitted={reload}
+          onResubmitted={() => void refetch()}
         />
       ))}
     </div>

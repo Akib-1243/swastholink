@@ -1,8 +1,11 @@
 import { ButtonLink } from "@swastholink/ui/components/button"
 import { Container } from "@swastholink/ui/components/container"
 import { PageHeader } from "@swastholink/ui/components/page-header"
+import type { Metadata } from "next"
 import { OrganizationList } from "@/features/organizations"
 import { accountPath, routes } from "@/lib/routes"
+
+export const metadata: Metadata = { title: "Organizations" }
 
 export default function OrganizationsPage() {
   return (

@@ -15,67 +15,85 @@ const read = (p) => readFileSync(join(root, p), "utf8")
 const files = (p) =>
   walk(join(root, p)).map((p) => relative(root, p).replaceAll("\\", "/"))
 
-test("exact revised frontend file inventory and application counts", () => {
-  const doc = read("docs/api/MVP_ROUTES.md").split("## 3.")[0]
-  const expected = [
-    ...new Set(
-      [...doc.matchAll(/`(apps\/[^`]+\/page\.tsx)`/g)].map((m) => m[1])
-    ),
-  ].sort()
-  const actual = files("apps")
-    .filter((p) => /\/src\/app\/.*page\.tsx$/.test(p))
-    .sort()
-  assert.equal(expected.length, 190)
-  assert.deepEqual(actual, expected)
-  for (const [app, count] of Object.entries({
-    web: 23,
-    account: 20,
-    portal: 53,
-    provider: 59,
-    admin: 35,
-  }))
-    assert.equal(
-      actual.filter((p) => p.startsWith(`apps/${app}/`)).length,
-      count
+const json = (p) => JSON.parse(read(p))
+const operations = json("docs/api/registry/business-operations.json")
+const active = operations.filter((o) => o.approval !== "REPLACED")
+
+// Pages and modules are added one feature at a time, so the built count may grow
+// toward the v1.0 registers. It must never fall below what already exists.
+test("every page file is registered and none is lost", () => {
+  const minimum = { web: 23, account: 20, portal: 53, provider: 60, admin: 35 }
+  const pages = files("apps").filter((p) =>
+    /\/src\/app\/(.*\/)?page\.tsx$/.test(p)
+  )
+  let registered = 0
+  for (const [app, count] of Object.entries(minimum)) {
+    const register = json(`docs/applications/${app}/pages.json`).map(
+      (page) => page.file
     )
+    const built = pages.filter((p) => p.startsWith(`apps/${app}/`))
+    registered += new Set(register).size
+    assert.deepEqual(
+      built.filter((p) => !register.includes(p)),
+      [],
+      `${app} has pages missing from its register`
+    )
+    assert.ok(built.length >= count, `${app} lost pages: ${built.length}`)
+  }
+  assert.equal(registered, 465)
 })
 
-test("approved business inventory and excluded demo surfaces", () => {
+test("modules, operations and tables match the v1.0 registers", () => {
   const dirs = (p) =>
     readdirSync(join(root, p), { withFileTypes: true })
       .filter((e) => e.isDirectory())
       .map((e) => e.name)
-  const domains = dirs("services/api/app/Modules")
-  assert.equal(domains.length, 13)
-  assert.equal(
-    domains.reduce(
-      (sum, d) => sum + dirs(`services/api/app/Modules/${d}`).length,
-      0
-    ),
-    47
+  const planned = new Set(operations.map((o) => `${o.domain}/${o.module}`))
+  const built = dirs("services/api/app/Modules").flatMap((domain) =>
+    dirs(`services/api/app/Modules/${domain}`).map((m) => `${domain}/${m}`)
   )
+  assert.equal(planned.size, 215)
+  assert.deepEqual(
+    built.filter((m) => !planned.has(m)),
+    []
+  )
+  assert.ok(built.length >= 47, `modules were lost: ${built.length}`)
+
   assert.equal(
     dirs("services/ai/app/features").filter((d) => d !== "__pycache__").length,
     8
   )
   assert.equal(dirs("packages").length, 6)
   assert.equal(dirs("services").length, 2)
-  assert.equal(
-    [...read("docs/database/MVP_SCHEMA.md").matchAll(/^#### `([^`]+)`/gm)]
-      .length,
-    62
-  )
-  const routeDocs = read("docs/api/MVP_ROUTES.md")
-    .split("## 4. Proposed Laravel")[1]
-    .split("## 5.")[0]
-  assert.equal(
+
+  const documented = new Set(
     [
-      ...routeDocs.matchAll(
+      ...read("docs/api/ROUTE_REGISTRY.md").matchAll(
         /\|\s*(GET|POST|PATCH|PUT|DELETE)\s*\|\s*`(\/api\/v1\/[^`]+)`/g
       ),
-    ].length,
-    190
+    ].map((m) => `${m[1]} ${m[2]}`)
   )
+  assert.equal(active.length, 765)
+  assert.deepEqual(
+    active
+      .map((o) => `${o.method} ${o.path}`)
+      .filter((operation) => !documented.has(operation)),
+    []
+  )
+
+  const tables = [
+    ...read("docs/database/DATABASE_SCHEMA.md").matchAll(/^#### `([^`]+)`/gm),
+  ].map((m) => m[1])
+  assert.equal(tables.length, 276)
+  assert.deepEqual(
+    tables.sort(),
+    json("docs/database/data-dictionary.json")
+      .map((t) => t.table)
+      .sort()
+  )
+})
+
+test("demo surfaces stay excluded", () => {
   assert.ok(!existsSync(join(root, "compose.demo.yaml")))
   assert.ok(
     !files("services/api/routes").some((p) =>

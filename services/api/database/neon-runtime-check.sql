@@ -4,6 +4,7 @@
 BEGIN READ ONLY;
 DO $$
 DECLARE r pg_roles%ROWTYPE;
+        embeddings_oid oid;
 BEGIN
     SELECT * INTO STRICT r FROM pg_roles WHERE rolname = current_user;
     IF current_database() <> 'neondb' OR current_user NOT IN ('swastholink_api', 'swastholink_ai') THEN
@@ -19,13 +20,18 @@ BEGIN
         RAISE EXCEPTION 'Unexpected elevated runtime privileges';
     END IF;
     IF current_user = 'swastholink_api' THEN
+        -- Resolve by catalog OID because the API lacks USAGE on intelligence.
+        SELECT c.oid INTO STRICT embeddings_oid
+        FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+        WHERE n.nspname = 'intelligence' AND c.relname = 'document_embeddings'
+          AND c.relkind IN ('r', 'p');
         IF NOT has_table_privilege(current_user, 'public.users', 'SELECT')
            OR NOT has_table_privilege(current_user, 'public.sessions', 'INSERT')
            OR NOT has_table_privilege(current_user, 'public.cache', 'UPDATE')
            OR has_table_privilege(current_user, 'public.migrations', 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
            OR has_table_privilege(current_user, 'public.audit_events', 'UPDATE,DELETE,TRUNCATE')
            OR has_table_privilege(current_user, 'public.roles', 'INSERT,UPDATE,DELETE,TRUNCATE')
-           OR has_table_privilege(current_user, 'intelligence.document_embeddings', 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER') THEN
+           OR has_table_privilege(current_user, embeddings_oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER') THEN
             RAISE EXCEPTION 'Laravel runtime grants are incomplete or too broad';
         END IF;
     ELSE

@@ -9,11 +9,16 @@ import { useOrganizations } from "../hooks/use-organizations"
 import { OrganizationCard } from "./organization-card"
 
 export function OrganizationList() {
-  const { data: items, loading, error, reload } = useOrganizations()
+  const { data: items, isPending, isError, refetch } = useOrganizations()
 
-  if (loading) return <Skeleton className="h-44 w-full rounded-xl" />
-  if (error || !items)
-    return <ErrorState description={error ?? undefined} onRetry={reload} />
+  if (isPending) return <Skeleton className="h-44 w-full rounded-xl" />
+  if (isError)
+    return (
+      <ErrorState
+        description="Could not load organizations."
+        onRetry={() => void refetch()}
+      />
+    )
   if (items.length === 0)
     return (
       <EmptyCard

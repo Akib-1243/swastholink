@@ -1,6 +1,8 @@
 # SwasthoLink — Deployment Guide
 
-**Native routing candidate; full release verification remains pending.** See [verification evidence](VERIFICATION_REPORT.md). The custom shared origin credential has been removed. Direct upstream requests must pass the same application authentication, CSRF and authorization as requests through Web. Do not publish private workflows until tested in an isolated environment.
+> **Full-product specification v1.0:** This guide preserves historical synthetic-data deployment steps. For live production, the proposed [production topology](../infrastructure/PRODUCTION_TOPOLOGY.md) and release gates govern after approval; do not deploy historical free-first configuration with PHI.
+
+**Native routing candidate; full release verification remains pending.** See [verification evidence](../verification/SOURCE_EVIDENCE.md). The custom shared origin credential has been removed. Direct upstream requests must pass the same application authentication, CSRF and authorization as requests through Web. Do not publish private workflows until tested in an isolated environment.
 
 ## Target resources
 
@@ -16,7 +18,7 @@ Canonical browser origin: `https://swastholink.vercel.app`. Web `/`; Account `/a
 
 ## 1. Neon and restricted database access
 
-The previously supplied Neon console showed branch `production` (default), compute `Primary`, database `neondb` and owner `neondb_owner`. Use that branch only if it is an isolated synthetic hackathon project. The branch name is not a connection parameter: choose it in the Connect dialog and copy its **direct** endpoint hostname (pooling off initially). Idle compute is expected; reconnect on wakeup. Do not create a second database merely to match the local default name.
+The previously supplied Neon console showed branch `production` (default), compute `Primary`, database `neondb` and owner `neondb_owner`. Use that branch only if it is an isolated synthetic test project. The branch name is not a connection parameter: choose it in the Connect dialog and copy its **direct** endpoint hostname (pooling off initially). Idle compute is expected; reconnect on wakeup. Do not create a second database merely to match the local default name.
 
 The Render Blueprint now defaults to `DB_DATABASE=neondb` and `DB_USERNAME=swastholink_api`. Set `DB_HOST` to the actual direct host, `DB_PASSWORD` to the runtime role password; keep `DB_URL` unset, `DB_PORT=5432`, `DB_SSLMODE=verify-full`, and `DB_SSLROOTCERT=/etc/ssl/certs/ca-certificates.crt`. Local defaults remain separate. Never put the owner password in the HTTP service.
 
@@ -33,12 +35,6 @@ psql -X -v ON_ERROR_STOP=1 -v ai_role=swastholink_ai -f services/ai/scripts/pgve
 ```
 
 To create the first platform administrator, register and verify the account through the application, then run `php artisan admin:bootstrap <email>` once from the same trusted shell. It requires an active, verified account, records a `role.grant` audit event without an actor, and refuses once any account holds the role. There is no HTTP equivalent. Verification requires a working mail provider, which the Blueprint does not configure yet. To undo a mistaken grant, have a second administrator revoke it in the console.
-
-Apply migration `2026_12_15_000001_create_platform_access_tables` and reapply `runtime-grants.sql` before deploying code that uses it: sign-in writes to `devices`. Change a role's permissions with `php artisan authorization:permission {grant|revoke} {role} {capability}` from the same trusted shell, and update `RoleSeeder` to match.
-
-Migration `2026_12_15_000002_extend_healthcare_network_tables` also adds the `catalog.manage` permission to an existing `platform_admin` role. Reapply `runtime-grants.sql` after it, then run `php artisan db:seed --class=ReferenceDataSeeder --force` once to load the starting specialties; running it again changes nothing that exists. Migration `2026_12_15_000003_create_healthcare_catalog_tables` follows the same three steps; the seeder then also adds the starting services and tests. Migration `2026_12_15_000004_create_patient_access_tables`, `2026_12_15_000005_create_clinical_entry_tables`, `2026_12_15_000006_create_health_passport_and_share_tables`, `2026_12_15_000007_create_diagnostic_result_and_exchange_tables` and `2026_12_15_000008_add_laboratory_details_to_observations` need only the migration and the grants.
-
-Run `php artisan platform:maintain` daily. It closes expired access, deletes refused FHIR bundles after seven days, seals each finished day of audit events in `audit_checkpoints`, and fails if a sealed day has changed. Laravel's scheduler lists it, but the Blueprint runs no scheduler yet, so nothing runs it automatically.
 
 Afterward, reconnect independently as each runtime role using verified TLS, not the owner, and run `psql -X -v ON_ERROR_STOP=1 -f services/api/database/neon-runtime-check.sql`. The read-only checks verify selected grants and the vector operator; they do not prove all authorization or TLS properties. Remove owner credentials from local runtime config after migration. Never enable FastAPI persistence just because the schema exists.
 
@@ -76,7 +72,7 @@ Official references: [S3 setup](https://developers.cloudflare.com/r2/get-started
 
 ## 3. Render
 
-Use the repository `render.yaml` and backend Dockerfiles, repository root as Docker context. It configures external PostgreSQL, `verify-full`, CA path, database sessions/cache, sync jobs, R2 and distinct service credentials. No Render PostgreSQL resource is provisioned. No shared routing credential is required; Laravel is an independently secured public HTTP origin. The Blueprint sets `APP_URL=https://swastholink.vercel.app`, `ACCOUNT_APP_URL=https://swastholink.vercel.app/account` and `CORS_ALLOWED_ORIGINS=https://swastholink.vercel.app`. Session flags are explicit: database, encrypted, Secure, HttpOnly, SameSite=Lax, path `/`, non-partitioned. Remove any old `SESSION_DOMAIN` setting in Render so cookies stay host-only. Keep the same `SESSION_COOKIE=swastholink-session` across services. `TRUSTED_PROXY_IPS` is deliberately unset; configure only verified ingress ranges and verify header sanitization before trusting client IPs. See CONFIGURATION.md. The actual application uses Laravel's web guard and CSRF middleware, not Sanctum; no new auth dependency is needed. Keep `AI_ENABLED=false` and `AI_MODE=disabled` until the real AI integration passes. Ensure APP_KEY is stable and secrets are server-only. Verify `/api/health/live`, `/api/health/ready`, and private AI `/health/ready`; health alone is not proof that R2, AI or business flows work. Provision a mail transport if verification/recovery must send real email; array mail is not a real delivery service.
+Use the repository `render.yaml` and backend Dockerfiles, repository root as Docker context. It configures external PostgreSQL, `verify-full`, CA path, database sessions/cache, sync jobs, R2 and distinct service credentials. No Render PostgreSQL resource is provisioned. No shared routing credential is required; Laravel is an independently secured public HTTP origin. The Blueprint sets `APP_URL=https://swastholink.vercel.app`, `ACCOUNT_APP_URL=https://swastholink.vercel.app/account` and `CORS_ALLOWED_ORIGINS=https://swastholink.vercel.app`. Session flags are explicit: database, encrypted, Secure, HttpOnly, SameSite=Lax, path `/`, non-partitioned. Remove any old `SESSION_DOMAIN` setting in Render so cookies stay host-only. Keep the same `SESSION_COOKIE=swastholink-session` across services. `TRUSTED_PROXY_IPS` is deliberately unset; configure only verified ingress ranges and verify header sanitization before trusting client IPs. See CONFIGURATION.md. The actual application uses Laravel's web guard and CSRF middleware, not Sanctum; no new auth dependency is needed. Keep `AI_ENABLED=false` and `AI_MODE=disabled` until the real AI integration passes. Ensure APP_KEY is stable and secrets are server-only. Verify `/api/health/live`, `/api/health/ready`, and private AI `/health/ready` (plus proposed `/health/live` after implementation); health alone is not proof that R2, AI or business flows work. Provision a mail transport if verification/recovery must send real email; array mail is not a real delivery service.
 
 ## 4. Vercel native routing
 
@@ -102,7 +98,7 @@ Enable Vercel's system environment variables so the routing code can distinguish
 2. Provision Neon and R2 using account dashboards; never commit credentials. Verify migrations, storage and role restrictions.
 3. Deploy Render services; keep AI disabled until model/provider and scoped ingestion/retrieval are verified.
 4. Deploy mounted Vercel candidates, then Web candidate; prove routing and security before production cutover.
-5. Run all [release checks](VERIFICATION_REPORT.md) with synthetic accounts, rehearse the actual demo, and retain the known working deployment/DB backup.
+5. Run all [release checks](../verification/SOURCE_EVIDENCE.md) with synthetic accounts, exercise the production-intended workflows, and retain the known working deployment/DB backup.
 
 If any acceptance gate fails, restore the previous tested Git revision/deployment and its exact environment, and do not perform destructive schema or storage rollback. Use the unchanged input archive or prior tested Git revision for that purpose; the old orchestration files are not in this distribution. Rebuild the prior revision with its original configuration; restore only an isolated, verified snapshot if data rollback is required. No live deployment or provisioning was executed in this delivery.
 

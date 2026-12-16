@@ -31,3 +31,4 @@ test-results/
 /system-design/
 *.log
 .phpunit.result.cache
+.neon

@@ -1,6 +1,6 @@
-import { useResource } from "@/hooks/use-resource"
+import { useQuery } from "@tanstack/react-query"
 import { getAccountSession } from "../api/get-account-session"
 
 export function useAccountSession() {
-  return useResource(getAccountSession, "Could not load your account overview.")
+  return useQuery({ queryKey: ["account-session"], queryFn: getAccountSession })
 }

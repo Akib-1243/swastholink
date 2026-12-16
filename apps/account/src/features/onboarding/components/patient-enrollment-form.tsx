@@ -3,9 +3,8 @@
 import { Input } from "@swastholink/ui/components/input"
 import { useState } from "react"
 import { FormField, OptionSelect } from "@/components/shared"
-import { enrollPatient } from "../api/enroll"
-import { genderOptions } from "../constants"
-import { useEnrollment } from "../hooks/use-enrollment"
+import { genderOptions } from "../utils/enrollment-options"
+import { useEnrollPatient } from "../hooks/use-enrollment"
 import type { AdministrativeGender } from "../types/enrollment"
 import { EnrollmentFormCard } from "./enrollment-form-card"
 
@@ -13,18 +12,14 @@ export function PatientEnrollmentForm() {
   const [displayName, setDisplayName] = useState("")
   const [birthDate, setBirthDate] = useState("")
   const [gender, setGender] = useState<AdministrativeGender>("unknown")
-  const { pending, error, enroll } = useEnrollment(
-    "Could not complete patient enrollment."
-  )
+  const { pending, error, enroll } = useEnrollPatient()
 
   function handleSubmit() {
-    void enroll(() =>
-      enrollPatient({
-        displayName,
-        birthDate: birthDate || null,
-        administrativeGender: gender,
-      })
-    )
+    void enroll({
+      displayName,
+      birthDate: birthDate || null,
+      administrativeGender: gender,
+    })
   }
 
   return (

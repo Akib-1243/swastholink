@@ -18,7 +18,7 @@
 
 ## Data governance
 
-MVP uses synthetic patients only; no actual records, real credentials or production integration. Minimize fields, separate public catalogue projections, enforce consent purpose and expiry. Use TLS, encryption at rest as appropriate, managed secrets and restricted database roles. No patient content in analytics, error telemetry, browser cache, URLs or shared logs. Use append-only audit metadata, restricted access and approved retention. Define deletion/retention, legal basis, data residency, incident reporting, clinical record policy and Bangladesh-specific obligations with qualified review before real deployment; no compliance certification claimed.
+Development and test use synthetic patients only. Production data, credentials and integrations require approved activation and separate protected environments. Minimize fields, separate public catalogue projections, enforce consent purpose and expiry. Use TLS, encryption at rest as appropriate, managed secrets and restricted database roles. No patient content in analytics, error telemetry, browser cache, URLs or shared logs. Use append-only audit metadata, restricted access and approved retention. Define deletion/retention, legal basis, data residency, incident reporting, clinical record policy and Bangladesh-specific obligations with qualified review before real deployment; no compliance certification claimed.
 
 ## Incident procedure
 

@@ -1,0 +1,128 @@
+[
+  {
+    "id": "SL-AI-001",
+    "feature": "assistant",
+    "method": "POST",
+    "path": "/v1/assistant/messages",
+    "access": "Service token + purpose; safety/size limits"
+  },
+  {
+    "id": "SL-AI-002",
+    "feature": "assistant",
+    "method": "POST",
+    "path": "/v1/assistant/explain-report",
+    "access": "Service token + purpose; safety/size limits"
+  },
+  {
+    "id": "SL-AI-003",
+    "feature": "agents",
+    "method": "POST",
+    "path": "/v1/agents/runs",
+    "access": "Service token + purpose; safety/size limits"
+  },
+  {
+    "id": "SL-AI-004",
+    "feature": "clinical_intelligence",
+    "method": "POST",
+    "path": "/v1/clinical-intelligence/clinical-summary",
+    "access": "Service token + purpose; safety/size limits"
+  },
+  {
+    "id": "SL-AI-005",
+    "feature": "operational_intelligence",
+    "method": "POST",
+    "path": "/v1/operational-intelligence/summarize",
+    "access": "Service token + purpose; safety/size limits"
+  },
+  {
+    "id": "SL-AI-006",
+    "feature": "population_health",
+    "method": "POST",
+    "path": "/v1/population-health/aggregate-insights",
+    "access": "Service token + purpose; safety/size limits"
+  },
+  {
+    "id": "SL-AI-007",
+    "feature": "knowledge",
+    "method": "POST",
+    "path": "/v1/knowledge/search",
+    "access": "Service token + purpose; safety/size limits"
+  },
+  {
+    "id": "SL-AI-008",
+    "feature": "retrieval",
+    "method": "POST",
+    "path": "/v1/retrieval/search",
+    "access": "Service token + purpose; safety/size limits"
+  },
+  {
+    "id": "SL-AI-009",
+    "feature": "embeddings",
+    "method": "POST",
+    "path": "/v1/embeddings/embed",
+    "access": "Service token + purpose; safety/size limits"
+  },
+  {
+    "id": "SL-AI-010",
+    "feature": "documents",
+    "method": "POST",
+    "path": "/v1/documents/analyze",
+    "access": "Service token + purpose; safety/size limits"
+  },
+  {
+    "id": "SL-AI-011",
+    "feature": "summarization",
+    "method": "POST",
+    "path": "/v1/summarization/summarize",
+    "access": "Service token + purpose; safety/size limits"
+  },
+  {
+    "id": "SL-AI-012",
+    "feature": "extraction",
+    "method": "POST",
+    "path": "/v1/extraction/extract",
+    "access": "Service token + purpose; safety/size limits"
+  },
+  {
+    "id": "SL-AI-013",
+    "feature": "classification",
+    "method": "POST",
+    "path": "/v1/classification/classify",
+    "access": "Service token + purpose; safety/size limits"
+  },
+  {
+    "id": "SL-AI-014",
+    "feature": "recommendations",
+    "method": "POST",
+    "path": "/v1/recommendations/suggest",
+    "access": "Service token + purpose; safety/size limits"
+  },
+  {
+    "id": "SL-AI-015",
+    "feature": "workflows",
+    "method": "POST",
+    "path": "/v1/workflows/runs",
+    "access": "Service token + purpose; safety/size limits"
+  },
+  {
+    "id": "SL-AI-016",
+    "feature": "executions",
+    "method": "POST",
+    "path": "/v1/executions/status",
+    "access": "Service token + purpose; safety/size limits"
+  },
+  {
+    "id": "SL-AI-017",
+    "feature": "safety",
+    "method": "POST",
+    "path": "/v1/safety/check",
+    "access": "Service token + purpose; safety/size limits"
+  },
+  {
+    "id": "SL-AI-018",
+    "feature": "evaluation",
+    "method": "POST",
+    "path": "/v1/evaluation/evaluate",
+    "access": "Service token + purpose; safety/size limits"
+  }
+]

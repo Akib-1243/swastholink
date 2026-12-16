@@ -4,6 +4,7 @@ import { MotionProvider } from "@swastholink/ui/lib/motion"
 import { ThemeProvider } from "@swastholink/ui/components/theme-provider"
 import "./globals.css"
 import { appConfig } from "@/config/app"
+import { QueryProvider } from "@/providers/query-provider"
 import type { Metadata, Viewport } from "next"
 import type { ReactNode } from "react"
 
@@ -49,7 +50,9 @@ export default async function RootLayout({
     >
       <body className="min-h-svh overflow-x-hidden bg-background text-foreground">
         <ThemeProvider>
-          <MotionProvider>{children}</MotionProvider>
+          <QueryProvider>
+            <MotionProvider>{children}</MotionProvider>
+          </QueryProvider>
         </ThemeProvider>
       </body>
     </html>

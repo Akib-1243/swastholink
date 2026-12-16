@@ -147,6 +147,8 @@ export const routes = {
     },
 
     workspace: {
+      index: (workspaceId: string) =>
+        `/w/${encodeURIComponent(workspaceId)}/workspace`,
       locations: (workspaceId: string) =>
         `/w/${encodeURIComponent(workspaceId)}/workspace/locations`,
       members: (workspaceId: string) =>

@@ -67,11 +67,18 @@ export function buildWorkspaceNavigation(
         href: `${scope}/intelligence`,
         icon: "sparkles",
       },
+      {
+        title: "Analytics",
+        href: `${scope}/analytics`,
+        icon: "chart",
+      },
     ],
+
     organization: [
       {
         title: "Workspace",
         href: `${scope}/workspace/profile`,
+        section: `${scope}/workspace`,
         icon: "building",
       },
       {
@@ -87,6 +94,7 @@ export function buildWorkspaceNavigation(
       {
         title: "Practice",
         href: `${scope}/practice/profile`,
+        section: `${scope}/practice`,
         icon: "stethoscope",
       },
       {

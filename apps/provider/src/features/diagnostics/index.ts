@@ -1,0 +1,5 @@
+export { DiagnosticOrderDetails } from "./components/diagnostic-order-details"
+export { DiagnosticOrderList } from "./components/diagnostic-order-list"
+export { DiagnosticReportList } from "./components/diagnostic-report-list"
+export { DiagnosticResultDetails } from "./components/diagnostic-result-details"
+export { DiagnosticResultList } from "./components/diagnostic-result-list"
