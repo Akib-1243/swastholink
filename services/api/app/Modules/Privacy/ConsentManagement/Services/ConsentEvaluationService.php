@@ -45,9 +45,12 @@ final class ConsentEvaluationService
      *
      * @return Builder<PatientRecord>
      */
-    public function readable(User $user): Builder
+    public function readable(User $user, ?string $workspaceId = null): Builder
     {
         $consents = $this->allowingRecord($this->activeFor($user));
+        if ($workspaceId !== null) {
+            return PatientRecord::query()->where('patient_records.workspace_id', $workspaceId)->whereExists($consents->where('recipient_workspace_id', $workspaceId));
+        }
 
         return PatientRecord::query()->where(fn ($q) => $q
             ->whereIn('patient_records.patient_id', Patient::query()->where('user_id', $user->id)->select('id'))

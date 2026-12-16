@@ -4,6 +4,250 @@
 
 **Status:** Specification; implementation and release evidence are tracked separately.
 
+## Served operations
+
+Laravel route inventory for the local candidate. Registration alone does not establish release readiness.
+
+| Method | Path |
+| --- | --- |
+| GET | `/api/v1/account/security-activity` |
+| GET | `/api/v1/allergies` |
+| POST | `/api/v1/allergies` |
+| GET | `/api/v1/allergies/{id}` |
+| POST | `/api/v1/allergies/{id}/amendments` |
+| GET | `/api/v1/appointments` |
+| POST | `/api/v1/appointments` |
+| GET | `/api/v1/appointments/{id}` |
+| POST | `/api/v1/appointments/{id}/cancel` |
+| POST | `/api/v1/appointments/{id}/confirm` |
+| POST | `/api/v1/appointments/{id}/reschedule` |
+| GET | `/api/v1/audit-events` |
+| GET | `/api/v1/audit-events/export` |
+| GET | `/api/v1/audit-events/history` |
+| GET | `/api/v1/audit-events/{id}` |
+| POST | `/api/v1/auth/confirm-password` |
+| GET | `/api/v1/auth/csrf` |
+| GET | `/api/v1/auth/devices` |
+| DELETE | `/api/v1/auth/devices/{id}` |
+| POST | `/api/v1/auth/email/change` |
+| POST | `/api/v1/auth/email/change/confirm` |
+| POST | `/api/v1/auth/email/resend` |
+| POST | `/api/v1/auth/email/verify` |
+| POST | `/api/v1/auth/login` |
+| GET | `/api/v1/auth/login-history` |
+| POST | `/api/v1/auth/logout` |
+| PUT | `/api/v1/auth/password` |
+| POST | `/api/v1/auth/password/forgot` |
+| POST | `/api/v1/auth/password/reset` |
+| POST | `/api/v1/auth/register` |
+| GET | `/api/v1/auth/session` |
+| GET | `/api/v1/auth/sessions` |
+| POST | `/api/v1/auth/sessions/revoke-others` |
+| DELETE | `/api/v1/auth/sessions/{id}` |
+| GET | `/api/v1/authorization/accounts/{id}/roles` |
+| POST | `/api/v1/authorization/accounts/{id}/roles/grant` |
+| POST | `/api/v1/authorization/accounts/{id}/roles/revoke` |
+| GET | `/api/v1/authorization/capabilities` |
+| GET | `/api/v1/authorization/emergency-access` |
+| POST | `/api/v1/authorization/emergency-access` |
+| POST | `/api/v1/authorization/emergency-access/{id}/end` |
+| GET | `/api/v1/authorization/permissions` |
+| GET | `/api/v1/authorization/temporary-access` |
+| POST | `/api/v1/authorization/temporary-access` |
+| POST | `/api/v1/authorization/temporary-access/{id}/revoke` |
+| GET | `/api/v1/authorization/workspaces/{workspaceId}/capabilities` |
+| GET | `/api/v1/clinical-notes` |
+| POST | `/api/v1/clinical-notes` |
+| GET | `/api/v1/clinical-notes/{id}` |
+| POST | `/api/v1/clinical-notes/{id}/amendments` |
+| GET | `/api/v1/consents` |
+| POST | `/api/v1/consents` |
+| GET | `/api/v1/consents/{id}` |
+| POST | `/api/v1/consents/{id}/deny` |
+| POST | `/api/v1/consents/{id}/revoke` |
+| GET | `/api/v1/dashboards/workspace` |
+| GET | `/api/v1/diagnoses` |
+| POST | `/api/v1/diagnoses` |
+| GET | `/api/v1/diagnoses/{id}` |
+| POST | `/api/v1/diagnoses/{id}/amendments` |
+| GET | `/api/v1/diagnostic-orders` |
+| POST | `/api/v1/diagnostic-orders` |
+| GET | `/api/v1/diagnostic-orders/{id}` |
+| POST | `/api/v1/diagnostic-orders/{id}/cancel` |
+| GET | `/api/v1/diagnostic-results` |
+| POST | `/api/v1/diagnostic-results` |
+| GET | `/api/v1/diagnostic-results/{id}` |
+| POST | `/api/v1/diagnostic-results/{id}/amendments` |
+| GET | `/api/v1/discovery` |
+| GET | `/api/v1/discovery/organizations` |
+| GET | `/api/v1/discovery/organizations/{organizationType}/{slug}` |
+| GET | `/api/v1/discovery/packages` |
+| GET | `/api/v1/discovery/packages/{slug}` |
+| GET | `/api/v1/discovery/professionals` |
+| GET | `/api/v1/discovery/professionals/{profession}/{slug}` |
+| GET | `/api/v1/discovery/services` |
+| GET | `/api/v1/discovery/services/{slug}` |
+| GET | `/api/v1/discovery/specialties` |
+| GET | `/api/v1/discovery/specialties/{slug}` |
+| GET | `/api/v1/discovery/tests` |
+| GET | `/api/v1/discovery/tests/{slug}` |
+| GET | `/api/v1/encounters` |
+| POST | `/api/v1/encounters` |
+| GET | `/api/v1/encounters/{id}` |
+| POST | `/api/v1/encounters/{id}/amendments` |
+| POST | `/api/v1/encounters/{id}/complete` |
+| GET | `/api/v1/exchanges` |
+| POST | `/api/v1/exchanges/fhir/bundles` |
+| GET | `/api/v1/exchanges/{id}` |
+| POST | `/api/v1/exchanges/{id}/retry` |
+| GET | `/api/v1/external-systems` |
+| POST | `/api/v1/external-systems` |
+| GET | `/api/v1/external-systems/{id}` |
+| PATCH | `/api/v1/external-systems/{id}` |
+| POST | `/api/v1/external-systems/{id}/disable` |
+| GET | `/api/v1/health` |
+| GET | `/api/v1/healthcare-facilities` |
+| POST | `/api/v1/healthcare-facilities` |
+| GET | `/api/v1/healthcare-facilities/{id}` |
+| PATCH | `/api/v1/healthcare-facilities/{id}` |
+| GET | `/api/v1/healthcare-organizations` |
+| POST | `/api/v1/healthcare-organizations` |
+| GET | `/api/v1/healthcare-organizations/{id}` |
+| PATCH | `/api/v1/healthcare-organizations/{id}` |
+| GET | `/api/v1/healthcare-packages` |
+| POST | `/api/v1/healthcare-packages` |
+| GET | `/api/v1/healthcare-packages/{id}` |
+| PATCH | `/api/v1/healthcare-packages/{id}` |
+| GET | `/api/v1/identity/accounts` |
+| GET | `/api/v1/identity/accounts/{id}` |
+| POST | `/api/v1/identity/accounts/{id}/restore` |
+| GET | `/api/v1/identity/accounts/{id}/security-activity` |
+| POST | `/api/v1/identity/accounts/{id}/suspend` |
+| PATCH | `/api/v1/identity/me` |
+| GET | `/api/v1/identity/me` |
+| GET | `/api/v1/identity/participations` |
+| GET | `/api/v1/identity/people/{id}` |
+| POST | `/api/v1/identity/people/{id}/reconcile` |
+| GET | `/api/v1/memberships` |
+| POST | `/api/v1/memberships` |
+| GET | `/api/v1/memberships/invitations` |
+| POST | `/api/v1/memberships/invitations` |
+| POST | `/api/v1/memberships/invitations/accept` |
+| POST | `/api/v1/memberships/invitations/{id}/revoke` |
+| GET | `/api/v1/memberships/{id}` |
+| POST | `/api/v1/memberships/{id}/leave` |
+| POST | `/api/v1/memberships/{id}/reactivate` |
+| POST | `/api/v1/memberships/{id}/revoke` |
+| POST | `/api/v1/memberships/{id}/suspend` |
+| GET | `/api/v1/observations` |
+| POST | `/api/v1/observations` |
+| GET | `/api/v1/observations/{id}` |
+| POST | `/api/v1/observations/{id}/amendments` |
+| POST | `/api/v1/onboarding/organization` |
+| POST | `/api/v1/onboarding/patient` |
+| POST | `/api/v1/onboarding/professional` |
+| GET | `/api/v1/patient-connections` |
+| POST | `/api/v1/patient-connections` |
+| GET | `/api/v1/patient-connections/{id}` |
+| POST | `/api/v1/patient-connections/{id}/accept` |
+| POST | `/api/v1/patient-connections/{id}/disconnect` |
+| POST | `/api/v1/patient-connections/{id}/reject` |
+| GET | `/api/v1/patient-records` |
+| POST | `/api/v1/patient-records` |
+| GET | `/api/v1/patient-records/{id}` |
+| POST | `/api/v1/patient-records/{id}/amendments` |
+| GET | `/api/v1/patients` |
+| POST | `/api/v1/patients` |
+| GET | `/api/v1/patients/{id}` |
+| PATCH | `/api/v1/patients/{id}` |
+| GET | `/api/v1/patients/{patientId}/health-graph` |
+| GET | `/api/v1/patients/{patientId}/health-passport` |
+| POST | `/api/v1/patients/{patientId}/health-passport/generate` |
+| GET | `/api/v1/patients/{patientId}/health-profile` |
+| GET | `/api/v1/patients/{patientId}/health-timeline` |
+| GET | `/api/v1/platform/organization-directory` |
+| GET | `/api/v1/platform/organization-directory/{id}` |
+| GET | `/api/v1/platform/organizations` |
+| POST | `/api/v1/platform/organizations` |
+| GET | `/api/v1/platform/organizations/{id}` |
+| PATCH | `/api/v1/platform/organizations/{id}` |
+| GET | `/api/v1/platform/organizations/{id}/departments` |
+| POST | `/api/v1/platform/organizations/{id}/departments` |
+| PATCH | `/api/v1/platform/organizations/{id}/departments/{departmentId}` |
+| POST | `/api/v1/platform/organizations/{id}/restore` |
+| POST | `/api/v1/platform/organizations/{id}/suspend` |
+| POST | `/api/v1/platform/organizations/{id}/transfer` |
+| POST | `/api/v1/platform/organizations/{id}/workspaces` |
+| GET | `/api/v1/prescriptions` |
+| POST | `/api/v1/prescriptions` |
+| GET | `/api/v1/prescriptions/{id}` |
+| POST | `/api/v1/prescriptions/{id}/amendments` |
+| POST | `/api/v1/prescriptions/{id}/cancel` |
+| GET | `/api/v1/professional-credentials` |
+| POST | `/api/v1/professional-credentials` |
+| GET | `/api/v1/professional-credentials/{id}` |
+| POST | `/api/v1/professional-credentials/{id}/submit` |
+| GET | `/api/v1/professionals` |
+| POST | `/api/v1/professionals` |
+| GET | `/api/v1/professionals/{id}` |
+| PATCH | `/api/v1/professionals/{id}` |
+| GET | `/api/v1/record-shares` |
+| POST | `/api/v1/record-shares` |
+| POST | `/api/v1/record-shares/resolve` |
+| GET | `/api/v1/record-shares/{id}` |
+| POST | `/api/v1/record-shares/{id}/revoke` |
+| GET | `/api/v1/schedules` |
+| POST | `/api/v1/schedules` |
+| GET | `/api/v1/schedules/{id}` |
+| PATCH | `/api/v1/schedules/{id}` |
+| GET | `/api/v1/service-catalog` |
+| POST | `/api/v1/service-catalog` |
+| GET | `/api/v1/service-catalog/{id}` |
+| PATCH | `/api/v1/service-catalog/{id}` |
+| GET | `/api/v1/specialties` |
+| POST | `/api/v1/specialties` |
+| GET | `/api/v1/specialties/{id}` |
+| PATCH | `/api/v1/specialties/{id}` |
+| GET | `/api/v1/synchronizations` |
+| GET | `/api/v1/synchronizations/{id}` |
+| POST | `/api/v1/synchronizations/{id}/retry` |
+| GET | `/api/v1/system-connections` |
+| POST | `/api/v1/system-connections` |
+| GET | `/api/v1/system-connections/{id}` |
+| POST | `/api/v1/system-connections/{id}/activate` |
+| POST | `/api/v1/system-connections/{id}/revoke` |
+| GET | `/api/v1/test-catalog` |
+| POST | `/api/v1/test-catalog` |
+| GET | `/api/v1/test-catalog/{id}` |
+| PATCH | `/api/v1/test-catalog/{id}` |
+| GET | `/api/v1/transformations/{id}` |
+| GET | `/api/v1/verification-requests` |
+| POST | `/api/v1/verification-requests` |
+| GET | `/api/v1/verification-requests/{id}` |
+| POST | `/api/v1/verification-requests/{id}/approve` |
+| POST | `/api/v1/verification-requests/{id}/reject` |
+| GET | `/api/v1/workspaces` |
+| GET | `/api/v1/workspaces/{id}` |
+| PATCH | `/api/v1/workspaces/{id}` |
+| GET | `/api/v1/workspaces/{id}/operating-structure` |
+| POST | `/api/v1/workspaces/{id}/restore` |
+| POST | `/api/v1/workspaces/{id}/suspend` |
+
+## Provider workspace operations
+
+The browser client uses the existing session and CSRF flow. The following local Laravel responses use a single resource or `{data, meta: {page, perPage, total}}` for lists. Requests send `page` and `perPage` for pagination. The proposed envelopes below describe the target inventory.
+
+| Workflow | Request and scope |
+| --- | --- |
+| Dashboard | GET `/api/v1/dashboards/workspace` with `workspaceId` returns visible patients, the clinician's visits today and pending future visits, and visible completed encounters. Appointment counts are null without a verified professional. Days follow Asia/Dhaka. |
+| Patients | Pass `workspaceId` on directory, patient detail and connection reads. Search uses `search`. A provider requests a connection with `patientId` and `workspaceId`. Patients register themselves. An accepted connection alone exposes the name and permits scheduling, without granting record access. |
+| Scheduling | Schedules represent individual 30-minute slots for the signed-in professional. POST `workspaceId` and a future offset-qualified `startsAt` on a half hour. PATCH availability with `workspaceId`, `available` and `version`. Schedule and appointment lists accept a Dhaka `day` in YYYY-MM-DD format. |
+| Appointments | POST `workspaceId`, `patientId` and `scheduleId`. Confirm, reschedule and cancel require `workspaceId` and the current `version`. Rescheduling requires a new `scheduleId` and returns the visit to pending. A cancelled slot becomes available again. |
+| Clinical entries | Workspace-scoped reads require a current grant to that workspace. Pass an optional `patientId` to filter lists. Create entries with `patientId`, `workspaceId`, `eventAt` and the module fields. Amendments carry the record's `version`, a `reasonCode` and changed fields. Complete an encounter with its record version. |
+| Prescriptions | A verified author records one medication per entry using `medication` and `instructions`. Corrections retain prior content. Cancellation requires `cancelled: true`, `reasonCode` and `version` and prevents further edits. This records a clinical entry without electronic signing, pharmacy transmission or dispensing. |
+| Diagnostics | Orders require `workspaceId`, `patientId`, `testName` and diagnostic report read/write grants. The ordering professional can cancel with a version or attach a result using `orderId` and `orderVersion` on result creation. The report needs a title, status and observation IDs for the same patient and workspace. Values require separate observation access. |
+| Organization | Resolve `organizationId` from the active workspace. Filter healthcare profiles with `mine=1` and `organizationId`. Facilities use the healthcare profile ID. Profile and facility edits require a version. Workspace invitations and membership transitions use the existing governance policies and recent password confirmation. |
+
 ## Contract policy
 
 Route registries are the path authority; schemas are persistence proposals, not public DTOs. The following operation-level contract candidates are not final OpenAPI schemas. Do not implement generic CRUD from the table fields. Each operation needs explicit request allowlists, response resources, examples, policy, status codes and tests. Secret, internal and clinical fields must never be exposed merely because a column exists. All operations are in product scope; precise DTOs and clinical/business rules require approval before implementation.

@@ -10,6 +10,9 @@ Route::get('/', function () {
 });
 
 Route::prefix('api/v1')->group(function (): void {
+    require __DIR__.'/modules/analytics.php';
+    require __DIR__.'/modules/medication-management.php';
+    require __DIR__.'/modules/care-delivery.php';
     require __DIR__.'/modules/platform.php';
     require __DIR__.'/modules/healthcare-network.php';
     require __DIR__.'/modules/healthcare-access.php';

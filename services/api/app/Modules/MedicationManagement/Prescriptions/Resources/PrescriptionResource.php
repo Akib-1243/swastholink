@@ -2,4 +2,18 @@
 
 declare(strict_types=1);
 
-// PLANNED: Medication/Resources/PrescriptionResource. No executable implementation; ownership and schema require review.
+namespace App\Modules\MedicationManagement\Prescriptions\Resources;
+
+use App\Modules\Clinical\PatientRecords\Resources\ClinicalEntryResource;
+use App\Modules\MedicationManagement\Prescriptions\Models\Prescription;
+
+final class PrescriptionResource extends ClinicalEntryResource
+{
+    public function content(): array
+    {
+        /** @var Prescription $item */
+        $item = $this->resource;
+
+        return ['medication' => $item->medication, 'instructions' => $item->instructions, 'cancelled' => $item->cancelled];
+    }
+}

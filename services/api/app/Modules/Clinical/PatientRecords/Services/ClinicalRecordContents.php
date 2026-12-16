@@ -20,6 +20,8 @@ use App\Modules\Clinical\PatientRecords\Models\PatientRecord;
 use App\Modules\Clinical\PatientRecords\Resources\ClinicalEntryResource;
 use App\Modules\Diagnostics\DiagnosticResults\Models\DiagnosticReport;
 use App\Modules\Diagnostics\DiagnosticResults\Resources\DiagnosticReportResource;
+use App\Modules\MedicationManagement\Prescriptions\Models\Prescription;
+use App\Modules\MedicationManagement\Prescriptions\Resources\PrescriptionResource;
 
 /** Adds the medical content to records of different kinds, for views that show them together. */
 final class ClinicalRecordContents
@@ -37,11 +39,7 @@ final class ClinicalRecordContents
         }
 
         foreach ($byKind as $kind => $group) {
-            $source = $this->source(ClinicalRecordKind::from($kind));
-            if ($source === null) {
-                continue;
-            }
-            [$model, $resource] = $source;
+            [$model, $resource] = $this->source(ClinicalRecordKind::from($kind));
             foreach ($model->newQuery()->whereIn('record_id', array_keys($group))->get() as $entry) {
                 $group[$entry->record_id]->content = ['id' => $entry->id, ...(new $resource($entry))->content()];
             }
@@ -49,11 +47,9 @@ final class ClinicalRecordContents
     }
 
     /**
-     * Null for kinds that have no module yet.
-     *
-     * @return array{ClinicalEntry, class-string<ClinicalEntryResource>}|null
+     * @return array{ClinicalEntry, class-string<ClinicalEntryResource>}
      */
-    private function source(ClinicalRecordKind $kind): ?array
+    private function source(ClinicalRecordKind $kind): array
     {
         return match ($kind) {
             ClinicalRecordKind::Encounter => [new Encounter, EncounterResource::class],
@@ -62,7 +58,7 @@ final class ClinicalRecordContents
             ClinicalRecordKind::Allergy => [new Allergy, AllergyResource::class],
             ClinicalRecordKind::Observation => [new Observation, ObservationResource::class],
             ClinicalRecordKind::DiagnosticReport => [new DiagnosticReport, DiagnosticReportResource::class],
-            default => null,
+            ClinicalRecordKind::Prescription => [new Prescription, PrescriptionResource::class],
         };
     }
 }

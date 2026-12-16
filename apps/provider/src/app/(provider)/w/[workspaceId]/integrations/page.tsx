@@ -3,7 +3,6 @@
 import Link from "next/link"
 import { useParams } from "next/navigation"
 import { useMemo, useState } from "react"
-import type { ReactNode } from "react"
 
 type IntegrationCategory =
   "All" | "Clinical" | "Operations" | "Communication" | "Payments"

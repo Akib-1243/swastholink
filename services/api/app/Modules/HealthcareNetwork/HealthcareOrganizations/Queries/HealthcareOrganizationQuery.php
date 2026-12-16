@@ -15,12 +15,13 @@ use Illuminate\Database\Eloquent\Builder;
 final class HealthcareOrganizationQuery
 {
     /**
-     * @param  array{search?: string|null, organizationType?: string|null}  $filters
+     * @param  array{organizationId?: string, search?: string|null, organizationType?: string|null}  $filters
      * @return LengthAwarePaginator<int, HealthcareOrganization>
      */
     public function paginate(User $user, array $filters, bool $mine, int $perPage): LengthAwarePaginator
     {
         $query = $mine ? $this->memberOf($user) : $this->visibleTo($user);
+        $query->when($filters['organizationId'] ?? null, fn ($q, $id) => $q->where('organization_id', $id));
         $query->when($filters['organizationType'] ?? null, fn ($q, $type) => $q->where('organization_type', $type));
         if (($filters['search'] ?? null) !== null) {
             $names = Organization::query()->select('id');

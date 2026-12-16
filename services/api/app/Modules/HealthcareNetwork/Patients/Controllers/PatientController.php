@@ -24,9 +24,9 @@ final class PatientController
 
     public function index(Request $request): JsonResponse
     {
-        $filters = $request->validate(['search' => ['sometimes', 'nullable', 'string', 'max:100']]);
+        $filters = $request->validate(['workspaceId' => 'sometimes|uuid', 'search' => ['sometimes', 'nullable', 'string', 'max:100']]);
 
-        return Page::response($request, $this->patients->paginate($request->user(), $filters['search'] ?? null, Page::size($request)), PatientResource::class);
+        return Page::response($request, $this->patients->paginate($request->user(), $filters['search'] ?? null, Page::size($request), $filters['workspaceId'] ?? null), PatientResource::class);
     }
 
     public function show(Request $request, string $id): JsonResponse
@@ -56,7 +56,8 @@ final class PatientController
 
     private function patient(Request $request, string $id, int $status = 200): JsonResponse
     {
-        $patient = $this->patients->visibleTo($request->user())->findOrFail($id);
+        $workspace = $request->isMethod('GET') ? ($request->validate(['workspaceId' => 'sometimes|uuid'])['workspaceId'] ?? null) : null;
+        $patient = $this->patients->visibleTo($request->user(), $workspace)->findOrFail($id);
 
         return response()->json((new PatientResource($patient))->resolve($request), $status);
     }

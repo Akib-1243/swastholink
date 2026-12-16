@@ -57,6 +57,8 @@ enum AuditAction: string
     case AuditExport = 'audit.export';
     case AuthDeviceRemove = 'auth.device.remove';
     case AuthLoginSuspicious = 'auth.login.suspicious';
+    case CareRead = 'clinical.care.read';
+    case CareWrite = 'clinical.care.write';
     case ClinicalRecordAccess = 'clinical.record.access';
     case DepartmentCreate = 'department.create';
     case DepartmentUpdate = 'department.update';
@@ -139,6 +141,7 @@ enum AuditAction: string
             self::PackageCreate, self::PackageUpdate => 'healthcare_package',
             self::AuthSessionRevoke => 'session',
             self::AuthDeviceRemove => 'device',
+            self::CareRead, self::CareWrite => 'care_operation',
             self::ClinicalRecordAccess, self::ClinicalRecordCreate, self::ClinicalRecordAmend, self::ClinicalEncounterComplete => 'clinical_record',
             self::DepartmentCreate, self::DepartmentUpdate => 'department',
             self::EmergencyAccessGrant, self::EmergencyAccessEnd => 'emergency_access',

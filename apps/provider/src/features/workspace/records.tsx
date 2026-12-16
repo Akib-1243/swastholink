@@ -1,0 +1,571 @@
+"use client"
+
+import Link from "next/link"
+import { useState, type ReactNode } from "react"
+import { useParams } from "next/navigation"
+import {
+  Field,
+  List,
+  Panel,
+  PatientLink,
+  PatientPicker,
+  Read,
+  type Page,
+  Save,
+  card,
+  link,
+  moment,
+  useScope,
+} from "./care"
+
+export function Expand({
+  label,
+  children,
+}: {
+  label: string
+  children: ReactNode
+}) {
+  const [open, setOpen] = useState(false)
+  return (
+    <details
+      className={card}
+      onToggle={(event) => setOpen(event.currentTarget.open)}
+    >
+      <summary className={"cursor-pointer " + link}>{label}</summary>
+      {open && children}
+    </details>
+  )
+}
+const names = {
+  encounters: "Encounters",
+  "clinical-notes": "Clinical notes",
+  diagnoses: "Diagnoses",
+  allergies: "Allergies",
+  observations: "Observations",
+  prescriptions: "Prescriptions",
+  "diagnostic-results": "Diagnostic results",
+}
+type Kind = keyof typeof names
+export type RecordInfo = {
+  patientId: string
+  eventAt: string
+  version: number
+  status: string
+  recordKind: string
+  author?: { name: string }
+}
+type Entry = {
+  id: string
+  record: RecordInfo
+  status?: string
+  results?: {
+    record: RecordInfo
+    content: {
+      id: string
+      display: string
+      value: string | boolean | number
+      unit?: string
+    } | null
+  }[]
+  observationIds?: string[]
+  cancelled?: boolean
+} & Partial<
+  Record<
+    | "encounterType"
+    | "body"
+    | "display"
+    | "clinicalStatus"
+    | "substance"
+    | "reaction"
+    | "valueKind"
+    | "unit"
+    | "unitCode"
+    | "title"
+    | "reportStatus"
+    | "conclusion"
+    | "medication"
+    | "instructions"
+    | "encounterId"
+    | "endedAt",
+    string
+  >
+> & { value?: string | boolean | number }
+function Fields({ kind, row }: { kind: Kind; row?: Entry }) {
+  const status = (
+    <Field
+      name="clinicalStatus"
+      label="Clinical status"
+      options={["active", "inactive", "resolved"]}
+      value={row?.clinicalStatus}
+    />
+  )
+  const encounter = (
+    <Field
+      name="encounterId"
+      label="Encounter ID (optional)"
+      optional
+      value={row?.encounterId}
+    />
+  )
+  switch (kind) {
+    case "encounters":
+      return (
+        <Field
+          name="encounterType"
+          label="Visit type"
+          options={[
+            "outpatient",
+            "inpatient",
+            "emergency",
+            "teleconsultation",
+            "home_visit",
+          ]}
+          value={row?.encounterType}
+        />
+      )
+    case "clinical-notes":
+      return (
+        <>
+          <Field
+            name="body"
+            label="Clinical note"
+            type="textarea"
+            value={row?.body}
+          />
+          {encounter}
+        </>
+      )
+    case "diagnoses":
+      return (
+        <>
+          <Field name="display" label="Diagnosis" value={row?.display} />
+          {status}
+          {encounter}
+        </>
+      )
+    case "allergies":
+      return (
+        <>
+          <Field name="substance" label="Substance" value={row?.substance} />
+          <Field
+            name="reaction"
+            label="Reaction (optional)"
+            optional
+            value={row?.reaction}
+          />
+          {status}
+        </>
+      )
+    case "observations":
+      return (
+        <>
+          <Field name="display" label="Observation" value={row?.display} />
+          <Field
+            name="valueKind"
+            label="Value type"
+            options={["text", "numeric", "boolean"]}
+            value={row?.valueKind}
+          />
+          <Field
+            name="value"
+            label="Value (true or false for boolean)"
+            value={String(row?.value ?? "")}
+          />
+          <Field
+            name="unit"
+            label="Unit (numeric only)"
+            optional
+            value={row?.unit}
+          />
+          <Field
+            name="unitCode"
+            label="UCUM unit code (optional)"
+            optional
+            value={row?.unitCode}
+          />
+          {encounter}
+        </>
+      )
+    case "prescriptions":
+      return (
+        <>
+          <Field
+            name="medication"
+            label="Medication and strength"
+            value={row?.medication}
+          />
+          <Field
+            name="instructions"
+            type="textarea"
+            label="Directions and duration"
+            value={row?.instructions}
+          />
+        </>
+      )
+    case "diagnostic-results":
+      return (
+        <>
+          <Field name="title" label="Report title" value={row?.title} />
+          <Field
+            name="reportStatus"
+            label="Report status"
+            options={["preliminary", "final"]}
+            value={row?.reportStatus}
+          />
+          <Field
+            name="observationIds"
+            label="Observation IDs, separated by commas"
+            value={row?.observationIds?.join(", ")}
+          />
+          <Field
+            name="conclusion"
+            type="textarea"
+            label="Conclusion (optional)"
+            optional
+            value={row?.conclusion}
+          />
+        </>
+      )
+  }
+}
+
+export function Records({ kind, title }: { kind: Kind; title?: string }) {
+  const { workspaceId, patientId, base } = useScope()
+  const { encounterId, prescriptionId, resultId } = useParams<{
+    encounterId?: string
+    prescriptionId?: string
+    resultId?: string
+  }>()
+  const id = encounterId || prescriptionId || resultId
+  const route =
+    kind === "encounters"
+      ? "clinical/encounters"
+      : kind === "prescriptions"
+        ? "prescriptions"
+        : kind === "diagnostic-results"
+          ? "diagnostics/results"
+          : null
+  const scope = { workspaceId }
+  function editor(refresh: () => void, row?: Entry) {
+    return (
+      <Expand label={row ? "Correct record" : "Add record"}>
+        <Save
+          path={row ? kind + "/" + row.id + "/amendments" : kind}
+          query={row ? scope : undefined}
+          label={row ? "Save correction" : "Save record"}
+          refresh={refresh}
+          body={row ? { version: row.record.version } : scope}
+          transform={(fields) => {
+            // Leave the measurement intact when correcting only its description.
+            if (
+              row &&
+              kind === "observations" &&
+              fields.valueKind === row.valueKind &&
+              fields.value === String(row.value) &&
+              fields.unit === (row.unit ?? undefined) &&
+              fields.unitCode === (row.unitCode ?? undefined)
+            ) {
+              const { display, encounterId, reasonCode } = fields
+              return { display, encounterId, reasonCode }
+            }
+            return {
+              ...fields,
+              ...(!row && {
+                eventAt: new Date(fields.eventAt + "+06:00").toISOString(),
+              }),
+              ...(kind === "diagnostic-results" && {
+                observationIds: (fields.observationIds ?? "")
+                  .split(",")
+                  .map((v) => v.trim()),
+              }),
+              ...(fields.valueKind === "boolean" &&
+                ["true", "false"].includes(fields.value ?? "") && {
+                  value: fields.value === "true",
+                }),
+            }
+          }}
+        >
+          {row ? (
+            <Field
+              name="reasonCode"
+              label="Reason for correction"
+              options={[
+                "incorrect_entry",
+                "additional_information",
+                "status_change",
+              ]}
+            />
+          ) : (
+            <>
+              <PatientPicker />
+              <Field
+                name="eventAt"
+                type="datetime-local"
+                label="Event time in Dhaka"
+              />
+            </>
+          )}
+          <Fields kind={kind} row={row} />
+        </Save>
+      </Expand>
+    )
+  }
+  return (
+    <Panel title={title ?? names[kind]}>
+      <List<Entry>
+        path={id ? kind + "/" + encodeURIComponent(id) : kind}
+        detail={!!id}
+        query={{ workspaceId, patientId }}
+        tools={id ? undefined : (refresh) => editor(refresh)}
+      >
+        {(row, refresh) => {
+          const r = row.record
+          const path = kind + "/" + row.id
+          return (
+            <>
+              <h2 className="font-semibold text-slate-900">
+                {row.medication ||
+                  row.title ||
+                  row.substance ||
+                  row.display ||
+                  row.encounterType ||
+                  names[kind]}{" "}
+                ·{" "}
+                {row.cancelled
+                  ? "Cancelled"
+                  : r.status === "entered_in_error"
+                    ? "Entered in error"
+                    : row.status ||
+                      row.reportStatus ||
+                      row.clinicalStatus ||
+                      r.status}
+              </h2>
+              <PatientLink id={r.patientId} />
+              <p>
+                {moment(r.eventAt)} · {r.author?.name} · Version {r.version}
+              </p>
+              <p className="whitespace-pre-wrap">
+                {row.body || row.instructions || row.conclusion || row.reaction}
+                {row.value != null &&
+                  String(row.value) + " " + (row.unit ?? "")}
+              </p>
+              {row.endedAt && <p>Ended {moment(row.endedAt)}</p>}
+              {row.results?.map(
+                ({ content }) =>
+                  content && (
+                    <p key={content.id}>
+                      {content.display} · {String(content.value)} {content.unit}
+                    </p>
+                  )
+              )}
+              {row.observationIds?.map((o) => (
+                <p key={o}>Observation {o}</p>
+              ))}
+              <p className="text-xs text-slate-500">ID {row.id}</p>
+              {route && !id && (
+                <Link className={link} href={base + "/" + route + "/" + row.id}>
+                  View details
+                </Link>
+              )}
+              {!row.cancelled && r.status !== "entered_in_error" && (
+                <>
+                  {editor(refresh, row)}
+                  {kind === "encounters" && row.status === "in_progress" && (
+                    <Save
+                      label="Complete encounter"
+                      path={path + "/complete"}
+                      query={scope}
+                      body={{ version: r.version }}
+                      refresh={refresh}
+                      confirm="Complete this encounter now?"
+                    />
+                  )}
+                  {kind === "prescriptions" && (
+                    <Save
+                      label="Cancel prescription"
+                      path={path + "/cancel"}
+                      query={scope}
+                      body={{
+                        version: r.version,
+                        reasonCode: "status_change",
+                        cancelled: true,
+                      }}
+                      refresh={refresh}
+                      confirm="Cancel this prescription?"
+                    />
+                  )}
+                </>
+              )}
+            </>
+          )
+        }}
+      </List>
+    </Panel>
+  )
+}
+
+type Order = {
+  id: string
+  version: number
+  patientId: string
+  testName: string
+  resultId?: string
+  status: string
+}
+function ReportOrder({
+  order,
+  refresh,
+}: {
+  order: Order
+  refresh: () => void
+}) {
+  const { workspaceId, base } = useScope()
+  const [page, setPage] = useState(1)
+  return (
+    <Expand label="Record result">
+      <Read<Page<Entry>>
+        path="observations"
+        query={{ workspaceId, patientId: order.patientId, page, perPage: 50 }}
+      >
+        {({ data, meta }) => (
+          <>
+            <Link
+              className={link}
+              href={base + "/patients/" + order.patientId + "/health-profile"}
+            >
+              Open patient observations
+            </Link>
+            <Save
+              path="diagnostic-results"
+              label="Attach report"
+              refresh={refresh}
+              body={{
+                workspaceId,
+                patientId: order.patientId,
+                orderId: order.id,
+                orderVersion: order.version,
+              }}
+              transform={({ observationId, ...fields }) => ({
+                ...fields,
+                eventAt: new Date().toISOString(),
+                observationIds: [observationId],
+              })}
+            >
+              <Field name="title" label="Title" value={order.testName} />
+              <Field
+                name="reportStatus"
+                label="Report status"
+                options={["preliminary", "final"]}
+              />
+              <label>
+                Observation
+                <select
+                  required
+                  className="block w-full rounded-lg border p-2"
+                  name="observationId"
+                  defaultValue=""
+                >
+                  <option value="">Choose a recorded value</option>
+                  {data
+                    .filter((e) => e.record.status !== "entered_in_error")
+                    .map((o) => (
+                      <option key={o.id} value={o.id}>
+                        {o.display} · {String(o.value)} {o.unit} ·{" "}
+                        {moment(o.record.eventAt)}
+                      </option>
+                    ))}
+                </select>
+              </label>
+              <Field
+                name="conclusion"
+                label="Conclusion (optional)"
+                optional
+                type="textarea"
+              />
+            </Save>
+            {page > 1 && (
+              <button className={link} onClick={() => setPage(page - 1)}>
+                Newer observations
+              </button>
+            )}
+            {page * meta.perPage < meta.total && (
+              <button className={link} onClick={() => setPage(page + 1)}>
+                Older observations
+              </button>
+            )}
+          </>
+        )}
+      </Read>
+    </Expand>
+  )
+}
+export function Orders() {
+  const { base, workspaceId, patientId } = useScope()
+  const { orderId } = useParams<{ orderId?: string }>()
+  return (
+    <Panel title="Diagnostic orders">
+      <List<Order>
+        path={
+          "diagnostic-orders" +
+          (orderId ? "/" + encodeURIComponent(orderId) : "")
+        }
+        query={{ workspaceId, patientId }}
+        detail={!!orderId}
+        tools={
+          orderId
+            ? undefined
+            : (refresh) => (
+                <Expand label="New order">
+                  <Save
+                    path="diagnostic-orders"
+                    label="Place order"
+                    body={{ workspaceId }}
+                    refresh={refresh}
+                  >
+                    <PatientPicker />
+                    <Field name="testName" label="Test name" />
+                  </Save>
+                </Expand>
+              )
+        }
+      >
+        {(o, refresh) => (
+          <>
+            <h2 className="font-bold">
+              {o.testName} · {o.status}
+            </h2>
+            <PatientLink id={o.patientId} />
+            <p>
+              <Link
+                className={link}
+                href={base + "/diagnostics/orders/" + o.id}
+              >
+                Order {o.id}
+              </Link>
+            </p>
+            {o.resultId && (
+              <Link
+                className={link}
+                href={base + "/diagnostics/results/" + o.resultId}
+              >
+                Open report
+              </Link>
+            )}
+            {o.status === "ordered" && (
+              <ReportOrder order={o} refresh={refresh} />
+            )}
+            {o.status === "ordered" && (
+              <Save
+                path={"diagnostic-orders/" + o.id + "/cancel"}
+                body={{ workspaceId, version: o.version }}
+                label="Cancel order"
+                refresh={refresh}
+                confirm="Cancel this order?"
+              />
+            )}
+          </>
+        )}
+      </List>
+    </Panel>
+  )
+}

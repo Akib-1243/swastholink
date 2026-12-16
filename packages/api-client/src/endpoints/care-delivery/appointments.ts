@@ -8,7 +8,15 @@ const BASE_PATH = "/api/v1/appointments"
 export function createCareAppointmentsEndpoints(transport: Transport) {
   return {
     list<T = unknown>(
-      params: { readonly page?: number; readonly perPage?: number } = {},
+      params: {
+        readonly workspaceId?: string
+        readonly patientId?: string
+        readonly day?: string
+        readonly status?: string
+        readonly upcoming?: number
+        readonly page?: number
+        readonly perPage?: number
+      } = {},
       options: Omit<TransportRequestOptions<T>, "query"> = {}
     ): Promise<T> {
       const page = params.page ?? 1
@@ -24,7 +32,7 @@ export function createCareAppointmentsEndpoints(transport: Transport) {
       }
       return transport.get<T>(BASE_PATH, {
         ...options,
-        query: { page, per_page: perPage },
+        query: { ...params, page, perPage },
       })
     },
     getById<T = unknown>(

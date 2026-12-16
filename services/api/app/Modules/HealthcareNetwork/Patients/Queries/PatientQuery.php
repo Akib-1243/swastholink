@@ -23,9 +23,9 @@ final class PatientQuery
     /**
      * @return LengthAwarePaginator<int, Patient>
      */
-    public function paginate(User $user, ?string $search, int $perPage): LengthAwarePaginator
+    public function paginate(User $user, ?string $search, int $perPage, ?string $workspaceId = null): LengthAwarePaginator
     {
-        $query = $this->visibleTo($user);
+        $query = $this->visibleTo($user, $workspaceId);
         SearchTerm::apply($query, ['display_name'], $search);
 
         return $query->orderBy('display_name')->orderBy('id')->paginate($perPage);
@@ -34,9 +34,18 @@ final class PatientQuery
     /**
      * @return Builder<Patient>
      */
-    public function visibleTo(User $user): Builder
+    public function visibleTo(User $user, ?string $workspaceId = null): Builder
     {
         $consents = $this->consents->activeFor($user);
+
+        if ($workspaceId !== null) {
+            $consents->where('recipient_workspace_id', $workspaceId);
+
+            return Patient::query()->select('patients.*')->where('status', 'active')
+                ->addSelect(['consented' => $consents->clone()->selectRaw('count(*)')->whereColumn('consent_grants.patient_id', 'patients.id')])
+                ->where(fn ($q) => $q->whereIn('id', $this->connections->forProvider($user)->where('workspace_id', $workspaceId)->where('status', 'accepted')->select('patient_id'))
+                    ->orWhereIn('id', $consents->clone()->select('patient_id')));
+        }
 
         return Patient::query()->select('patients.*')
             ->addSelect(['consented' => $consents->clone()->selectRaw('count(*)')->whereColumn('consent_grants.patient_id', 'patients.id')])

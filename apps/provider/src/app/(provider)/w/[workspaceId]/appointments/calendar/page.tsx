@@ -1,6 +1,6 @@
-
 "use client"
 
+import { Appointments } from "@/features/workspace/appointments"
 import { useMemo, useState } from "react"
 
 const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
@@ -46,29 +46,14 @@ function ChevronIcon({ direction }: { direction: "left" | "right" }) {
   )
 }
 
-function EmptyCalendarIcon() {
-  return (
-    <svg
-      width="42"
-      height="42"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.4"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <rect x="3" y="5" width="18" height="16" rx="2" />
-      <path d="M16 3v4M8 3v4M3 10h18M9 15h6" />
-    </svg>
-  )
+function dhakaDate() {
+  const day = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Dhaka" })
+  return new Date(day + "T12:00:00")
 }
-
 export default function AppointmentsCalendarPage() {
-  const [currentDate, setCurrentDate] = useState(() => new Date())
+  const [currentDate, setCurrentDate] = useState(dhakaDate)
   const [selectedDate, setSelectedDate] = useState(() => {
-    const today = new Date()
+    const today = dhakaDate()
     return `${today.getFullYear()}-${today.getMonth()}-${today.getDate()}`
   })
 
@@ -90,11 +75,13 @@ export default function AppointmentsCalendarPage() {
     ]
   }, [year, month])
 
-  const today = new Date()
+  const today = dhakaDate()
   const todayKey = `${today.getFullYear()}-${today.getMonth()}-${today.getDate()}`
 
   function changeMonth(offset: number) {
-    setCurrentDate(new Date(year, month + offset, 1))
+    const first = new Date(year, month + offset, 1)
+    setCurrentDate(first)
+    setSelectedDate([first.getFullYear(), first.getMonth(), 1].join("-"))
   }
 
   function getDateKey(day: number) {
@@ -124,7 +111,7 @@ export default function AppointmentsCalendarPage() {
             <button
               type="button"
               onClick={() => {
-                const now = new Date()
+                const now = dhakaDate()
                 setCurrentDate(now)
                 setSelectedDate(
                   `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`
@@ -230,13 +217,11 @@ export default function AppointmentsCalendarPage() {
             </h2>
 
             <p className="mt-1 text-sm text-slate-500">
-              {selectedDate === todayKey
-                ? "Today's schedule"
-                : "Selected date"}
+              {selectedDate === todayKey ? "Today's schedule" : "Selected date"}
             </p>
 
             <div className="mt-6 rounded-xl bg-teal-50 p-4">
-              <p className="text-xs font-semibold uppercase tracking-wide text-teal-700">
+              <p className="text-xs font-semibold tracking-wide text-teal-700 uppercase">
                 Selected date
               </p>
               <p className="mt-1 text-lg font-bold text-teal-900">
@@ -252,29 +237,15 @@ export default function AppointmentsCalendarPage() {
               </p>
             </div>
 
-            <div className="flex flex-col items-center py-10 text-center">
-              <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-50 text-slate-400">
-                <EmptyCalendarIcon />
-              </div>
-
-              <h3 className="mt-4 text-sm font-semibold text-slate-800">
-                No schedule data
-              </h3>
-
-              <p className="mt-2 max-w-[220px] text-xs leading-5 text-slate-500">
-                Appointment data will appear here when the scheduling service
-                is connected.
-              </p>
-            </div>
+            <Appointments
+              view="calendar"
+              date={[
+                year,
+                String(month + 1).padStart(2, "0"),
+                String(Number(selectedDate.split("-")[2])).padStart(2, "0"),
+              ].join("-")}
+            />
           </aside>
-        </div>
-
-        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
-          <p className="text-sm text-amber-800">
-            <span className="font-semibold">Data connection pending:</span>{" "}
-            This calendar currently shows dates only. Live appointments will
-            be displayed after the appointment API is connected.
-          </p>
         </div>
       </div>
     </div>
