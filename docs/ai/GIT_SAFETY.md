@@ -14,6 +14,8 @@ The rule is in [AGENTS.md](../../AGENTS.md): only the human owner writes to Git 
 
 These stop mistakes. They are not a security boundary: every local agent runs as your Windows user and can reach the same Git credentials. GitHub cannot tell your push from an agent's push made with your key.
 
+The hook checks Bash, PowerShell, Monitor, the app's Terminal panel and Desktop Commander. A new tool that can run commands must be added to its matcher in `.claude/settings.json` and to the guard test.
+
 The Claude hook also blocks a shell command that only mentions a Git write, such as searching for that text. Claude should use its file and search tools for that, not a reworded command.
 
 ## Steps only the owner can do
@@ -58,9 +60,9 @@ In VS Code **User** settings (workspace settings do not apply to current Copilot
 }
 ```
 
-### 4. Protect `main` on GitHub
+### 4. Protect `main` and `develop` on GitHub
 
-Open **Settings > Rules > Rulesets > New branch ruleset**, target the default branch, set it to Active and turn on:
+Open **Settings > Rules > Rulesets > New branch ruleset**, target `main` and `develop`, set it to Active and turn on:
 
 - Restrict deletions
 - Block force pushes

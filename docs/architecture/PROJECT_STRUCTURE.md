@@ -1338,6 +1338,7 @@ apps/portal/src/features/intelligence/hooks/.gitkeep
 apps/portal/src/features/intelligence/index.ts
 apps/portal/src/features/intelligence/schemas/.gitkeep
 apps/portal/src/features/intelligence/types/.gitkeep
+apps/portal/src/features/marketplace/index.ts
 apps/portal/src/features/medications/index.ts
 apps/portal/src/features/messaging/index.ts
 apps/portal/src/features/notifications/index.ts
