@@ -5,7 +5,7 @@ Source-derived ownership and route inventory; candidate persistence, DTOs and ac
 ## ConsentManagement
 
 Implementation boundary: `services/api/app/Modules/Privacy/ConsentManagement`.
-Owned table definitions: consent_grants (SL-DB-200), consent_scopes (SL-DB-201), consent_events (SL-DB-202)
+Owned table definitions: consent_grants (SL-DB-200), consent_scopes (SL-DB-201), consent_events (SL-DB-202), consent_versions (SL-DB-275), consent_directives (SL-DB-276)
 
 | Operation ID | Method/path                         | Purpose                          |
 | ------------ | ----------------------------------- | -------------------------------- |
@@ -20,7 +20,7 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 ## AccessGrants
 
 Implementation boundary: `services/api/app/Modules/Privacy/AccessGrants`.
-Owned table definitions: access_grants (SL-DB-205)
+Owned table definitions: No own table. Uses consent_grants (SL-DB-200).
 
 | Operation ID | Method/path                                      | Purpose                          |
 | ------------ | ------------------------------------------------ | -------------------------------- |

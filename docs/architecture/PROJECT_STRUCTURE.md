@@ -857,7 +857,7 @@ apps/account/src/features/onboarding/components/onboarding-complete.tsx
 apps/account/src/features/onboarding/components/organization-enrollment-form.tsx
 apps/account/src/features/onboarding/components/patient-enrollment-form.tsx
 apps/account/src/features/onboarding/components/professional-enrollment-form.tsx
-apps/account/src/features/onboarding/constants.ts
+apps/account/src/features/onboarding/utils/enrollment-options.ts
 apps/account/src/features/onboarding/hooks/use-enrollment.ts
 apps/account/src/features/onboarding/index.ts
 apps/account/src/features/onboarding/schemas/.gitkeep
@@ -907,7 +907,7 @@ apps/account/src/features/verification/api/resubmit-verification.ts
 apps/account/src/features/verification/components/resubmit-verification-form.tsx
 apps/account/src/features/verification/components/verification-card.tsx
 apps/account/src/features/verification/components/verification-list.tsx
-apps/account/src/features/verification/constants.ts
+apps/account/src/features/verification/utils/credential-options.ts
 apps/account/src/features/verification/hooks/use-verification-requests.ts
 apps/account/src/features/verification/index.ts
 apps/account/src/features/verification/schemas/.gitkeep
@@ -915,7 +915,6 @@ apps/account/src/features/verification/types/credential.ts
 apps/account/src/features/verification/utils/is-latest-request.ts
 apps/account/src/hooks/README.md
 apps/account/src/hooks/use-current-account.ts
-apps/account/src/hooks/use-resource.ts
 apps/account/src/hooks/use-submit.ts
 apps/account/src/lib/README.md
 apps/account/src/lib/access.ts
@@ -1083,7 +1082,7 @@ apps/admin/src/features/users/components/role-change-form.tsx
 apps/admin/src/features/users/components/role-manager.tsx
 apps/admin/src/features/users/components/user-directory.tsx
 apps/admin/src/features/users/components/user-row.tsx
-apps/admin/src/features/users/constants.ts
+apps/admin/src/features/users/utils/platform-roles.ts
 apps/admin/src/features/users/hooks/.gitkeep
 apps/admin/src/features/users/index.ts
 apps/admin/src/features/users/schemas/.gitkeep
@@ -1096,7 +1095,7 @@ apps/admin/src/features/verification/components/verification-request-card.tsx
 apps/admin/src/features/verification/components/verification-request-details.tsx
 apps/admin/src/features/verification/components/verification-review-queue.tsx
 apps/admin/src/features/verification/components/verification-status-filter.tsx
-apps/admin/src/features/verification/constants.ts
+apps/admin/src/features/verification/utils/review-status.ts
 apps/admin/src/features/verification/hooks/use-verification-decision.ts
 apps/admin/src/features/verification/hooks/use-verification-requests.ts
 apps/admin/src/features/verification/index.ts

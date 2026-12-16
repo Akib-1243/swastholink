@@ -141,7 +141,7 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 ## Reviews
 
 Implementation boundary: `services/api/app/Modules/HealthcareAccess/Reviews`.
-Owned table definitions: reviews (SL-DB-134)
+Owned table definitions: reviews (SL-DB-134), review_reports (SL-DB-268)
 
 | Operation ID | Method/path                                          | Purpose                          |
 | ------------ | ---------------------------------------------------- | -------------------------------- |

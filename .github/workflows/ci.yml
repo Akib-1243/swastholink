@@ -111,6 +111,7 @@ jobs:
           CI_DB_PORT: ${{ job.services.postgres.ports[5432] }}
         run: |
           echo "DB_PORT=$CI_DB_PORT" >> "$GITHUB_ENV"
+          touch .env # Settings come from this job; a missing file is a warning in every test.
           mkdir -p bootstrap/cache storage/app/private storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs
           php -r 'echo "APP_KEY=base64:".base64_encode(random_bytes(32)).PHP_EOL;' >> "$GITHUB_ENV"
       - name: Check native session and proxy configuration

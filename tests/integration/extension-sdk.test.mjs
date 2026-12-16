@@ -3,11 +3,12 @@ import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { createRequire } from "node:module"
 import { fileURLToPath } from "node:url"
-import { join } from "node:path"
+import { join, posix } from "node:path"
 const require = createRequire(import.meta.url)
 const ts = require("typescript")
 const root = fileURLToPath(new URL("../../", import.meta.url))
 const read = (p) => readFileSync(join(root, p), "utf8")
+/** Runs one source file; its own relative imports are loaded the same way. */
 function load(file, imports = {}) {
   const result = ts.transpileModule(read(file), {
     compilerOptions: {
@@ -25,6 +26,8 @@ function load(file, imports = {}) {
   const mod = { exports: {} }
   new Function("require", "module", "exports", result.outputText)(
     (name) => {
+      if (name.startsWith("."))
+        return load(posix.join(posix.dirname(file), name + ".ts"), imports)
       assert.ok(name in imports, name)
       return imports[name]
     },
@@ -33,23 +36,21 @@ function load(file, imports = {}) {
   )
   return mod.exports
 }
-const identifiers = load("packages/contracts/src/common/identifiers.ts")
+const contracts = {
+  ...load("packages/contracts/src/common/identifiers.ts"),
+  ...load("packages/contracts/src/common/pagination.ts"),
+}
 const cases = JSON.parse(read("tests/integration/extension-sdk-cases.json"))
-const baseline = read("docs/api/MVP_ROUTES.md")
-  .split("## 4. Proposed Laravel")[1]
-  .split("## 5.")[0]
 const allowed = new Set(
-  [
-    ...baseline.matchAll(
-      /\|\s*(GET|POST|PATCH|PUT|DELETE)\s*\|\s*`(\/api\/v1\/[^`]+)`/g
-    ),
-  ].map((m) => m[1] + " " + m[2])
+  JSON.parse(read("docs/api/registry/business-operations.json"))
+    .filter((o) => o.approval !== "REPLACED")
+    .map((o) => `${o.method} ${o.path}`)
 )
 for (const family of new Set(cases.map((c) => c.family))) {
   test("approved SDK paths and methods: " + family, async () => {
     const group = cases.filter((c) => c.family === family)
     const mod = load("packages/api-client/src/endpoints/" + family + ".ts", {
-      "@swastholink/contracts": identifiers,
+      "@swastholink/contracts": contracts,
     })
     const calls = []
     const transport = Object.fromEntries(
@@ -74,10 +75,26 @@ for (const family of new Set(cases.map((c) => c.family))) {
       assert.equal(method, c.http)
       assert.equal(path, c.path.replace(/\{[^}]+\}/g, "patient_1"))
       if (c.method === "list")
-        assert.deepEqual(options.query, { page: 2, per_page: 15 })
+        assert.deepEqual(options.query, { page: 2, perPage: 15 })
     }
-    if (sdk.list) assert.throws(() => sdk.list({ page: 0 }))
-    if (sdk.getById) assert.throws(() => sdk.getById("../other"))
+    for (const c of group) {
+      // No call may build a path from an unsafe identifier.
+      if (c.path.includes("{"))
+        assert.throws(() => sdk[c.method]("../other", {}), /Invalid identifier/)
+      if (c.method !== "list") continue
+      // The server allows 1 to 50 rows, so a client refuses or corrects other sizes.
+      const before = c.path.includes("{") ? ["patient_1"] : []
+      for (const perPage of [0, 51, 1.5]) {
+        try {
+          await sdk.list(...before, { perPage })
+        } catch (error) {
+          assert.equal(error.message, "Invalid pagination")
+          continue
+        }
+        const size = calls.pop()[2].query.perPage
+        assert.ok(Number.isInteger(size) && size >= 1 && size <= 50, size)
+      }
+    }
   })
 }
 

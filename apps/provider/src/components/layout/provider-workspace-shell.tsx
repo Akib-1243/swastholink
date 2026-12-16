@@ -18,7 +18,7 @@ export function ProviderWorkspaceShell({
       <ProviderSidebar workspaceId={workspaceId} />
       <SidebarInset>
         <ProviderHeader workspaceId={workspaceId} />
-        <div className="min-w-0 flex-1">{children}</div>
+        <div className="min-w-0 flex-1 p-4 md:p-6 lg:p-8">{children}</div>
       </SidebarInset>
     </SidebarProvider>
   )

@@ -1,6 +1,17 @@
+import { Records } from "@/features/workspace/records"
+import { PageHeader } from "@swastholink/ui/components/page-header"
+import type { Metadata } from "next"
 
-import { PatientPrescriptionsPage } from "../../patient-pages"
+export const metadata: Metadata = { title: "Prescriptions" }
 
-export default function Page() {
-  return <PatientPrescriptionsPage />
+export default function PatientPrescriptionsPage() {
+  return (
+    <>
+      <PageHeader
+        title="Prescriptions"
+        description="Medication, dosage and prescription history."
+      />
+      <Records kind="prescriptions" />
+    </>
+  )
 }

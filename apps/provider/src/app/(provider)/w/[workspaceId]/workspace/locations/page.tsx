@@ -1,6 +1,17 @@
+import { OrganizationPage } from "@/features/workspace/organization"
+import { PageHeader } from "@swastholink/ui/components/page-header"
+import type { Metadata } from "next"
 
-import { OrganizationLocationsPage } from "../organization-pages"
+export const metadata: Metadata = { title: "Locations" }
 
-export default function Page() {
-  return <OrganizationLocationsPage />
+export default function LocationsPage() {
+  return (
+    <>
+      <PageHeader
+        title="Locations"
+        description="Branches and facilities of the organization."
+      />
+      <OrganizationPage view="locations" />
+    </>
+  )
 }

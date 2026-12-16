@@ -21,12 +21,12 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 Implementation boundary: `services/api/app/Modules/HealthcareOperations/DepartmentManagement`.
 Owned table definitions: departments (SL-DB-090)
 
-| Operation ID | Method/path                                                      | Purpose                           |
-| ------------ | ---------------------------------------------------------------- | --------------------------------- |
-| SL-API-291   | `GET /api/v1/healthcare-operations/department-management`        | List scoped records               |
-| SL-API-292   | `GET /api/v1/healthcare-operations/department-management/{id}`   | Read scoped record                |
-| SL-API-293   | `POST /api/v1/healthcare-operations/department-management`       | Create authorized record/request  |
-| SL-API-294   | `PATCH /api/v1/healthcare-operations/department-management/{id}` | Update allowlisted mutable fields |
+| Operation ID | Method/path                                                          | Purpose                |
+| ------------ | -------------------------------------------------------------------- | ---------------------- |
+| SL-API-291   | `GET /api/v1/healthcare-operations/department-management`            | Replaced by SL-API-759 |
+| SL-API-292   | `GET /api/v1/platform/organizations/{id}/departments/{departmentId}` | Read one department    |
+| SL-API-293   | `POST /api/v1/healthcare-operations/department-management`           | Replaced by SL-API-760 |
+| SL-API-294   | `PATCH /api/v1/healthcare-operations/department-management/{id}`     | Replaced by SL-API-761 |
 
 Review gate: confirm field-level DTO, object scope, allowed lifecycle transitions and failure recovery for every operation. No generic CRUD assumption.
 
@@ -98,7 +98,7 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 ## QueueManagement
 
 Implementation boundary: `services/api/app/Modules/HealthcareOperations/QueueManagement`.
-Owned table definitions: queue_tickets (SL-DB-096)
+Owned table definitions: queue_tickets (SL-DB-096), check_in_points (SL-DB-265)
 
 | Operation ID | Method/path                                               | Purpose                          |
 | ------------ | --------------------------------------------------------- | -------------------------------- |
@@ -189,7 +189,7 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 ## BloodServices
 
 Implementation boundary: `services/api/app/Modules/HealthcareOperations/BloodServices`.
-Owned table definitions: blood_units (SL-DB-105)
+Owned table definitions: blood_units (SL-DB-105), blood_requests (SL-DB-266), blood_crossmatches (SL-DB-267)
 
 | Operation ID | Method/path                                             | Purpose                          |
 | ------------ | ------------------------------------------------------- | -------------------------------- |

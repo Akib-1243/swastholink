@@ -163,7 +163,7 @@
   },
   {
     "family": "clinical/encounters",
-    "method": "amendments",
+    "method": "amend",
     "http": "POST",
     "path": "/api/v1/encounters/{id}/amendments"
   },
@@ -217,31 +217,31 @@
   },
   {
     "family": "diagnostics/results",
-    "method": "amendments",
+    "method": "amend",
     "http": "POST",
     "path": "/api/v1/diagnostic-results/{id}/amendments"
   },
   {
     "family": "personal-health/profile",
-    "method": "getById",
+    "method": "get",
     "http": "GET",
     "path": "/api/v1/patients/{patientId}/health-profile"
   },
   {
     "family": "personal-health/timeline",
-    "method": "getById",
+    "method": "list",
     "http": "GET",
     "path": "/api/v1/patients/{patientId}/health-timeline"
   },
   {
     "family": "personal-health/graph",
-    "method": "getById",
+    "method": "get",
     "http": "GET",
     "path": "/api/v1/patients/{patientId}/health-graph"
   },
   {
     "family": "personal-health/passport",
-    "method": "getById",
+    "method": "get",
     "http": "GET",
     "path": "/api/v1/patients/{patientId}/health-passport"
   },

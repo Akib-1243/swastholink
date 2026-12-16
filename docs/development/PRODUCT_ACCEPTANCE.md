@@ -36,7 +36,7 @@
 - **ContentManagement:** all 30 documented business operations require reviewed contracts, authorization, persistence, concurrency/idempotency as applicable, errors, audit and integration evidence.
 - **SharedServices:** all 26 documented business operations require reviewed contracts, authorization, persistence, concurrency/idempotency as applicable, errors, audit and integration evidence.
 
-All 465 pages require actual data, permissions and interaction tests; all 240 tables require approved migrations and integrity tests; all 18 AI operations require grounding, safe failure, isolation and human review as applicable. No feature is released merely because its files exist. For each requirement record owner, build SHA, environment, test, result, evidence and sign-off.
+All 465 pages require actual data, permissions and interaction tests; all 276 tables require approved migrations and integrity tests; all 18 AI operations require grounding, safe failure, isolation and human review as applicable. No feature is released merely because its files exist. For each requirement record owner, build SHA, environment, test, result, evidence and sign-off.
 
 ## Live production gate
 

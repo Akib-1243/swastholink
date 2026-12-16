@@ -1,6 +1,9 @@
 import { Container } from "@swastholink/ui/components/container"
 import { PageHeader } from "@swastholink/ui/components/page-header"
+import type { Metadata } from "next"
 import { VerificationList } from "@/features/verification"
+
+export const metadata: Metadata = { title: "Verification" }
 
 export default function VerificationPage() {
   return (

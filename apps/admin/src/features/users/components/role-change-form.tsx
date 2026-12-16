@@ -4,7 +4,7 @@ import {
   NativeSelectOption,
 } from "@swastholink/ui/components/native-select"
 import type { FormEvent } from "react"
-import { platformRoles } from "../constants"
+import { platformRoles } from "../utils/platform-roles"
 import type { RoleChange } from "../types/user-management"
 
 export function RoleChangeForm({

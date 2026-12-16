@@ -1,8 +1,6 @@
-"use client"
-
-import { useResource } from "@/hooks/use-resource"
+import { useQuery } from "@tanstack/react-query"
 import { getParticipations } from "../api/get-participations"
 
 export function useParticipations() {
-  return useResource(getParticipations, "Could not load participations.")
+  return useQuery({ queryKey: ["participations"], queryFn: getParticipations })
 }

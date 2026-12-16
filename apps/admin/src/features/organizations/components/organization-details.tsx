@@ -1,13 +1,7 @@
 "use client"
 
-import { useCallback } from "react"
 import { RecordPanel } from "@/components/shared"
-import { useRecord } from "@/hooks/use-record"
-import {
-  changeOrganizationStatus,
-  changeWorkspaceStatus,
-} from "../api/change-status"
-import { getOrganization } from "../api/get-organization"
+import { useOrganization } from "../hooks/use-organization"
 import { OrganizationSummaryCard } from "./organization-summary-card"
 import { OrganizationWorkspacesCard } from "./organization-workspaces-card"
 
@@ -16,11 +10,8 @@ export function OrganizationDetails({
 }: {
   readonly organizationId: string
 }) {
-  const load = useCallback(
-    () => getOrganization(organizationId),
-    [organizationId]
-  )
-  const record = useRecord(load)
+  const { record, changeStatus, changeWorkspaceStatus } =
+    useOrganization(organizationId)
 
   return (
     <RecordPanel record={record}>
@@ -29,22 +20,12 @@ export function OrganizationDetails({
           <OrganizationSummaryCard
             organization={organization}
             disabled={record.busy}
-            onStatusChange={(action) =>
-              record.update(
-                () => changeOrganizationStatus(organization.id, action),
-                "Organization updated."
-              )
-            }
+            onStatusChange={changeStatus}
           />
           <OrganizationWorkspacesCard
             organization={organization}
             disabled={record.busy}
-            onStatusChange={(workspaceId, action) =>
-              record.update(
-                () => changeWorkspaceStatus(workspaceId, action),
-                "Workspace updated."
-              )
-            }
+            onStatusChange={changeWorkspaceStatus}
           />
         </>
       )}

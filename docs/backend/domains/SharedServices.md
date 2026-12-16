@@ -18,7 +18,7 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 ## Notifications
 
 Implementation boundary: `services/api/app/Modules/SharedServices/Notifications`.
-Owned table definitions: notifications (SL-DB-231)
+Owned table definitions: notifications (SL-DB-231), notification_deliveries (SL-DB-279), outbox_events (SL-DB-280)
 
 | Operation ID | Method/path                                            | Purpose             |
 | ------------ | ------------------------------------------------------ | ------------------- |
@@ -31,7 +31,7 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 ## Messaging
 
 Implementation boundary: `services/api/app/Modules/SharedServices/Messaging`.
-Owned table definitions: message_threads (SL-DB-232), message_participants (SL-DB-233), messages (SL-DB-234)
+Owned table definitions: message_threads (SL-DB-232), message_participants (SL-DB-233), messages (SL-DB-234), message_attachments (SL-DB-281)
 
 | Operation ID | Method/path                                  | Purpose             |
 | ------------ | -------------------------------------------- | ------------------- |
@@ -44,7 +44,7 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 ## DocumentManagement
 
 Implementation boundary: `services/api/app/Modules/SharedServices/DocumentManagement`.
-Owned table definitions: documents (SL-DB-228), document_records (SL-DB-229)
+Owned table definitions: documents (SL-DB-228), document_records (SL-DB-229), private_object_writes (SL-DB-282)
 
 | Operation ID | Method/path                           | Purpose                          |
 | ------------ | ------------------------------------- | -------------------------------- |
@@ -98,7 +98,7 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 ## Support
 
 Implementation boundary: `services/api/app/Modules/SharedServices/Support`.
-Owned table definitions: support_tickets (SL-DB-239), support_messages (SL-DB-240)
+Owned table definitions: support_tickets (SL-DB-239), support_messages (SL-DB-240), contact_messages (SL-DB-283)
 
 | Operation ID | Method/path                                | Purpose                          |
 | ------------ | ------------------------------------------ | -------------------------------- |

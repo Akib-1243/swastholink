@@ -213,170 +213,6 @@
         ]
       }
     },
-    "/api/v1/platform/access-management": {
-      "get": {
-        "operationId": "SL_API_013",
-        "summary": "List scoped records",
-        "description": "Inventory-only contract. No approved success schema; implementation and SDK generation blocked.",
-        "x-contract-status": "unapproved",
-        "x-access-target": "Authenticated; module capability + object/workspace scope",
-        "x-source-request-candidate": "No body; scoped path IDs; list query only where applicable",
-        "x-source-response-candidate": "200 scoped DTO / list; never serialize ORM directly",
-        "responses": {
-          "default": {
-            "description": "Unspecified contract; operation must not be activated from this inventory."
-          }
-        }
-      },
-      "post": {
-        "operationId": "SL_API_015",
-        "summary": "Create authorized record/request",
-        "description": "Inventory-only contract. No approved success schema; implementation and SDK generation blocked.",
-        "x-contract-status": "unapproved",
-        "x-access-target": "Authenticated; module capability + object/workspace scope",
-        "x-source-request-candidate": "Candidate allowlist, not final DTO: workspace_id (uuid), reviewer_id (uuid), membership_id (uuid), decision (text), reviewed_at (timestamptz)",
-        "x-source-response-candidate": "201 create / 200 action / 202 queued / 204 empty as applicable; finalize per operation",
-        "responses": {
-          "default": {
-            "description": "Unspecified contract; operation must not be activated from this inventory."
-          }
-        }
-      }
-    },
-    "/api/v1/platform/access-management/{id}": {
-      "get": {
-        "operationId": "SL_API_014",
-        "summary": "Read scoped record",
-        "description": "Inventory-only contract. No approved success schema; implementation and SDK generation blocked.",
-        "x-contract-status": "unapproved",
-        "x-access-target": "Authenticated; module capability + object/workspace scope",
-        "x-source-request-candidate": "No body; scoped path IDs; list query only where applicable",
-        "x-source-response-candidate": "200 scoped DTO / list; never serialize ORM directly",
-        "responses": {
-          "default": {
-            "description": "Unspecified contract; operation must not be activated from this inventory."
-          }
-        },
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "description": "Identifier format pending review"
-          }
-        ]
-      },
-      "patch": {
-        "operationId": "SL_API_016",
-        "summary": "Update allowlisted mutable fields",
-        "description": "Inventory-only contract. No approved success schema; implementation and SDK generation blocked.",
-        "x-contract-status": "unapproved",
-        "x-access-target": "Authenticated; module capability + object/workspace scope",
-        "x-source-request-candidate": "Candidate allowlist, not final DTO: workspace_id (uuid), reviewer_id (uuid), membership_id (uuid), decision (text), reviewed_at (timestamptz)",
-        "x-source-response-candidate": "200 updated DTO; 409 version conflict",
-        "responses": {
-          "default": {
-            "description": "Unspecified contract; operation must not be activated from this inventory."
-          }
-        },
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "description": "Identifier format pending review"
-          }
-        ]
-      }
-    },
-    "/api/v1/platform/participation": {
-      "get": {
-        "operationId": "SL_API_017",
-        "summary": "List scoped records",
-        "description": "Inventory-only contract. No approved success schema; implementation and SDK generation blocked.",
-        "x-contract-status": "unapproved",
-        "x-access-target": "Own identity/session; scoped",
-        "x-source-request-candidate": "No body; scoped path IDs; list query only where applicable",
-        "x-source-response-candidate": "200 scoped DTO / list; never serialize ORM directly",
-        "responses": {
-          "default": {
-            "description": "Unspecified contract; operation must not be activated from this inventory."
-          }
-        }
-      },
-      "post": {
-        "operationId": "SL_API_019",
-        "summary": "Create authorized record/request",
-        "description": "Inventory-only contract. No approved success schema; implementation and SDK generation blocked.",
-        "x-contract-status": "unapproved",
-        "x-access-target": "Own identity/session; scoped",
-        "x-source-request-candidate": "Candidate allowlist, not final DTO: user_id (uuid), workspace_id (uuid), participant_type (text)",
-        "x-source-response-candidate": "201 create / 200 action / 202 queued / 204 empty as applicable; finalize per operation",
-        "responses": {
-          "default": {
-            "description": "Unspecified contract; operation must not be activated from this inventory."
-          }
-        }
-      }
-    },
-    "/api/v1/platform/participation/{id}": {
-      "get": {
-        "operationId": "SL_API_018",
-        "summary": "Read scoped record",
-        "description": "Inventory-only contract. No approved success schema; implementation and SDK generation blocked.",
-        "x-contract-status": "unapproved",
-        "x-access-target": "Own identity/session; scoped",
-        "x-source-request-candidate": "No body; scoped path IDs; list query only where applicable",
-        "x-source-response-candidate": "200 scoped DTO / list; never serialize ORM directly",
-        "responses": {
-          "default": {
-            "description": "Unspecified contract; operation must not be activated from this inventory."
-          }
-        },
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "description": "Identifier format pending review"
-          }
-        ]
-      },
-      "patch": {
-        "operationId": "SL_API_020",
-        "summary": "Update allowlisted mutable fields",
-        "description": "Inventory-only contract. No approved success schema; implementation and SDK generation blocked.",
-        "x-contract-status": "unapproved",
-        "x-access-target": "Own identity/session; scoped",
-        "x-source-request-candidate": "Candidate allowlist, not final DTO: user_id (uuid), workspace_id (uuid), participant_type (text)",
-        "x-source-response-candidate": "200 updated DTO; 409 version conflict",
-        "responses": {
-          "default": {
-            "description": "Unspecified contract; operation must not be activated from this inventory."
-          }
-        },
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "description": "Identifier format pending review"
-          }
-        ]
-      }
-    },
     "/api/v1/platform/organizations": {
       "get": {
         "operationId": "SL_API_021",
@@ -519,117 +355,6 @@
     "/api/v1/memberships/{id}/revoke": {
       "post": {
         "operationId": "SL_API_028",
-        "summary": "{id}/revoke",
-        "description": "Inventory-only contract. No approved success schema; implementation and SDK generation blocked.",
-        "x-contract-status": "unapproved",
-        "x-access-target": "Authenticated; module capability + object/workspace scope",
-        "x-source-request-candidate": "Explicit action; optional reason_code and expected_version where applicable; derive actor; validate legal transition",
-        "x-source-response-candidate": "201 create / 200 action / 202 queued / 204 empty as applicable; finalize per operation",
-        "responses": {
-          "default": {
-            "description": "Unspecified contract; operation must not be activated from this inventory."
-          }
-        },
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "description": "Identifier format pending review"
-          }
-        ]
-      }
-    },
-    "/api/v1/platform/invitations": {
-      "get": {
-        "operationId": "SL_API_029",
-        "summary": "List scoped records",
-        "description": "Inventory-only contract. No approved success schema; implementation and SDK generation blocked.",
-        "x-contract-status": "unapproved",
-        "x-access-target": "Authenticated; module capability + object/workspace scope",
-        "x-source-request-candidate": "No body; scoped path IDs; list query only where applicable",
-        "x-source-response-candidate": "200 scoped DTO / list; never serialize ORM directly",
-        "responses": {
-          "default": {
-            "description": "Unspecified contract; operation must not be activated from this inventory."
-          }
-        }
-      },
-      "post": {
-        "operationId": "SL_API_031",
-        "summary": "Create authorized record/request",
-        "description": "Inventory-only contract. No approved success schema; implementation and SDK generation blocked.",
-        "x-contract-status": "unapproved",
-        "x-access-target": "Authenticated; module capability + object/workspace scope",
-        "x-source-request-candidate": "Candidate allowlist, not final DTO: workspace_id (uuid), invited_by (uuid), email (citext), expires_at (timestamptz), accepted_at (timestamptz)",
-        "x-source-response-candidate": "201 create / 200 action / 202 queued / 204 empty as applicable; finalize per operation",
-        "responses": {
-          "default": {
-            "description": "Unspecified contract; operation must not be activated from this inventory."
-          }
-        }
-      }
-    },
-    "/api/v1/platform/invitations/{id}": {
-      "get": {
-        "operationId": "SL_API_030",
-        "summary": "Read scoped record",
-        "description": "Inventory-only contract. No approved success schema; implementation and SDK generation blocked.",
-        "x-contract-status": "unapproved",
-        "x-access-target": "Authenticated; module capability + object/workspace scope",
-        "x-source-request-candidate": "No body; scoped path IDs; list query only where applicable",
-        "x-source-response-candidate": "200 scoped DTO / list; never serialize ORM directly",
-        "responses": {
-          "default": {
-            "description": "Unspecified contract; operation must not be activated from this inventory."
-          }
-        },
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "description": "Identifier format pending review"
-          }
-        ]
-      }
-    },
-    "/api/v1/platform/invitations/{id}/accept": {
-      "post": {
-        "operationId": "SL_API_032",
-        "summary": "{id}/accept",
-        "description": "Inventory-only contract. No approved success schema; implementation and SDK generation blocked.",
-        "x-contract-status": "unapproved",
-        "x-access-target": "Authenticated; module capability + object/workspace scope",
-        "x-source-request-candidate": "Explicit action; optional reason_code and expected_version where applicable; derive actor; validate legal transition",
-        "x-source-response-candidate": "201 create / 200 action / 202 queued / 204 empty as applicable; finalize per operation",
-        "responses": {
-          "default": {
-            "description": "Unspecified contract; operation must not be activated from this inventory."
-          }
-        },
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "description": "Identifier format pending review"
-          }
-        ]
-      }
-    },
-    "/api/v1/platform/invitations/{id}/revoke": {
-      "post": {
-        "operationId": "SL_API_033",
         "summary": "{id}/revoke",
         "description": "Inventory-only contract. No approved success schema; implementation and SDK generation blocked.",
         "x-contract-status": "unapproved",
@@ -981,65 +706,6 @@
         "description": "Inventory-only contract. No approved success schema; implementation and SDK generation blocked.",
         "x-contract-status": "unapproved",
         "x-access-target": "Explicit admin/governance capability; scoped",
-        "x-source-request-candidate": "Explicit action; optional reason_code and expected_version where applicable; derive actor; validate legal transition",
-        "x-source-response-candidate": "201 create / 200 action / 202 queued / 204 empty as applicable; finalize per operation",
-        "responses": {
-          "default": {
-            "description": "Unspecified contract; operation must not be activated from this inventory."
-          }
-        },
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "description": "Identifier format pending review"
-          }
-        ]
-      }
-    },
-    "/api/v1/platform/security/events": {
-      "get": {
-        "operationId": "SL_API_050",
-        "summary": "events",
-        "description": "Inventory-only contract. No approved success schema; implementation and SDK generation blocked.",
-        "x-contract-status": "unapproved",
-        "x-access-target": "Own identity/session; scoped",
-        "x-source-request-candidate": "No body; scoped path IDs; list query only where applicable",
-        "x-source-response-candidate": "200 scoped DTO / list; never serialize ORM directly",
-        "responses": {
-          "default": {
-            "description": "Unspecified contract; operation must not be activated from this inventory."
-          }
-        }
-      }
-    },
-    "/api/v1/platform/security/sessions": {
-      "get": {
-        "operationId": "SL_API_051",
-        "summary": "sessions",
-        "description": "Inventory-only contract. No approved success schema; implementation and SDK generation blocked.",
-        "x-contract-status": "unapproved",
-        "x-access-target": "Own identity/session; scoped",
-        "x-source-request-candidate": "No body; scoped path IDs; list query only where applicable",
-        "x-source-response-candidate": "200 scoped DTO / list; never serialize ORM directly",
-        "responses": {
-          "default": {
-            "description": "Unspecified contract; operation must not be activated from this inventory."
-          }
-        }
-      }
-    },
-    "/api/v1/platform/security/sessions/{id}/revoke": {
-      "post": {
-        "operationId": "SL_API_052",
-        "summary": "sessions/{id}/revoke",
-        "description": "Inventory-only contract. No approved success schema; implementation and SDK generation blocked.",
-        "x-contract-status": "unapproved",
-        "x-access-target": "Own identity/session; scoped",
         "x-source-request-candidate": "Explicit action; optional reason_code and expected_version where applicable; derive actor; validate legal transition",
         "x-source-response-candidate": "201 create / 200 action / 202 queued / 204 empty as applicable; finalize per operation",
         "responses": {
@@ -5948,88 +5614,6 @@
         "x-contract-status": "unapproved",
         "x-access-target": "Authenticated; module capability + object/workspace scope",
         "x-source-request-candidate": "Candidate allowlist, not final DTO: organization_id (uuid), institution_code (text)",
-        "x-source-response-candidate": "200 updated DTO; 409 version conflict",
-        "responses": {
-          "default": {
-            "description": "Unspecified contract; operation must not be activated from this inventory."
-          }
-        },
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "description": "Identifier format pending review"
-          }
-        ]
-      }
-    },
-    "/api/v1/healthcare-operations/department-management": {
-      "get": {
-        "operationId": "SL_API_291",
-        "summary": "List scoped records",
-        "description": "Inventory-only contract. No approved success schema; implementation and SDK generation blocked.",
-        "x-contract-status": "unapproved",
-        "x-access-target": "Authenticated; module capability + object/workspace scope",
-        "x-source-request-candidate": "No body; scoped path IDs; list query only where applicable",
-        "x-source-response-candidate": "200 scoped DTO / list; never serialize ORM directly",
-        "responses": {
-          "default": {
-            "description": "Unspecified contract; operation must not be activated from this inventory."
-          }
-        }
-      },
-      "post": {
-        "operationId": "SL_API_293",
-        "summary": "Create authorized record/request",
-        "description": "Inventory-only contract. No approved success schema; implementation and SDK generation blocked.",
-        "x-contract-status": "unapproved",
-        "x-access-target": "Authenticated; module capability + object/workspace scope",
-        "x-source-request-candidate": "Candidate allowlist, not final DTO: facility_id (uuid), name (text), code (text)",
-        "x-source-response-candidate": "201 create / 200 action / 202 queued / 204 empty as applicable; finalize per operation",
-        "responses": {
-          "default": {
-            "description": "Unspecified contract; operation must not be activated from this inventory."
-          }
-        }
-      }
-    },
-    "/api/v1/healthcare-operations/department-management/{id}": {
-      "get": {
-        "operationId": "SL_API_292",
-        "summary": "Read scoped record",
-        "description": "Inventory-only contract. No approved success schema; implementation and SDK generation blocked.",
-        "x-contract-status": "unapproved",
-        "x-access-target": "Authenticated; module capability + object/workspace scope",
-        "x-source-request-candidate": "No body; scoped path IDs; list query only where applicable",
-        "x-source-response-candidate": "200 scoped DTO / list; never serialize ORM directly",
-        "responses": {
-          "default": {
-            "description": "Unspecified contract; operation must not be activated from this inventory."
-          }
-        },
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "description": "Identifier format pending review"
-          }
-        ]
-      },
-      "patch": {
-        "operationId": "SL_API_294",
-        "summary": "Update allowlisted mutable fields",
-        "description": "Inventory-only contract. No approved success schema; implementation and SDK generation blocked.",
-        "x-contract-status": "unapproved",
-        "x-access-target": "Authenticated; module capability + object/workspace scope",
-        "x-source-request-candidate": "Candidate allowlist, not final DTO: facility_id (uuid), name (text), code (text)",
         "x-source-response-candidate": "200 updated DTO; 409 version conflict",
         "responses": {
           "default": {
@@ -14701,6 +14285,1306 @@
       "get": {
         "operationId": "SL_API_725",
         "summary": "Read scoped record",
+        "description": "Inventory-only contract. No approved success schema; implementation and SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Authenticated; module capability + object/workspace scope",
+        "x-source-request-candidate": "No body; scoped path IDs; list query only where applicable",
+        "x-source-response-candidate": "200 scoped DTO / list; never serialize ORM directly",
+        "responses": {
+          "default": {
+            "description": "Unspecified contract; operation must not be activated from this inventory."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Identifier format pending review"
+          }
+        ]
+      }
+    },
+    "/api/v1/identity/participations": {
+      "get": {
+        "operationId": "SL_API_727",
+        "summary": "List own patient, professional and workspace participation",
+        "description": "Inventory-only contract for a route that Laravel already serves. No approved success schema; SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Signed-in, active account; policy checked on the server",
+        "x-source-request-candidate": "No body",
+        "x-source-response-candidate": "200 participation summary",
+        "responses": {
+          "default": {
+            "description": "Schema not approved. See the served operations in API_CONTRACTS.md."
+          }
+        }
+      }
+    },
+    "/api/v1/identity/accounts": {
+      "get": {
+        "operationId": "SL_API_728",
+        "summary": "Search accounts (administration)",
+        "description": "Inventory-only contract for a route that Laravel already serves. No approved success schema; SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+        "x-source-request-candidate": "Query: q, status, page, perPage (1–50)",
+        "x-source-response-candidate": "200 `data` + `meta`",
+        "responses": {
+          "default": {
+            "description": "Schema not approved. See the served operations in API_CONTRACTS.md."
+          }
+        }
+      }
+    },
+    "/api/v1/identity/accounts/{id}": {
+      "get": {
+        "operationId": "SL_API_729",
+        "summary": "Read one account (administration)",
+        "description": "Inventory-only contract for a route that Laravel already serves. No approved success schema; SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+        "x-source-request-candidate": "No body",
+        "x-source-response-candidate": "200 account inside `data`",
+        "responses": {
+          "default": {
+            "description": "Schema not approved. See the served operations in API_CONTRACTS.md."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Identifier format pending review"
+          }
+        ]
+      }
+    },
+    "/api/v1/identity/accounts/{id}/suspend": {
+      "post": {
+        "operationId": "SL_API_730",
+        "summary": "Suspend an account",
+        "description": "Inventory-only contract for a route that Laravel already serves. No approved success schema; SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+        "x-source-request-candidate": "reasonCode (governance list)",
+        "x-source-response-candidate": "200 account inside `data`",
+        "responses": {
+          "default": {
+            "description": "Schema not approved. See the served operations in API_CONTRACTS.md."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Identifier format pending review"
+          }
+        ]
+      }
+    },
+    "/api/v1/identity/accounts/{id}/restore": {
+      "post": {
+        "operationId": "SL_API_731",
+        "summary": "Restore a suspended account",
+        "description": "Inventory-only contract for a route that Laravel already serves. No approved success schema; SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+        "x-source-request-candidate": "reasonCode (governance list)",
+        "x-source-response-candidate": "200 account inside `data`",
+        "responses": {
+          "default": {
+            "description": "Schema not approved. See the served operations in API_CONTRACTS.md."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Identifier format pending review"
+          }
+        ]
+      }
+    },
+    "/api/v1/identity/people/{id}": {
+      "get": {
+        "operationId": "SL_API_732",
+        "summary": "Read a person with possible duplicates",
+        "description": "Inventory-only contract for a route that Laravel already serves. No approved success schema; SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+        "x-source-request-candidate": "No body",
+        "x-source-response-candidate": "200 person, participations, possibleDuplicates",
+        "responses": {
+          "default": {
+            "description": "Schema not approved. See the served operations in API_CONTRACTS.md."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Identifier format pending review"
+          }
+        ]
+      }
+    },
+    "/api/v1/identity/people/{id}/reconcile": {
+      "post": {
+        "operationId": "SL_API_733",
+        "summary": "Join a duplicate account to a person",
+        "description": "Inventory-only contract for a route that Laravel already serves. No approved success schema; SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+        "x-source-request-candidate": "duplicateAccountId",
+        "x-source-response-candidate": "200 person, participations, possibleDuplicates",
+        "responses": {
+          "default": {
+            "description": "Schema not approved. See the served operations in API_CONTRACTS.md."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Identifier format pending review"
+          }
+        ]
+      }
+    },
+    "/api/v1/auth/confirm-password": {
+      "post": {
+        "operationId": "SL_API_734",
+        "summary": "Confirm the password before a sensitive action",
+        "description": "Inventory-only contract for a route that Laravel already serves. No approved success schema; SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Signed-in, active account; policy checked on the server",
+        "x-source-request-candidate": "password",
+        "x-source-response-candidate": "200 status, confirmedAt",
+        "responses": {
+          "default": {
+            "description": "Schema not approved. See the served operations in API_CONTRACTS.md."
+          }
+        }
+      }
+    },
+    "/api/v1/auth/password": {
+      "put": {
+        "operationId": "SL_API_735",
+        "summary": "Change own password",
+        "description": "Inventory-only contract for a route that Laravel already serves. No approved success schema; SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Signed-in, active account; policy checked on the server",
+        "x-source-request-candidate": "current_password, password, password_confirmation",
+        "x-source-response-candidate": "200 status, csrfToken",
+        "responses": {
+          "default": {
+            "description": "Schema not approved. See the served operations in API_CONTRACTS.md."
+          }
+        }
+      }
+    },
+    "/api/v1/auth/email/change": {
+      "post": {
+        "operationId": "SL_API_736",
+        "summary": "Start an email change",
+        "description": "Inventory-only contract for a route that Laravel already serves. No approved success schema; SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+        "x-source-request-candidate": "email",
+        "x-source-response-candidate": "202 status",
+        "responses": {
+          "default": {
+            "description": "Schema not approved. See the served operations in API_CONTRACTS.md."
+          }
+        }
+      }
+    },
+    "/api/v1/auth/email/change/confirm": {
+      "post": {
+        "operationId": "SL_API_737",
+        "summary": "Confirm an email change; signs out",
+        "description": "Inventory-only contract for a route that Laravel already serves. No approved success schema; SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+        "x-source-request-candidate": "token",
+        "x-source-response-candidate": "200 status",
+        "responses": {
+          "default": {
+            "description": "Schema not approved. See the served operations in API_CONTRACTS.md."
+          }
+        }
+      }
+    },
+    "/api/v1/auth/sessions": {
+      "get": {
+        "operationId": "SL_API_738",
+        "summary": "List own sessions",
+        "description": "Inventory-only contract for a route that Laravel already serves. No approved success schema; SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Signed-in, active account; policy checked on the server",
+        "x-source-request-candidate": "No body",
+        "x-source-response-candidate": "200 plain array of sessions",
+        "responses": {
+          "default": {
+            "description": "Schema not approved. See the served operations in API_CONTRACTS.md."
+          }
+        }
+      }
+    },
+    "/api/v1/auth/sessions/revoke-others": {
+      "post": {
+        "operationId": "SL_API_739",
+        "summary": "End all other own sessions",
+        "description": "Inventory-only contract for a route that Laravel already serves. No approved success schema; SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Signed-in, active account; policy checked on the server",
+        "x-source-request-candidate": "No body",
+        "x-source-response-candidate": "200 status, revokedCount",
+        "responses": {
+          "default": {
+            "description": "Schema not approved. See the served operations in API_CONTRACTS.md."
+          }
+        }
+      }
+    },
+    "/api/v1/auth/sessions/{id}": {
+      "delete": {
+        "operationId": "SL_API_740",
+        "summary": "End one own session",
+        "description": "Inventory-only contract for a route that Laravel already serves. No approved success schema; SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Signed-in, active account; policy checked on the server",
+        "x-source-request-candidate": "No body",
+        "x-source-response-candidate": "204 no body",
+        "responses": {
+          "default": {
+            "description": "Schema not approved. See the served operations in API_CONTRACTS.md."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Identifier format pending review"
+          }
+        ]
+      }
+    },
+    "/api/v1/auth/login-history": {
+      "get": {
+        "operationId": "SL_API_741",
+        "summary": "List own sign-in history",
+        "description": "Inventory-only contract for a route that Laravel already serves. No approved success schema; SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Signed-in, active account; policy checked on the server",
+        "x-source-request-candidate": "Query: page, perPage (1–100)",
+        "x-source-response-candidate": "200 `data` + `meta`",
+        "responses": {
+          "default": {
+            "description": "Schema not approved. See the served operations in API_CONTRACTS.md."
+          }
+        }
+      }
+    },
+    "/api/v1/auth/devices": {
+      "get": {
+        "operationId": "SL_API_742",
+        "summary": "List own devices",
+        "description": "Inventory-only contract for a route that Laravel already serves. No approved success schema; SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Signed-in, active account; policy checked on the server",
+        "x-source-request-candidate": "No body",
+        "x-source-response-candidate": "200 `data`, newest 50",
+        "responses": {
+          "default": {
+            "description": "Schema not approved. See the served operations in API_CONTRACTS.md."
+          }
+        }
+      }
+    },
+    "/api/v1/auth/devices/{id}": {
+      "delete": {
+        "operationId": "SL_API_743",
+        "summary": "Remove one own device",
+        "description": "Inventory-only contract for a route that Laravel already serves. No approved success schema; SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+        "x-source-request-candidate": "No body",
+        "x-source-response-candidate": "204 no body; 409 for the device in use",
+        "responses": {
+          "default": {
+            "description": "Schema not approved. See the served operations in API_CONTRACTS.md."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Identifier format pending review"
+          }
+        ]
+      }
+    },
+    "/api/v1/authorization/permissions": {
+      "get": {
+        "operationId": "SL_API_744",
+        "summary": "Read the role and permission catalogue",
+        "description": "Inventory-only contract for a route that Laravel already serves. No approved success schema; SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+        "x-source-request-candidate": "No body",
+        "x-source-response-candidate": "200 roles, permissions",
+        "responses": {
+          "default": {
+            "description": "Schema not approved. See the served operations in API_CONTRACTS.md."
+          }
+        }
+      }
+    },
+    "/api/v1/authorization/accounts/{id}/roles": {
+      "get": {
+        "operationId": "SL_API_745",
+        "summary": "List an account's roles",
+        "description": "Inventory-only contract for a route that Laravel already serves. No approved success schema; SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+        "x-source-request-candidate": "No body",
+        "x-source-response-candidate": "200 `data`",
+        "responses": {
+          "default": {
+            "description": "Schema not approved. See the served operations in API_CONTRACTS.md."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Identifier format pending review"
+          }
+        ]
+      }
+    },
+    "/api/v1/authorization/accounts/{id}/roles/grant": {
+      "post": {
+        "operationId": "SL_API_746",
+        "summary": "Grant a role",
+        "description": "Inventory-only contract for a route that Laravel already serves. No approved success schema; SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+        "x-source-request-candidate": "roleCode; optional workspaceId",
+        "x-source-response-candidate": "204 no body",
+        "responses": {
+          "default": {
+            "description": "Schema not approved. See the served operations in API_CONTRACTS.md."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Identifier format pending review"
+          }
+        ]
+      }
+    },
+    "/api/v1/authorization/accounts/{id}/roles/revoke": {
+      "post": {
+        "operationId": "SL_API_747",
+        "summary": "Remove a role",
+        "description": "Inventory-only contract for a route that Laravel already serves. No approved success schema; SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+        "x-source-request-candidate": "roleCode; optional workspaceId",
+        "x-source-response-candidate": "204 no body",
+        "responses": {
+          "default": {
+            "description": "Schema not approved. See the served operations in API_CONTRACTS.md."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Identifier format pending review"
+          }
+        ]
+      }
+    },
+    "/api/v1/authorization/emergency-access": {
+      "get": {
+        "operationId": "SL_API_748",
+        "summary": "List emergency access for review",
+        "description": "Inventory-only contract for a route that Laravel already serves. No approved success schema; SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+        "x-source-request-candidate": "Query: workspaceId, page, perPage (1–50)",
+        "x-source-response-candidate": "200 `data` + `meta`",
+        "responses": {
+          "default": {
+            "description": "Schema not approved. See the served operations in API_CONTRACTS.md."
+          }
+        }
+      },
+      "post": {
+        "operationId": "SL_API_749",
+        "summary": "Open emergency access",
+        "description": "Inventory-only contract for a route that Laravel already serves. No approved success schema; SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+        "x-source-request-candidate": "workspaceId, reasonCode, justification, durationMinutes (5–240)",
+        "x-source-response-candidate": "201 emergency access",
+        "responses": {
+          "default": {
+            "description": "Schema not approved. See the served operations in API_CONTRACTS.md."
+          }
+        }
+      }
+    },
+    "/api/v1/authorization/emergency-access/{id}/end": {
+      "post": {
+        "operationId": "SL_API_750",
+        "summary": "End emergency access",
+        "description": "Inventory-only contract for a route that Laravel already serves. No approved success schema; SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+        "x-source-request-candidate": "No body",
+        "x-source-response-candidate": "204 no body",
+        "responses": {
+          "default": {
+            "description": "Schema not approved. See the served operations in API_CONTRACTS.md."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Identifier format pending review"
+          }
+        ]
+      }
+    },
+    "/api/v1/authorization/temporary-access": {
+      "get": {
+        "operationId": "SL_API_751",
+        "summary": "List temporary access in a workspace",
+        "description": "Inventory-only contract for a route that Laravel already serves. No approved success schema; SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+        "x-source-request-candidate": "Query: workspaceId, page, perPage (1–50)",
+        "x-source-response-candidate": "200 `data` + `meta`",
+        "responses": {
+          "default": {
+            "description": "Schema not approved. See the served operations in API_CONTRACTS.md."
+          }
+        }
+      },
+      "post": {
+        "operationId": "SL_API_752",
+        "summary": "Grant temporary access",
+        "description": "Inventory-only contract for a route that Laravel already serves. No approved success schema; SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+        "x-source-request-candidate": "workspaceId, userId, capabilityCode, reasonCode, durationHours (1–168)",
+        "x-source-response-candidate": "201 temporary access",
+        "responses": {
+          "default": {
+            "description": "Schema not approved. See the served operations in API_CONTRACTS.md."
+          }
+        }
+      }
+    },
+    "/api/v1/authorization/temporary-access/{id}/revoke": {
+      "post": {
+        "operationId": "SL_API_753",
+        "summary": "End temporary access early",
+        "description": "Inventory-only contract for a route that Laravel already serves. No approved success schema; SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+        "x-source-request-candidate": "No body",
+        "x-source-response-candidate": "204 no body",
+        "responses": {
+          "default": {
+            "description": "Schema not approved. See the served operations in API_CONTRACTS.md."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Identifier format pending review"
+          }
+        ]
+      }
+    },
+    "/api/v1/platform/organization-directory": {
+      "get": {
+        "operationId": "SL_API_754",
+        "summary": "Search organizations (administration)",
+        "description": "Inventory-only contract for a route that Laravel already serves. No approved success schema; SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+        "x-source-request-candidate": "Query: q, status, page, perPage (1–50)",
+        "x-source-response-candidate": "200 `data` + `meta`",
+        "responses": {
+          "default": {
+            "description": "Schema not approved. See the served operations in API_CONTRACTS.md."
+          }
+        }
+      }
+    },
+    "/api/v1/platform/organization-directory/{id}": {
+      "get": {
+        "operationId": "SL_API_755",
+        "summary": "Read one organization (administration)",
+        "description": "Inventory-only contract for a route that Laravel already serves. No approved success schema; SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+        "x-source-request-candidate": "No body",
+        "x-source-response-candidate": "200 organization",
+        "responses": {
+          "default": {
+            "description": "Schema not approved. See the served operations in API_CONTRACTS.md."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Identifier format pending review"
+          }
+        ]
+      }
+    },
+    "/api/v1/platform/organizations/{id}/suspend": {
+      "post": {
+        "operationId": "SL_API_756",
+        "summary": "Suspend an organization",
+        "description": "Inventory-only contract for a route that Laravel already serves. No approved success schema; SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+        "x-source-request-candidate": "reasonCode (governance list)",
+        "x-source-response-candidate": "200 organization",
+        "responses": {
+          "default": {
+            "description": "Schema not approved. See the served operations in API_CONTRACTS.md."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Identifier format pending review"
+          }
+        ]
+      }
+    },
+    "/api/v1/platform/organizations/{id}/restore": {
+      "post": {
+        "operationId": "SL_API_757",
+        "summary": "Restore an organization",
+        "description": "Inventory-only contract for a route that Laravel already serves. No approved success schema; SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+        "x-source-request-candidate": "reasonCode (governance list)",
+        "x-source-response-candidate": "200 organization",
+        "responses": {
+          "default": {
+            "description": "Schema not approved. See the served operations in API_CONTRACTS.md."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Identifier format pending review"
+          }
+        ]
+      }
+    },
+    "/api/v1/platform/organizations/{id}/transfer": {
+      "post": {
+        "operationId": "SL_API_758",
+        "summary": "Move ownership to another member",
+        "description": "Inventory-only contract for a route that Laravel already serves. No approved success schema; SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+        "x-source-request-candidate": "userId, reasonCode (governance list)",
+        "x-source-response-candidate": "200 organization",
+        "responses": {
+          "default": {
+            "description": "Schema not approved. See the served operations in API_CONTRACTS.md."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Identifier format pending review"
+          }
+        ]
+      }
+    },
+    "/api/v1/platform/organizations/{id}/departments": {
+      "get": {
+        "operationId": "SL_API_759",
+        "summary": "List departments",
+        "description": "Inventory-only contract for a route that Laravel already serves. No approved success schema; SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Signed-in, active account; policy checked on the server",
+        "x-source-request-candidate": "No body",
+        "x-source-response-candidate": "200 `data`",
+        "responses": {
+          "default": {
+            "description": "Schema not approved. See the served operations in API_CONTRACTS.md."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Identifier format pending review"
+          }
+        ]
+      },
+      "post": {
+        "operationId": "SL_API_760",
+        "summary": "Add a department",
+        "description": "Inventory-only contract for a route that Laravel already serves. No approved success schema; SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+        "x-source-request-candidate": "name, code",
+        "x-source-response-candidate": "201 department",
+        "responses": {
+          "default": {
+            "description": "Schema not approved. See the served operations in API_CONTRACTS.md."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Identifier format pending review"
+          }
+        ]
+      }
+    },
+    "/api/v1/platform/organizations/{id}/departments/{departmentId}": {
+      "patch": {
+        "operationId": "SL_API_761",
+        "summary": "Edit a department",
+        "description": "Inventory-only contract for a route that Laravel already serves. No approved success schema; SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+        "x-source-request-candidate": "name, code, status (active, inactive)",
+        "x-source-response-candidate": "200 department",
+        "responses": {
+          "default": {
+            "description": "Schema not approved. See the served operations in API_CONTRACTS.md."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Identifier format pending review"
+          },
+          {
+            "name": "departmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Identifier format pending review"
+          }
+        ]
+      },
+      "get": {
+        "operationId": "SL_API_292",
+        "summary": "Read one department",
+        "description": "Inventory-only contract. No approved success schema; implementation and SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Authenticated; module capability + object/workspace scope",
+        "x-source-request-candidate": "No body; scoped path IDs; list query only where applicable",
+        "x-source-response-candidate": "200 scoped DTO / list; never serialize ORM directly",
+        "responses": {
+          "default": {
+            "description": "Unspecified contract; operation must not be activated from this inventory."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Identifier format pending review"
+          },
+          {
+            "name": "departmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Identifier format pending review"
+          }
+        ]
+      }
+    },
+    "/api/v1/memberships/{id}/suspend": {
+      "post": {
+        "operationId": "SL_API_762",
+        "summary": "Suspend a member",
+        "description": "Inventory-only contract for a route that Laravel already serves. No approved success schema; SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+        "x-source-request-candidate": "reasonCode (governance list)",
+        "x-source-response-candidate": "200 membership",
+        "responses": {
+          "default": {
+            "description": "Schema not approved. See the served operations in API_CONTRACTS.md."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Identifier format pending review"
+          }
+        ]
+      }
+    },
+    "/api/v1/memberships/{id}/reactivate": {
+      "post": {
+        "operationId": "SL_API_763",
+        "summary": "Reactivate a member",
+        "description": "Inventory-only contract for a route that Laravel already serves. No approved success schema; SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+        "x-source-request-candidate": "reasonCode (governance list)",
+        "x-source-response-candidate": "200 membership",
+        "responses": {
+          "default": {
+            "description": "Schema not approved. See the served operations in API_CONTRACTS.md."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Identifier format pending review"
+          }
+        ]
+      }
+    },
+    "/api/v1/memberships/{id}/leave": {
+      "post": {
+        "operationId": "SL_API_764",
+        "summary": "Leave a workspace",
+        "description": "Inventory-only contract for a route that Laravel already serves. No approved success schema; SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+        "x-source-request-candidate": "reasonCode (governance list)",
+        "x-source-response-candidate": "200 membership",
+        "responses": {
+          "default": {
+            "description": "Schema not approved. See the served operations in API_CONTRACTS.md."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Identifier format pending review"
+          }
+        ]
+      }
+    },
+    "/api/v1/memberships/invitations": {
+      "get": {
+        "operationId": "SL_API_765",
+        "summary": "List open invitations",
+        "description": "Inventory-only contract for a route that Laravel already serves. No approved success schema; SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Signed-in, active account; policy checked on the server",
+        "x-source-request-candidate": "Query: workspaceId, page, perPage (1–100)",
+        "x-source-response-candidate": "200 `data` + `meta`",
+        "responses": {
+          "default": {
+            "description": "Schema not approved. See the served operations in API_CONTRACTS.md."
+          }
+        }
+      },
+      "post": {
+        "operationId": "SL_API_766",
+        "summary": "Invite a member by email",
+        "description": "Inventory-only contract for a route that Laravel already serves. No approved success schema; SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+        "x-source-request-candidate": "email, workspaceId",
+        "x-source-response-candidate": "202 id, status",
+        "responses": {
+          "default": {
+            "description": "Schema not approved. See the served operations in API_CONTRACTS.md."
+          }
+        }
+      }
+    },
+    "/api/v1/memberships/invitations/accept": {
+      "post": {
+        "operationId": "SL_API_767",
+        "summary": "Accept an invitation",
+        "description": "Inventory-only contract for a route that Laravel already serves. No approved success schema; SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Signed-in, active account; policy checked on the server",
+        "x-source-request-candidate": "token",
+        "x-source-response-candidate": "201 membership",
+        "responses": {
+          "default": {
+            "description": "Schema not approved. See the served operations in API_CONTRACTS.md."
+          }
+        }
+      }
+    },
+    "/api/v1/memberships/invitations/{id}/revoke": {
+      "post": {
+        "operationId": "SL_API_768",
+        "summary": "Cancel an invitation",
+        "description": "Inventory-only contract for a route that Laravel already serves. No approved success schema; SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+        "x-source-request-candidate": "No body",
+        "x-source-response-candidate": "204 no body",
+        "responses": {
+          "default": {
+            "description": "Schema not approved. See the served operations in API_CONTRACTS.md."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Identifier format pending review"
+          }
+        ]
+      }
+    },
+    "/api/v1/platform/organizations/{id}/workspaces": {
+      "post": {
+        "operationId": "SL_API_769",
+        "summary": "Add a workspace to an organization",
+        "description": "Inventory-only contract for a route that Laravel already serves. No approved success schema; SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+        "x-source-request-candidate": "name",
+        "x-source-response-candidate": "201 workspace",
+        "responses": {
+          "default": {
+            "description": "Schema not approved. See the served operations in API_CONTRACTS.md."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Identifier format pending review"
+          }
+        ]
+      }
+    },
+    "/api/v1/workspaces/{id}/operating-structure": {
+      "get": {
+        "operationId": "SL_API_770",
+        "summary": "Read the organization, workspaces and departments",
+        "description": "Inventory-only contract for a route that Laravel already serves. No approved success schema; SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Signed-in, active account; policy checked on the server",
+        "x-source-request-candidate": "No body",
+        "x-source-response-candidate": "200 organization, workspaces, departments",
+        "responses": {
+          "default": {
+            "description": "Schema not approved. See the served operations in API_CONTRACTS.md."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Identifier format pending review"
+          }
+        ]
+      }
+    },
+    "/api/v1/workspaces/{id}/suspend": {
+      "post": {
+        "operationId": "SL_API_771",
+        "summary": "Suspend a workspace",
+        "description": "Inventory-only contract for a route that Laravel already serves. No approved success schema; SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+        "x-source-request-candidate": "reasonCode (governance list)",
+        "x-source-response-candidate": "200 workspace",
+        "responses": {
+          "default": {
+            "description": "Schema not approved. See the served operations in API_CONTRACTS.md."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Identifier format pending review"
+          }
+        ]
+      }
+    },
+    "/api/v1/workspaces/{id}/restore": {
+      "post": {
+        "operationId": "SL_API_772",
+        "summary": "Restore a workspace",
+        "description": "Inventory-only contract for a route that Laravel already serves. No approved success schema; SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+        "x-source-request-candidate": "reasonCode (governance list)",
+        "x-source-response-candidate": "200 workspace",
+        "responses": {
+          "default": {
+            "description": "Schema not approved. See the served operations in API_CONTRACTS.md."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Identifier format pending review"
+          }
+        ]
+      }
+    },
+    "/api/v1/account/security-activity": {
+      "get": {
+        "operationId": "SL_API_773",
+        "summary": "List own security activity",
+        "description": "Inventory-only contract for a route that Laravel already serves. No approved success schema; SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Signed-in, active account; policy checked on the server",
+        "x-source-request-candidate": "Query: page, perPage (1–100)",
+        "x-source-response-candidate": "200 `data` + `meta`",
+        "responses": {
+          "default": {
+            "description": "Schema not approved. See the served operations in API_CONTRACTS.md."
+          }
+        }
+      }
+    },
+    "/api/v1/identity/accounts/{id}/security-activity": {
+      "get": {
+        "operationId": "SL_API_774",
+        "summary": "List an account's security activity",
+        "description": "Inventory-only contract for a route that Laravel already serves. No approved success schema; SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+        "x-source-request-candidate": "Query: page, perPage (1–100)",
+        "x-source-response-candidate": "200 `data` + `meta`",
+        "responses": {
+          "default": {
+            "description": "Schema not approved. See the served operations in API_CONTRACTS.md."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Identifier format pending review"
+          }
+        ]
+      }
+    },
+    "/api/v1/audit-events/history": {
+      "get": {
+        "operationId": "SL_API_775",
+        "summary": "List who used one record",
+        "description": "Inventory-only contract for a route that Laravel already serves. No approved success schema; SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+        "x-source-request-candidate": "Query: targetType, targetId, optional workspaceId, page, perPage (1–50)",
+        "x-source-response-candidate": "200 `data` + `meta`",
+        "responses": {
+          "default": {
+            "description": "Schema not approved. See the served operations in API_CONTRACTS.md."
+          }
+        }
+      }
+    },
+    "/api/v1/audit-events/export": {
+      "get": {
+        "operationId": "SL_API_776",
+        "summary": "Export audit events as CSV text",
+        "description": "Inventory-only contract for a route that Laravel already serves. No approved success schema; SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+        "x-source-request-candidate": "Query: optional workspaceId, action, outcome, from, to",
+        "x-source-response-candidate": "200 filename, count, content; 422 when there are too many",
+        "responses": {
+          "default": {
+            "description": "Schema not approved. See the served operations in API_CONTRACTS.md."
+          }
+        }
+      }
+    },
+    "/api/v1/onboarding/patient": {
+      "post": {
+        "operationId": "SL_API_777",
+        "summary": "Create own patient profile",
+        "description": "Inventory-only contract for a route that Laravel already serves. No approved success schema; SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Signed-in, active account; policy checked on the server",
+        "x-source-request-candidate": "displayName; optional birthDate, administrativeGender",
+        "x-source-response-candidate": "201 id, kind, status",
+        "responses": {
+          "default": {
+            "description": "Schema not approved. See the served operations in API_CONTRACTS.md."
+          }
+        }
+      }
+    },
+    "/api/v1/onboarding/professional": {
+      "post": {
+        "operationId": "SL_API_778",
+        "summary": "Apply as a professional",
+        "description": "Inventory-only contract for a route that Laravel already serves. No approved success schema; SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Signed-in, active account; policy checked on the server",
+        "x-source-request-candidate": "publicName, professionCode, credential (issuer, credentialType, identifier)",
+        "x-source-response-candidate": "201 id, kind, status, workspaceId",
+        "responses": {
+          "default": {
+            "description": "Schema not approved. See the served operations in API_CONTRACTS.md."
+          }
+        }
+      }
+    },
+    "/api/v1/onboarding/organization": {
+      "post": {
+        "operationId": "SL_API_779",
+        "summary": "Apply as an organization",
+        "description": "Inventory-only contract for a route that Laravel already serves. No approved success schema; SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Signed-in, active account; policy checked on the server",
+        "x-source-request-candidate": "name, organizationType; optional facility (name, city)",
+        "x-source-response-candidate": "201 id, kind, status, workspaceId",
+        "responses": {
+          "default": {
+            "description": "Schema not approved. See the served operations in API_CONTRACTS.md."
+          }
+        }
+      }
+    },
+    "/api/v1/authorization/access-reviews": {
+      "get": {
+        "operationId": "SL_API_013",
+        "summary": "List access reviews",
+        "description": "Inventory-only contract. No approved success schema; implementation and SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Authenticated; module capability + object/workspace scope",
+        "x-source-request-candidate": "No body; scoped path IDs; list query only where applicable",
+        "x-source-response-candidate": "200 scoped DTO / list; never serialize ORM directly",
+        "responses": {
+          "default": {
+            "description": "Unspecified contract; operation must not be activated from this inventory."
+          }
+        }
+      },
+      "post": {
+        "operationId": "SL_API_015",
+        "summary": "Record an access review",
+        "description": "Inventory-only contract. No approved success schema; implementation and SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Authenticated; module capability + object/workspace scope",
+        "x-source-request-candidate": "Candidate allowlist, not final DTO: workspace_id (uuid), reviewer_id (uuid), membership_id (uuid), decision (text), reviewed_at (timestamptz)",
+        "x-source-response-candidate": "201 create / 200 action / 202 queued / 204 empty as applicable; finalize per operation",
+        "responses": {
+          "default": {
+            "description": "Unspecified contract; operation must not be activated from this inventory."
+          }
+        }
+      }
+    },
+    "/api/v1/authorization/access-reviews/{id}": {
+      "get": {
+        "operationId": "SL_API_014",
+        "summary": "Read one access review",
+        "description": "Inventory-only contract. No approved success schema; implementation and SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Authenticated; module capability + object/workspace scope",
+        "x-source-request-candidate": "No body; scoped path IDs; list query only where applicable",
+        "x-source-response-candidate": "200 scoped DTO / list; never serialize ORM directly",
+        "responses": {
+          "default": {
+            "description": "Unspecified contract; operation must not be activated from this inventory."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Identifier format pending review"
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "SL_API_016",
+        "summary": "Correct an access review",
+        "description": "Inventory-only contract. No approved success schema; implementation and SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Authenticated; module capability + object/workspace scope",
+        "x-source-request-candidate": "Candidate allowlist, not final DTO: workspace_id (uuid), reviewer_id (uuid), membership_id (uuid), decision (text), reviewed_at (timestamptz)",
+        "x-source-response-candidate": "200 updated DTO; 409 version conflict",
+        "responses": {
+          "default": {
+            "description": "Unspecified contract; operation must not be activated from this inventory."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Identifier format pending review"
+          }
+        ]
+      }
+    },
+    "/api/v1/memberships/invitations/{id}": {
+      "get": {
+        "operationId": "SL_API_030",
+        "summary": "Read one invitation",
         "description": "Inventory-only contract. No approved success schema; implementation and SDK generation blocked.",
         "x-contract-status": "unapproved",
         "x-access-target": "Authenticated; module capability + object/workspace scope",

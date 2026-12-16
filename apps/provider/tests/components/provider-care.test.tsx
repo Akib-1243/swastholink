@@ -83,7 +83,7 @@ describe("provider API integration", () => {
         ? Response.json({ patients: 17, today: 2, pending: 3, completed: 4 })
         : page()
     )
-    render(<Dashboard />)
+    render(await Dashboard({ params: Promise.resolve({ workspaceId }) }))
     await screen.findByText("17")
     await screen.findByText("No recent records")
   })

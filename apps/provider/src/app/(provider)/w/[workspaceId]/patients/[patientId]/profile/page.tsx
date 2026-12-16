@@ -1,6 +1,17 @@
+import { Profile } from "@/features/workspace/patients"
+import { PageHeader } from "@swastholink/ui/components/page-header"
+import type { Metadata } from "next"
 
-import { PatientProfilePage } from "../../patient-pages"
+export const metadata: Metadata = { title: "Patient profile" }
 
-export default function Page() {
-  return <PatientProfilePage />
+export default function PatientProfilePage() {
+  return (
+    <>
+      <PageHeader
+        title="Patient profile"
+        description="Identity, contact information and record overview."
+      />
+      <Profile />
+    </>
+  )
 }

@@ -1145,11 +1145,11 @@
     "candidate_read_operations": [
       "SL-API-013",
       "SL-API-014",
-      "SL-API-017",
-      "SL-API-018",
+      "SL-API-728",
+      "SL-API-732",
       "SL-API-021",
       "SL-API-022",
-      "SL-API-029",
+      "SL-API-765",
       "SL-API-030",
       "SL-API-037",
       "SL-API-038",
@@ -1827,7 +1827,7 @@
     "integration": "Platform/governance module appropriate to route; no blanket clinical access.",
     "acceptance": "authorized navigation and action succeed with real API data; denied, empty, loading, validation, conflict and failure states verified; keyboard/mobile access; audit consequential writes.",
     "explicit_text_matches": [],
-    "candidate_read_operations": ["SL-API-017", "SL-API-018"],
+    "candidate_read_operations": ["SL-API-728", "SL-API-732"],
     "binding_status": "REVIEW_REQUIRED",
     "field_status": "SOURCE_CANDIDATE_ONLY"
   },

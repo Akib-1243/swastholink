@@ -3,9 +3,8 @@
 import { Input } from "@swastholink/ui/components/input"
 import { useState } from "react"
 import { FormField, OptionSelect } from "@/components/shared"
-import { enrollOrganization } from "../api/enroll"
-import { organizationTypeOptions } from "../constants"
-import { useEnrollment } from "../hooks/use-enrollment"
+import { organizationTypeOptions } from "../utils/enrollment-options"
+import { useEnrollOrganization } from "../hooks/use-enrollment"
 import type { OrganizationType } from "../types/enrollment"
 import { toSlug } from "../utils/to-slug"
 import { EnrollmentFormCard } from "./enrollment-form-card"
@@ -17,21 +16,17 @@ export function OrganizationEnrollmentForm() {
     useState<OrganizationType>("clinic")
   const [facilityName, setFacilityName] = useState("")
   const [facilityCity, setFacilityCity] = useState("")
-  const { pending, error, enroll } = useEnrollment(
-    "Could not register organization."
-  )
+  const { pending, error, enroll } = useEnrollOrganization()
 
   function handleSubmit() {
-    void enroll(() =>
-      enrollOrganization({
-        name,
-        slug,
-        organizationType,
-        facility: facilityName.trim()
-          ? { name: facilityName.trim(), city: facilityCity.trim() || null }
-          : undefined,
-      })
-    )
+    void enroll({
+      name,
+      slug,
+      organizationType,
+      facility: facilityName.trim()
+        ? { name: facilityName.trim(), city: facilityCity.trim() || null }
+        : undefined,
+    })
   }
 
   function changeName(value: string) {

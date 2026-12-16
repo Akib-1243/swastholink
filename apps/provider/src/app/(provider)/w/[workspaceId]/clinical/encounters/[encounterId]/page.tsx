@@ -1,5 +1,17 @@
-import { ClinicalEncounterDetailPage } from "../../clinical-pages"
+import { Records } from "@/features/workspace/records"
+import { PageHeader } from "@swastholink/ui/components/page-header"
+import type { Metadata } from "next"
 
-export default function Page() {
-  return <ClinicalEncounterDetailPage />
+export const metadata: Metadata = { title: "Encounter details" }
+
+export default function EncounterPage() {
+  return (
+    <>
+      <PageHeader
+        title="Encounter details"
+        description="The visit and its clinical documentation."
+      />
+      <Records kind="encounters" />
+    </>
+  )
 }

@@ -1,12 +1,7 @@
-import {
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-} from "@testing-library/react"
+import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
 import VerificationPage from "@/app/(account)/verification/page"
+import { render } from "../render"
 
 const api = vi.hoisted(() => ({ list: vi.fn(), submit: vi.fn() }))
 vi.mock("@/lib/api/client", () => ({

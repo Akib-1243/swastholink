@@ -5,14 +5,15 @@ Source-derived ownership and route inventory; candidate persistence, DTOs and ac
 ## Patients
 
 Implementation boundary: `services/api/app/Modules/HealthcareNetwork/Patients`.
-Owned table definitions: patients (SL-DB-021)
+Owned table definitions: patients (SL-DB-021), patient_identifiers (SL-DB-253), patient_addresses (SL-DB-254), patient_contacts (SL-DB-255), patient_registrations (SL-DB-256)
 
-| Operation ID | Method/path                   | Purpose                           |
-| ------------ | ----------------------------- | --------------------------------- |
-| SL-API-055   | `GET /api/v1/patients`        | List scoped records               |
-| SL-API-056   | `GET /api/v1/patients/{id}`   | Read scoped record                |
-| SL-API-057   | `POST /api/v1/patients`       | Create authorized record/request  |
-| SL-API-058   | `PATCH /api/v1/patients/{id}` | Update allowlisted mutable fields |
+| Operation ID | Method/path                       | Purpose                           |
+| ------------ | --------------------------------- | --------------------------------- |
+| SL-API-055   | `GET /api/v1/patients`            | List scoped records               |
+| SL-API-056   | `GET /api/v1/patients/{id}`       | Read scoped record                |
+| SL-API-057   | `POST /api/v1/patients`           | Create authorized record/request  |
+| SL-API-058   | `PATCH /api/v1/patients/{id}`     | Update allowlisted mutable fields |
+| SL-API-777   | `POST /api/v1/onboarding/patient` | Create own patient profile        |
 
 Review gate: confirm field-level DTO, object scope, allowed lifecycle transitions and failure recovery for every operation. No generic CRUD assumption.
 
@@ -51,12 +52,13 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 Implementation boundary: `services/api/app/Modules/HealthcareNetwork/Professionals`.
 Owned table definitions: professionals (SL-DB-023), professional_affiliations (SL-DB-029)
 
-| Operation ID | Method/path                        | Purpose                           |
-| ------------ | ---------------------------------- | --------------------------------- |
-| SL-API-069   | `GET /api/v1/professionals`        | List scoped records               |
-| SL-API-070   | `GET /api/v1/professionals/{id}`   | Read scoped record                |
-| SL-API-071   | `POST /api/v1/professionals`       | Create authorized record/request  |
-| SL-API-072   | `PATCH /api/v1/professionals/{id}` | Update allowlisted mutable fields |
+| Operation ID | Method/path                            | Purpose                           |
+| ------------ | -------------------------------------- | --------------------------------- |
+| SL-API-069   | `GET /api/v1/professionals`            | List scoped records               |
+| SL-API-070   | `GET /api/v1/professionals/{id}`       | Read scoped record                |
+| SL-API-071   | `POST /api/v1/professionals`           | Create authorized record/request  |
+| SL-API-072   | `PATCH /api/v1/professionals/{id}`     | Update allowlisted mutable fields |
+| SL-API-778   | `POST /api/v1/onboarding/professional` | Apply as a professional           |
 
 Review gate: confirm field-level DTO, object scope, allowed lifecycle transitions and failure recovery for every operation. No generic CRUD assumption.
 
@@ -77,7 +79,7 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 ## ProfessionalPractice
 
 Implementation boundary: `services/api/app/Modules/HealthcareNetwork/ProfessionalPractice`.
-Owned table definitions: professional_practices (SL-DB-031)
+Owned table definitions: No own table. Uses professional_affiliations (SL-DB-029).
 
 | Operation ID | Method/path                                                   | Purpose                           |
 | ------------ | ------------------------------------------------------------- | --------------------------------- |
@@ -141,6 +143,7 @@ Owned table definitions: healthcare_organizations (SL-DB-025)
 | SL-API-094   | `GET /api/v1/healthcare-organizations/{id}`   | Read scoped record                |
 | SL-API-095   | `POST /api/v1/healthcare-organizations`       | Create authorized record/request  |
 | SL-API-096   | `PATCH /api/v1/healthcare-organizations/{id}` | Update allowlisted mutable fields |
+| SL-API-779   | `POST /api/v1/onboarding/organization`        | Apply as an organization          |
 
 Review gate: confirm field-level DTO, object scope, allowed lifecycle transitions and failure recovery for every operation. No generic CRUD assumption.
 

@@ -49,10 +49,8 @@ export function Panel({
   children: ReactNode
 }) {
   return (
-    <section className="mx-auto max-w-6xl space-y-5 p-4 text-sm text-slate-700 sm:p-6">
-      <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-        {title}
-      </h1>
+    <section aria-label={title} className="min-w-0 space-y-5 text-sm">
+      <h2 className="sr-only">{title}</h2>
       {children}
     </section>
   )

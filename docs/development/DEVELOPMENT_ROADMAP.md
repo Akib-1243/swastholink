@@ -12,4 +12,6 @@ Every stage delivers production-intended capabilities, not a separate minimal pr
 | 6     | Response and ecosystem operations                                           | Verified dispatch partners, human escalation, failure and clinical safety drills              |
 | 7     | Complete release                                                            | All registry items traceable; security, privacy, operational and domain sign-offs             |
 
+For the steps and order of each feature, follow the [feature workflow](FEATURE_WORKFLOW.md).
+
 Implement contract → migration → policy → service → test → SDK → UI → E2E → evidence. Activation is gated even when the complete product scope is retained.

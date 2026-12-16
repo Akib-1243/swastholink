@@ -7,9 +7,8 @@ import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 import { useState, type FormEvent } from "react"
 import { FormField } from "@/components/shared"
-import { useSubmit } from "@/hooks/use-submit"
 import { routes } from "@/lib/routes"
-import { resetPassword } from "../api/password"
+import { useResetPassword } from "../hooks/use-password"
 import { AuthFormCard } from "./auth-form-card"
 import { NewPasswordFields } from "./new-password-fields"
 
@@ -20,21 +19,17 @@ export function ResetPasswordForm() {
   const [password, setPassword] = useState("")
   const [confirmation, setConfirmation] = useState("")
   const [done, setDone] = useState(false)
-  const { pending, error, submit } = useSubmit({
-    fallback: "The reset link is invalid or expired. Request a new one.",
-  })
+  const { pending, error, submit } = useResetPassword()
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setDone(
-      await submit(() =>
-        resetPassword({
-          email,
-          token,
-          password,
-          password_confirmation: confirmation,
-        })
-      )
+      await submit({
+        email,
+        token,
+        password,
+        password_confirmation: confirmation,
+      })
     )
   }
 

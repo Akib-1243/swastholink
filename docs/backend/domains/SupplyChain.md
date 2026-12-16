@@ -19,7 +19,7 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 ## Inventory
 
 Implementation boundary: `services/api/app/Modules/SupplyChain/Inventory`.
-Owned table definitions: stock_movements (SL-DB-162)
+Owned table definitions: stock_movements (SL-DB-162), stock_balances (SL-DB-272), stock_counts (SL-DB-273), stock_count_items (SL-DB-274)
 
 | Operation ID | Method/path                               | Purpose                          |
 | ------------ | ----------------------------------------- | -------------------------------- |

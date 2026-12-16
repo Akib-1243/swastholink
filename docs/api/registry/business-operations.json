@@ -10,7 +10,7 @@
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Own identity/session; scoped",
-    "persistence_candidate": "users",
+    "persistence_candidate": "users, legacy_user_ids",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -24,7 +24,7 @@
     "request_candidate": "Candidate allowlist, not final DTO: email (citext), display_name (text)",
     "response_candidate": "200 updated DTO; 409 version conflict",
     "contract_access": "Own identity/session; scoped",
-    "persistence_candidate": "users",
+    "persistence_candidate": "users, legacy_user_ids",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -38,7 +38,7 @@
     "request_candidate": "email, password, display_name; return identity summary, verification state; no role selection grants privileges",
     "response_candidate": "201 create / 200 action / 202 queued / 204 empty as applicable; finalize per operation",
     "contract_access": "Guest / own session; per operation",
-    "persistence_candidate": "user_sessions, account_tokens",
+    "persistence_candidate": "sessions (Laravel), account_tokens, mfa_methods, mfa_recovery_codes",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -52,7 +52,7 @@
     "request_candidate": "email, password; server issues session cookie/handoff; generic invalid credentials; never return password/hash",
     "response_candidate": "201 create / 200 action / 202 queued / 204 empty as applicable; finalize per operation",
     "contract_access": "Guest / own session; per operation",
-    "persistence_candidate": "user_sessions, account_tokens",
+    "persistence_candidate": "sessions (Laravel), account_tokens, mfa_methods, mfa_recovery_codes",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -66,7 +66,7 @@
     "request_candidate": "no body; return identity, expiry, participation, scoped capabilities; 401 if invalid",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Guest / own session; per operation",
-    "persistence_candidate": "user_sessions, account_tokens",
+    "persistence_candidate": "sessions (Laravel), account_tokens, mfa_methods, mfa_recovery_codes",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -80,7 +80,7 @@
     "request_candidate": "no body; revoke current session; 204",
     "response_candidate": "201 create / 200 action / 202 queued / 204 empty as applicable; finalize per operation",
     "contract_access": "Guest / own session; per operation",
-    "persistence_candidate": "user_sessions, account_tokens",
+    "persistence_candidate": "sessions (Laravel), account_tokens, mfa_methods, mfa_recovery_codes",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -94,7 +94,7 @@
     "request_candidate": "email; generic 202 regardless of account existence",
     "response_candidate": "201 create / 200 action / 202 queued / 204 empty as applicable; finalize per operation",
     "contract_access": "Guest / own session; per operation",
-    "persistence_candidate": "user_sessions, account_tokens",
+    "persistence_candidate": "sessions (Laravel), account_tokens, mfa_methods, mfa_recovery_codes",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -108,7 +108,7 @@
     "request_candidate": "token, password; consume once and revoke old sessions",
     "response_candidate": "201 create / 200 action / 202 queued / 204 empty as applicable; finalize per operation",
     "contract_access": "Guest / own session; per operation",
-    "persistence_candidate": "user_sessions, account_tokens",
+    "persistence_candidate": "sessions (Laravel), account_tokens, mfa_methods, mfa_recovery_codes",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -122,7 +122,7 @@
     "request_candidate": "token; consume once",
     "response_candidate": "201 create / 200 action / 202 queued / 204 empty as applicable; finalize per operation",
     "contract_access": "Guest / own session; per operation",
-    "persistence_candidate": "user_sessions, account_tokens",
+    "persistence_candidate": "sessions (Laravel), account_tokens, mfa_methods, mfa_recovery_codes",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -136,7 +136,7 @@
     "request_candidate": "email or authenticated identity; throttle; generic response",
     "response_candidate": "201 create / 200 action / 202 queued / 204 empty as applicable; finalize per operation",
     "contract_access": "Guest / own session; per operation",
-    "persistence_candidate": "user_sessions, account_tokens",
+    "persistence_candidate": "sessions (Laravel), account_tokens, mfa_methods, mfa_recovery_codes",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -172,8 +172,8 @@
     "domain": "Platform",
     "module": "AccessManagement",
     "method": "GET",
-    "path": "/api/v1/platform/access-management",
-    "purpose": "List scoped records",
+    "path": "/api/v1/authorization/access-reviews",
+    "purpose": "List access reviews",
     "access": "Authenticated; module capability + object/workspace scope",
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
@@ -186,8 +186,8 @@
     "domain": "Platform",
     "module": "AccessManagement",
     "method": "GET",
-    "path": "/api/v1/platform/access-management/{id}",
-    "purpose": "Read scoped record",
+    "path": "/api/v1/authorization/access-reviews/{id}",
+    "purpose": "Read one access review",
     "access": "Authenticated; module capability + object/workspace scope",
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
@@ -200,8 +200,8 @@
     "domain": "Platform",
     "module": "AccessManagement",
     "method": "POST",
-    "path": "/api/v1/platform/access-management",
-    "purpose": "Create authorized record/request",
+    "path": "/api/v1/authorization/access-reviews",
+    "purpose": "Record an access review",
     "access": "Authenticated; module capability + object/workspace scope",
     "request_candidate": "Candidate allowlist, not final DTO: workspace_id (uuid), reviewer_id (uuid), membership_id (uuid), decision (text), reviewed_at (timestamptz)",
     "response_candidate": "201 create / 200 action / 202 queued / 204 empty as applicable; finalize per operation",
@@ -214,8 +214,8 @@
     "domain": "Platform",
     "module": "AccessManagement",
     "method": "PATCH",
-    "path": "/api/v1/platform/access-management/{id}",
-    "purpose": "Update allowlisted mutable fields",
+    "path": "/api/v1/authorization/access-reviews/{id}",
+    "purpose": "Correct an access review",
     "access": "Authenticated; module capability + object/workspace scope",
     "request_candidate": "Candidate allowlist, not final DTO: workspace_id (uuid), reviewer_id (uuid), membership_id (uuid), decision (text), reviewed_at (timestamptz)",
     "response_candidate": "200 updated DTO; 409 version conflict",
@@ -234,8 +234,9 @@
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Own identity/session; scoped",
-    "persistence_candidate": "participations",
-    "approval": "PENDING_CONTRACT_REVIEW"
+    "persistence_candidate": "patients, professionals, memberships",
+    "approval": "REPLACED",
+    "replaced_by": ["SL-API-727"]
   },
   {
     "id": "SL-API-018",
@@ -248,8 +249,9 @@
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Own identity/session; scoped",
-    "persistence_candidate": "participations",
-    "approval": "PENDING_CONTRACT_REVIEW"
+    "persistence_candidate": "patients, professionals, memberships",
+    "approval": "REPLACED",
+    "replaced_by": ["SL-API-026", "SL-API-056", "SL-API-070"]
   },
   {
     "id": "SL-API-019",
@@ -262,8 +264,9 @@
     "request_candidate": "Candidate allowlist, not final DTO: user_id (uuid), workspace_id (uuid), participant_type (text)",
     "response_candidate": "201 create / 200 action / 202 queued / 204 empty as applicable; finalize per operation",
     "contract_access": "Own identity/session; scoped",
-    "persistence_candidate": "participations",
-    "approval": "PENDING_CONTRACT_REVIEW"
+    "persistence_candidate": "patients, professionals",
+    "approval": "REPLACED",
+    "replaced_by": ["SL-API-777", "SL-API-778"]
   },
   {
     "id": "SL-API-020",
@@ -276,8 +279,9 @@
     "request_candidate": "Candidate allowlist, not final DTO: user_id (uuid), workspace_id (uuid), participant_type (text)",
     "response_candidate": "200 updated DTO; 409 version conflict",
     "contract_access": "Own identity/session; scoped",
-    "persistence_candidate": "participations",
-    "approval": "PENDING_CONTRACT_REVIEW"
+    "persistence_candidate": "patients, professionals",
+    "approval": "REPLACED",
+    "replaced_by": ["SL-API-058", "SL-API-072"]
   },
   {
     "id": "SL-API-021",
@@ -402,21 +406,22 @@
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "invitations",
-    "approval": "PENDING_CONTRACT_REVIEW"
+    "persistence_candidate": "membership_invitations",
+    "approval": "REPLACED",
+    "replaced_by": ["SL-API-765"]
   },
   {
     "id": "SL-API-030",
     "domain": "Platform",
     "module": "Invitations",
     "method": "GET",
-    "path": "/api/v1/platform/invitations/{id}",
-    "purpose": "Read scoped record",
+    "path": "/api/v1/memberships/invitations/{id}",
+    "purpose": "Read one invitation",
     "access": "Authenticated; module capability + object/workspace scope",
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "invitations",
+    "persistence_candidate": "membership_invitations",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -430,8 +435,9 @@
     "request_candidate": "Candidate allowlist, not final DTO: workspace_id (uuid), invited_by (uuid), email (citext), expires_at (timestamptz), accepted_at (timestamptz)",
     "response_candidate": "201 create / 200 action / 202 queued / 204 empty as applicable; finalize per operation",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "invitations",
-    "approval": "PENDING_CONTRACT_REVIEW"
+    "persistence_candidate": "membership_invitations",
+    "approval": "REPLACED",
+    "replaced_by": ["SL-API-766"]
   },
   {
     "id": "SL-API-032",
@@ -444,8 +450,9 @@
     "request_candidate": "Explicit action; optional reason_code and expected_version where applicable; derive actor; validate legal transition",
     "response_candidate": "201 create / 200 action / 202 queued / 204 empty as applicable; finalize per operation",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "invitations",
-    "approval": "PENDING_CONTRACT_REVIEW"
+    "persistence_candidate": "membership_invitations",
+    "approval": "REPLACED",
+    "replaced_by": ["SL-API-767"]
   },
   {
     "id": "SL-API-033",
@@ -458,8 +465,9 @@
     "request_candidate": "Explicit action; optional reason_code and expected_version where applicable; derive actor; validate legal transition",
     "response_candidate": "201 create / 200 action / 202 queued / 204 empty as applicable; finalize per operation",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "invitations",
-    "approval": "PENDING_CONTRACT_REVIEW"
+    "persistence_candidate": "membership_invitations",
+    "approval": "REPLACED",
+    "replaced_by": ["SL-API-768"]
   },
   {
     "id": "SL-API-034",
@@ -542,7 +550,7 @@
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Explicit admin/governance capability; scoped",
-    "persistence_candidate": "workspace_settings",
+    "persistence_candidate": "workspace_settings, idempotency_keys, feature_flags, maintenance_windows",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -556,7 +564,7 @@
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Explicit admin/governance capability; scoped",
-    "persistence_candidate": "workspace_settings",
+    "persistence_candidate": "workspace_settings, idempotency_keys, feature_flags, maintenance_windows",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -570,7 +578,7 @@
     "request_candidate": "Candidate allowlist, not final DTO: workspace_id (uuid), setting_key (text), value (jsonb)",
     "response_candidate": "201 create / 200 action / 202 queued / 204 empty as applicable; finalize per operation",
     "contract_access": "Explicit admin/governance capability; scoped",
-    "persistence_candidate": "workspace_settings",
+    "persistence_candidate": "workspace_settings, idempotency_keys, feature_flags, maintenance_windows",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -584,7 +592,7 @@
     "request_candidate": "Candidate allowlist, not final DTO: workspace_id (uuid), setting_key (text), value (jsonb)",
     "response_candidate": "200 updated DTO; 409 version conflict",
     "contract_access": "Explicit admin/governance capability; scoped",
-    "persistence_candidate": "workspace_settings",
+    "persistence_candidate": "workspace_settings, idempotency_keys, feature_flags, maintenance_windows",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -598,7 +606,7 @@
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Explicit admin/governance capability; scoped",
-    "persistence_candidate": "master_data_entries",
+    "persistence_candidate": "master_data_entries, administrative_areas",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -612,7 +620,7 @@
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Explicit admin/governance capability; scoped",
-    "persistence_candidate": "master_data_entries",
+    "persistence_candidate": "master_data_entries, administrative_areas",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -696,8 +704,9 @@
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Own identity/session; scoped",
-    "persistence_candidate": "security_events",
-    "approval": "PENDING_CONTRACT_REVIEW"
+    "persistence_candidate": "sessions (Laravel), devices, audit_events",
+    "approval": "REPLACED",
+    "replaced_by": ["SL-API-773"]
   },
   {
     "id": "SL-API-051",
@@ -710,8 +719,9 @@
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Own identity/session; scoped",
-    "persistence_candidate": "security_events",
-    "approval": "PENDING_CONTRACT_REVIEW"
+    "persistence_candidate": "sessions (Laravel), devices, audit_events",
+    "approval": "REPLACED",
+    "replaced_by": ["SL-API-738"]
   },
   {
     "id": "SL-API-052",
@@ -724,8 +734,9 @@
     "request_candidate": "Explicit action; optional reason_code and expected_version where applicable; derive actor; validate legal transition",
     "response_candidate": "201 create / 200 action / 202 queued / 204 empty as applicable; finalize per operation",
     "contract_access": "Own identity/session; scoped",
-    "persistence_candidate": "security_events",
-    "approval": "PENDING_CONTRACT_REVIEW"
+    "persistence_candidate": "sessions (Laravel), devices, audit_events",
+    "approval": "REPLACED",
+    "replaced_by": ["SL-API-740"]
   },
   {
     "id": "SL-API-053",
@@ -738,7 +749,7 @@
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Explicit admin/governance capability; scoped",
-    "persistence_candidate": "audit_events",
+    "persistence_candidate": "audit_events, audit_checkpoints",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -752,7 +763,7 @@
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Explicit admin/governance capability; scoped",
-    "persistence_candidate": "audit_events",
+    "persistence_candidate": "audit_events, audit_checkpoints",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -766,7 +777,7 @@
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "patients",
+    "persistence_candidate": "patients, patient_identifiers, patient_addresses, patient_contacts, patient_registrations",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -780,7 +791,7 @@
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "patients",
+    "persistence_candidate": "patients, patient_identifiers, patient_addresses, patient_contacts, patient_registrations",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -794,7 +805,7 @@
     "request_candidate": "Candidate allowlist, not final DTO: user_id (uuid), display_name (text), birth_date (date), administrative_gender (text)",
     "response_candidate": "201 create / 200 action / 202 queued / 204 empty as applicable; finalize per operation",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "patients",
+    "persistence_candidate": "patients, patient_identifiers, patient_addresses, patient_contacts, patient_registrations",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -808,7 +819,7 @@
     "request_candidate": "Candidate allowlist, not final DTO: user_id (uuid), display_name (text), birth_date (date), administrative_gender (text)",
     "response_candidate": "200 updated DTO; 409 version conflict",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "patients",
+    "persistence_candidate": "patients, patient_identifiers, patient_addresses, patient_contacts, patient_registrations",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -1074,7 +1085,7 @@
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "professional_practices",
+    "persistence_candidate": "professional_affiliations",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -1088,7 +1099,7 @@
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "professional_practices",
+    "persistence_candidate": "professional_affiliations",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -1102,7 +1113,7 @@
     "request_candidate": "Candidate allowlist, not final DTO: professional_id (uuid), workspace_id (uuid), facility_id (uuid)",
     "response_candidate": "201 create / 200 action / 202 queued / 204 empty as applicable; finalize per operation",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "professional_practices",
+    "persistence_candidate": "professional_affiliations",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -1116,7 +1127,7 @@
     "request_candidate": "Candidate allowlist, not final DTO: professional_id (uuid), workspace_id (uuid), facility_id (uuid)",
     "response_candidate": "200 updated DTO; 409 version conflict",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "professional_practices",
+    "persistence_candidate": "professional_affiliations",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -1592,7 +1603,7 @@
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Patient self read or scoped clinician; consent/policy; clinician writes only",
-    "persistence_candidate": "projection / service; confirm mapping",
+    "persistence_candidate": "health_passports, health_passport_records",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -1606,7 +1617,7 @@
     "request_candidate": "Explicit action; optional reason_code and expected_version where applicable; derive actor; validate legal transition",
     "response_candidate": "201 create / 200 action / 202 queued / 204 empty as applicable; finalize per operation",
     "contract_access": "Patient self read or scoped clinician; consent/policy; clinician writes only",
-    "persistence_candidate": "projection / service; confirm mapping",
+    "persistence_candidate": "health_passports, health_passport_records",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -1620,7 +1631,7 @@
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "health_monitoring_plans",
+    "persistence_candidate": "health_monitoring_plans, health_measurements",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -1634,7 +1645,7 @@
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "health_monitoring_plans",
+    "persistence_candidate": "health_monitoring_plans, health_measurements",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -1760,7 +1771,7 @@
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Patient self read or scoped clinician; consent/policy; clinician writes only",
-    "persistence_candidate": "patient_records",
+    "persistence_candidate": "patient_records, patient_record_amendments",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -1774,7 +1785,7 @@
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Patient self read or scoped clinician; consent/policy; clinician writes only",
-    "persistence_candidate": "patient_records",
+    "persistence_candidate": "patient_records, patient_record_amendments",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -1788,7 +1799,7 @@
     "request_candidate": "Candidate allowlist, not final DTO: patient_id (uuid), workspace_id (uuid), record_kind (text), authored_by (uuid), source_kind (text), event_at (timestamptz), recorded_at (timestamptz)",
     "response_candidate": "201 create / 200 action / 202 queued / 204 empty as applicable; finalize per operation",
     "contract_access": "Patient self read or scoped clinician; consent/policy; clinician writes only",
-    "persistence_candidate": "patient_records",
+    "persistence_candidate": "patient_records, patient_record_amendments",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -1802,7 +1813,7 @@
     "request_candidate": "Explicit action; optional reason_code and expected_version where applicable; derive actor; validate legal transition",
     "response_candidate": "201 create / 200 action / 202 queued / 204 empty as applicable; finalize per operation",
     "contract_access": "Patient self read or scoped clinician; consent/policy; clinician writes only",
-    "persistence_candidate": "patient_records",
+    "persistence_candidate": "patient_records, patient_record_amendments",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -2530,7 +2541,7 @@
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "schedules, schedule_slots",
+    "persistence_candidate": "schedules, schedule_slots, schedule_rules, schedule_exceptions",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -2544,7 +2555,7 @@
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "schedules, schedule_slots",
+    "persistence_candidate": "schedules, schedule_slots, schedule_rules, schedule_exceptions",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -2558,7 +2569,7 @@
     "request_candidate": "Candidate allowlist, not final DTO: workspace_id (uuid), professional_id (uuid), facility_id (uuid), timezone (text)",
     "response_candidate": "201 create / 200 action / 202 queued / 204 empty as applicable; finalize per operation",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "schedules, schedule_slots",
+    "persistence_candidate": "schedules, schedule_slots, schedule_rules, schedule_exceptions",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -2572,7 +2583,7 @@
     "request_candidate": "Candidate allowlist, not final DTO: workspace_id (uuid), professional_id (uuid), facility_id (uuid), timezone (text)",
     "response_candidate": "200 updated DTO; 409 version conflict",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "schedules, schedule_slots",
+    "persistence_candidate": "schedules, schedule_slots, schedule_rules, schedule_exceptions",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -2586,7 +2597,7 @@
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "schedules, schedule_slots",
+    "persistence_candidate": "schedules, schedule_slots, schedule_rules, schedule_exceptions",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -3552,7 +3563,7 @@
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Patient self read or scoped clinician; consent/policy; clinician writes only",
-    "persistence_candidate": "diagnostic_reports, diagnostic_result_items",
+    "persistence_candidate": "diagnostic_reports, diagnostic_result_items, result_acknowledgements",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -3566,7 +3577,7 @@
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Patient self read or scoped clinician; consent/policy; clinician writes only",
-    "persistence_candidate": "diagnostic_reports, diagnostic_result_items",
+    "persistence_candidate": "diagnostic_reports, diagnostic_result_items, result_acknowledgements",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -3580,7 +3591,7 @@
     "request_candidate": "Candidate allowlist, not final DTO: record_id (uuid), order_id (uuid), title (text), issued_at (timestamptz), conclusion (text), report_status (text)",
     "response_candidate": "201 create / 200 action / 202 queued / 204 empty as applicable; finalize per operation",
     "contract_access": "Patient self read or scoped clinician; consent/policy; clinician writes only",
-    "persistence_candidate": "diagnostic_reports, diagnostic_result_items",
+    "persistence_candidate": "diagnostic_reports, diagnostic_result_items, result_acknowledgements",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -3594,7 +3605,7 @@
     "request_candidate": "Explicit action; optional reason_code and expected_version where applicable; derive actor; validate legal transition",
     "response_candidate": "201 create / 200 action / 202 queued / 204 empty as applicable; finalize per operation",
     "contract_access": "Patient self read or scoped clinician; consent/policy; clinician writes only",
-    "persistence_candidate": "diagnostic_reports, diagnostic_result_items",
+    "persistence_candidate": "diagnostic_reports, diagnostic_result_items, result_acknowledgements",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -3888,7 +3899,7 @@
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "medication_reconciliations",
+    "persistence_candidate": "medication_reconciliations, medication_reconciliation_items",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -3902,7 +3913,7 @@
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "medication_reconciliations",
+    "persistence_candidate": "medication_reconciliations, medication_reconciliation_items",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -3916,7 +3927,7 @@
     "request_candidate": "Candidate allowlist, not final DTO: record_id (uuid), reviewer_id (uuid), reconciled_at (timestamptz)",
     "response_candidate": "201 create / 200 action / 202 queued / 204 empty as applicable; finalize per operation",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "medication_reconciliations",
+    "persistence_candidate": "medication_reconciliations, medication_reconciliation_items",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -4071,15 +4082,16 @@
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Authenticated; module capability + object/workspace scope",
     "persistence_candidate": "departments",
-    "approval": "PENDING_CONTRACT_REVIEW"
+    "approval": "REPLACED",
+    "replaced_by": ["SL-API-759"]
   },
   {
     "id": "SL-API-292",
     "domain": "HealthcareOperations",
     "module": "DepartmentManagement",
     "method": "GET",
-    "path": "/api/v1/healthcare-operations/department-management/{id}",
-    "purpose": "Read scoped record",
+    "path": "/api/v1/platform/organizations/{id}/departments/{departmentId}",
+    "purpose": "Read one department",
     "access": "Authenticated; module capability + object/workspace scope",
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
@@ -4099,7 +4111,8 @@
     "response_candidate": "201 create / 200 action / 202 queued / 204 empty as applicable; finalize per operation",
     "contract_access": "Authenticated; module capability + object/workspace scope",
     "persistence_candidate": "departments",
-    "approval": "PENDING_CONTRACT_REVIEW"
+    "approval": "REPLACED",
+    "replaced_by": ["SL-API-760"]
   },
   {
     "id": "SL-API-294",
@@ -4113,7 +4126,8 @@
     "response_candidate": "200 updated DTO; 409 version conflict",
     "contract_access": "Authenticated; module capability + object/workspace scope",
     "persistence_candidate": "departments",
-    "approval": "PENDING_CONTRACT_REVIEW"
+    "approval": "REPLACED",
+    "replaced_by": ["SL-API-761"]
   },
   {
     "id": "SL-API-295",
@@ -4336,7 +4350,7 @@
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "queue_tickets",
+    "persistence_candidate": "queue_tickets, check_in_points",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -4350,7 +4364,7 @@
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "queue_tickets",
+    "persistence_candidate": "queue_tickets, check_in_points",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -4364,7 +4378,7 @@
     "request_candidate": "Candidate allowlist, not final DTO: workspace_id (uuid), department_id (uuid), appointment_id (uuid), ticket_number (text), service_date (date)",
     "response_candidate": "201 create / 200 action / 202 queued / 204 empty as applicable; finalize per operation",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "queue_tickets",
+    "persistence_candidate": "queue_tickets, check_in_points",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -4630,7 +4644,7 @@
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "blood_units",
+    "persistence_candidate": "blood_units, blood_requests, blood_crossmatches",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -4644,7 +4658,7 @@
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "blood_units",
+    "persistence_candidate": "blood_units, blood_requests, blood_crossmatches",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -4658,7 +4672,7 @@
     "request_candidate": "Candidate allowlist, not final DTO: workspace_id (uuid), unit_code (text), blood_group (text), expires_at (timestamptz)",
     "response_candidate": "201 create / 200 action / 202 queued / 204 empty as applicable; finalize per operation",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "blood_units",
+    "persistence_candidate": "blood_units, blood_requests, blood_crossmatches",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -5918,7 +5932,7 @@
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "reviews",
+    "persistence_candidate": "reviews, review_reports",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -5932,7 +5946,7 @@
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "reviews",
+    "persistence_candidate": "reviews, review_reports",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -5946,7 +5960,7 @@
     "request_candidate": "Candidate allowlist, not final DTO: booking_id (uuid), author_id (uuid), rating (integer), body (text), moderation_status (text)",
     "response_candidate": "201 create / 200 action / 202 queued / 204 empty as applicable; finalize per operation",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "reviews",
+    "persistence_candidate": "reviews, review_reports",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -5960,7 +5974,7 @@
     "request_candidate": "Explicit action; optional reason_code and expected_version where applicable; derive actor; validate legal transition",
     "response_candidate": "201 create / 200 action / 202 queued / 204 empty as applicable; finalize per operation",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "reviews",
+    "persistence_candidate": "reviews, review_reports",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -6338,7 +6352,7 @@
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "invoices, invoice_items",
+    "persistence_candidate": "invoices, invoice_items, tax_rates",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -6352,7 +6366,7 @@
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "invoices, invoice_items",
+    "persistence_candidate": "invoices, invoice_items, tax_rates",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -6366,7 +6380,7 @@
     "request_candidate": "Candidate allowlist, not final DTO: billing_account_id (uuid), invoice_number (text), currency (char(3)), total_minor (bigint), issued_at (timestamptz), due_at (timestamptz)",
     "response_candidate": "201 create / 200 action / 202 queued / 204 empty as applicable; finalize per operation",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "invoices, invoice_items",
+    "persistence_candidate": "invoices, invoice_items, tax_rates",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -6380,7 +6394,7 @@
     "request_candidate": "Candidate allowlist, not final DTO: invoice_id (uuid), provider_ref (text), idempotency_key (text), amount_minor (bigint), currency (char(3))",
     "response_candidate": "201 create / 200 action / 202 queued / 204 empty as applicable; finalize per operation",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "payments",
+    "persistence_candidate": "payments, payment_provider_events",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -6394,7 +6408,7 @@
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "payments",
+    "persistence_candidate": "payments, payment_provider_events",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -6408,7 +6422,7 @@
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "payments",
+    "persistence_candidate": "payments, payment_provider_events",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -6688,7 +6702,7 @@
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "receivables",
+    "persistence_candidate": "invoices, payments",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -6702,7 +6716,7 @@
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "receivables",
+    "persistence_candidate": "invoices, payments",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -6716,7 +6730,7 @@
     "request_candidate": "Candidate allowlist, not final DTO: invoice_id (uuid), due_at (timestamptz)",
     "response_candidate": "201 create / 200 action / 202 queued / 204 empty as applicable; finalize per operation",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "receivables",
+    "persistence_candidate": "invoices",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -6856,7 +6870,7 @@
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "settlements",
+    "persistence_candidate": "settlements, settlement_items",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -6870,7 +6884,7 @@
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "settlements",
+    "persistence_candidate": "settlements, settlement_items",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -6884,7 +6898,7 @@
     "request_candidate": "Candidate allowlist, not final DTO: workspace_id (uuid), provider_ref (text), amount_minor (bigint), currency (char(3)), settled_at (timestamptz)",
     "response_candidate": "201 create / 200 action / 202 queued / 204 empty as applicable; finalize per operation",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "settlements",
+    "persistence_candidate": "settlements, settlement_items",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -7080,7 +7094,7 @@
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "stock_movements",
+    "persistence_candidate": "stock_movements, stock_balances, stock_counts, stock_count_items",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -7094,7 +7108,7 @@
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "stock_movements",
+    "persistence_candidate": "stock_movements, stock_balances, stock_counts, stock_count_items",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -7108,7 +7122,7 @@
     "request_candidate": "Candidate allowlist, not final DTO: warehouse_id (uuid), batch_id (uuid), quantity_delta (numeric), movement_type (text), occurred_at (timestamptz), idempotency_key (text)",
     "response_candidate": "201 create / 200 action / 202 queued / 204 empty as applicable; finalize per operation",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "stock_movements",
+    "persistence_candidate": "stock_movements, stock_balances, stock_counts, stock_count_items",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -8424,7 +8438,7 @@
     "request_candidate": "POST patient_id, exactly one recipient_user_id/recipient_workspace_id, purpose, valid_from, valid_until, scopes[{record_kind or record_id, action}]; explicit grant confirmation",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Patient/authorized delegate or scoped participant; explicit policy",
-    "persistence_candidate": "consent_grants, consent_scopes, consent_events",
+    "persistence_candidate": "consent_grants, consent_scopes, consent_events, consent_versions, consent_directives",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -8438,7 +8452,7 @@
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Patient/authorized delegate or scoped participant; explicit policy",
-    "persistence_candidate": "consent_grants, consent_scopes, consent_events",
+    "persistence_candidate": "consent_grants, consent_scopes, consent_events, consent_versions, consent_directives",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -8452,7 +8466,7 @@
     "request_candidate": "POST patient_id, exactly one recipient_user_id/recipient_workspace_id, purpose, valid_from, valid_until, scopes[{record_kind or record_id, action}]; explicit grant confirmation",
     "response_candidate": "201 create / 200 action / 202 queued / 204 empty as applicable; finalize per operation",
     "contract_access": "Patient/authorized delegate or scoped participant; explicit policy",
-    "persistence_candidate": "consent_grants, consent_scopes, consent_events",
+    "persistence_candidate": "consent_grants, consent_scopes, consent_events, consent_versions, consent_directives",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -8466,7 +8480,7 @@
     "request_candidate": "Explicit action; optional reason_code and expected_version where applicable; derive actor; validate legal transition",
     "response_candidate": "201 create / 200 action / 202 queued / 204 empty as applicable; finalize per operation",
     "contract_access": "Patient/authorized delegate or scoped participant; explicit policy",
-    "persistence_candidate": "consent_grants, consent_scopes, consent_events",
+    "persistence_candidate": "consent_grants, consent_scopes, consent_events, consent_versions, consent_directives",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -8480,7 +8494,7 @@
     "request_candidate": "Explicit action; optional reason_code and expected_version where applicable; derive actor; validate legal transition",
     "response_candidate": "201 create / 200 action / 202 queued / 204 empty as applicable; finalize per operation",
     "contract_access": "Patient/authorized delegate or scoped participant; explicit policy",
-    "persistence_candidate": "consent_grants, consent_scopes, consent_events",
+    "persistence_candidate": "consent_grants, consent_scopes, consent_events, consent_versions, consent_directives",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -8494,7 +8508,7 @@
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Patient/authorized delegate or scoped participant; explicit policy",
-    "persistence_candidate": "access_grants",
+    "persistence_candidate": "consent_grants, consent_scopes, consent_events",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -8508,7 +8522,7 @@
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Patient/authorized delegate or scoped participant; explicit policy",
-    "persistence_candidate": "access_grants",
+    "persistence_candidate": "consent_grants, consent_scopes, consent_events",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -8522,7 +8536,7 @@
     "request_candidate": "Candidate allowlist, not final DTO: consent_id (uuid), recipient_membership_id (uuid), capability_id (uuid)",
     "response_candidate": "201 create / 200 action / 202 queued / 204 empty as applicable; finalize per operation",
     "contract_access": "Patient/authorized delegate or scoped participant; explicit policy",
-    "persistence_candidate": "access_grants",
+    "persistence_candidate": "consent_grants, consent_scopes, consent_events",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -8536,7 +8550,7 @@
     "request_candidate": "Explicit action; optional reason_code and expected_version where applicable; derive actor; validate legal transition",
     "response_candidate": "201 create / 200 action / 202 queued / 204 empty as applicable; finalize per operation",
     "contract_access": "Patient/authorized delegate or scoped participant; explicit policy",
-    "persistence_candidate": "access_grants",
+    "persistence_candidate": "consent_grants, consent_scopes, consent_events",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -8914,7 +8928,7 @@
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Explicit admin/governance capability; scoped",
-    "persistence_candidate": "quality_events",
+    "persistence_candidate": "quality_events, corrective_actions",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -8928,7 +8942,7 @@
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Explicit admin/governance capability; scoped",
-    "persistence_candidate": "quality_events",
+    "persistence_candidate": "quality_events, corrective_actions",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -8942,7 +8956,7 @@
     "request_candidate": "Candidate allowlist, not final DTO: workspace_id (uuid), category (text), occurred_at (timestamptz)",
     "response_candidate": "201 create / 200 action / 202 queued / 204 empty as applicable; finalize per operation",
     "contract_access": "Explicit admin/governance capability; scoped",
-    "persistence_candidate": "quality_events",
+    "persistence_candidate": "quality_events, corrective_actions",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -9390,7 +9404,7 @@
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Explicit admin/governance capability; scoped",
-    "persistence_candidate": "content_pages",
+    "persistence_candidate": "content_pages, job_openings",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -9404,7 +9418,7 @@
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Explicit admin/governance capability; scoped",
-    "persistence_candidate": "content_pages",
+    "persistence_candidate": "content_pages, job_openings",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -9418,7 +9432,7 @@
     "request_candidate": "Candidate allowlist, not final DTO: slug (text), title (text), body (text), publication_status (text), published_at (timestamptz)",
     "response_candidate": "201 create / 200 action / 202 queued / 204 empty as applicable; finalize per operation",
     "contract_access": "Explicit admin/governance capability; scoped",
-    "persistence_candidate": "content_pages",
+    "persistence_candidate": "content_pages, job_openings",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -9432,7 +9446,7 @@
     "request_candidate": "Candidate allowlist, not final DTO: slug (text), title (text), body (text), publication_status (text), published_at (timestamptz)",
     "response_candidate": "200 updated DTO; 409 version conflict",
     "contract_access": "Explicit admin/governance capability; scoped",
-    "persistence_candidate": "content_pages",
+    "persistence_candidate": "content_pages, job_openings",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -9446,7 +9460,7 @@
     "request_candidate": "Explicit action; optional reason_code and expected_version where applicable; derive actor; validate legal transition",
     "response_candidate": "201 create / 200 action / 202 queued / 204 empty as applicable; finalize per operation",
     "contract_access": "Explicit admin/governance capability; scoped",
-    "persistence_candidate": "content_pages",
+    "persistence_candidate": "content_pages, job_openings",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -9852,7 +9866,7 @@
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "notifications",
+    "persistence_candidate": "notifications, notification_deliveries, outbox_events",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -9866,7 +9880,7 @@
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "notifications",
+    "persistence_candidate": "notifications, notification_deliveries, outbox_events",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -9880,7 +9894,7 @@
     "request_candidate": "Explicit action; optional reason_code and expected_version where applicable; derive actor; validate legal transition",
     "response_candidate": "201 create / 200 action / 202 queued / 204 empty as applicable; finalize per operation",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "notifications",
+    "persistence_candidate": "notifications, notification_deliveries, outbox_events",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -9894,7 +9908,7 @@
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "message_threads, message_participants, messages",
+    "persistence_candidate": "message_threads, message_participants, messages, message_attachments",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -9908,7 +9922,7 @@
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "message_threads, message_participants, messages",
+    "persistence_candidate": "message_threads, message_participants, messages, message_attachments",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -9922,7 +9936,7 @@
     "request_candidate": "Candidate allowlist, not final DTO: workspace_id (uuid), patient_id (uuid)",
     "response_candidate": "201 create / 200 action / 202 queued / 204 empty as applicable; finalize per operation",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "message_threads, message_participants, messages",
+    "persistence_candidate": "message_threads, message_participants, messages, message_attachments",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -9936,7 +9950,7 @@
     "request_candidate": "POST multipart file, authorized patient/record reference; inspect MIME, quarantine, private storage",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "documents, document_records",
+    "persistence_candidate": "documents, document_records, private_object_writes",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -9950,7 +9964,7 @@
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "documents, document_records",
+    "persistence_candidate": "documents, document_records, private_object_writes",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -9964,7 +9978,7 @@
     "request_candidate": "POST multipart file, authorized patient/record reference; inspect MIME, quarantine, private storage",
     "response_candidate": "201 create / 200 action / 202 queued / 204 empty as applicable; finalize per operation",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "documents, document_records",
+    "persistence_candidate": "documents, document_records, private_object_writes",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -9978,7 +9992,7 @@
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "documents, document_records",
+    "persistence_candidate": "documents, document_records, private_object_writes",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -9992,7 +10006,7 @@
     "request_candidate": "Explicit action; optional reason_code and expected_version where applicable; derive actor; validate legal transition",
     "response_candidate": "201 create / 200 action / 202 queued / 204 empty as applicable; finalize per operation",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "documents, document_records",
+    "persistence_candidate": "documents, document_records, private_object_writes",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -10132,7 +10146,7 @@
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "support_tickets, support_messages",
+    "persistence_candidate": "support_tickets, support_messages, contact_messages",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -10146,7 +10160,7 @@
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "support_tickets, support_messages",
+    "persistence_candidate": "support_tickets, support_messages, contact_messages",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -10160,7 +10174,749 @@
     "request_candidate": "Candidate allowlist, not final DTO: requester_id (uuid), workspace_id (uuid), category (text)",
     "response_candidate": "201 create / 200 action / 202 queued / 204 empty as applicable; finalize per operation",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "support_tickets, support_messages",
+    "persistence_candidate": "support_tickets, support_messages, contact_messages",
+    "approval": "PENDING_CONTRACT_REVIEW"
+  },
+  {
+    "id": "SL-API-727",
+    "domain": "Platform",
+    "module": "Identity",
+    "method": "GET",
+    "path": "/api/v1/identity/participations",
+    "purpose": "List own patient, professional and workspace participation",
+    "access": "Signed-in, active account; policy checked on the server",
+    "request_candidate": "No body",
+    "response_candidate": "200 participation summary",
+    "contract_access": "Signed-in, active account; policy checked on the server",
+    "persistence_candidate": "patients, professionals, memberships",
+    "approval": "PENDING_CONTRACT_REVIEW"
+  },
+  {
+    "id": "SL-API-728",
+    "domain": "Platform",
+    "module": "Identity",
+    "method": "GET",
+    "path": "/api/v1/identity/accounts",
+    "purpose": "Search accounts (administration)",
+    "access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "request_candidate": "Query: q, status, page, perPage (1–50)",
+    "response_candidate": "200 `data` + `meta`",
+    "contract_access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "persistence_candidate": "users",
+    "approval": "PENDING_CONTRACT_REVIEW"
+  },
+  {
+    "id": "SL-API-729",
+    "domain": "Platform",
+    "module": "Identity",
+    "method": "GET",
+    "path": "/api/v1/identity/accounts/{id}",
+    "purpose": "Read one account (administration)",
+    "access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "request_candidate": "No body",
+    "response_candidate": "200 account inside `data`",
+    "contract_access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "persistence_candidate": "users",
+    "approval": "PENDING_CONTRACT_REVIEW"
+  },
+  {
+    "id": "SL-API-730",
+    "domain": "Platform",
+    "module": "Identity",
+    "method": "POST",
+    "path": "/api/v1/identity/accounts/{id}/suspend",
+    "purpose": "Suspend an account",
+    "access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "request_candidate": "reasonCode (governance list)",
+    "response_candidate": "200 account inside `data`",
+    "contract_access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "persistence_candidate": "users",
+    "approval": "PENDING_CONTRACT_REVIEW"
+  },
+  {
+    "id": "SL-API-731",
+    "domain": "Platform",
+    "module": "Identity",
+    "method": "POST",
+    "path": "/api/v1/identity/accounts/{id}/restore",
+    "purpose": "Restore a suspended account",
+    "access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "request_candidate": "reasonCode (governance list)",
+    "response_candidate": "200 account inside `data`",
+    "contract_access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "persistence_candidate": "users",
+    "approval": "PENDING_CONTRACT_REVIEW"
+  },
+  {
+    "id": "SL-API-732",
+    "domain": "Platform",
+    "module": "Identity",
+    "method": "GET",
+    "path": "/api/v1/identity/people/{id}",
+    "purpose": "Read a person with possible duplicates",
+    "access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "request_candidate": "No body",
+    "response_candidate": "200 person, participations, possibleDuplicates",
+    "contract_access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "persistence_candidate": "users, patients, professionals",
+    "approval": "PENDING_CONTRACT_REVIEW"
+  },
+  {
+    "id": "SL-API-733",
+    "domain": "Platform",
+    "module": "Identity",
+    "method": "POST",
+    "path": "/api/v1/identity/people/{id}/reconcile",
+    "purpose": "Join a duplicate account to a person",
+    "access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "request_candidate": "duplicateAccountId",
+    "response_candidate": "200 person, participations, possibleDuplicates",
+    "contract_access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "persistence_candidate": "users",
+    "approval": "PENDING_CONTRACT_REVIEW"
+  },
+  {
+    "id": "SL-API-734",
+    "domain": "Platform",
+    "module": "Authentication",
+    "method": "POST",
+    "path": "/api/v1/auth/confirm-password",
+    "purpose": "Confirm the password before a sensitive action",
+    "access": "Signed-in, active account; policy checked on the server",
+    "request_candidate": "password",
+    "response_candidate": "200 status, confirmedAt",
+    "contract_access": "Signed-in, active account; policy checked on the server",
+    "persistence_candidate": "sessions (Laravel)",
+    "approval": "PENDING_CONTRACT_REVIEW"
+  },
+  {
+    "id": "SL-API-735",
+    "domain": "Platform",
+    "module": "Authentication",
+    "method": "PUT",
+    "path": "/api/v1/auth/password",
+    "purpose": "Change own password",
+    "access": "Signed-in, active account; policy checked on the server",
+    "request_candidate": "current_password, password, password_confirmation",
+    "response_candidate": "200 status, csrfToken",
+    "contract_access": "Signed-in, active account; policy checked on the server",
+    "persistence_candidate": "users, sessions (Laravel)",
+    "approval": "PENDING_CONTRACT_REVIEW"
+  },
+  {
+    "id": "SL-API-736",
+    "domain": "Platform",
+    "module": "Authentication",
+    "method": "POST",
+    "path": "/api/v1/auth/email/change",
+    "purpose": "Start an email change",
+    "access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "request_candidate": "email",
+    "response_candidate": "202 status",
+    "contract_access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "persistence_candidate": "users, password_reset_tokens (Laravel)",
+    "approval": "PENDING_CONTRACT_REVIEW"
+  },
+  {
+    "id": "SL-API-737",
+    "domain": "Platform",
+    "module": "Authentication",
+    "method": "POST",
+    "path": "/api/v1/auth/email/change/confirm",
+    "purpose": "Confirm an email change; signs out",
+    "access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "request_candidate": "token",
+    "response_candidate": "200 status",
+    "contract_access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "persistence_candidate": "users, password_reset_tokens (Laravel), sessions (Laravel)",
+    "approval": "PENDING_CONTRACT_REVIEW"
+  },
+  {
+    "id": "SL-API-738",
+    "domain": "Platform",
+    "module": "Authentication",
+    "method": "GET",
+    "path": "/api/v1/auth/sessions",
+    "purpose": "List own sessions",
+    "access": "Signed-in, active account; policy checked on the server",
+    "request_candidate": "No body",
+    "response_candidate": "200 plain array of sessions",
+    "contract_access": "Signed-in, active account; policy checked on the server",
+    "persistence_candidate": "sessions (Laravel)",
+    "approval": "PENDING_CONTRACT_REVIEW"
+  },
+  {
+    "id": "SL-API-739",
+    "domain": "Platform",
+    "module": "Authentication",
+    "method": "POST",
+    "path": "/api/v1/auth/sessions/revoke-others",
+    "purpose": "End all other own sessions",
+    "access": "Signed-in, active account; policy checked on the server",
+    "request_candidate": "No body",
+    "response_candidate": "200 status, revokedCount",
+    "contract_access": "Signed-in, active account; policy checked on the server",
+    "persistence_candidate": "sessions (Laravel)",
+    "approval": "PENDING_CONTRACT_REVIEW"
+  },
+  {
+    "id": "SL-API-740",
+    "domain": "Platform",
+    "module": "Authentication",
+    "method": "DELETE",
+    "path": "/api/v1/auth/sessions/{id}",
+    "purpose": "End one own session",
+    "access": "Signed-in, active account; policy checked on the server",
+    "request_candidate": "No body",
+    "response_candidate": "204 no body",
+    "contract_access": "Signed-in, active account; policy checked on the server",
+    "persistence_candidate": "sessions (Laravel)",
+    "approval": "PENDING_CONTRACT_REVIEW"
+  },
+  {
+    "id": "SL-API-741",
+    "domain": "Platform",
+    "module": "Authentication",
+    "method": "GET",
+    "path": "/api/v1/auth/login-history",
+    "purpose": "List own sign-in history",
+    "access": "Signed-in, active account; policy checked on the server",
+    "request_candidate": "Query: page, perPage (1–100)",
+    "response_candidate": "200 `data` + `meta`",
+    "contract_access": "Signed-in, active account; policy checked on the server",
+    "persistence_candidate": "audit_events",
+    "approval": "PENDING_CONTRACT_REVIEW"
+  },
+  {
+    "id": "SL-API-742",
+    "domain": "Platform",
+    "module": "Authentication",
+    "method": "GET",
+    "path": "/api/v1/auth/devices",
+    "purpose": "List own devices",
+    "access": "Signed-in, active account; policy checked on the server",
+    "request_candidate": "No body",
+    "response_candidate": "200 `data`, newest 50",
+    "contract_access": "Signed-in, active account; policy checked on the server",
+    "persistence_candidate": "devices",
+    "approval": "PENDING_CONTRACT_REVIEW"
+  },
+  {
+    "id": "SL-API-743",
+    "domain": "Platform",
+    "module": "Authentication",
+    "method": "DELETE",
+    "path": "/api/v1/auth/devices/{id}",
+    "purpose": "Remove one own device",
+    "access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "request_candidate": "No body",
+    "response_candidate": "204 no body; 409 for the device in use",
+    "contract_access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "persistence_candidate": "devices",
+    "approval": "PENDING_CONTRACT_REVIEW"
+  },
+  {
+    "id": "SL-API-744",
+    "domain": "Platform",
+    "module": "Authorization",
+    "method": "GET",
+    "path": "/api/v1/authorization/permissions",
+    "purpose": "Read the role and permission catalogue",
+    "access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "request_candidate": "No body",
+    "response_candidate": "200 roles, permissions",
+    "contract_access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "persistence_candidate": "roles, capabilities, role_capabilities",
+    "approval": "PENDING_CONTRACT_REVIEW"
+  },
+  {
+    "id": "SL-API-745",
+    "domain": "Platform",
+    "module": "Authorization",
+    "method": "GET",
+    "path": "/api/v1/authorization/accounts/{id}/roles",
+    "purpose": "List an account's roles",
+    "access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "request_candidate": "No body",
+    "response_candidate": "200 `data`",
+    "contract_access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "persistence_candidate": "roles, user_roles, membership_roles",
+    "approval": "PENDING_CONTRACT_REVIEW"
+  },
+  {
+    "id": "SL-API-746",
+    "domain": "Platform",
+    "module": "Authorization",
+    "method": "POST",
+    "path": "/api/v1/authorization/accounts/{id}/roles/grant",
+    "purpose": "Grant a role",
+    "access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "request_candidate": "roleCode; optional workspaceId",
+    "response_candidate": "204 no body",
+    "contract_access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "persistence_candidate": "user_roles, membership_roles",
+    "approval": "PENDING_CONTRACT_REVIEW"
+  },
+  {
+    "id": "SL-API-747",
+    "domain": "Platform",
+    "module": "Authorization",
+    "method": "POST",
+    "path": "/api/v1/authorization/accounts/{id}/roles/revoke",
+    "purpose": "Remove a role",
+    "access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "request_candidate": "roleCode; optional workspaceId",
+    "response_candidate": "204 no body",
+    "contract_access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "persistence_candidate": "user_roles, membership_roles",
+    "approval": "PENDING_CONTRACT_REVIEW"
+  },
+  {
+    "id": "SL-API-748",
+    "domain": "Platform",
+    "module": "Authorization",
+    "method": "GET",
+    "path": "/api/v1/authorization/emergency-access",
+    "purpose": "List emergency access for review",
+    "access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "request_candidate": "Query: workspaceId, page, perPage (1–50)",
+    "response_candidate": "200 `data` + `meta`",
+    "contract_access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "persistence_candidate": "break_glass_accesses",
+    "approval": "PENDING_CONTRACT_REVIEW"
+  },
+  {
+    "id": "SL-API-749",
+    "domain": "Platform",
+    "module": "Authorization",
+    "method": "POST",
+    "path": "/api/v1/authorization/emergency-access",
+    "purpose": "Open emergency access",
+    "access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "request_candidate": "workspaceId, reasonCode, justification, durationMinutes (5–240)",
+    "response_candidate": "201 emergency access",
+    "contract_access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "persistence_candidate": "break_glass_accesses",
+    "approval": "PENDING_CONTRACT_REVIEW"
+  },
+  {
+    "id": "SL-API-750",
+    "domain": "Platform",
+    "module": "Authorization",
+    "method": "POST",
+    "path": "/api/v1/authorization/emergency-access/{id}/end",
+    "purpose": "End emergency access",
+    "access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "request_candidate": "No body",
+    "response_candidate": "204 no body",
+    "contract_access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "persistence_candidate": "break_glass_accesses",
+    "approval": "PENDING_CONTRACT_REVIEW"
+  },
+  {
+    "id": "SL-API-751",
+    "domain": "Platform",
+    "module": "Authorization",
+    "method": "GET",
+    "path": "/api/v1/authorization/temporary-access",
+    "purpose": "List temporary access in a workspace",
+    "access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "request_candidate": "Query: workspaceId, page, perPage (1–50)",
+    "response_candidate": "200 `data` + `meta`",
+    "contract_access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "persistence_candidate": "temporary_access_grants",
+    "approval": "PENDING_CONTRACT_REVIEW"
+  },
+  {
+    "id": "SL-API-752",
+    "domain": "Platform",
+    "module": "Authorization",
+    "method": "POST",
+    "path": "/api/v1/authorization/temporary-access",
+    "purpose": "Grant temporary access",
+    "access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "request_candidate": "workspaceId, userId, capabilityCode, reasonCode, durationHours (1–168)",
+    "response_candidate": "201 temporary access",
+    "contract_access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "persistence_candidate": "temporary_access_grants",
+    "approval": "PENDING_CONTRACT_REVIEW"
+  },
+  {
+    "id": "SL-API-753",
+    "domain": "Platform",
+    "module": "Authorization",
+    "method": "POST",
+    "path": "/api/v1/authorization/temporary-access/{id}/revoke",
+    "purpose": "End temporary access early",
+    "access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "request_candidate": "No body",
+    "response_candidate": "204 no body",
+    "contract_access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "persistence_candidate": "temporary_access_grants",
+    "approval": "PENDING_CONTRACT_REVIEW"
+  },
+  {
+    "id": "SL-API-754",
+    "domain": "Platform",
+    "module": "Organizations",
+    "method": "GET",
+    "path": "/api/v1/platform/organization-directory",
+    "purpose": "Search organizations (administration)",
+    "access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "request_candidate": "Query: q, status, page, perPage (1–50)",
+    "response_candidate": "200 `data` + `meta`",
+    "contract_access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "persistence_candidate": "organizations, workspaces",
+    "approval": "PENDING_CONTRACT_REVIEW"
+  },
+  {
+    "id": "SL-API-755",
+    "domain": "Platform",
+    "module": "Organizations",
+    "method": "GET",
+    "path": "/api/v1/platform/organization-directory/{id}",
+    "purpose": "Read one organization (administration)",
+    "access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "request_candidate": "No body",
+    "response_candidate": "200 organization",
+    "contract_access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "persistence_candidate": "organizations, workspaces",
+    "approval": "PENDING_CONTRACT_REVIEW"
+  },
+  {
+    "id": "SL-API-756",
+    "domain": "Platform",
+    "module": "Organizations",
+    "method": "POST",
+    "path": "/api/v1/platform/organizations/{id}/suspend",
+    "purpose": "Suspend an organization",
+    "access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "request_candidate": "reasonCode (governance list)",
+    "response_candidate": "200 organization",
+    "contract_access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "persistence_candidate": "organizations",
+    "approval": "PENDING_CONTRACT_REVIEW"
+  },
+  {
+    "id": "SL-API-757",
+    "domain": "Platform",
+    "module": "Organizations",
+    "method": "POST",
+    "path": "/api/v1/platform/organizations/{id}/restore",
+    "purpose": "Restore an organization",
+    "access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "request_candidate": "reasonCode (governance list)",
+    "response_candidate": "200 organization",
+    "contract_access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "persistence_candidate": "organizations",
+    "approval": "PENDING_CONTRACT_REVIEW"
+  },
+  {
+    "id": "SL-API-758",
+    "domain": "Platform",
+    "module": "Organizations",
+    "method": "POST",
+    "path": "/api/v1/platform/organizations/{id}/transfer",
+    "purpose": "Move ownership to another member",
+    "access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "request_candidate": "userId, reasonCode (governance list)",
+    "response_candidate": "200 organization",
+    "contract_access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "persistence_candidate": "organizations, memberships, membership_roles",
+    "approval": "PENDING_CONTRACT_REVIEW"
+  },
+  {
+    "id": "SL-API-759",
+    "domain": "Platform",
+    "module": "Organizations",
+    "method": "GET",
+    "path": "/api/v1/platform/organizations/{id}/departments",
+    "purpose": "List departments",
+    "access": "Signed-in, active account; policy checked on the server",
+    "request_candidate": "No body",
+    "response_candidate": "200 `data`",
+    "contract_access": "Signed-in, active account; policy checked on the server",
+    "persistence_candidate": "departments",
+    "approval": "PENDING_CONTRACT_REVIEW"
+  },
+  {
+    "id": "SL-API-760",
+    "domain": "Platform",
+    "module": "Organizations",
+    "method": "POST",
+    "path": "/api/v1/platform/organizations/{id}/departments",
+    "purpose": "Add a department",
+    "access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "request_candidate": "name, code",
+    "response_candidate": "201 department",
+    "contract_access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "persistence_candidate": "departments",
+    "approval": "PENDING_CONTRACT_REVIEW"
+  },
+  {
+    "id": "SL-API-761",
+    "domain": "Platform",
+    "module": "Organizations",
+    "method": "PATCH",
+    "path": "/api/v1/platform/organizations/{id}/departments/{departmentId}",
+    "purpose": "Edit a department",
+    "access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "request_candidate": "name, code, status (active, inactive)",
+    "response_candidate": "200 department",
+    "contract_access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "persistence_candidate": "departments",
+    "approval": "PENDING_CONTRACT_REVIEW"
+  },
+  {
+    "id": "SL-API-762",
+    "domain": "Platform",
+    "module": "Memberships",
+    "method": "POST",
+    "path": "/api/v1/memberships/{id}/suspend",
+    "purpose": "Suspend a member",
+    "access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "request_candidate": "reasonCode (governance list)",
+    "response_candidate": "200 membership",
+    "contract_access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "persistence_candidate": "memberships",
+    "approval": "PENDING_CONTRACT_REVIEW"
+  },
+  {
+    "id": "SL-API-763",
+    "domain": "Platform",
+    "module": "Memberships",
+    "method": "POST",
+    "path": "/api/v1/memberships/{id}/reactivate",
+    "purpose": "Reactivate a member",
+    "access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "request_candidate": "reasonCode (governance list)",
+    "response_candidate": "200 membership",
+    "contract_access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "persistence_candidate": "memberships",
+    "approval": "PENDING_CONTRACT_REVIEW"
+  },
+  {
+    "id": "SL-API-764",
+    "domain": "Platform",
+    "module": "Memberships",
+    "method": "POST",
+    "path": "/api/v1/memberships/{id}/leave",
+    "purpose": "Leave a workspace",
+    "access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "request_candidate": "reasonCode (governance list)",
+    "response_candidate": "200 membership",
+    "contract_access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "persistence_candidate": "memberships",
+    "approval": "PENDING_CONTRACT_REVIEW"
+  },
+  {
+    "id": "SL-API-765",
+    "domain": "Platform",
+    "module": "Invitations",
+    "method": "GET",
+    "path": "/api/v1/memberships/invitations",
+    "purpose": "List open invitations",
+    "access": "Signed-in, active account; policy checked on the server",
+    "request_candidate": "Query: workspaceId, page, perPage (1–100)",
+    "response_candidate": "200 `data` + `meta`",
+    "contract_access": "Signed-in, active account; policy checked on the server",
+    "persistence_candidate": "membership_invitations",
+    "approval": "PENDING_CONTRACT_REVIEW"
+  },
+  {
+    "id": "SL-API-766",
+    "domain": "Platform",
+    "module": "Invitations",
+    "method": "POST",
+    "path": "/api/v1/memberships/invitations",
+    "purpose": "Invite a member by email",
+    "access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "request_candidate": "email, workspaceId",
+    "response_candidate": "202 id, status",
+    "contract_access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "persistence_candidate": "membership_invitations",
+    "approval": "PENDING_CONTRACT_REVIEW"
+  },
+  {
+    "id": "SL-API-767",
+    "domain": "Platform",
+    "module": "Invitations",
+    "method": "POST",
+    "path": "/api/v1/memberships/invitations/accept",
+    "purpose": "Accept an invitation",
+    "access": "Signed-in, active account; policy checked on the server",
+    "request_candidate": "token",
+    "response_candidate": "201 membership",
+    "contract_access": "Signed-in, active account; policy checked on the server",
+    "persistence_candidate": "membership_invitations, memberships",
+    "approval": "PENDING_CONTRACT_REVIEW"
+  },
+  {
+    "id": "SL-API-768",
+    "domain": "Platform",
+    "module": "Invitations",
+    "method": "POST",
+    "path": "/api/v1/memberships/invitations/{id}/revoke",
+    "purpose": "Cancel an invitation",
+    "access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "request_candidate": "No body",
+    "response_candidate": "204 no body",
+    "contract_access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "persistence_candidate": "membership_invitations",
+    "approval": "PENDING_CONTRACT_REVIEW"
+  },
+  {
+    "id": "SL-API-769",
+    "domain": "Platform",
+    "module": "Workspaces",
+    "method": "POST",
+    "path": "/api/v1/platform/organizations/{id}/workspaces",
+    "purpose": "Add a workspace to an organization",
+    "access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "request_candidate": "name",
+    "response_candidate": "201 workspace",
+    "contract_access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "persistence_candidate": "workspaces, memberships",
+    "approval": "PENDING_CONTRACT_REVIEW"
+  },
+  {
+    "id": "SL-API-770",
+    "domain": "Platform",
+    "module": "Workspaces",
+    "method": "GET",
+    "path": "/api/v1/workspaces/{id}/operating-structure",
+    "purpose": "Read the organization, workspaces and departments",
+    "access": "Signed-in, active account; policy checked on the server",
+    "request_candidate": "No body",
+    "response_candidate": "200 organization, workspaces, departments",
+    "contract_access": "Signed-in, active account; policy checked on the server",
+    "persistence_candidate": "organizations, workspaces, departments",
+    "approval": "PENDING_CONTRACT_REVIEW"
+  },
+  {
+    "id": "SL-API-771",
+    "domain": "Platform",
+    "module": "Workspaces",
+    "method": "POST",
+    "path": "/api/v1/workspaces/{id}/suspend",
+    "purpose": "Suspend a workspace",
+    "access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "request_candidate": "reasonCode (governance list)",
+    "response_candidate": "200 workspace",
+    "contract_access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "persistence_candidate": "workspaces",
+    "approval": "PENDING_CONTRACT_REVIEW"
+  },
+  {
+    "id": "SL-API-772",
+    "domain": "Platform",
+    "module": "Workspaces",
+    "method": "POST",
+    "path": "/api/v1/workspaces/{id}/restore",
+    "purpose": "Restore a workspace",
+    "access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "request_candidate": "reasonCode (governance list)",
+    "response_candidate": "200 workspace",
+    "contract_access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "persistence_candidate": "workspaces",
+    "approval": "PENDING_CONTRACT_REVIEW"
+  },
+  {
+    "id": "SL-API-773",
+    "domain": "Platform",
+    "module": "Audit",
+    "method": "GET",
+    "path": "/api/v1/account/security-activity",
+    "purpose": "List own security activity",
+    "access": "Signed-in, active account; policy checked on the server",
+    "request_candidate": "Query: page, perPage (1–100)",
+    "response_candidate": "200 `data` + `meta`",
+    "contract_access": "Signed-in, active account; policy checked on the server",
+    "persistence_candidate": "audit_events",
+    "approval": "PENDING_CONTRACT_REVIEW"
+  },
+  {
+    "id": "SL-API-774",
+    "domain": "Platform",
+    "module": "Audit",
+    "method": "GET",
+    "path": "/api/v1/identity/accounts/{id}/security-activity",
+    "purpose": "List an account's security activity",
+    "access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "request_candidate": "Query: page, perPage (1–100)",
+    "response_candidate": "200 `data` + `meta`",
+    "contract_access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "persistence_candidate": "audit_events",
+    "approval": "PENDING_CONTRACT_REVIEW"
+  },
+  {
+    "id": "SL-API-775",
+    "domain": "Platform",
+    "module": "Audit",
+    "method": "GET",
+    "path": "/api/v1/audit-events/history",
+    "purpose": "List who used one record",
+    "access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "request_candidate": "Query: targetType, targetId, optional workspaceId, page, perPage (1–50)",
+    "response_candidate": "200 `data` + `meta`",
+    "contract_access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "persistence_candidate": "audit_events",
+    "approval": "PENDING_CONTRACT_REVIEW"
+  },
+  {
+    "id": "SL-API-776",
+    "domain": "Platform",
+    "module": "Audit",
+    "method": "GET",
+    "path": "/api/v1/audit-events/export",
+    "purpose": "Export audit events as CSV text",
+    "access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "request_candidate": "Query: optional workspaceId, action, outcome, from, to",
+    "response_candidate": "200 filename, count, content; 422 when there are too many",
+    "contract_access": "Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server",
+    "persistence_candidate": "audit_events",
+    "approval": "PENDING_CONTRACT_REVIEW"
+  },
+  {
+    "id": "SL-API-777",
+    "domain": "HealthcareNetwork",
+    "module": "Patients",
+    "method": "POST",
+    "path": "/api/v1/onboarding/patient",
+    "purpose": "Create own patient profile",
+    "access": "Signed-in, active account; policy checked on the server",
+    "request_candidate": "displayName; optional birthDate, administrativeGender",
+    "response_candidate": "201 id, kind, status",
+    "contract_access": "Signed-in, active account; policy checked on the server",
+    "persistence_candidate": "patients, user_roles",
+    "approval": "PENDING_CONTRACT_REVIEW"
+  },
+  {
+    "id": "SL-API-778",
+    "domain": "HealthcareNetwork",
+    "module": "Professionals",
+    "method": "POST",
+    "path": "/api/v1/onboarding/professional",
+    "purpose": "Apply as a professional",
+    "access": "Signed-in, active account; policy checked on the server",
+    "request_candidate": "publicName, professionCode, credential (issuer, credentialType, identifier)",
+    "response_candidate": "201 id, kind, status, workspaceId",
+    "contract_access": "Signed-in, active account; policy checked on the server",
+    "persistence_candidate": "professionals, professional_credentials, organizations, workspaces, memberships, verification_requests",
+    "approval": "PENDING_CONTRACT_REVIEW"
+  },
+  {
+    "id": "SL-API-779",
+    "domain": "HealthcareNetwork",
+    "module": "HealthcareOrganizations",
+    "method": "POST",
+    "path": "/api/v1/onboarding/organization",
+    "purpose": "Apply as an organization",
+    "access": "Signed-in, active account; policy checked on the server",
+    "request_candidate": "name, organizationType; optional facility (name, city)",
+    "response_candidate": "201 id, kind, status, workspaceId",
+    "contract_access": "Signed-in, active account; policy checked on the server",
+    "persistence_candidate": "organizations, healthcare_organizations, healthcare_facilities, workspaces, memberships, verification_requests",
     "approval": "PENDING_CONTRACT_REVIEW"
   }
 ]
