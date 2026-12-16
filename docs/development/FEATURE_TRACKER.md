@@ -21,10 +21,10 @@ Nothing is marked Done yet.
 
 | Area                                | Now | Full v1.0 | Left |
 | ----------------------------------- | --- | --------- | ---- |
-| Business API operations served      | 200 | 765       | 565  |
-| Modules with every operation served | 37  | 215       | 178  |
+| Business API operations served      | 220 | 765       | 545  |
+| Modules with every operation served | 40  | 215       | 175  |
 | Page files that exist               | 465 | 465       | 0    |
-| Pages connected to real data        | 35  | 465       | 430  |
+| Pages connected to real data        | 69  | 465       | 396  |
 | AI service operations enabled       | 0   | 18        | 18   |
 
 Some pages are static or only link to others, so not all 465 need real data. `Platform/Participation` and `Platform/Security` have no active operation of their own.
@@ -33,76 +33,82 @@ Some pages are static or only link to others, so not all 465 need real data. `Pl
 
 | App      | Planned | Not created | Heading only | Empty | Links or redirect | Screen only | Connected |
 | -------- | ------- | ----------- | ------------ | ----- | ----------------- | ----------- | --------- |
-| Web      | 30      | 0           | 7            | 23    | 0                 | 0           | 0         |
-| Account  | 39      | 0           | 19           | 0     | 1                 | 0           | 19        |
-| Portal   | 94      | 0           | 40           | 47    | 5                 | 0           | 2         |
-| Provider | 199     | 0           | 139          | 3     | 5                 | 51          | 1         |
-| Admin    | 103     | 0           | 68           | 20    | 2                 | 0           | 13        |
+| Web      | 30      | 0           | 30           | 0     | 0                 | 0           | 0         |
+| Account  | 39      | 0           | 19           | 0     | 1                 | 1           | 18        |
+| Portal   | 94      | 0           | 87           | 0     | 5                 | 0           | 2         |
+| Provider | 199     | 0           | 139          | 0     | 8                 | 16          | 36        |
+| Admin    | 103     | 0           | 87           | 0     | 2                 | 1           | 13        |
 
 "Heading only" means the page shows a title and description, with no feature behind it. "Screen only" means the page shows an interface but does not call the API.
 
+"Connected" means the page's code calls the API. The portal consultations page is counted, but its API is not served yet, so it can only show an error.
+
 ## Next tasks
 
-Do these in order. Tick a line only when it meets the done checklist.
+Do these in order. Tick a line only when it meets the done checklist. A number such as #30 links to the GitHub issue for that task.
 
 ### 0. Before the first feature
 
 - [x] Fix the failing CI checks: the unused import in the provider integrations page, the nine provider pages that are client components, the inventory test and the extension SDK test.
 - [x] Run the checks not run recently: full build, Laravel suite and AI service tests.
-- [ ] Test the built account and admin features in a browser, then mark them Done.
+- [ ] Test the built account and admin features in a browser, then mark them Done. [#35](https://github.com/sihab-hasan/swastholink/issues/35)
+- [ ] Test the provider workspace in a browser. [#36](https://github.com/sihab-hasan/swastholink/issues/36)
 
 ### 1. Patient profile (partly)
 
 - [ ] A patient views their own profile. Built and tried in a browser; CI and review remain.
-- [ ] A patient edits their own profile.
-- [ ] A patient sees the health overview.
+- [ ] A patient edits their own profile. [#30](https://github.com/sihab-hasan/swastholink/issues/30)
+- [ ] A patient sees the health overview. [#31](https://github.com/sihab-hasan/swastholink/issues/31)
 
-### 2. Records, diagnoses, allergies and lab results (API only)
+### 2. Records, diagnoses, allergies and lab results (partly: the provider side is built)
 
-- [ ] A patient views their records.
-- [ ] A patient views diagnoses and allergies.
-- [ ] A patient views lab results.
-- [ ] A clinician adds and corrects entries, with consent checked.
+- [ ] A patient views their records. [#32](https://github.com/sihab-hasan/swastholink/issues/32)
+- [ ] A patient views diagnoses and allergies. [#33](https://github.com/sihab-hasan/swastholink/issues/33)
+- [ ] A patient views lab results. [#34](https://github.com/sihab-hasan/swastholink/issues/34)
+- [ ] A clinician adds and corrects entries, with consent checked. Built in the provider app; the browser test remains. [#36](https://github.com/sihab-hasan/swastholink/issues/36)
 
 ### 3. Timeline and health passport (API only)
 
-- [ ] A patient views their timeline.
-- [ ] A patient views their health passport.
+- [ ] A patient views their timeline. [#37](https://github.com/sihab-hasan/swastholink/issues/37)
+- [ ] A patient views their health passport. [#38](https://github.com/sihab-hasan/swastholink/issues/38)
 
 ### 4. Consent and sharing (API only)
 
-- [ ] A patient sees who has access.
-- [ ] A patient grants and revokes consent.
-- [ ] A patient creates and revokes a share link, and a visitor opens it.
+- [ ] A patient sees who has access. [#39](https://github.com/sihab-hasan/swastholink/issues/39)
+- [ ] A patient grants and revokes consent. [#40](https://github.com/sihab-hasan/swastholink/issues/40)
+- [ ] A patient creates and revokes a share link, and the named provider opens it after signing in. [#41](https://github.com/sihab-hasan/swastholink/issues/41)
 
 ### 5. Family access (Not started)
 
-- [ ] Decide how the two family modules divide the work, and who may act for whom.
-- [ ] A patient adds a family member.
-- [ ] A patient revokes family access.
+- [ ] Decide how the two family modules divide the work, and who may act for whom. [#42](https://github.com/sihab-hasan/swastholink/issues/42)
+- [ ] A patient adds a family member. [#46](https://github.com/sihab-hasan/swastholink/issues/46)
+- [ ] A patient revokes family access. [#47](https://github.com/sihab-hasan/swastholink/issues/47)
 
-### 6. Appointments (Not started)
+### 6. Appointments (partly: the provider side is built)
 
-- [ ] A provider sets availability.
-- [ ] A patient books an appointment.
-- [ ] A patient or provider confirms, cancels or reschedules.
+- [ ] A provider sets availability. Built in the provider app; the browser test remains. [#36](https://github.com/sihab-hasan/swastholink/issues/36)
+- [ ] A patient books an appointment. [#43](https://github.com/sihab-hasan/swastholink/issues/43)
+- [ ] A provider books, confirms, cancels or reschedules. Built in the provider app; the browser test remains. [#36](https://github.com/sihab-hasan/swastholink/issues/36)
+- [ ] A patient views, cancels or reschedules. [#44](https://github.com/sihab-hasan/swastholink/issues/44)
 
-### 7. Consultation and prescriptions (Partly: encounters are served)
+### 7. Consultation and prescriptions (partly: the provider side is built, except consultations)
 
-- [ ] A provider starts and completes a consultation.
-- [ ] A provider writes a prescription.
-- [ ] A patient views consultations and prescriptions.
+- [ ] A provider starts and completes a consultation. Encounters are built in the provider app; consultations are not served. [#48](https://github.com/sihab-hasan/swastholink/issues/48)
+- [ ] A provider writes a prescription. Built in the provider app; the browser test remains. [#36](https://github.com/sihab-hasan/swastholink/issues/36)
+- [ ] A patient views their consultations. [#49](https://github.com/sihab-hasan/swastholink/issues/49)
+- [ ] A patient views their prescriptions. [#50](https://github.com/sihab-hasan/swastholink/issues/50)
 
 ### 8. Notifications (Not started)
 
-- [ ] A user sees and reads notifications.
-- [ ] A user changes notification settings.
+- [ ] A user sees and reads notifications. [#51](https://github.com/sihab-hasan/swastholink/issues/51)
+- [ ] A user changes notification settings. [#52](https://github.com/sihab-hasan/swastholink/issues/52)
 
 ### 9. AI extraction (Not started, and AI stays off)
 
-- [ ] A patient uploads and views a private document.
-- [ ] Extract text from a document, with human review.
-- [ ] Verify the model and workflow before enabling AI.
+- [ ] A patient uploads a private document. [#53](https://github.com/sihab-hasan/swastholink/issues/53)
+- [ ] A patient views, downloads and archives their documents. [#54](https://github.com/sihab-hasan/swastholink/issues/54)
+- [ ] Verify the model and workflow before enabling AI. [#55](https://github.com/sihab-hasan/swastholink/issues/55)
+- [ ] Extract text from a document, with human review. [#56](https://github.com/sihab-hasan/swastholink/issues/56)
 
 ## Built features
 
@@ -152,12 +158,12 @@ This list covers backend modules and the pages that use them. Group 0 and the "B
 
 ### 2. Records, diagnoses, allergies and lab results
 
-| Number | Feature            | Domain        | API | Status   | Build first |
-| ------ | ------------------ | ------------- | --- | -------- | ----------- |
-| 2.1    | Patient Records    | `Clinical`    | 4/4 | API only | -           |
-| 2.2    | Diagnoses          | `Clinical`    | 4/4 | API only | -           |
-| 2.3    | Allergies          | `Clinical`    | 4/4 | API only | -           |
-| 2.4    | Diagnostic Results | `Diagnostics` | 4/4 | API only | -           |
+| Number | Feature            | Domain        | API | Status | Build first |
+| ------ | ------------------ | ------------- | --- | ------ | ----------- |
+| 2.1    | Patient Records    | `Clinical`    | 4/4 | Partly | -           |
+| 2.2    | Diagnoses          | `Clinical`    | 4/4 | Partly | -           |
+| 2.3    | Allergies          | `Clinical`    | 4/4 | Partly | -           |
+| 2.4    | Diagnostic Results | `Diagnostics` | 4/4 | Partly | -           |
 
 ### 3. Timeline and health passport
 
@@ -182,18 +188,18 @@ This list covers backend modules and the pages that use them. Group 0 and the "B
 
 ### 6. Appointments
 
-| Number | Feature      | Domain         | API | Status       | Build first |
-| ------ | ------------ | -------------- | --- | ------------ | ----------- |
-| 6.1    | Scheduling   | `CareDelivery` | 0/5 | Code started | -           |
-| 6.2    | Appointments | `CareDelivery` | 0/6 | Code started | -           |
+| Number | Feature      | Domain         | API | Status | Build first |
+| ------ | ------------ | -------------- | --- | ------ | ----------- |
+| 6.1    | Scheduling   | `CareDelivery` | 4/5 | Partly | -           |
+| 6.2    | Appointments | `CareDelivery` | 6/6 | Partly | -           |
 
 ### 7. Consultation and prescriptions
 
-| Number | Feature       | Domain                 | API | Status       | Build first |
-| ------ | ------------- | ---------------------- | --- | ------------ | ----------- |
-| 7.1    | Encounters    | `Clinical`             | 5/5 | API only     | -           |
-| 7.2    | Consultations | `CareDelivery`         | 0/4 | Not started  | 6.2         |
-| 7.3    | Prescriptions | `MedicationManagement` | 0/5 | Code started | 7.2         |
+| Number | Feature       | Domain                 | API | Status      | Build first |
+| ------ | ------------- | ---------------------- | --- | ----------- | ----------- |
+| 7.1    | Encounters    | `Clinical`             | 5/5 | Partly      | -           |
+| 7.2    | Consultations | `CareDelivery`         | 0/4 | Not started | 6.2         |
+| 7.3    | Prescriptions | `MedicationManagement` | 5/5 | Partly      | 7.2         |
 
 ### 8. Notifications
 
@@ -226,7 +232,7 @@ This list covers backend modules and the pages that use them. Group 0 and the "B
 
 | Number | Feature                  | Domain              | API | Status      | Build first |
 | ------ | ------------------------ | ------------------- | --- | ----------- | ----------- |
-| 20     | Patient Connections      | `HealthcareNetwork` | 6/6 | API only    | 4.1         |
+| 20     | Patient Connections      | `HealthcareNetwork` | 6/6 | Partly      | 4.1         |
 | 21     | Professions              | `HealthcareNetwork` | 0/4 | Not started | -           |
 | 22     | Specialties              | `HealthcareNetwork` | 4/4 | API only    | -           |
 | 23     | Professionals            | `HealthcareNetwork` | 5/5 | API only    | 21          |
@@ -234,8 +240,8 @@ This list covers backend modules and the pages that use them. Group 0 and the "B
 | 25     | Professional Scopes      | `HealthcareNetwork` | 0/4 | Not started | 24          |
 | 26     | Professional Practice    | `HealthcareNetwork` | 0/4 | Not started | 23          |
 | 27     | Organization Types       | `HealthcareNetwork` | 0/4 | Not started | -           |
-| 28     | Healthcare Organizations | `HealthcareNetwork` | 5/5 | API only    | 27          |
-| 29     | Healthcare Facilities    | `HealthcareNetwork` | 4/4 | API only    | 28          |
+| 28     | Healthcare Organizations | `HealthcareNetwork` | 5/5 | Partly      | 27          |
+| 29     | Healthcare Facilities    | `HealthcareNetwork` | 4/4 | Partly      | 28          |
 | 30     | Providers                | `HealthcareNetwork` | 0/4 | Not started | 23, 28      |
 | 31     | Healthcare Directory     | `HealthcareNetwork` | 0/2 | Not started | 30          |
 
@@ -261,8 +267,8 @@ This list covers backend modules and the pages that use them. Group 0 and the "B
 | Number | Feature            | Domain           | API | Status      | Build first |
 | ------ | ------------------ | ---------------- | --- | ----------- | ----------- |
 | 44     | Clinical Safety    | `Governance`     | 0/3 | Not started | -           |
-| 45     | Clinical Notes     | `Clinical`       | 4/4 | API only    | 7.1         |
-| 46     | Observations       | `Clinical`       | 4/4 | API only    | 7.1         |
+| 45     | Clinical Notes     | `Clinical`       | 4/4 | Partly      | 7.1         |
+| 46     | Observations       | `Clinical`       | 4/4 | Partly      | 7.1         |
 | 47     | Conditions         | `Clinical`       | 0/4 | Not started | 2.2         |
 | 48     | Procedures         | `Clinical`       | 0/4 | Not started | 7.1         |
 | 49     | Immunizations      | `Clinical`       | 0/4 | Not started | -           |
@@ -276,15 +282,15 @@ This list covers backend modules and the pages that use them. Group 0 and the "B
 
 ### Diagnostics
 
-| Number | Feature               | Domain        | API | Status       | Build first |
-| ------ | --------------------- | ------------- | --- | ------------ | ----------- |
-| 57     | Diagnostic Orders     | `Diagnostics` | 0/4 | Code started | 40, 7.1     |
-| 58     | Specimen Management   | `Diagnostics` | 0/3 | Not started  | 57          |
-| 59     | Laboratory            | `Diagnostics` | 0/3 | Not started  | 58          |
-| 60     | Imaging               | `Diagnostics` | 0/3 | Not started  | 57          |
-| 61     | Diagnostic Processing | `Diagnostics` | 0/3 | Not started  | 59          |
-| 62     | Diagnostic Reports    | `Diagnostics` | 0/3 | Not started  | 61, 2.4     |
-| 63     | Diagnostic Quality    | `Diagnostics` | 0/2 | Not started  | 61          |
+| Number | Feature               | Domain        | API | Status      | Build first |
+| ------ | --------------------- | ------------- | --- | ----------- | ----------- |
+| 57     | Diagnostic Orders     | `Diagnostics` | 4/4 | Partly      | 40, 7.1     |
+| 58     | Specimen Management   | `Diagnostics` | 0/3 | Not started | 57          |
+| 59     | Laboratory            | `Diagnostics` | 0/3 | Not started | 58          |
+| 60     | Imaging               | `Diagnostics` | 0/3 | Not started | 57          |
+| 61     | Diagnostic Processing | `Diagnostics` | 0/3 | Not started | 59          |
+| 62     | Diagnostic Reports    | `Diagnostics` | 0/3 | Not started | 61, 2.4     |
+| 63     | Diagnostic Quality    | `Diagnostics` | 0/2 | Not started | 61          |
 
 ### Medication
 
@@ -470,14 +476,14 @@ This list covers backend modules and the pages that use them. Group 0 and the "B
 
 ### Analytics
 
-| Number | Feature               | Domain      | API | Status       | Build first |
-| ------ | --------------------- | ----------- | --- | ------------ | ----------- |
-| 191    | Dashboards            | `Analytics` | 0/3 | Code started | -           |
-| 192    | Operational Analytics | `Analytics` | 0/2 | Not started  | -           |
-| 193    | Clinical Analytics    | `Analytics` | 0/2 | Not started  | -           |
-| 194    | Business Analytics    | `Analytics` | 0/2 | Not started  | 147         |
-| 195    | Population Health     | `Analytics` | 0/2 | Not started  | 193         |
-| 196    | Reporting             | `Analytics` | 0/2 | Not started  | 191         |
+| Number | Feature               | Domain      | API | Status      | Build first |
+| ------ | --------------------- | ----------- | --- | ----------- | ----------- |
+| 191    | Dashboards            | `Analytics` | 1/3 | Partly      | -           |
+| 192    | Operational Analytics | `Analytics` | 0/2 | Not started | -           |
+| 193    | Clinical Analytics    | `Analytics` | 0/2 | Not started | -           |
+| 194    | Business Analytics    | `Analytics` | 0/2 | Not started | 147         |
+| 195    | Population Health     | `Analytics` | 0/2 | Not started | 193         |
+| 196    | Reporting             | `Analytics` | 0/2 | Not started | 191         |
 
 Full operation lists are in the [route registry](../api/ROUTE_REGISTRY.md). Full page lists are in `docs/applications/<app>/pages.json`.
 

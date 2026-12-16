@@ -6,7 +6,7 @@ Owning/participating domains: Interoperability. Cross-domain ownership is a prop
 
 Required module coverage: Interoperability: ConnectionManagement, DataExchange, DataTransformation, ExternalOrganizations, ExternalSystems, IntegrationGateway, PatientMatching, Reconciliation, Synchronization.
 
-Acceptance: each applicable page and operation supports the real authorized workflow, durable state, lifecycle transitions, negative access tests and audit; verify the owning tables and cross-product integration. See [business rules](BUSINESS_RULES.md), [route registry](../api/ROUTE_REGISTRY.md) and [schema](../database/DATABASE_SCHEMA.md).
+Acceptance: each applicable page and operation supports the real authorized workflow, durable state, lifecycle transitions, negative access tests and audit; verify the owning tables and cross-product integration. See [business rules](../BUSINESS_RULES.md), [route registry](../../api/ROUTE_REGISTRY.md) and [schema](../../database/DATABASE_SCHEMA.md).
 
 ## Proposed operational specification
 

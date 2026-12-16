@@ -6,7 +6,7 @@ Owning/participating domains: Clinical, Diagnostics, MedicationManagement, Healt
 
 Required module coverage: Clinical: Allergies, CarePlans, ClinicalDecisionSupport, ClinicalDocuments, ClinicalNotes, Conditions, Diagnoses, Encounters, Immunizations, Observations, PatientRecords, Procedures, Referrals; Diagnostics: DiagnosticOrders, DiagnosticProcessing, DiagnosticQuality, DiagnosticReports, DiagnosticResults, Imaging, Laboratory, SpecimenManagement, TestCatalog; MedicationManagement: MedicationAdministration, MedicationCatalog, MedicationDispensing, MedicationReconciliation, MedicationSafety, Prescriptions, Refills; HealthcareOperations: AdmissionManagement, BedManagement, BloodServices, CriticalCare, DepartmentManagement, DischargeManagement, EmergencyManagement, EquipmentManagement, FacilityManagement, InpatientManagement, InstitutionalManagement, NursingManagement, OperatingRoomManagement, OutpatientManagement, QueueManagement, TransferManagement, WardManagement, WorkforceManagement.
 
-Acceptance: each applicable page and operation supports the real authorized workflow, durable state, lifecycle transitions, negative access tests and audit; verify the owning tables and cross-product integration. See [business rules](BUSINESS_RULES.md), [route registry](../api/ROUTE_REGISTRY.md) and [schema](../database/DATABASE_SCHEMA.md).
+Acceptance: each applicable page and operation supports the real authorized workflow, durable state, lifecycle transitions, negative access tests and audit; verify the owning tables and cross-product integration. See [business rules](../BUSINESS_RULES.md), [route registry](../../api/ROUTE_REGISTRY.md) and [schema](../../database/DATABASE_SCHEMA.md).
 
 ## Proposed operational specification
 

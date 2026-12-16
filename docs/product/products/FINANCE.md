@@ -6,7 +6,7 @@ Owning/participating domains: Finance. Cross-domain ownership is a proposed mapp
 
 Required module coverage: Finance: Accounting, Billing, Charges, Claims, Commissions, Compensation, Coverage, Estimates, FinancialReconciliation, FinancialReporting, Insurance, Invoicing, Ledgers, Payables, Payments, Receivables, Refunds, Reimbursements, ServicePricing, Settlements.
 
-Acceptance: each applicable page and operation supports the real authorized workflow, durable state, lifecycle transitions, negative access tests and audit; verify the owning tables and cross-product integration. See [business rules](BUSINESS_RULES.md), [route registry](../api/ROUTE_REGISTRY.md) and [schema](../database/DATABASE_SCHEMA.md).
+Acceptance: each applicable page and operation supports the real authorized workflow, durable state, lifecycle transitions, negative access tests and audit; verify the owning tables and cross-product integration. See [business rules](../BUSINESS_RULES.md), [route registry](../../api/ROUTE_REGISTRY.md) and [schema](../../database/DATABASE_SCHEMA.md).
 
 ## Proposed operational specification
 
