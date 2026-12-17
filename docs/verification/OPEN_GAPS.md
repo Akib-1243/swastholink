@@ -15,6 +15,21 @@ Page records with nonempty literal read suggestions: 200/466. Explicit endpoint 
 
 Of the 768 active registry operations, 327 are served by a live route and 441 remain. Of the 213 modules that still have active operations, 72 serve every operation they define and 141 remain. The registry also lists 14 operations as replaced: they were never built, do the same job as another operation, and must not be built again, so they are counted as retired rather than as work left.
 
+### Why the remaining 441 operations are blocked
+
+The remaining operations were classified by the state of the code that would back them, not by their request fields alone.
+
+| Blocker | Operations | What it means |
+| --- | --- | --- |
+| No module directory exists | 411 | The module has never been started. There is no model, policy, service or route to build on, and no table. Writing one now would mean inventing the domain. |
+| The registry names a projection, not a table | 22 | The persistence candidate reads "projection / service; confirm mapping", so the registry itself does not say what data the operation reads. The mapping has to be decided before there is anything to implement. |
+| The module has real code but its table is not migrated | 1 | The code is written and the table is designed, but no migration exists, so the operation cannot run. |
+| The module has real code and its table is migrated | 6 | Only four of these six are buildable now. The other two need a request contract that the registry has not settled. |
+
+Of the six in the last row, four are Privacy write operations whose request fields the registry lists but has not approved, and one is the receivables create, which the database design resolves by issuing an invoice instead. The sixth is the consultations create and complete pair, which is the next slice that can be built on settled ground.
+
+Across the 441, 272 take no request body and so have no request contract to settle. Their blocker is the table and the module, not the contract. The data dictionary lists 222 tables as designed but not yet migrated, and those migrations are the first work, because a migration has to be reviewed against the design before an operation can read it.
+
 ## Patient portal phases 1 to 11, 17 December 2026
 
 The patient portal phases are built and verified on the local workspace. The gaps below are what the local evidence does not establish.
