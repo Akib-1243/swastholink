@@ -1,0 +1,16 @@
+{
+  "domain": "Privacy",
+  "module": "PrivacyPreferences",
+  "publicApiStatus": "served",
+  "existingPhpFiles": [
+    "Controllers/PrivacyPreferenceController.php",
+    "Enums/PrivacyPreferenceKey.php",
+    "Models/PrivacyPreference.php",
+    "Requests/StorePrivacyPreferenceRequest.php",
+    "Requests/UpdatePrivacyPreferenceRequest.php",
+    "Resources/PrivacyPreferenceResource.php",
+    "Services/PrivacyPreferenceService.php"
+  ],
+  "requiredBeforeActivation": [],
+  "servedRouteCount": 4
+}

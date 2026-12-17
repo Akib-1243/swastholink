@@ -13,7 +13,7 @@
 
 Page records with nonempty literal read suggestions: 200/465. Explicit endpoint strings matched in integration prose: 2/465 (text matches only). All 465 require binding review, including pages that may be static. No fabricated field-level completion.
 
-Of the 782 registry operations, 313 are served by a live route and 469 remain. Of the 215 modules, 67 serve every operation they define and 148 remain.
+Of the 782 registry operations, 324 are served by a live route and 458 remain. Of the 215 modules, 69 serve every operation they define and 146 remain.
 
 ## Patient portal phases 1 to 11, 17 December 2026
 
@@ -23,7 +23,7 @@ The patient portal phases are built and verified on the local workspace. The gap
 | --- | -------------------- |
 | Hosted browser journeys | The portal journeys for family members, emergency contacts, notifications, health tracking, messaging, billing and support ran against the local stack only. The clinical entry, care plan, booking and order journeys have component and Laravel tests but no browser run at all, hosted or local. No hosted run is recorded. |
 | Synthetic browser persistence | Persistence, authorization, consent removal and failure behaviour were checked with component and feature tests, not with a scripted browser session that reloaded the page after each write. |
-| PostgreSQL parity | The Laravel suite ran on the in-memory SQLite configuration. The concurrent booking and idempotency paths have earlier PostgreSQL evidence but no run with the phase 9 modules included. The Clinical entry kinds, care plans, bookings, orders and service offerings were exercised only through SQLite; their migrations and PostgreSQL check constraints are unverified. |
+| PostgreSQL parity | The Laravel suite ran on the in-memory SQLite configuration. The concurrent booking and idempotency paths have earlier PostgreSQL evidence but no run with the phase 9 modules included. The Clinical entry kinds, care plans, bookings, orders, service offerings, privacy preferences, data-subject requests and retention rules were exercised only through SQLite; their migrations and PostgreSQL check constraints are unverified. |
 | Independent security review | The suite includes the origin, authorization, audit and rate-limit checks the project defines. No third-party review is recorded. |
 | Deployed AI | The AI path is local and synthetic. Deployed environments stay disabled, no external model is connected, and the OpenRouter qualification is outstanding. |
 | Release deployment | No hosted deployment, staging migration or rollback rehearsal is recorded for these phases. |

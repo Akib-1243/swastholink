@@ -100,6 +100,8 @@ enum AuditAction: string
     case ConsentGrant = 'consent.grant';
     case ConsentDeny = 'consent.deny';
     case ConsentRevoke = 'consent.revoke';
+    case PrivacyPreferenceUpdate = 'privacy.preference.update';
+    case DataSubjectRequestCreate = 'privacy.data_subject_request.create';
     case ClinicalRecordCreate = 'clinical.record.create';
     case ClinicalRecordAmend = 'clinical.record.amend';
     case ClinicalEncounterComplete = 'clinical.encounter.complete';
@@ -150,6 +152,8 @@ enum AuditAction: string
             self::OnboardingPatient, self::PatientCreate, self::PatientUpdate, self::PatientPhotoRead, self::PatientPhotoUpdate, self::PatientPhotoRemove, self::HealthPassportGenerate => 'patient',
             self::ConnectionRequest, self::ConnectionAccept, self::ConnectionReject, self::ConnectionEnd => 'patient_connection',
             self::ConsentRequest, self::ConsentGrant, self::ConsentDeny, self::ConsentRevoke => 'consent',
+            self::PrivacyPreferenceUpdate => 'privacy_preference',
+            self::DataSubjectRequestCreate => 'data_subject_request',
             self::AiFeedback, self::AiWorkflow => 'ai_workflow',
             self::AiReview => 'ai_governance_review',
             self::AiSettings => 'ai_setting',

@@ -47,6 +47,18 @@ Conditions, procedures, immunizations and care plans are real clinical record ki
 Laravel tests cover the patient, a patient without a profile, a signed-out visitor, one patient reading another's booking and order, a withdrawn offering, a booking that names neither service nor appointment, an order with no lines, a derived line total, and the audit record each write leaves. The portal tests cover both lists and both detail views, their empty state, the empty page past the end, and the failure state.
 
 The Laravel suite passed with 1126 tests and 6920 assertions. The workspace tests, typecheck, lint and build all passed.
+## Account privacy, 18 December 2026
+
+The account `/privacy` page now reads real data from four Privacy modules instead of showing a heading. `GET /api/v1/privacy/access-grants` is a read-only projection over `consent_grants`, `consent_scopes` and `consent_events`, as the registry lists: it shows the access the signed-in patient granted, who received it, which records were named, and a count per state that the server derives. The registry also defines a create and a revoke operation for that module, but their request fields name `consent_id`, `recipient_membership_id` and `capability_id`, which are not settled, so they are not implemented and no generic CRUD was inferred. Granting and revoking stay with the consent module, which already serves those operations.
+
+`GET /api/v1/privacy/privacy-preferences` serves the choices the signed-in account made about its own data. The key is one of a fixed list rather than free text, so a client cannot invent a setting the server never reads, and the owner is always the session user: a body that names another account is refused rather than silently ignored. Setting a key again changes that choice instead of adding a second row, and a change that carries a stale version is refused with 409. `GET /api/v1/privacy/data-subject-requests` serves the requests the account raised about its own data, and a request that names another patient's profile is refused.
+
+`GET /api/v1/privacy/data-retention` serves the retention rules. A rule is policy rather than personal data, so every signed-in account reads the same rules. The registry also defines a review operation for that module, but it names no reviewer role, so it is not implemented.
+
+Laravel tests cover the patient, a user without a patient profile, a signed-out visitor, one patient reading another's grant, preference and request, a body naming another account, another patient's profile, an unknown preference key, an unknown request type, a stale version, a legal hold on a retention rule, the audit record each write leaves, and the operations the registry does not define, which are refused. The account tests cover the loaded page, the server-derived counts, the empty state, the failure state with a retry, turning a choice off, raising a request and the retention rules.
+
+The Laravel suite passed with 1172 tests, 41 skipped and 7219 assertions. The workspace tests, typecheck, lint and build all passed. This evidence is local: it does not establish hosted PostgreSQL parity, hosted browser behaviour, deployment or rollback rehearsal, or independent security review.
+
 
 ## Patient profile, profile photo and health overview, 17 December 2026
 

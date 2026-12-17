@@ -1,0 +1,13 @@
+{
+  "domain": "Privacy",
+  "module": "AccessGrants",
+  "publicApiStatus": "served",
+  "existingPhpFiles": [
+    "Controllers/AccessGrantController.php",
+    "Resources/AccessGrantResource.php",
+    "Services/AccessGrantService.php"
+  ],
+  "requiredBeforeActivation": [],
+  "servedRouteCount": 2,
+  "notes": "Read-only projection over consent_grants, consent_scopes and consent_events, as the registry lists. Create and revoke stay with ConsentManagement because their request fields are not settled."
+}

@@ -68,6 +68,10 @@ import { createIntelligenceReportAnalysisEndpoints } from "./endpoints/intellige
 import { createIntelligenceClinicalSummaryEndpoints } from "./endpoints/intelligence/clinical-summary"
 import { createPrivacyConsentEndpoints } from "./endpoints/privacy/consent"
 import { createPrivacySharingEndpoints } from "./endpoints/privacy/sharing"
+import { createPrivacyAccessGrantEndpoints } from "./endpoints/privacy/access-grants"
+import { createPrivacyPreferenceEndpoints } from "./endpoints/privacy/preferences"
+import { createPrivacyDataSubjectRequestEndpoints } from "./endpoints/privacy/data-subject-requests"
+import { createPrivacyDataRetentionEndpoints } from "./endpoints/privacy/data-retention"
 import { createAnalyticsDashboardsEndpoints } from "./endpoints/analytics/dashboards"
 import { createSharedDocumentsEndpoints } from "./endpoints/shared-services/documents"
 import { createFinanceEndpoints } from "./endpoints/finance"
@@ -197,6 +201,10 @@ export function createClient(config: ApiClientConfig) {
     privacy: {
       consent: createPrivacyConsentEndpoints(transport),
       sharing: createPrivacySharingEndpoints(transport),
+      accessGrants: createPrivacyAccessGrantEndpoints(transport),
+      preferences: createPrivacyPreferenceEndpoints(transport),
+      dataSubjectRequests: createPrivacyDataSubjectRequestEndpoints(transport),
+      dataRetention: createPrivacyDataRetentionEndpoints(transport),
     },
     analytics: {
       dashboards: createAnalyticsDashboardsEndpoints(transport),

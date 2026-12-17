@@ -21,20 +21,20 @@ Nothing is marked Done yet.
 
 | Area                                | Now | Full v1.0 | Left |
 | ----------------------------------- | --- | --------- | ---- |
-| Business API operations served      | 313 | 782       | 469  |
-| Modules with every operation served | 67  | 215       | 148  |
+| Business API operations served      | 324 | 782       | 458  |
+| Modules with every operation served | 69  | 215       | 146  |
 | Page files that exist               | 466 | 466       | 0    |
-| Pages connected to real data        | 136 | 465       | 329  |
+| Pages connected to real data        | 137 | 465       | 328  |
 | AI service operations enabled       | 0   | 18        | 18   |
 
-Some pages are static or only link to others, so not all 466 need real data. `Platform/Participation` and `Platform/Security` have no active operation of their own. The 313 served operations count every distinct method and path Laravel registers under `/api/v1` that the registry names, and matches the 317 rows of the documented account API contract plus the health check.
+Some pages are static or only link to others, so not all 466 need real data. `Platform/Participation` and `Platform/Security` have no active operation of their own. The 324 served operations count every distinct method and path Laravel registers under `/api/v1` that the registry names, and matches the 328 rows of the documented account API contract plus the health check.
 
 ### Pages by app
 
 | App      | Planned | Not created | Heading only | Empty | Links or redirect | Screen only | Connected |
 | -------- | ------- | ----------- | ------------ | ----- | ----------------- | ----------- | --------- |
 | Web      | 30      | 0           | 30           | 0     | 0                 | 0           | 0         |
-| Account  | 39      | 0           | 19           | 0     | 0                 | 0           | 20        |
+| Account  | 39      | 0           | 18           | 0     | 0                 | 0           | 21        |
 | Portal   | 95      | 0           | 32           | 1     | 4                 | 0           | 58        |
 | Provider | 199     | 0           | 134          | 0     | 8                 | 13          | 44        |
 | Admin    | 103     | 0           | 87           | 0     | 2                 | 0           | 14        |
@@ -197,6 +197,12 @@ This list covers backend modules and the pages that use them. Group 0 passed a l
 | ------ | ------------------ | --------- | --- | -------- | ----------- |
 | 4.1    | Consent Management | `Privacy` | 5/5 | API only | -           |
 | 4.2    | Record Sharing     | `Privacy` | 5/5 | API only | -           |
+| 4.3    | Access Grants      | `Privacy` | 2/4 | Partly   | 4.1         |
+| 4.4    | Privacy Preferences | `Privacy` | 4/4 | API only | -           |
+| 4.5    | Data Subject Requests | `Privacy` | 3/3 | API only | -         |
+| 4.6    | Data Retention     | `Privacy` | 2/3 | Partly   | -           |
+
+Access Grants and Data Retention are partly served because the registry names request fields for their create and review operations that are not settled yet. No generic CRUD was inferred from the tables.
 
 ### 5. Family access
 
@@ -244,10 +250,10 @@ Issues: 10: [#58](https://github.com/sihab-hasan/swastholink/issues/58), [#59](h
 | 13     | Master Data           | `Platform` | 0/2 | Not started | -           |
 | 14     | Configuration         | `Platform` | 0/4 | Not started | -           |
 | 15     | Locations             | `Platform` | 0/2 | Not started | -           |
-| 16     | Privacy Preferences   | `Privacy`  | 0/4 | Not started | -           |
-| 17     | Access Grants         | `Privacy`  | 0/4 | Not started | 4.1         |
-| 18     | Data Subject Requests | `Privacy`  | 0/3 | Not started | -           |
-| 19     | Data Retention        | `Privacy`  | 0/3 | Not started | -           |
+| 16     | Privacy Preferences   | `Privacy`  | 4/4 | Done      | -           |
+| 17     | Access Grants         | `Privacy`  | 2/4 | Partly    | 4.1         |
+| 18     | Data Subject Requests | `Privacy`  | 3/3 | Done      | -           |
+| 19     | Data Retention        | `Privacy`  | 2/3 | Partly    | -           |
 
 ### Provider network
 

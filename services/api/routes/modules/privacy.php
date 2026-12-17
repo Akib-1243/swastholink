@@ -1,6 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
+use App\Modules\Privacy\AccessGrants\Controllers\AccessGrantController;
 use App\Modules\Privacy\ConsentManagement\Controllers\ConsentController;
+use App\Modules\Privacy\DataRetention\Controllers\DataRetentionController;
+use App\Modules\Privacy\DataSubjectRequests\Controllers\DataSubjectRequestController;
+use App\Modules\Privacy\PrivacyPreferences\Controllers\PrivacyPreferenceController;
 use App\Modules\Privacy\RecordSharing\Controllers\ShareLinkController;
 use Illuminate\Support\Facades\Route;
 
@@ -17,4 +23,21 @@ Route::middleware(['auth:web', 'account.active', 'throttle:api'])->whereUuid('id
     Route::post('/record-shares', [ShareLinkController::class, 'store'])->middleware('transactional');
     Route::post('/record-shares/{id}/revoke', [ShareLinkController::class, 'revoke'])->middleware('transactional');
     Route::post('/record-shares/resolve', [ShareLinkController::class, 'resolve'])->middleware('transactional');
+
+    // The account privacy view: what access was granted, what the person chose,
+    // what they asked for, and how long data is kept.
+    Route::get('/privacy/access-grants', [AccessGrantController::class, 'index']);
+    Route::get('/privacy/access-grants/{id}', [AccessGrantController::class, 'show']);
+
+    Route::get('/privacy/privacy-preferences', [PrivacyPreferenceController::class, 'index']);
+    Route::get('/privacy/privacy-preferences/{id}', [PrivacyPreferenceController::class, 'show']);
+    Route::post('/privacy/privacy-preferences', [PrivacyPreferenceController::class, 'store'])->middleware('transactional');
+    Route::patch('/privacy/privacy-preferences/{id}', [PrivacyPreferenceController::class, 'update'])->middleware('transactional');
+
+    Route::get('/privacy/data-subject-requests', [DataSubjectRequestController::class, 'index']);
+    Route::get('/privacy/data-subject-requests/{id}', [DataSubjectRequestController::class, 'show']);
+    Route::post('/privacy/data-subject-requests', [DataSubjectRequestController::class, 'store'])->middleware('transactional');
+
+    Route::get('/privacy/data-retention', [DataRetentionController::class, 'index']);
+    Route::get('/privacy/data-retention/{id}', [DataRetentionController::class, 'show']);
 });

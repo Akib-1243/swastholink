@@ -1,0 +1,16 @@
+{
+  "domain": "Privacy",
+  "module": "DataSubjectRequests",
+  "publicApiStatus": "served",
+  "existingPhpFiles": [
+    "Controllers/DataSubjectRequestController.php",
+    "Enums/DataSubjectRequestStatus.php",
+    "Enums/DataSubjectRequestType.php",
+    "Models/DataSubjectRequest.php",
+    "Requests/StoreDataSubjectRequest.php",
+    "Resources/DataSubjectRequestResource.php",
+    "Services/DataSubjectRequestService.php"
+  ],
+  "requiredBeforeActivation": [],
+  "servedRouteCount": 3
+}
