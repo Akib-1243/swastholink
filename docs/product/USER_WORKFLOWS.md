@@ -4,7 +4,7 @@ All transitions must be enforced by backend authorization and domain rules; UI s
 
 ## Health and consent
 
-Register and verify identity → establish patient/delegated context → discover and connect → grant purpose-limited access → view authorized history → revoke → verify subsequent access denial.
+Register and verify identity → establish patient/delegated context under the approved policy → discover and connect → grant purpose-limited access → view authorized history → revoke → verify subsequent access denial. A family relationship alone grants neither clinical record access nor consent; authorization and consent are checked independently. The family-access policy and flow remain pending owner approval, including child guardian eligibility, adult delegation, age transition and any applicable legal exceptions, evidence, approval, expiry, revocation and disputes. This target workflow does not define those decisions or claim an implementation exists.
 
 ## Professional and Structure
 
