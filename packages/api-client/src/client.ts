@@ -137,6 +137,19 @@ import { createPrivacyAccessGrantsEndpoints } from "./endpoints/privacy/access-g
 import { createPrivacyPreferencesEndpoints } from "./endpoints/privacy/preferences"
 import { createPrivacyDataRequestsEndpoints } from "./endpoints/privacy/data-requests"
 import { createPrivacyRetentionEndpoints } from "./endpoints/privacy/retention"
+import { createOutpatientVisitEndpoints } from "./endpoints/healthcare-operations/outpatient-visits"
+import { createInpatientStayEndpoints } from "./endpoints/healthcare-operations/inpatient-stays"
+import { createAdmissionRequestEndpoints } from "./endpoints/healthcare-operations/admission-requests"
+import { createDischargeSummaryEndpoints } from "./endpoints/healthcare-operations/discharge-summaries"
+import { createPatientTransferEndpoints } from "./endpoints/healthcare-operations/patient-transfers"
+import { createQueueTicketEndpoints } from "./endpoints/healthcare-operations/queue-tickets"
+import { createBedEndpoints } from "./endpoints/healthcare-operations/beds"
+import { createWardEndpoints } from "./endpoints/healthcare-operations/wards"
+import { createNursingNoteEndpoints } from "./endpoints/healthcare-operations/nursing-notes"
+import { createEmergencyVisitEndpoints } from "./endpoints/healthcare-operations/emergency-visits"
+import { createCriticalCareStayEndpoints } from "./endpoints/healthcare-operations/critical-care-stays"
+import { createOperatingRoomEndpoints } from "./endpoints/healthcare-operations/operating-rooms"
+import { createBloodServiceEndpoints } from "./endpoints/healthcare-operations/blood-services"
 
 export { ApiError, parseApplicationOrigin }
 
@@ -338,6 +351,21 @@ export function createClient(config: ApiClientConfig) {
       incidentManagement: createGovernanceIncidentManagementEndpoints(transport),
       complaints: createGovernanceComplaintsEndpoints(transport),
       disputes: createGovernanceDisputesEndpoints(transport),
+    },
+    healthcareOperations: {
+      outpatientVisits: createOutpatientVisitEndpoints(transport),
+      inpatientStays: createInpatientStayEndpoints(transport),
+      admissionRequests: createAdmissionRequestEndpoints(transport),
+      dischargeSummaries: createDischargeSummaryEndpoints(transport),
+      patientTransfers: createPatientTransferEndpoints(transport),
+      queueTickets: createQueueTicketEndpoints(transport),
+      beds: createBedEndpoints(transport),
+      wards: createWardEndpoints(transport),
+      nursingNotes: createNursingNoteEndpoints(transport),
+      emergencyVisits: createEmergencyVisitEndpoints(transport),
+      criticalCareStays: createCriticalCareStayEndpoints(transport),
+      operatingRooms: createOperatingRoomEndpoints(transport),
+      bloodServices: createBloodServiceEndpoints(transport),
     },
   }
 }

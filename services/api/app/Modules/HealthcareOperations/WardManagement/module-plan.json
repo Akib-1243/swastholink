@@ -1,21 +1,24 @@
 {
   "domain": "HealthcareOperations",
   "module": "WardManagement",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "partial",
   "existingPhpFiles": [
     "Actions/CreateWard.php",
     "Controllers/WardController.php",
+    "Enums/WardStatus.php",
     "Models/Ward.php",
     "Policies/WardPolicy.php",
     "Queries/WardQuery.php",
     "Requests/StoreWardRequest.php",
+    "Requests/UpdateWardRequest.php",
     "Resources/WardResource.php"
   ],
-  "requiredBeforeActivation": [
-    "review implementation and migrations",
-    "define request and response contracts",
-    "enforce authorization and consent where applicable",
-    "register routes",
-    "integration and negative authorization tests"
+  "requiredBeforeActivation": [],
+  "servedOperations": [
+    "SL-API-896"
+  ],
+  "notes": [
+    "A ward is corrected until it is closed. A closed ward is final.",
+    "A ward belongs to a facility, and through it to the workspace that owns the facility."
   ]
 }

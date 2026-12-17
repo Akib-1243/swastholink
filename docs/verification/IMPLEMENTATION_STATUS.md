@@ -1,5 +1,23 @@
 # Product implementation and release status
 
+## HealthcareOperations, 19 December 2026
+
+The owner approved 43 state-change operations, SL-API-873 to SL-API-915, across 13 of the 18 HealthcareOperations modules. Those 43 are implemented, served and tested. The reads and creates that were not approved are not implemented, and no generic CRUD was inferred for them.
+
+The 13 served modules are outpatient visits, inpatient stays, admission requests, discharge summaries, patient transfers, queue tickets, beds, wards, nursing notes, emergency visits, critical-care stays, operating rooms with bookings, and blood services. One migration creates their 18 tables with UUID keys, foreign keys, indexes, uniqueness rules and PostgreSQL status check constraints. Fifteen status enums implement `App\Shared\Contracts\StepStatus` and accept only the states the migration allows. An illegal change is refused; a stale `version` is refused with HTTP 409.
+
+Every route requires an authenticated session and is scoped to the workspace, and where a record names a facility, patient record, encounter or inpatient stay, to that record as well. A provider acts only inside the workspaces their membership covers, a workspace manager acts on the whole workspace, and an outsider is refused; a record in another workspace is not found rather than reported as forbidden. The shared clinical services `FacilityScope`, `RecordScope` and `WorkspaceClinicalAccess` live in `services/api/app/Shared/Clinical`.
+
+Bed occupancy is held by an open `bed_assignments` row, so assigning a bed does not change the bed's condition; releasing it closes the assignment and moves the bed to `cleaning`. `closed` is a terminal bed state. Nursing-note amendments keep their parent through a nullable self-reference. Blood services follow the crossmatch once matched: matching reserves an available unit, issuing, transfusion and return use the crossmatch's own version, and returning a reserved or issued unit makes it available again.
+
+The 43 operations have 69 routes, all listed in the [contract](../api/API_CONTRACTS.md). The contracts package holds the resource types and status unions, the api-client holds 13 endpoint groups registered as `client.healthcareOperations`, and 17 client tests cover the URL, method, version and body of each group.
+
+Verification on the working tree: 173 HealthcareOperations PHP files linted with no failures, the product inventory 3 of 3, route and client parity 716 passed with 1286 assertions, contract schema parity and contract conformance passed, 39 api-client tests across 5 files including the 17 HealthcareOperations tests, 7 contracts tests across 2 files, no compiler errors in the contracts or api-client type checks, the documented contract parity 718 passed and 1 failed, the workspace type check 10 of 10, the native integration suite 31 of 31, and the HealthcareOperations journey suite 42 tests with 239 assertions.
+
+The single documented-contract failure is pre-existing and unrelated: `SL-API-590 GET api/v1/intelligence/ai-settings` is served by the Governance module while the contract expects Intelligence. The full Laravel suite has the same 55 failures as the baseline, confirmed by a JUnit comparison, with none introduced or fixed here.
+
+The migration was validated against SQLite in memory only. Applying it to the hosted PostgreSQL database was blocked because the application role may not read or write the `migrations` table, so it must be applied where that is permitted. The 13 modules stay `partial` in their module plans because each one's create operation was not among the approved state changes. Browser journeys, hosted PostgreSQL parity and independent clinical review are not established by this evidence. The rules are in the [domain document](../backend/domains/HealthcareOperations.md).
+
 ## AKIB and develop integration
 
 The integrated registry has 1,058 active business operations. Laravel registers 573 of them, leaving 485. The 111 unfinished modules are counted from their registered operations. This count measures route registration.

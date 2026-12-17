@@ -38,4 +38,5 @@ Route::prefix('api/v1')->group(function (): void {
     require __DIR__.'/modules/interoperability.php';
     require __DIR__.'/modules/shared-services.php';
     require __DIR__.'/modules/governance.php';
+    require __DIR__.'/modules/healthcare-operations.php';
 });

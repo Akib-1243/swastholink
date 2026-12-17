@@ -30,6 +30,7 @@ export * from "./types/communication"
 export * from "./types/clinical-safety"
 export * from "./types/governance"
 export * from "./types/intelligence"
+export * from "./types/healthcare-operations"
 export * from "./generated/openapi"
 
 export type { MessageThread } from "./types/communication"

@@ -1,22 +1,33 @@
 {
   "domain": "HealthcareOperations",
   "module": "OperatingRoomManagement",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "partial",
   "existingPhpFiles": [
     "Actions/CreateOperatingRoom.php",
     "Controllers/OperatingRoomController.php",
+    "Enums/OperatingRoomStatus.php",
+    "Enums/OperationBookingStatus.php",
     "Models/OperatingRoom.php",
     "Models/OperationBooking.php",
     "Policies/OperatingRoomPolicy.php",
     "Queries/OperatingRoomQuery.php",
     "Requests/StoreOperatingRoomRequest.php",
-    "Resources/OperatingRoomResource.php"
+    "Requests/UpdateOperatingRoomRequest.php",
+    "Resources/OperatingRoomResource.php",
+    "Resources/OperationBookingResource.php"
   ],
-  "requiredBeforeActivation": [
-    "review implementation and migrations",
-    "define request and response contracts",
-    "enforce authorization and consent where applicable",
-    "register routes",
-    "integration and negative authorization tests"
+  "requiredBeforeActivation": [],
+  "servedOperations": [
+    "SL-API-901",
+    "SL-API-902",
+    "SL-API-903",
+    "SL-API-904",
+    "SL-API-905",
+    "SL-API-906"
+  ],
+  "notes": [
+    "A room is opened, described and changed until it is closed.",
+    "A booking is requested, confirmed, begun, and then finished or does not go ahead.",
+    "A room belongs to a facility, and through it to the workspace that owns the facility."
   ]
 }

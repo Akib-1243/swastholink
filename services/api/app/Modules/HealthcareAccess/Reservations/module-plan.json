@@ -1,15 +1,17 @@
 {
   "domain": "HealthcareAccess",
   "module": "Reservations",
-  "publicApiStatus": "served",
+  "publicApiStatus": "partial",
   "existingPhpFiles": [
     "Actions/ChangeReservationStatus.php",
+    "Actions/CreateReservation.php",
     "Controllers/ReservationController.php",
     "Enums/ReservationStatus.php",
     "Models/Reservation.php",
     "Policies/ReservationPolicy.php",
     "Queries/ReservationQuery.php",
     "Requests/ChangeReservationStatusRequest.php",
+    "Requests/StoreReservationRequest.php",
     "Resources/ReservationResource.php"
   ],
   "requiredBeforeActivation": [

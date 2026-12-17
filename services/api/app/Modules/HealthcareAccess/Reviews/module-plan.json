@@ -1,9 +1,11 @@
 {
   "domain": "HealthcareAccess",
   "module": "Reviews",
-  "publicApiStatus": "served",
+  "publicApiStatus": "partial",
   "existingPhpFiles": [
+    "Actions/CreateReview.php",
     "Actions/DecideReviewReport.php",
+    "Actions/ReportReview.php",
     "Controllers/ReviewController.php",
     "Enums/ModerationStatus.php",
     "Enums/ReviewReportStatus.php",
@@ -12,6 +14,8 @@
     "Policies/ReviewPolicy.php",
     "Queries/ReviewQuery.php",
     "Requests/DecideReviewReportRequest.php",
+    "Requests/ReportReviewRequest.php",
+    "Requests/StoreReviewRequest.php",
     "Resources/ReviewResource.php"
   ],
   "requiredBeforeActivation": [

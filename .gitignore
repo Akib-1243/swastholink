@@ -30,6 +30,7 @@ test-results/
 
 
 .puku-cli/
+.puku/
 /system-design/
 *.log
 .phpunit.result.cache

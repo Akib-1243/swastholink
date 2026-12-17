@@ -60,7 +60,7 @@ describe("governance endpoints", () => {
     const seen: string[] = []
     const client = createClient({
       baseUrl: "https://example.test",
-      fetcher: async (url, init) => {
+      fetcher: async (url) => {
         seen.push(String(url))
 
         return Response.json({ id: EVENT_ID, version: 2, status: "in_review" })

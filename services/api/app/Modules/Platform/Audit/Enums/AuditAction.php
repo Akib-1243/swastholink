@@ -253,6 +253,49 @@ enum AuditAction: string
     case AiWorkflowRetire = 'ai.workflow.retire';
     case AiKnowledgeApprove = 'ai.knowledge.approve';
     case AiKnowledgeRetire = 'ai.knowledge.retire';
+    case OutpatientVisitStart = 'outpatient_visit.start';
+    case OutpatientVisitComplete = 'outpatient_visit.complete';
+    case OutpatientVisitCancel = 'outpatient_visit.cancel';
+    case InpatientStayDischarge = 'inpatient_stay.discharge';
+    case InpatientStayCancel = 'inpatient_stay.cancel';
+    case AdmissionRequestApprove = 'admission_request.approve';
+    case AdmissionRequestDecline = 'admission_request.decline';
+    case AdmissionRequestAdmit = 'admission_request.admit';
+    case AdmissionRequestCancel = 'admission_request.cancel';
+    case DischargeSummaryUpdate = 'discharge_summary.update';
+    case DischargeSummaryApprove = 'discharge_summary.approve';
+    case PatientTransferAccept = 'patient_transfer.accept';
+    case PatientTransferDecline = 'patient_transfer.decline';
+    case PatientTransferComplete = 'patient_transfer.complete';
+    case PatientTransferCancel = 'patient_transfer.cancel';
+    case QueueTicketCall = 'queue_ticket.call';
+    case QueueTicketStart = 'queue_ticket.start';
+    case QueueTicketComplete = 'queue_ticket.complete';
+    case QueueTicketSkip = 'queue_ticket.skip';
+    case QueueTicketCancel = 'queue_ticket.cancel';
+    case BedUpdate = 'bed.update';
+    case BedAssign = 'bed.assign';
+    case BedRelease = 'bed.release';
+    case WardUpdate = 'ward.update';
+    case NursingNoteAmend = 'nursing_note.amend';
+    case EmergencyVisitStart = 'emergency_visit.start';
+    case EmergencyVisitComplete = 'emergency_visit.complete';
+    case CriticalCareStayEnd = 'critical_care_stay.end';
+    case OperatingRoomCreate = 'operating_room.create';
+    case OperatingRoomUpdate = 'operating_room.update';
+    case OperationBookingConfirm = 'operation_booking.confirm';
+    case OperationBookingStart = 'operation_booking.start';
+    case OperationBookingComplete = 'operation_booking.complete';
+    case OperationBookingCancel = 'operation_booking.cancel';
+    case BloodUnitCreate = 'blood_unit.create';
+    case BloodUnitRelease = 'blood_unit.release';
+    case BloodUnitDiscard = 'blood_unit.discard';
+    case BloodRequestMatch = 'blood_request.match';
+    case BloodRequestIssue = 'blood_request.issue';
+    case BloodRequestComplete = 'blood_request.complete';
+    case BloodRequestCancel = 'blood_request.cancel';
+    case BloodCrossmatchTransfuse = 'blood_crossmatch.transfuse';
+    case BloodCrossmatchReturn = 'blood_crossmatch.return';
 
     public function target(): string
     {
@@ -347,6 +390,27 @@ enum AuditAction: string
             self::AiTaskAccept, self::AiTaskReject, self::AiTaskComplete => 'ai_task',
             self::AiWorkflowApprove, self::AiWorkflowRetire => 'ai_workflow_definition',
             self::AiKnowledgeApprove, self::AiKnowledgeRetire => 'knowledge_source',
+            self::OutpatientVisitStart, self::OutpatientVisitComplete, self::OutpatientVisitCancel => 'outpatient_visit',
+            self::InpatientStayDischarge, self::InpatientStayCancel => 'inpatient_stay',
+            self::AdmissionRequestApprove, self::AdmissionRequestDecline,
+            self::AdmissionRequestAdmit, self::AdmissionRequestCancel => 'admission_request',
+            self::DischargeSummaryUpdate, self::DischargeSummaryApprove => 'discharge_summary',
+            self::PatientTransferAccept, self::PatientTransferDecline,
+            self::PatientTransferComplete, self::PatientTransferCancel => 'patient_transfer',
+            self::QueueTicketCall, self::QueueTicketStart, self::QueueTicketComplete,
+            self::QueueTicketSkip, self::QueueTicketCancel => 'queue_ticket',
+            self::BedUpdate, self::BedAssign, self::BedRelease => 'bed',
+            self::WardUpdate => 'ward',
+            self::NursingNoteAmend => 'nursing_note',
+            self::EmergencyVisitStart, self::EmergencyVisitComplete => 'emergency_visit',
+            self::CriticalCareStayEnd => 'critical_care_stay',
+            self::OperatingRoomCreate, self::OperatingRoomUpdate => 'operating_room',
+            self::OperationBookingConfirm, self::OperationBookingStart,
+            self::OperationBookingComplete, self::OperationBookingCancel => 'operation_booking',
+            self::BloodUnitCreate, self::BloodUnitRelease, self::BloodUnitDiscard => 'blood_unit',
+            self::BloodRequestMatch, self::BloodRequestIssue,
+            self::BloodRequestComplete, self::BloodRequestCancel => 'blood_request',
+            self::BloodCrossmatchTransfuse, self::BloodCrossmatchReturn => 'blood_crossmatch',
             default => 'user',
         };
     }
