@@ -63,3 +63,30 @@ export interface Payment {
   readonly status: PaymentStatus
   readonly createdAt: string | null
 }
+
+/**
+ * Money owed. A receivable is not stored: it is an issued invoice minus what
+ * has been paid against it, so it can never disagree with the invoice.
+ */
+export interface Receivable {
+  readonly id: string
+  readonly invoiceId: string
+  readonly invoiceNumber: string
+  readonly currency: string
+  readonly totalMinor: number
+  readonly amountPaidMinor: number
+  readonly amountDueMinor: number
+  readonly status: ReceivableStatus
+  readonly issuedAt: string | null
+  readonly dueAt: string | null
+}
+
+/** Where a receivable stands. A void invoice owes nothing. */
+export const receivableStatuses = [
+  "outstanding",
+  "partially_paid",
+  "settled",
+  "void",
+] as const
+
+export type ReceivableStatus = (typeof receivableStatuses)[number]

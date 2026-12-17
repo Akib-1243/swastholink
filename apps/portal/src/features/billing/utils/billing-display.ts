@@ -54,6 +54,22 @@ export function paymentStatusLabel(status: string): string {
   }
 }
 
+/** The plain-language state of a receivable, which is money owed. */
+export function receivableStatusLabel(status: string): string {
+  switch (status) {
+    case "outstanding":
+      return "Awaiting payment"
+    case "partially_paid":
+      return "Part paid"
+    case "settled":
+      return "Paid"
+    case "void":
+      return "Cancelled"
+    default:
+      return "Awaiting payment"
+  }
+}
+
 /** When the invoice was issued, in the patient's own timezone. */
 export function invoiceDate(value: string | null): string {
   if (!value) {

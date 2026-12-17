@@ -8,6 +8,7 @@ import type { Transport, TransportRequestOptions } from "../../transport/fetch"
 const BILLING_PATH = "/api/v1/finance/billing"
 const INVOICING_PATH = "/api/v1/finance/invoicing"
 const PAYMENTS_PATH = "/api/v1/finance/payments"
+const RECEIVABLES_PATH = "/api/v1/finance/receivables"
 
 export function createFinanceEndpoints(transport: Transport) {
   return {
@@ -122,6 +123,31 @@ export function createFinanceEndpoints(transport: Transport) {
         ...options,
         body: payload,
       })
+    },
+
+    /**
+     * The money the patient owes. A receivable is not stored: it is an
+     * issued invoice minus what has been paid against it.
+     */
+    listReceivables<T = unknown>(
+      params: PagePaginationParams = {},
+      options: Omit<TransportRequestOptions<T>, "query"> = {}
+    ): Promise<T> {
+      return transport.get<T>(RECEIVABLES_PATH, {
+        ...options,
+        query: { ...params, perPage: clampPageSize(params.perPage) },
+      })
+    },
+
+    getReceivable<T = unknown>(
+      id: string,
+      options: TransportRequestOptions<T> = {}
+    ): Promise<T> {
+      const safeId = assertIdentifier(id)
+      return transport.get<T>(
+        `${RECEIVABLES_PATH}/${encodeURIComponent(safeId)}`,
+        options
+      )
     },
   }
 }

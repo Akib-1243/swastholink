@@ -1674,5 +1674,22 @@
     "candidate_read_operations": ["SL-API-724", "SL-API-725"],
     "binding_status": "REVIEW_REQUIRED",
     "field_status": "SOURCE_CANDIDATE_ONLY"
+  },
+  {
+    "id": "SL-PG-PORTAL-096",
+    "app": "portal",
+    "route": "/billing/receivables",
+    "public_path": "/portal/billing/receivables",
+    "access": "Patient / delegated scope",
+    "file": "apps/portal/src/app/(patient)/billing/receivables/page.tsx",
+    "source_spec_found": true,
+    "sections": "Application shell, breadcrumb, feature-specific list/detail or settings panel, action area.",
+    "fields_actions": "Read or update allowlisted fields; confirm consequential action.",
+    "integration": "Owning module from route registry; finalize exact operation mapping before coding.",
+    "acceptance": "authorized navigation and action succeed with real API data; denied, empty, loading, validation, conflict and failure states verified; keyboard/mobile access; audit consequential writes.",
+    "explicit_text_matches": [],
+    "candidate_read_operations": ["SL-API-478", "SL-API-479"],
+    "binding_status": "REVIEW_REQUIRED",
+    "field_status": "SOURCE_CANDIDATE_ONLY"
   }
 ]

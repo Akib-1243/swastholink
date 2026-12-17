@@ -2,7 +2,7 @@
 
 | Gap                              | Required completion                                                                                                                             |
 | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| 466 page records                 | Exact field, validation, state transition, permission and approved API bindings; candidate matches are not bindings.                            |
+| 467 page records                 | Exact field, validation, state transition, permission and approved API bindings; candidate matches are not bindings.                            |
 | 768 active registry operations | Approve concrete request/response schemas, statuses, authorization and examples. Inventory OpenAPI deliberately has no release success schemas. |
 | 277 registered tables            | Reconcile actual migrations, constraints, FK, indexes, state enums and precision; execute and test migrations in isolated DB.                   |
 | 213 modules with active operations | Confirm domain ownership, actual code, integration and tests.                      |
@@ -11,9 +11,9 @@
 | Compliance                       | Qualified legal and clinical review; no verified compliance.                                                                                    |
 | Historical structure             | Reconcile candidate paths against actual repository; no source code supplied.                                                                   |
 
-Page records with nonempty literal read suggestions: 200/465. Explicit endpoint strings matched in integration prose: 2/465 (text matches only). All 465 require binding review, including pages that may be static. No fabricated field-level completion.
+Page records with nonempty literal read suggestions: 200/466. Explicit endpoint strings matched in integration prose: 2/466 (text matches only). All 466 require binding review, including pages that may be static. No fabricated field-level completion.
 
-Of the 768 active registry operations, 326 are served by a live route and 442 remain. Of the 213 modules that still have active operations, 71 serve every operation they define and 142 remain. The registry also lists 14 operations as replaced: they were never built, do the same job as another operation, and must not be built again, so they are counted as retired rather than as work left.
+Of the 768 active registry operations, 327 are served by a live route and 441 remain. Of the 213 modules that still have active operations, 72 serve every operation they define and 141 remain. The registry also lists 14 operations as replaced: they were never built, do the same job as another operation, and must not be built again, so they are counted as retired rather than as work left.
 
 ## Patient portal phases 1 to 11, 17 December 2026
 
@@ -28,4 +28,4 @@ The patient portal phases are built and verified on the local workspace. The gap
 | Deployed AI | The AI path is local and synthetic. Deployed environments stay disabled, no external model is connected, and the OpenRouter qualification is outstanding. |
 | Release deployment | No hosted deployment, staging migration or rollback rehearsal is recorded for these phases. |
 
-The gap counts in the first table follow the registry as it stands. The 466 page records include the portal's new share index and support request pages, and the 330 Laravel operations include the phase 9 routes, the privacy account routes, and the invitation and department read-one routes.
+The gap counts in the first table follow the registry as it stands. The 467 page records include the portal's new share index and support request pages, and the 331 Laravel operations include the phase 9 routes, the privacy account routes, the invitation and department read-one routes, and the receivables reads.

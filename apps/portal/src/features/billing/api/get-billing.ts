@@ -4,6 +4,7 @@ import type {
   Invoice,
   OffsetPage,
   Payment,
+  Receivable,
 } from "@swastholink/contracts"
 import { createServerApiClient } from "@/lib/api/server"
 import { INVOICES_PER_PAGE } from "../utils/billing-display"
@@ -22,6 +23,10 @@ export type InvoiceResult =
 
 export type PaymentsResult =
   | { readonly status: "ok"; readonly result: OffsetPage<Payment> }
+  | { readonly status: "error" }
+
+export type ReceivablesResult =
+  | { readonly status: "ok"; readonly result: OffsetPage<Receivable> }
   | { readonly status: "error" }
 
 /** The signed-in patient's own billing accounts. */
@@ -76,6 +81,28 @@ export async function getPayments(params: {
   try {
     const client = await createServerApiClient()
     const result = await client.finance.listPayments<OffsetPage<Payment>>({
+      page: params.page,
+      perPage: INVOICES_PER_PAGE,
+    })
+    return { status: "ok", result }
+  } catch {
+    return { status: "error" }
+  }
+}
+
+/**
+ * The money the signed-in patient owes. The server derives it from the
+ * invoices and their payments, so a receivable can never disagree with the
+ * invoice it comes from.
+ */
+export async function getReceivables(params: {
+  page: number
+}): Promise<ReceivablesResult> {
+  try {
+    const client = await createServerApiClient()
+    const result = await client.finance.listReceivables<
+      OffsetPage<Receivable>
+    >({
       page: params.page,
       perPage: INVOICES_PER_PAGE,
     })

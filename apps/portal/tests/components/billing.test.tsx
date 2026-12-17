@@ -1,12 +1,18 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { cleanup, render, screen } from "@testing-library/react"
 import { afterEach, expect, it, vi } from "vitest"
-import { InvoiceDetail, InvoiceList, PaymentList } from "@/features/billing"
+import {
+  InvoiceDetail,
+  InvoiceList,
+  PaymentList,
+  ReceivableList,
+} from "@/features/billing"
 
 const api = vi.hoisted(() => ({
   listInvoices: vi.fn(),
   getInvoice: vi.fn(),
   listPayments: vi.fn(),
+  listReceivables: vi.fn(),
 }))
 vi.mock("server-only", () => ({}))
 vi.mock("next/navigation", () => ({
@@ -18,6 +24,7 @@ vi.mock("@/lib/api/server", () => ({
       listInvoices: api.listInvoices,
       getInvoice: api.getInvoice,
       listPayments: api.listPayments,
+      listReceivables: api.listReceivables,
     },
   }),
 }))
@@ -63,6 +70,22 @@ function payment(overrides: Record<string, unknown> = {}) {
 
 function page(data: unknown[]) {
   return { data, meta: { page: 1, perPage: 20, total: data.length } }
+}
+
+function receivable(overrides: Record<string, unknown> = {}) {
+  return {
+    id: "invoice-1",
+    invoiceId: "invoice-1",
+    invoiceNumber: "INV-001",
+    currency: "BDT",
+    totalMinor: 500000,
+    amountPaidMinor: 0,
+    amountDueMinor: 500000,
+    status: "outstanding",
+    issuedAt: "2026-01-10T08:00:00Z",
+    dueAt: "2026-01-24T08:00:00Z",
+    ...overrides,
+  }
 }
 
 const show = async (element: React.ReactElement) =>
@@ -190,4 +213,58 @@ it("reports a failed load of the payments", async () => {
 
   expect(screen.getByRole("alert")).toBeTruthy()
   expect(screen.getByText("Your payments could not be loaded")).toBeTruthy()
+})
+
+it("lists the money the patient owes", async () => {
+  api.listReceivables.mockResolvedValue(page([receivable()]))
+
+  await show(await ReceivableList({ page: 1 }))
+
+  expect(api.listReceivables).toHaveBeenCalledWith({ page: 1, perPage: 20 })
+  expect(screen.getByText("INV-001")).toBeTruthy()
+  expect(screen.getByText("Awaiting payment")).toBeTruthy()
+})
+
+it("shows how much of a receivable is still owed", async () => {
+  api.listReceivables.mockResolvedValue(
+    page([receivable({ amountPaidMinor: 200000, amountDueMinor: 300000 })])
+  )
+
+  await show(await ReceivableList({ page: 1 }))
+
+  expect(screen.getByText(/3,000\.00/)).toBeTruthy()
+  expect(screen.getByText(/5,000\.00/)).toBeTruthy()
+})
+
+it("says a paid receivable is settled", async () => {
+  api.listReceivables.mockResolvedValue(
+    page([
+      receivable({
+        amountPaidMinor: 500000,
+        amountDueMinor: 0,
+        status: "settled",
+      }),
+    ])
+  )
+
+  await show(await ReceivableList({ page: 1 }))
+
+  expect(screen.getByText("Paid")).toBeTruthy()
+})
+
+it("says there is nothing owed", async () => {
+  api.listReceivables.mockResolvedValue(page([]))
+
+  await show(await ReceivableList({ page: 1 }))
+
+  expect(screen.getByText("You owe nothing")).toBeTruthy()
+})
+
+it("reports a failed load of the receivables", async () => {
+  api.listReceivables.mockRejectedValue(new Error("unavailable"))
+
+  await show(await ReceivableList({ page: 1 }))
+
+  expect(screen.getByRole("alert")).toBeTruthy()
+  expect(screen.getByText("Your balance could not be loaded")).toBeTruthy()
 })

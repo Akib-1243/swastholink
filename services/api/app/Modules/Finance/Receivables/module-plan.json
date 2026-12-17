@@ -1,0 +1,19 @@
+{
+  "domain": "Finance",
+  "module": "Receivables",
+  "publicApiStatus": "served",
+  "existingPhpFiles": [
+    "Controllers/ReceivablesController.php",
+    "Resources/ReceivableResource.php",
+    "Services/ReceivablesService.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ],
+  "servedRouteCount": 2,
+  "notes": "A receivable is not stored. The database design records that a stored copy could disagree with the invoice, so the money owed is always derived: the invoice total minus what has been paid against it. Creating a receivable is not served here; a new debt arises from issuing an invoice, which the Invoicing module serves."
+}

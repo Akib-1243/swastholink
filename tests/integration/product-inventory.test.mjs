@@ -46,7 +46,7 @@ test("every page file is registered and none is lost", () => {
     )
     assert.ok(built.length >= count, `${app} lost pages: ${built.length}`)
   }
-  assert.equal(registered, 466)
+  assert.equal(registered, 467)
 })
 
 test("modules, operations and tables match the v1.0 registers", () => {

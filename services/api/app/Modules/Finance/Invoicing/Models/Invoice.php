@@ -60,4 +60,37 @@ final class Invoice extends Model
     {
         return max(0, $this->total_minor - $this->amount_paid_minor);
     }
+
+    /**
+     * Where the receivable on this invoice stands.
+     *
+     * A void invoice owes nothing, an invoice that is fully paid is settled,
+     * and a part-paid invoice is still outstanding.
+     */
+    public function receivableStatus(): string
+    {
+        if (in_array($this->status, ['void', 'voided'], true)) {
+            return 'void';
+        }
+        if ($this->amountDueMinor() === 0) {
+            return 'settled';
+        }
+        return $this->amount_paid_minor > 0 ? 'partially_paid' : 'outstanding';
+    }
+
+    /**
+     * What the receivable on this invoice is worth.
+     *
+     * A void invoice has been cancelled, so it owes nothing however much was
+     * charged on it. This differs from the invoice's own amount due, which is
+     * what the patient is billed.
+     */
+    public function receivableAmountDueMinor(): int
+    {
+        if (in_array($this->status, ['void', 'voided'], true)) {
+            return 0;
+        }
+
+        return $this->amountDueMinor();
+    }
 }

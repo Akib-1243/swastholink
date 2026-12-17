@@ -1099,6 +1099,8 @@ Every `/api/v1` operation that Laravel registers now, except the health check: 3
 | GET    | `/api/v1/finance/payments`                                       | Signed-in, active patient                                                          | No              |
 | POST   | `/api/v1/finance/payments/intents`                               | Signed-in, active patient                                                          | No              |
 | GET    | `/api/v1/finance/payments/{id}`                                  | Signed-in, active patient                                                          | No              |
+| GET    | `/api/v1/finance/receivables`                                    | Signed-in, active patient                                                          | No              |
+| GET    | `/api/v1/finance/receivables/{id}`                               | Signed-in, active patient                                                          | No              |
 | GET    | `/api/v1/governance/ai-governance`                               | Signed-in, active account                                                          | No              |
 | POST   | `/api/v1/governance/ai-governance`                               | Signed-in, active account                                                          | No              |
 | GET    | `/api/v1/governance/ai-governance/{id}`                          | Signed-in, active account                                                          | No              |

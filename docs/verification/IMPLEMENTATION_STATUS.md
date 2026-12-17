@@ -73,6 +73,21 @@ Laravel tests cover a manager reading an invitation, the digest fields staying a
 The Laravel suite passed with 1182 tests, 41 skipped and 7282 assertions. The workspace tests, typecheck, lint and build all passed. This evidence is local: it does not establish hosted PostgreSQL parity, hosted browser behaviour, deployment or rollback rehearsal, or independent security review.
 
 
+## Receivables, 18 December 2026
+
+`GET /api/v1/finance/receivables` and `GET /api/v1/finance/receivables/{id}` (SL-API-478, SL-API-479) serve the money the signed-in patient owes.
+
+A receivable is not stored. The database design records that a stored copy could disagree with the invoice, so the amount owed is always derived: the invoice total minus what has been paid against it. A void invoice owes nothing however much was charged on it, a fully paid invoice is settled, and a part-paid invoice still owes the remainder. The invoice's own amount due is unchanged, because that is what the patient is billed; the receivable adds the rule that a cancelled invoice owes nothing.
+
+The registry also defines a create operation for that module. It is not served, because the same design says a new debt arises by issuing a draft invoice with its due date, which the Invoicing module already serves. No receivable table was created, and a test asserts that one does not exist.
+
+The patient reads the result in the portal at `/billing/receivables`, which lists what is owed with the invoice it comes from. The provider workspace finance pages remain placeholders: those pages are scoped to a workspace, while the receivables are scoped to the signed-in patient, so wiring them together would have shown a provider their own account's balance rather than the workspace's.
+
+Laravel tests cover a patient listing what they owe, reading one receivable, a part-paid invoice, a fully paid invoice, a void invoice, the absence of a stored table, another patient being refused, an account with no patient profile, and a signed-out visitor. The portal tests cover the list, the amounts shown, the settled state, the empty state and the failure state.
+
+The Laravel suite passed with 1195 tests, 41 skipped and 7402 assertions. The workspace tests, typecheck, lint and build all passed. This evidence is local: it does not establish hosted PostgreSQL parity, hosted browser behaviour, deployment or rollback rehearsal, or independent security review.
+
+
 ## Patient profile, profile photo and health overview, 17 December 2026
 
 The portal profile page saves name, date of birth and administrative gender through the versioned patient API. Laravel restricts the update to the profile owner and refuses stale saves. The dashboard and health overview show scoped counts and link to the working record pages. A limited section is labelled as such.

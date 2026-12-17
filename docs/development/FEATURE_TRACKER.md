@@ -21,13 +21,13 @@ Nothing is marked Done yet.
 
 | Area                                | Now | Full v1.0 | Left |
 | ----------------------------------- | --- | --------- | ---- |
-| Business API operations served      | 326 | 768       | 442  |
-| Modules with every operation served | 71  | 213       | 142  |
-| Page files that exist               | 466 | 466       | 0    |
-| Pages connected to real data        | 137 | 465       | 328  |
+| Business API operations served      | 327 | 768       | 441  |
+| Modules with every operation served | 72  | 213       | 141  |
+| Page files that exist               | 467 | 467       | 0    |
+| Pages connected to real data        | 138 | 466       | 328  |
 | AI service operations enabled       | 0   | 18        | 18   |
 
-Some pages are static or only link to others, so not all 466 need real data. `Platform/Participation` and `Platform/Security` have no active operation of their own. The 326 served operations count every distinct method and path Laravel registers under `/api/v1` that the registry names, and matches the 330 rows of the documented account API contract plus the health check. The 768 active operations are the registry total of 782 less the 14 that the route registry lists as replaced: those were never built, do the same job as another operation, and must not be built again.
+Some pages are static or only link to others, so not all 467 need real data. `Platform/Participation` and `Platform/Security` have no active operation of their own. The 327 served operations count every distinct method and path Laravel registers under `/api/v1` that the registry names, and matches the 331 rows of the documented account API contract plus the health check. The 768 active operations are the registry total of 782 less the 14 that the route registry lists as replaced: those were never built, do the same job as another operation, and must not be built again.
 
 ### Pages by app
 
@@ -422,13 +422,13 @@ Local update on 2026-12-17. The table below counts registered routes with synthe
 | 128    | Service Pricing          | `Finance` | 0/4 | Not started | 39          |
 | 129    | Estimates                | `Finance` | 0/3 | Not started | 128         |
 | 130    | Charges                  | `Finance` | 0/3 | Not started | 128         |
-| 131    | Billing                  | `Finance` | 0/3 | Not started | 130         |
-| 132    | Invoicing                | `Finance` | 0/3 | Not started | 131         |
+| 131    | Billing                  | `Finance` | 3/3 | Done         | 130         |
+| 132    | Invoicing                | `Finance` | 3/3 | Done         | 131         |
 | 133    | Ledgers                  | `Finance` | 0/2 | Not started | -           |
 | 134    | Accounting               | `Finance` | 0/3 | Not started | 133         |
-| 135    | Payments                 | `Finance` | 0/3 | Not started | 132, 133    |
+| 135    | Payments                 | `Finance` | 3/3 | Done         | 132, 133    |
 | 136    | Refunds                  | `Finance` | 0/4 | Not started | 135         |
-| 137    | Receivables              | `Finance` | 0/3 | Not started | 132         |
+| 137    | Receivables              | `Finance` | 2/3 | Partly      | 132         |
 | 138    | Insurance                | `Finance` | 0/3 | Not started | -           |
 | 139    | Coverage                 | `Finance` | 0/4 | Not started | 138         |
 | 140    | Claims                   | `Finance` | 0/5 | Not started | 139, 132    |
@@ -439,6 +439,8 @@ Local update on 2026-12-17. The table below counts registered routes with synthe
 | 145    | Settlements              | `Finance` | 0/3 | Not started | 135         |
 | 146    | Financial Reconciliation | `Finance` | 0/2 | Not started | 145         |
 | 147    | Financial Reporting      | `Finance` | 0/2 | Not started | 134         |
+
+Receivables is partly served. The two reads are served because the database design settles the contract: a receivable is money owed, read from `invoices` and `payments`, because a stored copy could disagree with the invoice. The create operation is not served, because the same design says a new debt arises by issuing a draft invoice, which the Invoicing module already serves. No receivable table was created.
 
 ### Healthcare marketplace
 
