@@ -1,5 +1,19 @@
 # Product implementation and release status
 
+## ClinicalDecisionSupport state changes, 18 December 2026
+
+Implemented the two owner-approved state-change operations for `Clinical/ClinicalDecisionSupport` (`SL-API-857` `POST /api/v1/clinical/clinical-decision-support/{id}/accept` and `SL-API-858` `POST /api/v1/clinical/clinical-decision-support/{id}/reject`) while leaving the `GET` list/read surfaces on `FictionalAssistantController` pending contract review.
+
+- Added migration `2026_12_19_000004_create_clinical_decision_reviews_table` (`clinical_decision_reviews`, `SL-DB-050`) with PostgreSQL status, source (`num_nonnulls(ai_request_id, rule_key) = 1`), and review-completion check constraints, applied cleanly against local Docker PostgreSQL 17.
+- Implemented `ClinicalDecisionReviewStatus` (`StepStatus`), `ClinicalDecisionReview` (`HasSteps` optimistic locking), `AcceptClinicalDecisionReviewRequest` (optional `decisionReason`), `RejectClinicalDecisionReviewRequest` (required `decisionReason`), `ClinicalDecisionReviewQuery` (verified workspace clinicians only via `ProviderAccess`), `ClinicalDecisionReviewPolicy` (`ConsentEvaluationService::mayWrite`), `ClinicalDecisionReviewResource`, `ClinicalDecisionReviewController`, and `AuditAction` entries (`clinical.decision_review.accept`, `clinical.decision_review.reject`).
+- Added TypeScript contracts in `packages/contracts`, typed endpoints `client.clinical.decisionSupport.{accept, reject}` and unit tests in `packages/api-client`, and updated `docs/api/API_CONTRACTS.md`.
+
+Verification on the local workspace:
+- PostgreSQL 17 migration (`docker compose exec -T api php artisan migrate --no-interaction`): `2026_12_19_000004_create_clinical_decision_reviews_table` **DONE**.
+- Laravel PHPUnit (`ClinicalDecisionSupportTest`, `AuditActionTest`, `DocumentedContractParityTest`, `RouteClientParityTest`): **1,448 passed, 0 failed** (3,104 assertions).
+- `@swastholink/contracts` & `@swastholink/api-client`: **48 tests passed** (`7 + 41`), `typecheck` and `lint` passed.
+- `pnpm test:native`: **31 passed**.
+
 ## Phase 0 baseline reconciliation, 18 December 2026
 
 A live recount of `php artisan route:list` against `docs/api/registry/business-operations.json` (excluding 14 `REPLACED` entries) shows **712 of 1,058** active business operations served (**119 of 213** modules with every active operation served; `Platform`, `Privacy`, `PersonalHealth`, `MedicationManagement`, and `Intelligence` at 100% active route registration).

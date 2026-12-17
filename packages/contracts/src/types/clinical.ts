@@ -305,3 +305,30 @@ export interface HealthMonitoringPlanDetails {
   readonly plan: PortalHealthMonitoringPlan
   readonly measurements: readonly PortalHealthMeasurement[]
 }
+
+export type ClinicalDecisionReviewStatus = "open" | "accepted" | "rejected"
+
+export interface ClinicalDecisionReview {
+  readonly id: string
+  readonly version: number
+  readonly recordId: string
+  readonly aiRequestId: string | null
+  readonly ruleKey: string | null
+  readonly recommendation: string
+  readonly status: ClinicalDecisionReviewStatus
+  readonly reviewerId: number | null
+  readonly reviewedAt: string | null
+  readonly decisionReason: string | null
+  readonly createdAt: string | null
+  readonly updatedAt: string | null
+}
+
+export interface AcceptClinicalDecisionReviewInput {
+  readonly version: number
+  readonly decisionReason?: string | null
+}
+
+export interface RejectClinicalDecisionReviewInput {
+  readonly version: number
+  readonly decisionReason: string
+}

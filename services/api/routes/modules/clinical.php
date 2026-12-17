@@ -2,6 +2,7 @@
 
 use App\Modules\Clinical\Allergies\Controllers\AllergyController;
 use App\Modules\Clinical\CarePlans\Controllers\CarePlanController;
+use App\Modules\Clinical\ClinicalDecisionSupport\Controllers\ClinicalDecisionReviewController;
 use App\Modules\Clinical\ClinicalNotes\Controllers\ClinicalNoteController;
 use App\Modules\Clinical\Conditions\Controllers\ConditionController;
 use App\Modules\Clinical\Diagnoses\Controllers\DiagnosisController;
@@ -77,5 +78,8 @@ Route::middleware(['auth:web', 'account.active', 'throttle:api'])->whereUuid('id
         Route::post('/referrals/{id}/decline', [ReferralController::class, 'decline'])->middleware('transactional');
         Route::post('/referrals/{id}/complete', [ReferralController::class, 'complete'])->middleware('transactional');
         Route::post('/referrals/{id}/cancel', [ReferralController::class, 'cancel'])->middleware('transactional');
+
+        Route::post('/clinical-decision-support/{id}/accept', [ClinicalDecisionReviewController::class, 'accept'])->middleware('transactional');
+        Route::post('/clinical-decision-support/{id}/reject', [ClinicalDecisionReviewController::class, 'reject'])->middleware('transactional');
     });
 });

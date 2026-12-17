@@ -111,6 +111,8 @@ enum AuditAction: string
     case ClinicalReferralDecline = 'clinical.referral.decline';
     case ClinicalReferralComplete = 'clinical.referral.complete';
     case ClinicalReferralCancel = 'clinical.referral.cancel';
+    case ClinicalDecisionReviewAccept = 'clinical.decision_review.accept';
+    case ClinicalDecisionReviewReject = 'clinical.decision_review.reject';
     case HealthPassportGenerate = 'health.passport.generate';
     case AiFeedback = 'ai.feedback.create';
     case AiWorkflow = 'ai.workflow.run';
@@ -306,6 +308,7 @@ enum AuditAction: string
             self::OnboardingPatient, self::PatientCreate, self::PatientUpdate, self::PatientPhotoRead, self::PatientPhotoUpdate, self::PatientPhotoRemove, self::HealthPassportGenerate => 'patient',
             self::ConnectionRequest, self::ConnectionAccept, self::ConnectionReject, self::ConnectionEnd => 'patient_connection',
             self::ConsentRequest, self::ConsentGrant, self::ConsentDeny, self::ConsentRevoke => 'consent',
+            self::ClinicalDecisionReviewAccept, self::ClinicalDecisionReviewReject => 'clinical_decision_review',
             self::DataSubjectRequestSubmitted, self::DataSubjectRequestComplete, self::DataSubjectRequestRefuse => 'data_subject_request',
             self::AiFeedback, self::AiWorkflow => 'ai_workflow',
             self::AiReview => 'ai_governance_review',
