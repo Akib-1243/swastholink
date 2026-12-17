@@ -200,7 +200,7 @@ return new class extends Migration
             $table->foreignUuid('nurse_id')->constrained('professionals')->restrictOnDelete();
             $table->string('shift', 16);
             $table->text('body');
-            $table->foreignUuid('amends_note_id')->nullable()->constrained('nursing_notes')->restrictOnDelete();
+            $table->uuid('amends_note_id')->nullable();
             $table->unsignedInteger('version')->default(1);
             $table->timestamps();
             // A record may hold the original note and the notes that amend it.
@@ -208,6 +208,10 @@ return new class extends Migration
             $table->index(['nurse_id']);
             $table->index(['record_id']);
             $table->index(['stay_id']);
+        });
+
+        Schema::table('nursing_notes', function (Blueprint $table): void {
+            $table->foreign('amends_note_id')->references('id')->on('nursing_notes')->restrictOnDelete();
         });
 
         Schema::create('emergency_visits', function (Blueprint $table): void {

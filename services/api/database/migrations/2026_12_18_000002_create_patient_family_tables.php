@@ -30,7 +30,7 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->foreignUuid('patient_id')->constrained()->restrictOnDelete();
             $table->foreignUuid('family_member_id')->constrained('family_members')->restrictOnDelete();
-            $table->foreignUuid('delegate_user_id')->nullable()->constrained('users')->restrictOnDelete();
+            $table->foreignId('delegate_user_id')->nullable()->constrained('users')->restrictOnDelete();
             $table->string('relationship_type', 32);
             $table->timestamp('valid_from');
             $table->timestamp('valid_until')->nullable();

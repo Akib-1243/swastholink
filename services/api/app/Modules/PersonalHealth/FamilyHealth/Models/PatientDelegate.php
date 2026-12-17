@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $id
  * @property string $patient_id
  * @property string $family_member_id
- * @property string|null $delegate_user_id
+ * @property int|null $delegate_user_id
  * @property string $relationship_type
  * @property \Illuminate\Support\Carbon $valid_from
  * @property \Illuminate\Support\Carbon|null $valid_until
