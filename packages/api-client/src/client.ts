@@ -101,6 +101,10 @@ import { createExampleEndpoints } from "./endpoints/intelligence/examples"
 import { createAiGovernanceEndpoints } from "./endpoints/intelligence/governance"
 import { createIntelligenceReportAnalysisEndpoints } from "./endpoints/intelligence/report-analysis"
 import { createIntelligenceClinicalSummaryEndpoints } from "./endpoints/intelligence/clinical-summary"
+import { createIntelligenceConversationsEndpoints } from "./endpoints/intelligence/conversations"
+import { createIntelligenceAssistedTasksEndpoints } from "./endpoints/intelligence/assisted-tasks"
+import { createIntelligenceAssistedWorkflowsEndpoints } from "./endpoints/intelligence/assisted-workflows"
+import { createIntelligenceKnowledgeAccessEndpoints } from "./endpoints/intelligence/knowledge-access"
 import { createPrivacyDataSubjectRequestEndpoints } from "./endpoints/privacy/data-subject-requests"
 import { createPrivacyDataRetentionEndpoints } from "./endpoints/privacy/data-retention"
 import { createFinanceEndpoints } from "./endpoints/finance"
@@ -300,6 +304,10 @@ export function createClient(config: ApiClientConfig) {
       governance: createAiGovernanceEndpoints(transport),
       reportAnalysis: createIntelligenceReportAnalysisEndpoints(transport),
       clinicalSummary: createIntelligenceClinicalSummaryEndpoints(transport),
+      conversations: createIntelligenceConversationsEndpoints(transport),
+      assistedTasks: createIntelligenceAssistedTasksEndpoints(transport),
+      assistedWorkflows: createIntelligenceAssistedWorkflowsEndpoints(transport),
+      knowledgeAccess: createIntelligenceKnowledgeAccessEndpoints(transport),
     },
     privacy: {
       consent: createPrivacyConsentEndpoints(transport),

@@ -1305,7 +1305,7 @@ SL-API-599 lists the patient's latest unexpired result for a specified `document
 
 ## Served operations
 
-Every `/api/v1` operation that Laravel registers now, except the health check: 639 rows. `DocumentedContractParityTest` compares this table with the real routes in both directions, so add or remove a row in the same change as its route. The proposal tables above are not a list of working endpoints. Object, role, workspace and consent checks apply in addition to the session requirement shown.
+Every `/api/v1` operation that Laravel registers now, except the health check: 647 rows. `DocumentedContractParityTest` compares this table with the real routes in both directions, so add or remove a row in the same change as its route. The proposal tables above are not a list of working endpoints. Object, role, workspace and consent checks apply in addition to the session requirement shown.
 
 
 
@@ -1703,15 +1703,23 @@ Every `/api/v1` operation that Laravel registers now, except the health check: 6
 | GET    | `/api/v1/intelligence/assisted-tasks`                                                   | Signed-in, active account                                                                             | No              |
 | POST   | `/api/v1/intelligence/assisted-tasks`                                                   | Signed-in, active patient; synthetic local/testing mode                                               | No              |
 | GET    | `/api/v1/intelligence/assisted-tasks/{id}`                                              | Signed-in, active account                                                                             | No              |
+| POST   | `/api/v1/intelligence/assisted-tasks/{id}/accept`                                   | Signed-in, active account                                                             | No              |
+| POST   | `/api/v1/intelligence/assisted-tasks/{id}/complete`                                 | Signed-in, active account                                                             | No              |
+| POST   | `/api/v1/intelligence/assisted-tasks/{id}/reject`                                   | Signed-in, active account                                                             | No              |
 | GET    | `/api/v1/intelligence/assisted-workflows`                                               | Signed-in, active account                                                                             | No              |
 | POST   | `/api/v1/intelligence/assisted-workflows`                                               | Signed-in, active account                                                                             | No              |
 | GET    | `/api/v1/intelligence/assisted-workflows/{id}`                                          | Signed-in, active account                                                                             | No              |
+| POST   | `/api/v1/intelligence/assisted-workflows/{id}/approve`                              | Signed-in, active account                                                             | No              |
+| POST   | `/api/v1/intelligence/assisted-workflows/{id}/retire`                               | Signed-in, active account                                                             | No              |
 | GET    | `/api/v1/intelligence/conversations`                                                    | Signed-in, active account                                                                             | No              |
 | POST   | `/api/v1/intelligence/conversations`                                                    | Signed-in, active account                                                                             | No              |
 | GET    | `/api/v1/intelligence/conversations/{id}`                                               | Signed-in, active account                                                                             | No              |
+| POST   | `/api/v1/intelligence/conversations/{id}/archive`                                   | Signed-in, active account                                                             | No              |
 | GET    | `/api/v1/intelligence/knowledge-access`                                                 | Signed-in, active account                                                                             | No              |
 | POST   | `/api/v1/intelligence/knowledge-access`                                                 | Signed-in, active account                                                                             | No              |
 | GET    | `/api/v1/intelligence/knowledge-access/{id}`                                            | Signed-in, active account                                                                             | No              |
+| POST   | `/api/v1/intelligence/knowledge-access/{id}/approve`                                | Signed-in, active account                                                             | No              |
+| POST   | `/api/v1/intelligence/knowledge-access/{id}/retire`                                 | Signed-in, active account                                                             | No              |
 | GET    | `/api/v1/medication-management/medication-administration`                               | Signed-in, active account                                                                             | No              |
 | POST   | `/api/v1/medication-management/medication-administration`                               | Signed-in, active account                                                                             | No              |
 | GET    | `/api/v1/medication-management/medication-administration/{id}`                          | Signed-in, active account                                                                             | No              |
@@ -2158,6 +2166,20 @@ Status changes send `version`; an old version or a step that does not fit answer
 `POST /api/v1/governance/complaints` takes `workspaceId` (absent for a complaint against the platform), optional `patientId`, `complaintNumber`, `category` and `body`. A complaint goes `received` → `in_review` → `answered` → `closed`. The body is encrypted before it is stored, because it may describe a patient's care.
 
 `POST /api/v1/governance/disputes` takes `workspaceId`, `details`, and exactly one of `complaintId`, `invoiceId` or `paymentId`. A dispute goes `open` → `in_review` → `resolved` or `rejected`. A resolved dispute takes a `resolution` in its body. The person who raised the dispute does not decide it, so a decision by the raiser is refused.
+
+### Intelligence state changes
+
+The eight owner-approved Intelligence operations change the state of a record. Each one names the `version` it read, so a change since the page was loaded returns `409`.
+
+`POST /api/v1/intelligence/conversations/{id}/archive` finishes a conversation and keeps it, because it is part of the record of what was said. A conversation belongs to the person who started it, so only that person may archive it, and nobody else may even read it.
+
+`POST /api/v1/intelligence/assisted-tasks/{id}/accept`, `…/reject` and `…/complete` move a task the assistant proposes. A task goes `proposed` → `accepted` → `done`, or `proposed` → `rejected`. The person the task is assigned to accepts it and finishes it; a manager of the workspace the task belongs to may reject it. Nobody finishes a task before it is accepted, and a task is never accepted twice.
+
+`POST /api/v1/intelligence/assisted-workflows/{id}/approve` and `…/retire` move a workflow the assistant may follow. A workflow goes `draft` → `approved` → `retired`. A manager of the workspace the workflow belongs to approves and retires it; a platform administrator does so for a workflow with no workspace. A retired workflow is kept, because the runs it produced are part of the record.
+
+`POST /api/v1/intelligence/knowledge-access/{id}/approve` and `…/retire` move a document the assistant may rely on. A source goes `draft` → `approved` → `retired`. A manager of the workspace the source belongs to approves and retires it; a platform administrator does so for a source with no workspace. A retired source is kept, because what was said on the strength of it is part of the record.
+
+The list, read and create surfaces of these four modules are still under contract review. They keep the routes they already have, and their contracts are not settled by this section.
 
 ## Wave 2 contracts, agreed before code
 

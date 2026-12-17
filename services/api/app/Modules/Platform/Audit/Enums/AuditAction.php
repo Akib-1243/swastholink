@@ -245,6 +245,14 @@ enum AuditAction: string
     case DisputeReview = 'dispute.review';
     case DisputeResolve = 'dispute.resolve';
     case DisputeReject = 'dispute.reject';
+    case AiConversationArchive = 'ai.conversation.archive';
+    case AiTaskAccept = 'ai.task.accept';
+    case AiTaskReject = 'ai.task.reject';
+    case AiTaskComplete = 'ai.task.complete';
+    case AiWorkflowApprove = 'ai.workflow.approve';
+    case AiWorkflowRetire = 'ai.workflow.retire';
+    case AiKnowledgeApprove = 'ai.knowledge.approve';
+    case AiKnowledgeRetire = 'ai.knowledge.retire';
 
     public function target(): string
     {
@@ -335,6 +343,10 @@ enum AuditAction: string
             self::ComplaintAnswer, self::ComplaintClose => 'complaint',
             self::DisputeCreate, self::DisputeReview,
             self::DisputeResolve, self::DisputeReject => 'dispute',
+            self::AiConversationArchive => 'ai_conversation',
+            self::AiTaskAccept, self::AiTaskReject, self::AiTaskComplete => 'ai_task',
+            self::AiWorkflowApprove, self::AiWorkflowRetire => 'ai_workflow_definition',
+            self::AiKnowledgeApprove, self::AiKnowledgeRetire => 'knowledge_source',
             default => 'user',
         };
     }

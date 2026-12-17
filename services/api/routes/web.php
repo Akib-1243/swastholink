@@ -30,6 +30,7 @@ Route::prefix('api/v1')->group(function (): void {
     require __DIR__.'/modules/privacy.php';
     require __DIR__.'/modules/ai-governance.php';
     require __DIR__.'/modules/intelligence-documents.php';
+    require __DIR__.'/modules/intelligence-state-changes.php';
     require __DIR__.'/modules/supply-chain.php';
     require __DIR__.'/modules/clinical.php';
     require __DIR__.'/modules/personal-health.php';
