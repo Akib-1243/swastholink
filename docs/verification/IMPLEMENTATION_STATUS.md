@@ -1,5 +1,21 @@
 # Product implementation and release status
 
+## Phase 0 baseline reconciliation, 18 December 2026
+
+A live recount of `php artisan route:list` against `docs/api/registry/business-operations.json` (excluding 14 `REPLACED` entries) shows **712 of 1,058** active business operations served (**119 of 213** modules with every active operation served; `Platform`, `Privacy`, `PersonalHealth`, `MedicationManagement`, and `Intelligence` at 100% active route registration).
+
+Local PostgreSQL migration verification caught and fixed two schema issues against Docker PostgreSQL 17: `patient_delegates.delegate_user_id` changed from `foreignUuid` to `foreignId` (with matching request validation and model docblock updates), and the self-referential foreign key on `nursing_notes.amends_note_id` was moved to a `Schema::table` call after table creation.
+
+All 55 pre-existing Laravel baseline failures/errors were reconciled (audit action enum/emission alignment, notification read auditing, stale feature test expectations after the AKIB integration, and a strict 27-operation transitional allowlist in `DocumentedContractParityTest` for existing synthetic-AI facade controllers and `FamilyHealth\PatientRelationshipController` pending `MO-07`).
+
+Verification on the local workspace:
+- Laravel suite (`php -d memory_limit=1G vendor/phpunit/phpunit/phpunit`): **2,134 passed, 41 skipped, 0 failed, 0 errors** (2,175 tests, 11,138 assertions).
+- `pnpm contracts:check`: **7 passed**.
+- `pnpm test:native`: **31 passed**.
+- `pnpm lint` and `pnpm typecheck`: **9 of 10** workspace tasks passed (all 5 `packages/*` plus `account`, `admin`, `web`, `provider`). `@swastholink/portal` failed with 11 pre-existing `react-hooks/error-boundaries` lint errors and stale `.next/types/validator.ts` entries referencing removed `(sharing)` files.
+
+This evidence is local only and does not establish hosted PostgreSQL parity, browser behavior, or production readiness.
+
 ## HealthcareOperations, 19 December 2026
 
 The owner approved 43 state-change operations, SL-API-873 to SL-API-915, across 13 of the 18 HealthcareOperations modules. Those 43 are implemented, served and tested. The reads and creates that were not approved are not implemented, and no generic CRUD was inferred for them.

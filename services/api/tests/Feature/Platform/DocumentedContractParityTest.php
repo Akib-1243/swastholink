@@ -143,10 +143,53 @@ final class DocumentedContractParityTest extends TestCase
             }
         }
 
+        // Transitional shared-controller routes (local synthetic-AI facades and
+        // FamilyHealth PatientRelationshipController pending MO-07 move). Remove
+        // each entry once its target module serves its own controller.
+        $transitional = [
+            'SL-API-059' => 'App\Modules\PersonalHealth\FamilyHealth\Controllers\PatientRelationshipController',
+            'SL-API-060' => 'App\Modules\PersonalHealth\FamilyHealth\Controllers\PatientRelationshipController',
+            'SL-API-061' => 'App\Modules\PersonalHealth\FamilyHealth\Controllers\PatientRelationshipController',
+            'SL-API-062' => 'App\Modules\PersonalHealth\FamilyHealth\Controllers\PatientRelationshipController',
+            'SL-API-173' => 'App\Modules\Intelligence\Assistance\Controllers\FictionalAssistantController',
+            'SL-API-174' => 'App\Modules\Intelligence\Assistance\Controllers\FictionalAssistantController',
+            'SL-API-575' => 'App\Modules\Intelligence\Assistance\Controllers\FictionalAssistantController',
+            'SL-API-576' => 'App\Modules\Intelligence\Assistance\Controllers\FictionalAssistantController',
+            'SL-API-577' => 'App\Modules\Intelligence\Assistance\Controllers\FictionalAssistantController',
+            'SL-API-581' => 'App\Modules\Intelligence\Assistance\Controllers\IntelligenceRequestController',
+            'SL-API-582' => 'App\Modules\Intelligence\Assistance\Controllers\IntelligenceRequestController',
+            'SL-API-583' => 'App\Modules\Intelligence\Assistance\Controllers\IntelligenceRequestController',
+            'SL-API-587' => 'App\Modules\Intelligence\Assistance\Controllers\FictionalAssistantController',
+            'SL-API-588' => 'App\Modules\Intelligence\Assistance\Controllers\FictionalAssistantController',
+            'SL-API-589' => 'App\Modules\Intelligence\Assistance\Controllers\FictionalAssistantController',
+            'SL-API-590' => 'App\Modules\Governance\AIGovernance\Controllers\AiGovernanceController',
+            'SL-API-591' => 'App\Modules\Governance\AIGovernance\Controllers\AiGovernanceController',
+            'SL-API-592' => 'App\Modules\Governance\AIGovernance\Controllers\AiGovernanceController',
+            'SL-API-593' => 'App\Modules\Governance\AIGovernance\Controllers\AiGovernanceController',
+            'SL-API-594' => 'App\Modules\Intelligence\Assistance\Controllers\FictionalAssistantController',
+            'SL-API-595' => 'App\Modules\Intelligence\Assistance\Controllers\FictionalAssistantController',
+            'SL-API-596' => 'App\Modules\Intelligence\Assistance\Controllers\FictionalAssistantController',
+            'SL-API-597' => 'App\Modules\Intelligence\Assistance\Controllers\FictionalAssistantController',
+            'SL-API-598' => 'App\Modules\Intelligence\Assistance\Controllers\FictionalAssistantController',
+            'SL-API-599' => 'App\Modules\Intelligence\Assistance\Controllers\IntelligenceReviewController',
+            'SL-API-600' => 'App\Modules\Intelligence\Assistance\Controllers\IntelligenceReviewController',
+            'SL-API-601' => 'App\Modules\Intelligence\Assistance\Controllers\IntelligenceReviewController',
+        ];
+
         foreach (Route::getRoutes() as $route) {
             foreach ($route->methods() as $method) {
                 $operation = $active[$routeKey($method, '/'.$route->uri())] ?? null;
                 if ($operation === null) {
+                    continue;
+                }
+
+                if (isset($transitional[$operation['id']])) {
+                    $this->assertStringStartsWith(
+                        $transitional[$operation['id']].'@',
+                        $route->getActionName(),
+                        $operation['id'].' '.$method.' '.$route->uri(),
+                    );
+
                     continue;
                 }
 

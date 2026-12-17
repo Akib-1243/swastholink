@@ -100,8 +100,6 @@ enum AuditAction: string
     case ConsentGrant = 'consent.grant';
     case ConsentDeny = 'consent.deny';
     case ConsentRevoke = 'consent.revoke';
-    case PrivacyPreferenceUpdate = 'privacy.preference.update';
-    case DataSubjectRequestCreate = 'privacy.data_subject_request.create';
     case ClinicalRecordCreate = 'clinical.record.create';
     case ClinicalRecordAmend = 'clinical.record.amend';
     case ClinicalEncounterComplete = 'clinical.encounter.complete';
@@ -141,11 +139,9 @@ enum AuditAction: string
     case PatientDelegateRevoke = 'patient_delegate.revoke';
     case NotificationRead = 'notification.read';
     case SupportTicketCreate = 'support_ticket.create';
-    case SupportMessageCreate = 'support_message.create';
     case BillingAccountCreate = 'billing_account.create';
     case PaymentIntentCreate = 'payment_intent.create';
     case MessageThreadCreate = 'message_thread.create';
-    case MessageCreate = 'message.create';
     case AccessReviewCreate = 'access_review.create';
     case AccessReviewUpdate = 'access_review.update';
     case WorkspaceSettingCreate = 'workspace_setting.create';
@@ -310,8 +306,7 @@ enum AuditAction: string
             self::OnboardingPatient, self::PatientCreate, self::PatientUpdate, self::PatientPhotoRead, self::PatientPhotoUpdate, self::PatientPhotoRemove, self::HealthPassportGenerate => 'patient',
             self::ConnectionRequest, self::ConnectionAccept, self::ConnectionReject, self::ConnectionEnd => 'patient_connection',
             self::ConsentRequest, self::ConsentGrant, self::ConsentDeny, self::ConsentRevoke => 'consent',
-            self::PrivacyPreferenceUpdate => 'privacy_preference',
-            self::DataSubjectRequestCreate, self::DataSubjectRequestSubmitted, self::DataSubjectRequestComplete, self::DataSubjectRequestRefuse => 'data_subject_request',
+            self::DataSubjectRequestSubmitted, self::DataSubjectRequestComplete, self::DataSubjectRequestRefuse => 'data_subject_request',
             self::AiFeedback, self::AiWorkflow => 'ai_workflow',
             self::AiReview => 'ai_governance_review',
             self::AiSettings => 'ai_setting',
@@ -320,10 +315,8 @@ enum AuditAction: string
             self::FamilyMemberCreate, self::FamilyMemberRevoke => 'family_member',
             self::PatientDelegateCreate, self::PatientDelegateRevoke => 'patient_delegate',
             self::NotificationRead => 'notification',
-            self::SupportMessageCreate => 'support_message',
             self::BillingAccountCreate => 'billing_account',
             self::PaymentIntentCreate => 'payment_intent',
-            self::MessageCreate => 'message',
             self::IntegrationSystemCreate, self::IntegrationSystemUpdate, self::IntegrationSystemDisable => 'external_system',
             self::IntegrationConnectionCreate, self::IntegrationConnectionActivate, self::IntegrationConnectionRevoke, self::SynchronizationRetry => 'system_connection',
             self::ExchangeImport, self::ExchangeRetry => 'exchange',

@@ -10,6 +10,7 @@ use App\Modules\HealthcareAccess\Reviews\Models\ReviewReport;
 use App\Modules\HealthcareAccess\Reviews\Queries\ReviewQuery;
 use App\Modules\HealthcareAccess\Reviews\Requests\DecideReviewReportRequest;
 use App\Modules\HealthcareAccess\Reviews\Resources\ReviewResource;
+use App\Modules\Platform\Audit\Enums\AuditAction;
 use App\Modules\Platform\Audit\Services\AuditService;
 use App\Shared\Http\Page;
 use Illuminate\Http\JsonResponse;
@@ -52,7 +53,11 @@ final class ReviewController
         $report = $decide->handle($request, ReviewReport::query()->with('review')->findOrFail($reportId), $status);
 
         $this->audit->record($request,
-            'review_report.'.$status->value,
+            match ($status) {
+                ReviewReportStatus::Upheld => AuditAction::ReviewReportUpheld->value,
+                ReviewReportStatus::Dismissed => AuditAction::ReviewReportDismissed->value,
+                default => throw new \LogicException('Unexpected review report status: '.$status->value),
+            },
             'review_report', $report->id);
 
         // The record the caller asked about is the review the report was about.

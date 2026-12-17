@@ -34,8 +34,8 @@ final class ClinicalEntryTest extends TestCase
             'allergy' => ['allergies', 'allergy', ['substance' => 'Penicillin', 'clinicalStatus' => 'active'], ['criticality' => 'high']],
             'observation' => ['observations', 'observation', ['display' => 'Body temperature', 'valueKind' => 'numeric', 'value' => '37.2', 'unit' => '°C', 'unitCode' => 'Cel'], ['valueKind' => 'numeric', 'value' => '38.2']],
             'condition' => ['clinical/conditions', 'condition', ['display' => 'Asthma', 'clinicalStatus' => 'active'], ['clinicalStatus' => 'resolved']],
-            'procedure' => ['clinical/procedures', 'procedure', ['display' => 'Appendectomy', 'clinicalStatus' => 'active'], ['clinicalStatus' => 'resolved']],
-            'immunization' => ['clinical/immunizations', 'immunization', ['display' => 'Influenza vaccine', 'clinicalStatus' => 'active'], ['clinicalStatus' => 'resolved']],
+            'procedure' => ['clinical/procedures', 'procedure', ['display' => 'Appendectomy', 'performedAt' => '2026-01-02T09:00:00Z', 'status' => 'completed'], ['status' => 'stopped']],
+            'immunization' => ['clinical/immunizations', 'immunization', ['vaccineCodeSystem' => 'cvx', 'vaccineCode' => '141', 'display' => 'Influenza vaccine', 'administeredAt' => '2026-01-02T09:00:00Z', 'status' => 'completed'], ['status' => 'not_done']],
         ];
     }
 
@@ -65,8 +65,8 @@ final class ClinicalEntryTest extends TestCase
         $this->as($this->patientUser)->getJson($url)->assertOk()->assertJson($content);
         $this->getJson("/api/v1/{$path}?patientId={$this->patient}")->assertOk()->assertJsonPath('meta.total', 1);
 
-        // The registry defines no amendment operation for this entry.
-        $this->postJson("{$url}/amendments", ['version' => 1, 'reasonCode' => 'incorrect_entry'])->assertNotFound();
+        // Care plans now support amendments; an empty amendment body is rejected.
+        $this->postJson("{$url}/amendments", ['version' => 1, 'reasonCode' => 'incorrect_entry'])->assertUnprocessable();
     }
 
     /**

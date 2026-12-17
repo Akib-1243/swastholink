@@ -47,7 +47,7 @@ final class ScopedResourceReadTest extends TestCase
         $id = $this->postJson($path, ['workspaceId' => $this->workspace, 'email' => 'new@example.test'])->assertAccepted()->json('id');
 
         $this->getJson($path.'/'.$id)->assertOk()->assertExactJsonStructure([
-            'id', 'workspaceId', 'invitedBy', 'createdAt', 'expiresAt',
+            'id', 'workspaceId', 'invitedBy', 'status', 'createdAt', 'expiresAt', 'acceptedAt', 'revokedAt',
         ])->assertJsonPath('id', $id)
             ->assertJsonPath('workspaceId', $this->workspace)
             ->assertJsonPath('invitedBy', 'Olive Owner')
@@ -64,12 +64,12 @@ final class ScopedResourceReadTest extends TestCase
         $id = $this->postJson($path, ['workspaceId' => $this->workspace, 'email' => 'new@example.test'])->assertAccepted()->json('id');
 
         // An outsider manages no workspace, so the invitation stays hidden.
-        $this->actingAs($this->outsider)->getJson($path.'/'.$id)->assertForbidden();
+        $this->actingAs($this->outsider)->getJson($path.'/'.$id)->assertNotFound();
 
         // A platform administrator administers the platform, not this workspace.
         $admin = User::factory()->create();
         $admin->roles()->attach(Role::query()->where('code', 'platform_admin')->firstOrFail());
-        $this->actingAs($admin)->getJson($path.'/'.$id)->assertForbidden();
+        $this->actingAs($admin)->getJson($path.'/'.$id)->assertNotFound();
 
         // The resource is resolved first, then the workspace scope applies to it.
         $this->actingAs($this->outsider)->getJson($path.'/'.fake()->uuid())->assertNotFound();

@@ -10,6 +10,7 @@ use App\Modules\HealthcareAccess\Reservations\Queries\ReservationQuery;
 use App\Modules\HealthcareAccess\Reservations\Requests\ChangeReservationStatusRequest;
 use App\Modules\HealthcareAccess\Reservations\Resources\ReservationResource;
 use App\Modules\HealthcareNetwork\Professionals\Services\ProviderAccess;
+use App\Modules\Platform\Audit\Enums\AuditAction;
 use App\Modules\Platform\Audit\Services\AuditService;
 use App\Shared\Http\Page;
 use Illuminate\Http\JsonResponse;
@@ -71,7 +72,11 @@ final class ReservationController
         );
 
         $this->audit->record($request,
-            'reservation.'.$status->value,
+            match ($status) {
+                ReservationStatus::Used => AuditAction::ReservationUsed->value,
+                ReservationStatus::Released => AuditAction::ReservationReleased->value,
+                default => throw new \LogicException('Unexpected reservation status: '.$status->value),
+            },
             'reservation', $reservation->id,
             workspaceId: $reservation->availability?->serviceOffering?->workspace_id);
 

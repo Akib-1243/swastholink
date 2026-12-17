@@ -2,7 +2,7 @@
 
 This is the task list for the full product v1.0: what is built, what is left and what comes next. Follow the [feature workflow](FEATURE_WORKFLOW.md) to build each item.
 
-API coverage was recounted from Laravel route registration during the AKIB/develop integration. The browser evidence below comes from the individual branches.
+API coverage was recounted on 2026-12-18 from `php artisan route:list` against `docs/api/registry/business-operations.json` (excluding 14 `REPLACED` entries). The browser evidence below comes from the individual branches.
 
 ## Status words
 
@@ -21,8 +21,8 @@ Nothing is marked Done yet.
 
 | Area                                | Now | Full v1.0 | Left |
 | ----------------------------------- | --- | --------- | ---- |
-| Business API operations served | 573 | 1058 | 485 |
-| Modules with every operation served | 102 | 213 | 111 |
+| Business API operations served | 712 | 1058 | 346 |
+| Modules with every operation served | 119 | 213 | 94 |
 | Page files that exist | 467 | 467 | 0 |
 | Pages connected to real data | Recount pending | 467 | Recount pending |
 | AI service operations enabled       | 0   | 18        | 18   |

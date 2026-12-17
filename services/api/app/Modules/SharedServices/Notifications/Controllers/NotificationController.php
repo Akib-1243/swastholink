@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\SharedServices\Notifications\Controllers;
 
+use App\Modules\Platform\Audit\Services\AuditService;
 use App\Modules\SharedServices\Notifications\Actions\MarkNotificationRead;
 use App\Modules\SharedServices\Notifications\Enums\NotificationCategory;
 use App\Modules\SharedServices\Notifications\Models\Notification;
@@ -16,7 +17,7 @@ use Illuminate\Validation\Rule;
 
 final class NotificationController
 {
-    public function __construct(private NotificationQuery $notifications) {}
+    public function __construct(private NotificationQuery $notifications, private AuditService $audit) {}
 
     public function index(Request $request): JsonResponse
     {
@@ -37,6 +38,7 @@ final class NotificationController
     {
         $notification = $this->find($request, $id);
         $action->handle($request->user(), $notification);
+        $this->audit->record($request, 'notification.read', 'notification', $notification->id);
 
         return $this->respond($request, $notification);
     }

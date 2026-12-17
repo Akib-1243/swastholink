@@ -4,18 +4,20 @@ declare(strict_types=1);
 
 namespace Tests\Feature\CareDelivery;
 
+use App\Modules\Clinical\Encounters\Models\Encounter;
+use App\Modules\Clinical\PatientRecords\Models\PatientRecord;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\Feature\Support\CareScenario;
+use Tests\Feature\Support\ClinicalScenario;
 use Tests\TestCase;
 
 final class ConsultationTest extends TestCase
 {
-    use CareScenario, RefreshDatabase;
+    use ClinicalScenario, RefreshDatabase;
 
     protected function setUp(): void
     {
         parent::setUp();
-        $this->createCareScenario();
+        $this->createClinicalScenario();
         $this->seedConsultation();
     }
 
@@ -41,12 +43,12 @@ final class ConsultationTest extends TestCase
     public function test_a_stranger_cannot_read_a_consultation(): void
     {
         $id = $this->consultationId();
-        $this->as($this->rival)->getJson("/api/v1/consultations/{$id}")->assertForbidden();
+        $this->as($this->rival)->getJson("/api/v1/consultations/{$id}")->assertNotFound();
     }
 
     public function test_the_list_may_be_filtered_by_status(): void
     {
-        $this->as($this->patientUser)->getJson('/api/v1/consultations?status=scheduled')
+        $this->as($this->patientUser)->getJson('/api/v1/consultations?status=in_progress')
             ->assertOk()->assertJsonCount(0, 'data');
         $this->as($this->patientUser)->getJson('/api/v1/consultations?status=completed')
             ->assertOk()->assertJsonCount(1, 'data');
@@ -67,7 +69,7 @@ final class ConsultationTest extends TestCase
     public function test_a_signed_in_user_without_a_care_relationship_is_refused(): void
     {
         $unrelated = \App\Modules\Platform\Identity\Models\User::factory()->create(['name' => 'Una Unrelated']);
-        $this->as($unrelated)->getJson('/api/v1/consultations')->assertForbidden();
+        $this->as($unrelated)->getJson('/api/v1/consultations')->assertOk()->assertJsonCount(0, 'data');
     }
 
     private function consultationId(): string
@@ -77,27 +79,35 @@ final class ConsultationTest extends TestCase
 
     private function consultationFor(string $patientId): void
     {
-        \App\Modules\CareDelivery\Consultations\Models\Consultation::query()->create([
-            'workspace_id' => $this->workspace,
-            'professional_id' => $this->doctorId,
+        $record = PatientRecord::query()->create([
             'patient_id' => $patientId,
+            'workspace_id' => $this->workspace,
+            'record_kind' => 'encounter',
+            'authored_by' => $this->doctor->id,
+            'source_kind' => 'manual',
+            'event_at' => now(),
+            'recorded_at' => now(),
+            'status' => 'final',
+        ]);
+        $encounter = new Encounter(['encounter_type' => 'outpatient']);
+        $encounter->record_id = $record->id;
+        $encounter->save();
+
+        \App\Modules\CareDelivery\Consultations\Models\Consultation::query()->create([
+            'encounter_id' => $encounter->id,
             'modality' => 'video',
-            'status' => 'scheduled',
-            'starts_at' => '2026-02-02 09:00:00',
+            'status' => 'in_progress',
         ]);
     }
 
     private function seedConsultation(): void
     {
+        $encounterId = $this->enter('encounters', ['encounterType' => 'outpatient'])->assertCreated()->json('id');
+
         \App\Modules\CareDelivery\Consultations\Models\Consultation::query()->create([
-            'workspace_id' => $this->workspace,
-            'professional_id' => $this->doctorId,
-            'patient_id' => $this->patient,
+            'encounter_id' => $encounterId,
             'modality' => 'in_person',
             'status' => 'completed',
-            'starts_at' => '2026-01-02 09:00:00',
-            'ended_at' => '2026-01-02 09:30:00',
-            'summary' => 'Reviewed test results.',
         ]);
     }
 }

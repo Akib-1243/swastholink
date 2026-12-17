@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\SharedServices;
 
 use App\Modules\Platform\Identity\Models\User;
+use App\Modules\SharedServices\Notifications\Enums\NotificationTemplate;
 use App\Modules\SharedServices\Notifications\Models\Notification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -36,7 +37,7 @@ final class NotificationTest extends TestCase
         $this->actingAs($user)->postJson("/api/v1/shared-services/notifications/{$unread->id}/read")->assertOk()
             ->assertJsonPath('readAt', fn ($value) => is_string($value));
 
-        $this->actingAs($user)->getJson('/api/v1/shared-services/notifications?unread=1')
+        $this->actingAs($user)->getJson('/api/v1/shared-services/notifications?status=unread')
             ->assertOk()->assertJsonCount(1, 'data');
     }
 
@@ -84,9 +85,8 @@ final class NotificationTest extends TestCase
     {
         return Notification::query()->create([
             'user_id' => $user->id,
-            'category' => 'appointment',
-            'title' => $title,
-            'body' => $body,
+            'category' => 'appointments',
+            'template_key' => NotificationTemplate::AppointmentConfirmed,
         ]);
     }
 }

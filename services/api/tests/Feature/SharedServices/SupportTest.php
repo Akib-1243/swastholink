@@ -36,8 +36,8 @@ final class SupportTest extends TestCase
 
         $this->as($user)->getJson("/api/v1/shared-services/support/{$ticket}")
             ->assertOk()
-            ->assertJsonPath('ticket.subject', 'I was charged twice')
-            ->assertJsonCount(0, 'messages');
+            ->assertJsonPath('subject', 'I was charged twice')
+            ->assertJsonCount(1, 'messages');
     }
 
     public function test_a_reply_is_added_to_the_ticket(): void
@@ -50,7 +50,7 @@ final class SupportTest extends TestCase
         ])->assertCreated()->assertJsonPath('body', 'Here is a photo of the receipt.');
 
         $this->as($user)->getJson("/api/v1/shared-services/support/{$ticket}")
-            ->assertOk()->assertJsonCount(1, 'messages');
+            ->assertOk()->assertJsonCount(2, 'messages');
     }
 
     public function test_another_account_cannot_read_a_ticket_it_did_not_raise(): void

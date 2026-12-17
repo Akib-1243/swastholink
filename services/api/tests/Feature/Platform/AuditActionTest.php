@@ -43,12 +43,16 @@ final class AuditActionTest extends TestCase
         foreach ($files as $file) {
             $source = (string) file_get_contents($file);
 
-            if (preg_match_all("/(?:audit|this)->record\(\s*\\\$request,\s*'([^']+)'/", $source, $matches) === 0) {
-                continue;
+            if (preg_match_all("/(?:audit|this)->record\(\s*\\\$request,\s*'([^']+)'\s*,/", $source, $matches) > 0) {
+                foreach ($matches[1] as $action) {
+                    $actions[] = $action;
+                }
             }
 
-            foreach ($matches[1] as $action) {
-                $actions[] = $action;
+            if (preg_match_all('/AuditAction::(\w+)->value/', $source, $enumMatches) > 0) {
+                foreach ($enumMatches[1] as $case) {
+                    $actions[] = constant(AuditAction::class.'::'.$case)->value;
+                }
             }
         }
 

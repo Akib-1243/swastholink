@@ -17,6 +17,7 @@ final class MessagingTest extends TestCase
     {
         parent::setUp();
         $this->createCareScenario();
+        $this->connect();
     }
 
     public function test_an_account_lists_the_threads_it_takes_part_in(): void
@@ -35,9 +36,12 @@ final class MessagingTest extends TestCase
 
         $this->as($this->patientUser)->getJson("/api/v1/shared-services/messaging/{$thread}")
             ->assertOk()
-            ->assertJsonPath('thread.subject', 'Question about my results')
-            ->assertJsonCount(1, 'messages')
-            ->assertJsonPath('messages.0.body', 'When will my results be ready?');
+            ->assertJsonPath('subject', 'Question about my results');
+
+        $this->as($this->patientUser)->getJson("/api/v1/shared-services/messaging/{$thread}/messages")
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.body', 'When will my results be ready?');
     }
 
     public function test_a_reply_is_added_to_the_thread(): void
@@ -48,20 +52,20 @@ final class MessagingTest extends TestCase
             ['body' => 'Thank you for the update.'])->assertCreated()
             ->assertJsonPath('body', 'Thank you for the update.');
 
-        $this->as($this->patientUser)->getJson("/api/v1/shared-services/messaging/{$thread}")
-            ->assertOk()->assertJsonCount(2, 'messages');
+        $this->as($this->patientUser)->getJson("/api/v1/shared-services/messaging/{$thread}/messages")
+            ->assertOk()->assertJsonCount(2, 'data');
     }
 
-    public function test_the_oldest_message_comes_first(): void
+    public function test_the_newest_message_comes_first(): void
     {
         $thread = $this->startThread('Question about my results');
         $this->as($this->patientUser)->postJson("/api/v1/shared-services/messaging/{$thread}/reply",
             ['body' => 'A second message.'])->assertCreated();
 
-        $this->as($this->patientUser)->getJson("/api/v1/shared-services/messaging/{$thread}")
+        $this->as($this->patientUser)->getJson("/api/v1/shared-services/messaging/{$thread}/messages")
             ->assertOk()
-            ->assertJsonPath('messages.0.body', 'When will my results be ready?')
-            ->assertJsonPath('messages.1.body', 'A second message.');
+            ->assertJsonPath('data.0.body', 'A second message.')
+            ->assertJsonPath('data.1.body', 'When will my results be ready?');
     }
 
     public function test_another_account_cannot_read_a_thread_it_is_not_on(): void
@@ -103,6 +107,9 @@ final class MessagingTest extends TestCase
     private function startThread(string $subject): string
     {
         return $this->as($this->patientUser)->postJson('/api/v1/shared-services/messaging', [
+            'workspaceId' => $this->workspace,
+            'patientId' => $this->patient,
+            'professionalId' => $this->doctorId,
             'subject' => $subject,
             'body' => 'When will my results be ready?',
         ])->assertCreated()->json('id');

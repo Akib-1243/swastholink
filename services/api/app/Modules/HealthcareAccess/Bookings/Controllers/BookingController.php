@@ -11,6 +11,7 @@ use App\Modules\HealthcareAccess\Bookings\Requests\ChangeBookingStatusRequest;
 use App\Modules\HealthcareAccess\Bookings\Requests\StoreBookingRequest;
 use App\Modules\HealthcareAccess\Bookings\Resources\BookingResource;
 use App\Modules\HealthcareAccess\Bookings\Services\BookingService;
+use App\Modules\Platform\Audit\Enums\AuditAction;
 use App\Modules\Platform\Audit\Services\AuditService;
 use App\Shared\Http\Page;
 use Illuminate\Http\JsonResponse;
@@ -92,7 +93,14 @@ final class BookingController
         $booking = $change->handle($request, $this->bookings->findForChange($request->user(), $id), $status);
 
         $this->audit->record($request,
-            'booking.'.$status->value,
+            match ($status) {
+                BookingStatus::Requested => AuditAction::BookingRequested->value,
+                BookingStatus::Confirmed => AuditAction::BookingConfirmed->value,
+                BookingStatus::Completed => AuditAction::BookingCompleted->value,
+                BookingStatus::Cancelled => AuditAction::BookingCancelled->value,
+                BookingStatus::NoShow => AuditAction::BookingNoShow->value,
+                default => throw new \LogicException('Unexpected booking status: '.$status->value),
+            },
             'booking', $booking->id,
             workspaceId: $booking->workspace_id);
 

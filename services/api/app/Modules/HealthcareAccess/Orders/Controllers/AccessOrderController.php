@@ -12,6 +12,7 @@ use App\Modules\HealthcareAccess\Orders\Requests\ChangeAccessOrderStatusRequest;
 use App\Modules\HealthcareAccess\Orders\Requests\StoreOrderRequest;
 use App\Modules\HealthcareAccess\Orders\Resources\AccessOrderResource;
 use App\Modules\HealthcareAccess\Orders\Services\OrderService;
+use App\Modules\Platform\Audit\Enums\AuditAction;
 use App\Modules\Platform\Audit\Services\AuditService;
 use App\Shared\Http\Page;
 use App\Shared\Http\Timestamp;
@@ -103,7 +104,13 @@ final class AccessOrderController
         $order = $change->handle($request, $this->orders->findForChange($request->user(), $id), $status);
 
         $this->audit->record($request,
-            'access_order.'.$status->value,
+            match ($status) {
+                AccessOrderStatus::Placed => AuditAction::AccessOrderPlaced->value,
+                AccessOrderStatus::Accepted => AuditAction::AccessOrderAccepted->value,
+                AccessOrderStatus::Completed => AuditAction::AccessOrderCompleted->value,
+                AccessOrderStatus::Cancelled => AuditAction::AccessOrderCancelled->value,
+                default => throw new \LogicException('Unexpected access order status: '.$status->value),
+            },
             'access_order', $order->id,
             workspaceId: $order->workspace_id);
 

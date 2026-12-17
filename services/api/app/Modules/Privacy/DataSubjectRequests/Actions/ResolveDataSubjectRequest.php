@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Privacy\DataSubjectRequests\Actions;
 
+use App\Modules\Platform\Audit\Enums\AuditAction;
 use App\Modules\Platform\Audit\Services\AuditService;
 use App\Modules\Privacy\DataSubjectRequests\Enums\DataRequestStatus;
 use App\Modules\Privacy\DataSubjectRequests\Models\DataSubjectRequest;
@@ -48,7 +49,7 @@ final class ResolveDataSubjectRequest
         $data->save();
 
         $this->audit->record($request,
-            $status === DataRequestStatus::Completed ? 'data_subject_request.complete' : 'data_subject_request.refuse',
+            $status === DataRequestStatus::Completed ? AuditAction::DataSubjectRequestComplete->value : AuditAction::DataSubjectRequestRefuse->value,
             'data_subject_request', $data->id, reasonCode: 'resolved');
 
         return $data;
