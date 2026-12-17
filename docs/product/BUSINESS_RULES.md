@@ -18,6 +18,16 @@ One canonical identity; participation is not role; membership is not consent. Ev
 | AI request         | queued → completed/failed/blocked                       | Authorized source selection; output validation; never writes clinical record                              |
 | Verification       | draft → submitted → approved/rejected                   | Independent authorized reviewer; evidence access; audit reason                                            |
 
+### Family access policy status
+
+**Confirmed boundary:** A family relationship alone never grants clinical record access or consent. Clinical authorization and consent remain independently enforced.
+
+**PENDING legal review:** Child guardian eligibility and age transition, including any applicable legal exceptions.
+
+**PENDING owner approval:** Adult delegation and representative authority; the meaning and exact scopes of `can_view_records`, `can_book_care`, and `can_manage_consent`; whether invitees must have an account; identity/relationship evidence and approval authority; family invitation expiry; and accept/decline operation IDs and routes.
+
+**PENDING owner clarification:** The dependency disposition for Issues #39 and #40. Both remain open; neither is treated as approved, waived, or complete.
+
 ## Table-specific domain invariants
 
 ### Platform
