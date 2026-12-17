@@ -24,6 +24,8 @@ Owned table definitions: patient_relationships (SL-DB-022)
 
 See [MO-07](../../architecture/ARCHITECTURE_DECISIONS.md#module-ownership-decisions).
 
+PatientRelationships owns relationship records, authority type, lifecycle, validity, approval and revocation. A relationship is not consent or clinical access. Child guardian eligibility, adult delegation, age transition and any applicable legal exceptions, evidence, approval, expiry, revocation authority and disputes remain pending owner/legal review; the operations below remain planned inventory, not an approved API contract.
+
 | Operation ID | Method/path                                       | Purpose                          |
 | ------------ | ------------------------------------------------- | -------------------------------- |
 | SL-API-059   | `GET /api/v1/patient-relationships`               | List scoped records              |

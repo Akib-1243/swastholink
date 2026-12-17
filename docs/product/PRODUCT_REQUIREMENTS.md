@@ -14,6 +14,8 @@ Required module coverage: PersonalHealth: FamilyHealth, HealthGraph, HealthMonit
 
 Acceptance: each applicable page and operation supports the real authorized workflow, durable state, lifecycle transitions, negative access tests and audit; verify the owning tables and cross-product integration. See [business rules](BUSINESS_RULES.md), [route registry](../api/ROUTE_REGISTRY.md) and [schema](../database/DATABASE_SCHEMA.md).
 
+Family access must keep relationship records separate from clinical authorization and consent; neither is implied by family status. Child guardian eligibility, adult delegation, age transition (including any applicable legal exceptions), evidence, approval, expiry, revocation and dispute handling require owner approval before a contract or implementation is finalized.
+
 ### SwasthoLink Professional
 
 Owning/participating domains: HealthcareNetwork, Platform. Cross-domain ownership is a proposed mapping, not a new module registry.
