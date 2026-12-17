@@ -1006,7 +1006,7 @@ SL-API-599 lists the patient's latest unexpired result for a specified `document
 
 ## Served operations
 
-Every `/api/v1` operation that Laravel registers now, except the health check: 306 rows. `DocumentedContractParityTest` compares this table with the real routes in both directions, so add or remove a row in the same change as its route. The proposal tables above are not a list of working endpoints. Object, role, workspace and consent checks apply in addition to the session requirement shown.
+Every `/api/v1` operation that Laravel registers now, except the health check: 317 rows. `DocumentedContractParityTest` compares this table with the real routes in both directions, so add or remove a row in the same change as its route. The proposal tables above are not a list of working endpoints. Object, role, workspace and consent checks apply in addition to the session requirement shown.
 
 | Method | Path                                                             | Session requirement                                                                | Idempotency-Key |
 | ------ | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------- | --------------- |
@@ -1151,6 +1151,14 @@ Every `/api/v1` operation that Laravel registers now, except the health check: 3
 | GET    | `/api/v1/external-systems/{id}`                                  | Signed-in, active account                                                          | No              |
 | PATCH  | `/api/v1/external-systems/{id}`                                  | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
 | POST   | `/api/v1/external-systems/{id}/disable`                          | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/healthcare-access/bookings`                            | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/healthcare-access/bookings`                            | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| GET    | `/api/v1/healthcare-access/bookings/{id}`                       | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/healthcare-access/offerings`                           | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/healthcare-access/offerings/{id}`                      | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/healthcare-access/orders`                              | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/healthcare-access/orders`                              | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| GET    | `/api/v1/healthcare-access/orders/{id}`                         | Signed-in, active account                                                          | No              |
 | GET    | `/api/v1/healthcare-facilities`                                  | Signed-in, active account                                                          | No              |
 | POST   | `/api/v1/healthcare-facilities`                                  | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
 | GET    | `/api/v1/healthcare-facilities/{id}`                             | Signed-in, active account                                                          | No              |

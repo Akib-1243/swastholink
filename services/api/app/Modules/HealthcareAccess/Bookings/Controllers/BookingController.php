@@ -1,0 +1,62 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\HealthcareAccess\Bookings\Controllers;
+
+use App\Modules\HealthcareAccess\Bookings\Models\Booking;
+use App\Modules\HealthcareAccess\Bookings\Requests\StoreBookingRequest;
+use App\Modules\HealthcareAccess\Bookings\Resources\BookingResource;
+use App\Modules\HealthcareAccess\Bookings\Services\BookingService;
+use App\Modules\Platform\Audit\Services\AuditService;
+use App\Shared\Http\Page;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+/** The signed-in patient's own bookings. */
+final class BookingController
+{
+    public function __construct(private BookingService $bookings, private AuditService $audit) {}
+
+    public function index(Request $request): JsonResponse
+    {
+        $filters = $request->validate(['status' => ['sometimes', 'nullable', 'in:pending,confirmed,cancelled']]);
+        $page = $this->bookings->paginate($request->user(), Page::size($request), $filters['status'] ?? null);
+
+        return Page::response($request, $page, BookingResource::class);
+    }
+
+    public function show(Request $request, string $id): JsonResponse
+    {
+        $booking = $this->bookings->find($request->user(), $id);
+
+        return response()->json((new BookingResource($booking))->resolve($request));
+    }
+
+    public function store(StoreBookingRequest $request): JsonResponse
+    {
+        // The patient may only book for their own profile.
+        $patient = $this->bookings->ownPatient($request->user());
+        abort_unless($request->validated('patientId') === $patient->id, 403, 'You may only book for yourself.');
+
+        $offering = $this->bookings->offeredServiceOffering($request->validated('serviceOfferingId'));
+        $appointmentId = $request->validated('appointmentId');
+
+        // A booking names the provider it is for: either the offering, or the appointment it is about.
+        abort_if($offering === null && $appointmentId === null, 422, 'Name the service or the appointment you are booking.');
+
+        $workspaceId = $offering?->workspace_id ?? $this->bookings->appointmentWorkspace($appointmentId, $patient->id);
+
+        $booking = Booking::query()->create([
+            'patient_id' => $patient->id,
+            'workspace_id' => $workspaceId,
+            'service_offering_id' => $offering?->id,
+            'appointment_id' => $appointmentId,
+            'status' => 'pending',
+            'patient_note' => $request->validated('patientNote'),
+        ]);
+        $this->audit->record($request, 'clinical.care.write', 'care_operation', $booking->id, workspaceId: $booking->workspace_id);
+
+        return response()->json((new BookingResource($booking->refresh()))->resolve($request), 201);
+    }
+}

@@ -43,3 +43,55 @@ export interface HealthcarePackage {
   readonly publicationStatus: "draft" | "published"
   readonly version: number
 }
+
+/** Where a booking stands. */
+export const bookingStatuses = ["pending", "confirmed", "cancelled"] as const
+
+export type BookingStatus = (typeof bookingStatuses)[number]
+
+/** A request by a patient for a service from a provider. */
+export interface Booking {
+  readonly id: string
+  readonly version: number
+  readonly patientId: string
+  readonly workspaceId: string
+  readonly serviceOfferingId: string | null
+  readonly appointmentId: string | null
+  readonly status: BookingStatus
+  readonly patientNote: string | null
+  readonly createdAt: string | null
+}
+
+/** Where an order stands. */
+export const orderStatuses = [
+  "placed",
+  "accepted",
+  "fulfilled",
+  "cancelled",
+] as const
+
+export type OrderStatus = (typeof orderStatuses)[number]
+
+/** One line on an order. */
+export interface AccessOrderItem {
+  readonly id: string
+  readonly serviceId: string | null
+  readonly description: string
+  readonly quantity: number
+  readonly unitPriceMinor: number
+  readonly totalMinor: number
+}
+
+/** What a patient ordered from a provider. */
+export interface AccessOrder {
+  readonly id: string
+  readonly version: number
+  readonly patientId: string
+  readonly workspaceId: string
+  readonly orderedAt: string | null
+  readonly currency: string
+  readonly totalMinor: number
+  readonly status: OrderStatus
+  readonly items: readonly AccessOrderItem[]
+  readonly createdAt: string | null
+}

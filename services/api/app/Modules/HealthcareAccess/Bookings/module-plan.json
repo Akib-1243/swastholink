@@ -1,0 +1,20 @@
+{
+  "domain": "HealthcareAccess",
+  "module": "Bookings",
+  "publicApiStatus": "served",
+  "existingPhpFiles": [
+    "Controllers/BookingController.php",
+    "Models/Booking.php",
+    "Requests/StoreBookingRequest.php",
+    "Resources/BookingResource.php",
+    "Services/BookingService.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ],
+  "servedRouteCount": 3
+}

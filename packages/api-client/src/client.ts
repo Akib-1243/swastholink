@@ -54,6 +54,9 @@ import { createMedicationPrescriptionsEndpoints } from "./endpoints/medication-m
 import { createHealthcareDiscoveryEndpoints } from "./endpoints/healthcare-access/discovery"
 import { createHealthcareServicesEndpoints } from "./endpoints/healthcare-access/services"
 import { createHealthcarePackagesEndpoints } from "./endpoints/healthcare-access/packages"
+import { createHealthcareBookingsEndpoints } from "./endpoints/healthcare-access/bookings"
+import { createHealthcareOrdersEndpoints } from "./endpoints/healthcare-access/orders"
+import { createHealthcareOfferingsEndpoints } from "./endpoints/healthcare-access/offerings"
 import { createInteropSystemsEndpoints } from "./endpoints/interoperability/systems"
 import { createInteropConnectionsEndpoints } from "./endpoints/interoperability/connections"
 import { createInteropExchangesEndpoints } from "./endpoints/interoperability/exchanges"
@@ -174,6 +177,9 @@ export function createClient(config: ApiClientConfig) {
       discovery: createHealthcareDiscoveryEndpoints(transport),
       services: createHealthcareServicesEndpoints(transport),
       packages: createHealthcarePackagesEndpoints(transport),
+      bookings: createHealthcareBookingsEndpoints(transport),
+      orders: createHealthcareOrdersEndpoints(transport),
+      offerings: createHealthcareOfferingsEndpoints(transport),
     },
     interoperability: {
       systems: createInteropSystemsEndpoints(transport),

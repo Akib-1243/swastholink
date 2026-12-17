@@ -21,13 +21,13 @@ Nothing is marked Done yet.
 
 | Area                                | Now | Full v1.0 | Left |
 | ----------------------------------- | --- | --------- | ---- |
-| Business API operations served      | 304 | 782       | 478  |
-| Modules with every operation served | 64  | 215       | 151  |
+| Business API operations served      | 313 | 782       | 469  |
+| Modules with every operation served | 67  | 215       | 148  |
 | Page files that exist               | 466 | 466       | 0    |
-| Pages connected to real data        | 129 | 465       | 336  |
+| Pages connected to real data        | 136 | 465       | 329  |
 | AI service operations enabled       | 0   | 18        | 18   |
 
-Some pages are static or only link to others, so not all 466 need real data. `Platform/Participation` and `Platform/Security` have no active operation of their own. The 304 served operations count every distinct method and path Laravel registers under `/api/v1` that the registry names, and matches the 306 rows of the documented account API contract plus the health check.
+Some pages are static or only link to others, so not all 466 need real data. `Platform/Participation` and `Platform/Security` have no active operation of their own. The 313 served operations count every distinct method and path Laravel registers under `/api/v1` that the registry names, and matches the 317 rows of the documented account API contract plus the health check.
 
 ### Pages by app
 
@@ -35,7 +35,7 @@ Some pages are static or only link to others, so not all 466 need real data. `Pl
 | -------- | ------- | ----------- | ------------ | ----- | ----------------- | ----------- | --------- |
 | Web      | 30      | 0           | 30           | 0     | 0                 | 0           | 0         |
 | Account  | 39      | 0           | 19           | 0     | 0                 | 0           | 20        |
-| Portal   | 95      | 0           | 39           | 1     | 4                 | 0           | 51        |
+| Portal   | 95      | 0           | 32           | 1     | 4                 | 0           | 58        |
 | Provider | 199     | 0           | 134          | 0     | 8                 | 13          | 44        |
 | Admin    | 103     | 0           | 87           | 0     | 2                 | 0           | 14        |
 

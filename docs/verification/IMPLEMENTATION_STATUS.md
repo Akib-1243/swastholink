@@ -28,8 +28,8 @@ Verification on the local workspace:
 
 | Check | Command | Result |
 | ----- | ------- | ------ |
-| Laravel suite | `php artisan test` | 1055 passed, 41 skipped, 6463 assertions |
-| Workspace tests | `pnpm test` | 15 of 15 package tasks, 185 portal tests passed |
+| Laravel suite | `php artisan test` | 1126 passed, 41 skipped, 6920 assertions |
+| Workspace tests | `pnpm test` | 15 of 15 package tasks, 204 portal tests passed |
 | Type checking | `pnpm typecheck` | 10 of 10 tasks |
 | Lint | `pnpm lint` | 10 of 10 tasks |
 | Build | `pnpm build` | 5 of 5 tasks |
@@ -37,6 +37,16 @@ Verification on the local workspace:
 | AI round trip | `php artisan ai:evaluate` | Synthetic evaluation passed |
 
 This evidence is local. It does not establish browser behaviour on a hosted stack, PostgreSQL parity, independent security review or release readiness. The gaps that remain are listed in [Remaining gaps](OPEN_GAPS.md).
+
+## Clinical entries, care plans, bookings and orders, 18 December 2026
+
+Conditions, procedures, immunizations and care plans are real clinical record kinds, not generic CRUD over a table. Each kind names only its model, resource and request, and reuses the shared `ClinicalEntryController`, `ClinicalEntryRequest` and `ClinicalEntryResource`, so the four kinds follow one set of rules: a patient may read their own entries, an entry is created against a patient record, a correction is kept as history, and an entry made in error is never shown as active. The registry defines an amendment operation for the first three kinds but not for care plans, so care plans are read and created only and the test asserts that the amendment path is not served.
+
+`GET /api/v1/healthcare-access/bookings` and `GET /api/v1/healthcare-access/orders` serve the signed-in patient's own bookings and orders. A booking names the offering it is for, or the appointment it is about, and the provider comes from that offering or appointment rather than from the request. An order's line totals and its total are worked out by the server, so a client cannot state the price. `GET /api/v1/healthcare-access/offerings` serves the services providers offer, which is what the booking form chooses from; the registry also defines a create and an update operation for that module, but their field allowlists are still unresolved, so they are not implemented and no generic CRUD was inferred.
+
+Laravel tests cover the patient, a patient without a profile, a signed-out visitor, one patient reading another's booking and order, a withdrawn offering, a booking that names neither service nor appointment, an order with no lines, a derived line total, and the audit record each write leaves. The portal tests cover both lists and both detail views, their empty state, the empty page past the end, and the failure state.
+
+The Laravel suite passed with 1126 tests and 6920 assertions. The workspace tests, typecheck, lint and build all passed.
 
 ## Patient profile, profile photo and health overview, 17 December 2026
 
