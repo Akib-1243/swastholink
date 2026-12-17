@@ -206,6 +206,19 @@ enum AuditAction: string
     case DataSubjectRequestComplete = 'data_subject_request.complete';
     case DataSubjectRequestRefuse = 'data_subject_request.refuse';
     case RetentionRuleCreate = 'retention_rule.create';
+    case BookingRequested = 'booking.requested';
+    case BookingConfirmed = 'booking.confirmed';
+    case BookingCompleted = 'booking.completed';
+    case BookingCancelled = 'booking.cancelled';
+    case BookingNoShow = 'booking.no_show';
+    case AccessOrderPlaced = 'access_order.placed';
+    case AccessOrderAccepted = 'access_order.accepted';
+    case AccessOrderCompleted = 'access_order.completed';
+    case AccessOrderCancelled = 'access_order.cancelled';
+    case ReservationUsed = 'reservation.used';
+    case ReservationReleased = 'reservation.released';
+    case ReviewReportUpheld = 'review_report.upheld';
+    case ReviewReportDismissed = 'review_report.dismissed';
 
     public function target(): string
     {
@@ -280,6 +293,10 @@ enum AuditAction: string
             self::RetentionRuleActivate, self::RetentionRuleRetire, self::RetentionRuleCreate => 'retention_rule',
             self::LocationCreate, self::LocationUpdate => 'location',
             self::MasterDataCreate, self::MasterDataUpdate => 'master_data_entry',
+            self::BookingRequested, self::BookingConfirmed, self::BookingCompleted, self::BookingCancelled, self::BookingNoShow => 'booking',
+            self::AccessOrderPlaced, self::AccessOrderAccepted, self::AccessOrderCompleted, self::AccessOrderCancelled => 'access_order',
+            self::ReservationUsed, self::ReservationReleased => 'reservation',
+            self::ReviewReportUpheld, self::ReviewReportDismissed => 'review_report',
             default => 'user',
         };
     }

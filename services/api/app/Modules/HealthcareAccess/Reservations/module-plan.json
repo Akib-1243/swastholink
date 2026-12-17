@@ -1,14 +1,15 @@
 {
   "domain": "HealthcareAccess",
   "module": "Reservations",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
-    "Actions/CreateReservation.php",
+    "Actions/ChangeReservationStatus.php",
     "Controllers/ReservationController.php",
+    "Enums/ReservationStatus.php",
     "Models/Reservation.php",
     "Policies/ReservationPolicy.php",
     "Queries/ReservationQuery.php",
-    "Requests/StoreReservationRequest.php",
+    "Requests/ChangeReservationStatusRequest.php",
     "Resources/ReservationResource.php"
   ],
   "requiredBeforeActivation": [
@@ -17,5 +18,10 @@
     "enforce authorization and consent where applicable",
     "register routes",
     "integration and negative authorization tests"
-  ]
+  ],
+  "servedOperations": [
+    "SL-API-945",
+    "SL-API-946"
+  ],
+  "notes": "The list, read and create operations (SL-API-410, SL-API-411, SL-API-412) are still planned. The two state changes are served because they act on a hold that the Availability module owns."
 }

@@ -1,17 +1,17 @@
 {
   "domain": "HealthcareAccess",
   "module": "Reviews",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
-    "Actions/CreateReview.php",
-    "Actions/ReportReview.php",
+    "Actions/DecideReviewReport.php",
     "Controllers/ReviewController.php",
+    "Enums/ModerationStatus.php",
+    "Enums/ReviewReportStatus.php",
     "Models/Review.php",
     "Models/ReviewReport.php",
     "Policies/ReviewPolicy.php",
     "Queries/ReviewQuery.php",
-    "Requests/ReportReviewRequest.php",
-    "Requests/StoreReviewRequest.php",
+    "Requests/DecideReviewReportRequest.php",
     "Resources/ReviewResource.php"
   ],
   "requiredBeforeActivation": [
@@ -20,5 +20,10 @@
     "enforce authorization and consent where applicable",
     "register routes",
     "integration and negative authorization tests"
-  ]
+  ],
+  "servedOperations": [
+    "SL-API-951",
+    "SL-API-952"
+  ],
+  "notes": "The list, read, create and report operations (SL-API-423, SL-API-424, SL-API-425, SL-API-426) are still planned. The two decisions are served because they act on a report about a review."
 }

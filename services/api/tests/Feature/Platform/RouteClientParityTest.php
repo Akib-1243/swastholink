@@ -517,9 +517,25 @@ final class RouteClientParityTest extends TestCase
             ['GET', '/api/v1/healthcare-access/bookings'],
             ['GET', '/api/v1/healthcare-access/bookings/{id}'],
             ['POST', '/api/v1/healthcare-access/bookings'],
+            ['POST', '/api/v1/healthcare-access/bookings/{id}/confirm'],
+            ['POST', '/api/v1/healthcare-access/bookings/{id}/complete'],
+            ['POST', '/api/v1/healthcare-access/bookings/{id}/cancel'],
+            ['POST', '/api/v1/healthcare-access/bookings/{id}/no-show'],
             ['GET', '/api/v1/healthcare-access/orders'],
             ['GET', '/api/v1/healthcare-access/orders/{id}'],
             ['POST', '/api/v1/healthcare-access/orders'],
+            ['POST', '/api/v1/healthcare-access/orders/{id}/place'],
+            ['POST', '/api/v1/healthcare-access/orders/{id}/accept'],
+            ['POST', '/api/v1/healthcare-access/orders/{id}/complete'],
+            ['POST', '/api/v1/healthcare-access/orders/{id}/cancel'],
+            ['GET', '/api/v1/healthcare-access/reservations'],
+            ['GET', '/api/v1/healthcare-access/reservations/{id}'],
+            ['POST', '/api/v1/healthcare-access/reservations/{id}/use'],
+            ['POST', '/api/v1/healthcare-access/reservations/{id}/release'],
+            ['GET', '/api/v1/healthcare-access/reviews'],
+            ['GET', '/api/v1/healthcare-access/reviews/{id}'],
+            ['POST', '/api/v1/healthcare-access/reviews/reports/{reportId}/uphold'],
+            ['POST', '/api/v1/healthcare-access/reviews/reports/{reportId}/dismiss'],
             ['GET', '/api/v1/patients/{patientId}/health-profile'],
             ['GET', '/api/v1/patients/{patientId}/health-timeline'],
             ['GET', '/api/v1/patients/{patientId}/health-graph'],
@@ -675,7 +691,7 @@ final class RouteClientParityTest extends TestCase
     #[DataProvider('clientCalls')]
     public function test_every_client_call_resolves_to_a_live_route(string $method, string $path): void
     {
-        $route = Route::getRoutes()->match(Request::create(str_replace(['{id}', '{patientId}', '{countId}', '{messageId}'], self::SAMPLE_ID, $path), $method));
+        $route = Route::getRoutes()->match(Request::create(str_replace(['{id}', '{patientId}', '{countId}', '{messageId}', '{reportId}'], self::SAMPLE_ID, $path), $method));
 
         $this->assertContains(
             $method,

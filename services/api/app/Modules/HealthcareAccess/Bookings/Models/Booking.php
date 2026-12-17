@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Modules\HealthcareAccess\Bookings\Models;
 
+use App\Modules\HealthcareAccess\Bookings\Enums\BookingStatus;
 use App\Modules\HealthcareAccess\Offerings\Models\ServiceOffering;
 use App\Modules\HealthcareNetwork\Patients\Models\Patient;
 use App\Modules\Platform\Workspaces\Models\Workspace;
+use App\Shared\Concerns\HasVersion;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -26,15 +28,22 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 final class Booking extends Model
 {
     use HasUuids;
+    use HasVersion;
 
     protected $fillable = ['patient_id', 'workspace_id', 'service_offering_id', 'appointment_id',
         'status', 'patient_note'];
 
     protected $table = 'bookings';
 
-    protected $attributes = ['status' => 'pending', 'version' => 1];
+    protected $attributes = ['status' => 'requested', 'version' => 1];
 
     protected $casts = ['version' => 'integer'];
+
+    /** The state the booking is in, as an enum. */
+    public function state(): ?BookingStatus
+    {
+        return BookingStatus::tryFrom((string) $this->status);
+    }
 
     /**
      * @return BelongsTo<Patient, $this>

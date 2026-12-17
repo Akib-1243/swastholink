@@ -87,6 +87,8 @@ import { createCareMedicationSupportEndpoints } from "./endpoints/care-delivery/
 import { createHealthcareDiscoveryEndpoints } from "./endpoints/healthcare-access/discovery"
 import { createHealthcareBookingsEndpoints } from "./endpoints/healthcare-access/bookings"
 import { createHealthcareOrdersEndpoints } from "./endpoints/healthcare-access/orders"
+import { createHealthcareReservationsEndpoints } from "./endpoints/healthcare-access/reservations"
+import { createHealthcareReviewsEndpoints } from "./endpoints/healthcare-access/reviews"
 import { createHealthcareOfferingsEndpoints } from "./endpoints/healthcare-access/offerings"
 import { createHealthcareServicesEndpoints } from "./endpoints/healthcare-access/services"
 import { createHealthcarePackagesEndpoints } from "./endpoints/healthcare-access/packages"
@@ -273,6 +275,8 @@ export function createClient(config: ApiClientConfig) {
     healthcareAccess: {
       bookings: createHealthcareBookingsEndpoints(transport),
       orders: createHealthcareOrdersEndpoints(transport),
+      reservations: createHealthcareReservationsEndpoints(transport),
+      reviews: createHealthcareReviewsEndpoints(transport),
       offerings: createHealthcareOfferingsEndpoints(transport),
       discovery: createHealthcareDiscoveryEndpoints(transport),
       services: createHealthcareServicesEndpoints(transport),

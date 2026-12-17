@@ -47,14 +47,14 @@ final class BookingsAndOrdersTest extends TestCase
         ])->assertCreated()->assertJson([
             'patientId' => $this->patient,
             'workspaceId' => $this->workspace,
-            'status' => 'pending',
+            'status' => 'requested',
             'patientNote' => 'I would like a morning appointment.',
         ]);
 
         $this->as($this->patientUser)->getJson('/api/v1/healthcare-access/bookings')
             ->assertOk()->assertJsonPath('meta.total', 1);
         $this->as($this->patientUser)->getJson('/api/v1/healthcare-access/bookings/'.$booking->json('id'))
-            ->assertOk()->assertJsonPath('status', 'pending');
+            ->assertOk()->assertJsonPath('status', 'requested');
     }
 
     public function test_a_signed_out_visitor_is_refused(): void

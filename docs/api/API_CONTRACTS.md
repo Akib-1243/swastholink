@@ -1305,7 +1305,8 @@ SL-API-599 lists the patient's latest unexpired result for a specified `document
 
 ## Served operations
 
-Every `/api/v1` operation that Laravel registers now, except the health check: 585 rows. `DocumentedContractParityTest` compares this table with the real routes in both directions, so add or remove a row in the same change as its route. The proposal tables above are not a list of working endpoints. Object, role, workspace and consent checks apply in addition to the session requirement shown.
+Every `/api/v1` operation that Laravel registers now, except the health check: 601 rows. `DocumentedContractParityTest` compares this table with the real routes in both directions, so add or remove a row in the same change as its route. The proposal tables above are not a list of working endpoints. Object, role, workspace and consent checks apply in addition to the session requirement shown.
+
 
 
 
@@ -1584,11 +1585,27 @@ Every `/api/v1` operation that Laravel registers now, except the health check: 5
 | GET    | `/api/v1/healthcare-access/bookings`                                                    | Signed-in, active account                                                                             | No              |
 | POST   | `/api/v1/healthcare-access/bookings`                                                    | Signed-in, active account; verified email and password confirmed within 10 minutes                    | No              |
 | GET    | `/api/v1/healthcare-access/bookings/{id}`                                               | Signed-in, active account                                                                             | No              |
+| POST   | `/api/v1/healthcare-access/bookings/{id}/cancel`                                        | Signed-in, active account; verified email and password confirmed within 10 minutes                    | No              |
+| POST   | `/api/v1/healthcare-access/bookings/{id}/complete`                                      | Signed-in, active account; verified email and password confirmed within 10 minutes                    | No              |
+| POST   | `/api/v1/healthcare-access/bookings/{id}/confirm`                                       | Signed-in, active account; verified email and password confirmed within 10 minutes                    | No              |
+| POST   | `/api/v1/healthcare-access/bookings/{id}/no-show`                                       | Signed-in, active account; verified email and password confirmed within 10 minutes                    | No              |
 | GET    | `/api/v1/healthcare-access/offerings`                                                   | Signed-in, active account                                                                             | No              |
 | GET    | `/api/v1/healthcare-access/offerings/{id}`                                              | Signed-in, active account                                                                             | No              |
 | GET    | `/api/v1/healthcare-access/orders`                                                      | Signed-in, active account                                                                             | No              |
 | POST   | `/api/v1/healthcare-access/orders`                                                      | Signed-in, active account; verified email and password confirmed within 10 minutes                    | No              |
 | GET    | `/api/v1/healthcare-access/orders/{id}`                                                 | Signed-in, active account                                                                             | No              |
+| POST   | `/api/v1/healthcare-access/orders/{id}/accept`                                          | Signed-in, active account; verified email and password confirmed within 10 minutes                    | No              |
+| POST   | `/api/v1/healthcare-access/orders/{id}/cancel`                                          | Signed-in, active account; verified email and password confirmed within 10 minutes                    | No              |
+| POST   | `/api/v1/healthcare-access/orders/{id}/complete`                                        | Signed-in, active account; verified email and password confirmed within 10 minutes                    | No              |
+| POST   | `/api/v1/healthcare-access/orders/{id}/place`                                           | Signed-in, active account; verified email and password confirmed within 10 minutes                    | No              |
+| GET    | `/api/v1/healthcare-access/reservations`                                                | Signed-in, active account                                                                             | No              |
+| GET    | `/api/v1/healthcare-access/reservations/{id}`                                           | Signed-in, active account                                                                             | No              |
+| POST   | `/api/v1/healthcare-access/reservations/{id}/release`                                   | Signed-in, active account; verified email and password confirmed within 10 minutes                    | No              |
+| POST   | `/api/v1/healthcare-access/reservations/{id}/use`                                       | Signed-in, active account; verified email and password confirmed within 10 minutes                    | No              |
+| GET    | `/api/v1/healthcare-access/reviews`                                                     | Signed-in, active account                                                                             | No              |
+| GET    | `/api/v1/healthcare-access/reviews/{id}`                                                | Signed-in, active account                                                                             | No              |
+| POST   | `/api/v1/healthcare-access/reviews/reports/{reportId}/dismiss`                          | Signed-in, active account; verified email and password confirmed within 10 minutes                    | No              |
+| POST   | `/api/v1/healthcare-access/reviews/reports/{reportId}/uphold`                           | Signed-in, active account; verified email and password confirmed within 10 minutes                    | No              |
 | GET    | `/api/v1/healthcare-facilities`                                                         | Signed-in, active account                                                                             | No              |
 | POST   | `/api/v1/healthcare-facilities`                                                         | Signed-in, active account; verified email and password confirmed within 10 minutes                    | No              |
 | GET    | `/api/v1/healthcare-facilities/{id}`                                                    | Signed-in, active account                                                                             | No              |
