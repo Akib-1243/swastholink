@@ -36,6 +36,22 @@ final class InvitationController
         return response()->json((new InvitationResource($this->invitations->find($request->user(), $id)))->resolve($request));
     }
 
+    /**
+     * The invitations addressed to the signed-in account.
+     *
+     * The account sees only the invitations sent to its own address.
+     */
+    public function received(Request $request): JsonResponse
+    {
+        $page = $this->invitations->paginateReceived($request->user(),
+            max(1, $request->integer('page', 1)), min(100, max(1, $request->integer('perPage', 20))));
+
+        return response()->json([
+            'data' => InvitationResource::collection($page->items())->resolve($request),
+            'meta' => ['page' => $page->currentPage(), 'perPage' => $page->perPage(), 'total' => $page->total()],
+        ]);
+    }
+
     public function issue(InviteMemberRequest $request, InviteOrganizationMember $invite): JsonResponse
     {
         $id = $invite->handle($request, $request->validated('workspaceId'), $request->validated('email'));

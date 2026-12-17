@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Modules\Privacy\DataRetention\Controllers;
 
+use App\Modules\Privacy\DataRetention\Actions\CreateRetentionRule;
 use App\Modules\Privacy\DataRetention\Actions\ReviewRetentionRule;
 use App\Modules\Privacy\DataRetention\Enums\RetentionStatus;
 use App\Modules\Privacy\DataRetention\Models\RetentionRule;
 use App\Modules\Privacy\DataRetention\Policies\RetentionRulePolicy;
 use App\Modules\Privacy\DataRetention\Queries\RetentionRuleQuery;
 use App\Modules\Privacy\DataRetention\Requests\ReviewRetentionRuleRequest;
+use App\Modules\Privacy\DataRetention\Requests\StoreRetentionRuleRequest;
 use App\Modules\Privacy\DataRetention\Resources\RetentionRuleResource;
 use App\Shared\Http\Page;
 use Illuminate\Http\JsonResponse;
@@ -47,8 +49,21 @@ final class RetentionRuleController
         return $this->respond($request, $rule);
     }
 
-    private function respond(Request $request, RetentionRule $rule): JsonResponse
+    /**
+     * A new retention rule.
+     *
+     * The rule starts as a draft, so it changes nothing about what is kept
+     * until somebody reviews it.
+     */
+    public function store(StoreRetentionRuleRequest $request, CreateRetentionRule $create): JsonResponse
     {
-        return response()->json((new RetentionRuleResource($rule->load('approver')))->resolve($request));
+        abort_unless($this->policy->manage($request->user()), 403);
+
+        return $this->respond($request, $create->handle($request), 201);
+    }
+
+    private function respond(Request $request, RetentionRule $rule, int $status = 200): JsonResponse
+    {
+        return response()->json((new RetentionRuleResource($rule->load('approver')))->resolve($request), $status);
     }
 }

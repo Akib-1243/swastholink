@@ -1,5 +1,9 @@
 import { clampPageSize } from "@swastholink/contracts"
-import type { AccountMembershipItem, OffsetPage } from "@swastholink/contracts"
+import type {
+  AccountMembershipItem,
+  OffsetPage,
+  WorkspaceInvitation,
+} from "@swastholink/contracts"
 import { createMembershipInputSchema } from "@swastholink/contracts/schemas/platform"
 import type { CsrfHelper } from "../../transport/csrf"
 import type { Transport } from "../../transport/fetch"
@@ -25,6 +29,17 @@ export function createPlatformMembershipsEndpoints(
     getById(id: string): Promise<AccountMembershipItem> {
       return transport.get<AccountMembershipItem>(
         `/api/v1/memberships/${encodeURIComponent(id)}`
+      )
+    },
+
+    /** The invitations addressed to the signed-in account. */
+    listReceived(
+      page = 1,
+      perPage = 20
+    ): Promise<OffsetPage<WorkspaceInvitation>> {
+      return transport.get<OffsetPage<WorkspaceInvitation>>(
+        "/api/v1/memberships/invitations/received",
+        { query: { page, perPage: clampPageSize(perPage) } }
       )
     },
 

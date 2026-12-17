@@ -45,5 +45,28 @@ export function createPrivacyDataSubjectRequestEndpoints(transport: Transport) {
     }): Promise<DataSubjectRequest> {
       return transport.post<DataSubjectRequest>(BASE_PATH, { body })
     },
+
+    /**
+     * Answers the request and closes it.
+     *
+     * This is the job of the staff who handle privacy requests, not of the
+     * person who raised it.
+     */
+    complete(
+      id: string,
+      body: { reasonCode?: string | null } = {}
+    ): Promise<DataSubjectRequest> {
+      return transport.post<DataSubjectRequest>(`${path(id)}/complete`, {
+        body,
+      })
+    },
+
+    /** Refuses the request. A refusal needs a reason. */
+    refuse(
+      id: string,
+      body: { reasonCode: string }
+    ): Promise<DataSubjectRequest> {
+      return transport.post<DataSubjectRequest>(`${path(id)}/refuse`, { body })
+    },
   }
 }

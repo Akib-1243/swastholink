@@ -199,6 +199,13 @@ enum AuditAction: string
     case ClinicalSafetyCaseClose = 'clinical_safety_case.close';
     case RetentionRuleActivate = 'retention_rule.activate';
     case RetentionRuleRetire = 'retention_rule.retire';
+    case LocationCreate = 'location.create';
+    case LocationUpdate = 'location.update';
+    case MasterDataCreate = 'master_data.create';
+    case MasterDataUpdate = 'master_data.update';
+    case DataSubjectRequestComplete = 'data_subject_request.complete';
+    case DataSubjectRequestRefuse = 'data_subject_request.refuse';
+    case RetentionRuleCreate = 'retention_rule.create';
 
     public function target(): string
     {
@@ -214,7 +221,7 @@ enum AuditAction: string
             self::ConnectionRequest, self::ConnectionAccept, self::ConnectionReject, self::ConnectionEnd => 'patient_connection',
             self::ConsentRequest, self::ConsentGrant, self::ConsentDeny, self::ConsentRevoke => 'consent',
             self::PrivacyPreferenceUpdate => 'privacy_preference',
-            self::DataSubjectRequestCreate, self::DataSubjectRequestSubmitted => 'data_subject_request',
+            self::DataSubjectRequestCreate, self::DataSubjectRequestSubmitted, self::DataSubjectRequestComplete, self::DataSubjectRequestRefuse => 'data_subject_request',
             self::AiFeedback, self::AiWorkflow => 'ai_workflow',
             self::AiReview => 'ai_governance_review',
             self::AiSettings => 'ai_setting',
@@ -270,7 +277,9 @@ enum AuditAction: string
             self::SupportTicketCreate, self::SupportTicketMessage, self::SupportTicketEscalate, self::SupportTicketResolve, self::SupportTicketClose => 'support_ticket',
             self::ContactMessageHandle => 'contact_message',
             self::ClinicalSafetyCaseCreate, self::ClinicalSafetyCaseSubmit, self::ClinicalSafetyCaseApprove, self::ClinicalSafetyCaseClose => 'clinical_safety_case',
-            self::RetentionRuleActivate, self::RetentionRuleRetire => 'retention_rule',
+            self::RetentionRuleActivate, self::RetentionRuleRetire, self::RetentionRuleCreate => 'retention_rule',
+            self::LocationCreate, self::LocationUpdate => 'location',
+            self::MasterDataCreate, self::MasterDataUpdate => 'master_data_entry',
             default => 'user',
         };
     }

@@ -31,4 +31,15 @@ final class DataSubjectRequestQuery
     {
         return DataSubjectRequest::query()->where('user_id', $user->id);
     }
+
+    /**
+     * One request the caller may answer.
+     *
+     * Staff answer any request of the platform, so the scope is the request
+     * itself. A request that is not there is not found.
+     */
+    public function find(User $user, string $id): DataSubjectRequest
+    {
+        return DataSubjectRequest::query()->findOrFail($id);
+    }
 }

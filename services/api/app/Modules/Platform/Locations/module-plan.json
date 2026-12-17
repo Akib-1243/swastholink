@@ -1,12 +1,13 @@
 {
   "domain": "Platform",
   "module": "Locations",
-  "publicApiStatus": "partial",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Controllers/LocationController.php",
     "Models/Location.php",
     "Policies/LocationPolicy.php",
     "Queries/LocationQuery.php",
+    "Requests/SaveLocationRequest.php",
     "Resources/LocationResource.php"
   ],
   "requiredBeforeActivation": [

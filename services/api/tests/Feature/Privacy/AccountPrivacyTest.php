@@ -302,7 +302,9 @@ final class AccountPrivacyTest extends TestCase
         $this->postJson('/api/v1/privacy/data-retention/00000000-0000-4000-8000-000000000000/review', [])
             ->assertNotFound();
 
-        // A data-subject request is opened and read, never amended.
+        // A data-subject request is opened and read, never amended. The
+        // registry does approve an answer, so the request may be answered but
+        // never edited.
         $request = $this->as($this->patientUser)->postJson('/api/v1/privacy/data-subject-requests', [
             'requestType' => 'access',
         ])->assertCreated();

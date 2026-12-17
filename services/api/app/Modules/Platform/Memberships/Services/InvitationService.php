@@ -46,6 +46,25 @@ final class InvitationService
             ->paginate($perPage, ['*'], 'page', $page);
     }
 
+    /**
+     * The invitations addressed to the signed-in account.
+     *
+     * The address is stored only as a digest, so the invitation is found by the
+     * digest of the account's own address. Only that account may read them.
+     *
+     * @return LengthAwarePaginator<int, OrganizationInvitation>
+     */
+    public function paginateReceived(User $actor, int $page, int $perPage): LengthAwarePaginator
+    {
+        $email = $actor->email;
+        abort_if($email === null || $email === '', 404);
+        return OrganizationInvitation::query()
+            ->where('recipient_digest', OrganizationInvitation::recipientDigest($email))
+            ->with('inviter')
+            ->orderByDesc('created_at')->orderBy('id')
+            ->paginate($perPage, ['*'], 'page', $page);
+    }
+
     /** An invitation in any state. Someone who cannot manage its workspace gets the same answer as for an unknown id. */
     public function find(User $actor, string $id): OrganizationInvitation
     {

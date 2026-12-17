@@ -35,8 +35,11 @@ Route::middleware(['auth:web', 'account.active', 'throttle:api'])->whereUuid('id
     Route::get('/privacy/data-subject-requests', [DataSubjectRequestController::class, 'index']);
     Route::get('/privacy/data-subject-requests/{id}', [DataSubjectRequestController::class, 'show']);
     Route::post('/privacy/data-subject-requests', [DataSubjectRequestController::class, 'store'])->middleware(['fresh', 'transactional']);
+    Route::post('/privacy/data-subject-requests/{id}/complete', [DataSubjectRequestController::class, 'complete'])->middleware(['fresh', 'transactional']);
+    Route::post('/privacy/data-subject-requests/{id}/refuse', [DataSubjectRequestController::class, 'refuse'])->middleware(['fresh', 'transactional']);
 
     Route::get('/privacy/data-retention', [RetentionRuleController::class, 'index']);
     Route::get('/privacy/data-retention/{id}', [RetentionRuleController::class, 'show']);
+    Route::post('/privacy/data-retention', [RetentionRuleController::class, 'store'])->middleware(['fresh', 'transactional']);
     Route::post('/privacy/data-retention/{id}/review', [RetentionRuleController::class, 'review'])->middleware(['fresh', 'transactional']);
 });
