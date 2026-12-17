@@ -126,6 +126,9 @@ export interface MedicationDispense extends CareRecord<
   readonly medicationName: string
   readonly quantity: number
   readonly unit: string
+  /** Null when the medicine was not taken from stock. */
+  readonly batchId: string | null
+  readonly lotNumber: string | null
   readonly dispensedAt: string
   readonly professionalId: string | null
 }
@@ -138,19 +141,23 @@ export type CreateMedicationDispenseRequest = {
   /** A new UUID for each dispense. A retry with the same one returns the first answer. */
   readonly idempotencyKey: string
 } & (
-  | {
-      readonly prescriptionItemId: string
-      readonly refillRequestId?: string | null
-      readonly patientId?: never
-      readonly unit?: never
-    }
-  | {
-      readonly patientId: string
-      readonly unit: string
-      readonly prescriptionItemId?: never
-      readonly refillRequestId?: never
-    }
-)
+  | { readonly warehouseId: string; readonly batchId: string }
+  | { readonly warehouseId?: never; readonly batchId?: never }
+) &
+  (
+    | {
+        readonly prescriptionItemId: string
+        readonly refillRequestId?: string | null
+        readonly patientId?: never
+        readonly unit?: never
+      }
+    | {
+        readonly patientId: string
+        readonly unit: string
+        readonly prescriptionItemId?: never
+        readonly refillRequestId?: never
+      }
+  )
 
 export interface MedicationAdministration extends PrescriptionWork<
   "scheduled" | "given" | "missed" | "refused" | "entered_in_error"

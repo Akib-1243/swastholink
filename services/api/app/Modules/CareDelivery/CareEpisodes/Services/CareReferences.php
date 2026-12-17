@@ -32,6 +32,14 @@ final class CareReferences
         }
     }
 
+    /** A medical record of any kind. */
+    public function record(User $user, string $recordId, string $patientId, string $workspaceId): void
+    {
+        if ($this->records($user, $patientId, $workspaceId)->whereKey($recordId)->doesntExist()) {
+            $this->refuse('recordId', 'This record is not of this patient and workspace.');
+        }
+    }
+
     public function appointment(string $appointmentId, string $patientId, string $workspaceId): void
     {
         $fits = DB::table('appointments')->where('id', $appointmentId)->where('status', '!=', 'cancelled')
@@ -44,10 +52,10 @@ final class CareReferences
     /**
      * @return Builder<PatientRecord>
      */
-    private function records(User $user, string $patientId, string $workspaceId, ClinicalRecordKind $kind): Builder
+    private function records(User $user, string $patientId, string $workspaceId, ?ClinicalRecordKind $kind = null): Builder
     {
         return $this->consents->readable($user, $workspaceId)->where('patient_records.patient_id', $patientId)
-            ->where('patient_records.record_kind', $kind)->where('patient_records.status', '!=', 'entered_in_error')->select('patient_records.id');
+            ->when($kind !== null, fn ($q) => $q->where('patient_records.record_kind', $kind))->where('patient_records.status', '!=', 'entered_in_error')->select('patient_records.id');
     }
 
     private function refuse(string $field, string $message): never

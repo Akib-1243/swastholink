@@ -32,6 +32,9 @@ import { createPersonalHealthProfileEndpoints } from "./endpoints/personal-healt
 import { createPersonalHealthTimelineEndpoints } from "./endpoints/personal-health/timeline"
 import { createPersonalHealthGraphEndpoints } from "./endpoints/personal-health/graph"
 import { createPersonalHealthPassportEndpoints } from "./endpoints/personal-health/passport"
+import { createPersonalHealthMonitoringEndpoints } from "./endpoints/personal-health/monitoring"
+import { createPersonalHealthPreventiveEndpoints } from "./endpoints/personal-health/preventive"
+import { createPersonalHealthMaternalEndpoints } from "./endpoints/personal-health/maternal"
 import { createPersonalHealthFamilyEndpoints } from "./endpoints/personal-health/family"
 import { createClinicalRecordsEndpoints } from "./endpoints/clinical/records"
 import { createClinicalEncountersEndpoints } from "./endpoints/clinical/encounters"
@@ -63,6 +66,12 @@ import { createCareTransitionsEndpoints } from "./endpoints/care-delivery/care-t
 import { createDiagnosticsTestsEndpoints } from "./endpoints/diagnostics/tests"
 import { createDiagnosticsOrdersEndpoints } from "./endpoints/diagnostics/orders"
 import { createDiagnosticsResultsEndpoints } from "./endpoints/diagnostics/results"
+import { createDiagnosticsSpecimensEndpoints } from "./endpoints/diagnostics/specimens"
+import { createDiagnosticsLaboratoryEndpoints } from "./endpoints/diagnostics/laboratory"
+import { createDiagnosticsImagingEndpoints } from "./endpoints/diagnostics/imaging"
+import { createDiagnosticsProcessingEndpoints } from "./endpoints/diagnostics/processing"
+import { createDiagnosticsReportsEndpoints } from "./endpoints/diagnostics/reports"
+import { createDiagnosticsQualityEndpoints } from "./endpoints/diagnostics/quality"
 import { createMedicationPrescriptionsEndpoints } from "./endpoints/medication-management/prescriptions"
 import { createMedicationCatalogEndpoints } from "./endpoints/medication-management/catalog"
 import { createMedicationDispensingEndpoints } from "./endpoints/medication-management/dispensing"
@@ -70,6 +79,10 @@ import { createMedicationAdministrationEndpoints } from "./endpoints/medication-
 import { createMedicationReconciliationEndpoints } from "./endpoints/medication-management/reconciliation"
 import { createMedicationSafetyEndpoints } from "./endpoints/medication-management/safety"
 import { createMedicationRefillsEndpoints } from "./endpoints/medication-management/refills"
+import { createSupplyProductsEndpoints } from "./endpoints/supply-chain/products"
+import { createSupplyWarehousesEndpoints } from "./endpoints/supply-chain/warehouses"
+import { createSupplyBatchesEndpoints } from "./endpoints/supply-chain/batches"
+import { createSupplyInventoryEndpoints } from "./endpoints/supply-chain/inventory"
 import { createCareMedicationSupportEndpoints } from "./endpoints/care-delivery/medication-support"
 import { createHealthcareDiscoveryEndpoints } from "./endpoints/healthcare-access/discovery"
 import { createHealthcareServicesEndpoints } from "./endpoints/healthcare-access/services"
@@ -86,6 +99,10 @@ import { createPrivacySharingEndpoints } from "./endpoints/privacy/sharing"
 import { createAnalyticsDashboardsEndpoints } from "./endpoints/analytics/dashboards"
 import { createSharedDocumentsEndpoints } from "./endpoints/shared-services/documents"
 import { createSharedNotificationsEndpoints } from "./endpoints/shared-services/notifications"
+import { createSharedCommunicationEndpoints } from "./endpoints/shared-services/communication"
+import { createSharedMessagingEndpoints } from "./endpoints/shared-services/messaging"
+import { createSharedSupportEndpoints } from "./endpoints/shared-services/support"
+import { createGovernanceClinicalSafetyEndpoints } from "./endpoints/governance/clinical-safety"
 import { createPlatformAccessReviewsEndpoints } from "./endpoints/platform/access-reviews"
 import { createPlatformMasterDataEndpoints } from "./endpoints/platform/master-data"
 import { createPlatformConfigurationEndpoints } from "./endpoints/platform/configuration"
@@ -182,6 +199,9 @@ export function createClient(config: ApiClientConfig) {
       timeline: createPersonalHealthTimelineEndpoints(transport),
       graph: createPersonalHealthGraphEndpoints(transport),
       passport: createPersonalHealthPassportEndpoints(transport),
+      monitoring: createPersonalHealthMonitoringEndpoints(transport),
+      preventive: createPersonalHealthPreventiveEndpoints(transport),
+      maternal: createPersonalHealthMaternalEndpoints(transport),
       family: createPersonalHealthFamilyEndpoints(transport),
     },
     clinical: {
@@ -220,6 +240,12 @@ export function createClient(config: ApiClientConfig) {
       tests: createDiagnosticsTestsEndpoints(transport),
       orders: createDiagnosticsOrdersEndpoints(transport),
       results: createDiagnosticsResultsEndpoints(transport),
+      specimens: createDiagnosticsSpecimensEndpoints(transport),
+      laboratory: createDiagnosticsLaboratoryEndpoints(transport),
+      imaging: createDiagnosticsImagingEndpoints(transport),
+      processing: createDiagnosticsProcessingEndpoints(transport),
+      reports: createDiagnosticsReportsEndpoints(transport),
+      quality: createDiagnosticsQualityEndpoints(transport),
     },
     medicationManagement: {
       prescriptions: createMedicationPrescriptionsEndpoints(transport),
@@ -229,6 +255,12 @@ export function createClient(config: ApiClientConfig) {
       reconciliation: createMedicationReconciliationEndpoints(transport),
       safety: createMedicationSafetyEndpoints(transport),
       refills: createMedicationRefillsEndpoints(transport),
+    },
+    supplyChain: {
+      products: createSupplyProductsEndpoints(transport),
+      warehouses: createSupplyWarehousesEndpoints(transport),
+      batches: createSupplyBatchesEndpoints(transport),
+      inventory: createSupplyInventoryEndpoints(transport),
     },
     healthcareAccess: {
       discovery: createHealthcareDiscoveryEndpoints(transport),
@@ -260,6 +292,12 @@ export function createClient(config: ApiClientConfig) {
     sharedServices: {
       documents: createSharedDocumentsEndpoints(transport),
       notifications: createSharedNotificationsEndpoints(transport),
+      communication: createSharedCommunicationEndpoints(transport),
+      messaging: createSharedMessagingEndpoints(transport),
+      support: createSharedSupportEndpoints(transport),
+    },
+    governance: {
+      clinicalSafety: createGovernanceClinicalSafetyEndpoints(transport),
     },
   }
 }

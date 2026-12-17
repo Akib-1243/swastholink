@@ -1,13 +1,16 @@
 {
   "domain": "Diagnostics",
   "module": "SpecimenManagement",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateSpecimen.php",
     "Controllers/SpecimenController.php",
+    "Enums/SpecimenStatus.php",
     "Models/Specimen.php",
     "Policies/SpecimenPolicy.php",
     "Queries/SpecimenQuery.php",
+    "Requests/CollectSpecimenRequest.php",
+    "Requests/RejectSpecimenRequest.php",
     "Requests/StoreSpecimenRequest.php",
     "Resources/SpecimenResource.php"
   ],

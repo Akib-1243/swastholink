@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace App\Modules\Diagnostics\DiagnosticResults\Models;
 
 use App\Modules\Clinical\PatientRecords\Enums\ClinicalRecordKind;
+use App\Modules\Clinical\PatientRecords\Enums\ClinicalRecordStatus;
 use App\Modules\Clinical\PatientRecords\Models\ClinicalEntry;
+use App\Modules\Diagnostics\DiagnosticOrders\Models\DiagnosticOrder;
 use App\Modules\Diagnostics\DiagnosticResults\Enums\DiagnosticResultStatus;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 
 /**
@@ -17,6 +20,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $conclusion
  * @property DiagnosticResultStatus $report_status
  * @property Carbon|null $issued_at
+ * @property-read DiagnosticOrder|null $order
  */
 final class DiagnosticReport extends ClinicalEntry
 {
@@ -45,6 +49,22 @@ final class DiagnosticReport extends ClinicalEntry
     public function items(): HasMany
     {
         return $this->hasMany(DiagnosticResult::class, 'report_id')->orderBy('observation_id');
+    }
+
+    /**
+     * The order this answers, if any.
+     *
+     * @return HasOne<DiagnosticOrder, $this>
+     */
+    public function order(): HasOne
+    {
+        return $this->hasOne(DiagnosticOrder::class, 'result_id');
+    }
+
+    /** Finished, and not marked as entered in error. */
+    public function isFinal(): bool
+    {
+        return $this->report_status === DiagnosticResultStatus::Final && $this->record?->status !== ClinicalRecordStatus::EnteredInError;
     }
 
     /**

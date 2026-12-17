@@ -5,45 +5,66 @@ declare(strict_types=1);
 namespace App\Modules\Diagnostics\DiagnosticOrders\Controllers;
 
 use App\Modules\CareDelivery\Appointments\Services\ProviderCare;
-use App\Modules\HealthcareNetwork\Patients\Models\Patient;
-use Illuminate\Database\Query\Builder;
+use App\Modules\CareDelivery\CareEpisodes\Actions\ChangeCareStatus;
+use App\Modules\CareDelivery\CareEpisodes\Requests\ChangeCareStatusRequest;
+use App\Modules\Diagnostics\DiagnosticOrders\Actions\CreateDiagnosticOrder;
+use App\Modules\Diagnostics\DiagnosticOrders\Enums\DiagnosticOrderStatus;
+use App\Modules\Diagnostics\DiagnosticOrders\Models\DiagnosticOrder;
+use App\Modules\Diagnostics\DiagnosticOrders\Queries\DiagnosticOrderQuery;
+use App\Modules\Diagnostics\DiagnosticOrders\Requests\StoreDiagnosticOrderRequest;
+use App\Modules\Diagnostics\DiagnosticOrders\Resources\DiagnosticOrderResource;
+use App\Shared\Http\Page;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 final class DiagnosticOrderController
 {
-    private function readable(ProviderCare $care): Builder
+    public function __construct(private DiagnosticOrderQuery $orders) {}
+
+    public function index(Request $request, ProviderCare $care): JsonResponse
     {
-        return $care->owned('diagnostic_orders')->whereIn('patient_id', $care->orderPatients('read'));
+        $filters = $request->validate([
+            'patientId' => ['sometimes', 'nullable', 'uuid'],
+            'status' => ['sometimes', 'nullable', Rule::enum(DiagnosticOrderStatus::class)],
+        ]);
+        $page = $this->orders->readable($care)
+            ->when($filters['patientId'] ?? null, fn ($q, $id) => $q->where('patient_id', $id))
+            ->when($filters['status'] ?? null, fn ($q, $status) => $q->where('status', $status))
+            ->latest()->orderBy('id')->paginate(Page::size($request));
+        foreach ($page->items() as $order) {
+            $care->log($order->id);
+        }
+
+        return Page::response($request, $page, DiagnosticOrderResource::class);
     }
 
-    public function index(Request $request, ProviderCare $care, ?string $id = null): JsonResponse
+    public function show(Request $request, ProviderCare $care, string $id): JsonResponse
     {
-        $patient = $request->validate(['patientId' => 'sometimes|uuid'])['patientId'] ?? null;
+        $order = $this->orders->readable($care)->findOrFail($id);
+        $care->log($order->id);
 
-        return $care->respond($this->readable($care)->when($patient, fn ($q, $value) => $q->where('patient_id', $value))->latest(), $id);
+        return $this->respond($request, $order);
     }
 
-    public function store(Request $request, ProviderCare $care): JsonResponse
+    public function store(StoreDiagnosticOrderRequest $request, ProviderCare $care, CreateDiagnosticOrder $create): JsonResponse
     {
-        $data = $request->validate(['patientId' => 'required|uuid', 'testName' => 'required|string|max:255']);
-        $patient = $data['patientId'];
-        abort_unless($care->orderPatients('write')->where('patient_id', $patient)->exists()
-            && $care->orderPatients('read')->where('patient_id', $patient)->exists(), 403);
-        Patient::query()->whereKey($patient)->lockForUpdate()->firstOrFail();
-        $fields = ['patient_id' => $patient, 'test_name' => $data['testName']];
-        abort_if($this->readable($care)->where($fields)->where('status', 'ordered')->exists(), 409);
-        $id = $care->create('diagnostic_orders', $fields);
-
-        return $care->respond($this->readable($care), $id, 201);
+        return $this->respond($request, $create->handle($request, $care), 201);
     }
 
-    public function cancel(ProviderCare $care, string $id): JsonResponse
+    public function cancel(ChangeCareStatusRequest $request, ProviderCare $care, ChangeCareStatus $change, string $id): JsonResponse
     {
-        $row = $this->readable($care)->whereIn('patient_id', $care->orderPatients('write'))->where('id', $id)->firstOrFail();
-        abort_unless($row->status === 'ordered', 409);
-        $care->change('diagnostic_orders', $id, ['status' => 'cancelled']);
+        $order = $this->orders->writable($care)->findOrFail($id);
+        abort_unless($order->workspace_id === $care->workspace && $order->professional_id === $care->professional, 403,
+            'Only the professional who placed this order can cancel it.');
+        $change->handle($order, $request->integer('version'), DiagnosticOrderStatus::Cancelled);
+        $care->log($order->id, true);
 
-        return $care->respond($this->readable($care), $id);
+        return $this->respond($request, $order);
+    }
+
+    private function respond(Request $request, DiagnosticOrder $order, int $status = 200): JsonResponse
+    {
+        return response()->json((new DiagnosticOrderResource($order))->resolve($request), $status);
     }
 }

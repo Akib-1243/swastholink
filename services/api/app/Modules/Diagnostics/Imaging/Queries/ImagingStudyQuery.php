@@ -2,5 +2,19 @@
 
 declare(strict_types=1);
 
-// PLANNED: Diagnostics/Imaging/Queries/ImagingStudyQuery. No executable implementation; contract, access rules and schema require review.
-// API: SL-API-245, SL-API-246
+namespace App\Modules\Diagnostics\Imaging\Queries;
+
+use App\Modules\Diagnostics\DiagnosticOrders\Queries\DiagnosticWorkQuery;
+use App\Modules\Diagnostics\Imaging\Models\ImagingStudy;
+use Illuminate\Database\Eloquent\Builder;
+
+/**
+ * @extends DiagnosticWorkQuery<ImagingStudy>
+ */
+final class ImagingStudyQuery extends DiagnosticWorkQuery
+{
+    protected function records(): Builder
+    {
+        return $this->withOrder(ImagingStudy::query());
+    }
+}

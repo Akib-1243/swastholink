@@ -1,14 +1,22 @@
 {
   "domain": "PersonalHealth",
   "module": "HealthMonitoring",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
+    "Actions/CreateHealthMonitoringPlan.php",
+    "Actions/RecordHealthMeasurement.php",
     "Controllers/HealthMonitoringPlanController.php",
+    "Enums/MeasurementSource.php",
+    "Enums/MonitoringPlanStatus.php",
     "Models/HealthMeasurement.php",
     "Models/HealthMonitoringPlan.php",
     "Policies/HealthMonitoringPlanPolicy.php",
     "Queries/HealthMonitoringPlanQuery.php",
-    "Resources/HealthMonitoringPlanResource.php"
+    "Requests/StoreHealthMeasurementRequest.php",
+    "Requests/StoreHealthMonitoringPlanRequest.php",
+    "Resources/HealthMeasurementResource.php",
+    "Resources/HealthMonitoringPlanResource.php",
+    "Services/ActiveMonitoringPlan.php"
   ],
   "requiredBeforeActivation": [
     "review implementation and migrations",

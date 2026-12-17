@@ -1,10 +1,11 @@
 {
   "domain": "Diagnostics",
   "module": "Laboratory",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateLaboratoryWorkItem.php",
     "Controllers/LaboratoryWorkItemController.php",
+    "Enums/LaboratoryWorkStatus.php",
     "Models/LaboratoryWorkItem.php",
     "Policies/LaboratoryWorkItemPolicy.php",
     "Queries/LaboratoryWorkItemQuery.php",

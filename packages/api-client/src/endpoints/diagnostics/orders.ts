@@ -1,60 +1,43 @@
-import { assertIdentifier } from "@swastholink/contracts"
-import type { Transport, TransportRequestOptions } from "../../transport/fetch"
+import type {
+  CreateDiagnosticOrderRequest,
+  DiagnosticOrder,
+} from "@swastholink/contracts"
+import type { Transport } from "../../transport/fetch"
+import { createResourceReader, resourcePath } from "../resource"
 
-// Contract-aligned client; the backend must enforce scope, consent and transitions.
-// Response DTOs remain subject to backend implementation and validation.
 const BASE_PATH = "/api/v1/diagnostic-orders"
 
+/** Orders you placed, and orders your workspace performs. Every call names the workspace. */
 export function createDiagnosticsOrdersEndpoints(transport: Transport) {
   return {
-    list<T = unknown>(
-      params: {
-        readonly workspaceId?: string
-        readonly patientId?: string
-        readonly page?: number
-        readonly perPage?: number
-      } = {},
-      options: Omit<TransportRequestOptions<T>, "query"> = {}
-    ): Promise<T> {
-      const page = params.page ?? 1
-      const perPage = params.perPage ?? 20
-      if (
-        !Number.isSafeInteger(page) ||
-        page < 1 ||
-        !Number.isSafeInteger(perPage) ||
-        perPage < 1 ||
-        perPage > 50
-      ) {
-        throw new Error("Invalid pagination")
+    list: createResourceReader<
+      DiagnosticOrder,
+      {
+        workspaceId: string
+        patientId?: string
+        status?: DiagnosticOrder["status"]
       }
-      return transport.get<T>(BASE_PATH, {
-        ...options,
-        query: { ...params, page, perPage },
+    >(transport, BASE_PATH).list,
+
+    getById(id: string, workspaceId: string): Promise<DiagnosticOrder> {
+      return transport.get<DiagnosticOrder>(resourcePath(BASE_PATH, id), {
+        query: { workspaceId },
       })
     },
-    getById<T = unknown>(
-      id: string,
-      options: TransportRequestOptions<T> = {}
-    ): Promise<T> {
-      return transport.get<T>(
-        `${BASE_PATH}/${encodeURIComponent(assertIdentifier(id))}`,
-        options
-      )
+
+    create(payload: CreateDiagnosticOrderRequest): Promise<DiagnosticOrder> {
+      return transport.post<DiagnosticOrder>(BASE_PATH, { body: payload })
     },
-    create<TResponse = unknown, TInput = Readonly<Record<string, unknown>>>(
-      payload: TInput,
-      options: Omit<TransportRequestOptions<TResponse>, "body"> = {}
-    ): Promise<TResponse> {
-      return transport.post<TResponse>(BASE_PATH, { ...options, body: payload })
-    },
-    cancel<TResponse = unknown, TInput = Readonly<Record<string, unknown>>>(
+
+    /** Only the professional who placed it. */
+    cancel(
       id: string,
-      payload: TInput,
-      options: Omit<TransportRequestOptions<TResponse>, "body"> = {}
-    ): Promise<TResponse> {
-      return transport.post<TResponse>(
-        `${BASE_PATH}/${encodeURIComponent(assertIdentifier(id))}/cancel`,
-        { ...options, body: payload }
+      workspaceId: string,
+      version: number
+    ): Promise<DiagnosticOrder> {
+      return transport.post<DiagnosticOrder>(
+        `${resourcePath(BASE_PATH, id)}/cancel`,
+        { body: { workspaceId, version } }
       )
     },
   }

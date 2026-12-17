@@ -1,10 +1,11 @@
 {
   "domain": "Diagnostics",
   "module": "DiagnosticProcessing",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateDiagnosticProcessingEvent.php",
     "Controllers/DiagnosticProcessingEventController.php",
+    "Enums/ProcessingOutcome.php",
     "Models/DiagnosticProcessingEvent.php",
     "Policies/DiagnosticProcessingEventPolicy.php",
     "Queries/DiagnosticProcessingEventQuery.php",

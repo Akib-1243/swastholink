@@ -5,15 +5,15 @@ declare(strict_types=1);
 namespace App\Modules\Diagnostics\DiagnosticResults\Controllers;
 
 use App\Modules\CareDelivery\Appointments\Services\ProviderCare;
-use App\Modules\Clinical\Observations\Models\Observation;
+use App\Modules\CareDelivery\CareEpisodes\Actions\ChangeCareStatus;
 use App\Modules\Clinical\PatientRecords\Controllers\ClinicalEntryController;
 use App\Modules\Clinical\PatientRecords\Models\ClinicalEntry;
-use App\Modules\Clinical\PatientRecords\Queries\LongitudinalClinicalRecordQuery;
-use App\Modules\Clinical\PatientRecords\Services\ClinicalRecordContents;
+use App\Modules\Diagnostics\DiagnosticOrders\Enums\DiagnosticOrderStatus;
+use App\Modules\Diagnostics\DiagnosticOrders\Queries\DiagnosticOrderQuery;
 use App\Modules\Diagnostics\DiagnosticResults\Models\DiagnosticReport;
 use App\Modules\Diagnostics\DiagnosticResults\Requests\StoreDiagnosticResultRequest;
 use App\Modules\Diagnostics\DiagnosticResults\Resources\DiagnosticReportResource;
-use App\Modules\PersonalHealth\HealthTimeline\Resources\HealthRecordResource;
+use App\Modules\Diagnostics\DiagnosticResults\Services\ReportedValues;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -28,16 +28,15 @@ final class DiagnosticResultController extends ClinicalEntryController
 
         // The report and the order transition share the route transaction.
         $care = app(ProviderCare::class);
-        $order = $care->owned('diagnostic_orders')->where('id', $orderId)
-            ->where('patient_id', $request->validated('patientId'))
-            ->whereIn('patient_id', $care->orderPatients('read'))
-            ->whereIn('patient_id', $care->orderPatients('write'))->lockForUpdate()->firstOrFail();
-        abort_unless($order->status === 'ordered' && $order->version === $request->integer('orderVersion'), 409);
-        $response = $this->create($request);
-        $care->owned('diagnostic_orders')->where('id', $orderId)->update([
-            'status' => 'reported', 'result_id' => $response->getData()->id, 'version' => $order->version + 1, 'updated_at' => now(),
-        ]);
-        $care->log($orderId, true);
+        $order = app(DiagnosticOrderQuery::class)->writable($care)->where('patient_id', $request->validated('patientId'))->findOrFail($orderId);
+        $response = null;
+        app(ChangeCareStatus::class)->handle($order, $request->integer('orderVersion'), DiagnosticOrderStatus::Reported, function () use ($request, &$response): array {
+            $response = $this->create($request);
+
+            return ['result_id' => $response->getData()->id];
+        });
+        $care->log($order->id, true);
+        assert($response instanceof JsonResponse);
 
         return $response;
     }
@@ -57,21 +56,12 @@ final class DiagnosticResultController extends ClinicalEntryController
         return DiagnosticReportResource::class;
     }
 
-    /** Adds the measured values. They need their own consent, so a reader may see fewer than `observationIds`. */
     protected function respond(Request $request, ClinicalEntry $entry, int $status = 200): JsonResponse
     {
         $response = parent::respond($request, $entry, $status);
-        $workspace = $request->validate(['workspaceId' => 'sometimes|uuid'])['workspaceId'] ?? null;
-        $values = app(LongitudinalClinicalRecordQuery::class)->readableBy($request->user(), $workspace)->current()
-            ->whereIn('patient_records.id', Observation::query()
-                ->whereIn('id', $entry instanceof DiagnosticReport ? $entry->items()->reorder()->select('observation_id') : [])->select('record_id'))
-            ->orderBy('event_at')->orderBy('id')->get();
-        app(ClinicalRecordContents::class)->load($values);
-        $this->log->opened($request, $values);
-
         /** @var array<string, mixed> $data */
         $data = $response->getData(true);
 
-        return $response->setData([...$data, 'results' => HealthRecordResource::collection($values)->resolve($request)]);
+        return $response->setData([...$data, 'results' => $entry instanceof DiagnosticReport ? app(ReportedValues::class)->of($request, $entry) : []]);
     }
 }

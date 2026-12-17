@@ -1,17 +1,24 @@
 {
   "domain": "SharedServices",
   "module": "Messaging",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateMessageThread.php",
+    "Actions/LeaveMessageThread.php",
+    "Actions/ReadMessages.php",
+    "Actions/SendMessage.php",
     "Controllers/MessageThreadController.php",
+    "Enums/ParticipantStatus.php",
+    "Enums/ThreadStatus.php",
     "Models/Message.php",
     "Models/MessageAttachment.php",
     "Models/MessageParticipant.php",
     "Models/MessageThread.php",
     "Policies/MessageThreadPolicy.php",
     "Queries/MessageThreadQuery.php",
+    "Requests/StoreMessageRequest.php",
     "Requests/StoreMessageThreadRequest.php",
+    "Resources/MessageResource.php",
     "Resources/MessageThreadResource.php"
   ],
   "requiredBeforeActivation": [

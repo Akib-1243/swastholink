@@ -21,13 +21,13 @@ Nothing is marked Done yet.
 
 | Area                                | Now | Full v1.0 | Left |
 | ----------------------------------- | --- | --------- | ---- |
-| Business API operations served      | 229 | 765       | 536  |
-| Modules with every operation served | 42  | 215       | 173  |
+| Business API operations served      | 505 | 1055      | 550  |
+| Modules with every operation served | 93  | 215       | 122  |
 | Page files that exist               | 465 | 465       | 0    |
 | Pages connected to real data        | 78  | 465       | 387  |
 | AI service operations enabled       | 0   | 18        | 18   |
 
-Every module has a folder, but 168 of the 215 are [planned module folders](DEVELOPMENT_GUIDE.md#planned-module-folders) and are not progress.
+Every module has a folder, but 114 of the 215 are still [planned module folders](DEVELOPMENT_GUIDE.md#planned-module-folders) and are not progress.
 
 Some pages are static or only link to others, so not all 465 need real data. `Platform/Participation` and `Platform/Security` have no active operation of their own.
 
@@ -43,11 +43,11 @@ Some pages are static or only link to others, so not all 465 need real data. `Pl
 
 "Heading only" means the page shows a title and description, with no feature behind it. "Screen only" means the page shows an interface but does not call the API.
 
-"Connected" means the page's code calls the API. The portal consultations page is counted, but its API is not served yet, so it can only show an error.
+"Connected" means the page's code calls the API.
 
 ## Next tasks
 
-Do these in order. Tick a line only when it meets the done checklist. A number such as #30 links to the GitHub issue for that task.
+The backend and packages come first: follow the [backend-first order](FEATURE_WORKFLOW.md#backend-first-order) to choose the next API. The tasks below are the page work, and their order applies once their API is served. Tick a line only when it meets the done checklist. A number such as #30 links to the GitHub issue for that task.
 
 ### 0. Before the first feature
 
@@ -93,9 +93,9 @@ Do these in order. Tick a line only when it meets the done checklist. A number s
 - [ ] A provider books, confirms, cancels or reschedules. Built and tried in a browser; review remains. [#36](https://github.com/sihab-hasan/swastholink/issues/36)
 - [ ] A patient views, cancels or reschedules. [#44](https://github.com/sihab-hasan/swastholink/issues/44)
 
-### 7. Consultation and prescriptions (partly: the provider side is built, except consultations)
+### 7. Consultation and prescriptions (partly: the provider pages for consultations are not built)
 
-- [ ] A provider starts and completes a consultation. Encounters are built in the provider app; consultations are not served. [#48](https://github.com/sihab-hasan/swastholink/issues/48)
+- [ ] A provider starts and completes a consultation. Encounters are built in the provider app; the consultation API is served, but its provider page is not built. [#48](https://github.com/sihab-hasan/swastholink/issues/48)
 - [ ] A provider writes a prescription. Built and tried in a browser; review remains. [#36](https://github.com/sihab-hasan/swastholink/issues/36)
 - [ ] A patient views their consultations. [#49](https://github.com/sihab-hasan/swastholink/issues/49)
 - [ ] A patient views their prescriptions. [#50](https://github.com/sihab-hasan/swastholink/issues/50)
@@ -131,7 +131,7 @@ These have served routes and connected pages. Each passed a local browser check 
 Every one of the 215 planned modules has one number. To start work, name a number, such as "do feature 2.2", or a whole group, such as "do feature 2".
 
 - Groups 0 to 9 are the features in [next tasks](#next-tasks). Their modules are numbered 0.1, 1.1 and so on.
-- Numbers from 10 follow in the proposed build order. The order may change; a number never does, so do not reuse or renumber.
+- Numbers from 10 follow the first proposed build order. The [backend-first order](FEATURE_WORKFLOW.md#backend-first-order) now decides what comes next. A number never changes, so do not reuse or renumber.
 - "API" is served operations out of active operations. "Code started" means real code exists but no route is served.
 - "Build first" lists known needs only. Check for others when you plan the slice. It wins over the number: 76 comes before 71, 94 before the bed assignments of 90, 131 before 130, 134 before 133, and 177 before 176, because a required table belongs to the later number.
 - Some modules only show another module's data. See the [module ownership decisions](../architecture/ARCHITECTURE_DECISIONS.md#module-ownership-decisions) before you start 5.1, 5.2, 11, 12, 17, 26, 86 or 137.
@@ -186,7 +186,7 @@ This list covers backend modules and the pages that use them. Group 0 passed a l
 
 | Number | Feature               | Domain              | API | Status      | Build first |
 | ------ | --------------------- | ------------------- | --- | ----------- | ----------- |
-| 5.1    | Patient Relationships | `HealthcareNetwork` | 0/4 | Not started | -           |
+| 5.1    | Patient Relationships | `HealthcareNetwork` | 0/6 | Not started | -           |
 | 5.2    | Family Health         | `PersonalHealth`    | 0/4 | Not started | -           |
 
 ### 6. Appointments
@@ -198,11 +198,11 @@ This list covers backend modules and the pages that use them. Group 0 passed a l
 
 ### 7. Consultation and prescriptions
 
-| Number | Feature       | Domain                 | API | Status      | Build first |
-| ------ | ------------- | ---------------------- | --- | ----------- | ----------- |
-| 7.1    | Encounters    | `Clinical`             | 5/5 | Partly      | -           |
-| 7.2    | Consultations | `CareDelivery`         | 0/4 | Not started | 6.2         |
-| 7.3    | Prescriptions | `MedicationManagement` | 5/5 | Partly      | 7.2         |
+| Number | Feature       | Domain                 | API | Status | Build first |
+| ------ | ------------- | ---------------------- | --- | ------ | ----------- |
+| 7.1    | Encounters    | `Clinical`             | 5/5 | Partly | -           |
+| 7.2    | Consultations | `CareDelivery`         | 5/5 | Partly | 6.2         |
+| 7.3    | Prescriptions | `MedicationManagement` | 5/5 | Partly | 7.2         |
 
 ### 8. Notifications
 
@@ -212,8 +212,8 @@ This list covers backend modules and the pages that use them. Group 0 passed a l
 
 ### 9. AI extraction: AI stays off until verified
 
-| Number | Feature             | Domain           | API | Status       | Build first |
-| ------ | ------------------- | ---------------- | --- | ------------ | ----------- |
+| Number | Feature             | Domain           | API | Status                | Build first |
+| ------ | ------------------- | ---------------- | --- | --------------------- | ----------- |
 | 9.1    | Document Management | `SharedServices` | 5/5 | Built, review remains | -           |
 
 ### Account, privacy and platform setup
@@ -223,42 +223,42 @@ Issues: 10: [#58](https://github.com/sihab-hasan/swastholink/issues/58), [#59](h
 | Number | Feature               | Domain     | API | Status      | Build first |
 | ------ | --------------------- | ---------- | --- | ----------- | ----------- |
 | 10     | Security              | `Platform` | -   | Not started | -           |
-| 11     | Invitations           | `Platform` | 4/5 | Partly      | -           |
-| 12     | Access Management     | `Platform` | 0/4 | Not started | -           |
-| 13     | Master Data           | `Platform` | 0/2 | Not started | -           |
-| 14     | Configuration         | `Platform` | 0/4 | Not started | -           |
-| 15     | Locations             | `Platform` | 0/2 | Not started | -           |
-| 16     | Privacy Preferences   | `Privacy`  | 0/4 | Not started | -           |
-| 17     | Access Grants         | `Privacy`  | 0/4 | Not started | 4.1         |
-| 18     | Data Subject Requests | `Privacy`  | 0/3 | Not started | -           |
-| 19     | Data Retention        | `Privacy`  | 0/3 | Not started | -           |
+| 11     | Invitations           | `Platform` | 5/6 | Partly      | -           |
+| 12     | Access Management     | `Platform` | 4/4 | API only    | -           |
+| 13     | Master Data           | `Platform` | 2/4 | Partly      | -           |
+| 14     | Configuration         | `Platform` | 4/4 | API only    | -           |
+| 15     | Locations             | `Platform` | 2/4 | Partly      | -           |
+| 16     | Privacy Preferences   | `Privacy`  | 4/4 | API only    | -           |
+| 17     | Access Grants         | `Privacy`  | 4/4 | API only    | 4.1         |
+| 18     | Data Subject Requests | `Privacy`  | 3/5 | Partly      | -           |
+| 19     | Data Retention        | `Privacy`  | 3/4 | Partly      | -           |
 
 ### Provider network
 
-| Number | Feature                  | Domain              | API | Status      | Build first |
-| ------ | ------------------------ | ------------------- | --- | ----------- | ----------- |
-| 20     | Patient Connections      | `HealthcareNetwork` | 6/6 | Partly      | 4.1         |
-| 21     | Professions              | `HealthcareNetwork` | 0/4 | Not started | -           |
-| 22     | Specialties              | `HealthcareNetwork` | 4/4 | API only    | -           |
-| 23     | Professionals            | `HealthcareNetwork` | 5/5 | API only    | 21          |
-| 24     | Professional Credentials | `HealthcareNetwork` | 4/4 | API only    | 23          |
-| 25     | Professional Scopes      | `HealthcareNetwork` | 0/4 | Not started | 24          |
-| 26     | Professional Practice    | `HealthcareNetwork` | 0/4 | Not started | 23          |
-| 27     | Organization Types       | `HealthcareNetwork` | 0/4 | Not started | -           |
-| 28     | Healthcare Organizations | `HealthcareNetwork` | 5/5 | Partly      | 27          |
-| 29     | Healthcare Facilities    | `HealthcareNetwork` | 4/4 | Partly      | 28          |
-| 30     | Providers                | `HealthcareNetwork` | 0/4 | Not started | 23, 28      |
-| 31     | Healthcare Directory     | `HealthcareNetwork` | 0/2 | Not started | 30          |
+| Number | Feature                  | Domain              | API | Status   | Build first |
+| ------ | ------------------------ | ------------------- | --- | -------- | ----------- |
+| 20     | Patient Connections      | `HealthcareNetwork` | 6/6 | Partly   | 4.1         |
+| 21     | Professions              | `HealthcareNetwork` | 4/4 | API only | -           |
+| 22     | Specialties              | `HealthcareNetwork` | 4/4 | API only | -           |
+| 23     | Professionals            | `HealthcareNetwork` | 5/5 | API only | 21          |
+| 24     | Professional Credentials | `HealthcareNetwork` | 4/4 | API only | 23          |
+| 25     | Professional Scopes      | `HealthcareNetwork` | 4/4 | API only | 24          |
+| 26     | Professional Practice    | `HealthcareNetwork` | 4/4 | API only | 23          |
+| 27     | Organization Types       | `HealthcareNetwork` | 4/4 | API only | -           |
+| 28     | Healthcare Organizations | `HealthcareNetwork` | 5/5 | Partly   | 27          |
+| 29     | Healthcare Facilities    | `HealthcareNetwork` | 4/4 | Partly   | 28          |
+| 30     | Providers                | `HealthcareNetwork` | 4/4 | API only | 23, 28      |
+| 31     | Healthcare Directory     | `HealthcareNetwork` | 2/2 | API only | 30          |
 
 ### Public website and content
 
 | Number | Feature             | Domain              | API   | Status      | Build first |
 | ------ | ------------------- | ------------------- | ----- | ----------- | ----------- |
-| 32     | Media               | `ContentManagement` | 0/3   | Not started | -           |
-| 33     | Pages               | `ContentManagement` | 0/5   | Not started | 32          |
+| 32     | Media               | `ContentManagement` | 0/4   | Not started | -           |
+| 33     | Pages               | `ContentManagement` | 0/10  | Not started | 32          |
 | 34     | SEO                 | `ContentManagement` | 0/4   | Not started | 33          |
-| 35     | Articles            | `ContentManagement` | 0/5   | Not started | 32          |
-| 36     | Announcements       | `ContentManagement` | 0/5   | Not started | -           |
+| 35     | Articles            | `ContentManagement` | 0/6   | Not started | 32          |
+| 36     | Announcements       | `ContentManagement` | 0/6   | Not started | -           |
 | 37     | Banners             | `ContentManagement` | 0/4   | Not started | 32          |
 | 38     | Featured Content    | `ContentManagement` | 0/4   | Not started | 33          |
 | 39     | Service Catalog     | `HealthcareAccess`  | 4/4   | API only    | -           |
@@ -271,85 +271,85 @@ Issues: 10: [#58](https://github.com/sihab-hasan/swastholink/issues/58), [#59](h
 
 | Number | Feature            | Domain           | API | Status      | Build first |
 | ------ | ------------------ | ---------------- | --- | ----------- | ----------- |
-| 44     | Clinical Safety    | `Governance`     | 0/3 | Not started | -           |
+| 44     | Clinical Safety    | `Governance`     | 6/6 | API only    | -           |
 | 45     | Clinical Notes     | `Clinical`       | 4/4 | Partly      | 7.1         |
 | 46     | Observations       | `Clinical`       | 4/4 | Partly      | 7.1         |
-| 47     | Conditions         | `Clinical`       | 0/4 | Not started | 2.2         |
-| 48     | Procedures         | `Clinical`       | 0/4 | Not started | 7.1         |
-| 49     | Immunizations      | `Clinical`       | 0/4 | Not started | -           |
+| 47     | Conditions         | `Clinical`       | 4/4 | API only    | 2.2         |
+| 48     | Procedures         | `Clinical`       | 4/4 | API only    | 7.1         |
+| 49     | Immunizations      | `Clinical`       | 4/4 | API only    | -           |
 | 50     | Clinical Documents | `Clinical`       | 0/4 | Not started | 9.1         |
-| 51     | Referrals          | `Clinical`       | 0/3 | Not started | 30          |
-| 52     | Care Plans         | `Clinical`       | 0/3 | Not started | 47          |
+| 51     | Referrals          | `Clinical`       | 7/7 | API only    | 30          |
+| 52     | Care Plans         | `Clinical`       | 8/8 | API only    | 47          |
 | 53     | Health Graph       | `PersonalHealth` | 1/1 | API only    | 47          |
-| 54     | Health Monitoring  | `PersonalHealth` | 0/2 | Not started | 46          |
-| 55     | Preventive Health  | `PersonalHealth` | 0/2 | Not started | 49          |
-| 56     | Maternal Health    | `PersonalHealth` | 0/2 | Not started | 52          |
+| 54     | Health Monitoring  | `PersonalHealth` | 7/7 | API only    | 46          |
+| 55     | Preventive Health  | `PersonalHealth` | 6/6 | API only    | 49          |
+| 56     | Maternal Health    | `PersonalHealth` | 5/5 | API only    | 52          |
 
 ### Diagnostics
 
-| Number | Feature               | Domain        | API | Status      | Build first |
-| ------ | --------------------- | ------------- | --- | ----------- | ----------- |
-| 57     | Diagnostic Orders     | `Diagnostics` | 4/4 | Partly      | 40, 7.1     |
-| 58     | Specimen Management   | `Diagnostics` | 0/3 | Not started | 57          |
-| 59     | Laboratory            | `Diagnostics` | 0/3 | Not started | 58          |
-| 60     | Imaging               | `Diagnostics` | 0/3 | Not started | 57          |
-| 61     | Diagnostic Processing | `Diagnostics` | 0/3 | Not started | 59          |
-| 62     | Diagnostic Reports    | `Diagnostics` | 0/3 | Not started | 61, 2.4     |
-| 63     | Diagnostic Quality    | `Diagnostics` | 0/2 | Not started | 61          |
+| Number | Feature               | Domain        | API | Status   | Build first |
+| ------ | --------------------- | ------------- | --- | -------- | ----------- |
+| 57     | Diagnostic Orders     | `Diagnostics` | 4/4 | Partly   | 40, 7.1     |
+| 58     | Specimen Management   | `Diagnostics` | 7/7 | API only | 57          |
+| 59     | Laboratory            | `Diagnostics` | 7/7 | API only | 58          |
+| 60     | Imaging               | `Diagnostics` | 6/6 | API only | 57          |
+| 61     | Diagnostic Processing | `Diagnostics` | 3/3 | API only | 59          |
+| 62     | Diagnostic Reports    | `Diagnostics` | 2/3 | Partly   | 61, 2.4     |
+| 63     | Diagnostic Quality    | `Diagnostics` | 3/3 | API only | 61          |
 
 ### Medication
 
-| Number | Feature                   | Domain                 | API | Status      | Build first |
-| ------ | ------------------------- | ---------------------- | --- | ----------- | ----------- |
-| 64     | Medication Catalog        | `MedicationManagement` | 0/4 | Not started | -           |
-| 65     | Medication Safety         | `MedicationManagement` | 0/3 | Not started | 64, 2.3     |
-| 66     | Medication Reconciliation | `MedicationManagement` | 0/3 | Not started | 7.3         |
-| 67     | Medication Dispensing     | `MedicationManagement` | 0/3 | Not started | 7.3, 64     |
-| 68     | Medication Administration | `MedicationManagement` | 0/3 | Not started | 7.3         |
-| 69     | Refills                   | `MedicationManagement` | 0/3 | Not started | 67          |
+| Number | Feature                   | Domain                 | API | Status   | Build first  |
+| ------ | ------------------------- | ---------------------- | --- | -------- | ------------ |
+| 64     | Medication Catalog        | `MedicationManagement` | 4/4 | API only | -            |
+| 65     | Medication Safety         | `MedicationManagement` | 5/5 | API only | 64, 2.3      |
+| 66     | Medication Reconciliation | `MedicationManagement` | 5/5 | API only | 7.3          |
+| 67     | Medication Dispensing     | `MedicationManagement` | 5/5 | API only | 7.3, 64, 161 |
+| 68     | Medication Administration | `MedicationManagement` | 7/7 | API only | 7.3          |
+| 69     | Refills                   | `MedicationManagement` | 6/6 | API only | 67           |
 
 ### Care delivery
 
 | Number | Feature            | Domain         | API | Status      | Build first |
 | ------ | ------------------ | -------------- | --- | ----------- | ----------- |
-| 70     | Care Coordination  | `CareDelivery` | 0/3 | Not started | -           |
-| 71     | Care Tasks         | `CareDelivery` | 0/3 | Not started | 76          |
-| 72     | Follow Ups         | `CareDelivery` | 0/3 | Not started | 6.2         |
-| 73     | Telehealth         | `CareDelivery` | 0/3 | Not started | 7.2         |
-| 74     | Care Programs      | `CareDelivery` | 0/3 | Not started | -           |
-| 75     | Care Enrollment    | `CareDelivery` | 0/3 | Not started | 74          |
-| 76     | Care Episodes      | `CareDelivery` | 0/3 | Not started | 70          |
-| 77     | Caregivers         | `CareDelivery` | 0/2 | Not started | -           |
-| 78     | Care Visits        | `CareDelivery` | 0/3 | Not started | 77          |
-| 79     | Home Care          | `CareDelivery` | 0/3 | Not started | 78          |
-| 80     | Rehabilitation     | `CareDelivery` | 0/3 | Not started | 52          |
-| 81     | Medication Support | `CareDelivery` | 0/3 | Not started | 7.3         |
-| 82     | Patient Engagement | `CareDelivery` | 0/3 | Not started | 8.1         |
-| 83     | Care Escalations   | `CareDelivery` | 0/3 | Not started | 71          |
-| 84     | Care Transitions   | `CareDelivery` | 0/3 | Not started | 76          |
+| 70     | Care Coordination  | `CareDelivery` | 4/4 | API only    | -           |
+| 71     | Care Tasks         | `CareDelivery` | 5/5 | API only    | 76          |
+| 72     | Follow Ups         | `CareDelivery` | 7/7 | API only    | 6.2         |
+| 73     | Telehealth         | `CareDelivery` | 0/5 | Not started | 7.2         |
+| 74     | Care Programs      | `CareDelivery` | 5/5 | API only    | -           |
+| 75     | Care Enrollment    | `CareDelivery` | 5/5 | API only    | 74          |
+| 76     | Care Episodes      | `CareDelivery` | 7/7 | API only    | 70          |
+| 77     | Caregivers         | `CareDelivery` | 4/4 | API only    | -           |
+| 78     | Care Visits        | `CareDelivery` | 7/7 | API only    | 77          |
+| 79     | Home Care          | `CareDelivery` | 5/5 | API only    | 78          |
+| 80     | Rehabilitation     | `CareDelivery` | 6/6 | API only    | 52          |
+| 81     | Medication Support | `CareDelivery` | 6/6 | API only    | 7.3         |
+| 82     | Patient Engagement | `CareDelivery` | 3/3 | API only    | 8.1         |
+| 83     | Care Escalations   | `CareDelivery` | 5/5 | API only    | 71          |
+| 84     | Care Transitions   | `CareDelivery` | 7/7 | API only    | 76          |
 
 ### Hospital operations
 
-| Number | Feature                   | Domain                 | API | Status      | Build first                      |
-| ------ | ------------------------- | ---------------------- | --- | ----------- | -------------------------------- |
-| 85     | Institutional Management  | `HealthcareOperations` | 0/4 | Not started | 29                               |
-| 86     | Department Management     | `HealthcareOperations` | 0/1 | Not started | 85                               |
-| 87     | Facility Management       | `HealthcareOperations` | 0/4 | Not started | 85                               |
-| 88     | Workforce Management      | `HealthcareOperations` | 0/4 | Not started | 86                               |
-| 89     | Ward Management           | `HealthcareOperations` | 0/3 | Not started | 86                               |
-| 90     | Bed Management            | `HealthcareOperations` | 0/3 | Not started | 89; bed assignments also need 94 |
-| 91     | Queue Management          | `HealthcareOperations` | 0/3 | Not started | 86                               |
-| 92     | Outpatient Management     | `HealthcareOperations` | 0/3 | Not started | 91                               |
-| 93     | Admission Management      | `HealthcareOperations` | 0/3 | Not started | 90                               |
-| 94     | Inpatient Management      | `HealthcareOperations` | 0/3 | Not started | 93                               |
-| 95     | Nursing Management        | `HealthcareOperations` | 0/3 | Not started | 94                               |
-| 96     | Transfer Management       | `HealthcareOperations` | 0/3 | Not started | 94                               |
-| 97     | Discharge Management      | `HealthcareOperations` | 0/3 | Not started | 94                               |
-| 98     | Emergency Management      | `HealthcareOperations` | 0/3 | Not started | 91                               |
-| 99     | Critical Care             | `HealthcareOperations` | 0/3 | Not started | 94                               |
-| 100    | Equipment Management      | `HealthcareOperations` | 0/4 | Not started | 87                               |
-| 101    | Operating Room Management | `HealthcareOperations` | 0/3 | Not started | 48, 100                          |
-| 102    | Blood Services            | `HealthcareOperations` | 0/3 | Not started | 85                               |
+| Number | Feature                   | Domain                 | API  | Status      | Build first                      |
+| ------ | ------------------------- | ---------------------- | ---- | ----------- | -------------------------------- |
+| 85     | Institutional Management  | `HealthcareOperations` | 0/4  | Not started | 29                               |
+| 86     | Department Management     | `HealthcareOperations` | 0/1  | Not started | 85                               |
+| 87     | Facility Management       | `HealthcareOperations` | 0/4  | Not started | 85                               |
+| 88     | Workforce Management      | `HealthcareOperations` | 0/4  | Not started | 86                               |
+| 89     | Ward Management           | `HealthcareOperations` | 0/4  | Not started | 86                               |
+| 90     | Bed Management            | `HealthcareOperations` | 0/6  | Not started | 89; bed assignments also need 94 |
+| 91     | Queue Management          | `HealthcareOperations` | 0/8  | Not started | 86                               |
+| 92     | Outpatient Management     | `HealthcareOperations` | 0/6  | Not started | 91                               |
+| 93     | Admission Management      | `HealthcareOperations` | 0/7  | Not started | 90                               |
+| 94     | Inpatient Management      | `HealthcareOperations` | 0/5  | Not started | 93                               |
+| 95     | Nursing Management        | `HealthcareOperations` | 0/4  | Not started | 94                               |
+| 96     | Transfer Management       | `HealthcareOperations` | 0/7  | Not started | 94                               |
+| 97     | Discharge Management      | `HealthcareOperations` | 0/5  | Not started | 94                               |
+| 98     | Emergency Management      | `HealthcareOperations` | 0/5  | Not started | 91                               |
+| 99     | Critical Care             | `HealthcareOperations` | 0/4  | Not started | 94                               |
+| 100    | Equipment Management      | `HealthcareOperations` | 0/4  | Not started | 87                               |
+| 101    | Operating Room Management | `HealthcareOperations` | 0/9  | Not started | 48, 100                          |
+| 102    | Blood Services            | `HealthcareOperations` | 0/12 | Not started | 85                               |
 
 ### Connect: partner systems
 
@@ -363,17 +363,17 @@ Issues: 10: [#58](https://github.com/sihab-hasan/swastholink/issues/58), [#59](h
 | 108    | Patient Matching       | `Interoperability` | 0/4 | Not started | 1.1           |
 | 109    | Data Exchange          | `Interoperability` | 4/4 | API only    | 106, 107, 4.1 |
 | 110    | Synchronization        | `Interoperability` | 3/3 | API only    | 109           |
-| 111    | Reconciliation         | `Interoperability` | 0/2 | Not started | 110           |
-| 112    | Webhooks               | `SharedServices`   | 0/5 | Not started | 106           |
+| 111    | Reconciliation         | `Interoperability` | 0/3 | Not started | 110           |
+| 112    | Webhooks               | `SharedServices`   | 0/6 | Not started | 106           |
 
 ### Communication and workflow
 
-| Number | Feature       | Domain           | API | Status      | Build first |
-| ------ | ------------- | ---------------- | --- | ----------- | ----------- |
-| 113    | Communication | `SharedServices` | 0/3 | Not started | 8.1         |
-| 114    | Messaging     | `SharedServices` | 0/3 | Not started | 113         |
-| 115    | Workflow      | `SharedServices` | 0/3 | Not started | -           |
-| 116    | Support       | `SharedServices` | 0/3 | Not started | -           |
+| Number | Feature       | Domain           | API   | Status      | Build first |
+| ------ | ------------- | ---------------- | ----- | ----------- | ----------- |
+| 113    | Communication | `SharedServices` | 3/3   | API only    | 8.1         |
+| 114    | Messaging     | `SharedServices` | 7/7   | API only    | 113         |
+| 115    | Workflow      | `SharedServices` | 0/5   | Not started | -           |
+| 116    | Support       | `SharedServices` | 10/10 | API only    | -           |
 
 ### Intelligence: AI stays off until verified
 
@@ -381,40 +381,40 @@ Issues: 10: [#58](https://github.com/sihab-hasan/swastholink/issues/58), [#59](h
 | ------ | ------------------------- | -------------- | --- | ------------ | ----------- |
 | 117    | AI Governance             | `Governance`   | 0/3 | Not started  | -           |
 | 118    | AI Settings               | `Intelligence` | 0/4 | Not started  | 117         |
-| 119    | Knowledge Access          | `Intelligence` | 0/3 | Not started  | 4.1         |
+| 119    | Knowledge Access          | `Intelligence` | 0/5 | Not started  | 4.1         |
 | 120    | Assistance                | `Intelligence` | 0/3 | Code started | 118         |
-| 121    | Conversations             | `Intelligence` | 0/3 | Not started  | 120         |
+| 121    | Conversations             | `Intelligence` | 0/4 | Not started  | 120         |
 | 122    | AI Review                 | `Intelligence` | 0/3 | Not started  | 120         |
 | 123    | AI Feedback               | `Intelligence` | 0/3 | Not started  | 120         |
 | 124    | AI Usage                  | `Intelligence` | 0/2 | Not started  | 120         |
-| 125    | Assisted Tasks            | `Intelligence` | 0/3 | Not started  | 122         |
-| 126    | Assisted Workflows        | `Intelligence` | 0/3 | Not started  | 125         |
-| 127    | Clinical Decision Support | `Clinical`     | 0/2 | Not started  | 44, 122     |
+| 125    | Assisted Tasks            | `Intelligence` | 0/6 | Not started  | 122         |
+| 126    | Assisted Workflows        | `Intelligence` | 0/5 | Not started  | 125         |
+| 127    | Clinical Decision Support | `Clinical`     | 0/4 | Not started  | 44, 122     |
 
 ### Finance
 
 | Number | Feature                  | Domain    | API | Status      | Build first |
 | ------ | ------------------------ | --------- | --- | ----------- | ----------- |
 | 128    | Service Pricing          | `Finance` | 0/4 | Not started | 39          |
-| 129    | Estimates                | `Finance` | 0/3 | Not started | 128         |
-| 130    | Charges                  | `Finance` | 0/3 | Not started | 128, 131    |
-| 131    | Billing                  | `Finance` | 0/3 | Not started | -           |
-| 132    | Invoicing                | `Finance` | 0/3 | Not started | 131, 130    |
-| 133    | Ledgers                  | `Finance` | 0/2 | Not started | 134         |
-| 134    | Accounting               | `Finance` | 0/3 | Not started | -           |
-| 135    | Payments                 | `Finance` | 0/3 | Not started | 132, 133    |
-| 136    | Refunds                  | `Finance` | 0/4 | Not started | 135         |
+| 129    | Estimates                | `Finance` | 0/6 | Not started | 128         |
+| 130    | Charges                  | `Finance` | 0/4 | Not started | 128, 131    |
+| 131    | Billing                  | `Finance` | 0/4 | Not started | -           |
+| 132    | Invoicing                | `Finance` | 0/5 | Not started | 131, 130    |
+| 133    | Ledgers                  | `Finance` | 0/4 | Not started | 134         |
+| 134    | Accounting               | `Finance` | 0/4 | Not started | -           |
+| 135    | Payments                 | `Finance` | 0/5 | Not started | 132, 133    |
+| 136    | Refunds                  | `Finance` | 0/5 | Not started | 135         |
 | 137    | Receivables              | `Finance` | 0/3 | Not started | 132         |
-| 138    | Insurance                | `Finance` | 0/3 | Not started | -           |
+| 138    | Insurance                | `Finance` | 0/4 | Not started | -           |
 | 139    | Coverage                 | `Finance` | 0/4 | Not started | 138         |
 | 140    | Claims                   | `Finance` | 0/5 | Not started | 139, 132    |
-| 141    | Reimbursements           | `Finance` | 0/3 | Not started | 140         |
-| 142    | Payables                 | `Finance` | 0/3 | Not started | 133         |
-| 143    | Compensation             | `Finance` | 0/3 | Not started | 142         |
-| 144    | Commissions              | `Finance` | 0/3 | Not started | 135         |
-| 145    | Settlements              | `Finance` | 0/3 | Not started | 135         |
-| 146    | Financial Reconciliation | `Finance` | 0/2 | Not started | 145         |
-| 147    | Financial Reporting      | `Finance` | 0/2 | Not started | 134         |
+| 141    | Reimbursements           | `Finance` | 0/5 | Not started | 140         |
+| 142    | Payables                 | `Finance` | 0/6 | Not started | 133         |
+| 143    | Compensation             | `Finance` | 0/6 | Not started | 142         |
+| 144    | Commissions              | `Finance` | 0/5 | Not started | 135         |
+| 145    | Settlements              | `Finance` | 0/5 | Not started | 135         |
+| 146    | Financial Reconciliation | `Finance` | 0/4 | Not started | 145         |
+| 147    | Financial Reporting      | `Finance` | 0/3 | Not started | 134         |
 
 ### Healthcare marketplace
 
@@ -423,61 +423,61 @@ Issues: 10: [#58](https://github.com/sihab-hasan/swastholink/issues/58), [#59](h
 | 148    | Listings     | `HealthcareAccess` | 0/4 | Not started | 30          |
 | 149    | Offerings    | `HealthcareAccess` | 0/4 | Not started | 148, 128    |
 | 150    | Availability | `HealthcareAccess` | 0/4 | Not started | 149         |
-| 151    | Reservations | `HealthcareAccess` | 0/3 | Not started | 150         |
-| 152    | Bookings     | `HealthcareAccess` | 0/3 | Not started | 151         |
-| 153    | Orders       | `HealthcareAccess` | 0/3 | Not started | 149, 135    |
+| 151    | Reservations | `HealthcareAccess` | 0/5 | Not started | 150         |
+| 152    | Bookings     | `HealthcareAccess` | 0/7 | Not started | 151         |
+| 153    | Orders       | `HealthcareAccess` | 0/7 | Not started | 149, 135    |
 | 154    | Fulfillment  | `HealthcareAccess` | 0/3 | Not started | 153         |
 | 155    | Promotions   | `HealthcareAccess` | 0/4 | Not started | 149         |
-| 156    | Reviews      | `HealthcareAccess` | 0/4 | Not started | 154         |
+| 156    | Reviews      | `HealthcareAccess` | 0/6 | Not started | 154         |
 
 ### Supply chain
 
 | Number | Feature         | Domain        | API | Status      | Build first |
 | ------ | --------------- | ------------- | --- | ----------- | ----------- |
-| 157    | Product Catalog | `SupplyChain` | 0/4 | Not started | -           |
-| 158    | Suppliers       | `SupplyChain` | 0/4 | Not started | -           |
-| 159    | Warehouses      | `SupplyChain` | 0/4 | Not started | -           |
-| 160    | Batches         | `SupplyChain` | 0/3 | Not started | 157         |
-| 161    | Inventory       | `SupplyChain` | 0/3 | Not started | 160, 159    |
-| 162    | Requisitions    | `SupplyChain` | 0/3 | Not started | 157         |
-| 163    | Procurement     | `SupplyChain` | 0/3 | Not started | 158, 162    |
-| 164    | Purchase Orders | `SupplyChain` | 0/3 | Not started | 163         |
-| 165    | Receiving       | `SupplyChain` | 0/3 | Not started | 164, 161    |
-| 166    | Stock Transfers | `SupplyChain` | 0/3 | Not started | 161         |
-| 167    | Distribution    | `SupplyChain` | 0/3 | Not started | 161         |
-| 168    | Returns         | `SupplyChain` | 0/3 | Not started | 165         |
-| 169    | Recalls         | `SupplyChain` | 0/3 | Not started | 160         |
+| 157    | Product Catalog | `SupplyChain` | 4/4 | API only    | -           |
+| 158    | Suppliers       | `SupplyChain` | 0/6 | Not started | -           |
+| 159    | Warehouses      | `SupplyChain` | 4/4 | API only    | -           |
+| 160    | Batches         | `SupplyChain` | 5/5 | API only    | 157         |
+| 161    | Inventory       | `SupplyChain` | 8/8 | API only    | 160, 159    |
+| 162    | Requisitions    | `SupplyChain` | 0/7 | Not started | 157         |
+| 163    | Procurement     | `SupplyChain` | 0/5 | Not started | 158, 162    |
+| 164    | Purchase Orders | `SupplyChain` | 0/6 | Not started | 163         |
+| 165    | Receiving       | `SupplyChain` | 0/5 | Not started | 164, 161    |
+| 166    | Stock Transfers | `SupplyChain` | 0/6 | Not started | 161         |
+| 167    | Distribution    | `SupplyChain` | 0/7 | Not started | 161         |
+| 168    | Returns         | `SupplyChain` | 0/6 | Not started | 165         |
+| 169    | Recalls         | `SupplyChain` | 0/4 | Not started | 160         |
 
 ### Medical response: only with verified dispatch partners
 
 | Number | Feature                | Domain            | API | Status      | Build first |
 | ------ | ---------------------- | ----------------- | --- | ----------- | ----------- |
 | 170    | Coverage               | `MedicalResponse` | 0/4 | Not started | -           |
-| 171    | Responders             | `MedicalResponse` | 0/3 | Not started | -           |
+| 171    | Responders             | `MedicalResponse` | 0/4 | Not started | -           |
 | 172    | Fleet Management       | `MedicalResponse` | 0/4 | Not started | -           |
-| 173    | Readiness              | `MedicalResponse` | 0/2 | Not started | 171, 172    |
-| 174    | Response Requests      | `MedicalResponse` | 0/4 | Not started | 170         |
+| 173    | Readiness              | `MedicalResponse` | 0/3 | Not started | 171, 172    |
+| 174    | Response Requests      | `MedicalResponse` | 0/6 | Not started | 170         |
 | 175    | Dispatch               | `MedicalResponse` | 0/3 | Not started | 174, 173    |
-| 176    | Response Assignments   | `MedicalResponse` | 0/3 | Not started | 175, 177    |
-| 177    | Active Responses       | `MedicalResponse` | 0/3 | Not started | 174         |
-| 178    | Prehospital Care       | `MedicalResponse` | 0/3 | Not started | 177         |
-| 179    | Medical Transportation | `MedicalResponse` | 0/3 | Not started | 172         |
-| 180    | Medical Transfers      | `MedicalResponse` | 0/3 | Not started | 179         |
-| 181    | Medical Handovers      | `MedicalResponse` | 0/3 | Not started | 178         |
-| 182    | Response Incidents     | `MedicalResponse` | 0/3 | Not started | 177         |
+| 176    | Response Assignments   | `MedicalResponse` | 0/6 | Not started | 175, 177    |
+| 177    | Active Responses       | `MedicalResponse` | 0/9 | Not started | 174         |
+| 178    | Prehospital Care       | `MedicalResponse` | 0/4 | Not started | 177         |
+| 179    | Medical Transportation | `MedicalResponse` | 0/6 | Not started | 172         |
+| 180    | Medical Transfers      | `MedicalResponse` | 0/8 | Not started | 179         |
+| 181    | Medical Handovers      | `MedicalResponse` | 0/5 | Not started | 178         |
+| 182    | Response Incidents     | `MedicalResponse` | 0/4 | Not started | 177         |
 
 ### Governance
 
 | Number | Feature             | Domain       | API | Status      | Build first |
 | ------ | ------------------- | ------------ | --- | ----------- | ----------- |
-| 183    | Policies            | `Governance` | 0/4 | Not started | -           |
+| 183    | Policies            | `Governance` | 0/6 | Not started | -           |
 | 184    | Compliance          | `Governance` | 0/4 | Not started | 183         |
-| 185    | Risk Management     | `Governance` | 0/3 | Not started | -           |
-| 186    | Incident Management | `Governance` | 0/3 | Not started | -           |
-| 187    | Quality Management  | `Governance` | 0/3 | Not started | -           |
+| 185    | Risk Management     | `Governance` | 0/6 | Not started | -           |
+| 186    | Incident Management | `Governance` | 0/5 | Not started | -           |
+| 187    | Quality Management  | `Governance` | 0/9 | Not started | -           |
 | 188    | Assurance           | `Governance` | 0/3 | Not started | 184         |
-| 189    | Complaints          | `Governance` | 0/3 | Not started | 116         |
-| 190    | Disputes            | `Governance` | 0/3 | Not started | 189         |
+| 189    | Complaints          | `Governance` | 0/6 | Not started | 116         |
+| 190    | Disputes            | `Governance` | 0/6 | Not started | 189         |
 
 ### Analytics
 
@@ -488,7 +488,7 @@ Issues: 10: [#58](https://github.com/sihab-hasan/swastholink/issues/58), [#59](h
 | 193    | Clinical Analytics    | `Analytics` | 0/2 | Not started | -           |
 | 194    | Business Analytics    | `Analytics` | 0/2 | Not started | 147         |
 | 195    | Population Health     | `Analytics` | 0/2 | Not started | 193         |
-| 196    | Reporting             | `Analytics` | 0/2 | Not started | 191         |
+| 196    | Reporting             | `Analytics` | 0/3 | Not started | 191         |
 
 Full operation lists are in the [route registry](../api/ROUTE_REGISTRY.md). Full page lists are in `docs/applications/<app>/pages.json`.
 

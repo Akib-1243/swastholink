@@ -287,7 +287,7 @@ Keep the planned files that already exist. Finish one when its slice needs it, a
 
 ### Planned module folders
 
-All 19 domains and 215 modules have a folder. The 168 added on 2026-12-16 are scaffolds: no route, table or test, and no working code, so they do not count as progress.
+All 19 domains and 215 modules have a folder. Of the 168 added on 2026-12-16, 110 are still scaffolds: no route, table or test, and no working code, so they do not count as progress.
 
 In 165 of them, 1,230 files contain only a `PLANNED:` comment with the operation or table they are for. The names come from the [route registry](../api/ROUTE_REGISTRY.md) and the [data dictionary](../database/data-dictionary.json):
 

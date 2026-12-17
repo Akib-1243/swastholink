@@ -9,6 +9,7 @@ use App\Modules\MedicationManagement\MedicationCatalog\Models\MedicationCatalog;
 use App\Modules\MedicationManagement\MedicationDispensing\Models\MedicationDispense;
 use App\Modules\MedicationManagement\MedicationDispensing\Policies\MedicationDispensePolicy;
 use App\Modules\MedicationManagement\MedicationDispensing\Requests\StoreMedicationDispenseRequest;
+use App\Modules\MedicationManagement\MedicationDispensing\Services\DispensedStock;
 use App\Modules\MedicationManagement\MedicationDispensing\Services\PrescribedSupply;
 use App\Modules\MedicationManagement\Prescriptions\Services\PrescriptionAccess;
 use App\Modules\MedicationManagement\Refills\Enums\RefillRequestStatus;
@@ -25,6 +26,7 @@ final class CreateMedicationDispense
         private PrescriptionAccess $prescriptions,
         private MedicationDispensePolicy $policy,
         private PrescribedSupply $supply,
+        private DispensedStock $stock,
         private ChangeCareStatus $change,
     ) {}
 
@@ -37,10 +39,13 @@ final class CreateMedicationDispense
         abort_unless($this->policy->dispense($user, $patientId, $workspaceId, $item?->prescription->record_id), 403, 'The patient has not shared prescriptions with this workspace.');
         Workspace::query()->whereKey($workspaceId)->lockForUpdate()->sole();
 
-        $values = ['prescription_item_id' => $item?->id, 'patient_id' => $patientId, 'workspace_id' => $workspaceId, 'medication_id' => $request->validated('medicationId')];
+        $values = ['prescription_item_id' => $item?->id, 'patient_id' => $patientId, 'workspace_id' => $workspaceId, 'medication_id' => $request->validated('medicationId'),
+            'batch_id' => $request->validated('batchId')];
+        $warehouseId = $request->validated('warehouseId');
         $earlier = MedicationDispense::query()->where('workspace_id', $workspaceId)->where('idempotency_key', $request->validated('idempotencyKey'))->first();
         if ($earlier !== null) {
-            $same = $earlier->only(array_keys($values)) === $values && (float) $earlier->quantity === $request->float('quantity');
+            $same = $earlier->only(array_keys($values)) === $values && (float) $earlier->quantity === $request->float('quantity')
+                && $earlier->stockMovement?->warehouse_id === $warehouseId;
             abort_unless($same, 409, 'This idempotencyKey was used for another dispense.');
 
             return $earlier;
@@ -66,7 +71,7 @@ final class CreateMedicationDispense
             $this->change->handle($refill, $refill->version, RefillRequestStatus::Dispensed);
         }
 
-        return MedicationDispense::query()->create([
+        $dispense = MedicationDispense::query()->create([
             ...$values,
             'dispensed_by' => $user->id,
             'quantity' => $request->validated('quantity'),
@@ -74,5 +79,10 @@ final class CreateMedicationDispense
             'dispensed_at' => Timestamp::from($request, 'dispensedAt') ?? now(),
             'idempotency_key' => $request->validated('idempotencyKey'),
         ]);
+        if ($warehouseId !== null) {
+            $dispense->update(['stock_movement_id' => $this->stock->take($dispense, $warehouseId, (string) $dispense->batch_id, $user)->id]);
+        }
+
+        return $dispense;
     }
 }

@@ -101,11 +101,17 @@ final class ConsentEvaluationService
      */
     public function workspaceMayWrite(string $patientId, string $workspaceId, ClinicalRecordKind $kind): bool
     {
+        return $this->workspaceMay(ConsentAction::Write, $patientId, $workspaceId, $kind);
+    }
+
+    /** Whether the patient shares every record of this kind with the workspace itself, which must be a reviewed provider. */
+    public function workspaceMay(ConsentAction $action, string $patientId, string $workspaceId, ClinicalRecordKind $kind): bool
+    {
         return Consent::query()->unexpired()->where('valid_from', '<=', now())
             ->where('patient_id', $patientId)->where('recipient_workspace_id', $workspaceId)
             ->whereHas('patient', fn ($q) => $q->where('status', 'active'))
             ->whereIn('recipient_workspace_id', $this->workspaces->reviewed()->select('id'))
-            ->whereHas('scopes', fn ($scope) => $scope->where('action', ConsentAction::Write)->where('record_kind', $kind))
+            ->whereHas('scopes', fn ($scope) => $scope->where('action', $action)->where('record_kind', $kind))
             ->exists();
     }
 

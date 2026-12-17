@@ -11,6 +11,7 @@
     "Queries/MedicationDispenseQuery.php",
     "Requests/StoreMedicationDispenseRequest.php",
     "Resources/MedicationDispenseResource.php",
+    "Services/DispensedStock.php",
     "Services/PrescribedSupply.php"
   ],
   "requiredBeforeActivation": [

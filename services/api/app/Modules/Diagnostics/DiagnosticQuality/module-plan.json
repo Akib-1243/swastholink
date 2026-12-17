@@ -1,12 +1,15 @@
 {
   "domain": "Diagnostics",
   "module": "DiagnosticQuality",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
+    "Actions/CreateDiagnosticQualityReview.php",
     "Controllers/DiagnosticQualityReviewController.php",
+    "Enums/QualityOutcome.php",
     "Models/DiagnosticQualityReview.php",
     "Policies/DiagnosticQualityReviewPolicy.php",
     "Queries/DiagnosticQualityReviewQuery.php",
+    "Requests/StoreDiagnosticQualityReviewRequest.php",
     "Resources/DiagnosticQualityReviewResource.php"
   ],
   "requiredBeforeActivation": [

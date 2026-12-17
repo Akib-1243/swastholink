@@ -72,5 +72,6 @@ Owned table definitions: analytics_report_runs (SL-DB-220)
 | ------------ | -------------------------------------- | ------------------- |
 | SL-API-669   | `GET /api/v1/analytics/reporting`      | List scoped records |
 | SL-API-670   | `GET /api/v1/analytics/reporting/{id}` | Read scoped record  |
+| SL-API-1047  | `POST /api/v1/analytics/reporting`     | Create a report     |
 
 Review gate: confirm field-level DTO, object scope, allowed lifecycle transitions and failure recovery for every operation. No generic CRUD assumption.

@@ -1,38 +1,61 @@
 # Feature workflow
 
-How to build one SwasthoLink feature from documents to a tested page. Build it in small slices, agree on the API contract before writing code, and finish one feature before starting the next.
+How to build one SwasthoLink feature from documents to a tested page. Agree on the API contract before writing code. The APIs and packages of all modules are built first; the pages follow.
 
 ```text
 Feature -> Slice -> Docs -> Plan -> Contract -> Backend module -> Packages -> Frontend -> Full-flow test -> Docs update -> Merge
 ```
 
-Do not build the whole backend first. A feature is done only when a real user can use it from the page to the database, and a user without access is refused.
+A feature is done only when a real user can use it from the page to the database, and a user without access is refused.
 
 ## Before the first feature: make CI pass
 
 Start from a branch where every CI job passes. If CI is already failing, nobody can tell whether new work broke something. Fix the cause; do not skip or delete the test. If `main` starts failing later, fix that before starting another slice.
 
+## Backend-first order
+
+Decided by the project owner on 2026-12-16 ([DO-01](../architecture/ARCHITECTURE_DECISIONS.md#delivery-order-decision)): build the API and packages of every module first, in this order, then the pages. The numbers are those of the [feature tracker](FEATURE_TRACKER.md#all-features-by-number), which has each module's name, status and needs.
+
+| Wave | Scope                                              | API | Modules, in order, by tracker number                                                                                                                                             |
+| ---- | -------------------------------------------------- | --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | Identity, network, and privacy                     | 186 | 0.2, 0.1, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 10–15, 1.1, 21–31, 4.1, 5.1, 20, 4.2, 16–19                                                                                         |
+| 2    | Clinical records and care                          | 322 | 39, 44, 8.1, 9.1, 113–116, 2.1, 2.2, 2.3, 7.1, 45–52, 2.4, 40, 57–63, 6.1, 6.2, 7.2, 70, 72–76, 71, 77–80, 82–84, 7.3, 81, 64–66, 157, 159–161, 67–69, 1.2, 3.1, 3.2, 5.2, 53–56 |
+| 3    | Facility operations, content, and access           | 159 | 85–102, 32–38, 41–43, 148                                                                                                                                                        |
+| 4    | Partner exchange and Laravel intelligence controls | 80  | 117, 103–112, 118–127                                                                                                                                                            |
+| 5    | Finance, supply, and paid marketplace              | 183 | 128, 129, 131, 130, 132, 134, 133, 135–147, 158, 162–169, 149–156                                                                                                                |
+| 6    | Response, governance, and analytics                | 125 | 170–175, 177, 176, 178–196                                                                                                                                                       |
+
+A module that already serves every operation is only checked against the rules below, not built again.
+
+For each module, follow steps 2 to 7 and 10 of this workflow. The module is finished when its backend tests, its types and client calls and its docs are finished; the tracker then says "API only". A feature is still Done only when its pages work too.
+
+- **One module at a time, one pull request each.** Two small modules that need each other may share one.
+- **Every wave ends with a real page.** Connect at least one page to the new API and check it in a browser before the next wave, so a wrong contract is found early.
+- **The count grows.** Many modules have no operation to change a status. The owner decided to add them wave by wave. Settle that in the module's contract; see [open gaps](../verification/OPEN_GAPS.md#operations-missing-from-the-registry).
+- **Work of other team members goes on.** Pages that are already assigned may be built. Document management (9.1) belongs to [#53](https://github.com/sihab-hasan/swastholink/issues/53); agree with its owner first.
+- **Missing rules still stop the work.** Ask for the family, clinical, finance or access rule before writing that contract.
+
 ## 1. Choose the feature
 
-Take the next unfinished feature from this list. The stages in the [roadmap](DEVELOPMENT_ROADMAP.md) still describe the complete product; this list is the order inside the patient and provider work.
+For backend work, take the next module from the [backend-first order](#backend-first-order). For page work, take the next feature from this list whose API is served. The stages in the [roadmap](DEVELOPMENT_ROADMAP.md) still describe the complete product; this list is the order inside the patient and provider work.
 
 Paths below are inside `apps/portal/src/app/(patient)/` and `services/api/app/Modules/`. "Served" was checked against `php artisan route:list` on 2026-12-16. Served means the route exists, not that the feature is complete.
 
-| #   | Feature                                       | Backend modules                                                                                        | Operations (SL-API)                     | Served                                          | Main portal pages                                                                              |
-| --- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------ | --------------------------------------- | ----------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| 1   | Patient profile                               | `HealthcareNetwork/Patients`, `PersonalHealth/HealthProfiles`                                          | 055–058, 777, 111                       | Yes                                             | `settings/profile`, `health/overview`                                                          |
-| 2   | Records, diagnoses, allergies and lab results | `Clinical/PatientRecords`, `Clinical/Diagnoses`, `Clinical/Allergies`, `Diagnostics/DiagnosticResults` | 126–129, 139–142, 147–150, 254–257      | Yes                                             | `health/records`, `health/diagnoses`, `health/allergies`, `health/lab-reports`                 |
-| 3   | Timeline and health passport                  | `PersonalHealth/HealthTimeline`, `PersonalHealth/HealthPassport`                                       | 112, 114–115                            | Yes                                             | `health/timeline`, `health/passport`                                                           |
-| 4   | Consent and sharing                           | `Privacy/ConsentManagement`, `Privacy/RecordSharing`                                                   | 602–606, 611–615                        | Yes                                             | `settings/consent`, `share/[token]` (in the `(sharing)` route group)                           |
-| 5   | Family access                                 | `HealthcareNetwork/PatientRelationships`, `PersonalHealth/FamilyHealth`                                | 059–062, 122–125                        | No                                              | `family/members`, `family/add`, `family/access`                                                |
-| 6   | Appointments                                  | `CareDelivery/Scheduling`, `CareDelivery/Appointments`                                                 | 175–185                                 | Yes, for providers only; `slots` is not served  | `appointments/*`, plus provider `w/[workspaceId]/appointments/*`                               |
-| 7   | Consultation and prescriptions                | `CareDelivery/Consultations`, `Clinical/Encounters`, `MedicationManagement/Prescriptions`              | 186–189, 130–134, 267–271               | Encounters and prescriptions; not consultations | `consultations/*`, `health/prescriptions/*`, plus the provider clinical and prescription pages |
-| 8   | Notifications                                 | `SharedServices/Notifications`                                                                         | 704–706                                 | Yes                                             | `notifications`, `settings/notifications`                                                      |
-| 9   | AI extraction                                 | `SharedServices/DocumentManagement`, then `services/ai/app/features/extraction`                        | 710–714, then the intelligence registry | No                                              | `documents/*`                                                                                  |
+| #   | Feature                                       | Backend modules                                                                                        | Operations (SL-API)                     | Served                                         | Main portal pages                                                                              |
+| --- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------ | --------------------------------------- | ---------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| 1   | Patient profile                               | `HealthcareNetwork/Patients`, `PersonalHealth/HealthProfiles`                                          | 055–058, 777, 111                       | Yes                                            | `settings/profile`, `health/overview`                                                          |
+| 2   | Records, diagnoses, allergies and lab results | `Clinical/PatientRecords`, `Clinical/Diagnoses`, `Clinical/Allergies`, `Diagnostics/DiagnosticResults` | 126–129, 139–142, 147–150, 254–257      | Yes                                            | `health/records`, `health/diagnoses`, `health/allergies`, `health/lab-reports`                 |
+| 3   | Timeline and health passport                  | `PersonalHealth/HealthTimeline`, `PersonalHealth/HealthPassport`                                       | 112, 114–115                            | Yes                                            | `health/timeline`, `health/passport`                                                           |
+| 4   | Consent and sharing                           | `Privacy/ConsentManagement`, `Privacy/RecordSharing`                                                   | 602–606, 611–615                        | Yes                                            | `settings/consent`, `share/[token]` (in the `(sharing)` route group)                           |
+| 5   | Family access                                 | `HealthcareNetwork/PatientRelationships`, `PersonalHealth/FamilyHealth`                                | 059–062, 122–125                        | No                                             | `family/members`, `family/add`, `family/access`                                                |
+| 6   | Appointments                                  | `CareDelivery/Scheduling`, `CareDelivery/Appointments`                                                 | 175–185                                 | Yes, for providers only; `slots` is not served | `appointments/*`, plus provider `w/[workspaceId]/appointments/*`                               |
+| 7   | Consultation and prescriptions                | `CareDelivery/Consultations`, `Clinical/Encounters`, `MedicationManagement/Prescriptions`              | 186–189, 130–134, 267–271               | Yes                                            | `consultations/*`, `health/prescriptions/*`, plus the provider clinical and prescription pages |
+| 8   | Notifications                                 | `SharedServices/Notifications`                                                                         | 704–706                                 | Yes                                            | `notifications`, `settings/notifications`                                                      |
+| 9   | AI extraction                                 | `SharedServices/DocumentManagement`, then `services/ai/app/features/extraction`                        | 710–714, then the intelligence registry | No                                             | `documents/*`                                                                                  |
 
 The notification API is served. The notification pages exist but show only a heading.
 
-Split the feature into slices. One slice is one user action that works from the page to the database, such as "view my profile", then "edit my profile". Aim for one to three days and one pull request per slice. Never split a slice into a backend half and a frontend half.
+Split the feature into slices. One slice is one user action that works from the page to the database, such as "view my profile", then "edit my profile". Aim for one to three days and one pull request per slice. While the backend comes first, a backend slice is one module without its pages.
 
 Family access follows consent because it lets one person act for another. `PatientRelationships` owns the data and `FamilyHealth` is the patient's view of it ([MO-07](../architecture/ARCHITECTURE_DECISIONS.md#module-ownership-decisions)). Before the contract is agreed, decide who may act for a child or another adult, and how that right ends.
 
@@ -232,4 +255,4 @@ If a check already failed before your change, say so in the pull request. Do not
 - [ ] `module-plan.json` shows the real status and files of each changed module.
 - [ ] Docs match the code, and any failed or skipped check is written down.
 
-The feature is done when all its slices are done.
+The feature is done when all its slices are done. A backend module skips the page line and the browser line, and is marked "API only", not Done.

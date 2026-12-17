@@ -1,7 +1,7 @@
 {
   "domain": "Privacy",
   "module": "DataRetention",
-  "publicApiStatus": "served",
+  "publicApiStatus": "partial",
   "existingPhpFiles": [
     "Actions/ReviewRetentionRule.php",
     "Controllers/RetentionRuleController.php",

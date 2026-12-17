@@ -5,18 +5,26 @@
   "existingPhpFiles": [
     "Actions/CreateDiagnosticOrder.php",
     "Controllers/DiagnosticOrderController.php",
+    "Controllers/DiagnosticWorkController.php",
     "Controllers/LaboratoryOrderController.php",
+    "Enums/DiagnosticOrderPriority.php",
     "Enums/DiagnosticOrderStatus.php",
     "Jobs/CheckPendingDiagnosticOrders.php",
     "Listeners/NotifyOrderingProfessional.php",
     "Models/DiagnosticOrder.php",
+    "Models/DiagnosticOrderItem.php",
+    "Models/DiagnosticWorkRecord.php",
     "Models/LaboratoryOrder.php",
     "Policies/DiagnosticOrderPolicy.php",
     "Policies/LaboratoryOrderPolicy.php",
     "Providers/DiagnosticsServiceProvider.php",
+    "Queries/DiagnosticOrderQuery.php",
+    "Queries/DiagnosticWorkQuery.php",
     "Requests/StoreDiagnosticOrderRequest.php",
     "Resources/DiagnosticOrderResource.php",
-    "Resources/LaboratoryOrderResource.php"
+    "Resources/DiagnosticWorkResource.php",
+    "Resources/LaboratoryOrderResource.php",
+    "Services/DiagnosticOrderAccess.php"
   ],
   "requiredBeforeActivation": [
     "review implementation and migrations",

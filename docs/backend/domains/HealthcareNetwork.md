@@ -24,12 +24,14 @@ Owned table definitions: patient_relationships (SL-DB-022)
 
 See [MO-07](../../architecture/ARCHITECTURE_DECISIONS.md#module-ownership-decisions).
 
-| Operation ID | Method/path                                      | Purpose                          |
-| ------------ | ------------------------------------------------ | -------------------------------- |
-| SL-API-059   | `GET /api/v1/patient-relationships`              | List scoped records              |
-| SL-API-060   | `GET /api/v1/patient-relationships/{id}`         | Read scoped record               |
-| SL-API-061   | `POST /api/v1/patient-relationships`             | Create authorized record/request |
-| SL-API-062   | `POST /api/v1/patient-relationships/{id}/revoke` | {id}/revoke                      |
+| Operation ID | Method/path                                       | Purpose                          |
+| ------------ | ------------------------------------------------- | -------------------------------- |
+| SL-API-059   | `GET /api/v1/patient-relationships`               | List scoped records              |
+| SL-API-060   | `GET /api/v1/patient-relationships/{id}`          | Read scoped record               |
+| SL-API-061   | `POST /api/v1/patient-relationships`              | Create authorized record/request |
+| SL-API-062   | `POST /api/v1/patient-relationships/{id}/revoke`  | {id}/revoke                      |
+| SL-API-843   | `POST /api/v1/patient-relationships/{id}/accept`  | Accept: patient relationship     |
+| SL-API-844   | `POST /api/v1/patient-relationships/{id}/decline` | Decline: patient relationship    |
 
 Review gate: confirm field-level DTO, object scope, allowed lifecycle transitions and failure recovery for every operation. No generic CRUD assumption.
 

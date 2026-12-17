@@ -1,7 +1,7 @@
 {
   "domain": "Privacy",
   "module": "DataSubjectRequests",
-  "publicApiStatus": "served",
+  "publicApiStatus": "partial",
   "existingPhpFiles": [
     "Actions/CreateDataSubjectRequest.php",
     "Controllers/DataSubjectRequestController.php",

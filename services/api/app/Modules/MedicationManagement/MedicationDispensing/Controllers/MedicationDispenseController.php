@@ -17,6 +17,7 @@ use App\Modules\MedicationManagement\MedicationDispensing\Policies\MedicationDis
 use App\Modules\MedicationManagement\MedicationDispensing\Queries\MedicationDispenseQuery;
 use App\Modules\MedicationManagement\MedicationDispensing\Requests\StoreMedicationDispenseRequest;
 use App\Modules\MedicationManagement\MedicationDispensing\Resources\MedicationDispenseResource;
+use App\Modules\MedicationManagement\MedicationDispensing\Services\DispensedStock;
 use App\Modules\Platform\Audit\Services\AuditService;
 use App\Modules\Platform\Identity\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -33,16 +34,23 @@ final class MedicationDispenseController extends CareRecordController
         return $this->created($request, $create->handle($request, $this->user($request)));
     }
 
-    /** The patient brought it back. The amount may be dispensed again. */
+    /** The patient brought it back. The amount may be dispensed again, but this medicine is not sold again, so stock stays the same. */
     public function return(ChangeCareStatusRequest $request, string $id): JsonResponse
     {
         return $this->move($request, $this->find($request, $id), MedicationDispenseStatus::Returned);
     }
 
-    /** It never happened, or it was written down wrongly. */
-    public function markInError(ChangeCareStatusRequest $request, string $id): JsonResponse
+    /** It never happened, or it was written down wrongly. Medicine taken from stock goes back. */
+    public function markInError(ChangeCareStatusRequest $request, string $id, DispensedStock $stock): JsonResponse
     {
-        return $this->move($request, $this->find($request, $id), MedicationDispenseStatus::EnteredInError);
+        /** @var MedicationDispense $dispense */
+        $dispense = $this->find($request, $id);
+
+        return $this->move($request, $dispense, MedicationDispenseStatus::EnteredInError, function () use ($stock, $dispense, $request): array {
+            $stock->putBack($dispense, $this->user($request));
+
+            return [];
+        });
     }
 
     /** Only the workspace that handed it out. */

@@ -123,7 +123,7 @@ test("modules, operations and tables match the v1.0 registers", () => {
       ),
     ].map((m) => `${m[1]} ${m[2]}`)
   )
-  assert.equal(active.length, 823)
+  assert.equal(active.length, 1055)
   assert.deepEqual(
     active
       .map((o) => `${o.method} ${o.path}`)

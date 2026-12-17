@@ -2557,9 +2557,9 @@
       }
     ],
     "common_columns": ["id", "created_at", "updated_at"],
-    "constraints": "Unique (patient_id, workspace_id, metric_code) when status = 'active'; Check: target_high >= target_low; Index: (ordered_by), (patient_id), (workspace_id)",
+    "constraints": "Unique (patient_id, workspace_id, metric_code) when status = 'active'; Check: target_high >= target_low; Index: (ordered_by), (patient_id), (workspace_id); Check: ends_on >= starts_on",
     "notes": "",
-    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+    "status": "IMPLEMENTED"
   },
   {
     "id": "SL-DB-037",
@@ -2619,7 +2619,7 @@
     "common_columns": ["id", "created_at", "updated_at"],
     "constraints": "Index: (completed_record_id), (patient_id, due_on), (workspace_id)",
     "notes": "",
-    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+    "status": "IMPLEMENTED"
   },
   {
     "id": "SL-DB-038",
@@ -2691,7 +2691,7 @@
     "common_columns": ["id", "created_at", "updated_at"],
     "constraints": "Unique (patient_id) when status = 'active'; Check: (status = 'active') = (ended_on is null); Index: (lead_professional_id), (patient_id), (workspace_id)",
     "notes": "",
-    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+    "status": "IMPLEMENTED"
   },
   {
     "id": "SL-DB-257",
@@ -2768,7 +2768,7 @@
       {
         "column": "plan_id",
         "type": "uuid",
-        "nullable": "Yes",
+        "nullable": "No",
         "rule": "FK → `health_monitoring_plans.id`"
       },
       {
@@ -2818,18 +2818,12 @@
         "type": "varchar(120)",
         "nullable": "Yes",
         "rule": "—"
-      },
-      {
-        "column": "retracted_at",
-        "type": "timestamptz",
-        "nullable": "Yes",
-        "rule": "—"
       }
     ],
     "common_columns": ["id", "created_at", "updated_at"],
-    "constraints": "Index: (patient_id, metric_code, measured_at), (plan_id), (recorded_by)",
-    "notes": "Readings the patient takes at home, for example blood pressure (`value_second` is the lower number). Kept apart from clinical observations and labelled as reported by the patient.",
-    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+    "constraints": "Index: (patient_id, metric_code, measured_at), (plan_id, measured_at), (recorded_by)",
+    "notes": "Readings the patient takes at home, for example blood pressure (`value_second` is the lower number). Kept apart from clinical observations and labelled as reported by the patient. A reading belongs to a plan and cannot be changed or removed.",
+    "status": "IMPLEMENTED"
   },
   {
     "id": "SL-DB-039",
@@ -5072,7 +5066,7 @@
     ],
     "common_columns": ["id", "created_at", "updated_at"],
     "constraints": "Unique (order_number); Unique (record_id); Index: (encounter_id), (performing_workspace_id, status), (requested_by)",
-    "notes": "",
+    "notes": "Today the table has `workspace_id`, `professional_id`, `patient_id`, `test_name`, `result_id`, `performing_workspace_id`, `priority`, `clinical_reason`, `version` and the status `ordered`, `reported` or `cancelled`; the other columns are designed.",
     "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
   },
   {
@@ -5088,34 +5082,22 @@
         "rule": "FK → `diagnostic_orders.id`"
       },
       {
+        "column": "position",
+        "type": "smallint",
+        "nullable": "No",
+        "rule": "—"
+      },
+      {
         "column": "test_id",
         "type": "uuid",
         "nullable": "No",
         "rule": "FK → `test_catalog.id`"
-      },
-      {
-        "column": "test_offering_id",
-        "type": "uuid",
-        "nullable": "Yes",
-        "rule": "FK → `test_offerings.id`"
-      },
-      {
-        "column": "status",
-        "type": "varchar(16)",
-        "nullable": "No",
-        "rule": "Allowed: `requested`, `collected`, `processing`, `reported`, `cancelled`"
-      },
-      {
-        "column": "version",
-        "type": "integer",
-        "nullable": "No",
-        "rule": "Goes up by one on every change; an old value is refused"
       }
     ],
     "common_columns": ["id", "created_at", "updated_at"],
-    "constraints": "Index: (order_id), (test_id), (test_offering_id)",
-    "notes": "",
-    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+    "constraints": "Unique (order_id, \"position\"); Check: position > 0; Index: (test_id)",
+    "notes": "Never changes after the order is placed. The progress of a test is in the sample, laboratory and imaging tables. The same test may be ordered twice. `test_offering_id` waits for test offerings.",
+    "status": "IMPLEMENTED"
   },
   {
     "id": "SL-DB-073",
@@ -5323,9 +5305,9 @@
       }
     ],
     "common_columns": ["id", "created_at", "updated_at"],
-    "constraints": "Index: (assigned_to), (order_item_id), (specimen_id), (workspace_id, status)",
+    "constraints": "Unique (order_item_id) when status in ('queued','running','awaiting_review'); Check: (status = 'done') = (finished_at is not null); Index: (assigned_to), (order_item_id), (specimen_id), (workspace_id, status)",
     "notes": "",
-    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+    "status": "IMPLEMENTED"
   },
   {
     "id": "SL-DB-077",
@@ -5364,12 +5346,6 @@
         "rule": "—"
       },
       {
-        "column": "document_id",
-        "type": "uuid",
-        "nullable": "Yes",
-        "rule": "FK → `documents.id`"
-      },
-      {
         "column": "status",
         "type": "varchar(16)",
         "nullable": "No",
@@ -5383,9 +5359,9 @@
       }
     ],
     "common_columns": ["id", "created_at", "updated_at"],
-    "constraints": "Unique (study_uid); Index: (document_id), (order_item_id)",
-    "notes": "Stores a link to the study and its files. It is not a DICOM server.",
-    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+    "constraints": "Unique (study_uid); Check: status not in ('available','reported') or performed_at is not null; Index: (order_item_id)",
+    "notes": "Keeps the number of the study. It is not a DICOM server, and a link to its files waits for the document tables.",
+    "status": "IMPLEMENTED"
   },
   {
     "id": "SL-DB-078",
@@ -5455,9 +5431,9 @@
       }
     ],
     "common_columns": ["id", "created_at", "updated_at"],
-    "constraints": "Unique (workspace_id, accession_number); Check: received_at >= collected_at; Index: (collected_by), (order_item_id)",
+    "constraints": "Unique (workspace_id, accession_number); Check: received_at >= collected_at; Check: status <> 'rejected' or rejected_reason_code is not null; Index: (collected_by), (order_item_id)",
     "notes": "",
-    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+    "status": "IMPLEMENTED"
   },
   {
     "id": "SL-DB-079",
@@ -5505,7 +5481,7 @@
     "common_columns": ["id", "created_at"],
     "constraints": "Index: (actor_id), (order_item_id); Append only: the database refuses changes and deletion",
     "notes": "",
-    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+    "status": "IMPLEMENTED"
   },
   {
     "id": "SL-DB-080",
@@ -5544,10 +5520,10 @@
         "rule": "—"
       }
     ],
-    "common_columns": ["id", "created_at", "updated_at"],
+    "common_columns": ["id", "created_at"],
     "constraints": "Index: (report_id, reviewed_at), (reviewer_id)",
     "notes": "",
-    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+    "status": "IMPLEMENTED"
   },
   {
     "id": "SL-DB-263",
@@ -5990,7 +5966,7 @@
     ],
     "common_columns": ["id", "created_at", "updated_at"],
     "constraints": "Unique (workspace_id, idempotency_key); Check: quantity > 0; Index: (batch_id), (dispensed_by), (medication_id), (patient_id), (prescription_item_id), (stock_movement_id)",
-    "notes": "The item is empty only for medicine sold without a prescription, which the service refuses for antibiotics and controlled medicine. The total given may not pass what was prescribed. `stock_movement_id` and `batch_id` wait for the stock tables.",
+    "notes": "The item is empty only for medicine sold without a prescription, which the service refuses for antibiotics and controlled medicine. The total given may not pass what was prescribed. `stock_movement_id` and `batch_id` are empty when the medicine was not taken from stock.",
     "status": "IMPLEMENTED"
   },
   {
@@ -11168,8 +11144,8 @@
     ],
     "common_columns": ["id", "created_at", "updated_at"],
     "constraints": "Unique (workspace_id, code), empty values count as equal; Check: category <> 'medicine' or requires_batch; Index: (medication_id)",
-    "notes": "An empty workspace means the shared catalogue.",
-    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+    "notes": "An empty workspace means the shared catalogue. The unit, category and medicine are fixed once the product has a batch.",
+    "status": "IMPLEMENTED"
   },
   {
     "id": "SL-DB-160",
@@ -11223,7 +11199,7 @@
     "common_columns": ["id", "created_at", "updated_at"],
     "constraints": "Unique (workspace_id, code); Index: (facility_id)",
     "notes": "",
-    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+    "status": "IMPLEMENTED"
   },
   {
     "id": "SL-DB-161",
@@ -11276,8 +11252,8 @@
     ],
     "common_columns": ["id", "created_at", "updated_at"],
     "constraints": "Unique (product_id, lot_number, manufacturer), empty values count as equal; Check: expires_on > manufactured_on; Index: (expires_on)",
-    "notes": "",
-    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+    "notes": "`expired` is not set by anything: the date decides.",
+    "status": "IMPLEMENTED"
   },
   {
     "id": "SL-DB-162",
@@ -11347,9 +11323,9 @@
       }
     ],
     "common_columns": ["id", "created_at"],
-    "constraints": "Unique (warehouse_id, idempotency_key); Check: quantity_delta <> 0; Check: movement_type not in ('adjustment','disposal') or reason_code is not null; Index: (batch_id, occurred_at), (moved_by); Each new row updates `stock_balances`; a recalled, blocked or expired batch cannot be dispensed or distributed; Append only: the database refuses changes and deletion",
+    "constraints": "Unique (warehouse_id, idempotency_key); Check: quantity_delta <> 0; Check: movement_type not in ('adjustment','disposal') or reason_code is not null; Index: (batch_id, occurred_at), (moved_by); Each new row updates `stock_balances`; the service refuses to receive or dispense a recalled, blocked or expired batch; Append only: the database refuses changes and deletion",
     "notes": "The true history of stock. A mistake is corrected with a new movement.",
-    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+    "status": "IMPLEMENTED"
   },
   {
     "id": "SL-DB-163",
@@ -12177,7 +12153,7 @@
     "common_columns": ["id", "created_at", "updated_at"],
     "constraints": "Unique (warehouse_id, batch_id); Check: quantity >= 0; Index: (batch_id)",
     "notes": "Kept by the database from `stock_movements`; the application never writes it. It stops two sales taking the last item.",
-    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+    "status": "IMPLEMENTED"
   },
   {
     "id": "SL-DB-273",
@@ -12223,9 +12199,9 @@
       }
     ],
     "common_columns": ["id", "created_at", "updated_at"],
-    "constraints": "Check: approved_by <> counted_by and (status <> 'approved' or approved_by is not null); Index: (approved_by), (counted_by), (warehouse_id)",
-    "notes": "",
-    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+    "constraints": "Check: approved_by <> counted_by and (status <> 'approved' or approved_by is not null); Index: (approved_by), (counted_by), (warehouse_id); Unique (warehouse_id) when status in ('draft','submitted')",
+    "notes": "Two open counts would correct the same difference twice.",
+    "status": "IMPLEMENTED"
   },
   {
     "id": "SL-DB-274",
@@ -12267,7 +12243,7 @@
     "common_columns": ["id", "created_at", "updated_at"],
     "constraints": "Unique (count_id, batch_id); Check: counted_quantity >= 0; Index: (batch_id), (movement_id)",
     "notes": "",
-    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+    "status": "IMPLEMENTED"
   },
   {
     "id": "SL-DB-177",
@@ -14480,20 +14456,8 @@
       {
         "column": "workspace_id",
         "type": "uuid",
-        "nullable": "Yes",
+        "nullable": "No",
         "rule": "FK → `workspaces.id`"
-      },
-      {
-        "column": "incident_id",
-        "type": "uuid",
-        "nullable": "Yes",
-        "rule": "FK → `incidents.id`"
-      },
-      {
-        "column": "risk_id",
-        "type": "uuid",
-        "nullable": "Yes",
-        "rule": "FK → `risk_register.id`"
       },
       {
         "column": "record_id",
@@ -14518,6 +14482,12 @@
         "type": "text",
         "nullable": "Yes",
         "rule": "—"
+      },
+      {
+        "column": "written_by",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `users.id`"
       },
       {
         "column": "approved_by",
@@ -14545,9 +14515,9 @@
       }
     ],
     "common_columns": ["id", "created_at", "updated_at"],
-    "constraints": "Check: (approved_at is null) = (approved_by is null); Index: (approved_by), (incident_id), (record_id), (risk_id), (workspace_id)",
-    "notes": "",
-    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+    "constraints": "Check: (approved_at is null) = (approved_by is null); Check: approved_by <> written_by; Index: (approved_by), (record_id), (workspace_id), (written_by)",
+    "notes": "`incident_id` and `risk_id` wait for the incident and risk tables of wave 6.",
+    "status": "IMPLEMENTED"
   },
   {
     "id": "SL-DB-216",
@@ -15670,18 +15640,12 @@
         "type": "boolean",
         "nullable": "No",
         "rule": "Default `false`"
-      },
-      {
-        "column": "version",
-        "type": "integer",
-        "nullable": "No",
-        "rule": "Goes up by one on every change; an old value is refused"
       }
     ],
     "common_columns": ["id", "created_at", "updated_at"],
-    "constraints": "Unique (user_id, category, channel)",
-    "notes": "Security messages cannot be turned off.",
-    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+    "constraints": "Unique (user_id, category, channel); Check: enabled or category <> 'security'",
+    "notes": "Security messages cannot be turned off. Only choices are stored: without one, in-app is on and the other channels are off.",
+    "status": "IMPLEMENTED"
   },
   {
     "id": "SL-DB-231",
@@ -15740,13 +15704,13 @@
       {
         "column": "workspace_id",
         "type": "uuid",
-        "nullable": "Yes",
+        "nullable": "No",
         "rule": "FK → `workspaces.id`"
       },
       {
         "column": "patient_id",
         "type": "uuid",
-        "nullable": "Yes",
+        "nullable": "No",
         "rule": "FK → `patients.id`"
       },
       {
@@ -15758,7 +15722,7 @@
       {
         "column": "subject",
         "type": "varchar(200)",
-        "nullable": "Yes",
+        "nullable": "No",
         "rule": "—"
       },
       {
@@ -15770,7 +15734,7 @@
       {
         "column": "last_message_at",
         "type": "timestamptz",
-        "nullable": "Yes",
+        "nullable": "No",
         "rule": "—"
       },
       {
@@ -15783,7 +15747,7 @@
     "common_columns": ["id", "created_at", "updated_at"],
     "constraints": "Index: (appointment_id), (patient_id), (workspace_id)",
     "notes": "",
-    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+    "status": "IMPLEMENTED"
   },
   {
     "id": "SL-DB-233",
@@ -15814,18 +15778,12 @@
         "type": "timestamptz",
         "nullable": "Yes",
         "rule": "—"
-      },
-      {
-        "column": "version",
-        "type": "integer",
-        "nullable": "No",
-        "rule": "Goes up by one on every change; an old value is refused"
       }
     ],
     "common_columns": ["id", "created_at", "updated_at"],
     "constraints": "Unique (thread_id, user_id); Index: (user_id)",
     "notes": "",
-    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+    "status": "IMPLEMENTED"
   },
   {
     "id": "SL-DB-234",
@@ -15856,18 +15814,12 @@
         "type": "timestamptz",
         "nullable": "No",
         "rule": "—"
-      },
-      {
-        "column": "retracted_at",
-        "type": "timestamptz",
-        "nullable": "Yes",
-        "rule": "—"
       }
     ],
     "common_columns": ["id", "created_at", "updated_at"],
     "constraints": "Index: (sender_id), (thread_id, sent_at)",
-    "notes": "Not for emergencies. The page must say so.",
-    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+    "notes": "A message never changes. Not for emergencies. The page must say so.",
+    "status": "IMPLEMENTED"
   },
   {
     "id": "SL-DB-235",
@@ -16152,22 +16104,10 @@
         "rule": "Allowed: `low`, `normal`, `high`, `urgent`"
       },
       {
-        "column": "assigned_to",
-        "type": "uuid",
-        "nullable": "Yes",
-        "rule": "FK → `users.id`"
-      },
-      {
         "column": "escalated_at",
         "type": "timestamptz",
         "nullable": "Yes",
         "rule": "—"
-      },
-      {
-        "column": "escalated_to",
-        "type": "uuid",
-        "nullable": "Yes",
-        "rule": "FK → `users.id`"
       },
       {
         "column": "resolved_at",
@@ -16189,9 +16129,9 @@
       }
     ],
     "common_columns": ["id", "created_at", "updated_at"],
-    "constraints": "Unique (ticket_number); Index: (assigned_to), (escalated_to), (requester_id), (status, priority, created_at), (workspace_id)",
-    "notes": "",
-    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+    "constraints": "Unique (ticket_number); Index: (requester_id), (status, priority, created_at), (workspace_id)",
+    "notes": "Not assigned to one person yet: every support user sees all tickets.",
+    "status": "IMPLEMENTED"
   },
   {
     "id": "SL-DB-240",
@@ -16215,19 +16155,13 @@
         "column": "body",
         "type": "text",
         "nullable": "No",
-        "rule": "—"
+        "rule": "Encrypted before it is stored"
       },
       {
         "column": "internal",
         "type": "boolean",
         "nullable": "No",
         "rule": "Default `false`"
-      },
-      {
-        "column": "document_id",
-        "type": "uuid",
-        "nullable": "Yes",
-        "rule": "FK → `documents.id`"
       },
       {
         "column": "sent_at",
@@ -16237,9 +16171,9 @@
       }
     ],
     "common_columns": ["id", "created_at", "updated_at"],
-    "constraints": "Index: (author_id), (document_id), (ticket_id, sent_at)",
+    "constraints": "Index: (author_id), (ticket_id, sent_at)",
     "notes": "",
-    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+    "status": "IMPLEMENTED"
   },
   {
     "id": "SL-DB-279",
@@ -16455,19 +16389,7 @@
         "column": "body",
         "type": "text",
         "nullable": "No",
-        "rule": "—"
-      },
-      {
-        "column": "source_digest",
-        "type": "char(64)",
-        "nullable": "Yes",
-        "rule": "—"
-      },
-      {
-        "column": "ticket_id",
-        "type": "uuid",
-        "nullable": "Yes",
-        "rule": "FK → `support_tickets.id`"
+        "rule": "Encrypted before it is stored"
       },
       {
         "column": "status",
@@ -16483,8 +16405,8 @@
       }
     ],
     "common_columns": ["id", "created_at", "updated_at"],
-    "constraints": "Index: (ticket_id)",
-    "notes": "From the public contact and partner pages. Deleted after the approved period.",
-    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+    "constraints": "Index: (status, created_at)",
+    "notes": "From the public contact and partner pages. Nothing deletes old messages yet; the period must be approved.",
+    "status": "IMPLEMENTED"
   }
 ]

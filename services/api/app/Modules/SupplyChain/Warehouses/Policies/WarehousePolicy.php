@@ -2,5 +2,17 @@
 
 declare(strict_types=1);
 
-// PLANNED: SupplyChain/Warehouses/Policies/WarehousePolicy. No executable implementation; contract, access rules and schema require review.
-// API: SL-API-512, SL-API-513, SL-API-514, SL-API-515
+namespace App\Modules\SupplyChain\Warehouses\Policies;
+
+use App\Modules\Platform\Authorization\Services\CapabilityResolver;
+use App\Modules\Platform\Identity\Models\User;
+
+final class WarehousePolicy
+{
+    public function __construct(private CapabilityResolver $capabilities) {}
+
+    public function manage(User $actor, string $workspaceId): bool
+    {
+        return $this->capabilities->hasWorkspaceCapability($actor, $workspaceId, 'workspace.manage');
+    }
+}

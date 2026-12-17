@@ -1,10 +1,11 @@
 {
   "domain": "SupplyChain",
   "module": "Batches",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateProductBatch.php",
     "Controllers/ProductBatchController.php",
+    "Enums/BatchStatus.php",
     "Models/ProductBatch.php",
     "Policies/ProductBatchPolicy.php",
     "Queries/ProductBatchQuery.php",

@@ -1,17 +1,14 @@
 import { Container } from "@swastholink/ui/components/container"
-import { PageHeader } from "@swastholink/ui/components/page-header"
-import type { Metadata } from "next"
+import { routes } from "@/config/routes"
+import { DirectoryDetails } from "@/features/public-directory"
 
-export const metadata: Metadata = { title: "Tests detail" }
-
-export default function TestDetailPage() {
+export default async function Page({ params }: {
+  readonly params: Promise<{ slug: string }>
+}) {
+  const { slug } = await params
   return (
     <Container size="lg" className="space-y-6 py-8">
-      <PageHeader
-        title="Tests detail"
-        description="Discovery — Tests detail."
-      />
-      {/* Future implementation (SL-PG-WEB-030): <TestDetailContent /> */}
+      <DirectoryDetails category="tests" slug={slug} href={routes.discovery.tests} />
     </Container>
   )
 }
