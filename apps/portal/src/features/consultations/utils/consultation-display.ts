@@ -4,14 +4,16 @@ export const consultationModalityLabels = {
   in_person: "In person",
   video: "Video call",
   phone: "Phone call",
+  home: "Home visit",
   home_visit: "Home visit",
 } as const satisfies Readonly<Record<string, string>>
 
 /** The way the consultation happens, in the patient's own words. */
 export function consultationModalityLabel(modality: string): string {
   return (
-    consultationModalityLabels[modality as keyof typeof consultationModalityLabels] ??
-    modality
+    consultationModalityLabels[
+      modality as keyof typeof consultationModalityLabels
+    ] ?? modality
   )
 }
 

@@ -1,5 +1,25 @@
 # Product implementation and release status
 
+## Frontend API batch, 18 December 2026
+
+The existing notification pages in Account, Admin, Portal, and Provider use the signed-in notifications API for paging and marking an item as read. Web uses the public Discovery API for the six directory categories, their detail routes, and the organization and profession category routes. These requests omit the signed-in session cookie.
+
+The Portal batch connects health overview and consultation detail and keeps the existing timeline, passport and consent workflows. Provider has paginated, workspace-scoped read views for conditions, care plans and referrals. Admin has paginated read views for professions, organization types and specialties. Laravel still decides access. The inventory retains the existing page routes.
+
+## CareDelivery/Telehealth session creation and ending, 18 December 2026
+
+Implemented the two owner-approved `CareDelivery/Telehealth` operations (`SL-API-859` `POST /api/v1/care-delivery/telehealth` and `SL-API-860` `POST /api/v1/care-delivery/telehealth/{id}/end`) while keeping `GET` list/read and `join` (`SL-API-190` to `SL-API-192`) unserved pending contract review.
+
+- Added migration `2026_12_19_000005_create_telehealth_sessions_table` (`telehealth_sessions`) with PostgreSQL status, window (`ends_at >= starts_at`), and `recording_allowed = false` check constraints, applied cleanly against local Docker PostgreSQL 17.
+- Implemented `TelehealthSessionStatus` (`StepStatus`), `TelehealthProvider` (`internal`, `livekit`, `jitsi`, `daily`), `TelehealthSession` (`HasSteps`, encrypted `provider_session_ref_encrypted` never exposed in API responses), `StoreTelehealthSessionRequest` (`recordingAllowed` prohibited), `TelehealthSessionQuery` (`ProviderAccess` workspace scoping), `TelehealthSessionPolicy` (`ConsentEvaluationService::mayWrite` on the consultation's encounter record), `TelehealthSessionResource`, `TelehealthSessionController`, and `AuditAction` entries (`telehealth.session.create`, `telehealth.session.end`).
+- Added TypeScript contracts in `packages/contracts`, typed endpoints `client.careDelivery.telehealth.{create, end}` and unit tests in `packages/api-client`, and updated `docs/api/API_CONTRACTS.md`.
+
+Verification on the local workspace:
+- PostgreSQL 17 migration (`docker compose exec -T api php artisan migrate --no-interaction`): `2026_12_19_000005_create_telehealth_sessions_table` **DONE**.
+- Laravel PHPUnit (`TelehealthSessionTest`, `AuditActionTest`, `DocumentedContractParityTest`, `RouteClientParityTest`): **1,451 passed, 0 failed** (3,115 assertions).
+- `@swastholink/contracts` & `@swastholink/api-client`: **50 tests passed** (`7 + 43`), `typecheck` and `lint` passed.
+- `pnpm test:native`: **31 passed**.
+
 ## ClinicalDecisionSupport state changes, 18 December 2026
 
 Implemented the two owner-approved state-change operations for `Clinical/ClinicalDecisionSupport` (`SL-API-857` `POST /api/v1/clinical/clinical-decision-support/{id}/accept` and `SL-API-858` `POST /api/v1/clinical/clinical-decision-support/{id}/reject`) while leaving the `GET` list/read surfaces on `FictionalAssistantController` pending contract review.

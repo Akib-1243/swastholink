@@ -119,6 +119,7 @@ import { createSharedSupportEndpoints } from "./endpoints/shared-services/suppor
 import { createGovernanceClinicalSafetyEndpoints } from "./endpoints/governance/clinical-safety"
 import { createGovernancePoliciesEndpoints } from "./endpoints/governance/policies"
 import { createClinicalDecisionSupportEndpoints } from "./endpoints/clinical/decision-support"
+import { createCareTelehealthEndpoints } from "./endpoints/care-delivery/telehealth"
 import { createGovernanceQualityManagementEndpoints } from "./endpoints/governance/quality-management"
 import { createGovernanceRiskManagementEndpoints } from "./endpoints/governance/risk-management"
 import { createGovernanceIncidentManagementEndpoints } from "./endpoints/governance/incident-management"
@@ -256,6 +257,7 @@ export function createClient(config: ApiClientConfig) {
       appointments: createCareAppointmentsEndpoints(transport),
       scheduling: createCareSchedulingEndpoints(transport),
       consultations: createCareConsultationsEndpoints(transport),
+      telehealth: createCareTelehealthEndpoints(transport),
       medicationSupport: createCareMedicationSupportEndpoints(transport),
       coordination: createCareCoordinationEndpoints(transport),
       programs: createCareProgramsEndpoints(transport),

@@ -9,6 +9,9 @@ vi.mock("server-only", () => ({}))
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }),
 }))
+vi.mock("@/lib/clinical/patient-context", () => ({
+  getOwnPatientId: async () => "patient",
+}))
 vi.mock("@/lib/api/server", () => ({
   createServerApiClient: async () => ({
     careDelivery: { consultations: { list: api.list } },
@@ -28,11 +31,9 @@ function consultation(overrides: Record<string, unknown> = {}) {
     appointmentId: null,
     modality: "in_person",
     status: "completed",
-    statusLabel: "Completed",
-    startsAt: "2026-03-10T09:00:00Z",
-    endedAt: "2026-03-10T09:30:00Z",
-    summary: "Reviewed test results.",
-    professional: { id: "professional-1", name: "Dr Asha Roy" },
+    createdAt: "2026-03-10T09:00:00Z",
+    workspaceId: "workspace-1",
+    encounterId: "encounter-1",
     ...overrides,
   }
 }
@@ -46,11 +47,19 @@ it("lists the signed-in user's own consultations", async () => {
 
   render(await ConsultationList({ page: 1 }))
 
-  expect(api.list).toHaveBeenCalledWith({ page: 1, perPage: 20 })
+  expect(api.list).toHaveBeenCalledWith({
+    patientId: "patient",
+    page: 1,
+    perPage: 20,
+  })
   expect(screen.getByText("In person")).toBeTruthy()
-  expect(screen.getByText("Completed")).toBeTruthy()
-  expect(screen.getByText("Seen by Dr Asha Roy")).toBeTruthy()
-  expect(screen.getByText("Reviewed test results.")).toBeTruthy()
+  expect(screen.getByText("completed")).toBeTruthy()
+  expect(screen.getByText(/Recorded 10 Mar 2026/)).toBeTruthy()
+  expect(
+    screen
+      .getByRole("link", { name: "View consultation details" })
+      .getAttribute("href")
+  ).toBe("/consultations/consultation-1")
 })
 
 it("says there are no consultations yet", async () => {

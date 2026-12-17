@@ -1,14 +1,35 @@
 import { Container } from "@swastholink/ui/components/container"
 import { PageHeader } from "@swastholink/ui/components/page-header"
+import { Skeleton } from "@swastholink/ui/components/skeleton"
 import type { Metadata } from "next"
+import { Suspense } from "react"
+import { routes } from "@/config/routes"
+import { GovernanceCatalogList } from "@/features/governance"
+import { requireAdminAccess } from "@/lib/auth/require-auth"
 
 export const metadata: Metadata = { title: "Professions" }
 
-export default function GovernanceProfessionsPage() {
+export default async function Page({
+  searchParams,
+}: {
+  readonly searchParams: Promise<{ page?: string | string[] }>
+}) {
+  await requireAdminAccess(routes.governance.professions)
+  const { page } = await searchParams
+  const parsed =
+    typeof page === "string" && /^\d+$/.test(page) ? Number(page) : 1
+  const pageNumber = Number.isSafeInteger(parsed) && parsed > 0 ? parsed : 1
+
   return (
-    <Container size="full" padding="none" className="space-y-6">
-      <PageHeader title="Professions" description="Governance — Professions." />
-      {/* Future implementation (SL-PG-ADMIN-026): <GovernanceProfessionsContent /> */}
+    <Container size="xl" padding="none" className="space-y-6">
+      <PageHeader title="Professions" />
+      <Suspense fallback={<Skeleton className="h-28 w-full" />}>
+        <GovernanceCatalogList
+          kind="professions"
+          page={pageNumber}
+          href={routes.governance.professions}
+        />
+      </Suspense>
     </Container>
   )
 }

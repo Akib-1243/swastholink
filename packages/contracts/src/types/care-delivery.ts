@@ -276,3 +276,30 @@ export interface CreateMedicationSupportTaskRequest {
   readonly prescriptionItemId: string
   readonly dueAt: string
 }
+
+export type TelehealthSessionStatus = "scheduled" | "live" | "ended" | "failed"
+
+export type TelehealthProvider = "internal" | "livekit" | "jitsi" | "daily"
+
+export interface TelehealthSession {
+  readonly id: string
+  readonly version: number
+  readonly consultationId: string
+  readonly providerKey: TelehealthProvider | string
+  readonly status: TelehealthSessionStatus
+  readonly startsAt: string | null
+  readonly endsAt: string | null
+  readonly recordingAllowed: boolean
+  readonly createdAt: string | null
+  readonly updatedAt: string | null
+}
+
+export interface CreateTelehealthSessionInput {
+  readonly consultationId: string
+  readonly providerKey: TelehealthProvider
+  readonly startsAt?: string | null
+}
+
+export interface EndTelehealthSessionInput {
+  readonly version: number
+}

@@ -19,6 +19,7 @@ use App\Modules\CareDelivery\MedicationSupport\Controllers\MedicationSupportTask
 use App\Modules\CareDelivery\PatientEngagement\Controllers\PatientEngagementEventController;
 use App\Modules\CareDelivery\Rehabilitation\Controllers\RehabilitationSessionController;
 use App\Modules\CareDelivery\Scheduling\Controllers\ScheduleController;
+use App\Modules\CareDelivery\Telehealth\Controllers\TelehealthSessionController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth:web', 'account.active', 'throttle:api', 'transactional'])->whereUuid('id')->group(function (): void {
@@ -114,5 +115,7 @@ Route::middleware(['auth:web', 'account.active', 'throttle:api', 'transactional'
         Route::post('/medication-support/{id}/take', [MedicationSupportTaskController::class, 'take']);
         Route::post('/medication-support/{id}/miss', [MedicationSupportTaskController::class, 'miss']);
         Route::post('/medication-support/{id}/skip', [MedicationSupportTaskController::class, 'skip']);
+        Route::post('/telehealth', [TelehealthSessionController::class, 'store']);
+        Route::post('/telehealth/{id}/end', [TelehealthSessionController::class, 'end']);
     });
 });

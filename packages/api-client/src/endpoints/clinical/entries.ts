@@ -29,7 +29,10 @@ export function createClinicalEntryEndpoints<
 
   return {
     list<TResult = OffsetPage<ClinicalEntry<TState>>>(
-      params?: PagePaginationParams & { patientId?: string } & TFilter,
+      params?: PagePaginationParams & {
+        patientId?: string
+        workspaceId?: string
+      } & TFilter,
       options?: { readonly validate?: ResponseValidator<TResult> }
     ): Promise<TResult> {
       return transport.get<TResult>(basePath, {

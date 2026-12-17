@@ -21,7 +21,7 @@ Nothing is marked Done yet.
 
 | Area                                | Now | Full v1.0 | Left |
 | ----------------------------------- | --- | --------- | ---- |
-| Business API operations served | 714 | 1058 | 344 |
+| Business API operations served | 716 | 1058 | 342 |
 | Modules with every operation served | 120 | 213 | 93 |
 | Page files that exist | 467 | 467 | 0 |
 | Pages connected to real data | Recount pending | 467 | Recount pending |

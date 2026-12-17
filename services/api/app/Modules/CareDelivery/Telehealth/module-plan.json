@@ -1,13 +1,16 @@
 {
   "domain": "CareDelivery",
   "module": "Telehealth",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "partial",
   "existingPhpFiles": [
     "Actions/JoinTelehealthSession.php",
     "Controllers/TelehealthSessionController.php",
+    "Enums/TelehealthProvider.php",
+    "Enums/TelehealthSessionStatus.php",
     "Models/TelehealthSession.php",
     "Policies/TelehealthSessionPolicy.php",
     "Queries/TelehealthSessionQuery.php",
+    "Requests/StoreTelehealthSessionRequest.php",
     "Resources/TelehealthSessionResource.php"
   ],
   "requiredBeforeActivation": [

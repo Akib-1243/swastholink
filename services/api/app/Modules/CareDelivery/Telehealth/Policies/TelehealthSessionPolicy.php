@@ -2,5 +2,26 @@
 
 declare(strict_types=1);
 
-// PLANNED: CareDelivery/Telehealth/Policies/TelehealthSessionPolicy. No executable implementation; contract, access rules and schema require review.
-// API: SL-API-190, SL-API-191, SL-API-192
+namespace App\Modules\CareDelivery\Telehealth\Policies;
+
+use App\Modules\CareDelivery\Consultations\Models\Consultation;
+use App\Modules\Platform\Identity\Models\User;
+use App\Modules\Privacy\ConsentManagement\Services\ConsentEvaluationService;
+
+final class TelehealthSessionPolicy
+{
+    public function __construct(private ConsentEvaluationService $consent) {}
+
+    public function manage(User $actor, Consultation $consultation): bool
+    {
+        $record = $consultation->record();
+
+        return $this->consent->mayWrite(
+            $actor,
+            $record->patient_id,
+            $record->workspace_id,
+            $record->record_kind,
+            $record->id,
+        );
+    }
+}

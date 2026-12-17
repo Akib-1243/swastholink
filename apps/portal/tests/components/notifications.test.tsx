@@ -1,10 +1,17 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { cleanup, render, screen } from "@testing-library/react"
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react"
 import { afterEach, expect, it, vi } from "vitest"
-import { NotificationList } from "@/features/notifications"
+import { NotificationList, NotificationsInbox } from "@/features/notifications"
 
 const api = vi.hoisted(() => ({
   list: vi.fn(),
+  markRead: vi.fn(),
 }))
 vi.mock("server-only", () => ({}))
 vi.mock("next/navigation", () => ({
@@ -14,6 +21,9 @@ vi.mock("@/lib/api/server", () => ({
   createServerApiClient: async () => ({
     sharedServices: { notifications: { list: api.list } },
   }),
+}))
+vi.mock("@/lib/api/client", () => ({
+  apiClient: { sharedServices: { notifications: api } },
 }))
 
 afterEach(() => {
@@ -41,10 +51,33 @@ function page(data: unknown[], overrides: Record<string, unknown> = {}) {
   }
 }
 
-const show = async (props: {
-  page: number
-  unread?: boolean
-}) =>
+it("refreshes the live inbox after the account marks a notification as read", async () => {
+  api.list
+    .mockResolvedValueOnce(page([notification()]))
+    .mockResolvedValueOnce(
+      page([notification({ readAt: "2026-01-10T09:00:00Z" })])
+    )
+  api.markRead.mockResolvedValue(notification())
+
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <NotificationsInbox />
+    </QueryClientProvider>
+  )
+
+  fireEvent.click(
+    await screen.findByRole("button", {
+      name: "Mark as read: Appointment confirmed",
+    })
+  )
+  await waitFor(() =>
+    expect(api.markRead).toHaveBeenCalledWith("notification-1")
+  )
+  expect(await screen.findByText("Read")).toBeTruthy()
+  expect(api.list).toHaveBeenCalledTimes(2)
+})
+
+const show = async (props: { page: number; unread?: boolean }) =>
   render(
     <QueryClientProvider client={new QueryClient()}>
       {await NotificationList(props)}
@@ -57,7 +90,7 @@ it("lists the account's own notifications", async () => {
   await show({ page: 1 })
 
   expect(api.list).toHaveBeenCalledWith({
-    unread: undefined,
+    status: undefined,
     page: 1,
     perPage: 20,
   })
@@ -73,7 +106,7 @@ it("asks for unread notifications only when asked", async () => {
   await show({ page: 1, unread: true })
 
   expect(api.list).toHaveBeenCalledWith({
-    unread: true,
+    status: "unread",
     page: 1,
     perPage: 20,
   })
@@ -96,7 +129,9 @@ it("offers a way back to the first page when a later page is empty", async () =>
   await show({ page: 3 })
 
   expect(screen.getByText("Nothing on this page")).toBeTruthy()
-  expect(screen.getByRole("link", { name: "Return to first page" })).toBeTruthy()
+  expect(
+    screen.getByRole("link", { name: "Return to first page" })
+  ).toBeTruthy()
 })
 
 it("shows a read notification without the mark-as-read action", async () => {
@@ -124,12 +159,8 @@ it("pages through results", async () => {
   await show({ page: 1 })
 
   expect(screen.getByText("Page 1 of 2")).toBeTruthy()
-  expect(
-    screen.getByRole("link", { name: "Go to next page" })
-  ).toBeTruthy()
-  expect(
-    screen.queryByRole("link", { name: "Go to previous page" })
-  ).toBeNull()
+  expect(screen.getByRole("link", { name: "Go to next page" })).toBeTruthy()
+  expect(screen.queryByRole("link", { name: "Go to previous page" })).toBeNull()
 })
 
 it("reports a failed load", async () => {
