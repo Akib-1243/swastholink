@@ -45,6 +45,48 @@ export interface ObservationContent {
   readonly unitCode: string | null
 }
 
+/** A long-standing problem the patient has. */
+export interface ConditionContent {
+  readonly encounterId: string | null
+  readonly codingSystem: "icd-10" | "icd-11" | "snomed-ct" | null
+  readonly code: string | null
+  readonly display: string
+  readonly clinicalStatus: ClinicalStatus
+  readonly onsetDate: string | null
+  readonly note: string | null
+}
+
+/** Something that was done to the patient. */
+export interface ProcedureContent {
+  readonly encounterId: string | null
+  readonly codingSystem: "icd-10" | "icd-11" | "snomed-ct" | null
+  readonly code: string | null
+  readonly display: string
+  readonly clinicalStatus: ClinicalStatus
+  readonly note: string | null
+}
+
+/** A vaccine the patient was given. */
+export interface ImmunizationContent {
+  readonly encounterId: string | null
+  readonly codingSystem: "cpt" | "icd-10" | "snomed-ct" | null
+  readonly code: string | null
+  readonly display: string
+  readonly clinicalStatus: ClinicalStatus
+  readonly lotNumber: string | null
+  readonly manufacturer: string | null
+  readonly site: string | null
+  readonly route: string | null
+}
+
+/** The agreed course of treatment for a patient. */
+export interface CarePlanContent {
+  readonly title: string
+  readonly goalText: string | null
+  readonly startsOn: string | null
+  readonly endsOn: string | null
+}
+
 /** What a prescription says. A patient reads it; only a clinician may write one. */
 export interface PrescriptionContent {
   readonly medication: string

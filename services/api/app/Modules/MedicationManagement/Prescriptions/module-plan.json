@@ -1,7 +1,7 @@
 {
   "domain": "MedicationManagement",
   "module": "Prescriptions",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/AmendPrescription.php",
     "Actions/CreatePrescription.php",
@@ -25,5 +25,6 @@
     "enforce authorization and consent where applicable",
     "register routes",
     "integration and negative authorization tests"
-  ]
+  ],
+  "servedRouteCount": 5
 }

@@ -40,6 +40,10 @@ import { createClinicalNotesEndpoints } from "./endpoints/clinical/notes"
 import { createClinicalDiagnosesEndpoints } from "./endpoints/clinical/diagnoses"
 import { createClinicalAllergiesEndpoints } from "./endpoints/clinical/allergies"
 import { createClinicalObservationsEndpoints } from "./endpoints/clinical/observations"
+import { createClinicalConditionsEndpoints } from "./endpoints/clinical/conditions"
+import { createClinicalProceduresEndpoints } from "./endpoints/clinical/procedures"
+import { createClinicalImmunizationsEndpoints } from "./endpoints/clinical/immunizations"
+import { createClinicalCarePlansEndpoints } from "./endpoints/clinical/care-plans"
 import { createCareAppointmentsEndpoints } from "./endpoints/care-delivery/appointments"
 import { createCareSchedulingEndpoints } from "./endpoints/care-delivery/scheduling"
 import { createCareConsultationsEndpoints } from "./endpoints/care-delivery/consultations"
@@ -148,6 +152,10 @@ export function createClient(config: ApiClientConfig) {
       diagnoses: createClinicalDiagnosesEndpoints(transport),
       allergies: createClinicalAllergiesEndpoints(transport),
       observations: createClinicalObservationsEndpoints(transport),
+      conditions: createClinicalConditionsEndpoints(transport),
+      procedures: createClinicalProceduresEndpoints(transport),
+      immunizations: createClinicalImmunizationsEndpoints(transport),
+      carePlans: createClinicalCarePlansEndpoints(transport),
     },
     careDelivery: {
       appointments: createCareAppointmentsEndpoints(transport),

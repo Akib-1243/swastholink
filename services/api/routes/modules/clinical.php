@@ -1,11 +1,15 @@
 <?php
 
 use App\Modules\Clinical\Allergies\Controllers\AllergyController;
+use App\Modules\Clinical\CarePlans\Controllers\CarePlanController;
 use App\Modules\Clinical\ClinicalNotes\Controllers\ClinicalNoteController;
+use App\Modules\Clinical\Conditions\Controllers\ConditionController;
 use App\Modules\Clinical\Diagnoses\Controllers\DiagnosisController;
 use App\Modules\Clinical\Encounters\Controllers\EncounterController;
+use App\Modules\Clinical\Immunizations\Controllers\ImmunizationController;
 use App\Modules\Clinical\Observations\Controllers\ObservationController;
 use App\Modules\Clinical\PatientRecords\Controllers\PatientRecordController;
+use App\Modules\Clinical\Procedures\Controllers\ProcedureController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth:web', 'account.active', 'throttle:api'])->whereUuid('id')->group(function (): void {
@@ -39,4 +43,23 @@ Route::middleware(['auth:web', 'account.active', 'throttle:api'])->whereUuid('id
     Route::get('/observations/{id}', [ObservationController::class, 'show']);
     Route::post('/observations', [ObservationController::class, 'store'])->middleware('transactional');
     Route::post('/observations/{id}/amendments', [ObservationController::class, 'amend'])->middleware('transactional');
+
+    Route::get('/clinical/conditions', [ConditionController::class, 'index']);
+    Route::get('/clinical/conditions/{id}', [ConditionController::class, 'show']);
+    Route::post('/clinical/conditions', [ConditionController::class, 'store'])->middleware('transactional');
+    Route::post('/clinical/conditions/{id}/amendments', [ConditionController::class, 'amend'])->middleware('transactional');
+
+    Route::get('/clinical/procedures', [ProcedureController::class, 'index']);
+    Route::get('/clinical/procedures/{id}', [ProcedureController::class, 'show']);
+    Route::post('/clinical/procedures', [ProcedureController::class, 'store'])->middleware('transactional');
+    Route::post('/clinical/procedures/{id}/amendments', [ProcedureController::class, 'amend'])->middleware('transactional');
+
+    Route::get('/clinical/immunizations', [ImmunizationController::class, 'index']);
+    Route::get('/clinical/immunizations/{id}', [ImmunizationController::class, 'show']);
+    Route::post('/clinical/immunizations', [ImmunizationController::class, 'store'])->middleware('transactional');
+    Route::post('/clinical/immunizations/{id}/amendments', [ImmunizationController::class, 'amend'])->middleware('transactional');
+
+    Route::get('/clinical/care-plans', [CarePlanController::class, 'index']);
+    Route::get('/clinical/care-plans/{id}', [CarePlanController::class, 'show']);
+    Route::post('/clinical/care-plans', [CarePlanController::class, 'store'])->middleware('transactional');
 });

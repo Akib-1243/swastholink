@@ -1,7 +1,7 @@
 {
   "domain": "HealthcareNetwork",
   "module": "Professionals",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateProfessionalProfile.php",
     "Actions/UpdateProfessionalStatus.php",
@@ -25,5 +25,6 @@
     "enforce authorization and consent where applicable",
     "register routes",
     "integration and negative authorization tests"
-  ]
+  ],
+  "servedRouteCount": 5
 }

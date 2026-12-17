@@ -13,6 +13,10 @@ export const timelineKindLabels = {
   diagnosis: "Diagnosis",
   allergy: "Allergy",
   observation: "Observation",
+  condition: "Condition",
+  procedure: "Procedure",
+  immunization: "Immunization",
+  care_plan: "Care plan",
   diagnostic_report: "Diagnostic report",
   prescription: "Prescription",
 } as const satisfies Readonly<Record<ClinicalRecordKind, string>>

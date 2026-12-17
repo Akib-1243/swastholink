@@ -1,7 +1,7 @@
 {
   "domain": "CareDelivery",
   "module": "Appointments",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/BookAppointment.php",
     "Actions/CancelAppointment.php",
@@ -37,5 +37,6 @@
     "enforce authorization and consent where applicable",
     "register routes",
     "integration and negative authorization tests"
-  ]
+  ],
+  "servedRouteCount": 10
 }

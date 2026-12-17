@@ -1,7 +1,7 @@
 {
   "domain": "PersonalHealth",
   "module": "HealthTimeline",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/RecordHealthGoal.php",
     "Actions/RecordHealthMeasurement.php",
@@ -31,5 +31,6 @@
     "enforce authorization and consent where applicable",
     "register routes",
     "integration and negative authorization tests"
-  ]
+  ],
+  "servedRouteCount": 1
 }

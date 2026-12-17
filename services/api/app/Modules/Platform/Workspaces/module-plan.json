@@ -1,7 +1,7 @@
 {
   "domain": "Platform",
   "module": "Workspaces",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Controllers/OperatingStructureController.php",
     "Models/OperatingStructure.php",
@@ -15,5 +15,6 @@
     "enforce authorization and consent where applicable",
     "register routes",
     "integration and negative authorization tests"
-  ]
+  ],
+  "servedRouteCount": 7
 }

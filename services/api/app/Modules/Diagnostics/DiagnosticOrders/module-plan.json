@@ -1,7 +1,7 @@
 {
   "domain": "Diagnostics",
   "module": "DiagnosticOrders",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateDiagnosticOrder.php",
     "Controllers/DiagnosticOrderController.php",
@@ -24,5 +24,6 @@
     "enforce authorization and consent where applicable",
     "register routes",
     "integration and negative authorization tests"
-  ]
+  ],
+  "servedRouteCount": 4
 }

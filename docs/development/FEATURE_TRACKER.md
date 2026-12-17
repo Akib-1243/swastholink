@@ -2,7 +2,7 @@
 
 This is the task list for the full product v1.0: what is built, what is left and what comes next. Follow the [feature workflow](FEATURE_WORKFLOW.md) to build each item.
 
-The numbers were counted on 2026-12-17 from the page registers, the [operation registry](../api/registry/business-operations.json), `php artisan route:list` and the source files. They show what exists. Browser-tested flows and their scope are listed in the implementation status.
+The numbers were counted on 2026-12-18 from the page registers, the [operation registry](../api/registry/business-operations.json), `php artisan route:list` and the source files. They show what exists. Browser-tested flows and their scope are listed in the implementation status.
 
 ## Status words
 
@@ -21,23 +21,23 @@ Nothing is marked Done yet.
 
 | Area                                | Now | Full v1.0 | Left |
 | ----------------------------------- | --- | --------- | ---- |
-| Business API operations served      | 295 | 782       | 487  |
-| Modules with every operation served | 46  | 215       | 169  |
+| Business API operations served      | 304 | 782       | 478  |
+| Modules with every operation served | 64  | 215       | 151  |
 | Page files that exist               | 466 | 466       | 0    |
-| Pages connected to real data        | 78  | 465       | 387  |
+| Pages connected to real data        | 129 | 465       | 336  |
 | AI service operations enabled       | 0   | 18        | 18   |
 
-Some pages are static or only link to others, so not all 466 need real data. `Platform/Participation` and `Platform/Security` have no active operation of their own. The 295 served operations count every distinct method and path Laravel registers under `/api/v1`, which matches the 294 rows of the documented account API contract plus the health check.
+Some pages are static or only link to others, so not all 466 need real data. `Platform/Participation` and `Platform/Security` have no active operation of their own. The 304 served operations count every distinct method and path Laravel registers under `/api/v1` that the registry names, and matches the 306 rows of the documented account API contract plus the health check.
 
 ### Pages by app
 
 | App      | Planned | Not created | Heading only | Empty | Links or redirect | Screen only | Connected |
 | -------- | ------- | ----------- | ------------ | ----- | ----------------- | ----------- | --------- |
 | Web      | 30      | 0           | 30           | 0     | 0                 | 0           | 0         |
-| Account  | 39      | 0           | 19           | 0     | 1                 | 1           | 18        |
-| Portal   | 95      | 0           | 79           | 0     | 5                 | 0           | 11        |
-| Provider | 199     | 0           | 139          | 0     | 8                 | 16          | 36        |
-| Admin    | 103     | 0           | 88           | 0     | 2                 | 0           | 13        |
+| Account  | 39      | 0           | 19           | 0     | 0                 | 0           | 20        |
+| Portal   | 95      | 0           | 39           | 1     | 4                 | 0           | 51        |
+| Provider | 199     | 0           | 134          | 0     | 8                 | 13          | 44        |
+| Admin    | 103     | 0           | 87           | 0     | 2                 | 0           | 14        |
 
 "Heading only" means the page shows a title and description, with no feature behind it. "Screen only" means the page shows an interface but does not call the API.
 

@@ -41,6 +41,10 @@ export const clinicalRecordKinds = [
   "diagnosis",
   "allergy",
   "observation",
+  "condition",
+  "procedure",
+  "immunization",
+  "care_plan",
   "diagnostic_report",
   "prescription",
 ] as const

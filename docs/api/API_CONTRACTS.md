@@ -1006,7 +1006,7 @@ SL-API-599 lists the patient's latest unexpired result for a specified `document
 
 ## Served operations
 
-Every `/api/v1` operation that Laravel registers now, except the health check: 294 rows. `DocumentedContractParityTest` compares this table with the real routes in both directions, so add or remove a row in the same change as its route. The proposal tables above are not a list of working endpoints. Object, role, workspace and consent checks apply in addition to the session requirement shown.
+Every `/api/v1` operation that Laravel registers now, except the health check: 306 rows. `DocumentedContractParityTest` compares this table with the real routes in both directions, so add or remove a row in the same change as its route. The proposal tables above are not a list of working endpoints. Object, role, workspace and consent checks apply in addition to the session requirement shown.
 
 | Method | Path                                                             | Session requirement                                                                | Idempotency-Key |
 | ------ | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------- | --------------- |
@@ -1059,6 +1059,21 @@ Every `/api/v1` operation that Laravel registers now, except the health check: 2
 | POST   | `/api/v1/clinical-notes/{id}/amendments`                         | Signed-in, active account                                                          | No              |
 | GET    | `/api/v1/clinical/clinical-decision-support`                     | Signed-in, active account                                                          | No              |
 | GET    | `/api/v1/clinical/clinical-decision-support/{id}`                | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/clinical/conditions`                                    | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/clinical/conditions`                                    | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/clinical/conditions/{id}`                               | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/clinical/conditions/{id}/amendments`                    | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/clinical/care-plans`                                    | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/clinical/care-plans`                                    | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/clinical/care-plans/{id}`                               | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/clinical/immunizations`                                 | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/clinical/immunizations`                                 | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/clinical/immunizations/{id}`                            | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/clinical/immunizations/{id}/amendments`                 | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/clinical/procedures`                                    | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/clinical/procedures`                                    | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/clinical/procedures/{id}`                               | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/clinical/procedures/{id}/amendments`                    | Signed-in, active account                                                          | No              |
 | GET    | `/api/v1/consents`                                               | Signed-in, active account                                                          | No              |
 | POST   | `/api/v1/consents`                                               | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
 | GET    | `/api/v1/consents/{id}`                                          | Signed-in, active account                                                          | No              |

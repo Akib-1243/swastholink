@@ -1,7 +1,7 @@
 {
   "domain": "Platform",
   "module": "Identity",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateNewUser.php",
     "Actions/DeactivateAccount.php",
@@ -42,5 +42,6 @@
     "enforce authorization and consent where applicable",
     "register routes",
     "integration and negative authorization tests"
-  ]
+  ],
+  "servedRouteCount": 9
 }

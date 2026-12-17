@@ -1,0 +1,237 @@
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+} from "@swastholink/ui/components/alert"
+import { Badge } from "@swastholink/ui/components/badge"
+import { buttonVariants } from "@swastholink/ui/components/button"
+import {
+  Card,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@swastholink/ui/components/card"
+import { EmptyState } from "@swastholink/ui/components/empty-state"
+import { icons } from "@swastholink/ui/icons"
+import { cn } from "@swastholink/ui/lib/utils"
+import Link from "next/link"
+import { routes } from "@/config/routes"
+import { getClinicalEntries } from "../api/get-clinical-entries"
+import { clinicalEntryListFields } from "../schemas/clinical-entry-list"
+import type { ClinicalEntryKind } from "../schemas/clinical-entry-list"
+
+const clinicalStatusLabels = {
+  active: "Active",
+  inactive: "Inactive",
+  resolved: "Resolved",
+} as const
+
+const recordStatusLabels = {
+  final: { label: "Final", variant: "default" },
+  amended: { label: "Corrected", variant: "warning" },
+  entered_in_error: { label: "Entered in error", variant: "destructive" },
+} as const
+
+const kindCopy = {
+  condition: {
+    title: "Conditions",
+    empty: "No conditions recorded",
+    emptyDescription:
+      "No conditions have been recorded for you here. This does not mean that you have none.",
+    icon: "activity" as const,
+  },
+  procedure: {
+    title: "Procedures",
+    empty: "No procedures recorded",
+    emptyDescription:
+      "No procedures have been recorded for you here. This does not mean that you have none.",
+    icon: "clipboard" as const,
+  },
+  immunization: {
+    title: "Immunizations",
+    empty: "No immunizations recorded",
+    emptyDescription:
+      "No immunizations have been recorded for you here. This does not mean that you have none.",
+    icon: "shield" as const,
+  },
+  care_plan: {
+    title: "Care plans",
+    empty: "No care plans recorded",
+    emptyDescription:
+      "No care plans have been recorded for you here. This does not mean that you have none.",
+    icon: "clipboard" as const,
+  },
+}
+
+function formatTimestamp(value: string): string {
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) {
+    return "Not available"
+  }
+  const formatted = new Intl.DateTimeFormat("en-GB", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "Asia/Dhaka",
+  }).format(date)
+  return `${formatted} (Dhaka)`
+}
+
+export async function ClinicalEntryList({
+  kind,
+  page,
+}: {
+  readonly kind: ClinicalEntryKind
+  readonly page: number
+}) {
+  const copy = kindCopy[kind]
+  const result = await getClinicalEntries(kind, page).catch(() => null)
+  const basePath = routes.health.conditions
+
+  if (result === null) {
+    return (
+      <Alert variant="destructive">
+        <icons.alert aria-hidden="true" />
+        <AlertTitle>{copy.title} could not be loaded</AlertTitle>
+        <AlertDescription className="space-y-3">
+          <p>Access may be restricted or the service may be unavailable.</p>
+          <Link
+            className={buttonVariants({ variant: "outline", size: "sm" })}
+            href={page > 1 ? `${basePath}?page=${page}` : basePath}
+          >
+            Try again
+          </Link>
+        </AlertDescription>
+      </Alert>
+    )
+  }
+
+  if (result.data.length === 0 && page > 1) {
+    return (
+      <EmptyState
+        icon={copy.icon}
+        title="Nothing on this page"
+        description="There are no entries at this page number."
+        action={
+          <Link
+            className={buttonVariants({ variant: "outline", size: "sm" })}
+            href={basePath}
+          >
+            Return to first page
+          </Link>
+        }
+      />
+    )
+  }
+
+  if (result.data.length === 0) {
+    return (
+      <EmptyState
+        icon={copy.icon}
+        title={copy.empty}
+        description={copy.emptyDescription}
+      />
+    )
+  }
+
+  return (
+    <div className="space-y-4">
+      <ul className="space-y-3">
+        {result.data.map((item) => {
+          const fields = clinicalEntryListFields(item)
+          const isError = item.record.status === "entered_in_error"
+          const source =
+            item.record.source?.system ??
+            (item.record.sourceKind === "external_system"
+              ? "External system"
+              : "Clinician")
+          const recordStatus = recordStatusLabels[item.record.status]
+
+          return (
+            <li key={item.id}>
+              <Card size="sm">
+                <CardHeader>
+                  <CardTitle>
+                    <h2
+                      className={cn("break-words", isError && "line-through")}
+                    >
+                      {fields.title}
+                    </h2>
+                  </CardTitle>
+                  <CardDescription>
+                    {formatTimestamp(item.record.eventAt)} · Source: {source}
+                  </CardDescription>
+                  <div className="flex flex-wrap gap-2">
+                    {isError || !fields.clinicalStatus ? null : (
+                      <Badge
+                        variant={
+                          fields.clinicalStatus === "active" ? "info" : "outline"
+                        }
+                      >
+                        {clinicalStatusLabels[fields.clinicalStatus]}
+                      </Badge>
+                    )}
+                    {item.record.status === "final" ? null : (
+                      <Badge variant={recordStatus.variant}>
+                        {recordStatus.label}
+                      </Badge>
+                    )}
+                  </div>
+                  {fields.onsetDate ? (
+                    <p className="text-xs text-muted-foreground">
+                      Started: {fields.onsetDate}
+                    </p>
+                  ) : null}
+                  {fields.manufacturer ? (
+                    <p className="text-xs text-muted-foreground">
+                      Manufacturer: {fields.manufacturer}
+                    </p>
+                  ) : null}
+                  {fields.goalText ? (
+                    <p className="text-xs text-muted-foreground">
+                      {fields.goalText}
+                    </p>
+                  ) : null}
+                  {fields.startsOn ? (
+                    <p className="text-xs text-muted-foreground">
+                      {fields.endsOn
+                        ? `${fields.startsOn} to ${fields.endsOn}`
+                        : `From ${fields.startsOn}`}
+                    </p>
+                  ) : null}
+                  {"note" in item && item.note ? (
+                    <p className="text-xs text-muted-foreground">{item.note}</p>
+                  ) : null}
+                  {isError ? (
+                    <p className="text-xs text-destructive">
+                      Kept for history only. Do not rely on this entry.
+                    </p>
+                  ) : null}
+                </CardHeader>
+              </Card>
+            </li>
+          )
+        })}
+      </ul>
+      {(page > 1 || result.hasNext) && (
+        <nav aria-label={`${copy.title} pages`} className="flex gap-3">
+          {page > 1 && (
+            <Link
+              className={buttonVariants({ variant: "outline", size: "sm" })}
+              href={`${basePath}?page=${page - 1}`}
+            >
+              Previous
+            </Link>
+          )}
+          {result.hasNext && (
+            <Link
+              className={buttonVariants({ variant: "outline", size: "sm" })}
+              href={`${basePath}?page=${page + 1}`}
+            >
+              Next
+            </Link>
+          )}
+        </nav>
+      )}
+    </div>
+  )
+}

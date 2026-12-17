@@ -1,7 +1,7 @@
 {
   "domain": "HealthcareAccess",
   "module": "Discovery",
-  "publicApiStatus": "planned-not-registered",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Controllers/DiscoveryController.php",
     "Controllers/ServiceDiscoveryController.php",
@@ -22,5 +22,6 @@
     "enforce authorization and consent where applicable",
     "register routes",
     "integration and negative authorization tests"
-  ]
+  ],
+  "servedRouteCount": 13
 }

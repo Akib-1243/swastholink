@@ -1,7 +1,7 @@
 {
   "domain": "Intelligence",
   "module": "Assistance",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/ApproveIntelligenceResult.php",
     "Actions/CancelIntelligenceRequest.php",
@@ -63,5 +63,6 @@
     "enforce authorization and consent where applicable",
     "register routes",
     "integration and negative authorization tests"
-  ]
+  ],
+  "servedRouteCount": 22
 }

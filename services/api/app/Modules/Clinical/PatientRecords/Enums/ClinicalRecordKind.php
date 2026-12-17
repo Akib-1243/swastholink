@@ -12,6 +12,10 @@ enum ClinicalRecordKind: string
     case Diagnosis = 'diagnosis';
     case Allergy = 'allergy';
     case Observation = 'observation';
+    case Condition = 'condition';
+    case Procedure = 'procedure';
+    case Immunization = 'immunization';
+    case CarePlan = 'care_plan';
     case DiagnosticReport = 'diagnostic_report';
     case Prescription = 'prescription';
 }

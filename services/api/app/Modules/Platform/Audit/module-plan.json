@@ -1,7 +1,7 @@
 {
   "domain": "Platform",
   "module": "Audit",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/ExportAuditTrail.php",
     "Actions/RecordAuditEvent.php",
@@ -38,5 +38,6 @@
     "enforce authorization and consent where applicable",
     "register routes",
     "integration and negative authorization tests"
-  ]
+  ],
+  "servedRouteCount": 6
 }
