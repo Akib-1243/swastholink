@@ -1194,6 +1194,7 @@ Every `/api/v1` operation that Laravel registers now, except the health check: 3
 | GET    | `/api/v1/memberships`                                            | Signed-in, active account                                                          | No              |
 | POST   | `/api/v1/memberships`                                            | Signed-in, active account; verified email and password confirmed within 10 minutes | Accepted        |
 | GET    | `/api/v1/memberships/invitations`                                | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/memberships/invitations/{id}`                           | Signed-in, active account                                                          | No              |
 | POST   | `/api/v1/memberships/invitations`                                | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
 | POST   | `/api/v1/memberships/invitations/accept`                         | Signed-in, active account                                                          | No              |
 | POST   | `/api/v1/memberships/invitations/{id}/revoke`                    | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
@@ -1245,6 +1246,7 @@ Every `/api/v1` operation that Laravel registers now, except the health check: 3
 | GET    | `/api/v1/platform/organizations/{id}`                            | Signed-in, active account                                                          | No              |
 | PATCH  | `/api/v1/platform/organizations/{id}`                            | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
 | GET    | `/api/v1/platform/organizations/{id}/departments`                | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/platform/organizations/{id}/departments/{departmentId}` | Signed-in, active account                                                          | No              |
 | POST   | `/api/v1/platform/organizations/{id}/departments`                | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
 | PATCH  | `/api/v1/platform/organizations/{id}/departments/{departmentId}` | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
 | POST   | `/api/v1/platform/organizations/{id}/restore`                    | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |

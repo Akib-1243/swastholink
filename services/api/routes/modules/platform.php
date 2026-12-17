@@ -98,6 +98,7 @@ Route::middleware(['auth:web', 'account.active', 'throttle:api'])->group(functio
     Route::patch('/platform/organizations/{id}', [OrganizationController::class, 'update'])->middleware(['fresh', 'transactional']);
 
     Route::get('/platform/organizations/{id}/departments', [DepartmentController::class, 'index']);
+    Route::get('/platform/organizations/{id}/departments/{departmentId}', [DepartmentController::class, 'show']);
     Route::post('/platform/organizations/{id}/departments', [DepartmentController::class, 'store'])->middleware(['fresh', 'transactional']);
     Route::patch('/platform/organizations/{id}/departments/{departmentId}', [DepartmentController::class, 'update'])->middleware(['fresh', 'transactional']);
     Route::post('/platform/organizations/{id}/transfer', [OrganizationController::class, 'transfer'])->middleware(['fresh', 'transactional']);
@@ -108,6 +109,7 @@ Route::middleware(['auth:web', 'account.active', 'throttle:api'])->group(functio
 
     Route::get('/memberships', [MembershipController::class, 'index']);
     Route::get('/memberships/invitations', [InvitationController::class, 'index']);
+    Route::get('/memberships/invitations/{id}', [InvitationController::class, 'show']);
     Route::get('/memberships/{id}', [MembershipController::class, 'show']);
     Route::post('/memberships', [MembershipController::class, 'store'])->middleware(['fresh', 'idempotent']);
     Route::post('/memberships/{id}/revoke', [MembershipController::class, 'transition'])->middleware(['fresh', 'idempotent'])->name('memberships.revoke');

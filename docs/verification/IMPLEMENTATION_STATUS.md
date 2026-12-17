@@ -60,6 +60,19 @@ Laravel tests cover the patient, a user without a patient profile, a signed-out 
 The Laravel suite passed with 1172 tests, 41 skipped and 7219 assertions. The workspace tests, typecheck, lint and build all passed. This evidence is local: it does not establish hosted PostgreSQL parity, hosted browser behaviour, deployment or rollback rehearsal, or independent security review.
 
 
+## Invitation and department reads, 18 December 2026
+
+Two registry operations that were already described in the route registry are now served. `GET /api/v1/memberships/invitations/{id}` (SL-API-030) reads one invitation. The invited address and the token are stored only as digests, so the response carries the id, the workspace, the inviter's name, the creation time and the expiry, and never the address or the token. A caller may read an invitation only when it may manage the memberships of the workspace that issued it, which is the same capability the list and the revoke use, so a platform administrator without that workspace role cannot read it.
+
+`GET /api/v1/platform/organizations/{id}/departments/{departmentId}` (SL-API-292) reads one department. A department belongs to its organisation, so the path must name the organisation that owns it: a department of another organisation is not found through this path, and a caller who is not a member of the organisation is refused before the department is looked up.
+
+Both are read-only. Nothing was inferred from the tables beyond what the registry states, and neither operation writes, so neither leaves an audit event.
+
+Laravel tests cover a manager reading an invitation, the digest fields staying absent, a revoked invitation staying readable to the workspace that issued it, an outsider and a platform administrator being refused, a department inside its own organisation, a department of another organisation being unreachable, and a signed-out visitor. The route/client parity test and the documented contract parity test were extended with both routes.
+
+The Laravel suite passed with 1182 tests, 41 skipped and 7282 assertions. The workspace tests, typecheck, lint and build all passed. This evidence is local: it does not establish hosted PostgreSQL parity, hosted browser behaviour, deployment or rollback rehearsal, or independent security review.
+
+
 ## Patient profile, profile photo and health overview, 17 December 2026
 
 The portal profile page saves name, date of birth and administrative gender through the versioned patient API. Laravel restricts the update to the profile owner and refuses stale saves. The dashboard and health overview show scoped counts and link to the working record pages. A limited section is labelled as such.

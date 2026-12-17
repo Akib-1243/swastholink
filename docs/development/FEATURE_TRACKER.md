@@ -21,13 +21,13 @@ Nothing is marked Done yet.
 
 | Area                                | Now | Full v1.0 | Left |
 | ----------------------------------- | --- | --------- | ---- |
-| Business API operations served      | 324 | 782       | 458  |
-| Modules with every operation served | 69  | 215       | 146  |
+| Business API operations served      | 326 | 768       | 442  |
+| Modules with every operation served | 71  | 213       | 142  |
 | Page files that exist               | 466 | 466       | 0    |
 | Pages connected to real data        | 137 | 465       | 328  |
 | AI service operations enabled       | 0   | 18        | 18   |
 
-Some pages are static or only link to others, so not all 466 need real data. `Platform/Participation` and `Platform/Security` have no active operation of their own. The 324 served operations count every distinct method and path Laravel registers under `/api/v1` that the registry names, and matches the 328 rows of the documented account API contract plus the health check.
+Some pages are static or only link to others, so not all 466 need real data. `Platform/Participation` and `Platform/Security` have no active operation of their own. The 326 served operations count every distinct method and path Laravel registers under `/api/v1` that the registry names, and matches the 330 rows of the documented account API contract plus the health check. The 768 active operations are the registry total of 782 less the 14 that the route registry lists as replaced: those were never built, do the same job as another operation, and must not be built again.
 
 ### Pages by app
 
@@ -245,7 +245,7 @@ Issues: 10: [#58](https://github.com/sihab-hasan/swastholink/issues/58), [#59](h
 | Number | Feature               | Domain     | API | Status      | Build first |
 | ------ | --------------------- | ---------- | --- | ----------- | ----------- |
 | 10     | Security              | `Platform` | -   | Not started | -           |
-| 11     | Invitations           | `Platform` | 4/5 | Partly      | -           |
+| 11     | Invitations           | `Platform` | 5/5 | Done         | -           |
 | 12     | Access Management     | `Platform` | 0/4 | Not started | -           |
 | 13     | Master Data           | `Platform` | 0/2 | Not started | -           |
 | 14     | Configuration         | `Platform` | 0/4 | Not started | -           |
@@ -355,7 +355,7 @@ Issues: 10: [#58](https://github.com/sihab-hasan/swastholink/issues/58), [#59](h
 | Number | Feature                   | Domain                 | API | Status      | Build first |
 | ------ | ------------------------- | ---------------------- | --- | ----------- | ----------- |
 | 85     | Institutional Management  | `HealthcareOperations` | 0/4 | Not started | 29          |
-| 86     | Department Management     | `HealthcareOperations` | 0/1 | Not started | 85          |
+| 86     | Department Management     | `HealthcareOperations` | 1/1 | Done         | 85          |
 | 87     | Facility Management       | `HealthcareOperations` | 0/4 | Not started | 85          |
 | 88     | Workforce Management      | `HealthcareOperations` | 0/4 | Not started | 86          |
 | 89     | Ward Management           | `HealthcareOperations` | 0/3 | Not started | 86          |

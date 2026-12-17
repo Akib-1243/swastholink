@@ -47,6 +47,17 @@ final class DepartmentController
         return response()->json((new DepartmentResource($department))->resolve($request));
     }
 
+    /** Read one department. It is only visible inside its own organisation. */
+    public function show(Request $request, string $id, string $departmentId): JsonResponse
+    {
+        $organization = $this->organization($id);
+        abort_unless(Str::isUuid($departmentId), 404);
+        abort_unless($this->policy->viewAny($request->user(), $organization), 403);
+        $department = Department::query()->where('organization_id', $organization->id)->findOrFail($departmentId);
+
+        return response()->json((new DepartmentResource($department))->resolve($request));
+    }
+
     private function organization(string $id): Organization
     {
         abort_unless(Str::isUuid($id), 404);

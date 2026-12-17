@@ -46,6 +46,16 @@ final class InvitationController
         return response()->noContent();
     }
 
+    /** Read one invitation. The address and token are digests, so neither is returned. */
+    public function show(Request $request, string $id): JsonResponse
+    {
+        abort_unless(Str::isUuid($id), 404);
+
+        return response()->json(
+            (new InvitationResource($this->invitations->find($request, $id)))->resolve($request)
+        );
+    }
+
     public function accept(Request $request, AcceptOrganizationInvitation $accept): JsonResponse
     {
         $token = $request->validate(['token' => 'required|string|size:64'])['token'];
