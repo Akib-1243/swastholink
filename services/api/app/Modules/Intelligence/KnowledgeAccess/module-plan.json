@@ -1,7 +1,7 @@
 {
   "domain": "Intelligence",
   "module": "KnowledgeAccess",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "partial",
   "existingPhpFiles": [
     "Actions/CreateKnowledgeSource.php",
     "Controllers/KnowledgeSourceController.php",

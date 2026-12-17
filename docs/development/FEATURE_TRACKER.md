@@ -2,7 +2,7 @@
 
 This is the task list for the full product v1.0: what is built, what is left and what comes next. Follow the [feature workflow](FEATURE_WORKFLOW.md) to build each item.
 
-The numbers were counted on 2026-12-16 from the page registers, the [operation registry](../api/registry/business-operations.json), `php artisan route:list` and the source files. They show what exists. Browser-tested flows and their scope are listed in the implementation status.
+API coverage was recounted from Laravel route registration during the AKIB/develop integration. The browser evidence below comes from the individual branches.
 
 ## Status words
 
@@ -21,10 +21,10 @@ Nothing is marked Done yet.
 
 | Area                                | Now | Full v1.0 | Left |
 | ----------------------------------- | --- | --------- | ---- |
-| Business API operations served      | 505 | 1055      | 550  |
-| Modules with every operation served | 93  | 215       | 122  |
-| Page files that exist               | 465 | 465       | 0    |
-| Pages connected to real data        | 78  | 465       | 387  |
+| Business API operations served | 573 | 1058 | 485 |
+| Modules with every operation served | 102 | 213 | 111 |
+| Page files that exist | 467 | 467 | 0 |
+| Pages connected to real data | Recount pending | 467 | Recount pending |
 | AI service operations enabled       | 0   | 18        | 18   |
 
 Every module has a folder, but 114 of the 215 are still [planned module folders](DEVELOPMENT_GUIDE.md#planned-module-folders) and are not progress.

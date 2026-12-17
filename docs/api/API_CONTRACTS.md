@@ -268,6 +268,10 @@ Consent given by the patient; validate record ownership and grantor, atomic even
 | HealthcareDirectory     | GET    | `/api/v1/healthcare-network/healthcare-directory`       | Served; see [platform, network and privacy setup](#platform-network-and-privacy-setup)                                                                        | 200 scoped DTO / list; never serialize ORM directly                                    | Authenticated; module capability + object/workspace scope          | projection / service; confirm mapping    |
 | HealthcareDirectory     | GET    | `/api/v1/healthcare-network/healthcare-directory/{id}`  | Served; see [platform, network and privacy setup](#platform-network-and-privacy-setup)                                                                        | 200 scoped DTO / list; never serialize ORM directly                                    | Authenticated; module capability + object/workspace scope          | projection / service; confirm mapping    |
 
+| Patients | GET | `/api/v1/patients/{id}/photo` | Optional workspaceId UUID for clinician read | 200 {jpegBase64: string|null} | Patient owner or clinician with a readable record in the requested workspace | patient_profile_photos |
+| Patients | POST | `/api/v1/patients/{id}/photo` | Multipart photo, JPEG or PNG, up to 2 MiB | 200 {jpegBase64: string|null} | Active patient owner only | patient_profile_photos |
+| Patients | DELETE | `/api/v1/patients/{id}/photo` | No body | 200 {jpegBase64: string|null} | Active patient owner only | patient_profile_photos |
+
 ### PersonalHealth
 
 | Module           | Method | Path                                                          | Request candidate                                                                                                    | Response candidate                                                                     | Access                                                                       | Persistence candidates                |
@@ -302,6 +306,8 @@ Consent given by the patient; validate record ownership and grantor, atomic even
 
 **Family contract status — PENDING:** These entries are candidate inventory, not approved contracts or served operations. Finalization waits for the #42 policy decisions and owner clarification of the #39/#40 dependency. SL-API-843/844 are unregistered inventory candidates, not implemented routes. No operation IDs, paths, or payload rules are approved by this note.
 **Family access policy gate:** The PatientRelationships and FamilyHealth rows above are planned route/API inventory, not approved contracts or served operations. Their request fields, actors, authorization rules and lifecycle must not be finalized until the product/security owner approves the family-access policy in [#42](https://github.com/sihab-hasan/swastholink/issues/42). A relationship does not itself grant clinical access or consent; enforce clinical authorization and consent independently.
+
+The local route inventory may include AKIB family endpoints. Route registration does not approve them for release.
 
 ### Clinical
 
@@ -1809,6 +1815,79 @@ Every `/api/v1` operation that Laravel registers now, except the health check: 5
 | POST   | `/api/v1/care-delivery/medication-support/{id}/take`                         | Signed-in, active account                                                          | No              |
 | POST   | `/api/v1/care-delivery/medication-support/{id}/miss`                         | Signed-in, active account                                                          | No              |
 | POST   | `/api/v1/care-delivery/medication-support/{id}/skip`                         | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/assistance/explain-report`                              | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/assistance/messages`                                    | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/assistance/summarize-records`                           | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/clinical/clinical-decision-support`                     | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/clinical/clinical-decision-support/{id}`                | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/documents`                                              | Signed-in, active patient                                                          | No              |
+| POST   | `/api/v1/documents`                                              | Signed-in, active patient                                                          | Yes (UUID)      |
+| GET    | `/api/v1/family-members`                                         | Signed-in, active patient                                                          | No              |
+| POST   | `/api/v1/family-members`                                         | Signed-in, active patient                                                          | No              |
+| GET    | `/api/v1/family-members/{id}`                                    | Signed-in, active patient                                                          | No              |
+| POST   | `/api/v1/family-members/{id}/revoke`                             | Signed-in, active patient                                                          | No              |
+| GET    | `/api/v1/finance/billing`                                        | Signed-in, active patient                                                          | No              |
+| POST   | `/api/v1/finance/billing`                                        | Signed-in, active patient                                                          | No              |
+| GET    | `/api/v1/finance/billing/{id}`                                   | Signed-in, active patient                                                          | No              |
+| GET    | `/api/v1/finance/invoicing`                                      | Signed-in, active patient                                                          | No              |
+| POST   | `/api/v1/finance/invoicing`                                      | Signed-in, active patient                                                          | No              |
+| GET    | `/api/v1/finance/invoicing/{id}`                                 | Signed-in, active patient                                                          | No              |
+| GET    | `/api/v1/finance/payments`                                       | Signed-in, active patient                                                          | No              |
+| POST   | `/api/v1/finance/payments/intents`                               | Signed-in, active patient                                                          | No              |
+| GET    | `/api/v1/finance/payments/{id}`                                  | Signed-in, active patient                                                          | No              |
+| GET    | `/api/v1/finance/receivables`                                    | Signed-in, active patient                                                          | No              |
+| GET    | `/api/v1/finance/receivables/{id}`                               | Signed-in, active patient                                                          | No              |
+| GET    | `/api/v1/governance/ai-governance`                               | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/governance/ai-governance`                               | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/governance/ai-governance/{id}`                          | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/intelligence/ai-feedback`                               | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/intelligence/ai-feedback`                               | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/intelligence/ai-feedback/{id}`                          | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/intelligence/ai-settings`                               | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/intelligence/ai-settings`                               | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/intelligence/ai-settings/{id}`                          | Signed-in, active account                                                          | No              |
+| PATCH  | `/api/v1/intelligence/ai-settings/{id}`                          | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/intelligence/ai-usage`                                  | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/intelligence/ai-usage/{id}`                             | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/intelligence/assisted-tasks`                             | Signed-in, active patient; synthetic local/testing mode                            | No              |
+| GET    | `/api/v1/intelligence/assisted-tasks`                            | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/intelligence/ai-review`                                  | Signed-in, active patient; synthetic local/testing mode                            | No              |
+| GET    | `/api/v1/intelligence/ai-review/{id}`                             | Signed-in, active patient; synthetic local/testing mode                            | No              |
+| POST   | `/api/v1/intelligence/ai-review`                                  | Signed-in, active patient; synthetic local/testing mode                            | No              |
+| GET    | `/api/v1/documents/{id}`                                         | Signed-in, active patient                                                          | No              |
+| POST   | `/api/v1/documents/{id}/archive`                                 | Signed-in, active patient                                                          | No              |
+| GET    | `/api/v1/documents/{id}/download`                                | Signed-in, active patient                                                          | No              |
+| GET    | `/api/v1/healthcare-access/bookings`                            | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/healthcare-access/bookings`                            | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| GET    | `/api/v1/healthcare-access/bookings/{id}`                       | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/healthcare-access/offerings`                           | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/healthcare-access/offerings/{id}`                      | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/healthcare-access/orders`                              | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/healthcare-access/orders`                              | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| GET    | `/api/v1/healthcare-access/orders/{id}`                         | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/intelligence/assisted-tasks/{id}`                       | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/intelligence/assisted-workflows`                        | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/intelligence/assisted-workflows`                        | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/intelligence/assisted-workflows/{id}`                   | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/intelligence/conversations`                             | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/intelligence/conversations`                             | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/intelligence/conversations/{id}`                        | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/intelligence/knowledge-access`                          | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/intelligence/knowledge-access`                          | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/intelligence/knowledge-access/{id}`                     | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/patient-relationships`                                  | Signed-in, active patient                                                          | No              |
+| POST   | `/api/v1/patient-relationships`                                  | Signed-in, active patient                                                          | No              |
+| GET    | `/api/v1/patient-relationships/{id}`                             | Signed-in, active patient                                                          | No              |
+| POST   | `/api/v1/patient-relationships/{id}/revoke`                      | Signed-in, active patient                                                          | No              |
+| GET    | `/api/v1/patients/{id}/photo`                                    | Signed-in, active patient                                                          | No              |
+| POST   | `/api/v1/patients/{id}/photo`                                    | Signed-in, active patient                                                          | No              |
+| DELETE | `/api/v1/patients/{id}/photo`                                    | Signed-in, active patient                                                          | No              |
+| GET    | `/api/v1/platform/organizations/{id}/departments/{departmentId}` | Signed-in, active account                                                          | No              |
+
+| GET    | `/api/v1/personal-health/health-monitoring/measurements`         | Signed-in, active patient                                                          | No              |
+
+| POST   | `/api/v1/shared-services/messaging/{id}/reply`                   | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/shared-services/support/{id}/reply`                     | Signed-in, active account                                                          | No              |
 
 ## Notes on served operations
 

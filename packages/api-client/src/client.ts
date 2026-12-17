@@ -85,6 +85,9 @@ import { createSupplyBatchesEndpoints } from "./endpoints/supply-chain/batches"
 import { createSupplyInventoryEndpoints } from "./endpoints/supply-chain/inventory"
 import { createCareMedicationSupportEndpoints } from "./endpoints/care-delivery/medication-support"
 import { createHealthcareDiscoveryEndpoints } from "./endpoints/healthcare-access/discovery"
+import { createHealthcareBookingsEndpoints } from "./endpoints/healthcare-access/bookings"
+import { createHealthcareOrdersEndpoints } from "./endpoints/healthcare-access/orders"
+import { createHealthcareOfferingsEndpoints } from "./endpoints/healthcare-access/offerings"
 import { createHealthcareServicesEndpoints } from "./endpoints/healthcare-access/services"
 import { createHealthcarePackagesEndpoints } from "./endpoints/healthcare-access/packages"
 import { createInteropSystemsEndpoints } from "./endpoints/interoperability/systems"
@@ -92,8 +95,13 @@ import { createInteropConnectionsEndpoints } from "./endpoints/interoperability/
 import { createInteropExchangesEndpoints } from "./endpoints/interoperability/exchanges"
 import { createInteropSynchronizationEndpoints } from "./endpoints/interoperability/synchronization"
 import { createIntelligenceAssistantEndpoints } from "./endpoints/intelligence/assistant"
+import { createExampleEndpoints } from "./endpoints/intelligence/examples"
+import { createAiGovernanceEndpoints } from "./endpoints/intelligence/governance"
 import { createIntelligenceReportAnalysisEndpoints } from "./endpoints/intelligence/report-analysis"
 import { createIntelligenceClinicalSummaryEndpoints } from "./endpoints/intelligence/clinical-summary"
+import { createPrivacyDataSubjectRequestEndpoints } from "./endpoints/privacy/data-subject-requests"
+import { createPrivacyDataRetentionEndpoints } from "./endpoints/privacy/data-retention"
+import { createFinanceEndpoints } from "./endpoints/finance"
 import { createPrivacyConsentEndpoints } from "./endpoints/privacy/consent"
 import { createPrivacySharingEndpoints } from "./endpoints/privacy/sharing"
 import { createAnalyticsDashboardsEndpoints } from "./endpoints/analytics/dashboards"
@@ -263,6 +271,9 @@ export function createClient(config: ApiClientConfig) {
       inventory: createSupplyInventoryEndpoints(transport),
     },
     healthcareAccess: {
+      bookings: createHealthcareBookingsEndpoints(transport),
+      orders: createHealthcareOrdersEndpoints(transport),
+      offerings: createHealthcareOfferingsEndpoints(transport),
       discovery: createHealthcareDiscoveryEndpoints(transport),
       services: createHealthcareServicesEndpoints(transport),
       packages: createHealthcarePackagesEndpoints(transport),
@@ -275,6 +286,8 @@ export function createClient(config: ApiClientConfig) {
     },
     intelligence: {
       assistant: createIntelligenceAssistantEndpoints(transport),
+      examples: createExampleEndpoints(transport),
+      governance: createAiGovernanceEndpoints(transport),
       reportAnalysis: createIntelligenceReportAnalysisEndpoints(transport),
       clinicalSummary: createIntelligenceClinicalSummaryEndpoints(transport),
     },
@@ -285,7 +298,10 @@ export function createClient(config: ApiClientConfig) {
       preferences: createPrivacyPreferencesEndpoints(transport),
       dataRequests: createPrivacyDataRequestsEndpoints(transport),
       retention: createPrivacyRetentionEndpoints(transport),
+      dataSubjectRequests: createPrivacyDataSubjectRequestEndpoints(transport),
+      dataRetention: createPrivacyDataRetentionEndpoints(transport),
     },
+    finance: createFinanceEndpoints(transport),
     analytics: {
       dashboards: createAnalyticsDashboardsEndpoints(transport),
     },

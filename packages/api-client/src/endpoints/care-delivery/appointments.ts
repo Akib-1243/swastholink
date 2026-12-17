@@ -13,7 +13,7 @@ export function createCareAppointmentsEndpoints(transport: Transport) {
         readonly patientId?: string
         readonly day?: string
         readonly status?: string
-        readonly upcoming?: number
+        readonly upcoming?: boolean
         readonly page?: number
         readonly perPage?: number
       } = {},

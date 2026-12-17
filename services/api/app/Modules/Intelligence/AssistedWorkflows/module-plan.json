@@ -1,15 +1,17 @@
 {
   "domain": "Intelligence",
   "module": "AssistedWorkflows",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "partial",
   "existingPhpFiles": [
     "Actions/CreateAiWorkflow.php",
     "Controllers/AiWorkflowController.php",
+    "Controllers/SyntheticWorkflowController.php",
     "Models/AiWorkflow.php",
     "Policies/AiWorkflowPolicy.php",
     "Queries/AiWorkflowQuery.php",
     "Requests/StoreAiWorkflowRequest.php",
-    "Resources/AiWorkflowResource.php"
+    "Resources/AiWorkflowResource.php",
+    "Services/SyntheticRunner.php"
   ],
   "requiredBeforeActivation": [
     "review implementation and migrations",

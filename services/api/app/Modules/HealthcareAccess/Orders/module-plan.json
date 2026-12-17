@@ -1,7 +1,7 @@
 {
   "domain": "HealthcareAccess",
   "module": "Orders",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "partial",
   "existingPhpFiles": [
     "Actions/CreateAccessOrder.php",
     "Controllers/AccessOrderController.php",
@@ -10,7 +10,9 @@
     "Policies/AccessOrderPolicy.php",
     "Queries/AccessOrderQuery.php",
     "Requests/StoreAccessOrderRequest.php",
-    "Resources/AccessOrderResource.php"
+    "Requests/StoreOrderRequest.php",
+    "Resources/AccessOrderResource.php",
+    "Services/OrderService.php"
   ],
   "requiredBeforeActivation": [
     "review implementation and migrations",
@@ -18,5 +20,6 @@
     "enforce authorization and consent where applicable",
     "register routes",
     "integration and negative authorization tests"
-  ]
+  ],
+  "servedRouteCount": 3
 }

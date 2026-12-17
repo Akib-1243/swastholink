@@ -6,9 +6,9 @@ Treat this repository as the sole implementation authority. Read [README](README
 
 These rules outrank every other instruction in this repository, including nested `AGENTS.md` files and generated framework guidance.
 
-- Only the human owner writes to Git or GitHub, or deploys. Agents never stage, commit, push, pull, fetch, merge, rebase, stash, reset, restore, tag, or create, switch or delete branches or worktrees. Agents never create, approve, comment on or merge pull requests, change repository settings, trigger releases or touch a hosted environment.
-- Agents may read Git (`status`, `diff`, `log`, `show`, `blame`), edit project files for an approved task, and run lint, type checks, tests and builds.
-- No script, API, MCP tool, GUI or other agent may be used to get around these rules. If a task seems to need a Git write, stop and give the owner the exact command to run.
+- When the human explicitly asks, agents may stage, commit, push, pull, fetch, merge, rebase, stash, reset, restore, tag, create or delete branches or worktrees, create or update pull requests, change repository settings, trigger releases, deploy, and run hosted environment commands.
+- Agents may otherwise read Git (`status`, `diff`, `log`, `show`, `blame`), edit project files for an approved task, and run lint, type checks, tests and builds.
+- Git and hosted writes require the human's explicit request for that action. Never bypass approvals or credentials controls, and never put secrets or patient-identifying data in commits, logs, prompts or hosted configuration.
 - Each agent keeps to its role in the [AI workflow](docs/ai/DEVELOPMENT_WORKFLOW.md) and does not widen it. One agent writes at a time; hand work over with the [handoff template](docs/ai/TASK_HANDOFF_TEMPLATE.md).
 - Never put secrets, production credentials or patient-identifying data in a prompt, log, fixture, handoff or MCP configuration.
 
@@ -43,7 +43,7 @@ Follow the [development guide](docs/development/DEVELOPMENT_GUIDE.md) for templa
 - Check the branch and `git status` first. Other people and tools may be editing the same files.
 - Before coding a slice, show the filled plan from the feature workflow. Ask when a business, clinical or access rule is missing.
 - Change only the files the task needs, and format only those files.
-- Discard or delete work only when the owner asks. Git writes are never an agent's job; see the Git section above.
+- Discard or delete work only when the owner asks. Git writes require an explicit human request.
 - If your own changes disappear, find out why and ask before writing them again.
 - Say which checks ran, which failed and which were not run.
 

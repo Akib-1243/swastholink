@@ -1,0 +1,82 @@
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+} from "@swastholink/ui/components/alert"
+import { buttonVariants } from "@swastholink/ui/components/button"
+import { EmptyState } from "@swastholink/ui/components/empty-state"
+import { Badge } from "@swastholink/ui/components/badge"
+import { icons } from "@swastholink/ui/icons"
+import { cn } from "@swastholink/ui/lib/utils"
+import Link from "next/link"
+import { routes } from "@/config/routes"
+import { getMonitoringPlan } from "../api/get-monitoring"
+import { measurementDate, monitoringMetricLabel, monitoringTargetRange } from "../utils/monitoring-display"
+import { MeasurementCard } from "./measurement-card"
+
+export async function MonitoringPlanDetail({ id }: { readonly id: string }) {
+  const outcome = await getMonitoringPlan(id)
+
+  if (outcome.status === "error") {
+    return (
+      <Alert variant="destructive">
+        <icons.alert aria-hidden="true" />
+        <AlertTitle>This tracking plan could not be loaded</AlertTitle>
+        <AlertDescription className="space-y-3">
+          <p>Access may be restricted or the service may be unavailable.</p>
+          <Link
+            className={cn(
+              buttonVariants({ variant: "outline", size: "sm" }),
+              "min-h-11 sm:min-h-8"
+            )}
+            href={routes.healthTracking.monitoring}
+          >
+            Try again
+          </Link>
+        </AlertDescription>
+      </Alert>
+    )
+  }
+
+  const { measurements, ...plan } = outcome.result
+
+  return (
+    <div className="space-y-6">
+      <div className="space-y-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <h2 className="break-words text-xl font-semibold">{monitoringMetricLabel(plan.metricCode)}</h2>
+          <Badge variant="secondary">{plan.frequencyText}</Badge>
+        </div>
+        <p className="text-sm text-muted-foreground">
+          {monitoringTargetRange(plan.targetLow, plan.targetHigh, plan.unitCode)}
+        </p>
+        <p className="text-sm text-muted-foreground">
+          Started {measurementDate(plan.startsOn)}
+        </p>
+      </div>
+
+      <section aria-labelledby="readings-heading" className="space-y-3">
+        <h3 id="readings-heading" className="text-lg font-semibold">
+          Readings
+        </h3>
+        {measurements.length === 0 ? (
+          <EmptyState
+            icon="activity"
+            title="No readings yet"
+            description="The values you record against this plan appear here, newest first."
+          />
+        ) : (
+          <ul className="space-y-3">
+            {measurements.map((measurement) => (
+              <li key={measurement.id}>
+                <MeasurementCard
+                  measurement={measurement}
+                />
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
+  )
+}

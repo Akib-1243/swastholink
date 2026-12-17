@@ -3,7 +3,7 @@ description: Hand an approved task to an AI agent (see docs/ai/TASK_HANDOFF_TEMP
 body:
   - type: markdown
     attributes:
-      value: Do not include patient data or secrets. Agents never commit, push, open pull requests, merge or deploy.
+      value: Do not include patient data or secrets. Git, GitHub and deployment writes require the human owner's explicit request.
   - type: dropdown
     id: agent
     attributes:

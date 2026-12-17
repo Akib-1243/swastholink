@@ -7,6 +7,7 @@ export const platformCapabilities = [
   "role.manage",
   "organization.lifecycle",
   "admin.enter",
+  "ai.manage",
   "verification.review",
   "verification.read.scoped",
   "audit.read.scoped",

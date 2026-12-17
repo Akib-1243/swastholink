@@ -11,8 +11,10 @@
     "Policies/ConsultationPolicy.php",
     "Providers/CareServiceProvider.php",
     "Queries/ConsultationQuery.php",
+    "Requests/ListConsultationsRequest.php",
     "Requests/StoreConsultationRequest.php",
-    "Resources/ConsultationResource.php"
+    "Resources/ConsultationResource.php",
+    "Services/ConsultationScope.php"
   ],
   "requiredBeforeActivation": [
     "review implementation and migrations",

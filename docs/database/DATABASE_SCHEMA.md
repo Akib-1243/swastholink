@@ -1031,6 +1031,15 @@ State: in the code today.
 - Unique (code)
 - Unique (slug)
 
+#### `patient_profile_photos`
+
+One private profile image per active patient. Laravel stores only the normalized JPEG. Replacing or removing a photo removes its prior value from the active table.
+
+| Column        | Type | Nullable | Rule |
+| ------------- | ---- | -------- | ---- |
+| patient_id    | uuid | No       | Primary key and foreign key to patients.id with cascading deletion |
+| jpeg_base64   | text | No       | Base64 of a re-encoded JPEG with a maximum dimension of 320 pixels |
+
 #### `patient_identifiers` — Patients
 
 State: designed, no migration yet. The number is encrypted; the digest is for exact search and only the last four characters are shown. A verified number belongs to one patient.

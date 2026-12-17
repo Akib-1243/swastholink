@@ -1,7 +1,7 @@
 {
   "domain": "Intelligence",
   "module": "Conversations",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "partial",
   "existingPhpFiles": [
     "Actions/CreateAiConversation.php",
     "Controllers/AiConversationController.php",

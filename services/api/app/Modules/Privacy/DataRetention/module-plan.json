@@ -4,6 +4,7 @@
   "publicApiStatus": "partial",
   "existingPhpFiles": [
     "Actions/ReviewRetentionRule.php",
+    "Controllers/DataRetentionController.php",
     "Controllers/RetentionRuleController.php",
     "Enums/RetentionStatus.php",
     "Models/LegalHold.php",
@@ -11,7 +12,9 @@
     "Policies/RetentionRulePolicy.php",
     "Queries/RetentionRuleQuery.php",
     "Requests/ReviewRetentionRuleRequest.php",
-    "Resources/RetentionRuleResource.php"
+    "Resources/DataRetentionResource.php",
+    "Resources/RetentionRuleResource.php",
+    "Services/DataRetentionService.php"
   ],
   "requiredBeforeActivation": [
     "review implementation and migrations",

@@ -25,7 +25,7 @@ test("every page file is registered and none is lost", () => {
   const minimum = {
     web: 30,
     account: 39,
-    portal: 94,
+    portal: 95,
     provider: 199,
     admin: 103,
   }
@@ -46,7 +46,7 @@ test("every page file is registered and none is lost", () => {
     )
     assert.ok(built.length >= count, `${app} lost pages: ${built.length}`)
   }
-  assert.equal(registered, 465)
+  assert.equal(registered, 467)
 })
 
 test("modules, operations and tables match the v1.0 registers", () => {
@@ -123,7 +123,7 @@ test("modules, operations and tables match the v1.0 registers", () => {
       ),
     ].map((m) => `${m[1]} ${m[2]}`)
   )
-  assert.equal(active.length, 1055)
+  assert.equal(active.length, 1058)
   assert.deepEqual(
     active
       .map((o) => `${o.method} ${o.path}`)
@@ -134,7 +134,7 @@ test("modules, operations and tables match the v1.0 registers", () => {
   const tables = [
     ...read("docs/database/DATABASE_SCHEMA.md").matchAll(/^#### `([^`]+)`/gm),
   ].map((m) => m[1])
-  assert.equal(tables.length, 276)
+  assert.equal(tables.length, 277)
   assert.deepEqual(
     tables.sort(),
     json("docs/database/data-dictionary.json")

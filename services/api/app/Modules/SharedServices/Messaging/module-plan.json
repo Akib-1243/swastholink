@@ -19,7 +19,8 @@
     "Requests/StoreMessageRequest.php",
     "Requests/StoreMessageThreadRequest.php",
     "Resources/MessageResource.php",
-    "Resources/MessageThreadResource.php"
+    "Resources/MessageThreadResource.php",
+    "Services/MessagingService.php"
   ],
   "requiredBeforeActivation": [
     "review implementation and migrations",

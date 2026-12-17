@@ -176,6 +176,7 @@ async def test_deadlines_cancel_work_and_release_slots(client, service):
                 cancelled.set()
 
     service.state.settings = Settings(
+        environment="testing",
         mode="synthetic",
         service_token=TOKEN,
         connect_timeout=0.005,

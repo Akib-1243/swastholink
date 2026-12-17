@@ -28,6 +28,7 @@ use App\Modules\Platform\Locations\Controllers\LocationController;
 use App\Modules\Platform\MasterData\Controllers\MasterDataEntryController;
 use App\Modules\Platform\Memberships\Controllers\InvitationController;
 use App\Modules\Platform\Memberships\Controllers\MembershipController;
+use App\Modules\HealthcareOperations\DepartmentManagement\Controllers\DepartmentController as DepartmentReadController;
 use App\Modules\Platform\Organizations\Controllers\DepartmentController;
 use App\Modules\Platform\Organizations\Controllers\OrganizationController;
 use App\Modules\Platform\Organizations\Controllers\OrganizationDirectoryController;
@@ -102,6 +103,7 @@ Route::middleware(['auth:web', 'account.active', 'throttle:api'])->group(functio
     Route::patch('/platform/organizations/{id}', [OrganizationController::class, 'update'])->middleware(['fresh', 'transactional']);
 
     Route::get('/platform/organizations/{id}/departments', [DepartmentController::class, 'index']);
+    Route::get('/platform/organizations/{id}/departments/{departmentId}', [DepartmentReadController::class, 'show']);
     Route::post('/platform/organizations/{id}/departments', [DepartmentController::class, 'store'])->middleware(['fresh', 'transactional']);
     Route::patch('/platform/organizations/{id}/departments/{departmentId}', [DepartmentController::class, 'update'])->middleware(['fresh', 'transactional']);
     Route::post('/platform/organizations/{id}/transfer', [OrganizationController::class, 'transfer'])->middleware(['fresh', 'transactional']);

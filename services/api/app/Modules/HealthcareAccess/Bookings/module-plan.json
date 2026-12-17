@@ -1,7 +1,7 @@
 {
   "domain": "HealthcareAccess",
   "module": "Bookings",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "partial",
   "existingPhpFiles": [
     "Actions/CreateBooking.php",
     "Controllers/BookingController.php",
@@ -9,7 +9,8 @@
     "Policies/BookingPolicy.php",
     "Queries/BookingQuery.php",
     "Requests/StoreBookingRequest.php",
-    "Resources/BookingResource.php"
+    "Resources/BookingResource.php",
+    "Services/BookingService.php"
   ],
   "requiredBeforeActivation": [
     "review implementation and migrations",
@@ -17,5 +18,6 @@
     "enforce authorization and consent where applicable",
     "register routes",
     "integration and negative authorization tests"
-  ]
+  ],
+  "servedRouteCount": 3
 }

@@ -605,7 +605,7 @@ Each operation requires explicit DTOs, policy, transaction and tests; route owne
 | Audit            | GET    | `/api/v1/audit-events/history`                                   | List who used one record                                   | Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server |
 | Audit            | GET    | `/api/v1/audit-events/export`                                    | Export audit events as CSV text                            | Signed-in, active account; verified email and password confirmed within 10 minutes; policy checked on the server |
 
-### HealthcareNetwork — 14 modules, 61 operations
+### HealthcareNetwork — 14 modules, 64 operations
 
 | Module                  | Method | Path                                                    | Purpose                           | Access target                                                      |
 | ----------------------- | ------ | ------------------------------------------------------- | --------------------------------- | ------------------------------------------------------------------ |
@@ -613,6 +613,9 @@ Each operation requires explicit DTOs, policy, transaction and tests; route owne
 | Patients                | GET    | `/api/v1/patients/{id}`                                 | Read scoped record                | Authenticated; module capability + object/workspace scope          |
 | Patients                | POST   | `/api/v1/patients`                                      | Create authorized record/request  | Authenticated; module capability + object/workspace scope          |
 | Patients                | PATCH  | `/api/v1/patients/{id}`                                 | Update allowlisted mutable fields | Authenticated; module capability + object/workspace scope          |
+| Patients | GET | `/api/v1/patients/{id}/photo` | 200 {jpegBase64: string or null}. Optional workspaceId UUID. | Active patient owner or clinician with a readable patient record in the requested workspace. |
+| Patients | POST | `/api/v1/patients/{id}/photo` | Multipart photo JPEG or PNG up to 2 MiB. 200 {jpegBase64: string}. | Active patient owner only. |
+| Patients | DELETE | `/api/v1/patients/{id}/photo` | No body. 200 {jpegBase64: null}. | Active patient owner only. |
 | Patients                | POST   | `/api/v1/onboarding/patient`                            | Create own patient profile        | Signed-in, active account; policy checked on the server            |
 | PatientRelationships    | GET    | `/api/v1/patient-relationships`                         | List scoped records               | Patient/authorized delegate or scoped participant; explicit policy |
 | PatientRelationships    | GET    | `/api/v1/patient-relationships/{id}`                    | Read scoped record                | Patient/authorized delegate or scoped participant; explicit policy |
@@ -670,6 +673,9 @@ Each operation requires explicit DTOs, policy, transaction and tests; route owne
 | Specialties             | PATCH  | `/api/v1/specialties/{id}`                              | Update allowlisted mutable fields | Authenticated; module capability + object/workspace scope          |
 | HealthcareDirectory     | GET    | `/api/v1/healthcare-network/healthcare-directory`       | List scoped records               | Authenticated; module capability + object/workspace scope          |
 | HealthcareDirectory     | GET    | `/api/v1/healthcare-network/healthcare-directory/{id}`  | Read scoped record                | Authenticated; module capability + object/workspace scope          |
+| Patients | GET | `/api/v1/patients/{id}/photo` | Read a patient profile photo | Patient owner or clinician with a readable record in the requested workspace |
+| Patients | POST | `/api/v1/patients/{id}/photo` | Upload or replace own patient profile photo | Active patient owner only |
+| Patients | DELETE | `/api/v1/patients/{id}/photo` | Remove own patient profile photo | Active patient owner only |
 
 ### PersonalHealth — 8 modules, 27 operations
 

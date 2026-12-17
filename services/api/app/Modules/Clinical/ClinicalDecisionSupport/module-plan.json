@@ -1,7 +1,7 @@
 {
   "domain": "Clinical",
   "module": "ClinicalDecisionSupport",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "partial",
   "existingPhpFiles": [
     "Controllers/ClinicalDecisionReviewController.php",
     "Models/ClinicalDecisionReview.php",

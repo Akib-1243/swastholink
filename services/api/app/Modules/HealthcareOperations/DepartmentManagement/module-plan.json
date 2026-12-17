@@ -1,7 +1,7 @@
 {
   "domain": "HealthcareOperations",
   "module": "DepartmentManagement",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Controllers/DepartmentController.php",
     "Policies/DepartmentPolicy.php",

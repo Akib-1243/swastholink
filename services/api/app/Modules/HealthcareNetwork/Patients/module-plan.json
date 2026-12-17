@@ -6,6 +6,7 @@
     "Controllers/PatientController.php",
     "Controllers/PatientEnrollmentController.php",
     "Controllers/PatientIdentifierController.php",
+    "Controllers/PatientPhotoController.php",
     "Models/Patient.php",
     "Models/PatientIdentifier.php",
     "Policies/PatientIdentifierPolicy.php",
@@ -16,6 +17,7 @@
     "Requests/UpdatePatientRequest.php",
     "Resources/PatientIdentifierResource.php",
     "Resources/PatientResource.php",
+    "Services/NormalizePatientPhoto.php",
     "Services/PatientEnrollmentService.php"
   ],
   "requiredBeforeActivation": [

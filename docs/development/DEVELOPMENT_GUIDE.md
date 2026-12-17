@@ -387,7 +387,7 @@ Feature files: router.py, schemas.py, service.py, prompts.py and **init**.py whe
 
 ## 15. Local development and environment setup
 
-Use the pinned toolchain: Node 24+, pnpm 10.12.1, PHP 8.5 with Composer and PostgreSQL extensions, Python 3.14 with uv. Install dependencies from the root:
+Use the pinned toolchain: Node 24+, pnpm 10.12.1, PHP 8.5 with Composer, PostgreSQL extensions and GD with JPEG and PNG support, Python 3.14 with uv. Install dependencies from the root:
 
 ```bash
 corepack enable

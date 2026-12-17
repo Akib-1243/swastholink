@@ -1,7 +1,7 @@
 {
   "domain": "Intelligence",
   "module": "AssistedTasks",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "partial",
   "existingPhpFiles": [
     "Actions/CreateAiTask.php",
     "Controllers/AiTaskController.php",

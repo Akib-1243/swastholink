@@ -6,6 +6,7 @@ import httpx
 from fastapi import FastAPI
 
 from app.core.config import Settings
+from app.llm.providers.language_models.openrouter import FreeOpenRouter
 from app.llm.providers.synthetic import SyntheticProvider
 
 
@@ -18,11 +19,17 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         follow_redirects=False,
         trust_env=False,
     ) as client:
+        app.state.source_checker = (
+            FreeOpenRouter(client, config.openrouter_key, config.verified_model)
+            if config.verified_model
+            else None
+        )
         app.state.http = client
         app.state.execution_slots = asyncio.BoundedSemaphore(config.max_concurrency)
         app.state.provider = SyntheticProvider() if config.mode == "synthetic" else None
         try:
             yield
         finally:
+            app.state.source_checker = None
             app.state.provider = None
             app.state.execution_slots = None

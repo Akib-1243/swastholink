@@ -1,7 +1,7 @@
 {
   "domain": "Finance",
   "module": "Invoicing",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "partial",
   "existingPhpFiles": [
     "Actions/CreateInvoice.php",
     "Controllers/InvoiceController.php",
@@ -11,7 +11,8 @@
     "Policies/InvoicePolicy.php",
     "Queries/InvoiceQuery.php",
     "Requests/StoreInvoiceRequest.php",
-    "Resources/InvoiceResource.php"
+    "Resources/InvoiceResource.php",
+    "Services/InvoicingService.php"
   ],
   "requiredBeforeActivation": [
     "review implementation and migrations",

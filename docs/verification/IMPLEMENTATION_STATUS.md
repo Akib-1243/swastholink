@@ -1,5 +1,129 @@
 # Product implementation and release status
 
+## AKIB and develop integration
+
+The integrated registry has 1,058 active business operations. Laravel registers 573 of them, leaving 485. The 111 unfinished modules are counted from their registered operations. This count measures route registration.
+
+The integration retains develop migration history. A disposable SQLite database applied all 36 develop migrations and then the nine integration migrations successfully. PostgreSQL upgrade and hosted checks remain open. The patient-photo operations use SL-API-1070 to 1072 so existing care-plan IDs remain stable.
+
+Route inventory, the frozen lockfile install and workspace type checking passed. The frontend and Laravel behavioral suites still have failures around overlapping workflows and route-module ownership. Keep the merge open for reconciliation and review.
+
+The verification results below were recorded on their respective branches before integration.
+
+## Patient portal phases 1 to 11, 17 December 2026
+
+The patient portal is complete across the eleven tracked phases. Every phase has a persisted API, a shared contract type, an api-client endpoint, a server-only portal read, a React Query hook, Zod validation where input exists, an authorization rule, accessible loading, error and empty states, and a focused test.
+
+| Phase | Feature | Backend | Portal |
+| ----- | ------- | ------- | ------ |
+| 1 | Patient profile, photo upload, dashboard | Built | Built |
+| 2 | Health timeline, health passport, medical history | Built | Built |
+| 3 | Consent, privacy, secure record sharing | Built | Built |
+| 4 | Doctor discovery and appointment booking | Built | Built |
+| 5 | Consultations and prescriptions | Built | Built |
+| 6 | Notifications and reminders | Built | Built |
+| 7 | Family members and emergency information | Built | Built |
+| 8 | Health tracking and analytics | Built | Built |
+| 9 | Messaging, billing and support | Built | Built |
+| 10 | Live AI activation and verification | Built, local synthetic only | Built |
+| 11 | Integration testing, security review, deployment verification | Built | Built |
+
+Phase 9 covers billing, invoicing and payments under `/api/v1/finance`, messaging and support under `/api/v1/shared-services`, and health monitoring under `/api/v1/personal-health/health-monitoring`. Account-scoped ownership is enforced on every read and write: a patient who asks for another patient's invoice or ticket receives 404 rather than 403, so the response does not confirm that the record exists. An account with no patient profile receives 403 on the patient-scoped modules.
+
+Phase 10 was activated locally and in synthetic mode only. The FastAPI worker runs with `AI_ENV=local` and `AI_MODE=synthetic` on loopback with one worker. Laravel runs with `AI_ENABLED=true`, the matching service token and the loopback URL. The authenticated evaluation round trip returns `{"mode":"synthetic","result":"passed","sources":["synthetic:alpha"]}` with the request correlation identifier echoed back, and `php artisan ai:evaluate` reports `Synthetic evaluation passed.` No live model is connected, `AI_VERIFIED_OPENROUTER_MODEL` is unset, and the OpenRouter qualification remains outstanding. Both service tokens live only in git-ignored local environment files.
+
+Phase 11 fixed four real defects found by the verification gates. The portal components for appointments, booking, consent withdrawal and share withdrawal called the API modules directly; they now use React Query mutation hooks, and their tests wrap the render in a `QueryClientProvider`. The share index moved from the shared-record route group to the signed-in patient group, and the shared-record shell now applies only to the token view, so `/share` and `/share/[token]` no longer collide. The documented account API contract now lists every served endpoint, and the parity test passes in both directions. Three audit actions that no code emitted were either wired to the billing and payment write endpoints or removed. The origin allowlist is now fixed in the test environment, so the security suite no longer depends on a developer's local environment file.
+
+Verification on the local workspace:
+
+| Check | Command | Result |
+| ----- | ------- | ------ |
+| Laravel suite | `php artisan test` | 1126 passed, 41 skipped, 6920 assertions |
+| Workspace tests | `pnpm test` | 15 of 15 package tasks, 204 portal tests passed |
+| Type checking | `pnpm typecheck` | 10 of 10 tasks |
+| Lint | `pnpm lint` | 10 of 10 tasks |
+| Build | `pnpm build` | 5 of 5 tasks |
+| AI service | `.venv/Scripts/python.exe -m pytest -q` | 130 passed, 7 subtests |
+| AI round trip | `php artisan ai:evaluate` | Synthetic evaluation passed |
+
+This evidence is local. It does not establish browser behaviour on a hosted stack, PostgreSQL parity, independent security review or release readiness. The gaps that remain are listed in [Remaining gaps](OPEN_GAPS.md).
+
+## Clinical entries, care plans, bookings and orders, 18 December 2026
+
+Conditions, procedures, immunizations and care plans are real clinical record kinds, not generic CRUD over a table. Each kind names only its model, resource and request, and reuses the shared `ClinicalEntryController`, `ClinicalEntryRequest` and `ClinicalEntryResource`, so the four kinds follow one set of rules: a patient may read their own entries, an entry is created against a patient record, a correction is kept as history, and an entry made in error is never shown as active. The registry defines an amendment operation for the first three kinds but not for care plans, so care plans are read and created only and the test asserts that the amendment path is not served.
+
+`GET /api/v1/healthcare-access/bookings` and `GET /api/v1/healthcare-access/orders` serve the signed-in patient's own bookings and orders. A booking names the offering it is for, or the appointment it is about, and the provider comes from that offering or appointment rather than from the request. An order's line totals and its total are worked out by the server, so a client cannot state the price. `GET /api/v1/healthcare-access/offerings` serves the services providers offer, which is what the booking form chooses from; the registry also defines a create and an update operation for that module, but their field allowlists are still unresolved, so they are not implemented and no generic CRUD was inferred.
+
+Laravel tests cover the patient, a patient without a profile, a signed-out visitor, one patient reading another's booking and order, a withdrawn offering, a booking that names neither service nor appointment, an order with no lines, a derived line total, and the audit record each write leaves. The portal tests cover both lists and both detail views, their empty state, the empty page past the end, and the failure state.
+
+The Laravel suite passed with 1126 tests and 6920 assertions. The workspace tests, typecheck, lint and build all passed.
+## Account privacy, 18 December 2026
+
+The account `/privacy` page now reads real data from four Privacy modules instead of showing a heading. `GET /api/v1/privacy/access-grants` is a read-only projection over `consent_grants`, `consent_scopes` and `consent_events`, as the registry lists: it shows the access the signed-in patient granted, who received it, which records were named, and a count per state that the server derives. The registry also defines a create and a revoke operation for that module, but their request fields name `consent_id`, `recipient_membership_id` and `capability_id`, which are not settled, so they are not implemented and no generic CRUD was inferred. Granting and revoking stay with the consent module, which already serves those operations.
+
+`GET /api/v1/privacy/privacy-preferences` serves the choices the signed-in account made about its own data. The key is one of a fixed list rather than free text, so a client cannot invent a setting the server never reads, and the owner is always the session user: a body that names another account is refused rather than silently ignored. Setting a key again changes that choice instead of adding a second row, and a change that carries a stale version is refused with 409. `GET /api/v1/privacy/data-subject-requests` serves the requests the account raised about its own data, and a request that names another patient's profile is refused.
+
+`GET /api/v1/privacy/data-retention` serves the retention rules. A rule is policy rather than personal data, so every signed-in account reads the same rules. The registry also defines a review operation for that module, but it names no reviewer role, so it is not implemented.
+
+Laravel tests cover the patient, a user without a patient profile, a signed-out visitor, one patient reading another's grant, preference and request, a body naming another account, another patient's profile, an unknown preference key, an unknown request type, a stale version, a legal hold on a retention rule, the audit record each write leaves, and the operations the registry does not define, which are refused. The account tests cover the loaded page, the server-derived counts, the empty state, the failure state with a retry, turning a choice off, raising a request and the retention rules.
+
+The Laravel suite passed with 1172 tests, 41 skipped and 7219 assertions. The workspace tests, typecheck, lint and build all passed. This evidence is local: it does not establish hosted PostgreSQL parity, hosted browser behaviour, deployment or rollback rehearsal, or independent security review.
+
+
+## Invitation and department reads, 18 December 2026
+
+Two registry operations that were already described in the route registry are now served. `GET /api/v1/memberships/invitations/{id}` (SL-API-030) reads one invitation. The invited address and the token are stored only as digests, so the response carries the id, the workspace, the inviter's name, the creation time and the expiry, and never the address or the token. A caller may read an invitation only when it may manage the memberships of the workspace that issued it, which is the same capability the list and the revoke use, so a platform administrator without that workspace role cannot read it.
+
+`GET /api/v1/platform/organizations/{id}/departments/{departmentId}` (SL-API-292) reads one department. A department belongs to its organisation, so the path must name the organisation that owns it: a department of another organisation is not found through this path, and a caller who is not a member of the organisation is refused before the department is looked up.
+
+Both are read-only. Nothing was inferred from the tables beyond what the registry states, and neither operation writes, so neither leaves an audit event.
+
+Laravel tests cover a manager reading an invitation, the digest fields staying absent, a revoked invitation staying readable to the workspace that issued it, an outsider and a platform administrator being refused, a department inside its own organisation, a department of another organisation being unreachable, and a signed-out visitor. The route/client parity test and the documented contract parity test were extended with both routes.
+
+The Laravel suite passed with 1182 tests, 41 skipped and 7282 assertions. The workspace tests, typecheck, lint and build all passed. This evidence is local: it does not establish hosted PostgreSQL parity, hosted browser behaviour, deployment or rollback rehearsal, or independent security review.
+
+
+## Receivables, 18 December 2026
+
+`GET /api/v1/finance/receivables` and `GET /api/v1/finance/receivables/{id}` (SL-API-478, SL-API-479) serve the money the signed-in patient owes.
+
+A receivable is not stored. The database design records that a stored copy could disagree with the invoice, so the amount owed is always derived: the invoice total minus what has been paid against it. A void invoice owes nothing however much was charged on it, a fully paid invoice is settled, and a part-paid invoice still owes the remainder. The invoice's own amount due is unchanged, because that is what the patient is billed; the receivable adds the rule that a cancelled invoice owes nothing.
+
+The registry also defines a create operation for that module. It is not served, because the same design says a new debt arises by issuing a draft invoice with its due date, which the Invoicing module already serves. No receivable table was created, and a test asserts that one does not exist.
+
+The patient reads the result in the portal at `/billing/receivables`, which lists what is owed with the invoice it comes from. The provider workspace finance pages remain placeholders: those pages are scoped to a workspace, while the receivables are scoped to the signed-in patient, so wiring them together would have shown a provider their own account's balance rather than the workspace's.
+
+Laravel tests cover a patient listing what they owe, reading one receivable, a part-paid invoice, a fully paid invoice, a void invoice, the absence of a stored table, another patient being refused, an account with no patient profile, and a signed-out visitor. The portal tests cover the list, the amounts shown, the settled state, the empty state and the failure state.
+
+The Laravel suite passed with 1195 tests, 41 skipped and 7402 assertions. The workspace tests, typecheck, lint and build all passed. This evidence is local: it does not establish hosted PostgreSQL parity, hosted browser behaviour, deployment or rollback rehearsal, or independent security review.
+
+
+## Patient profile, profile photo and health overview, 17 December 2026
+
+The portal profile page saves name, date of birth and administrative gender through the versioned patient API. Laravel restricts the update to the profile owner and refuses stale saves. The dashboard and health overview show scoped counts and link to the working record pages. A limited section is labelled as such.
+
+Patients can upload, replace or remove one profile photo. The API accepts JPEG and PNG uploads up to 2 MiB and stores only a JPEG with a maximum side of 320 pixels. The private database row is replaced or deleted in the same transaction as the audit event. The clinician record header shows the photo only if the existing consent check finds a readable record in the requested workspace. The transport uses private no-store responses and needs no R2 bucket. The API runtime needs GD with JPEG and PNG support.
+
+The local Laravel suite passed 932 tests with 41 skips on in-memory SQLite. The portal passed 90 tests with one todo, changed-file lint and type checking, and a Next.js build. Provider type checking and changed-file lint passed. Route and schema inventory checks passed. Hosted verification and independent review remain. The frontend structure check found an existing shared-control violation on the admin AI governance page.
+
+To roll back the photo slice, revert its portal and clinician controls and the three photo endpoints. Retain the photo migration and stored rows unless the owner approves deleting them. Rolling back the migration drops the stored photos. Profile editing and the health summary can be reverted independently without removing the pre-existing patient API or records.
+
+
+## Local intelligence workflows, 17 December 2026
+
+Only isolated synthetic data is supported. Apply the governance, workflow and history migrations to a disposable database. Use a single local FastAPI worker as described in [the service guide](../../services/ai/README.md). Laravel requires local or testing mode, the matched service token, loopback URL and explicit local AI flag. No live model is connected.
+
+In Admin > Intelligence, a verified platform administrator with `ai.manage` records a review, creates a disabled setting and enables it using the latest approval. Every new decision disables the setting. Approve extraction separately for the existing allowlisted OCR flow. The assistant setting also covers report explanations. Workflow checks use the selected policy and synthetic examples. Execution status requires a previous workflow or agent run.
+
+Patients need verified email and an active patient profile. Clinicians need verified email, a current verified credential and eligible clinician membership in the requested workspace. Each can use their own fictional examples in Intelligence > Assistant, follow up on the same example, inspect sources and submit one feedback choice per result. Provider Tasks and Clinical Summary show fictional specimen summaries. Workflows check fictional source fields. Decision support reads only the clinician's own scoped synthetic summaries. The recent list shows up to 25 results within ten minutes. Expiry limits visibility and does not purge stored rows. Admin, patient and workspace histories are separate. These routes do not read clinical tables or grant access to another person's data.
+
+The Laravel suite on in-memory SQLite passed 920 tests with 41 skipped using the default local CORS origins and a 512 MB process limit. FastAPI passed 123 tests plus seven subtests. The Laravel runner passed 68 requests against loopback FastAPI across 17 non-OCR operations. The three app component selections and the SDK, permissions and contracts tests passed 29 tests combined. The changed apps passed TypeScript checks and local Next.js builds. The evaluation operation uses one fixed source check. This evidence does not establish model quality, browser behavior, PostgreSQL parity or release readiness. Browser flows, direct-origin checks, review and hosted release gates remain outstanding.
+
+A separate disposable SQLite run used a synthetic test administrator and exercised all 17 task settings and 18 local operations, including a real Tesseract transcription through the Laravel adapter. Seven offline OCR fixtures passed. This was a test of synthetic processing. The test administrator is not an interactive account.
+
+OpenRouter qualification is separate. The Liquid and NVIDIA free endpoints returned HTTP 404 under the no-collection policy. No external model passed qualification. The optional model check is restricted to server-defined fictional fields and glossary lines. It requires matching model approval and a separate FastAPI key. No OCR, uploaded files or user-supplied text are sent to OpenRouter. See the [qualification procedure](../../services/ai/README.md#openrouter-qualification-for-fictional-source-checks).
+
+For rollback, disable local processing with `AI_ENABLED=false` and `AI_MODE=disabled` and restart both processes. Preserve governance records and workflow history for owner review before any schema rollback.
 ## Communication and clinical safety APIs, 17 December 2026
 
 Four modules are served with typed client calls: communication preferences, messaging, support with contact messages, and clinical safety (26 operations). With them every wave 2 module that has a contract is served. The rules are in the [contracts](../api/API_CONTRACTS.md#communication-messages-and-support). Administrators get the new capability `support.manage`.
@@ -105,6 +229,7 @@ The first run found two problems, both now resolved. The first fix has a test th
 
 Double booking was tested with four separate Laravel processes on PostgreSQL, while a held lock made the requests wait together. In five of five rounds exactly one booking succeeded and the others got 409: three rounds with four requests for one time, and two rounds with two doctors booking one patient at the same time. A request that waits longer than the one second `lock_timeout` also gets 409.
 
+Not covered: receptionist and other member roles, paging of long lists, and `pnpm test:browser`, which still needs the provider development server restarted.
 Not covered: receptionist and other member roles, and paging of long lists.
 
 ## Diagnoses and allergies view, 16 December 2026

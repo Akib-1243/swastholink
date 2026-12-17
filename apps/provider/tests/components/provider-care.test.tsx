@@ -11,12 +11,17 @@ import { Directory } from "@/features/workspace"
 import { Orders, Records } from "@/features/workspace"
 import { OrganizationPage } from "@/features/workspace"
 import Dashboard from "@/app/(provider)/w/[workspaceId]/dashboard/page"
+import WorkspaceOverview from "@/app/(provider)/w/[workspaceId]/page"
 
-const { fetcher, workspaceId } = vi.hoisted(() => ({
+const { fetcher, redirect, workspaceId } = vi.hoisted(() => ({
   fetcher: vi.fn<typeof fetch>(),
+  redirect: vi.fn(),
   workspaceId: "11111111-1111-4111-8111-111111111111",
 }))
-vi.mock("next/navigation", () => ({ useParams: () => ({ workspaceId }) }))
+vi.mock("next/navigation", () => ({
+  redirect,
+  useParams: () => ({ workspaceId }),
+}))
 vi.mock("@/lib/api/client", async () => {
   const { createBrowserClient } =
     await import("@swastholink/api-client/browser")
@@ -27,10 +32,20 @@ vi.mock("@/lib/api/client", async () => {
 afterEach(() => {
   cleanup()
   fetcher.mockReset()
+  redirect.mockReset()
 })
 const page = (data: unknown[] = []) =>
   Response.json({ data, meta: { page: 1, total: data.length, perPage: 10 } })
 describe("provider API integration", () => {
+  it("opens the dashboard for the workspace root", async () => {
+    await WorkspaceOverview({
+      params: Promise.resolve({ workspaceId }),
+    })
+    expect(redirect).toHaveBeenCalledWith(
+      `/w/${workspaceId}/dashboard`
+    )
+  })
+
   it("sends the selected workspace and retries a denied patient list", async () => {
     fetcher
       .mockResolvedValueOnce(Response.json({}, { status: 403 }))

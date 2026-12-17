@@ -5,5 +5,10 @@ import { createClinicalEntryEndpoints } from "./entries"
 const BASE_PATH = "/api/v1/clinical/procedures"
 
 export function createClinicalProceduresEndpoints(transport: Transport) {
-  return createClinicalEntryEndpoints<ProcedureContent>(transport, BASE_PATH)
+  return createClinicalEntryEndpoints<
+    ProcedureContent,
+    ProcedureContent,
+    ProcedureContent,
+    { encounterId?: string }
+  >(transport, BASE_PATH)
 }

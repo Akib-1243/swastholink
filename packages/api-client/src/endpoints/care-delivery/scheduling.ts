@@ -10,7 +10,7 @@ export function createCareSchedulingEndpoints(transport: Transport) {
     list<T = unknown>(
       params: {
         readonly workspaceId?: string
-        readonly available?: number
+        readonly available?: boolean
         readonly day?: string
         readonly page?: number
         readonly perPage?: number

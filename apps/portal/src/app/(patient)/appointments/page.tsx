@@ -1,26 +1,55 @@
 import { Container } from "@swastholink/ui/components/container"
 import { PageHeader } from "@swastholink/ui/components/page-header"
+import { Skeleton } from "@swastholink/ui/components/skeleton"
 import type { Metadata } from "next"
-import { SectionLinks } from "@/components/layout/section-links"
+import { Suspense } from "react"
 import { routes } from "@/config/routes"
+import { AppointmentList } from "@/features/appointments"
+import { requireAuth } from "@/lib/auth/require-auth"
 
 export const metadata: Metadata = { title: "Appointments" }
 
-export default function AppointmentsPage() {
+interface Props {
+  readonly searchParams: Promise<{
+    status?: string | string[]
+    page?: string | string[]
+  }>
+}
+
+function parsePage(raw: string | string[] | undefined): number {
+  const value = Array.isArray(raw) ? raw[0] : raw
+  if (!value || !/^[1-9]\d*$/.test(value)) {
+    return 1
+  }
+  const parsed = Number.parseInt(value, 10)
+  return Number.isSafeInteger(parsed) && parsed >= 1 ? parsed : 1
+}
+
+export default async function AppointmentsPage({ searchParams }: Props) {
+  await requireAuth(routes.appointments.index)
+  const resolved = await searchParams
+  const page = parsePage(resolved.page)
+  const status = Array.isArray(resolved.status)
+    ? resolved.status[0]
+    : resolved.status
+
   return (
     <Container size="xl" padding="none" className="space-y-6">
-      <PageHeader title="Appointments" description="Manage scheduled care." />
-      <SectionLinks
-        label="Appointments"
-        links={[
-          {
-            label: "Upcoming appointments",
-            href: routes.appointments.upcoming,
-          },
-          { label: "Past appointments", href: routes.appointments.past },
-          { label: "Book an appointment", href: routes.appointments.book },
-        ]}
+      <PageHeader
+        title="Appointments"
+        description="Your booked and past visits."
       />
+      <Suspense
+        key={`${status ?? "all"}-${page}`}
+        fallback={
+          <div role="status" aria-label="Loading" className="space-y-3">
+            <Skeleton aria-hidden="true" className="h-28 w-full rounded-xl" />
+            <Skeleton aria-hidden="true" className="h-28 w-full rounded-xl" />
+          </div>
+        }
+      >
+        <AppointmentList page={page} status={status} />
+      </Suspense>
     </Container>
   )
 }
