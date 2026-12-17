@@ -199,6 +199,103 @@ enum AuditAction: string
     case ClinicalSafetyCaseClose = 'clinical_safety_case.close';
     case RetentionRuleActivate = 'retention_rule.activate';
     case RetentionRuleRetire = 'retention_rule.retire';
+    case LocationCreate = 'location.create';
+    case LocationUpdate = 'location.update';
+    case MasterDataCreate = 'master_data.create';
+    case MasterDataUpdate = 'master_data.update';
+    case DataSubjectRequestComplete = 'data_subject_request.complete';
+    case DataSubjectRequestRefuse = 'data_subject_request.refuse';
+    case RetentionRuleCreate = 'retention_rule.create';
+    case BookingRequested = 'booking.requested';
+    case BookingConfirmed = 'booking.confirmed';
+    case BookingCompleted = 'booking.completed';
+    case BookingCancelled = 'booking.cancelled';
+    case BookingNoShow = 'booking.no_show';
+    case AccessOrderPlaced = 'access_order.placed';
+    case AccessOrderAccepted = 'access_order.accepted';
+    case AccessOrderCompleted = 'access_order.completed';
+    case AccessOrderCancelled = 'access_order.cancelled';
+    case ReservationUsed = 'reservation.used';
+    case ReservationReleased = 'reservation.released';
+    case ReviewReportUpheld = 'review_report.upheld';
+    case ReviewReportDismissed = 'review_report.dismissed';
+    case GovernancePolicyCreate = 'governance_policy.create';
+    case GovernancePolicyUpdate = 'governance_policy.update';
+    case GovernancePolicyApprove = 'governance_policy.approve';
+    case GovernancePolicyRetire = 'governance_policy.retire';
+    case QualityEventCreate = 'quality_event.create';
+    case QualityEventReview = 'quality_event.review';
+    case QualityEventClose = 'quality_event.close';
+    case CorrectiveActionCreate = 'corrective_action.create';
+    case CorrectiveActionComplete = 'corrective_action.complete';
+    case CorrectiveActionVerify = 'corrective_action.verify';
+    case CorrectiveActionCancel = 'corrective_action.cancel';
+    case RiskRegisterCreate = 'risk_register.create';
+    case RiskRegisterAccept = 'risk_register.accept';
+    case RiskRegisterReduce = 'risk_register.reduce';
+    case RiskRegisterClose = 'risk_register.close';
+    case IncidentCreate = 'incident.create';
+    case IncidentContain = 'incident.contain';
+    case IncidentClose = 'incident.close';
+    case ComplaintCreate = 'complaint.create';
+    case ComplaintReview = 'complaint.review';
+    case ComplaintAnswer = 'complaint.answer';
+    case ComplaintClose = 'complaint.close';
+    case DisputeCreate = 'dispute.create';
+    case DisputeReview = 'dispute.review';
+    case DisputeResolve = 'dispute.resolve';
+    case DisputeReject = 'dispute.reject';
+    case AiConversationArchive = 'ai.conversation.archive';
+    case AiTaskAccept = 'ai.task.accept';
+    case AiTaskReject = 'ai.task.reject';
+    case AiTaskComplete = 'ai.task.complete';
+    case AiWorkflowApprove = 'ai.workflow.approve';
+    case AiWorkflowRetire = 'ai.workflow.retire';
+    case AiKnowledgeApprove = 'ai.knowledge.approve';
+    case AiKnowledgeRetire = 'ai.knowledge.retire';
+    case OutpatientVisitStart = 'outpatient_visit.start';
+    case OutpatientVisitComplete = 'outpatient_visit.complete';
+    case OutpatientVisitCancel = 'outpatient_visit.cancel';
+    case InpatientStayDischarge = 'inpatient_stay.discharge';
+    case InpatientStayCancel = 'inpatient_stay.cancel';
+    case AdmissionRequestApprove = 'admission_request.approve';
+    case AdmissionRequestDecline = 'admission_request.decline';
+    case AdmissionRequestAdmit = 'admission_request.admit';
+    case AdmissionRequestCancel = 'admission_request.cancel';
+    case DischargeSummaryUpdate = 'discharge_summary.update';
+    case DischargeSummaryApprove = 'discharge_summary.approve';
+    case PatientTransferAccept = 'patient_transfer.accept';
+    case PatientTransferDecline = 'patient_transfer.decline';
+    case PatientTransferComplete = 'patient_transfer.complete';
+    case PatientTransferCancel = 'patient_transfer.cancel';
+    case QueueTicketCall = 'queue_ticket.call';
+    case QueueTicketStart = 'queue_ticket.start';
+    case QueueTicketComplete = 'queue_ticket.complete';
+    case QueueTicketSkip = 'queue_ticket.skip';
+    case QueueTicketCancel = 'queue_ticket.cancel';
+    case BedUpdate = 'bed.update';
+    case BedAssign = 'bed.assign';
+    case BedRelease = 'bed.release';
+    case WardUpdate = 'ward.update';
+    case NursingNoteAmend = 'nursing_note.amend';
+    case EmergencyVisitStart = 'emergency_visit.start';
+    case EmergencyVisitComplete = 'emergency_visit.complete';
+    case CriticalCareStayEnd = 'critical_care_stay.end';
+    case OperatingRoomCreate = 'operating_room.create';
+    case OperatingRoomUpdate = 'operating_room.update';
+    case OperationBookingConfirm = 'operation_booking.confirm';
+    case OperationBookingStart = 'operation_booking.start';
+    case OperationBookingComplete = 'operation_booking.complete';
+    case OperationBookingCancel = 'operation_booking.cancel';
+    case BloodUnitCreate = 'blood_unit.create';
+    case BloodUnitRelease = 'blood_unit.release';
+    case BloodUnitDiscard = 'blood_unit.discard';
+    case BloodRequestMatch = 'blood_request.match';
+    case BloodRequestIssue = 'blood_request.issue';
+    case BloodRequestComplete = 'blood_request.complete';
+    case BloodRequestCancel = 'blood_request.cancel';
+    case BloodCrossmatchTransfuse = 'blood_crossmatch.transfuse';
+    case BloodCrossmatchReturn = 'blood_crossmatch.return';
 
     public function target(): string
     {
@@ -214,7 +311,7 @@ enum AuditAction: string
             self::ConnectionRequest, self::ConnectionAccept, self::ConnectionReject, self::ConnectionEnd => 'patient_connection',
             self::ConsentRequest, self::ConsentGrant, self::ConsentDeny, self::ConsentRevoke => 'consent',
             self::PrivacyPreferenceUpdate => 'privacy_preference',
-            self::DataSubjectRequestCreate, self::DataSubjectRequestSubmitted => 'data_subject_request',
+            self::DataSubjectRequestCreate, self::DataSubjectRequestSubmitted, self::DataSubjectRequestComplete, self::DataSubjectRequestRefuse => 'data_subject_request',
             self::AiFeedback, self::AiWorkflow => 'ai_workflow',
             self::AiReview => 'ai_governance_review',
             self::AiSettings => 'ai_setting',
@@ -270,7 +367,50 @@ enum AuditAction: string
             self::SupportTicketCreate, self::SupportTicketMessage, self::SupportTicketEscalate, self::SupportTicketResolve, self::SupportTicketClose => 'support_ticket',
             self::ContactMessageHandle => 'contact_message',
             self::ClinicalSafetyCaseCreate, self::ClinicalSafetyCaseSubmit, self::ClinicalSafetyCaseApprove, self::ClinicalSafetyCaseClose => 'clinical_safety_case',
-            self::RetentionRuleActivate, self::RetentionRuleRetire => 'retention_rule',
+            self::RetentionRuleActivate, self::RetentionRuleRetire, self::RetentionRuleCreate => 'retention_rule',
+            self::LocationCreate, self::LocationUpdate => 'location',
+            self::MasterDataCreate, self::MasterDataUpdate => 'master_data_entry',
+            self::BookingRequested, self::BookingConfirmed, self::BookingCompleted, self::BookingCancelled, self::BookingNoShow => 'booking',
+            self::AccessOrderPlaced, self::AccessOrderAccepted, self::AccessOrderCompleted, self::AccessOrderCancelled => 'access_order',
+            self::ReservationUsed, self::ReservationReleased => 'reservation',
+            self::ReviewReportUpheld, self::ReviewReportDismissed => 'review_report',
+            self::GovernancePolicyCreate, self::GovernancePolicyUpdate,
+            self::GovernancePolicyApprove, self::GovernancePolicyRetire => 'governance_policy',
+            self::QualityEventCreate, self::QualityEventReview, self::QualityEventClose => 'quality_event',
+            self::CorrectiveActionCreate, self::CorrectiveActionComplete,
+            self::CorrectiveActionVerify, self::CorrectiveActionCancel => 'corrective_action',
+            self::RiskRegisterCreate, self::RiskRegisterAccept,
+            self::RiskRegisterReduce, self::RiskRegisterClose => 'risk_register',
+            self::IncidentCreate, self::IncidentContain, self::IncidentClose => 'incident',
+            self::ComplaintCreate, self::ComplaintReview,
+            self::ComplaintAnswer, self::ComplaintClose => 'complaint',
+            self::DisputeCreate, self::DisputeReview,
+            self::DisputeResolve, self::DisputeReject => 'dispute',
+            self::AiConversationArchive => 'ai_conversation',
+            self::AiTaskAccept, self::AiTaskReject, self::AiTaskComplete => 'ai_task',
+            self::AiWorkflowApprove, self::AiWorkflowRetire => 'ai_workflow_definition',
+            self::AiKnowledgeApprove, self::AiKnowledgeRetire => 'knowledge_source',
+            self::OutpatientVisitStart, self::OutpatientVisitComplete, self::OutpatientVisitCancel => 'outpatient_visit',
+            self::InpatientStayDischarge, self::InpatientStayCancel => 'inpatient_stay',
+            self::AdmissionRequestApprove, self::AdmissionRequestDecline,
+            self::AdmissionRequestAdmit, self::AdmissionRequestCancel => 'admission_request',
+            self::DischargeSummaryUpdate, self::DischargeSummaryApprove => 'discharge_summary',
+            self::PatientTransferAccept, self::PatientTransferDecline,
+            self::PatientTransferComplete, self::PatientTransferCancel => 'patient_transfer',
+            self::QueueTicketCall, self::QueueTicketStart, self::QueueTicketComplete,
+            self::QueueTicketSkip, self::QueueTicketCancel => 'queue_ticket',
+            self::BedUpdate, self::BedAssign, self::BedRelease => 'bed',
+            self::WardUpdate => 'ward',
+            self::NursingNoteAmend => 'nursing_note',
+            self::EmergencyVisitStart, self::EmergencyVisitComplete => 'emergency_visit',
+            self::CriticalCareStayEnd => 'critical_care_stay',
+            self::OperatingRoomCreate, self::OperatingRoomUpdate => 'operating_room',
+            self::OperationBookingConfirm, self::OperationBookingStart,
+            self::OperationBookingComplete, self::OperationBookingCancel => 'operation_booking',
+            self::BloodUnitCreate, self::BloodUnitRelease, self::BloodUnitDiscard => 'blood_unit',
+            self::BloodRequestMatch, self::BloodRequestIssue,
+            self::BloodRequestComplete, self::BloodRequestCancel => 'blood_request',
+            self::BloodCrossmatchTransfuse, self::BloodCrossmatchReturn => 'blood_crossmatch',
             default => 'user',
         };
     }

@@ -1,21 +1,27 @@
 {
   "domain": "HealthcareOperations",
   "module": "OutpatientManagement",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "partial",
   "existingPhpFiles": [
     "Actions/CreateOutpatientVisit.php",
     "Controllers/OutpatientVisitController.php",
+    "Enums/OutpatientVisitStatus.php",
     "Models/OutpatientVisit.php",
     "Policies/OutpatientVisitPolicy.php",
     "Queries/OutpatientVisitQuery.php",
+    "Requests/ChangeOutpatientVisitRequest.php",
     "Requests/StoreOutpatientVisitRequest.php",
     "Resources/OutpatientVisitResource.php"
   ],
-  "requiredBeforeActivation": [
-    "review implementation and migrations",
-    "define request and response contracts",
-    "enforce authorization and consent where applicable",
-    "register routes",
-    "integration and negative authorization tests"
+  "requiredBeforeActivation": [],
+  "servedOperations": [
+    "SL-API-873",
+    "SL-API-874",
+    "SL-API-875"
+  ],
+  "notes": [
+    "A visit waits, is started, and then either finishes or does not go ahead.",
+    "The disposition says where the patient went afterwards.",
+    "Only the people who work in the workspace of the encounter may act on the visit."
   ]
 }

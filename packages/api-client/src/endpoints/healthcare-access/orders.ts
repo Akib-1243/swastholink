@@ -23,10 +23,20 @@ export interface AccessOrderItemInput {
 }
 
 /**
- * A patient's own orders. The registry defines list, read and create, so
- * there is no update call here.
+ * A patient's own orders.
+ *
+ * The order is placed, accepted by the provider, and then completed. The
+ * patient may cancel while it is still open. Every change names the version
+ * the caller read.
  */
 export function createHealthcareOrdersEndpoints(transport: Transport) {
+  const change = (
+    id: string,
+    step: "place" | "accept" | "complete" | "cancel",
+    version: number
+  ) =>
+    transport.post<AccessOrder>(`${path(id)}/${step}`, { body: { version } })
+
   return {
     list<TResult = OffsetPage<AccessOrder>>(
       params?: PagePaginationParams & { status?: OrderStatus },
@@ -55,5 +65,14 @@ export function createHealthcareOrdersEndpoints(transport: Transport) {
     }): Promise<AccessOrder> {
       return transport.post<AccessOrder>(BASE_PATH, { body })
     },
+
+    /** The order is sent to the provider. */
+    place: (id: string, version: number) => change(id, "place", version),
+    /** The provider accepts the order. */
+    accept: (id: string, version: number) => change(id, "accept", version),
+    /** The order has been supplied. */
+    complete: (id: string, version: number) => change(id, "complete", version),
+    /** The order will not go ahead. */
+    cancel: (id: string, version: number) => change(id, "cancel", version),
   }
 }

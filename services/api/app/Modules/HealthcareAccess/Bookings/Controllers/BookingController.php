@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Modules\HealthcareAccess\Bookings\Controllers;
 
+use App\Modules\HealthcareAccess\Bookings\Actions\ChangeBookingStatus;
+use App\Modules\HealthcareAccess\Bookings\Enums\BookingStatus;
 use App\Modules\HealthcareAccess\Bookings\Models\Booking;
+use App\Modules\HealthcareAccess\Bookings\Requests\ChangeBookingStatusRequest;
 use App\Modules\HealthcareAccess\Bookings\Requests\StoreBookingRequest;
 use App\Modules\HealthcareAccess\Bookings\Resources\BookingResource;
 use App\Modules\HealthcareAccess\Bookings\Services\BookingService;
@@ -20,7 +23,7 @@ final class BookingController
 
     public function index(Request $request): JsonResponse
     {
-        $filters = $request->validate(['status' => ['sometimes', 'nullable', 'in:pending,confirmed,cancelled']]);
+        $filters = $request->validate(['status' => ['sometimes', 'nullable', 'in:requested,pending,confirmed,completed,cancelled,no_show']]);
         $page = $this->bookings->paginate($request->user(), Page::size($request), $filters['status'] ?? null);
 
         return Page::response($request, $page, BookingResource::class);
@@ -52,11 +55,47 @@ final class BookingController
             'workspace_id' => $workspaceId,
             'service_offering_id' => $offering?->id,
             'appointment_id' => $appointmentId,
-            'status' => 'pending',
+            'status' => BookingStatus::Requested->value,
             'patient_note' => $request->validated('patientNote'),
         ]);
         $this->audit->record($request, 'clinical.care.write', 'care_operation', $booking->id, workspaceId: $booking->workspace_id);
 
         return response()->json((new BookingResource($booking->refresh()))->resolve($request), 201);
+    }
+
+    /** The provider accepts the booking. */
+    public function confirm(ChangeBookingStatusRequest $request, string $id, ChangeBookingStatus $change): JsonResponse
+    {
+        return $this->transition($request, $id, $change, BookingStatus::Confirmed);
+    }
+
+    /** The visit happened. */
+    public function complete(ChangeBookingStatusRequest $request, string $id, ChangeBookingStatus $change): JsonResponse
+    {
+        return $this->transition($request, $id, $change, BookingStatus::Completed);
+    }
+
+    /** The booking will not go ahead. */
+    public function cancel(ChangeBookingStatusRequest $request, string $id, ChangeBookingStatus $change): JsonResponse
+    {
+        return $this->transition($request, $id, $change, BookingStatus::Cancelled);
+    }
+
+    /** The patient did not come. */
+    public function noShow(ChangeBookingStatusRequest $request, string $id, ChangeBookingStatus $change): JsonResponse
+    {
+        return $this->transition($request, $id, $change, BookingStatus::NoShow);
+    }
+
+    private function transition(ChangeBookingStatusRequest $request, string $id, ChangeBookingStatus $change, BookingStatus $status): JsonResponse
+    {
+        $booking = $change->handle($request, $this->bookings->findForChange($request->user(), $id), $status);
+
+        $this->audit->record($request,
+            'booking.'.$status->value,
+            'booking', $booking->id,
+            workspaceId: $booking->workspace_id);
+
+        return response()->json((new BookingResource($booking->refresh()))->resolve($request));
     }
 }

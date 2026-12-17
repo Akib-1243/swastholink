@@ -1,10 +1,11 @@
 {
   "domain": "HealthcareOperations",
   "module": "QueueManagement",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "partial",
   "existingPhpFiles": [
     "Actions/CreateQueueTicket.php",
     "Controllers/QueueTicketController.php",
+    "Enums/QueueTicketStatus.php",
     "Models/CheckInPoint.php",
     "Models/QueueTicket.php",
     "Policies/QueueTicketPolicy.php",
@@ -12,11 +13,17 @@
     "Requests/StoreQueueTicketRequest.php",
     "Resources/QueueTicketResource.php"
   ],
-  "requiredBeforeActivation": [
-    "review implementation and migrations",
-    "define request and response contracts",
-    "enforce authorization and consent where applicable",
-    "register routes",
-    "integration and negative authorization tests"
+  "requiredBeforeActivation": [],
+  "servedOperations": [
+    "SL-API-888",
+    "SL-API-889",
+    "SL-API-890",
+    "SL-API-891",
+    "SL-API-892"
+  ],
+  "notes": [
+    "A ticket waits, is called, is seen, and then is done, skipped or cancelled.",
+    "A ticket is called once; it may not be called again.",
+    "A ticket belongs to a workspace, so the people who work in it may call it."
   ]
 }

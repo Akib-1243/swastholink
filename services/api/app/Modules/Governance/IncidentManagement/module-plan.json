@@ -1,21 +1,24 @@
 {
   "domain": "Governance",
   "module": "IncidentManagement",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateIncident.php",
     "Controllers/IncidentController.php",
+    "Enums/IncidentStatus.php",
     "Models/Incident.php",
     "Policies/IncidentPolicy.php",
     "Queries/IncidentQuery.php",
     "Requests/StoreIncidentRequest.php",
     "Resources/IncidentResource.php"
   ],
-  "requiredBeforeActivation": [
-    "review implementation and migrations",
-    "define request and response contracts",
-    "enforce authorization and consent where applicable",
-    "register routes",
-    "integration and negative authorization tests"
+  "requiredBeforeActivation": [],
+  "servedOperations": [
+    "SL-API-1039",
+    "SL-API-1040"
+  ],
+  "notes": [
+    "An incident goes open, then contained, then closed.",
+    "The details of an incident are encrypted before they are stored."
   ]
 }

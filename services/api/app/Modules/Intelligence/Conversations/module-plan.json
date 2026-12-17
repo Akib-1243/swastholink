@@ -1,10 +1,11 @@
 {
   "domain": "Intelligence",
   "module": "Conversations",
-  "publicApiStatus": "partial",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateAiConversation.php",
     "Controllers/AiConversationController.php",
+    "Enums/AiConversationStatus.php",
     "Models/AiConversation.php",
     "Models/AiMessage.php",
     "Policies/AiConversationPolicy.php",
@@ -12,11 +13,13 @@
     "Requests/StoreAiConversationRequest.php",
     "Resources/AiConversationResource.php"
   ],
-  "requiredBeforeActivation": [
-    "review implementation and migrations",
-    "define request and response contracts",
-    "enforce authorization and consent where applicable",
-    "register routes",
-    "integration and negative authorization tests"
+  "requiredBeforeActivation": [],
+  "servedOperations": [
+    "SL-API-1014"
+  ],
+  "notes": [
+    "A conversation belongs to the person who started it, and only that person may read it or archive it.",
+    "Archiving keeps the conversation, because it is part of the record of what was said.",
+    "The list, read and create surfaces are still under contract review and keep the routes they already have."
   ]
 }

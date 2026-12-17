@@ -1,14 +1,17 @@
 {
   "domain": "HealthcareAccess",
   "module": "Orders",
-  "publicApiStatus": "partial",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
+    "Actions/ChangeAccessOrderStatus.php",
     "Actions/CreateAccessOrder.php",
     "Controllers/AccessOrderController.php",
+    "Enums/AccessOrderStatus.php",
     "Models/AccessOrder.php",
     "Models/AccessOrderItem.php",
     "Policies/AccessOrderPolicy.php",
     "Queries/AccessOrderQuery.php",
+    "Requests/ChangeAccessOrderStatusRequest.php",
     "Requests/StoreAccessOrderRequest.php",
     "Requests/StoreOrderRequest.php",
     "Resources/AccessOrderResource.php",
@@ -21,5 +24,13 @@
     "register routes",
     "integration and negative authorization tests"
   ],
-  "servedRouteCount": 3
+  "servedOperations": [
+    "SL-API-413",
+    "SL-API-414",
+    "SL-API-415",
+    "SL-API-947",
+    "SL-API-948",
+    "SL-API-949",
+    "SL-API-950"
+  ]
 }

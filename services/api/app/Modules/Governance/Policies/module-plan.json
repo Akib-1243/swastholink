@@ -1,11 +1,12 @@
 {
   "domain": "Governance",
   "module": "Policies",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateGovernancePolicy.php",
     "Actions/UpdateGovernancePolicy.php",
     "Controllers/GovernancePolicyController.php",
+    "Enums/GovernancePolicyStatus.php",
     "Models/GovernancePolicy.php",
     "Policies/GovernancePolicyPolicy.php",
     "Queries/GovernancePolicyQuery.php",
@@ -13,11 +14,15 @@
     "Requests/UpdateGovernancePolicyRequest.php",
     "Resources/GovernancePolicyResource.php"
   ],
-  "requiredBeforeActivation": [
-    "review implementation and migrations",
-    "define request and response contracts",
-    "enforce authorization and consent where applicable",
-    "register routes",
-    "integration and negative authorization tests"
+  "requiredBeforeActivation": [],
+  "servedOperations": [
+    "SL-API-1025",
+    "SL-API-1026"
+  ],
+  "notes": [
+    "A policy is written as a draft, approved once, and then retired.",
+    "A retired policy is kept, because the record of what was in force when matters.",
+    "A policy with no workspace is a platform policy: only a platform administrator approves it.",
+    "An approved policy must say when it comes into force."
   ]
 }

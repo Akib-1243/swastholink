@@ -114,6 +114,8 @@ Route::middleware(['auth:web', 'account.active', 'throttle:api'])->group(functio
 
     Route::get('/memberships', [MembershipController::class, 'index']);
     Route::get('/memberships/invitations', [InvitationController::class, 'index']);
+    // Registered before the {id} route so that "received" is not read as an id.
+    Route::get('/memberships/invitations/received', [InvitationController::class, 'received']);
     Route::get('/memberships/invitations/{id}', [InvitationController::class, 'show'])->whereUuid('id');
     Route::get('/memberships/{id}', [MembershipController::class, 'show']);
     Route::post('/memberships', [MembershipController::class, 'store'])->middleware(['fresh', 'idempotent']);
@@ -157,7 +159,11 @@ Route::middleware(['auth:web', 'account.active', 'throttle:api'])->whereUuid('id
 
     Route::get('/platform/locations', [LocationController::class, 'index']);
     Route::get('/platform/locations/{id}', [LocationController::class, 'show']);
+    Route::post('/platform/locations', [LocationController::class, 'store'])->middleware(['fresh', 'transactional']);
+    Route::patch('/platform/locations/{id}', [LocationController::class, 'update'])->middleware(['fresh', 'transactional']);
 
     Route::get('/platform/master-data', [MasterDataEntryController::class, 'index']);
     Route::get('/platform/master-data/{id}', [MasterDataEntryController::class, 'show']);
+    Route::post('/platform/master-data', [MasterDataEntryController::class, 'store'])->middleware(['fresh', 'transactional']);
+    Route::patch('/platform/master-data/{id}', [MasterDataEntryController::class, 'update'])->middleware(['fresh', 'transactional']);
 });

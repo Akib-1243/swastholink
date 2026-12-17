@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Modules\HealthcareAccess\Orders\Models;
 
+use App\Modules\HealthcareAccess\Orders\Enums\AccessOrderStatus;
 use App\Modules\HealthcareNetwork\Patients\Models\Patient;
 use App\Modules\Platform\Workspaces\Models\Workspace;
+use App\Shared\Concerns\HasVersion;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -27,6 +29,7 @@ use Illuminate\Support\Carbon;
 final class AccessOrder extends Model
 {
     use HasUuids;
+    use HasVersion;
 
     protected $fillable = ['patient_id', 'workspace_id', 'ordered_at', 'currency', 'total_minor', 'status'];
 
@@ -39,6 +42,12 @@ final class AccessOrder extends Model
         'total_minor' => 'integer',
         'version' => 'integer',
     ];
+
+    /** The state the order is in, as an enum. */
+    public function state(): ?AccessOrderStatus
+    {
+        return AccessOrderStatus::tryFrom((string) $this->status);
+    }
 
     /**
      * @return BelongsTo<Patient, $this>

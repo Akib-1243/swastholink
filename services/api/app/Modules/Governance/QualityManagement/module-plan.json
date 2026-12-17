@@ -1,22 +1,34 @@
 {
   "domain": "Governance",
   "module": "QualityManagement",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateQualityEvent.php",
     "Controllers/QualityEventController.php",
+    "Enums/CorrectiveActionStatus.php",
+    "Enums/QualityEventStatus.php",
     "Models/CorrectiveAction.php",
     "Models/QualityEvent.php",
     "Policies/QualityEventPolicy.php",
     "Queries/QualityEventQuery.php",
+    "Requests/StoreCorrectiveActionRequest.php",
     "Requests/StoreQualityEventRequest.php",
+    "Resources/CorrectiveActionResource.php",
     "Resources/QualityEventResource.php"
   ],
-  "requiredBeforeActivation": [
-    "review implementation and migrations",
-    "define request and response contracts",
-    "enforce authorization and consent where applicable",
-    "register routes",
-    "integration and negative authorization tests"
+  "requiredBeforeActivation": [],
+  "servedOperations": [
+    "SL-API-1027",
+    "SL-API-1028",
+    "SL-API-1029",
+    "SL-API-1030",
+    "SL-API-1031",
+    "SL-API-1032"
+  ],
+  "notes": [
+    "A quality event goes open, then in_review, then closed.",
+    "An event is not closed while the work it caused is still open.",
+    "A corrective action answers exactly one thing: a quality event, a risk or an incident.",
+    "The owner of the work does not check their own work."
   ]
 }

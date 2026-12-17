@@ -34,6 +34,17 @@ final class BookingService
     }
 
     /**
+     * One booking that the actor may change.
+     *
+     * The booking may belong to the patient or to the provider that serves it,
+     * so the lookup does not narrow to one of them. The policy decides.
+     */
+    public function findForChange(User $user, string $id): Booking
+    {
+        return Booking::query()->findOrFail($id);
+    }
+
+    /**
      * The signed-in patient's own profile.
      *
      * A patient without an active profile has nothing to book, so the request is refused.

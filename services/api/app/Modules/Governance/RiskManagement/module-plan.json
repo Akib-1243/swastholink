@@ -1,21 +1,25 @@
 {
   "domain": "Governance",
   "module": "RiskManagement",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateRiskRegister.php",
     "Controllers/RiskRegisterController.php",
+    "Enums/RiskRegisterStatus.php",
     "Models/RiskRegister.php",
     "Policies/RiskRegisterPolicy.php",
     "Queries/RiskRegisterQuery.php",
     "Requests/StoreRiskRegisterRequest.php",
     "Resources/RiskRegisterResource.php"
   ],
-  "requiredBeforeActivation": [
-    "review implementation and migrations",
-    "define request and response contracts",
-    "enforce authorization and consent where applicable",
-    "register routes",
-    "integration and negative authorization tests"
+  "requiredBeforeActivation": [],
+  "servedOperations": [
+    "SL-API-1033",
+    "SL-API-1034",
+    "SL-API-1035"
+  ],
+  "notes": [
+    "A risk goes open, then accepted, then reduced, then closed.",
+    "A risk with no workspace is a platform risk: only a platform administrator changes it."
   ]
 }

@@ -25,5 +25,22 @@ export function createPrivacyRetentionEndpoints(transport: Transport) {
         { body }
       )
     },
+
+    /**
+     * A new retention rule.
+     *
+     * The rule starts as a draft, so it changes nothing about what is kept
+     * until somebody reviews it.
+     */
+    create(body: {
+      recordKind: string
+      jurisdiction: string
+      policyVersion: string
+      retentionDays?: number | null
+      action: RetentionRule["action"]
+      legalBasis: string
+    }): Promise<RetentionRule> {
+      return transport.post<RetentionRule>(BASE_PATH, { body })
+    },
   }
 }

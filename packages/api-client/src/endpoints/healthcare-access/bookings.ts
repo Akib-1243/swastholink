@@ -15,10 +15,20 @@ function path(id: string): string {
 }
 
 /**
- * A patient's own bookings. The registry defines list, read and create, so
- * there is no amend call here.
+ * A patient's own bookings.
+ *
+ * The provider confirms, completes and records a no-show; the patient cancels.
+ * Every change names the version the caller read, so two people acting at once
+ * cannot silently overwrite one another.
  */
 export function createHealthcareBookingsEndpoints(transport: Transport) {
+  const change = (
+    id: string,
+    step: "confirm" | "complete" | "cancel" | "no-show",
+    version: number
+  ) =>
+    transport.post<Booking>(`${path(id)}/${step}`, { body: { version } })
+
   return {
     list<TResult = OffsetPage<Booking>>(
       params?: PagePaginationParams & { status?: BookingStatus },
@@ -47,5 +57,14 @@ export function createHealthcareBookingsEndpoints(transport: Transport) {
     }): Promise<Booking> {
       return transport.post<Booking>(BASE_PATH, { body })
     },
+
+    /** The provider accepts the booking. */
+    confirm: (id: string, version: number) => change(id, "confirm", version),
+    /** The visit happened. */
+    complete: (id: string, version: number) => change(id, "complete", version),
+    /** The booking will not go ahead. */
+    cancel: (id: string, version: number) => change(id, "cancel", version),
+    /** The patient did not come. */
+    noShow: (id: string, version: number) => change(id, "no-show", version),
   }
 }
