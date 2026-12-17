@@ -7,11 +7,12 @@ Source-derived ownership and route inventory; candidate persistence, DTOs and ac
 Implementation boundary: `services/api/app/Modules/Intelligence/Conversations`.
 Owned table definitions: ai_conversations (SL-DB-191), ai_messages (SL-DB-192)
 
-| Operation ID | Method/path                                   | Purpose                          |
-| ------------ | --------------------------------------------- | -------------------------------- |
-| SL-API-575   | `GET /api/v1/intelligence/conversations`      | List scoped records              |
-| SL-API-576   | `GET /api/v1/intelligence/conversations/{id}` | Read scoped record               |
-| SL-API-577   | `POST /api/v1/intelligence/conversations`     | Create authorized record/request |
+| Operation ID | Method/path                                            | Purpose                          |
+| ------------ | ------------------------------------------------------ | -------------------------------- |
+| SL-API-575   | `GET /api/v1/intelligence/conversations`               | List scoped records              |
+| SL-API-576   | `GET /api/v1/intelligence/conversations/{id}`          | Read scoped record               |
+| SL-API-577   | `POST /api/v1/intelligence/conversations`              | Create authorized record/request |
+| SL-API-1014  | `POST /api/v1/intelligence/conversations/{id}/archive` | Archive: conversation            |
 
 Review gate: confirm field-level DTO, object scope, allowed lifecycle transitions and failure recovery for every operation. No generic CRUD assumption.
 
@@ -33,11 +34,14 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 Implementation boundary: `services/api/app/Modules/Intelligence/AssistedTasks`.
 Owned table definitions: ai_tasks (SL-DB-193)
 
-| Operation ID | Method/path                                    | Purpose                          |
-| ------------ | ---------------------------------------------- | -------------------------------- |
-| SL-API-581   | `GET /api/v1/intelligence/assisted-tasks`      | List scoped records              |
-| SL-API-582   | `GET /api/v1/intelligence/assisted-tasks/{id}` | Read scoped record               |
-| SL-API-583   | `POST /api/v1/intelligence/assisted-tasks`     | Create authorized record/request |
+| Operation ID | Method/path                                              | Purpose                          |
+| ------------ | -------------------------------------------------------- | -------------------------------- |
+| SL-API-581   | `GET /api/v1/intelligence/assisted-tasks`                | List scoped records              |
+| SL-API-582   | `GET /api/v1/intelligence/assisted-tasks/{id}`           | Read scoped record               |
+| SL-API-583   | `POST /api/v1/intelligence/assisted-tasks`               | Create authorized record/request |
+| SL-API-1015  | `POST /api/v1/intelligence/assisted-tasks/{id}/accept`   | Accept: assisted task            |
+| SL-API-1016  | `POST /api/v1/intelligence/assisted-tasks/{id}/reject`   | Reject: assisted task            |
+| SL-API-1017  | `POST /api/v1/intelligence/assisted-tasks/{id}/complete` | Complete: assisted task          |
 
 Review gate: confirm field-level DTO, object scope, allowed lifecycle transitions and failure recovery for every operation. No generic CRUD assumption.
 
@@ -46,11 +50,13 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 Implementation boundary: `services/api/app/Modules/Intelligence/AssistedWorkflows`.
 Owned table definitions: ai_workflows (SL-DB-194)
 
-| Operation ID | Method/path                                        | Purpose                          |
-| ------------ | -------------------------------------------------- | -------------------------------- |
-| SL-API-584   | `GET /api/v1/intelligence/assisted-workflows`      | List scoped records              |
-| SL-API-585   | `GET /api/v1/intelligence/assisted-workflows/{id}` | Read scoped record               |
-| SL-API-586   | `POST /api/v1/intelligence/assisted-workflows`     | Create authorized record/request |
+| Operation ID | Method/path                                                 | Purpose                          |
+| ------------ | ----------------------------------------------------------- | -------------------------------- |
+| SL-API-584   | `GET /api/v1/intelligence/assisted-workflows`               | List scoped records              |
+| SL-API-585   | `GET /api/v1/intelligence/assisted-workflows/{id}`          | Read scoped record               |
+| SL-API-586   | `POST /api/v1/intelligence/assisted-workflows`              | Create authorized record/request |
+| SL-API-1018  | `POST /api/v1/intelligence/assisted-workflows/{id}/approve` | Approve: assisted workflow       |
+| SL-API-1019  | `POST /api/v1/intelligence/assisted-workflows/{id}/retire`  | Retire: assisted workflow        |
 
 Review gate: confirm field-level DTO, object scope, allowed lifecycle transitions and failure recovery for every operation. No generic CRUD assumption.
 
@@ -59,11 +65,13 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 Implementation boundary: `services/api/app/Modules/Intelligence/KnowledgeAccess`.
 Owned table definitions: knowledge_sources (SL-DB-195)
 
-| Operation ID | Method/path                                      | Purpose                          |
-| ------------ | ------------------------------------------------ | -------------------------------- |
-| SL-API-587   | `GET /api/v1/intelligence/knowledge-access`      | List scoped records              |
-| SL-API-588   | `GET /api/v1/intelligence/knowledge-access/{id}` | Read scoped record               |
-| SL-API-589   | `POST /api/v1/intelligence/knowledge-access`     | Create authorized record/request |
+| Operation ID | Method/path                                               | Purpose                          |
+| ------------ | --------------------------------------------------------- | -------------------------------- |
+| SL-API-587   | `GET /api/v1/intelligence/knowledge-access`               | List scoped records              |
+| SL-API-588   | `GET /api/v1/intelligence/knowledge-access/{id}`          | Read scoped record               |
+| SL-API-589   | `POST /api/v1/intelligence/knowledge-access`              | Create authorized record/request |
+| SL-API-1020  | `POST /api/v1/intelligence/knowledge-access/{id}/approve` | Approve: knowledge source        |
+| SL-API-1021  | `POST /api/v1/intelligence/knowledge-access/{id}/retire`  | Retire: knowledge source         |
 
 Review gate: confirm field-level DTO, object scope, allowed lifecycle transitions and failure recovery for every operation. No generic CRUD assumption.
 

@@ -17,6 +17,7 @@ enum NotificationTemplate: string
     case AppointmentConfirmed = 'appointment.confirmed';
     case AppointmentRescheduled = 'appointment.rescheduled';
     case AppointmentCancelled = 'appointment.cancelled';
+    case MessageReceived = 'message.received';
 
     public function category(): NotificationCategory
     {
@@ -24,6 +25,7 @@ enum NotificationTemplate: string
             // Access to records is a security matter, so these can never be turned off.
             self::ConsentRequested, self::ConsentGranted, self::ConsentDenied => NotificationCategory::Security,
             self::AppointmentBooked, self::AppointmentConfirmed, self::AppointmentRescheduled, self::AppointmentCancelled => NotificationCategory::Appointments,
+            self::MessageReceived => NotificationCategory::Care,
         };
     }
 
@@ -37,6 +39,7 @@ enum NotificationTemplate: string
             self::AppointmentConfirmed => 'Appointment confirmed',
             self::AppointmentRescheduled => 'Appointment time changed',
             self::AppointmentCancelled => 'Appointment cancelled',
+            self::MessageReceived => 'New message',
         };
     }
 
@@ -50,6 +53,7 @@ enum NotificationTemplate: string
             self::AppointmentConfirmed => 'A provider confirmed your appointment.',
             self::AppointmentRescheduled => 'A provider moved your appointment to another time.',
             self::AppointmentCancelled => 'A provider cancelled your appointment.',
+            self::MessageReceived => 'Someone wrote to you. Messages are not for emergencies.',
         };
     }
 }

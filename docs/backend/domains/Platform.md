@@ -162,6 +162,7 @@ Its operations are built in `Platform/Memberships`. See [MO-03](../../architectu
 | SL-API-766   | `POST /api/v1/memberships/invitations`             | Invite a member by email |
 | SL-API-767   | `POST /api/v1/memberships/invitations/accept`      | Accept an invitation     |
 | SL-API-768   | `POST /api/v1/memberships/invitations/{id}/revoke` | Cancel an invitation     |
+| SL-API-838   | `GET /api/v1/memberships/invitations/received`     | List or read received    |
 
 Review gate: confirm field-level DTO, object scope, allowed lifecycle transitions and failure recovery for every operation. No generic CRUD assumption.
 
@@ -187,10 +188,12 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 Implementation boundary: `services/api/app/Modules/Platform/Locations`.
 Owned table definitions: locations (SL-DB-017)
 
-| Operation ID | Method/path                           | Purpose             |
-| ------------ | ------------------------------------- | ------------------- |
-| SL-API-037   | `GET /api/v1/platform/locations`      | List scoped records |
-| SL-API-038   | `GET /api/v1/platform/locations/{id}` | Read scoped record  |
+| Operation ID | Method/path                             | Purpose             |
+| ------------ | --------------------------------------- | ------------------- |
+| SL-API-037   | `GET /api/v1/platform/locations`        | List scoped records |
+| SL-API-038   | `GET /api/v1/platform/locations/{id}`   | Read scoped record  |
+| SL-API-839   | `POST /api/v1/platform/locations`       | Create a location   |
+| SL-API-840   | `PATCH /api/v1/platform/locations/{id}` | Change a location   |
 
 Review gate: confirm field-level DTO, object scope, allowed lifecycle transitions and failure recovery for every operation. No generic CRUD assumption.
 
@@ -213,10 +216,12 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 Implementation boundary: `services/api/app/Modules/Platform/MasterData`.
 Owned table definitions: master_data_entries (SL-DB-019), administrative_areas (SL-DB-252)
 
-| Operation ID | Method/path                             | Purpose             |
-| ------------ | --------------------------------------- | ------------------- |
-| SL-API-043   | `GET /api/v1/platform/master-data`      | List scoped records |
-| SL-API-044   | `GET /api/v1/platform/master-data/{id}` | Read scoped record  |
+| Operation ID | Method/path                               | Purpose                    |
+| ------------ | ----------------------------------------- | -------------------------- |
+| SL-API-043   | `GET /api/v1/platform/master-data`        | List scoped records        |
+| SL-API-044   | `GET /api/v1/platform/master-data/{id}`   | Read scoped record         |
+| SL-API-841   | `POST /api/v1/platform/master-data`       | Create a master data entry |
+| SL-API-842   | `PATCH /api/v1/platform/master-data/{id}` | Change a master data entry |
 
 Review gate: confirm field-level DTO, object scope, allowed lifecycle transitions and failure recovery for every operation. No generic CRUD assumption.
 

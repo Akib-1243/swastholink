@@ -52,10 +52,15 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 Implementation boundary: `services/api/app/Modules/PersonalHealth/HealthMonitoring`.
 Owned table definitions: health_monitoring_plans (SL-DB-036), health_measurements (SL-DB-259)
 
-| Operation ID | Method/path                                          | Purpose             |
-| ------------ | ---------------------------------------------------- | ------------------- |
-| SL-API-116   | `GET /api/v1/personal-health/health-monitoring`      | List scoped records |
-| SL-API-117   | `GET /api/v1/personal-health/health-monitoring/{id}` | Read scoped record  |
+| Operation ID | Method/path                                                        | Purpose                  |
+| ------------ | ------------------------------------------------------------------ | ------------------------ |
+| SL-API-116   | `GET /api/v1/personal-health/health-monitoring`                    | List scoped records      |
+| SL-API-117   | `GET /api/v1/personal-health/health-monitoring/{id}`               | Read scoped record       |
+| SL-API-845   | `POST /api/v1/personal-health/health-monitoring`                   | Create a monitoring plan |
+| SL-API-846   | `POST /api/v1/personal-health/health-monitoring/{id}/pause`        | Pause: monitoring plan   |
+| SL-API-847   | `POST /api/v1/personal-health/health-monitoring/{id}/resume`       | Resume: monitoring plan  |
+| SL-API-848   | `POST /api/v1/personal-health/health-monitoring/{id}/end`          | End: monitoring plan     |
+| SL-API-849   | `POST /api/v1/personal-health/health-monitoring/{id}/measurements` | Create measurements      |
 
 Review gate: confirm field-level DTO, object scope, allowed lifecycle transitions and failure recovery for every operation. No generic CRUD assumption.
 
@@ -64,10 +69,14 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 Implementation boundary: `services/api/app/Modules/PersonalHealth/PreventiveHealth`.
 Owned table definitions: preventive_health_plans (SL-DB-037)
 
-| Operation ID | Method/path                                          | Purpose             |
-| ------------ | ---------------------------------------------------- | ------------------- |
-| SL-API-118   | `GET /api/v1/personal-health/preventive-health`      | List scoped records |
-| SL-API-119   | `GET /api/v1/personal-health/preventive-health/{id}` | Read scoped record  |
+| Operation ID | Method/path                                                    | Purpose                          |
+| ------------ | -------------------------------------------------------------- | -------------------------------- |
+| SL-API-118   | `GET /api/v1/personal-health/preventive-health`                | List scoped records              |
+| SL-API-119   | `GET /api/v1/personal-health/preventive-health/{id}`           | Read scoped record               |
+| SL-API-850   | `POST /api/v1/personal-health/preventive-health`               | Create a preventive health plan  |
+| SL-API-851   | `POST /api/v1/personal-health/preventive-health/{id}/complete` | Complete: preventive health plan |
+| SL-API-852   | `POST /api/v1/personal-health/preventive-health/{id}/decline`  | Decline: preventive health plan  |
+| SL-API-853   | `POST /api/v1/personal-health/preventive-health/{id}/cancel`   | Cancel: preventive health plan   |
 
 Review gate: confirm field-level DTO, object scope, allowed lifecycle transitions and failure recovery for every operation. No generic CRUD assumption.
 
@@ -76,10 +85,13 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 Implementation boundary: `services/api/app/Modules/PersonalHealth/MaternalHealth`.
 Owned table definitions: maternal_health_episodes (SL-DB-038)
 
-| Operation ID | Method/path                                        | Purpose             |
-| ------------ | -------------------------------------------------- | ------------------- |
-| SL-API-120   | `GET /api/v1/personal-health/maternal-health`      | List scoped records |
-| SL-API-121   | `GET /api/v1/personal-health/maternal-health/{id}` | Read scoped record  |
+| Operation ID | Method/path                                                  | Purpose                           |
+| ------------ | ------------------------------------------------------------ | --------------------------------- |
+| SL-API-120   | `GET /api/v1/personal-health/maternal-health`                | List scoped records               |
+| SL-API-121   | `GET /api/v1/personal-health/maternal-health/{id}`           | Read scoped record                |
+| SL-API-854   | `POST /api/v1/personal-health/maternal-health`               | Create a maternal health episode  |
+| SL-API-855   | `POST /api/v1/personal-health/maternal-health/{id}/complete` | Complete: maternal health episode |
+| SL-API-856   | `POST /api/v1/personal-health/maternal-health/{id}/end`      | End: maternal health episode      |
 
 Review gate: confirm field-level DTO, object scope, allowed lifecycle transitions and failure recovery for every operation. No generic CRUD assumption.
 

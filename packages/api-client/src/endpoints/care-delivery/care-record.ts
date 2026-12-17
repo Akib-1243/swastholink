@@ -28,6 +28,12 @@ export function createCareRecordEndpoints<
 /** Work on a prescription can also be listed by prescription. */
 export type PrescriptionFilters = CareFilters & { prescriptionId?: string }
 
+/** Work on a diagnostic order can also be listed by order or by one of its tests. */
+export type DiagnosticWorkFilters = CareFilters & {
+  orderId?: string
+  orderItemId?: string
+}
+
 /** One status change, for example `complete`. `version` is the one last read. */
 export function createCareStep<TRow>(transport: Transport, basePath: string) {
   return (

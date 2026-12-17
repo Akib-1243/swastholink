@@ -1,7 +1,7 @@
 {
   "domain": "Platform",
   "module": "Locations",
-  "publicApiStatus": "served",
+  "publicApiStatus": "partial",
   "existingPhpFiles": [
     "Controllers/LocationController.php",
     "Models/Location.php",

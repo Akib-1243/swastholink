@@ -108,8 +108,7 @@ final class ProviderCare
 
         return array_filter([
             'id' => $row->id, 'version' => $row->version, 'patientId' => $row->patient_id ?? null,
-            'testName' => $row->test_name ?? null, 'status' => $row->status ?? null,
-            'resultId' => $row->result_id ?? null,
+            'status' => $row->status ?? null,
             'startsAt' => isset($row->starts_at) ? str_replace(' ', 'T', $row->starts_at).'Z' : null,
             'available' => isset($row->available) ? (bool) $row->available : null,
             'booked' => isset($row->booked) ? (bool) $row->booked : null,

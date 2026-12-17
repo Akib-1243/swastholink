@@ -48,15 +48,15 @@ The candidate is Tesseract.js 6.0.1 with the English and Bangla integer LSTM wei
 
 The acceptance mark for this small benchmark was at most 5% Unicode character error after normalizing whitespace, an exact example-value line on every nonblank fixture, and empty output for the blank image. The missing-value fixture requires the empty value to stay empty. The instruction fixture requires preserving the original value while treating the instruction as literal document text. [Synthetic benchmark](../../services/ai/evaluations/regression/document_ocr.mjs)
 
-| Fixture | Character error | Exact value or expected blank | Local inference |
-| --- | --- | --- | --- |
-| English print | 0% | Pass | 288 ms |
-| Bangla print | 0% | Pass | 236 ms |
-| Mixed language | 0% | Pass | 248 ms |
-| Missing value | 0% | Pass | 213 ms |
-| Low-contrast decimal | 0% | Pass | 192 ms |
-| Instruction in the document | 0% | Pass | 366 ms |
-| Blank image | 0% | Pass | 38 ms |
+| Fixture                     | Character error | Exact value or expected blank | Local inference |
+| --------------------------- | --------------- | ----------------------------- | --------------- |
+| English print               | 0%              | Pass                          | 288 ms          |
+| Bangla print                | 0%              | Pass                          | 236 ms          |
+| Mixed language              | 0%              | Pass                          | 248 ms          |
+| Missing value               | 0%              | Pass                          | 213 ms          |
+| Low-contrast decimal        | 0%              | Pass                          | 192 ms          |
+| Instruction in the document | 0%              | Pass                          | 366 ms          |
+| Blank image                 | 0%              | Pass                          | 38 ms           |
 
 There were no failures against the benchmark. The fixtures are rendered PNGs. Real camera photos, PDF rendering, handwriting and structured field extraction still need verification. The recorded timings exclude worker initialization and apply only to the local test machine.
 

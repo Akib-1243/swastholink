@@ -104,17 +104,17 @@ abstract class CareRecordController
         return $user;
     }
 
-    private function logRead(Request $request, CareRecord $record): void
+    protected function logRead(Request $request, CareRecord $record): void
     {
         $this->audit->record($request, 'clinical.care.read', 'care_operation', $record->id, workspaceId: $record->workspaceId());
     }
 
-    private function logWrite(Request $request, CareRecord $record): void
+    protected function logWrite(Request $request, CareRecord $record): void
     {
         $this->audit->record($request, 'clinical.care.write', 'care_operation', $record->id, workspaceId: $record->workspaceId());
     }
 
-    private function respond(Request $request, CareRecord $record, int $status = 200): JsonResponse
+    protected function respond(Request $request, CareRecord $record, int $status = 200): JsonResponse
     {
         $resource = $this->resource();
 

@@ -1,10 +1,11 @@
 {
   "domain": "SharedServices",
   "module": "Communication",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateCommunicationPreference.php",
     "Controllers/CommunicationPreferenceController.php",
+    "Enums/CommunicationChannel.php",
     "Models/CommunicationPreference.php",
     "Policies/CommunicationPreferencePolicy.php",
     "Queries/CommunicationPreferenceQuery.php",

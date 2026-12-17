@@ -9,6 +9,8 @@ use App\Modules\MedicationManagement\MedicationCatalog\Models\MedicationCatalog;
 use App\Modules\MedicationManagement\MedicationDispensing\Enums\MedicationDispenseStatus;
 use App\Modules\MedicationManagement\Prescriptions\Models\PrescriptionItem;
 use App\Modules\Platform\Identity\Models\User;
+use App\Modules\SupplyChain\Batches\Models\ProductBatch;
+use App\Modules\SupplyChain\Inventory\Models\StockMovement;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
@@ -20,6 +22,8 @@ use Illuminate\Support\Carbon;
  * @property string $workspace_id
  * @property int $dispensed_by
  * @property string $medication_id
+ * @property string|null $stock_movement_id
+ * @property string|null $batch_id
  * @property string $quantity
  * @property string $unit
  * @property Carbon $dispensed_at
@@ -28,10 +32,12 @@ use Illuminate\Support\Carbon;
  * @property-read PrescriptionItem|null $item
  * @property-read MedicationCatalog $medication
  * @property-read User|null $dispenser
+ * @property-read StockMovement|null $stockMovement
+ * @property-read ProductBatch|null $batch
  */
 final class MedicationDispense extends CareRecord
 {
-    protected $fillable = ['prescription_item_id', 'patient_id', 'workspace_id', 'dispensed_by', 'medication_id', 'quantity', 'unit', 'dispensed_at', 'status', 'idempotency_key'];
+    protected $fillable = ['prescription_item_id', 'patient_id', 'workspace_id', 'dispensed_by', 'medication_id', 'stock_movement_id', 'batch_id', 'quantity', 'unit', 'dispensed_at', 'status', 'idempotency_key'];
 
     protected $attributes = ['status' => 'completed', 'version' => 1];
 
@@ -65,6 +71,22 @@ final class MedicationDispense extends CareRecord
     public function dispenser(): BelongsTo
     {
         return $this->belongsTo(User::class, 'dispensed_by');
+    }
+
+    /**
+     * @return BelongsTo<StockMovement, $this>
+     */
+    public function stockMovement(): BelongsTo
+    {
+        return $this->belongsTo(StockMovement::class);
+    }
+
+    /**
+     * @return BelongsTo<ProductBatch, $this>
+     */
+    public function batch(): BelongsTo
+    {
+        return $this->belongsTo(ProductBatch::class, 'batch_id');
     }
 
     public function patientId(): string

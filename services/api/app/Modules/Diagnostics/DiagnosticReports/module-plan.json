@@ -1,7 +1,7 @@
 {
   "domain": "Diagnostics",
   "module": "DiagnosticReports",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "partial",
   "existingPhpFiles": [
     "Actions/CreateDiagnosticReport.php",
     "Controllers/DiagnosticReportController.php",

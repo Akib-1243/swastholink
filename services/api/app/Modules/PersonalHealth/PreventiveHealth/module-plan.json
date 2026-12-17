@@ -1,12 +1,16 @@
 {
   "domain": "PersonalHealth",
   "module": "PreventiveHealth",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
+    "Actions/CreatePreventiveHealthPlan.php",
     "Controllers/PreventiveHealthPlanController.php",
+    "Enums/PreventivePlanStatus.php",
     "Models/PreventiveHealthPlan.php",
     "Policies/PreventiveHealthPlanPolicy.php",
     "Queries/PreventiveHealthPlanQuery.php",
+    "Requests/CompletePreventiveHealthPlanRequest.php",
+    "Requests/StorePreventiveHealthPlanRequest.php",
     "Resources/PreventiveHealthPlanResource.php"
   ],
   "requiredBeforeActivation": [

@@ -1,17 +1,14 @@
 import { Container } from "@swastholink/ui/components/container"
-import { PageHeader } from "@swastholink/ui/components/page-header"
-import type { Metadata } from "next"
+import { routes } from "@/config/routes"
+import { DirectoryDetails } from "@/features/public-directory"
 
-export const metadata: Metadata = { title: "Packages detail" }
-
-export default function PackageDetailPage() {
+export default async function Page({ params }: {
+  readonly params: Promise<{ slug: string }>
+}) {
+  const { slug } = await params
   return (
     <Container size="lg" className="space-y-6 py-8">
-      <PageHeader
-        title="Packages detail"
-        description="Discovery — Packages detail."
-      />
-      {/* Future implementation (SL-PG-WEB-017): <PackageDetailContent /> */}
+      <DirectoryDetails category="packages" slug={slug} href={routes.discovery.packages} />
     </Container>
   )
 }

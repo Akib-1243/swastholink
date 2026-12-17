@@ -1,11 +1,13 @@
 {
   "domain": "SupplyChain",
   "module": "ProductCatalog",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateProduct.php",
     "Actions/UpdateProduct.php",
     "Controllers/ProductController.php",
+    "Enums/ProductCategory.php",
+    "Enums/ProductStatus.php",
     "Models/Product.php",
     "Policies/ProductPolicy.php",
     "Queries/ProductQuery.php",

@@ -2,5 +2,20 @@
 
 declare(strict_types=1);
 
-// PLANNED: SupplyChain/ProductCatalog/Policies/ProductPolicy. No executable implementation; contract, access rules and schema require review.
-// API: SL-API-502, SL-API-503, SL-API-504, SL-API-505
+namespace App\Modules\SupplyChain\ProductCatalog\Policies;
+
+use App\Modules\Platform\Authorization\Services\CapabilityResolver;
+use App\Modules\Platform\Identity\Models\User;
+
+final class ProductPolicy
+{
+    public function __construct(private CapabilityResolver $capabilities) {}
+
+    /** The manager of the workspace, or the maintainers of the shared list when there is no workspace. */
+    public function manage(User $actor, ?string $workspaceId): bool
+    {
+        return $workspaceId === null
+            ? $this->capabilities->hasPlatformCapability($actor, 'catalog.manage')
+            : $this->capabilities->hasWorkspaceCapability($actor, $workspaceId, 'workspace.manage');
+    }
+}

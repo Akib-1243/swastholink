@@ -1,13 +1,16 @@
 {
   "domain": "Diagnostics",
   "module": "Imaging",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateImagingStudy.php",
     "Controllers/ImagingStudyController.php",
+    "Enums/ImagingModality.php",
+    "Enums/ImagingStudyStatus.php",
     "Models/ImagingStudy.php",
     "Policies/ImagingStudyPolicy.php",
     "Queries/ImagingStudyQuery.php",
+    "Requests/MakeStudyAvailableRequest.php",
     "Requests/StoreImagingStudyRequest.php",
     "Resources/ImagingStudyResource.php"
   ],

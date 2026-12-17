@@ -23,6 +23,8 @@ final class MedicationDispenseResource extends CareRecordResource
             'medicationName' => $dispense->medication->label(),
             'quantity' => (float) $dispense->quantity,
             'unit' => $dispense->unit,
+            'batchId' => $dispense->batch_id,
+            'lotNumber' => $dispense->batch?->lot_number,
             'dispensedAt' => $dispense->dispensed_at->toIso8601ZuluString(),
             'professionalId' => $dispense->dispenser?->professional?->id,
         ];

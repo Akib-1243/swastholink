@@ -1,18 +1,29 @@
 {
   "domain": "SupplyChain",
   "module": "Inventory",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
+    "Actions/ApproveStockCount.php",
+    "Actions/CreateStockCount.php",
     "Actions/CreateStockMovement.php",
+    "Controllers/StockCountController.php",
     "Controllers/StockMovementController.php",
+    "Enums/StockCountStatus.php",
+    "Enums/StockMovementType.php",
     "Models/StockBalance.php",
     "Models/StockCount.php",
     "Models/StockCountItem.php",
     "Models/StockMovement.php",
     "Policies/StockMovementPolicy.php",
+    "Queries/StockBalanceQuery.php",
+    "Queries/StockCountQuery.php",
     "Queries/StockMovementQuery.php",
+    "Requests/StoreStockCountRequest.php",
     "Requests/StoreStockMovementRequest.php",
-    "Resources/StockMovementResource.php"
+    "Resources/StockBalanceResource.php",
+    "Resources/StockCountResource.php",
+    "Resources/StockMovementResource.php",
+    "Services/StockLedger.php"
   ],
   "requiredBeforeActivation": [
     "review implementation and migrations",

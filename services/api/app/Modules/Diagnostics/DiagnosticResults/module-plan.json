@@ -22,7 +22,8 @@
     "Requests/VerifyDiagnosticResultRequest.php",
     "Resources/DiagnosticReportResource.php",
     "Resources/DiagnosticResultResource.php",
-    "Services/DiagnosticResultIntegrityService.php"
+    "Services/DiagnosticResultIntegrityService.php",
+    "Services/ReportedValues.php"
   ],
   "requiredBeforeActivation": [
     "review implementation and migrations",

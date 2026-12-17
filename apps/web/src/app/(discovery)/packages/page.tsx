@@ -1,14 +1,20 @@
 import { Container } from "@swastholink/ui/components/container"
 import { PageHeader } from "@swastholink/ui/components/page-header"
 import type { Metadata } from "next"
+import { routes } from "@/config/routes"
+import { DirectoryList } from "@/features/public-directory"
 
-export const metadata: Metadata = { title: "Packages" }
+export const metadata: Metadata = { title: "Healthcare packages" }
 
-export default function PackagesPage() {
+export default async function Page({ searchParams }: {
+  readonly searchParams: Promise<{ page?: string | string[]; q?: string | string[] }>
+  
+}) {
+  
   return (
     <Container size="xl" className="space-y-6 py-8">
-      <PageHeader title="Packages" description="Discovery — Packages." />
-      {/* Future implementation (SL-PG-WEB-016): <PackagesContent /> */}
+      <PageHeader title="Healthcare packages" />
+      <DirectoryList category="packages" query={await searchParams} href={routes.discovery.packages} />
     </Container>
   )
 }

@@ -1,14 +1,16 @@
 {
   "domain": "Governance",
   "module": "ClinicalSafety",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateClinicalSafetyCase.php",
     "Controllers/ClinicalSafetyCaseController.php",
+    "Enums/ClinicalSafetyCaseStatus.php",
     "Models/ClinicalSafetyCase.php",
     "Policies/ClinicalSafetyCasePolicy.php",
     "Queries/ClinicalSafetyCaseQuery.php",
     "Requests/StoreClinicalSafetyCaseRequest.php",
+    "Requests/SubmitClinicalSafetyCaseRequest.php",
     "Resources/ClinicalSafetyCaseResource.php"
   ],
   "requiredBeforeActivation": [

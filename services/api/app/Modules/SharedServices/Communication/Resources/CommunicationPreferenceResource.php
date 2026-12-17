@@ -2,5 +2,28 @@
 
 declare(strict_types=1);
 
-// PLANNED: SharedServices/Communication/Resources/CommunicationPreferenceResource. No executable implementation; contract, access rules and schema require review.
-// API: SL-API-701, SL-API-702, SL-API-703
+namespace App\Modules\SharedServices\Communication\Resources;
+
+use App\Modules\SharedServices\Communication\Models\CommunicationPreference;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+final class CommunicationPreferenceResource extends JsonResource
+{
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(Request $request): array
+    {
+        /** @var CommunicationPreference $preference */
+        $preference = $this->resource;
+
+        return [
+            'id' => $preference->id,
+            'category' => $preference->category->value,
+            'channel' => $preference->channel->value,
+            'enabled' => $preference->enabled,
+            'updatedAt' => $preference->updated_at?->toIso8601ZuluString(),
+        ];
+    }
+}

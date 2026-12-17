@@ -182,7 +182,9 @@ test("native candidate has fixed app mounts and no legacy deployment files", asy
   assert.match(rootCompose, /dockerfile:\s*services\/api\/Dockerfile/)
   assert.match(rootCompose, /dockerfile:\s*services\/ai\/Dockerfile/)
   assert.doesNotMatch(rootCompose, /\bapps\//)
-  const portLines = [...rootCompose.matchAll(/^\s*-\s*["']?([^"'\r\n]+)["']?/gm)].map((m) => m[1])
+  const portLines = [
+    ...rootCompose.matchAll(/^\s*-\s*["']?([^"'\r\n]+)["']?/gm),
+  ].map((m) => m[1])
   assert.ok(portLines.length >= 4)
   for (const mapping of portLines) {
     if (/^\d|^0\.0\.0\.0:|^127\.0\.0\.1:/.test(mapping)) {

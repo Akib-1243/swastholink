@@ -1,17 +1,14 @@
 import { Container } from "@swastholink/ui/components/container"
-import { PageHeader } from "@swastholink/ui/components/page-header"
-import type { Metadata } from "next"
+import { slugRoute } from "@/config/routes"
+import { DirectoryDetails } from "@/features/public-directory"
 
-export const metadata: Metadata = { title: "Professional Profile" }
-
-export default function ProfessionalProfilePage() {
+export default async function Page({ params }: {
+  readonly params: Promise<{ slug: string; profession: string }>
+}) {
+  const { slug, profession } = await params
   return (
     <Container size="lg" className="space-y-6 py-8">
-      <PageHeader
-        title="Professional Profile"
-        description="Discovery — Professional Profile."
-      />
-      {/* Future implementation (SL-PG-WEB-022): <ProfessionalProfileContent /> */}
+      <DirectoryDetails category="professionals" slug={slug} href={slugRoute.professionDirectory(profession)} filter={profession} />
     </Container>
   )
 }

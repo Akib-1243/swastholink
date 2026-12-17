@@ -1,12 +1,16 @@
 {
   "domain": "PersonalHealth",
   "module": "MaternalHealth",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
+    "Actions/CreateMaternalHealthEpisode.php",
     "Controllers/MaternalHealthEpisodeController.php",
+    "Enums/MaternalEpisodeStatus.php",
     "Models/MaternalHealthEpisode.php",
     "Policies/MaternalHealthEpisodePolicy.php",
     "Queries/MaternalHealthEpisodeQuery.php",
+    "Requests/EndMaternalHealthEpisodeRequest.php",
+    "Requests/StoreMaternalHealthEpisodeRequest.php",
     "Resources/MaternalHealthEpisodeResource.php"
   ],
   "requiredBeforeActivation": [

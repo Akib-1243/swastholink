@@ -21,6 +21,9 @@ final class StoreMedicationDispenseRequest extends CareRecordRequest
             'unit' => ['required_without:prescriptionItemId', 'prohibits:prescriptionItemId', 'string', 'max:32'],
             'dispensedAt' => ['sometimes', 'required', ...Timestamp::RULES, 'after:-30 days', 'before_or_equal:+5 minutes'],
             'refillRequestId' => ['sometimes', 'nullable', 'uuid'],
+            // Takes the medicine from stock. Without them the stock does not change.
+            'warehouseId' => ['required_with:batchId', 'nullable', 'uuid'],
+            'batchId' => ['required_with:warehouseId', 'nullable', 'uuid'],
             // Made by the caller. Sending it again returns the same dispense, so a retry never hands out twice.
             'idempotencyKey' => ['required', 'uuid'],
         ];

@@ -1,11 +1,13 @@
 {
   "domain": "SupplyChain",
   "module": "Warehouses",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateWarehouse.php",
     "Actions/UpdateWarehouse.php",
     "Controllers/WarehouseController.php",
+    "Enums/WarehouseStatus.php",
+    "Enums/WarehouseType.php",
     "Models/Warehouse.php",
     "Policies/WarehousePolicy.php",
     "Queries/WarehouseQuery.php",

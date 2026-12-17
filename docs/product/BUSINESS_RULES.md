@@ -134,20 +134,20 @@ One canonical identity; participation is not role; membership is not consent. Ev
 
 ### Diagnostics
 
-| Table                        | Module               | Schema constraint to enforce                                                                   |
-| ---------------------------- | -------------------- | ---------------------------------------------------------------------------------------------- |
-| test_catalog                 | TestCatalog          | unique code and slug.                                                                          |
-| diagnostic_orders            | DiagnosticOrders     | unique record_id; patient scope through record.                                                |
-| diagnostic_order_items       | DiagnosticOrders     | index order_id; repeat tests allowed with separate item IDs.                                   |
-| diagnostic_reports           | DiagnosticResults    | A final report does not change; a correction adds a revision.                                  |
-| diagnostic_result_items      | DiagnosticResults    | unique report_id,observation_id; same patient/workspace across links.                          |
-| test_offerings               | TestCatalog          | Unique (workspace_id, test_id, facility_id), empty values count as equal.                      |
-| laboratory_work_items        | Laboratory           | Common rules only; see the database schema.                                                    |
-| imaging_studies              | Imaging              | Stores a link to the study and its files. It is not a DICOM server.                            |
-| specimens                    | SpecimenManagement   | Unique (workspace_id, accession_number); received_at >= collected_at.                          |
-| diagnostic_processing_events | DiagnosticProcessing | Append only: the database refuses changes and deletion.                                        |
-| diagnostic_quality_reviews   | DiagnosticQuality    | Common rules only; see the database schema.                                                    |
-| result_acknowledgements      | DiagnosticResults    | A critical result stays open until a clinician confirms it. The limits need clinical approval. |
+| Table                        | Module               | Schema constraint to enforce                                                                                       |
+| ---------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| test_catalog                 | TestCatalog          | unique code and slug.                                                                                              |
+| diagnostic_orders            | DiagnosticOrders     | unique record_id; patient scope through record.                                                                    |
+| diagnostic_order_items       | DiagnosticOrders     | Unique (order_id, position); repeat tests allowed with separate item IDs; never changed after the order is placed. |
+| diagnostic_reports           | DiagnosticResults    | A final report does not change; a correction adds a revision.                                                      |
+| diagnostic_result_items      | DiagnosticResults    | unique report_id,observation_id; same patient/workspace across links.                                              |
+| test_offerings               | TestCatalog          | Unique (workspace_id, test_id, facility_id), empty values count as equal.                                          |
+| laboratory_work_items        | Laboratory           | One open item for each ordered test; a test does not start before its sample is received.                          |
+| imaging_studies              | Imaging              | Stores a link to the study and its files. It is not a DICOM server.                                                |
+| specimens                    | SpecimenManagement   | Unique (workspace_id, accession_number); received_at >= collected_at.                                              |
+| diagnostic_processing_events | DiagnosticProcessing | Append only: the database refuses changes and deletion.                                                            |
+| diagnostic_quality_reviews   | DiagnosticQuality    | The reviewer is not the author of the report.                                                                      |
+| result_acknowledgements      | DiagnosticResults    | A critical result stays open until a clinician confirms it. The limits need clinical approval.                     |
 
 ### MedicationManagement
 

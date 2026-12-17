@@ -1,5 +1,69 @@
 # Product implementation and release status
 
+## Communication and clinical safety APIs, 17 December 2026
+
+Four modules are served with typed client calls: communication preferences, messaging, support with contact messages, and clinical safety (26 operations). With them every wave 2 module that has a contract is served. The rules are in the [contracts](../api/API_CONTRACTS.md#communication-messages-and-support). Administrators get the new capability `support.manage`.
+
+**No tests were added to the repository for these operations; the owner set them aside.** A temporary script, not kept, called every new route as allowed and refused users on SQLite and on a disposable PostgreSQL 17 database. The migration was applied, rolled back and applied again there. No shared or hosted database was changed.
+
+Not built or not checked: lasting tests, pages, a browser check, the restricted database role, and email or SMS. The limit on public contact messages counts by network address; whether the hosted rewrite gives each visitor their own address was not checked, so visitors could share one limit. Nobody is notified of a support answer, and nothing deletes old contact messages.
+
+## Personal health APIs, 17 December 2026
+
+Three modules of `PersonalHealth` are served with typed client calls: monitoring at home, preventive care and pregnancy care (18 operations). The rules are in the [contracts](../api/API_CONTRACTS.md#personal-health).
+
+**No tests were added to the repository for these operations; the owner set them aside.** A temporary script, not kept, called every new route as allowed and refused users on SQLite and on a disposable PostgreSQL 17 database. The migration was applied, rolled back and applied again there. No shared or hosted database was changed.
+
+Not built or not checked: lasting tests, pages, a browser check, the restricted database role, and review by a doctor. Nobody is alerted about a dangerous reading or reminded of a due date, and a wrong reading cannot be removed.
+
+## Stock APIs, 17 December 2026
+
+Four modules of `SupplyChain` are served with typed client calls: products, warehouses, batches and inventory with stock counts (21 operations). Dispensing can now take medicine from a batch, and puts it back when the entry was wrong. The rules are in the [contracts](../api/API_CONTRACTS.md#stock).
+
+**No tests were added to the repository for these operations; the owner set them aside.** A temporary script, not kept, called every new route as allowed and refused users on SQLite and on a disposable PostgreSQL 16 database. The migration was applied, rolled back and applied again there. No shared or hosted database was changed.
+
+Not built or not checked: lasting tests, two people taking the last item at the same moment, pages, a browser check, the restricted database role, and review by a pharmacist. Nobody is warned about low or expiring stock. Suppliers, purchasing, transfers, distribution, returns and recalls (wave 3) are not built, so nothing can recall a batch yet.
+
+## Diagnostic work APIs, 17 December 2026
+
+Six modules of `Diagnostics` are served with typed client calls: samples, laboratory work, imaging, processing events, quality reviews and finished reports (28 operations). Orders can now name tests from the catalogue and another workspace to perform them; the old short form still works. The rules are in the [contracts](../api/API_CONTRACTS.md#diagnostic-work).
+
+**No tests were added to the repository for these operations; the owner set them aside.** A temporary script, not kept, called every new route as allowed and refused users on SQLite and on a disposable PostgreSQL 16 database. The migration was applied, rolled back and applied again there. No shared or hosted database was changed.
+
+Not built or not checked: lasting tests, pages, a browser check, the restricted database role, and review of the steps by a pathologist. An order has one report for all its tests. Images are not stored. Nobody is alerted to a critical result, because `result_acknowledgements` is only designed and its limits need clinical approval. `POST .../diagnostic-reports` stays unbuilt on purpose.
+
+## Medicine APIs, 17 December 2026
+
+Six modules of `MedicationManagement` and `MedicationSupport` of `CareDelivery` are served: 22 registered operations and 16 new ones (SL-API-822 to 837) that change a status or correct a review. Prescriptions can now have structured lines; the old short form still works. The rules are in the [contracts](../api/API_CONTRACTS.md#medicines).
+
+**No tests were added to the repository for these operations; the owner set them aside.** A temporary script, not kept, called every new route as allowed and refused users on SQLite and on a disposable PostgreSQL 16 database. The migration was applied, rolled back and applied again there. No shared or hosted database was changed.
+
+Not built or not checked: lasting tests, pages, a browser check, the restricted database role, and review of the rules by a doctor and a pharmacist. The medicine list is empty until someone adds entries; there is no import. Dispensing can take the medicine from [stock](../api/API_CONTRACTS.md#stock). There is no automatic check for allergies or interactions.
+
+## Care delivery APIs, 17 December 2026
+
+Fourteen modules of `CareDelivery` are served: 42 registered operations and 33 new ones (SL-API-789 to 821) that change a status or assign a caregiver. Their rules are in the [contracts](../api/API_CONTRACTS.md#care-delivery). The portal consultation list now gets real data.
+
+**No tests were added to the repository for these operations; the owner set them aside.** A temporary script, not kept, called every new route as allowed and refused users on SQLite and on a disposable PostgreSQL 16 database. The migration was applied, rolled back and applied again there. No shared or hosted database was changed.
+
+Not built or not checked: lasting tests, other pages, a browser check, the restricted database role, and clinical review of the status steps. Notifications are not sent for care records. Four operations wait: `Telehealth` (3) needs a video provider, and the schedule `slots` route (1) needs the new schedule tables. A family member cannot be named as a caregiver until family access is decided ([#42](https://github.com/sihab-hasan/swastholink/issues/42)).
+
+## Clinical care APIs, 16 December 2026
+
+Conditions, procedures, immunizations, care plans and referrals are served: 18 registered operations and 9 new ones (SL-API-780 to 788) that change a status or correct a care plan. Their rules are in the [contracts](../api/API_CONTRACTS.md#clinical-care).
+
+**No tests were added to the repository for these operations; the owner set them aside.** A temporary script, not kept, called the routes as allowed and refused users on SQLite and on a disposable PostgreSQL 16 database. The migration was applied, rolled back and applied again there. No shared or hosted database was changed.
+
+Not built or not checked: lasting tests, pages, a browser check, the restricted database role, and clinical review of the status steps and code systems. `ClinicalDocuments` waits for the document tables ([#53](https://github.com/sihab-hasan/swastholink/issues/53)). `ClinicalDecisionSupport` waits for the AI request table and a source of recommendations.
+
+## Platform, network and privacy setup APIs, 16 December 2026
+
+49 operations in 14 modules and the invitation detail are served with typed client calls: access reviews, master data, workspace settings, locations, professions, organization types, professional scopes and practice, provider profiles, the healthcare directory, access grants, privacy preferences, data requests and retention rules. Their rules are in the [contracts](../api/API_CONTRACTS.md#platform-network-and-privacy-setup).
+
+**No tests were added to the repository for these operations; the owner set them aside.** A temporary script, not kept, called the routes as allowed and refused users (4 scenarios, 151 assertions) on SQLite and on a disposable PostgreSQL 16 database. The three migrations were applied, rolled back and applied again there. No shared or hosted database was changed.
+
+Not built or not checked: lasting tests, pages, a browser check, the restricted database role and review. Family access (059 to 062) waits for the decision in [#42](https://github.com/sihab-hasan/swastholink/issues/42). `legal_holds`, `feature_flags` and `maintenance_windows` have no registered operation and no table. Apply the migrations and runtime grants before the new API code.
+
 ## Private documents and synthetic OCR, 16 December 2026
 
 After approval, the patient document page can locate literal text in the reviewed version, including corrections. Search stays in browser memory, counts matching lines and highlights one line at a time. No query goes to a provider or server. Pending and rejected suggestions have no search controls. Portal verification passed 82 tests with one todo, lint and type checking. Remove the ReviewedText component usage to roll back the display change. No API or migration changes are required.

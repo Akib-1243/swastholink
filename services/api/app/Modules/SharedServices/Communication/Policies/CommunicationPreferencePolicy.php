@@ -2,5 +2,15 @@
 
 declare(strict_types=1);
 
-// PLANNED: SharedServices/Communication/Policies/CommunicationPreferencePolicy. No executable implementation; contract, access rules and schema require review.
-// API: SL-API-701, SL-API-702, SL-API-703
+namespace App\Modules\SharedServices\Communication\Policies;
+
+use App\Modules\SharedServices\Notifications\Enums\NotificationCategory;
+
+final class CommunicationPreferencePolicy
+{
+    /** Security messages protect the account and the records, so nobody can turn them off. */
+    public function turnOff(NotificationCategory $category): bool
+    {
+        return $category !== NotificationCategory::Security;
+    }
+}

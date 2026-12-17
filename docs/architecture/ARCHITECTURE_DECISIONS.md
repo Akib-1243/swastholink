@@ -83,6 +83,20 @@ These pairs look alike but stay separate:
 - `HealthcareOperations/TransferManagement` moves a patient inside one hospital; `MedicalResponse/MedicalTransfers` moves a patient between hospitals.
 - `HealthcareAccess/Reservations` holds a place for a few minutes, `HealthcareAccess/Bookings` books a service, and `CareDelivery/Appointments` is a visit with a professional.
 
+## Delivery order decision
+
+Approved by the project owner on 2026-12-16.
+
+| ID    | Decision                                                                                                                                                                         |
+| ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| DO-01 | Build the API and shared packages of all modules first, in the six waves of the [backend-first order](../development/FEATURE_WORKFLOW.md#backend-first-order), then the pages    |
+| DO-02 | Add the missing operations that change a status, for example accept or complete, in the wave that builds their module. The 765 registered operations grow with each one          |
+| DO-03 | Register all missing operations at once (approved on 2026-12-17): 823 become 1,055. Then write the contracts of a whole wave and have them approved before any code of that wave |
+
+This changes ADR-015 and D20 for the order of work only: a slice may now be one backend module without its pages. Contract-first work, tests, access checks and review stay as they were.
+
+The risk is that a wrong contract is found only when its page is built. So every wave ends by connecting at least one real page, and a feature is not Done until its pages work.
+
 ## Retained navigation and consultation refinements
 
 Eleven previously approved page additions are already included in the 465-page product registry; ten navigation hubs and a scoped consultation list. No new business API, domain, module, AI feature or business table. Existing API contract remains authoritative; consultation SDK aligned to `/api/v1/consultations` and documented complete action. Backend route registration, policy, DTO and integration tests remain open. No dedicated demonstration functionality in production.

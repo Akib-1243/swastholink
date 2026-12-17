@@ -67,11 +67,13 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 Implementation boundary: `services/api/app/Modules/Privacy/DataSubjectRequests`.
 Owned table definitions: data_subject_requests (SL-DB-207)
 
-| Operation ID | Method/path                                      | Purpose                          |
-| ------------ | ------------------------------------------------ | -------------------------------- |
-| SL-API-620   | `GET /api/v1/privacy/data-subject-requests`      | List scoped records              |
-| SL-API-621   | `GET /api/v1/privacy/data-subject-requests/{id}` | Read scoped record               |
-| SL-API-622   | `POST /api/v1/privacy/data-subject-requests`     | Create authorized record/request |
+| Operation ID | Method/path                                                | Purpose                          |
+| ------------ | ---------------------------------------------------------- | -------------------------------- |
+| SL-API-620   | `GET /api/v1/privacy/data-subject-requests`                | List scoped records              |
+| SL-API-621   | `GET /api/v1/privacy/data-subject-requests/{id}`           | Read scoped record               |
+| SL-API-622   | `POST /api/v1/privacy/data-subject-requests`               | Create authorized record/request |
+| SL-API-1022  | `POST /api/v1/privacy/data-subject-requests/{id}/complete` | Complete: data request           |
+| SL-API-1023  | `POST /api/v1/privacy/data-subject-requests/{id}/refuse`   | Refuse: data request             |
 
 Review gate: confirm field-level DTO, object scope, allowed lifecycle transitions and failure recovery for every operation. No generic CRUD assumption.
 
@@ -80,10 +82,11 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 Implementation boundary: `services/api/app/Modules/Privacy/DataRetention`.
 Owned table definitions: retention_rules (SL-DB-208), legal_holds (SL-DB-209)
 
-| Operation ID | Method/path                                       | Purpose             |
-| ------------ | ------------------------------------------------- | ------------------- |
-| SL-API-623   | `GET /api/v1/privacy/data-retention`              | List scoped records |
-| SL-API-624   | `GET /api/v1/privacy/data-retention/{id}`         | Read scoped record  |
-| SL-API-625   | `POST /api/v1/privacy/data-retention/{id}/review` | {id}/review         |
+| Operation ID | Method/path                                       | Purpose                 |
+| ------------ | ------------------------------------------------- | ----------------------- |
+| SL-API-623   | `GET /api/v1/privacy/data-retention`              | List scoped records     |
+| SL-API-624   | `GET /api/v1/privacy/data-retention/{id}`         | Read scoped record      |
+| SL-API-625   | `POST /api/v1/privacy/data-retention/{id}/review` | {id}/review             |
+| SL-API-1024  | `POST /api/v1/privacy/data-retention`             | Create a retention rule |
 
 Review gate: confirm field-level DTO, object scope, allowed lifecycle transitions and failure recovery for every operation. No generic CRUD assumption.

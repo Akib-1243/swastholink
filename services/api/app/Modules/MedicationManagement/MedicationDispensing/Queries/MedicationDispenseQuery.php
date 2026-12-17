@@ -32,7 +32,7 @@ final class MedicationDispenseQuery extends CareRecordQuery
 
     protected function records(): Builder
     {
-        return MedicationDispense::query()->select('medication_dispenses.*')->with(['item.prescription.record', 'medication', 'dispenser.professional'])
+        return MedicationDispense::query()->select('medication_dispenses.*')->with(['item.prescription.record', 'medication', 'batch', 'dispenser.professional'])
             ->leftJoin('prescription_items', 'prescription_items.id', '=', 'medication_dispenses.prescription_item_id')
             ->leftJoin('prescriptions', 'prescriptions.id', '=', 'prescription_items.prescription_id');
     }
