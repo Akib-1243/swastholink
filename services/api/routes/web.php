@@ -28,8 +28,10 @@ Route::prefix('api/v1')->group(function (): void {
     require __DIR__.'/modules/healthcare-access.php';
     require __DIR__.'/modules/diagnostics.php';
     require __DIR__.'/modules/privacy.php';
+    require __DIR__.'/modules/ai-governance.php';
     require __DIR__.'/modules/intelligence-documents.php';
     require __DIR__.'/modules/clinical.php';
     require __DIR__.'/modules/personal-health.php';
+    require __DIR__.'/modules/finance.php';
     require __DIR__.'/modules/interoperability.php';
 });

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\AI;
 
 use App\Modules\HealthcareNetwork\Patients\Models\Patient;
+use App\Modules\Platform\Authorization\Models\Role;
 use App\Modules\Platform\Identity\Models\User;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\Client\Request;
@@ -32,6 +33,14 @@ final class SyntheticDocumentExtractionTest extends TestCase
     {
         parent::setUp();
         $this->owner = $this->patient();
+        $admin = User::factory()->create();
+        $admin->roles()->attach(Role::where('code', 'platform_admin')->firstOrFail());
+        $task = ['task_type' => 'extraction'];
+        $this->actingAs($admin);
+        $review = $this->postJson('/api/v1/governance/ai-governance', $task + ['revision' => 0, 'decision' => 'approved'])->assertCreated()->json('id');
+        $path = '/api/v1/intelligence/ai-settings';
+        $setting = $this->postJson($path, $task)->assertCreated()->json('id');
+        $this->patchJson($path.'/'.$setting, ['version' => 1, 'enabled' => true, 'approved_review_id' => $review])->assertOk();
         $image = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACklEQVR4nGNgAAAAAgABSK+kcQAAAABJRU5ErkJggg==', true);
         config(['filesystems.documents' => 'local', 'filesystems.document_scanner' => 'synthetic-scanner',
             'intelligence.enabled' => true, 'intelligence.url' => 'http://127.0.0.1:8001',
@@ -86,6 +95,35 @@ final class SyntheticDocumentExtractionTest extends TestCase
         $this->getJson('/api/v1/documents/'.$this->document)->assertOk();
         Http::assertNothingSent();
         $this->assertDatabaseEmpty('ai_outputs');
+    }
+
+    public function test_approved_activity_requires_current_source_and_owner(): void
+    {
+        $output = $this->postJson(self::Tasks, $this->requestBody())->assertCreated()->json('id');
+        $this->getJson(self::Tasks)->assertJsonCount(0, 'items');
+        $this->postJson(self::Reviews, ['output_id' => $output, 'version' => 1, 'decision' => 'approved'])->assertOk();
+        $id = $this->getJson(self::Tasks)->assertJsonCount(1, 'items')->assertJsonPath('items.0.output_id', $output)->json('items.0.id');
+        $url = self::Tasks.'/'.$id;
+        $this->getJson($url)->assertOk()->assertJsonMissingPath('output_text_encrypted')->assertJsonPath('document_id', $this->document);
+        $this->actingAs($this->patient())->getJson($url)->assertNotFound();
+        $this->getJson(self::Tasks)->assertJsonCount(0, 'items');
+        $this->actingAs($this->owner);
+        $this->travel(25)->hours();
+        $this->getJson($url)->assertNotFound();
+        $this->travelBack();
+        DB::table('documents')->where('id', $this->document)->update(['status' => 'archived']);
+        $this->getJson($url)->assertNotFound();
+    }
+
+    public function test_suspension_blocks_extraction_and_review(): void
+    {
+        $admin = User::factory()->create();
+        $admin->roles()->attach(Role::where('code', 'platform_admin')->firstOrFail());
+        $this->actingAs($admin)->postJson('/api/v1/governance/ai-governance', ['task_type' => 'extraction', 'revision' => 1, 'decision' => 'suspended'])->assertCreated();
+        $this->actingAs($this->owner)->postJson(self::Tasks, $this->requestBody())->assertServiceUnavailable();
+        $this->getJson(self::Tasks)->assertServiceUnavailable();
+        $this->getJson(self::Reviews.'?document_id='.$this->document)->assertServiceUnavailable();
+        Http::assertNothingSent();
     }
 
     private function requestBody(): array

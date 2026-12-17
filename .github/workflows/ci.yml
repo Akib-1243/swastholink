@@ -103,7 +103,7 @@ jobs:
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: "8.5"
-          extensions: pdo_pgsql, pdo_sqlite, mbstring, dom, xml, xmlwriter, zip
+          extensions: pdo_pgsql, pdo_sqlite, mbstring, dom, xml, xmlwriter, zip, gd
           tools: composer:v2
           coverage: none
       - name: Prepare isolated application key and database port

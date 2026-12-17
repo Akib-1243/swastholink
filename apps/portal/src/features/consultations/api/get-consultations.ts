@@ -1,15 +1,30 @@
 import "server-only"
+import type { Consultation, OffsetPage } from "@swastholink/contracts"
 import { createServerApiClient } from "@/lib/api/server"
-import { parseConsultationList } from "../schemas/consultation-list"
+import { CONSULTATIONS_PER_PAGE } from "../utils/consultation-display"
 
-/** The backend must derive patient scope from the authenticated session; no client-selected patient ID. */
-export async function getConsultations(page: number) {
-  const perPage = 20
-  const client = await createServerApiClient()
-  return client.careDelivery.consultations.list(
-    { page, perPage },
-    {
-      validate: (payload) => parseConsultationList(payload, page, perPage),
-    }
-  )
+export type ConsultationsResult =
+  | { readonly status: "ok"; readonly result: OffsetPage<Consultation> }
+  | { readonly status: "error" }
+
+/**
+ * The signed-in user's own consultations. The backend derives who may see
+ * them, so no patient ID is sent from here.
+ */
+export async function getConsultations(params: {
+  page: number
+  status?: string
+}): Promise<ConsultationsResult> {
+  try {
+    const client = await createServerApiClient()
+    const result = await client.careDelivery.consultations.list<
+      OffsetPage<Consultation>
+    >({
+      page: params.page,
+      perPage: CONSULTATIONS_PER_PAGE,
+    })
+    return { status: "ok", result }
+  } catch {
+    return { status: "error" }
+  }
 }

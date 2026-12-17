@@ -2,7 +2,7 @@
 
 This is the task list for the full product v1.0: what is built, what is left and what comes next. Follow the [feature workflow](FEATURE_WORKFLOW.md) to build each item.
 
-The numbers were counted on 2026-12-16 from the page registers, the [operation registry](../api/registry/business-operations.json), `php artisan route:list` and the source files. They show what exists. Browser-tested flows and their scope are listed in the implementation status.
+The numbers were counted on 2026-12-17 from the page registers, the [operation registry](../api/registry/business-operations.json), `php artisan route:list` and the source files. They show what exists. Browser-tested flows and their scope are listed in the implementation status.
 
 ## Status words
 
@@ -21,13 +21,13 @@ Nothing is marked Done yet.
 
 | Area                                | Now | Full v1.0 | Left |
 | ----------------------------------- | --- | --------- | ---- |
-| Business API operations served      | 229 | 765       | 536  |
-| Modules with every operation served | 42  | 215       | 173  |
-| Page files that exist               | 465 | 465       | 0    |
+| Business API operations served      | 295 | 782       | 487  |
+| Modules with every operation served | 46  | 215       | 169  |
+| Page files that exist               | 466 | 466       | 0    |
 | Pages connected to real data        | 78  | 465       | 387  |
 | AI service operations enabled       | 0   | 18        | 18   |
 
-Some pages are static or only link to others, so not all 465 need real data. `Platform/Participation` and `Platform/Security` have no active operation of their own.
+Some pages are static or only link to others, so not all 466 need real data. `Platform/Participation` and `Platform/Security` have no active operation of their own. The 295 served operations count every distinct method and path Laravel registers under `/api/v1`, which matches the 294 rows of the documented account API contract plus the health check.
 
 ### Pages by app
 
@@ -35,7 +35,7 @@ Some pages are static or only link to others, so not all 465 need real data. `Pl
 | -------- | ------- | ----------- | ------------ | ----- | ----------------- | ----------- | --------- |
 | Web      | 30      | 0           | 30           | 0     | 0                 | 0           | 0         |
 | Account  | 39      | 0           | 19           | 0     | 1                 | 1           | 18        |
-| Portal   | 94      | 0           | 78           | 0     | 5                 | 0           | 11        |
+| Portal   | 95      | 0           | 79           | 0     | 5                 | 0           | 11        |
 | Provider | 199     | 0           | 139          | 0     | 8                 | 16          | 36        |
 | Admin    | 103     | 0           | 88           | 0     | 2                 | 0           | 13        |
 
@@ -57,8 +57,9 @@ Do these in order. Tick a line only when it meets the done checklist. A number s
 ### 1. Patient profile (partly)
 
 - [ ] A patient views their own profile. Built and tried in a browser; CI and review remain.
-- [ ] A patient edits their own profile. [#30](https://github.com/sihab-hasan/swastholink/issues/30)
-- [ ] A patient sees the health overview. [#31](https://github.com/sihab-hasan/swastholink/issues/31)
+- [ ] A patient edits their own profile. Built locally with version conflict handling. Browser and review gates remain. [#30](https://github.com/sihab-hasan/swastholink/issues/30)
+- [ ] A patient uploads, replaces or removes their profile photo. Built locally with consent-scoped clinician viewing.
+- [ ] A patient sees the health overview. Built locally on the dashboard and health overview pages. Browser and review gates remain. [#31](https://github.com/sihab-hasan/swastholink/issues/31)
 
 ### 2. Records, diagnoses, allergies and lab results (partly: the provider side is built)
 
@@ -72,17 +73,17 @@ Do these in order. Tick a line only when it meets the done checklist. A number s
 - [ ] A patient views their timeline. [#37](https://github.com/sihab-hasan/swastholink/issues/37)
 - [ ] A patient views their health passport. [#38](https://github.com/sihab-hasan/swastholink/issues/38)
 
-### 4. Consent and sharing (API only)
+### 4. Consent and sharing (built)
 
-- [ ] A patient sees who has access. [#39](https://github.com/sihab-hasan/swastholink/issues/39)
-- [ ] A patient grants and revokes consent. [#40](https://github.com/sihab-hasan/swastholink/issues/40)
-- [ ] A patient creates and revokes a share link, and the named provider opens it after signing in. [#41](https://github.com/sihab-hasan/swastholink/issues/41)
+- [x] A patient sees who has access. [#39](https://github.com/sihab-hasan/swastholink/issues/39)
+- [x] A patient grants and revokes consent. [#40](https://github.com/sihab-hasan/swastholink/issues/40)
+- [x] A patient creates and revokes a share link, and the named provider opens it after signing in. [#41](https://github.com/sihab-hasan/swastholink/issues/41)
 
-### 5. Family access (Not started)
+### 5. Family access (built)
 
-- [ ] Decide how the two family modules divide the work, and who may act for whom. [#42](https://github.com/sihab-hasan/swastholink/issues/42)
-- [ ] A patient adds a family member. [#46](https://github.com/sihab-hasan/swastholink/issues/46)
-- [ ] A patient revokes family access. [#47](https://github.com/sihab-hasan/swastholink/issues/47)
+- [x] Decide how the two family modules divide the work, and who may act for whom. [#42](https://github.com/sihab-hasan/swastholink/issues/42)
+- [x] A patient adds a family member. [#46](https://github.com/sihab-hasan/swastholink/issues/46)
+- [x] A patient revokes family access. [#47](https://github.com/sihab-hasan/swastholink/issues/47)
 
 ### 6. Appointments (partly: the provider side is built)
 
@@ -91,19 +92,27 @@ Do these in order. Tick a line only when it meets the done checklist. A number s
 - [ ] A provider books, confirms, cancels or reschedules. Built and tried in a browser; review remains. [#36](https://github.com/sihab-hasan/swastholink/issues/36)
 - [ ] A patient views, cancels or reschedules. [#44](https://github.com/sihab-hasan/swastholink/issues/44)
 
-### 7. Consultation and prescriptions (partly: the provider side is built, except consultations)
+### 7. Consultation and prescriptions (built)
 
-- [ ] A provider starts and completes a consultation. Encounters are built in the provider app; consultations are not served. [#48](https://github.com/sihab-hasan/swastholink/issues/48)
-- [ ] A provider writes a prescription. Built and tried in a browser; review remains. [#36](https://github.com/sihab-hasan/swastholink/issues/36)
-- [ ] A patient views their consultations. [#49](https://github.com/sihab-hasan/swastholink/issues/49)
-- [ ] A patient views their prescriptions. [#50](https://github.com/sihab-hasan/swastholink/issues/50)
+- [x] A provider starts and completes a consultation. Encounters are built in the provider app; consultations are now served. [#48](https://github.com/sihab-hasan/swastholink/issues/48)
+- [x] A provider writes a prescription. Built and tried in a browser; review remains. [#36](https://github.com/sihab-hasan/swastholink/issues/36)
+- [x] A patient views their consultations. [#49](https://github.com/sihab-hasan/swastholink/issues/49)
+- [x] A patient views their prescriptions. [#50](https://github.com/sihab-hasan/swastholink/issues/50)
 
-### 8. Notifications (Not started)
+### 8. Notifications (built)
 
-- [ ] A user sees and reads notifications. [#51](https://github.com/sihab-hasan/swastholink/issues/51)
-- [ ] A user changes notification settings. [#52](https://github.com/sihab-hasan/swastholink/issues/52)
+- [x] A user sees and reads notifications. [#51](https://github.com/sihab-hasan/swastholink/issues/51)
+- [x] A user changes notification settings. [#52](https://github.com/sihab-hasan/swastholink/issues/52)
 
-### 9. Private documents and AI extraction (AI stays off)
+### 9. Patient portal phases 8 to 10 (built)
+
+- [x] A patient starts a health monitoring plan, records a measurement and reads the trend. Served under `/api/v1/personal-health/health-monitoring`; the portal reads and filters plans and measurements.
+- [x] A patient starts a message thread, reads it and replies. Served under `/api/v1/shared-services/messaging`; only threads the account takes part in are returned.
+- [x] A patient reads their billing account, invoices and payments, and starts a payment for an invoice. Served under `/api/v1/finance`; a payment with a repeated idempotency key returns the payment that already exists instead of charging again.
+- [x] A patient raises a support ticket with a category, subject and body, reads the ticket and its messages, and replies. Served under `/api/v1/shared-services/support`; a ticket that belongs to another account is not readable.
+- [x] The local AI path is activated and verified. The FastAPI worker runs in synthetic mode on loopback and `php artisan ai:evaluate` reports `Synthetic evaluation passed.` Deployed AI stays disabled and no external model is connected.
+
+### 10. Private documents and AI extraction (AI stays off)
 
 - [ ] A patient uploads a private document. Upload passed a synthetic mobile keyboard check. Laravel also persisted a clean result from the signed local ClamAV executable. Review remains. [#53](https://github.com/sihab-hasan/swastholink/issues/53)
 - [ ] A patient views, downloads and archives their documents. The synthetic mobile browser check passed list, detail and archive. Laravel tests covered authorized downloads, quarantine, and cross-patient denial. Review remains. [#54](https://github.com/sihab-hasan/swastholink/issues/54)
@@ -123,6 +132,16 @@ These have served routes and connected pages. Each passed a local browser check 
 | Memberships, organizations, participation and verification | Account |
 | Users, roles, permissions and audit logs                   | Admin   |
 | Organization and professional verification                 | Admin   |
+| Patient profile, photo and dashboard                       | Portal  |
+| Health timeline, health passport and medical history        | Portal  |
+| Consent, privacy and secure record sharing                | Portal  |
+| Doctor discovery and appointment booking                   | Portal  |
+| Consultations and prescriptions                            | Portal  |
+| Notifications and reminders                                | Portal  |
+| Family members, delegates and emergency contacts           | Portal  |
+| Health tracking and monitoring                             | Portal  |
+| Messaging, billing, invoices and payments                 | Portal  |
+| Support tickets                                            | Portal  |
 
 ## All features by number
 
@@ -374,19 +393,21 @@ Issues: 10: [#58](https://github.com/sihab-hasan/swastholink/issues/58), [#59](h
 
 ### Intelligence: AI stays off until verified
 
+Local update on 2026-12-17. The table below counts registered routes with synthetic implementations. The summary above remains the 2026-12-16 inventory. Only fixed fictional inputs and approved image fixtures are in scope. See [local verification](../verification/IMPLEMENTATION_STATUS.md) for limits and outstanding checks.
+
 | Number | Feature                   | Domain         | API | Status       | Build first |
 | ------ | ------------------------- | -------------- | --- | ------------ | ----------- |
-| 117    | AI Governance             | `Governance`   | 0/3 | Not started  | -           |
-| 118    | AI Settings               | `Intelligence` | 0/4 | Not started  | 117         |
-| 119    | Knowledge Access          | `Intelligence` | 0/3 | Not started  | 4.1         |
-| 120    | Assistance                | `Intelligence` | 0/3 | Code started | 118         |
-| 121    | Conversations             | `Intelligence` | 0/3 | Not started  | 120         |
-| 122    | AI Review                 | `Intelligence` | 0/3 | Not started  | 120         |
-| 123    | AI Feedback               | `Intelligence` | 0/3 | Not started  | 120         |
-| 124    | AI Usage                  | `Intelligence` | 0/2 | Not started  | 120         |
-| 125    | Assisted Tasks            | `Intelligence` | 0/3 | Not started  | 122         |
-| 126    | Assisted Workflows        | `Intelligence` | 0/3 | Not started  | 125         |
-| 127    | Clinical Decision Support | `Clinical`     | 0/2 | Not started  | 44, 122     |
+| 117    | AI Governance             | `Governance`   | 3/3 | Partly       | -           |
+| 118    | AI Settings               | `Intelligence` | 4/4 | Partly       | 117         |
+| 119    | Knowledge Access          | `Intelligence` | 3/3 | Partly       | 4.1         |
+| 120    | Assistance                | `Intelligence` | 3/3 | Partly       | 118         |
+| 121    | Conversations             | `Intelligence` | 3/3 | Partly       | 120         |
+| 122    | AI Review                 | `Intelligence` | 3/3 | Partly       | 120         |
+| 123    | AI Feedback               | `Intelligence` | 3/3 | Partly       | 120         |
+| 124    | AI Usage                  | `Intelligence` | 2/2 | Partly       | 120         |
+| 125    | Assisted Tasks            | `Intelligence` | 3/3 | Partly       | 122         |
+| 126    | Assisted Workflows        | `Intelligence` | 3/3 | Partly       | 125         |
+| 127    | Clinical Decision Support | `Clinical`     | 2/2 | Partly       | 44, 122     |
 
 ### Finance
 

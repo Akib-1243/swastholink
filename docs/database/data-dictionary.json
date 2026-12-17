@@ -16468,5 +16468,29 @@
     "constraints": "Index: (ticket_id)",
     "notes": "From the public contact and partner pages. Deleted after the approved period.",
     "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+  },
+  {
+    "id": "SL-DB-277",
+    "table": "patient_profile_photos",
+    "domain": "HealthcareNetwork",
+    "module": "Patients",
+    "columns": [
+      {
+        "column": "patient_id",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "Primary key and foreign key to patients.id with cascading deletion"
+      },
+      {
+        "column": "jpeg_base64",
+        "type": "text",
+        "nullable": "No",
+        "rule": "Base64 of normalized JPEG"
+      }
+    ],
+    "common_columns": [],
+    "constraints": "One row per patient",
+    "notes": "Original upload is discarded.",
+    "status": "IMPLEMENTED"
   }
 ]

@@ -89,6 +89,9 @@ enum AuditAction: string
     case PackageUpdate = 'package.update';
     case PatientCreate = 'patient.create';
     case PatientUpdate = 'patient.update';
+    case PatientPhotoRead = 'patient.photo.read';
+    case PatientPhotoUpdate = 'patient.photo.update';
+    case PatientPhotoRemove = 'patient.photo.remove';
     case ConnectionRequest = 'connection.request';
     case ConnectionAccept = 'connection.accept';
     case ConnectionReject = 'connection.reject';
@@ -101,6 +104,10 @@ enum AuditAction: string
     case ClinicalRecordAmend = 'clinical.record.amend';
     case ClinicalEncounterComplete = 'clinical.encounter.complete';
     case HealthPassportGenerate = 'health.passport.generate';
+    case AiFeedback = 'ai.feedback.create';
+    case AiWorkflow = 'ai.workflow.run';
+    case AiReview = 'ai.governance.review';
+    case AiSettings = 'ai.settings.change';
     case DocumentUpload = 'document.upload';
     case DocumentExtractionCreate = 'document.extraction.create';
     case DocumentExtractionReview = 'document.extraction.review';
@@ -118,6 +125,17 @@ enum AuditAction: string
     case ExchangeImport = 'exchange.import';
     case ExchangeRetry = 'exchange.retry';
     case SynchronizationRetry = 'synchronization.retry';
+    case FamilyMemberCreate = 'family_member.create';
+    case FamilyMemberRevoke = 'family_member.revoke';
+    case PatientDelegateCreate = 'patient_delegate.create';
+    case PatientDelegateRevoke = 'patient_delegate.revoke';
+    case NotificationRead = 'notification.read';
+    case SupportTicketCreate = 'support_ticket.create';
+    case SupportMessageCreate = 'support_message.create';
+    case BillingAccountCreate = 'billing_account.create';
+    case PaymentIntentCreate = 'payment_intent.create';
+    case MessageThreadCreate = 'message_thread.create';
+    case MessageCreate = 'message.create';
 
     public function target(): string
     {
@@ -129,11 +147,23 @@ enum AuditAction: string
             self::OrganizationSuspend, self::OrganizationRestore, self::OrganizationUpdate, self::OrganizationTransfer, self::OrganizationCreate, self::OnboardingOrganization => 'organization',
             self::WorkspaceCreate, self::WorkspaceSuspend, self::WorkspaceRestore, self::WorkspaceUpdate => 'workspace',
             self::VerificationSubmit, self::VerificationApproved, self::VerificationRejected => 'verification_request',
-            self::OnboardingPatient, self::PatientCreate, self::PatientUpdate, self::HealthPassportGenerate => 'patient',
+            self::OnboardingPatient, self::PatientCreate, self::PatientUpdate, self::PatientPhotoRead, self::PatientPhotoUpdate, self::PatientPhotoRemove, self::HealthPassportGenerate => 'patient',
             self::ConnectionRequest, self::ConnectionAccept, self::ConnectionReject, self::ConnectionEnd => 'patient_connection',
             self::ConsentRequest, self::ConsentGrant, self::ConsentDeny, self::ConsentRevoke => 'consent',
+            self::AiFeedback, self::AiWorkflow => 'ai_workflow',
+            self::AiReview => 'ai_governance_review',
+            self::AiSettings => 'ai_setting',
             self::DocumentUpload, self::DocumentArchive, self::DocumentDownload, self::DocumentExtractionCreate, self::DocumentExtractionReview => 'document',
             self::RecordShareCreate, self::RecordShareRevoke, self::RecordShareOpen => 'record_share',
+            self::FamilyMemberCreate, self::FamilyMemberRevoke => 'family_member',
+            self::PatientDelegateCreate, self::PatientDelegateRevoke => 'patient_delegate',
+            self::NotificationRead => 'notification',
+            self::SupportTicketCreate => 'support_ticket',
+            self::SupportMessageCreate => 'support_message',
+            self::BillingAccountCreate => 'billing_account',
+            self::PaymentIntentCreate => 'payment_intent',
+            self::MessageThreadCreate => 'message_thread',
+            self::MessageCreate => 'message',
             self::IntegrationSystemCreate, self::IntegrationSystemUpdate, self::IntegrationSystemDisable => 'external_system',
             self::IntegrationConnectionCreate, self::IntegrationConnectionActivate, self::IntegrationConnectionRevoke, self::SynchronizationRetry => 'system_connection',
             self::ExchangeImport, self::ExchangeRetry => 'exchange',

@@ -1006,7 +1006,7 @@ SL-API-599 lists the patient's latest unexpired result for a specified `document
 
 ## Served operations
 
-Every `/api/v1` operation that Laravel registers now, except the health check: 230 rows. `DocumentedContractParityTest` compares this table with the real routes in both directions, so add or remove a row in the same change as its route. The proposal tables above are not a list of working endpoints. Object, role, workspace and consent checks apply in addition to the session requirement shown.
+Every `/api/v1` operation that Laravel registers now, except the health check: 294 rows. `DocumentedContractParityTest` compares this table with the real routes in both directions, so add or remove a row in the same change as its route. The proposal tables above are not a list of working endpoints. Object, role, workspace and consent checks apply in addition to the session requirement shown.
 
 | Method | Path                                                             | Session requirement                                                                | Idempotency-Key |
 | ------ | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------- | --------------- |
@@ -1015,6 +1015,9 @@ Every `/api/v1` operation that Laravel registers now, except the health check: 2
 | POST   | `/api/v1/allergies`                                              | Signed-in, active account                                                          | No              |
 | GET    | `/api/v1/allergies/{id}`                                         | Signed-in, active account                                                          | No              |
 | POST   | `/api/v1/allergies/{id}/amendments`                              | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/assistance/explain-report`                              | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/assistance/messages`                                    | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/assistance/summarize-records`                           | Signed-in, active account                                                          | No              |
 | GET    | `/api/v1/audit-events`                                           | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
 | GET    | `/api/v1/audit-events/export`                                    | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
 | GET    | `/api/v1/audit-events/history`                                   | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
@@ -1054,17 +1057,47 @@ Every `/api/v1` operation that Laravel registers now, except the health check: 2
 | POST   | `/api/v1/clinical-notes`                                         | Signed-in, active account                                                          | No              |
 | GET    | `/api/v1/clinical-notes/{id}`                                    | Signed-in, active account                                                          | No              |
 | POST   | `/api/v1/clinical-notes/{id}/amendments`                         | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/clinical/clinical-decision-support`                     | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/clinical/clinical-decision-support/{id}`                | Signed-in, active account                                                          | No              |
 | GET    | `/api/v1/consents`                                               | Signed-in, active account                                                          | No              |
 | POST   | `/api/v1/consents`                                               | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
 | GET    | `/api/v1/consents/{id}`                                          | Signed-in, active account                                                          | No              |
 | POST   | `/api/v1/consents/{id}/deny`                                     | Signed-in, active account                                                          | No              |
 | POST   | `/api/v1/consents/{id}/revoke`                                   | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/consultations`                                          | Signed-in, active patient                                                          | No              |
+| GET    | `/api/v1/consultations/{id}`                                     | Signed-in, active patient                                                          | No              |
 | GET    | `/api/v1/diagnoses`                                              | Signed-in, active account                                                          | No              |
 | POST   | `/api/v1/diagnoses`                                              | Signed-in, active account                                                          | No              |
 | GET    | `/api/v1/diagnoses/{id}`                                         | Signed-in, active account                                                          | No              |
 | GET    | `/api/v1/documents`                                              | Signed-in, active patient                                                          | No              |
 | POST   | `/api/v1/documents`                                              | Signed-in, active patient                                                          | Yes (UUID)      |
+| GET    | `/api/v1/family-members`                                         | Signed-in, active patient                                                          | No              |
+| POST   | `/api/v1/family-members`                                         | Signed-in, active patient                                                          | No              |
+| GET    | `/api/v1/family-members/{id}`                                    | Signed-in, active patient                                                          | No              |
+| POST   | `/api/v1/family-members/{id}/revoke`                             | Signed-in, active patient                                                          | No              |
+| GET    | `/api/v1/finance/billing`                                        | Signed-in, active patient                                                          | No              |
+| POST   | `/api/v1/finance/billing`                                        | Signed-in, active patient                                                          | No              |
+| GET    | `/api/v1/finance/billing/{id}`                                   | Signed-in, active patient                                                          | No              |
+| GET    | `/api/v1/finance/invoicing`                                      | Signed-in, active patient                                                          | No              |
+| POST   | `/api/v1/finance/invoicing`                                      | Signed-in, active patient                                                          | No              |
+| GET    | `/api/v1/finance/invoicing/{id}`                                 | Signed-in, active patient                                                          | No              |
+| GET    | `/api/v1/finance/payments`                                       | Signed-in, active patient                                                          | No              |
+| POST   | `/api/v1/finance/payments/intents`                               | Signed-in, active patient                                                          | No              |
+| GET    | `/api/v1/finance/payments/{id}`                                  | Signed-in, active patient                                                          | No              |
+| GET    | `/api/v1/governance/ai-governance`                               | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/governance/ai-governance`                               | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/governance/ai-governance/{id}`                          | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/intelligence/ai-feedback`                               | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/intelligence/ai-feedback`                               | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/intelligence/ai-feedback/{id}`                          | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/intelligence/ai-settings`                               | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/intelligence/ai-settings`                               | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/intelligence/ai-settings/{id}`                          | Signed-in, active account                                                          | No              |
+| PATCH  | `/api/v1/intelligence/ai-settings/{id}`                          | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/intelligence/ai-usage`                                  | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/intelligence/ai-usage/{id}`                             | Signed-in, active account                                                          | No              |
 | POST   | `/api/v1/intelligence/assisted-tasks`                             | Signed-in, active patient; synthetic local/testing mode                            | No              |
+| GET    | `/api/v1/intelligence/assisted-tasks`                            | Signed-in, active account                                                          | No              |
 | GET    | `/api/v1/intelligence/ai-review`                                  | Signed-in, active patient; synthetic local/testing mode                            | No              |
 | GET    | `/api/v1/intelligence/ai-review/{id}`                             | Signed-in, active patient; synthetic local/testing mode                            | No              |
 | POST   | `/api/v1/intelligence/ai-review`                                  | Signed-in, active patient; synthetic local/testing mode                            | No              |
@@ -1125,6 +1158,16 @@ Every `/api/v1` operation that Laravel registers now, except the health check: 2
 | GET    | `/api/v1/identity/participations`                                | Signed-in, active account                                                          | No              |
 | GET    | `/api/v1/identity/people/{id}`                                   | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
 | POST   | `/api/v1/identity/people/{id}/reconcile`                         | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| GET    | `/api/v1/intelligence/assisted-tasks/{id}`                       | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/intelligence/assisted-workflows`                        | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/intelligence/assisted-workflows`                        | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/intelligence/assisted-workflows/{id}`                   | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/intelligence/conversations`                             | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/intelligence/conversations`                             | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/intelligence/conversations/{id}`                        | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/intelligence/knowledge-access`                          | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/intelligence/knowledge-access`                          | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/intelligence/knowledge-access/{id}`                     | Signed-in, active account                                                          | No              |
 | GET    | `/api/v1/memberships`                                            | Signed-in, active account                                                          | No              |
 | POST   | `/api/v1/memberships`                                            | Signed-in, active account; verified email and password confirmed within 10 minutes | Accepted        |
 | GET    | `/api/v1/memberships/invitations`                                | Signed-in, active account                                                          | No              |
@@ -1153,15 +1196,25 @@ Every `/api/v1` operation that Laravel registers now, except the health check: 2
 | POST   | `/api/v1/patient-records`                                        | Signed-in, active account                                                          | No              |
 | GET    | `/api/v1/patient-records/{id}`                                   | Signed-in, active account                                                          | No              |
 | POST   | `/api/v1/patient-records/{id}/amendments`                        | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/patient-relationships`                                  | Signed-in, active patient                                                          | No              |
+| POST   | `/api/v1/patient-relationships`                                  | Signed-in, active patient                                                          | No              |
+| GET    | `/api/v1/patient-relationships/{id}`                             | Signed-in, active patient                                                          | No              |
+| POST   | `/api/v1/patient-relationships/{id}/revoke`                      | Signed-in, active patient                                                          | No              |
 | GET    | `/api/v1/patients`                                               | Signed-in, active account                                                          | No              |
 | POST   | `/api/v1/patients`                                               | Signed-in, active account                                                          | No              |
 | GET    | `/api/v1/patients/{id}`                                          | Signed-in, active account                                                          | No              |
 | PATCH  | `/api/v1/patients/{id}`                                          | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/patients/{id}/photo`                                    | Signed-in, active patient                                                          | No              |
+| POST   | `/api/v1/patients/{id}/photo`                                    | Signed-in, active patient                                                          | No              |
+| DELETE | `/api/v1/patients/{id}/photo`                                    | Signed-in, active patient                                                          | No              |
 | GET    | `/api/v1/patients/{patientId}/health-graph`                      | Signed-in, active account                                                          | No              |
 | GET    | `/api/v1/patients/{patientId}/health-passport`                   | Signed-in, active account                                                          | No              |
 | POST   | `/api/v1/patients/{patientId}/health-passport/generate`          | Signed-in, active account                                                          | No              |
 | GET    | `/api/v1/patients/{patientId}/health-profile`                    | Signed-in, active account                                                          | No              |
 | GET    | `/api/v1/patients/{patientId}/health-timeline`                   | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/personal-health/health-monitoring`                      | Signed-in, active patient                                                          | No              |
+| GET    | `/api/v1/personal-health/health-monitoring/measurements`         | Signed-in, active patient                                                          | No              |
+| GET    | `/api/v1/personal-health/health-monitoring/{id}`                 | Signed-in, active patient                                                          | No              |
 | GET    | `/api/v1/platform/organization-directory`                        | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
 | GET    | `/api/v1/platform/organization-directory/{id}`                   | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
 | GET    | `/api/v1/platform/organizations`                                 | Signed-in, active account                                                          | No              |
@@ -1192,6 +1245,17 @@ Every `/api/v1` operation that Laravel registers now, except the health check: 2
 | POST   | `/api/v1/service-catalog`                                        | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
 | GET    | `/api/v1/service-catalog/{id}`                                   | Signed-in, active account                                                          | No              |
 | PATCH  | `/api/v1/service-catalog/{id}`                                   | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
+| GET    | `/api/v1/shared-services/messaging`                              | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/shared-services/messaging`                              | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/shared-services/messaging/{id}`                         | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/shared-services/messaging/{id}/reply`                   | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/shared-services/notifications`                          | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/shared-services/notifications/{id}`                     | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/shared-services/notifications/{id}/read`                | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/shared-services/support`                                | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/shared-services/support`                                | Signed-in, active account                                                          | No              |
+| GET    | `/api/v1/shared-services/support/{id}`                           | Signed-in, active account                                                          | No              |
+| POST   | `/api/v1/shared-services/support/{id}/reply`                     | Signed-in, active account                                                          | No              |
 | GET    | `/api/v1/specialties`                                            | Signed-in, active account                                                          | No              |
 | POST   | `/api/v1/specialties`                                            | Signed-in, active account; verified email and password confirmed within 10 minutes | No              |
 | GET    | `/api/v1/specialties/{id}`                                       | Signed-in, active account                                                          | No              |

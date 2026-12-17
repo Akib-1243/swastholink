@@ -178,6 +178,9 @@ importers:
 
   apps/admin:
     dependencies:
+      '@tanstack/react-query':
+        specifier: 'catalog:'
+        version: 5.108.7(@types/react@19.3.3)(react@19.3.1)
       '@swastholink/api-client':
         specifier: workspace:*
         version: link:../../packages/api-client

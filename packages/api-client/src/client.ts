@@ -33,6 +33,7 @@ import { createPersonalHealthTimelineEndpoints } from "./endpoints/personal-heal
 import { createPersonalHealthGraphEndpoints } from "./endpoints/personal-health/graph"
 import { createPersonalHealthPassportEndpoints } from "./endpoints/personal-health/passport"
 import { createPersonalHealthFamilyEndpoints } from "./endpoints/personal-health/family"
+import { createPersonalHealthMonitoringEndpoints } from "./endpoints/personal-health/monitoring"
 import { createClinicalRecordsEndpoints } from "./endpoints/clinical/records"
 import { createClinicalEncountersEndpoints } from "./endpoints/clinical/encounters"
 import { createClinicalNotesEndpoints } from "./endpoints/clinical/notes"
@@ -53,6 +54,8 @@ import { createInteropSystemsEndpoints } from "./endpoints/interoperability/syst
 import { createInteropConnectionsEndpoints } from "./endpoints/interoperability/connections"
 import { createInteropExchangesEndpoints } from "./endpoints/interoperability/exchanges"
 import { createInteropSynchronizationEndpoints } from "./endpoints/interoperability/synchronization"
+import { createExampleEndpoints } from "./endpoints/intelligence/examples"
+import { createAiGovernanceEndpoints } from "./endpoints/intelligence/governance"
 import { createIntelligenceAssistantEndpoints } from "./endpoints/intelligence/assistant"
 import { createIntelligenceReportAnalysisEndpoints } from "./endpoints/intelligence/report-analysis"
 import { createIntelligenceClinicalSummaryEndpoints } from "./endpoints/intelligence/clinical-summary"
@@ -60,6 +63,10 @@ import { createPrivacyConsentEndpoints } from "./endpoints/privacy/consent"
 import { createPrivacySharingEndpoints } from "./endpoints/privacy/sharing"
 import { createAnalyticsDashboardsEndpoints } from "./endpoints/analytics/dashboards"
 import { createSharedDocumentsEndpoints } from "./endpoints/shared-services/documents"
+import { createFinanceEndpoints } from "./endpoints/finance"
+import { createSharedMessagingEndpoints } from "./endpoints/shared-services/messaging"
+import { createSharedNotificationsEndpoints } from "./endpoints/shared-services/notifications"
+import { createSharedSupportEndpoints } from "./endpoints/shared-services/support"
 
 export { ApiError, parseApplicationOrigin }
 
@@ -132,6 +139,7 @@ export function createClient(config: ApiClientConfig) {
       graph: createPersonalHealthGraphEndpoints(transport),
       passport: createPersonalHealthPassportEndpoints(transport),
       family: createPersonalHealthFamilyEndpoints(transport),
+      monitoring: createPersonalHealthMonitoringEndpoints(transport),
     },
     clinical: {
       records: createClinicalRecordsEndpoints(transport),
@@ -166,6 +174,8 @@ export function createClient(config: ApiClientConfig) {
       synchronization: createInteropSynchronizationEndpoints(transport),
     },
     intelligence: {
+      examples: createExampleEndpoints(transport),
+      governance: createAiGovernanceEndpoints(transport),
       assistant: createIntelligenceAssistantEndpoints(transport),
       reportAnalysis: createIntelligenceReportAnalysisEndpoints(transport),
       clinicalSummary: createIntelligenceClinicalSummaryEndpoints(transport),
@@ -179,7 +189,11 @@ export function createClient(config: ApiClientConfig) {
     },
     sharedServices: {
       documents: createSharedDocumentsEndpoints(transport),
+      notifications: createSharedNotificationsEndpoints(transport),
+      messaging: createSharedMessagingEndpoints(transport),
+      support: createSharedSupportEndpoints(transport),
     },
+    finance: createFinanceEndpoints(transport),
   }
 }
 

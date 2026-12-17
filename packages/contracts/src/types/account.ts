@@ -84,8 +84,61 @@ export interface AccountDevice {
   readonly isCurrent: boolean
 }
 
+/** A message for one account: a reminder, a result, or a change. */
+export interface AccountNotification {
+  readonly id: string
+  readonly category: string
+  readonly title: string
+  readonly body: string
+  readonly actionUrl: string | null
+  readonly readAt: string | null
+  readonly createdAt: string | null
+}
+
 export interface AccountPerson extends AccountIdentity {
   readonly createdAt: string | null
+}
+
+/** A file sent along with a message. */
+export interface MessageAttachment {
+  readonly id: string
+  readonly fileName: string
+  readonly mediaType: string | null
+  readonly sizeBytes: number | null
+}
+
+/** One message in a thread. */
+export interface AccountMessage {
+  readonly id: string
+  readonly version: number
+  readonly threadId: string
+  readonly senderUserId: string
+  readonly body: string
+  readonly sentAt: string | null
+  readonly attachments: readonly MessageAttachment[]
+}
+
+/** A conversation between the account and somebody else. */
+export interface MessageThread {
+  readonly id: string
+  readonly version: number
+  readonly patientId: string | null
+  readonly workspaceId: string | null
+  readonly subject: string
+  readonly status: string
+  readonly lastMessageAt: string | null
+  readonly createdAt: string | null
+}
+
+/** One thread together with the people on it and the messages sent. */
+export interface MessageThreadDetails {
+  readonly thread: MessageThread
+  readonly participants: readonly {
+    readonly id: string
+    readonly name: string
+  }[]
+  readonly messages: readonly AccountMessage[]
+  readonly unreadCount: number
 }
 
 export interface AccountPersonDetails extends AccountPerson {

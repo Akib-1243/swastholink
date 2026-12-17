@@ -1,41 +1,42 @@
 import { Badge } from "@swastholink/ui/components/badge"
-import { buttonVariants } from "@swastholink/ui/components/button"
 import {
   Card,
-  CardAction,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from "@swastholink/ui/components/card"
-import Link from "next/link"
-import { routes } from "@/config/routes"
-import type { ConsultationListItem } from "../schemas/consultation-list"
+import type { Consultation } from "@swastholink/contracts"
+import {
+  consultationModalityLabel,
+  consultationTime,
+} from "../utils/consultation-display"
 
 export function ConsultationCard({
   consultation,
 }: {
-  readonly consultation: ConsultationListItem
+  readonly consultation: Consultation
 }) {
   return (
-    <li>
-      <Card size="sm">
-        <CardHeader>
-          <CardTitle>{consultation.modality}</CardTitle>
-          <CardDescription>Consultation session</CardDescription>
-          <CardAction>
-            <Badge variant="secondary">{consultation.status}</Badge>
-          </CardAction>
-        </CardHeader>
-        <CardFooter>
-          <Link
-            className={buttonVariants({ variant: "outline", size: "sm" })}
-            href={routes.consultations.detail(consultation.id)}
-          >
-            View consultation details
-          </Link>
-        </CardFooter>
-      </Card>
-    </li>
+    <Card size="sm">
+      <CardHeader>
+        <div className="flex flex-wrap items-center gap-2">
+          <CardTitle>
+            <h2 className="break-words">
+              {consultationModalityLabel(consultation.modality)}
+            </h2>
+          </CardTitle>
+          <Badge variant="secondary">{consultation.statusLabel}</Badge>
+        </div>
+        <CardDescription>{consultationTime(consultation.startsAt)}</CardDescription>
+        {consultation.professional ? (
+          <p className="text-sm text-muted-foreground">
+            Seen by {consultation.professional.name}
+          </p>
+        ) : null}
+        {consultation.summary ? (
+          <p className="text-sm text-foreground">{consultation.summary}</p>
+        ) : null}
+      </CardHeader>
+    </Card>
   )
 }

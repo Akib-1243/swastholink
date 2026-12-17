@@ -608,6 +608,9 @@ Each operation requires explicit DTOs, policy, transaction and tests; route owne
 | Patients                | GET    | `/api/v1/patients/{id}`                                 | Read scoped record                | Authenticated; module capability + object/workspace scope          |
 | Patients                | POST   | `/api/v1/patients`                                      | Create authorized record/request  | Authenticated; module capability + object/workspace scope          |
 | Patients                | PATCH  | `/api/v1/patients/{id}`                                 | Update allowlisted mutable fields | Authenticated; module capability + object/workspace scope          |
+| Patients | GET | `/api/v1/patients/{id}/photo` | 200 {jpegBase64: string or null}. Optional workspaceId UUID. | Active patient owner or clinician with a readable patient record in the requested workspace. |
+| Patients | POST | `/api/v1/patients/{id}/photo` | Multipart photo JPEG or PNG up to 2 MiB. 200 {jpegBase64: string}. | Active patient owner only. |
+| Patients | DELETE | `/api/v1/patients/{id}/photo` | No body. 200 {jpegBase64: null}. | Active patient owner only. |
 | Patients                | POST   | `/api/v1/onboarding/patient`                            | Create own patient profile        | Signed-in, active account; policy checked on the server            |
 | PatientRelationships    | GET    | `/api/v1/patient-relationships`                         | List scoped records               | Patient/authorized delegate or scoped participant; explicit policy |
 | PatientRelationships    | GET    | `/api/v1/patient-relationships/{id}`                    | Read scoped record                | Patient/authorized delegate or scoped participant; explicit policy |

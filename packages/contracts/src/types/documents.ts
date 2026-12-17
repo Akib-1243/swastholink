@@ -41,6 +41,21 @@ export const documentExtractionSchema = z.object({
 
 export type DocumentExtraction = z.infer<typeof documentExtractionSchema>
 
+export const approvedTaskSchema = z.object({
+  id: z.uuid(),
+  document_id: z.uuid(),
+  title: z.string(),
+  model_key: z.string(),
+  status: z.literal("completed"),
+  review_status: z.literal("approved"),
+  expires_at: z.string(),
+  output_id: z.uuid(),
+})
+export const approvedTasksSchema = z.object({
+  items: z.array(approvedTaskSchema),
+  more: z.boolean(),
+})
+
 export interface DocumentFilters {
   content_type?: (typeof DOCUMENT_UPLOAD_CONTENT_TYPES)[number]
   status?: PatientDocument["status"]

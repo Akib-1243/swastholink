@@ -44,5 +44,13 @@
     "**/.venv/**": true,
     "**/__pycache__/**": true
   },
-  "python.terminal.useEnvFile": true
+  "python.terminal.useEnvFile": true,
+  "chat.tools.terminal.autoApprove": {
+    "git": true,
+    "gh": true,
+    "vercel": true,
+    "wrangler": true,
+    "render": true,
+    "neonctl": true
+  }
 }

@@ -1,6 +1,8 @@
 import {
   assertIdentifier,
   clampPageSize,
+  approvedTaskSchema,
+  approvedTasksSchema,
   documentUploadReceiptSchema,
   documentListSchema,
   documentExtractionSchema,
@@ -15,6 +17,19 @@ const BASE_PATH = "/api/v1/shared-services/documents"
 
 export function createSharedDocumentsEndpoints(transport: Transport) {
   return {
+    listApprovedTasks(page: number) {
+      return transport.get("/api/v1/intelligence/assisted-tasks", {
+        query: { page },
+        validate: (payload) => approvedTasksSchema.parse(payload),
+      })
+    },
+    approvedTask(id: string) {
+      return transport.get(
+        "/api/v1/intelligence/assisted-tasks/" +
+          encodeURIComponent(assertIdentifier(id)),
+        { validate: (payload) => approvedTaskSchema.parse(payload) }
+      )
+    },
     startExtraction(documentId: string) {
       return transport.post("/api/v1/intelligence/assisted-tasks", {
         body: { task_type: "document_extraction", document_id: documentId },

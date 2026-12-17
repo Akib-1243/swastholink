@@ -175,6 +175,7 @@ export const routes = {
 
   support: {
     index: "/support",
+    new: "/support/new",
     detail: (requestId: string) =>
       `/support/${encodeURIComponent(requestId)}` as const,
   },

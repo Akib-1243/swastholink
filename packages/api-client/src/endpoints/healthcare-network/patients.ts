@@ -26,6 +26,27 @@ export function createNetworkPatientsEndpoints(transport: Transport) {
       return transport.get<Patient>(path(id))
     },
 
+    getPhoto(id: string, workspaceId?: string) {
+      return transport.get<{ jpegBase64: string | null }>(path(id) + "/photo", {
+        query: workspaceId ? { workspaceId } : undefined,
+      })
+    },
+
+    uploadPhoto(id: string, file: File) {
+      const body = new FormData()
+      body.set("photo", file)
+      return transport.post<{ jpegBase64: string | null }>(
+        path(id) + "/photo",
+        { body }
+      )
+    },
+
+    removePhoto(id: string) {
+      return transport.delete<{ jpegBase64: string | null }>(
+        path(id) + "/photo"
+      )
+    },
+
     /** Creates the signed-in user's own profile. */
     create(body: {
       displayName: string

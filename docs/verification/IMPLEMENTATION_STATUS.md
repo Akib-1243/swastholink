@@ -1,5 +1,70 @@
 # Product implementation and release status
 
+## Patient portal phases 1 to 11, 17 December 2026
+
+The patient portal is complete across the eleven tracked phases. Every phase has a persisted API, a shared contract type, an api-client endpoint, a server-only portal read, a React Query hook, Zod validation where input exists, an authorization rule, accessible loading, error and empty states, and a focused test.
+
+| Phase | Feature | Backend | Portal |
+| ----- | ------- | ------- | ------ |
+| 1 | Patient profile, photo upload, dashboard | Built | Built |
+| 2 | Health timeline, health passport, medical history | Built | Built |
+| 3 | Consent, privacy, secure record sharing | Built | Built |
+| 4 | Doctor discovery and appointment booking | Built | Built |
+| 5 | Consultations and prescriptions | Built | Built |
+| 6 | Notifications and reminders | Built | Built |
+| 7 | Family members and emergency information | Built | Built |
+| 8 | Health tracking and analytics | Built | Built |
+| 9 | Messaging, billing and support | Built | Built |
+| 10 | Live AI activation and verification | Built, local synthetic only | Built |
+| 11 | Integration testing, security review, deployment verification | Built | Built |
+
+Phase 9 covers billing, invoicing and payments under `/api/v1/finance`, messaging and support under `/api/v1/shared-services`, and health monitoring under `/api/v1/personal-health/health-monitoring`. Account-scoped ownership is enforced on every read and write: a patient who asks for another patient's invoice or ticket receives 404 rather than 403, so the response does not confirm that the record exists. An account with no patient profile receives 403 on the patient-scoped modules.
+
+Phase 10 was activated locally and in synthetic mode only. The FastAPI worker runs with `AI_ENV=local` and `AI_MODE=synthetic` on loopback with one worker. Laravel runs with `AI_ENABLED=true`, the matching service token and the loopback URL. The authenticated evaluation round trip returns `{"mode":"synthetic","result":"passed","sources":["synthetic:alpha"]}` with the request correlation identifier echoed back, and `php artisan ai:evaluate` reports `Synthetic evaluation passed.` No live model is connected, `AI_VERIFIED_OPENROUTER_MODEL` is unset, and the OpenRouter qualification remains outstanding. Both service tokens live only in git-ignored local environment files.
+
+Phase 11 fixed four real defects found by the verification gates. The portal components for appointments, booking, consent withdrawal and share withdrawal called the API modules directly; they now use React Query mutation hooks, and their tests wrap the render in a `QueryClientProvider`. The share index moved from the shared-record route group to the signed-in patient group, and the shared-record shell now applies only to the token view, so `/share` and `/share/[token]` no longer collide. The documented account API contract now lists every served endpoint, and the parity test passes in both directions. Three audit actions that no code emitted were either wired to the billing and payment write endpoints or removed. The origin allowlist is now fixed in the test environment, so the security suite no longer depends on a developer's local environment file.
+
+Verification on the local workspace:
+
+| Check | Command | Result |
+| ----- | ------- | ------ |
+| Laravel suite | `php artisan test` | 1055 passed, 41 skipped, 6463 assertions |
+| Workspace tests | `pnpm test` | 15 of 15 package tasks, 185 portal tests passed |
+| Type checking | `pnpm typecheck` | 10 of 10 tasks |
+| Lint | `pnpm lint` | 10 of 10 tasks |
+| Build | `pnpm build` | 5 of 5 tasks |
+| AI service | `.venv/Scripts/python.exe -m pytest -q` | 130 passed, 7 subtests |
+| AI round trip | `php artisan ai:evaluate` | Synthetic evaluation passed |
+
+This evidence is local. It does not establish browser behaviour on a hosted stack, PostgreSQL parity, independent security review or release readiness. The gaps that remain are listed in [Remaining gaps](OPEN_GAPS.md).
+
+## Patient profile, profile photo and health overview, 17 December 2026
+
+The portal profile page saves name, date of birth and administrative gender through the versioned patient API. Laravel restricts the update to the profile owner and refuses stale saves. The dashboard and health overview show scoped counts and link to the working record pages. A limited section is labelled as such.
+
+Patients can upload, replace or remove one profile photo. The API accepts JPEG and PNG uploads up to 2 MiB and stores only a JPEG with a maximum side of 320 pixels. The private database row is replaced or deleted in the same transaction as the audit event. The clinician record header shows the photo only if the existing consent check finds a readable record in the requested workspace. The transport uses private no-store responses and needs no R2 bucket. The API runtime needs GD with JPEG and PNG support.
+
+The local Laravel suite passed 932 tests with 41 skips on in-memory SQLite. The portal passed 90 tests with one todo, changed-file lint and type checking, and a Next.js build. Provider type checking and changed-file lint passed. Route and schema inventory checks passed. Hosted verification and independent review remain. The frontend structure check found an existing shared-control violation on the admin AI governance page.
+
+To roll back the photo slice, revert its portal and clinician controls and the three photo endpoints. Retain the photo migration and stored rows unless the owner approves deleting them. Rolling back the migration drops the stored photos. Profile editing and the health summary can be reverted independently without removing the pre-existing patient API or records.
+
+
+## Local intelligence workflows, 17 December 2026
+
+Only isolated synthetic data is supported. Apply the governance, workflow and history migrations to a disposable database. Use a single local FastAPI worker as described in [the service guide](../../services/ai/README.md). Laravel requires local or testing mode, the matched service token, loopback URL and explicit local AI flag. No live model is connected.
+
+In Admin > Intelligence, a verified platform administrator with `ai.manage` records a review, creates a disabled setting and enables it using the latest approval. Every new decision disables the setting. Approve extraction separately for the existing allowlisted OCR flow. The assistant setting also covers report explanations. Workflow checks use the selected policy and synthetic examples. Execution status requires a previous workflow or agent run.
+
+Patients need verified email and an active patient profile. Clinicians need verified email, a current verified credential and eligible clinician membership in the requested workspace. Each can use their own fictional examples in Intelligence > Assistant, follow up on the same example, inspect sources and submit one feedback choice per result. Provider Tasks and Clinical Summary show fictional specimen summaries. Workflows check fictional source fields. Decision support reads only the clinician's own scoped synthetic summaries. The recent list shows up to 25 results within ten minutes. Expiry limits visibility and does not purge stored rows. Admin, patient and workspace histories are separate. These routes do not read clinical tables or grant access to another person's data.
+
+The Laravel suite on in-memory SQLite passed 920 tests with 41 skipped using the default local CORS origins and a 512 MB process limit. FastAPI passed 123 tests plus seven subtests. The Laravel runner passed 68 requests against loopback FastAPI across 17 non-OCR operations. The three app component selections and the SDK, permissions and contracts tests passed 29 tests combined. The changed apps passed TypeScript checks and local Next.js builds. The evaluation operation uses one fixed source check. This evidence does not establish model quality, browser behavior, PostgreSQL parity or release readiness. Browser flows, direct-origin checks, review and hosted release gates remain outstanding.
+
+A separate disposable SQLite run used a synthetic test administrator and exercised all 17 task settings and 18 local operations, including a real Tesseract transcription through the Laravel adapter. Seven offline OCR fixtures passed. This was a test of synthetic processing. The test administrator is not an interactive account.
+
+OpenRouter qualification is separate. The Liquid and NVIDIA free endpoints returned HTTP 404 under the no-collection policy. No external model passed qualification. The optional model check is restricted to server-defined fictional fields and glossary lines. It requires matching model approval and a separate FastAPI key. No OCR, uploaded files or user-supplied text are sent to OpenRouter. See the [qualification procedure](../../services/ai/README.md#openrouter-qualification-for-fictional-source-checks).
+
+For rollback, disable local processing with `AI_ENABLED=false` and `AI_MODE=disabled` and restart both processes. Preserve governance records and workflow history for owner review before any schema rollback.
+
 ## Private documents and synthetic OCR, 16 December 2026
 
 After approval, the patient document page can locate literal text in the reviewed version, including corrections. Search stays in browser memory, counts matching lines and highlights one line at a time. No query goes to a provider or server. Pending and rejected suggestions have no search controls. Portal verification passed 82 tests with one todo, lint and type checking. Remove the ReviewedText component usage to roll back the display change. No API or migration changes are required.
@@ -41,31 +106,7 @@ The first run found two problems, both now resolved. The first fix has a test th
 
 Double booking was tested with four separate Laravel processes on PostgreSQL, while a held lock made the requests wait together. In five of five rounds exactly one booking succeeded and the others got 409: three rounds with four requests for one time, and two rounds with two doctors booking one patient at the same time. A request that waits longer than the one second `lock_timeout` also gets 409.
 
-Not covered: receptionist and other member roles, and paging of long lists.
-<<<<<<< HEAD
-=======
-
-## Provider browser check, 16 December 2026
-
-A scripted Chromium run on the local stack (PostgreSQL, synthetic accounts, a production build of the provider app) passed all 27 checks, after one fix:
-
-| Area                          | Passed                                                                                                                                     |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Appointments                  | Add, close and reopen a time; book; confirm; reschedule; cancel, which frees the time; a clear message when the time is taken              |
-| Clinical                      | Add and correct an encounter, note, diagnosis, allergy and observation; complete an encounter; link a note and a diagnosis to an encounter |
-| Prescriptions and diagnostics | Add, correct and cancel a prescription; place and cancel an order; record its result and open the report; correct a result to final        |
-| Refused                       | No consent, revoked consent and another workspace, for reading and writing; a patient account; a signed-out visitor                        |
-| Display                       | The patient pages show the entries; the dashboard, schedule, reports and analytics pages open; six pages fit phone width                   |
-
-The first run found two problems, both now resolved. The first fix has a test that failed before it:
-
-- A correction could not clear an optional value, such as a wrong allergy reaction, because the form left out empty fields. It now sends the removed reaction, encounter or conclusion as empty, and the history keeps the old value.
-- The Preview notice, which says that nothing is saved, was shown on connected screens too. The owner then decided to remove the notice from the provider app, so unconnected screens no longer carry a warning.
-
-Double booking was tested with four separate Laravel processes on PostgreSQL, while a held lock made the requests wait together. In five of five rounds exactly one booking succeeded and the others got 409: three rounds with four requests for one time, and two rounds with two doctors booking one patient at the same time. A request that waits longer than the one second `lock_timeout` also gets 409.
-
 Not covered: receptionist and other member roles, paging of long lists, and `pnpm test:browser`, which still needs the provider development server restarted.
->>>>>>> 9e93f58ef9037602a4fb38794e9d1896812077ddefb83d253d17d07814e1bd54
 
 ## Diagnoses and allergies view, 16 December 2026
 

@@ -21,7 +21,9 @@ Settings come from the process environment. For a local file, pass `--env-file .
 | `POST /v1/evaluation/evaluate` | Only in explicit synthetic mode |
 | `POST /v1/extraction/extract` | Authenticated, local/testing synthetic PNG or JPEG, up to 2 MiB |
 
-To exercise the adapter, set `AI_MODE=synthetic` and inject a random `AI_SERVICE_TOKEN` of at least 32 printable ASCII characters without spaces. Share this credential only with Laravel. Send a bearer token, `Content-Type: application/json` and an optional UUID `X-Request-ID`. The only accepted fixture is `{"fixture":"synthetic-source-check"}`. Success returns `{"mode":"synthetic","result":"passed","sources":["synthetic:alpha"]}`. This checks transport, validation and source handling. It does not measure a model's clinical quality.
+The 16 additional POST operations in `app/api/v1/scenarios.py` are deterministic local exercises. They cover field lookup, explanations, summaries, classification, source checks, retrieval, simple normalized counts, aggregate counts and bounded multi-step runs. They accept fixed examples only. Execution status uses a single worker's memory for up to 128 runs and ten minutes. A restart discards this state. The checked OpenAPI artifact describes the synthetic configuration.
+
+For local evaluation, use `AI_ENV=local` or `AI_ENV=testing` and set `AI_MODE=synthetic` and inject a random `AI_SERVICE_TOKEN` of at least 32 printable ASCII characters without spaces. Share this credential only with Laravel. Send a bearer token, `Content-Type: application/json` and an optional UUID `X-Request-ID`. The evaluation endpoint accepts only `{"fixture":"synthetic-source-check"}`. Success returns `{"mode":"synthetic","result":"passed","sources":["synthetic:alpha"]}`. This checks transport, validation and source handling. It does not measure a model's clinical quality.
 
 For isolated extraction development, set `SWASTHOLINK_OCR_TOOLS` to the absolute evaluation tools directory and set `AI_OCR_SYNTHETIC_SHA256` to comma-separated, lowercase SHA-256 digests of approved synthetic images. Pass the same digest allowlist to Laravel, which only calls the loopback AI endpoint. Keep deployed AI disabled. [Model and workflow evidence](../../docs/integrations/AI_ARCHITECTURE.md)
 
@@ -54,6 +56,18 @@ Only after the owner approves a model, synthetic transmission, quota and cost, i
 Rollback by stopping use of the evaluation command and removing its process credential. No database or application configuration change is required.
 
 The evaluation CLI also reads `GEMINI_API_KEY` from the ignored `services/ai/.env` when the process variable is absent. Keep the key local. The proposed free-tier model is `gemini-3.1-flash-lite`. Check the project tier and [Google pricing](https://ai.google.dev/gemini-api/docs/pricing) before use. The CLI cannot determine billing status.
+
+## OpenRouter qualification for fictional source checks
+
+The ignored local file `services/ai/.env` may contain `OPENROUTER_API_KEY`. Keep it out of Laravel, browsers, Git, command arguments and logs. With `AI_ENV=testing` and `AI_MODE=disabled`, run the following from the locked environment in `services/ai` only with owner approval to transmit the five fixed fictional cases.
+
+```sh
+python -m evaluations.regression.run_regression --provider openrouter --model liquid/lfm-3-1.7b:free --allow-external-synthetic
+```
+
+The adapter uses the locked HTTPX client and checks the public model catalog. It requires a listed free model with structured output, zero input, output and request price ceilings, no fallback and no provider data collection. Requests have a 15-second deadline and a 128-token response limit. Stop on any failure. A provider routing refusal leaves the local deterministic workflow available. See [routing controls](https://openrouter.ai/docs/guides/routing/provider-selection) and [free model limits](https://openrouter.ai/docs/api/reference/limits).
+
+Keep `AI_VERIFIED_OPENROUTER_MODEL` unset until the exact model passes qualification and end-to-end verification. Only in local synthetic mode, use the same verified ID in both services and supply the separate model key to FastAPI only. Create the disabled settings and review the model shown for assistant and knowledge before enabling. When selected, only fixed assistant, report field and glossary examples receive a source check. Requests require a matching approved model header and correct result and citation checks. OCR, uploads and user records never go to this provider. Clear the verified model ID in both processes and re-review the local model to roll back.
 
 ## Keyless report evaluation
 

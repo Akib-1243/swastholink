@@ -103,16 +103,18 @@ function EditPatientProfile({
           "Your patient profile changed. Reload the page to see the latest details before editing again."
         )
       } else if (error instanceof ApiError && error.status === 422) {
-        setFieldErrors({
+        const fields = {
           displayName: error.fieldErrors?.displayName?.[0],
           birthDate: error.fieldErrors?.birthDate?.[0],
-          administrativeGender:
-            error.fieldErrors?.administrativeGender?.[0],
-        })
-        setProblem(
-          Object.values(error.fieldErrors ?? {}).flat()[0] ??
-            "Check your personal details."
-        )
+          administrativeGender: error.fieldErrors?.administrativeGender?.[0],
+        }
+        setFieldErrors(fields)
+        // Only surface a summary for messages that no field already shows.
+        const shown = new Set(Object.values(fields).filter(Boolean))
+        const summary = Object.values(error.fieldErrors ?? {})
+          .flat()
+          .find((message) => !shown.has(message))
+        setProblem(summary ?? "")
       } else if (
         error instanceof ApiError &&
         (error.status === 401 || error.status === 419)

@@ -3,14 +3,14 @@
 > **Full-product specification v1.0.** This document and [data-dictionary.json](data-dictionary.json) describe the same tables. The dictionary is the machine-readable copy.
 
 **Schema specification:** v1.0 design | 2026-12-16
-**Coverage:** 19 domains, 215 modules, 276 tables. Laravel's own tables (sessions, cache, jobs, password reset, migrations) are not counted.
+**Coverage:** 19 domains, 215 modules, 277 tables. Laravel's own tables (sessions, cache, jobs, password reset, migrations) are not counted.
 
 | State                                   |  Tables |
 | --------------------------------------- | ------: |
-| In the code today, no structural change |      27 |
+| In the code today, no structural change |      28 |
 | In the code today, changes designed     |      27 |
 | Designed, no migration yet              |     222 |
-| **Total**                               | **276** |
+| **Total**                               | **277** |
 
 ## Source baseline
 
@@ -18,7 +18,7 @@ The earlier v1.0 list had 240 tables. It was compared with the 21 migrations, th
 
 Two changes apply to the tables that exist today. User IDs change from `bigint` to `uuid`; each such column is marked. Times change from `timestamp` to `timestamptz`; this is not marked, and tables where it is the only change count as unchanged.
 
-### Why 276 and not 240
+### How the original 276-table baseline was counted
 
 | Change                                                                |   Count |
 | --------------------------------------------------------------------- | ------: |
@@ -114,7 +114,7 @@ Full AI feature persistence map: agents/operational intelligence/population heal
 | Domain               | Modules |  Tables |
 | -------------------- | ------: | ------: |
 | Platform             |      15 |      28 |
-| HealthcareNetwork    |      14 |      18 |
+| HealthcareNetwork    |      14 |      19 |
 | PersonalHealth       |       8 |       6 |
 | Clinical             |      13 |      13 |
 | CareDelivery         |      18 |      21 |
@@ -132,7 +132,7 @@ Full AI feature persistence map: agents/operational intelligence/population heal
 | Analytics            |       6 |       1 |
 | ContentManagement    |       7 |       8 |
 | SharedServices       |       8 |      18 |
-| **Total**            | **215** | **276** |
+| **Total**            | **215** | **277** |
 
 ## Entity relationships (overview)
 
@@ -706,7 +706,7 @@ State: designed, no migration yet. Divisions, districts and upazilas from the na
 
 | Module                  | Tables                                                                                              |
 | ----------------------- | --------------------------------------------------------------------------------------------------- |
-| Patients                | `patients`, `patient_identifiers`, `patient_addresses`, `patient_contacts`, `patient_registrations` |
+| Patients                | `patients`, `patient_identifiers`, `patient_addresses`, `patient_contacts`, `patient_registrations`, `patient_profile_photos` |
 | PatientRelationships    | `patient_relationships`                                                                             |
 | PatientConnections      | `patient_connections`                                                                               |
 | Professionals           | `professionals`, `professional_affiliations`                                                        |
@@ -1011,6 +1011,15 @@ State: designed, no migration yet.
 
 - Unique (code)
 - Unique (slug)
+
+#### `patient_profile_photos`
+
+One private profile image per active patient. Laravel stores only the normalized JPEG. Replacing or removing a photo removes its prior value from the active table.
+
+| Column        | Type | Nullable | Rule |
+| ------------- | ---- | -------- | ---- |
+| patient_id    | uuid | No       | Primary key and foreign key to patients.id with cascading deletion |
+| jpeg_base64   | text | No       | Base64 of a re-encoded JPEG with a maximum dimension of 320 pixels |
 
 #### `patient_identifiers` — Patients
 

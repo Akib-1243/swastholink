@@ -45,7 +45,140 @@ export interface ObservationContent {
   readonly unitCode: string | null
 }
 
-/** What the server returns. The extra fields come only from an imported laboratory value. */
+/** What a prescription says. A patient reads it; only a clinician may write one. */
+export interface PrescriptionContent {
+  readonly medication: string
+  readonly instructions: string
+  readonly cancelled: boolean
+}
+
+export const consultationStatuses = [
+  "scheduled",
+  "in_progress",
+  "completed",
+  "cancelled",
+] as const
+
+export type ConsultationStatus = (typeof consultationStatuses)[number]
+
+export interface Consultation {
+  readonly id: string
+  readonly version: number
+  readonly patientId: string
+  readonly appointmentId: string | null
+  /** How the consultation happens: in person, by video, by phone. */
+  readonly modality: string
+  readonly status: ConsultationStatus
+  readonly statusLabel: string
+  readonly startsAt: string
+  readonly endedAt: string | null
+  readonly summary: string | null
+  readonly professional: {
+    readonly id: string
+    readonly name: string
+  } | null
+}
+
+export const familyRelationships = [
+  "spouse",
+  "parent",
+  "child",
+  "sibling",
+  "guardian",
+  "caregiver",
+  "other",
+] as const
+
+export type FamilyRelationship = (typeof familyRelationships)[number]
+
+export interface FamilyMember {
+  readonly id: string
+  readonly version: number
+  readonly patientId: string
+  readonly displayName: string
+  readonly relationshipType: FamilyRelationship
+  readonly relationshipLabel: string
+  readonly phone: string | null
+  readonly email: string | null
+  readonly isEmergencyContact: boolean
+  readonly isEmergencyPrimary: boolean
+  readonly notes: string | null
+  readonly revokedAt: string | null
+  readonly createdAt: string | null
+}
+
+export interface PatientDelegate {
+  readonly id: string
+  readonly version: number
+  readonly patientId: string
+  readonly familyMemberId: string
+  readonly familyMemberName: string | null
+  readonly delegateUserId: string | null
+  readonly relationshipType: string
+  readonly validFrom: string
+  readonly validUntil: string | null
+  readonly revokedAt: string | null
+  readonly createdAt: string | null
+}
+
+/** The kinds of value a patient can track. */
+export const healthMetrics = [
+  "blood_pressure",
+  "blood_glucose",
+  "weight",
+  "heart_rate",
+  "temperature",
+  "spo2",
+  "steps",
+  "sleep",
+] as const
+
+export type HealthMetric = (typeof healthMetrics)[number]
+
+export const healthTargetDirections = ["within", "below", "above"] as const
+
+export type HealthTargetDirection = (typeof healthTargetDirections)[number]
+
+/** What the patient is keeping an eye on, and the target they set themselves. */
+export interface HealthMonitoringPlan {
+  readonly id: string
+  readonly version: number
+  readonly patientId: string
+  readonly name: string
+  readonly metricType: HealthMetric
+  readonly metricLabel: string
+  readonly unit: string
+  readonly targetValue: number | null
+  readonly targetDirection: HealthTargetDirection
+  readonly targetLabel: string
+  readonly frequencyDays: number
+  readonly startedAt: string | null
+  readonly endedAt: string | null
+  readonly notes: string | null
+  readonly createdAt: string | null
+}
+
+/** One reading taken by the patient. */
+export interface HealthMeasurement {
+  readonly id: string
+  readonly version: number
+  readonly patientId: string
+  readonly planId: string | null
+  readonly metricType: HealthMetric
+  readonly metricLabel: string
+  readonly unit: string
+  readonly value: number
+  readonly measuredAt: string | null
+  readonly source: string
+  readonly notes: string | null
+  readonly createdAt: string | null
+}
+
+/** One plan together with the readings recorded against it. */
+export interface HealthMonitoringPlanDetails {
+  readonly plan: HealthMonitoringPlan
+  readonly measurements: readonly HealthMeasurement[]
+}
 export type ObservationState = ObservationContent & {
   readonly valueCodeSystem: "loinc" | "snomed-ct" | null
   readonly valueCode: string | null
