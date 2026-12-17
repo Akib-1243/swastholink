@@ -1,21 +1,25 @@
 {
   "domain": "Governance",
   "module": "Complaints",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateComplaint.php",
     "Controllers/ComplaintController.php",
+    "Enums/ComplaintStatus.php",
     "Models/Complaint.php",
     "Policies/ComplaintPolicy.php",
     "Queries/ComplaintQuery.php",
     "Requests/StoreComplaintRequest.php",
     "Resources/ComplaintResource.php"
   ],
-  "requiredBeforeActivation": [
-    "review implementation and migrations",
-    "define request and response contracts",
-    "enforce authorization and consent where applicable",
-    "register routes",
-    "integration and negative authorization tests"
+  "requiredBeforeActivation": [],
+  "servedOperations": [
+    "SL-API-1041",
+    "SL-API-1042",
+    "SL-API-1043"
+  ],
+  "notes": [
+    "A complaint goes received, then in_review, then answered, then closed.",
+    "The body of a complaint is encrypted before it is stored."
   ]
 }

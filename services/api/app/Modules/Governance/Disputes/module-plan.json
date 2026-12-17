@@ -1,21 +1,27 @@
 {
   "domain": "Governance",
   "module": "Disputes",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateDispute.php",
     "Controllers/DisputeController.php",
+    "Enums/DisputeStatus.php",
     "Models/Dispute.php",
     "Policies/DisputePolicy.php",
     "Queries/DisputeQuery.php",
+    "Requests/ResolveDisputeRequest.php",
     "Requests/StoreDisputeRequest.php",
     "Resources/DisputeResource.php"
   ],
-  "requiredBeforeActivation": [
-    "review implementation and migrations",
-    "define request and response contracts",
-    "enforce authorization and consent where applicable",
-    "register routes",
-    "integration and negative authorization tests"
+  "requiredBeforeActivation": [],
+  "servedOperations": [
+    "SL-API-1044",
+    "SL-API-1045",
+    "SL-API-1046"
+  ],
+  "notes": [
+    "A dispute goes open, then in_review, then resolved or rejected.",
+    "A dispute is about one complaint, one invoice or one payment.",
+    "The person who raised the dispute does not decide it."
   ]
 }

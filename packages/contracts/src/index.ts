@@ -28,6 +28,7 @@ export * from "./types/health-plans"
 export * from "./types/notifications"
 export * from "./types/communication"
 export * from "./types/clinical-safety"
+export * from "./types/governance"
 export * from "./generated/openapi"
 
 export type { MessageThread } from "./types/communication"

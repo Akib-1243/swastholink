@@ -1305,7 +1305,7 @@ SL-API-599 lists the patient's latest unexpired result for a specified `document
 
 ## Served operations
 
-Every `/api/v1` operation that Laravel registers now, except the health check: 601 rows. `DocumentedContractParityTest` compares this table with the real routes in both directions, so add or remove a row in the same change as its route. The proposal tables above are not a list of working endpoints. Object, role, workspace and consent checks apply in addition to the session requirement shown.
+Every `/api/v1` operation that Laravel registers now, except the health check: 639 rows. `DocumentedContractParityTest` compares this table with the real routes in both directions, so add or remove a row in the same change as its route. The proposal tables above are not a list of working endpoints. Object, role, workspace and consent checks apply in addition to the session requirement shown.
 
 
 
@@ -1582,6 +1582,44 @@ Every `/api/v1` operation that Laravel registers now, except the health check: 6
 | POST   | `/api/v1/governance/clinical-safety/{id}/approve`                                       | Signed-in, active account                                                                             | No              |
 | POST   | `/api/v1/governance/clinical-safety/{id}/close`                                         | Signed-in, active account                                                                             | No              |
 | POST   | `/api/v1/governance/clinical-safety/{id}/submit`                                        | Signed-in, active account                                                                             | No              |
+| GET    | `/api/v1/governance/complaints`                                                         | Signed-in, active account                                                                             | No              |
+| POST   | `/api/v1/governance/complaints`                                                         | Signed-in, active account                                                                             | No              |
+| GET    | `/api/v1/governance/complaints/{id}`                                                    | Signed-in, active account                                                                             | No              |
+| POST   | `/api/v1/governance/complaints/{id}/answer`                                             | Signed-in, active account                                                                             | No              |
+| POST   | `/api/v1/governance/complaints/{id}/close`                                              | Signed-in, active account                                                                             | No              |
+| POST   | `/api/v1/governance/complaints/{id}/review`                                             | Signed-in, active account                                                                             | No              |
+| GET    | `/api/v1/governance/disputes`                                                           | Signed-in, active account                                                                             | No              |
+| POST   | `/api/v1/governance/disputes`                                                           | Signed-in, active account                                                                             | No              |
+| GET    | `/api/v1/governance/disputes/{id}`                                                      | Signed-in, active account                                                                             | No              |
+| POST   | `/api/v1/governance/disputes/{id}/reject`                                               | Signed-in, active account                                                                             | No              |
+| POST   | `/api/v1/governance/disputes/{id}/resolve`                                              | Signed-in, active account                                                                             | No              |
+| POST   | `/api/v1/governance/disputes/{id}/review`                                               | Signed-in, active account                                                                             | No              |
+| GET    | `/api/v1/governance/incident-management`                                                | Signed-in, active account                                                                             | No              |
+| POST   | `/api/v1/governance/incident-management`                                                | Signed-in, active account                                                                             | No              |
+| GET    | `/api/v1/governance/incident-management/{id}`                                           | Signed-in, active account                                                                             | No              |
+| POST   | `/api/v1/governance/incident-management/{id}/close`                                     | Signed-in, active account                                                                             | No              |
+| POST   | `/api/v1/governance/incident-management/{id}/contain`                                   | Signed-in, active account                                                                             | No              |
+| GET    | `/api/v1/governance/policies`                                                           | Signed-in, active account                                                                             | No              |
+| POST   | `/api/v1/governance/policies`                                                           | Signed-in, active account                                                                             | No              |
+| GET    | `/api/v1/governance/policies/{id}`                                                      | Signed-in, active account                                                                             | No              |
+| PATCH  | `/api/v1/governance/policies/{id}`                                                      | Signed-in, active account                                                                             | No              |
+| POST   | `/api/v1/governance/policies/{id}/approve`                                              | Signed-in, active account                                                                             | No              |
+| POST   | `/api/v1/governance/policies/{id}/retire`                                               | Signed-in, active account                                                                             | No              |
+| GET    | `/api/v1/governance/quality-management`                                                 | Signed-in, active account                                                                             | No              |
+| POST   | `/api/v1/governance/quality-management`                                                 | Signed-in, active account                                                                             | No              |
+| POST   | `/api/v1/governance/quality-management/actions/{actionId}/cancel`                       | Signed-in, active account                                                                             | No              |
+| POST   | `/api/v1/governance/quality-management/actions/{actionId}/complete`                     | Signed-in, active account                                                                             | No              |
+| POST   | `/api/v1/governance/quality-management/actions/{actionId}/verify`                       | Signed-in, active account                                                                             | No              |
+| GET    | `/api/v1/governance/quality-management/{id}`                                            | Signed-in, active account                                                                             | No              |
+| POST   | `/api/v1/governance/quality-management/{id}/actions`                                    | Signed-in, active account                                                                             | No              |
+| POST   | `/api/v1/governance/quality-management/{id}/close`                                      | Signed-in, active account                                                                             | No              |
+| POST   | `/api/v1/governance/quality-management/{id}/review`                                     | Signed-in, active account                                                                             | No              |
+| GET    | `/api/v1/governance/risk-management`                                                    | Signed-in, active account                                                                             | No              |
+| POST   | `/api/v1/governance/risk-management`                                                    | Signed-in, active account                                                                             | No              |
+| GET    | `/api/v1/governance/risk-management/{id}`                                               | Signed-in, active account                                                                             | No              |
+| POST   | `/api/v1/governance/risk-management/{id}/accept`                                        | Signed-in, active account                                                                             | No              |
+| POST   | `/api/v1/governance/risk-management/{id}/close`                                         | Signed-in, active account                                                                             | No              |
+| POST   | `/api/v1/governance/risk-management/{id}/reduce`                                        | Signed-in, active account                                                                             | No              |
 | GET    | `/api/v1/healthcare-access/bookings`                                                    | Signed-in, active account                                                                             | No              |
 | POST   | `/api/v1/healthcare-access/bookings`                                                    | Signed-in, active account; verified email and password confirmed within 10 minutes                    | No              |
 | GET    | `/api/v1/healthcare-access/bookings/{id}`                                               | Signed-in, active account                                                                             | No              |
@@ -2108,6 +2146,18 @@ Status changes send `version`; an old version or a step that does not fit answer
 ### Clinical safety
 
 `POST /api/v1/governance/clinical-safety` takes `workspaceId`, `title`, `hazard`, optional `mitigation` and `recordId`, a record of the workspace the writer can read. It goes `draft` → `submit` → `approve` → `close`. Only the writer submits; `submit` needs a `mitigation`, which may be sent with it. A verified professional of the workspace writes. A manager (`workspace.manage`) who did not write the case approves it, and a manager closes it. Only the verified professionals and managers of the workspace read it. There is no way back from review: write a new case. Links to incidents and risks come in wave 6.
+
+`POST /api/v1/governance/policies` takes `workspaceId` (absent for a platform policy), `policyKey`, `release`, `title`, and optional `documentId`, `effectiveFrom` and `reviewOn`. A policy goes `draft` → `approved` → `retired`. Only a draft may be edited, and `PATCH` takes the `version` it read. A policy must say when it comes into force before it is approved, so approval without an `effectiveFrom` is refused. A retired policy is kept, because the record of what was in force when matters. A manager (`workspace.manage`) of the workspace writes and approves it; a platform administrator does so for a policy with no workspace.
+
+`POST /api/v1/governance/quality-management` takes `workspaceId`, `category`, `title`, optional `details` and `occurredAt`. A quality event goes `open` → `in_review` → `closed`. It is not closed while the work it caused is still open. `POST /api/v1/governance/quality-management/{id}/actions` starts that work and takes `title`, `ownerId` and `dueOn`. A corrective action goes `open` → `done` → `verified`, or `open` → `cancelled`. The owner of the work does not check their own work, so verification by the owner is refused. Every action names the `version` it read.
+
+`POST /api/v1/governance/risk-management` takes `workspaceId` (absent for a platform risk), `title`, `description`, `likelihood` and `impact` (each 1 to 5), `ownerId`, and optional `treatment` and `reviewOn`. A risk goes `open` → `accepted` → `reduced` → `closed`. A manager of the workspace changes it; a platform administrator does so for a risk with no workspace.
+
+`POST /api/v1/governance/incident-management` takes `workspaceId` (absent for a platform incident), `incidentNumber`, `category` (`clinical`, `privacy`, `security`, `service` or `response`), `severity` (`low`, `medium`, `high` or `critical`), `title`, `details`, `occurredAt` and `detectedAt`, which is not before `occurredAt`. An incident goes `open` → `contained` → `closed`. The details are encrypted before they are stored, because an incident may name a patient.
+
+`POST /api/v1/governance/complaints` takes `workspaceId` (absent for a complaint against the platform), optional `patientId`, `complaintNumber`, `category` and `body`. A complaint goes `received` → `in_review` → `answered` → `closed`. The body is encrypted before it is stored, because it may describe a patient's care.
+
+`POST /api/v1/governance/disputes` takes `workspaceId`, `details`, and exactly one of `complaintId`, `invoiceId` or `paymentId`. A dispute goes `open` → `in_review` → `resolved` or `rejected`. A resolved dispute takes a `resolution` in its body. The person who raised the dispute does not decide it, so a decision by the raiser is refused.
 
 ## Wave 2 contracts, agreed before code
 

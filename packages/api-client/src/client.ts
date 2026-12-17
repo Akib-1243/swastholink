@@ -113,6 +113,12 @@ import { createSharedCommunicationEndpoints } from "./endpoints/shared-services/
 import { createSharedMessagingEndpoints } from "./endpoints/shared-services/messaging"
 import { createSharedSupportEndpoints } from "./endpoints/shared-services/support"
 import { createGovernanceClinicalSafetyEndpoints } from "./endpoints/governance/clinical-safety"
+import { createGovernancePoliciesEndpoints } from "./endpoints/governance/policies"
+import { createGovernanceQualityManagementEndpoints } from "./endpoints/governance/quality-management"
+import { createGovernanceRiskManagementEndpoints } from "./endpoints/governance/risk-management"
+import { createGovernanceIncidentManagementEndpoints } from "./endpoints/governance/incident-management"
+import { createGovernanceComplaintsEndpoints } from "./endpoints/governance/complaints"
+import { createGovernanceDisputesEndpoints } from "./endpoints/governance/disputes"
 import { createPlatformAccessReviewsEndpoints } from "./endpoints/platform/access-reviews"
 import { createPlatformMasterDataEndpoints } from "./endpoints/platform/master-data"
 import { createPlatformConfigurationEndpoints } from "./endpoints/platform/configuration"
@@ -318,6 +324,12 @@ export function createClient(config: ApiClientConfig) {
     },
     governance: {
       clinicalSafety: createGovernanceClinicalSafetyEndpoints(transport),
+      policies: createGovernancePoliciesEndpoints(transport),
+      qualityManagement: createGovernanceQualityManagementEndpoints(transport),
+      riskManagement: createGovernanceRiskManagementEndpoints(transport),
+      incidentManagement: createGovernanceIncidentManagementEndpoints(transport),
+      complaints: createGovernanceComplaintsEndpoints(transport),
+      disputes: createGovernanceDisputesEndpoints(transport),
     },
   }
 }

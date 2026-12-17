@@ -219,6 +219,32 @@ enum AuditAction: string
     case ReservationReleased = 'reservation.released';
     case ReviewReportUpheld = 'review_report.upheld';
     case ReviewReportDismissed = 'review_report.dismissed';
+    case GovernancePolicyCreate = 'governance_policy.create';
+    case GovernancePolicyUpdate = 'governance_policy.update';
+    case GovernancePolicyApprove = 'governance_policy.approve';
+    case GovernancePolicyRetire = 'governance_policy.retire';
+    case QualityEventCreate = 'quality_event.create';
+    case QualityEventReview = 'quality_event.review';
+    case QualityEventClose = 'quality_event.close';
+    case CorrectiveActionCreate = 'corrective_action.create';
+    case CorrectiveActionComplete = 'corrective_action.complete';
+    case CorrectiveActionVerify = 'corrective_action.verify';
+    case CorrectiveActionCancel = 'corrective_action.cancel';
+    case RiskRegisterCreate = 'risk_register.create';
+    case RiskRegisterAccept = 'risk_register.accept';
+    case RiskRegisterReduce = 'risk_register.reduce';
+    case RiskRegisterClose = 'risk_register.close';
+    case IncidentCreate = 'incident.create';
+    case IncidentContain = 'incident.contain';
+    case IncidentClose = 'incident.close';
+    case ComplaintCreate = 'complaint.create';
+    case ComplaintReview = 'complaint.review';
+    case ComplaintAnswer = 'complaint.answer';
+    case ComplaintClose = 'complaint.close';
+    case DisputeCreate = 'dispute.create';
+    case DisputeReview = 'dispute.review';
+    case DisputeResolve = 'dispute.resolve';
+    case DisputeReject = 'dispute.reject';
 
     public function target(): string
     {
@@ -297,6 +323,18 @@ enum AuditAction: string
             self::AccessOrderPlaced, self::AccessOrderAccepted, self::AccessOrderCompleted, self::AccessOrderCancelled => 'access_order',
             self::ReservationUsed, self::ReservationReleased => 'reservation',
             self::ReviewReportUpheld, self::ReviewReportDismissed => 'review_report',
+            self::GovernancePolicyCreate, self::GovernancePolicyUpdate,
+            self::GovernancePolicyApprove, self::GovernancePolicyRetire => 'governance_policy',
+            self::QualityEventCreate, self::QualityEventReview, self::QualityEventClose => 'quality_event',
+            self::CorrectiveActionCreate, self::CorrectiveActionComplete,
+            self::CorrectiveActionVerify, self::CorrectiveActionCancel => 'corrective_action',
+            self::RiskRegisterCreate, self::RiskRegisterAccept,
+            self::RiskRegisterReduce, self::RiskRegisterClose => 'risk_register',
+            self::IncidentCreate, self::IncidentContain, self::IncidentClose => 'incident',
+            self::ComplaintCreate, self::ComplaintReview,
+            self::ComplaintAnswer, self::ComplaintClose => 'complaint',
+            self::DisputeCreate, self::DisputeReview,
+            self::DisputeResolve, self::DisputeReject => 'dispute',
             default => 'user',
         };
     }
