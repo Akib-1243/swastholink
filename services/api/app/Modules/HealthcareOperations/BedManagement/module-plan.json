@@ -1,22 +1,29 @@
 {
   "domain": "HealthcareOperations",
   "module": "BedManagement",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "partial",
   "existingPhpFiles": [
     "Actions/CreateBed.php",
     "Controllers/BedController.php",
+    "Enums/BedStatus.php",
     "Models/Bed.php",
     "Models/BedAssignment.php",
     "Policies/BedPolicy.php",
     "Queries/BedQuery.php",
+    "Requests/AssignBedRequest.php",
     "Requests/StoreBedRequest.php",
+    "Requests/UpdateBedRequest.php",
     "Resources/BedResource.php"
   ],
-  "requiredBeforeActivation": [
-    "review implementation and migrations",
-    "define request and response contracts",
-    "enforce authorization and consent where applicable",
-    "register routes",
-    "integration and negative authorization tests"
+  "requiredBeforeActivation": [],
+  "servedOperations": [
+    "SL-API-893",
+    "SL-API-894",
+    "SL-API-895"
+  ],
+  "notes": [
+    "An open bed assignment is the occupancy of a bed; the bed's own status says what may be done with it.",
+    "Assigning a bed does not change the bed's status, and releasing it moves the bed to cleaning.",
+    "A bed that is taken is not taken again."
   ]
 }

@@ -30,6 +30,7 @@ Route::middleware(['auth:web', 'account.active', 'throttle:api', 'transactional'
     Route::post('/messaging/{id}/leave', [MessageThreadController::class, 'leave']);
     Route::get('/messaging/{id}/messages', [MessageThreadController::class, 'messages']);
     Route::post('/messaging/{id}/messages', [MessageThreadController::class, 'send']);
+    Route::post('/messaging/{id}/reply', [MessageThreadController::class, 'send']);
 
     Route::get('/support/contact-messages', [ContactMessageController::class, 'index']);
     Route::post('/support/contact-messages/{messageId}/handle', [ContactMessageController::class, 'handle']);
@@ -40,4 +41,5 @@ Route::middleware(['auth:web', 'account.active', 'throttle:api', 'transactional'
     Route::post('/support/{id}/resolve', [SupportTicketController::class, 'resolve']);
     Route::post('/support/{id}/close', [SupportTicketController::class, 'close']);
     Route::post('/support/{id}/messages', [SupportTicketController::class, 'message']);
+    Route::post('/support/{id}/reply', [SupportTicketController::class, 'message']);
 });

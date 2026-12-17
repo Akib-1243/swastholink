@@ -6,6 +6,7 @@ use App\Modules\HealthcareNetwork\HealthcareOrganizations\Controllers\ProviderPr
 use App\Modules\HealthcareNetwork\OrganizationTypes\Controllers\OrganizationTypeController;
 use App\Modules\HealthcareNetwork\PatientConnections\Controllers\ConnectionController;
 use App\Modules\HealthcareNetwork\Patients\Controllers\PatientController;
+use App\Modules\HealthcareNetwork\Patients\Controllers\PatientPhotoController;
 use App\Modules\HealthcareNetwork\ProfessionalCredentials\Controllers\CredentialController;
 use App\Modules\HealthcareNetwork\ProfessionalPractice\Controllers\ProfessionalPracticeController;
 use App\Modules\HealthcareNetwork\Professionals\Controllers\ProfessionalController;
@@ -20,6 +21,10 @@ Route::middleware(['auth:web', 'account.active', 'throttle:api'])->whereUuid('id
     Route::get('/patients/{id}', [PatientController::class, 'show']);
     Route::post('/patients', [PatientController::class, 'store'])->middleware('transactional');
     Route::patch('/patients/{id}', [PatientController::class, 'update'])->middleware('transactional');
+
+    Route::get('/patients/{id}/photo', [PatientPhotoController::class, 'show'])->middleware('transactional');
+    Route::post('/patients/{id}/photo', [PatientPhotoController::class, 'store']);
+    Route::delete('/patients/{id}/photo', [PatientPhotoController::class, 'destroy']);
 
     Route::get('/patient-connections', [ConnectionController::class, 'index']);
     Route::get('/patient-connections/{id}', [ConnectionController::class, 'show']);

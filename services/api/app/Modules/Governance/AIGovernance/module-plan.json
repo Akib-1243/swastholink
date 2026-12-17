@@ -1,9 +1,10 @@
 {
   "domain": "Governance",
   "module": "AIGovernance",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateAiGovernanceReview.php",
+    "Controllers/AiGovernanceController.php",
     "Controllers/AiGovernanceReviewController.php",
     "Models/AiGovernanceReview.php",
     "Policies/AiGovernanceReviewPolicy.php",

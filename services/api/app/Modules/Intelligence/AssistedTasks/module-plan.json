@@ -1,21 +1,27 @@
 {
   "domain": "Intelligence",
   "module": "AssistedTasks",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateAiTask.php",
     "Controllers/AiTaskController.php",
+    "Enums/AiTaskStatus.php",
     "Models/AiTask.php",
     "Policies/AiTaskPolicy.php",
     "Queries/AiTaskQuery.php",
     "Requests/StoreAiTaskRequest.php",
     "Resources/AiTaskResource.php"
   ],
-  "requiredBeforeActivation": [
-    "review implementation and migrations",
-    "define request and response contracts",
-    "enforce authorization and consent where applicable",
-    "register routes",
-    "integration and negative authorization tests"
+  "requiredBeforeActivation": [],
+  "servedOperations": [
+    "SL-API-1015",
+    "SL-API-1016",
+    "SL-API-1017"
+  ],
+  "notes": [
+    "A task goes proposed -> accepted -> done, or proposed -> rejected.",
+    "The person the task is assigned to accepts it and finishes it.",
+    "A manager of the workspace the task belongs to may reject a task that will not be done.",
+    "The list, read and create surfaces are still under contract review and keep the routes they already have."
   ]
 }

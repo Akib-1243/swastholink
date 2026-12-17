@@ -1,21 +1,24 @@
 {
   "domain": "HealthcareOperations",
   "module": "EmergencyManagement",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "partial",
   "existingPhpFiles": [
     "Actions/CreateEmergencyVisit.php",
     "Controllers/EmergencyVisitController.php",
+    "Enums/EmergencyVisitStatus.php",
     "Models/EmergencyVisit.php",
     "Policies/EmergencyVisitPolicy.php",
     "Queries/EmergencyVisitQuery.php",
     "Requests/StoreEmergencyVisitRequest.php",
     "Resources/EmergencyVisitResource.php"
   ],
-  "requiredBeforeActivation": [
-    "review implementation and migrations",
-    "define request and response contracts",
-    "enforce authorization and consent where applicable",
-    "register routes",
-    "integration and negative authorization tests"
+  "requiredBeforeActivation": [],
+  "servedOperations": [
+    "SL-API-898",
+    "SL-API-899"
+  ],
+  "notes": [
+    "An arrival waits, is seen, and then the visit is over.",
+    "The visit belongs to an encounter, and through it to the workspace where the patient was treated."
   ]
 }

@@ -1,21 +1,24 @@
 {
   "domain": "HealthcareOperations",
   "module": "NursingManagement",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "partial",
   "existingPhpFiles": [
     "Actions/CreateNursingNote.php",
     "Controllers/NursingNoteController.php",
     "Models/NursingNote.php",
     "Policies/NursingNotePolicy.php",
     "Queries/NursingNoteQuery.php",
+    "Requests/AmendNursingNoteRequest.php",
     "Requests/StoreNursingNoteRequest.php",
     "Resources/NursingNoteResource.php"
   ],
-  "requiredBeforeActivation": [
-    "review implementation and migrations",
-    "define request and response contracts",
-    "enforce authorization and consent where applicable",
-    "register routes",
-    "integration and negative authorization tests"
+  "requiredBeforeActivation": [],
+  "servedOperations": [
+    "SL-API-897"
+  ],
+  "notes": [
+    "A note is never rewritten. It is amended, and the amendment says why.",
+    "An amendment is a note of its own that points at the note it amends.",
+    "A note belongs to a patient record, so the people who work in that workspace may amend it."
   ]
 }

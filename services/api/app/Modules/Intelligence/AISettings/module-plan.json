@@ -1,7 +1,7 @@
 {
   "domain": "Intelligence",
   "module": "AISettings",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateAiSetting.php",
     "Actions/UpdateAiSetting.php",

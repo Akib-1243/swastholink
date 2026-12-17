@@ -47,7 +47,7 @@ Paths below are inside `apps/portal/src/app/(patient)/` and `services/api/app/Mo
 | 2   | Records, diagnoses, allergies and lab results | `Clinical/PatientRecords`, `Clinical/Diagnoses`, `Clinical/Allergies`, `Diagnostics/DiagnosticResults` | 126–129, 139–142, 147–150, 254–257      | Yes                                            | `health/records`, `health/diagnoses`, `health/allergies`, `health/lab-reports`                 |
 | 3   | Timeline and health passport                  | `PersonalHealth/HealthTimeline`, `PersonalHealth/HealthPassport`                                       | 112, 114–115                            | Yes                                            | `health/timeline`, `health/passport`                                                           |
 | 4   | Consent and sharing                           | `Privacy/ConsentManagement`, `Privacy/RecordSharing`                                                   | 602–606, 611–615                        | Yes                                            | `settings/consent`, `share/[token]` (in the `(sharing)` route group)                           |
-| 5   | Family access                                 | `HealthcareNetwork/PatientRelationships`, `PersonalHealth/FamilyHealth`                                | 059–062, 122–125                        | No                                             | `family/members`, `family/add`, `family/access`                                                |
+| 5   | Family access                                 | `HealthcareNetwork/PatientRelationships`, `PersonalHealth/FamilyHealth`                                | 059–062, 122–125                        | No                                             | `family/members`, `family/add`, `family/access` (SL-PG-PORTAL-023 excluded from #46)            |
 | 6   | Appointments                                  | `CareDelivery/Scheduling`, `CareDelivery/Appointments`                                                 | 175–185                                 | Yes, for providers only; `slots` is not served | `appointments/*`, plus provider `w/[workspaceId]/appointments/*`                               |
 | 7   | Consultation and prescriptions                | `CareDelivery/Consultations`, `Clinical/Encounters`, `MedicationManagement/Prescriptions`              | 186–189, 130–134, 267–271               | Yes                                            | `consultations/*`, `health/prescriptions/*`, plus the provider clinical and prescription pages |
 | 8   | Notifications                                 | `SharedServices/Notifications`                                                                         | 704–706                                 | Yes                                            | `notifications`, `settings/notifications`                                                      |
@@ -57,7 +57,31 @@ The notification API is served. The notification pages exist but show only a hea
 
 Split the feature into slices. One slice is one user action that works from the page to the database, such as "view my profile", then "edit my profile". Aim for one to three days and one pull request per slice. While the backend comes first, a backend slice is one module without its pages.
 
-Family access follows consent because it lets one person act for another. `PatientRelationships` owns the data and `FamilyHealth` is the patient's view of it ([MO-07](../architecture/ARCHITECTURE_DECISIONS.md#module-ownership-decisions)). Before the contract is agreed, decide who may act for a child or another adult, and how that right ends.
+Family access touches consent but is not itself consent. PatientRelationships owns relationship records and their lifecycle and mutations. `FamilyHealth` provides patient-facing family-member/access views and delegates relationship mutations to `PatientRelationships` ([MO-07](../architecture/ARCHITECTURE_DECISIONS.md#module-ownership-decisions)). A relationship does not by itself grant clinical record access; clinical authorization and consent remain independent.
+
+The policy and API contract remain gated on owner approval: child guardian eligibility; adult delegation; age transition, including any applicable legal exceptions; identity and relationship evidence; approval; expiry and revocation; and disputes or conflicting guardians. Do not treat parenthood or family status as proof of legal authority, and do not assume guardian authority automatically ends at age 18. These items are unresolved, not defaults.
+
+For Issue #46, SL-PG-PORTAL-023 (`/portal/family/access`) is excluded; it remains registered outside that issue's scope. Child guardian eligibility and age transition, adult delegation and representative authority, relationship rights and scopes, invitee account requirement, evidence and approval authority, invitation expiry, and accept/decline operation IDs and routes remain PENDING. The #39/#40 dependency disposition is PENDING owner clarification; both issues remain open and are not treated as approved, waived, or complete.
+### Issue #47 revocation decision checklist
+
+- **Confirmed architecture boundaries**
+  - `PatientRelationships` owns relationship records and their lifecycle and mutations.
+  - `FamilyHealth` provides patient-facing family-member/access views and delegates relationship mutations to `PatientRelationships`.
+  - A family relationship alone does not grant clinical record access or consent. Clinical authorization and consent remain independently enforced.
+- **Pending product/security owner decisions**
+  - Who may revoke for an adult or child, and whether a family member may revoke their own access.
+  - The exact scopes of family rights and what revoking a relationship ends, including how it relates to separately granted consent.
+  - What “since when” means in the access view, and what ended-access history must show. Do not infer a retention period.
+- **Legal review required**
+  - Review child guardian eligibility, age transition and any applicable legal exceptions before approving policy. Do not assume guardian authority ends automatically at age 18.
+  - Parenthood or family status is not proof of legal authority. Evidence requirements remain pending owner/legal approval.
+- **API contract decisions awaiting approval**
+  - SL-API-062 (`POST /api/v1/patient-relationships/{id}/revoke`) and SL-API-125 (`POST /api/v1/family-members/{id}/revoke`) are documented inventory, not approved or served operations. Decide which path is authoritative and whether a FamilyHealth path delegates to `PatientRelationships`.
+  - Approve actor authorization, request/response fields, version and reason requirements, transition behavior, 409 cases, audit event details, and the representation of retained history. Do not treat candidate fields or paths as final.
+- **Implementation blocked by dependencies**
+  - Wait for the #42 family-access policy approval and #46 family-member implementation. #46 is itself gated on #42 and the unresolved #39/#40 consent dependencies; confirm their disposition with the owner. These issues are currently open.
+  - `/portal/family/access` (SL-PG-PORTAL-023) is excluded from #46 and remains in #47 scope; #47 also includes `/portal/family/members/[memberId]` (SL-PG-PORTAL-027).
+  - After the gates, finalize the API/schema and PatientRelationships backend first, then FamilyHealth delegation and portal pages, followed by authorization, audit, history, conflict, and full-flow/browser tests.
 
 Two rules apply from feature 1:
 

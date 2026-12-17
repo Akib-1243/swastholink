@@ -1,7 +1,7 @@
 {
   "domain": "HealthcareNetwork",
   "module": "PatientRelationships",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "partial",
   "existingPhpFiles": [
     "Providers/NetworkServiceProvider.php"
   ],

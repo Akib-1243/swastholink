@@ -1,16 +1,21 @@
 {
   "domain": "HealthcareAccess",
   "module": "Orders",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
+    "Actions/ChangeAccessOrderStatus.php",
     "Actions/CreateAccessOrder.php",
     "Controllers/AccessOrderController.php",
+    "Enums/AccessOrderStatus.php",
     "Models/AccessOrder.php",
     "Models/AccessOrderItem.php",
     "Policies/AccessOrderPolicy.php",
     "Queries/AccessOrderQuery.php",
+    "Requests/ChangeAccessOrderStatusRequest.php",
     "Requests/StoreAccessOrderRequest.php",
-    "Resources/AccessOrderResource.php"
+    "Requests/StoreOrderRequest.php",
+    "Resources/AccessOrderResource.php",
+    "Services/OrderService.php"
   ],
   "requiredBeforeActivation": [
     "review implementation and migrations",
@@ -18,5 +23,14 @@
     "enforce authorization and consent where applicable",
     "register routes",
     "integration and negative authorization tests"
+  ],
+  "servedOperations": [
+    "SL-API-413",
+    "SL-API-414",
+    "SL-API-415",
+    "SL-API-947",
+    "SL-API-948",
+    "SL-API-949",
+    "SL-API-950"
   ]
 }

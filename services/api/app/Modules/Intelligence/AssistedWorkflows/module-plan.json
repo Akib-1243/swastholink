@@ -1,21 +1,30 @@
 {
   "domain": "Intelligence",
   "module": "AssistedWorkflows",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateAiWorkflow.php",
     "Controllers/AiWorkflowController.php",
+    "Controllers/SyntheticWorkflowController.php",
+    "Enums/AiWorkflowStatus.php",
     "Models/AiWorkflow.php",
+    "Models/AiWorkflowDefinition.php",
     "Policies/AiWorkflowPolicy.php",
     "Queries/AiWorkflowQuery.php",
     "Requests/StoreAiWorkflowRequest.php",
-    "Resources/AiWorkflowResource.php"
+    "Resources/AiWorkflowResource.php",
+    "Services/SyntheticRunner.php"
   ],
-  "requiredBeforeActivation": [
-    "review implementation and migrations",
-    "define request and response contracts",
-    "enforce authorization and consent where applicable",
-    "register routes",
-    "integration and negative authorization tests"
+  "requiredBeforeActivation": [],
+  "servedOperations": [
+    "SL-API-1018",
+    "SL-API-1019"
+  ],
+  "notes": [
+    "A workflow goes draft -> approved -> retired.",
+    "A retired workflow is kept, because the runs it produced are part of the record.",
+    "A workflow with no workspace is a platform workflow: only a platform administrator approves it.",
+    "The designed workflow lives in ai_workflow_definitions, because the synthetic ai_workflows demo table has a different shape (SL-DB-194).",
+    "The list, read and create surfaces are still under contract review and keep the routes they already have."
   ]
 }

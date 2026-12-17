@@ -1,8 +1,19 @@
 {
   "domain": "PersonalHealth",
   "module": "FamilyHealth",
-  "publicApiStatus": "planned",
-  "existingPhpFiles": [],
+  "publicApiStatus": "served",
+  "existingPhpFiles": [
+    "Controllers/FamilyMemberController.php",
+    "Controllers/PatientRelationshipController.php",
+    "Enums/FamilyRelationship.php",
+    "Models/FamilyMember.php",
+    "Models/PatientDelegate.php",
+    "Requests/StoreFamilyMemberRequest.php",
+    "Requests/StorePatientDelegateRequest.php",
+    "Resources/FamilyMemberResource.php",
+    "Resources/PatientDelegateResource.php",
+    "Services/FamilyMemberService.php"
+  ],
   "requiredBeforeActivation": [
     "review implementation and migrations",
     "define request and response contracts",

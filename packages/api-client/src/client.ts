@@ -85,6 +85,11 @@ import { createSupplyBatchesEndpoints } from "./endpoints/supply-chain/batches"
 import { createSupplyInventoryEndpoints } from "./endpoints/supply-chain/inventory"
 import { createCareMedicationSupportEndpoints } from "./endpoints/care-delivery/medication-support"
 import { createHealthcareDiscoveryEndpoints } from "./endpoints/healthcare-access/discovery"
+import { createHealthcareBookingsEndpoints } from "./endpoints/healthcare-access/bookings"
+import { createHealthcareOrdersEndpoints } from "./endpoints/healthcare-access/orders"
+import { createHealthcareReservationsEndpoints } from "./endpoints/healthcare-access/reservations"
+import { createHealthcareReviewsEndpoints } from "./endpoints/healthcare-access/reviews"
+import { createHealthcareOfferingsEndpoints } from "./endpoints/healthcare-access/offerings"
 import { createHealthcareServicesEndpoints } from "./endpoints/healthcare-access/services"
 import { createHealthcarePackagesEndpoints } from "./endpoints/healthcare-access/packages"
 import { createInteropSystemsEndpoints } from "./endpoints/interoperability/systems"
@@ -92,8 +97,17 @@ import { createInteropConnectionsEndpoints } from "./endpoints/interoperability/
 import { createInteropExchangesEndpoints } from "./endpoints/interoperability/exchanges"
 import { createInteropSynchronizationEndpoints } from "./endpoints/interoperability/synchronization"
 import { createIntelligenceAssistantEndpoints } from "./endpoints/intelligence/assistant"
+import { createExampleEndpoints } from "./endpoints/intelligence/examples"
+import { createAiGovernanceEndpoints } from "./endpoints/intelligence/governance"
 import { createIntelligenceReportAnalysisEndpoints } from "./endpoints/intelligence/report-analysis"
 import { createIntelligenceClinicalSummaryEndpoints } from "./endpoints/intelligence/clinical-summary"
+import { createIntelligenceConversationsEndpoints } from "./endpoints/intelligence/conversations"
+import { createIntelligenceAssistedTasksEndpoints } from "./endpoints/intelligence/assisted-tasks"
+import { createIntelligenceAssistedWorkflowsEndpoints } from "./endpoints/intelligence/assisted-workflows"
+import { createIntelligenceKnowledgeAccessEndpoints } from "./endpoints/intelligence/knowledge-access"
+import { createPrivacyDataSubjectRequestEndpoints } from "./endpoints/privacy/data-subject-requests"
+import { createPrivacyDataRetentionEndpoints } from "./endpoints/privacy/data-retention"
+import { createFinanceEndpoints } from "./endpoints/finance"
 import { createPrivacyConsentEndpoints } from "./endpoints/privacy/consent"
 import { createPrivacySharingEndpoints } from "./endpoints/privacy/sharing"
 import { createAnalyticsDashboardsEndpoints } from "./endpoints/analytics/dashboards"
@@ -103,6 +117,12 @@ import { createSharedCommunicationEndpoints } from "./endpoints/shared-services/
 import { createSharedMessagingEndpoints } from "./endpoints/shared-services/messaging"
 import { createSharedSupportEndpoints } from "./endpoints/shared-services/support"
 import { createGovernanceClinicalSafetyEndpoints } from "./endpoints/governance/clinical-safety"
+import { createGovernancePoliciesEndpoints } from "./endpoints/governance/policies"
+import { createGovernanceQualityManagementEndpoints } from "./endpoints/governance/quality-management"
+import { createGovernanceRiskManagementEndpoints } from "./endpoints/governance/risk-management"
+import { createGovernanceIncidentManagementEndpoints } from "./endpoints/governance/incident-management"
+import { createGovernanceComplaintsEndpoints } from "./endpoints/governance/complaints"
+import { createGovernanceDisputesEndpoints } from "./endpoints/governance/disputes"
 import { createPlatformAccessReviewsEndpoints } from "./endpoints/platform/access-reviews"
 import { createPlatformMasterDataEndpoints } from "./endpoints/platform/master-data"
 import { createPlatformConfigurationEndpoints } from "./endpoints/platform/configuration"
@@ -117,6 +137,19 @@ import { createPrivacyAccessGrantsEndpoints } from "./endpoints/privacy/access-g
 import { createPrivacyPreferencesEndpoints } from "./endpoints/privacy/preferences"
 import { createPrivacyDataRequestsEndpoints } from "./endpoints/privacy/data-requests"
 import { createPrivacyRetentionEndpoints } from "./endpoints/privacy/retention"
+import { createOutpatientVisitEndpoints } from "./endpoints/healthcare-operations/outpatient-visits"
+import { createInpatientStayEndpoints } from "./endpoints/healthcare-operations/inpatient-stays"
+import { createAdmissionRequestEndpoints } from "./endpoints/healthcare-operations/admission-requests"
+import { createDischargeSummaryEndpoints } from "./endpoints/healthcare-operations/discharge-summaries"
+import { createPatientTransferEndpoints } from "./endpoints/healthcare-operations/patient-transfers"
+import { createQueueTicketEndpoints } from "./endpoints/healthcare-operations/queue-tickets"
+import { createBedEndpoints } from "./endpoints/healthcare-operations/beds"
+import { createWardEndpoints } from "./endpoints/healthcare-operations/wards"
+import { createNursingNoteEndpoints } from "./endpoints/healthcare-operations/nursing-notes"
+import { createEmergencyVisitEndpoints } from "./endpoints/healthcare-operations/emergency-visits"
+import { createCriticalCareStayEndpoints } from "./endpoints/healthcare-operations/critical-care-stays"
+import { createOperatingRoomEndpoints } from "./endpoints/healthcare-operations/operating-rooms"
+import { createBloodServiceEndpoints } from "./endpoints/healthcare-operations/blood-services"
 
 export { ApiError, parseApplicationOrigin }
 
@@ -263,6 +296,11 @@ export function createClient(config: ApiClientConfig) {
       inventory: createSupplyInventoryEndpoints(transport),
     },
     healthcareAccess: {
+      bookings: createHealthcareBookingsEndpoints(transport),
+      orders: createHealthcareOrdersEndpoints(transport),
+      reservations: createHealthcareReservationsEndpoints(transport),
+      reviews: createHealthcareReviewsEndpoints(transport),
+      offerings: createHealthcareOfferingsEndpoints(transport),
       discovery: createHealthcareDiscoveryEndpoints(transport),
       services: createHealthcareServicesEndpoints(transport),
       packages: createHealthcarePackagesEndpoints(transport),
@@ -275,8 +313,14 @@ export function createClient(config: ApiClientConfig) {
     },
     intelligence: {
       assistant: createIntelligenceAssistantEndpoints(transport),
+      examples: createExampleEndpoints(transport),
+      governance: createAiGovernanceEndpoints(transport),
       reportAnalysis: createIntelligenceReportAnalysisEndpoints(transport),
       clinicalSummary: createIntelligenceClinicalSummaryEndpoints(transport),
+      conversations: createIntelligenceConversationsEndpoints(transport),
+      assistedTasks: createIntelligenceAssistedTasksEndpoints(transport),
+      assistedWorkflows: createIntelligenceAssistedWorkflowsEndpoints(transport),
+      knowledgeAccess: createIntelligenceKnowledgeAccessEndpoints(transport),
     },
     privacy: {
       consent: createPrivacyConsentEndpoints(transport),
@@ -285,7 +329,10 @@ export function createClient(config: ApiClientConfig) {
       preferences: createPrivacyPreferencesEndpoints(transport),
       dataRequests: createPrivacyDataRequestsEndpoints(transport),
       retention: createPrivacyRetentionEndpoints(transport),
+      dataSubjectRequests: createPrivacyDataSubjectRequestEndpoints(transport),
+      dataRetention: createPrivacyDataRetentionEndpoints(transport),
     },
+    finance: createFinanceEndpoints(transport),
     analytics: {
       dashboards: createAnalyticsDashboardsEndpoints(transport),
     },
@@ -298,6 +345,27 @@ export function createClient(config: ApiClientConfig) {
     },
     governance: {
       clinicalSafety: createGovernanceClinicalSafetyEndpoints(transport),
+      policies: createGovernancePoliciesEndpoints(transport),
+      qualityManagement: createGovernanceQualityManagementEndpoints(transport),
+      riskManagement: createGovernanceRiskManagementEndpoints(transport),
+      incidentManagement: createGovernanceIncidentManagementEndpoints(transport),
+      complaints: createGovernanceComplaintsEndpoints(transport),
+      disputes: createGovernanceDisputesEndpoints(transport),
+    },
+    healthcareOperations: {
+      outpatientVisits: createOutpatientVisitEndpoints(transport),
+      inpatientStays: createInpatientStayEndpoints(transport),
+      admissionRequests: createAdmissionRequestEndpoints(transport),
+      dischargeSummaries: createDischargeSummaryEndpoints(transport),
+      patientTransfers: createPatientTransferEndpoints(transport),
+      queueTickets: createQueueTicketEndpoints(transport),
+      beds: createBedEndpoints(transport),
+      wards: createWardEndpoints(transport),
+      nursingNotes: createNursingNoteEndpoints(transport),
+      emergencyVisits: createEmergencyVisitEndpoints(transport),
+      criticalCareStays: createCriticalCareStayEndpoints(transport),
+      operatingRooms: createOperatingRoomEndpoints(transport),
+      bloodServices: createBloodServiceEndpoints(transport),
     },
   }
 }

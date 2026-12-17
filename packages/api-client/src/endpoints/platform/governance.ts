@@ -115,6 +115,7 @@ export function createGovernanceEndpoints(
         "/api/v1/memberships/invitations",
         { query: { workspaceId, page } }
       ),
+    /** One invitation. The invited address is stored only as a digest and is never returned. */
     invitation: (id: string) =>
       transport.get<WorkspaceInvitation>(
         "/api/v1/memberships/invitations/" + path(id)

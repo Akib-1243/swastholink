@@ -100,7 +100,7 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 Implementation boundary: `services/api/app/Modules/PersonalHealth/FamilyHealth`.
 Owned table definitions: No own table. Uses patient_relationships (SL-DB-022).
 
-A view over `HealthcareNetwork/PatientRelationships`, which makes every change. See [MO-07](../../architecture/ARCHITECTURE_DECISIONS.md#module-ownership-decisions).
+Patient-facing family-member and access views over `HealthcareNetwork/PatientRelationships`, which owns every relationship change. A family relationship does not itself grant clinical record access or consent; clinical authorization and consent remain independently enforced. Family policy and the API contract remain pending owner approval; the operations below are planned inventory, not approved contracts. See [MO-07](../../architecture/ARCHITECTURE_DECISIONS.md#module-ownership-decisions).
 
 | Operation ID | Method/path                               | Purpose                          |
 | ------------ | ----------------------------------------- | -------------------------------- |

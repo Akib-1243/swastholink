@@ -1,3 +1,4 @@
+import { FictionalAssistant } from "@/features/intelligence"
 import { Container } from "@swastholink/ui/components/container"
 import { PageHeader } from "@swastholink/ui/components/page-header"
 import type { Metadata } from "next"
@@ -9,9 +10,9 @@ export default function IntelligenceReportAnalysisPage() {
     <Container size="xl" padding="none" className="space-y-6">
       <PageHeader
         title="Report Analysis"
-        description="Intelligence — Report Analysis."
+        description="Use fixed fictional examples only. Review every answer against its sources."
       />
-      {/* Future implementation (SL-PG-PORTAL-071): <IntelligenceReportAnalysisContent /> */}
+      <FictionalAssistant initial="explain-report" />
     </Container>
   )
 }

@@ -1,9 +1,11 @@
 {
   "domain": "Privacy",
   "module": "DataRetention",
-  "publicApiStatus": "partial",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
+    "Actions/CreateRetentionRule.php",
     "Actions/ReviewRetentionRule.php",
+    "Controllers/DataRetentionController.php",
     "Controllers/RetentionRuleController.php",
     "Enums/RetentionStatus.php",
     "Models/LegalHold.php",
@@ -11,7 +13,10 @@
     "Policies/RetentionRulePolicy.php",
     "Queries/RetentionRuleQuery.php",
     "Requests/ReviewRetentionRuleRequest.php",
-    "Resources/RetentionRuleResource.php"
+    "Requests/StoreRetentionRuleRequest.php",
+    "Resources/DataRetentionResource.php",
+    "Resources/RetentionRuleResource.php",
+    "Services/DataRetentionService.php"
   ],
   "requiredBeforeActivation": [
     "review implementation and migrations",

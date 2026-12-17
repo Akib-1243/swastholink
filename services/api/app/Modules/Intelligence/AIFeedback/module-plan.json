@@ -1,7 +1,7 @@
 {
   "domain": "Intelligence",
   "module": "AIFeedback",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateAiFeedback.php",
     "Controllers/AiFeedbackController.php",

@@ -1,21 +1,23 @@
 {
   "domain": "HealthcareOperations",
   "module": "CriticalCare",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "partial",
   "existingPhpFiles": [
     "Actions/CreateCriticalCareStay.php",
     "Controllers/CriticalCareStayController.php",
+    "Enums/CriticalCareStayStatus.php",
     "Models/CriticalCareStay.php",
     "Policies/CriticalCareStayPolicy.php",
     "Queries/CriticalCareStayQuery.php",
     "Requests/StoreCriticalCareStayRequest.php",
     "Resources/CriticalCareStayResource.php"
   ],
-  "requiredBeforeActivation": [
-    "review implementation and migrations",
-    "define request and response contracts",
-    "enforce authorization and consent where applicable",
-    "register routes",
-    "integration and negative authorization tests"
+  "requiredBeforeActivation": [],
+  "servedOperations": [
+    "SL-API-900"
+  ],
+  "notes": [
+    "A critical care stay begins and, once, ends.",
+    "The stay belongs to an inpatient stay, and through it to the workspace."
   ]
 }

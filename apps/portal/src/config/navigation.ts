@@ -103,6 +103,11 @@ export const navigation = {
       icon: "credit-card",
     },
     {
+      title: "Balance owed",
+      href: routes.billing.receivables,
+      icon: "wallet",
+    },
+    {
       title: "Orders",
       href: routes.orders.index,
       icon: "package",

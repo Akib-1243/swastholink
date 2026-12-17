@@ -1,7 +1,7 @@
 {
   "domain": "Intelligence",
   "module": "AIUsage",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Controllers/AiUsageEventController.php",
     "Models/AiUsageEvent.php",

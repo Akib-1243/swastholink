@@ -1,7 +1,7 @@
 {
   "domain": "Finance",
   "module": "Payments",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "partial",
   "existingPhpFiles": [
     "Actions/CreatePaymentIntent.php",
     "Controllers/PaymentController.php",
@@ -10,7 +10,8 @@
     "Policies/PaymentPolicy.php",
     "Queries/PaymentQuery.php",
     "Requests/StorePaymentIntentRequest.php",
-    "Resources/PaymentResource.php"
+    "Resources/PaymentResource.php",
+    "Services/PaymentsService.php"
   ],
   "requiredBeforeActivation": [
     "review implementation and migrations",

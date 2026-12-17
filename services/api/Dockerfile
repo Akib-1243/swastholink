@@ -5,8 +5,9 @@ RUN composer install --no-interaction --prefer-dist --no-dev --no-scripts --opti
 
 FROM php:8.5-fpm AS runtime
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends nginx supervisor libpq-dev libzip-dev ca-certificates \
-  && docker-php-ext-install -j2 pdo_pgsql zip pcntl \
+  && apt-get install -y --no-install-recommends nginx supervisor libpq-dev libzip-dev libpng-dev libjpeg62-turbo-dev ca-certificates \
+  && docker-php-ext-configure gd --with-jpeg \
+  && docker-php-ext-install -j2 pdo_pgsql zip pcntl gd \
   && php -r 'foreach (["dom","mbstring","xml","xmlwriter"] as $ext) if (!extension_loaded($ext)) exit(1);' \
   && rm -rf /var/lib/apt/lists/*
 

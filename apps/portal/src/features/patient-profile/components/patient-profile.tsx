@@ -8,7 +8,7 @@ import { icons } from "@swastholink/ui/icons"
 import Link from "next/link"
 import { routes } from "@/config/routes"
 import { getPatientProfile } from "../api/get-patient-profile"
-import { PatientProfileDetails } from "./patient-profile-details"
+import { PatientProfileEditor } from "./patient-profile-editor"
 
 export async function PatientProfile() {
   const patient = await getPatientProfile().catch(() => null)
@@ -31,5 +31,5 @@ export async function PatientProfile() {
     )
   }
 
-  return <PatientProfileDetails patient={patient} />
+  return <PatientProfileEditor key={patient.id} initialPatient={patient} />
 }

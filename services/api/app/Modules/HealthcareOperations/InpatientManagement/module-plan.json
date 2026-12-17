@@ -1,21 +1,26 @@
 {
   "domain": "HealthcareOperations",
   "module": "InpatientManagement",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "partial",
   "existingPhpFiles": [
     "Actions/CreateInpatientStay.php",
     "Controllers/InpatientStayController.php",
+    "Enums/InpatientStayStatus.php",
     "Models/InpatientStay.php",
     "Policies/InpatientStayPolicy.php",
     "Queries/InpatientStayQuery.php",
+    "Requests/DischargeInpatientStayRequest.php",
     "Requests/StoreInpatientStayRequest.php",
     "Resources/InpatientStayResource.php"
   ],
-  "requiredBeforeActivation": [
-    "review implementation and migrations",
-    "define request and response contracts",
-    "enforce authorization and consent where applicable",
-    "register routes",
-    "integration and negative authorization tests"
+  "requiredBeforeActivation": [],
+  "servedOperations": [
+    "SL-API-876",
+    "SL-API-877"
+  ],
+  "notes": [
+    "A stay is admitted, then the patient leaves or the stay does not happen.",
+    "The discharge type says where the patient went.",
+    "A stay belongs to a workspace, so the people who work in it may discharge or cancel it."
   ]
 }

@@ -14978,5 +14978,47 @@
     "contract_access": "Authenticated; module capability + object/workspace scope",
     "persistence_candidate": "support_tickets",
     "approval": "OWNER_APPROVED"
+  },
+  {
+    "id": "SL-API-1070",
+    "method": "GET",
+    "purpose": "Read a patient profile photo",
+    "request_candidate": "Optional workspaceId UUID for clinician read",
+    "response_candidate": "200 {jpegBase64: string|null}",
+    "access": "Patient owner or clinician with a readable record in the requested workspace",
+    "contract_access": "Patient owner or clinician with a readable record in the requested workspace",
+    "domain": "HealthcareNetwork",
+    "module": "Patients",
+    "path": "/api/v1/patients/{id}/photo",
+    "persistence_candidate": "patient_profile_photos",
+    "approval": "PENDING_CONTRACT_REVIEW"
+  },
+  {
+    "id": "SL-API-1071",
+    "method": "POST",
+    "purpose": "Upload or replace own patient profile photo",
+    "request_candidate": "Multipart photo, JPEG or PNG, up to 2 MiB",
+    "response_candidate": "200 {jpegBase64: string|null}",
+    "access": "Active patient owner only",
+    "contract_access": "Active patient owner only",
+    "domain": "HealthcareNetwork",
+    "module": "Patients",
+    "path": "/api/v1/patients/{id}/photo",
+    "persistence_candidate": "patient_profile_photos",
+    "approval": "PENDING_CONTRACT_REVIEW"
+  },
+  {
+    "id": "SL-API-1072",
+    "method": "DELETE",
+    "purpose": "Remove own patient profile photo",
+    "request_candidate": "No body",
+    "response_candidate": "200 {jpegBase64: string|null}",
+    "access": "Active patient owner only",
+    "contract_access": "Active patient owner only",
+    "domain": "HealthcareNetwork",
+    "module": "Patients",
+    "path": "/api/v1/patients/{id}/photo",
+    "persistence_candidate": "patient_profile_photos",
+    "approval": "PENDING_CONTRACT_REVIEW"
   }
 ]

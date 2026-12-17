@@ -2,6 +2,89 @@
 
 Source-derived ownership and route inventory; candidate persistence, DTOs and access must be approved. Every mutation requires an authorized transition, transaction/concurrency decision, audit and negative tests. Read operations require scoped projection and disclosure tests.
 
+## Implementation status, 19 December 2026
+
+The owner approved 43 state-change operations, SL-API-873 to SL-API-915, across 13 of the 18 modules below. Those 43 are implemented, served and tested. The read and create operations that were not approved are not implemented, and no generic CRUD was inferred for them.
+
+### Served modules and approved state changes
+
+| Module | Served operations | Approved state changes |
+| ------ | ----------------- | ----------------------- |
+| OutpatientManagement | 6 | SL-API-873 to 875 (start, complete, cancel) |
+| InpatientManagement | 5 | SL-API-876, SL-API-877 (discharge, cancel) |
+| AdmissionManagement | 7 | SL-API-878 to 881 (approve, decline, admit, cancel) |
+| DischargeManagement | 5 | SL-API-882, SL-API-883 (amend, approve) |
+| TransferManagement | 7 | SL-API-884 to 887 (accept, decline, complete, cancel) |
+| QueueManagement | 8 | SL-API-888 to 892 (call, start, complete, skip, cancel) |
+| BedManagement | 6 | SL-API-893 to 895 (change, assign, release) |
+| WardManagement | 4 | SL-API-896 (change) |
+| NursingManagement | 4 | SL-API-897 (amendment) |
+| EmergencyManagement | 5 | SL-API-898, SL-API-899 (start, complete) |
+| CriticalCare | 4 | SL-API-900 (end) |
+| OperatingRoomManagement | 8 | SL-API-901 to 906 (confirm, start, complete, cancel, create room, change room) |
+| BloodServices | 13 | SL-API-907 to 915 (match, issue, complete, cancel, create unit, release unit, discard unit, transfuse, return) |
+
+InstitutionalManagement, WorkforceManagement, FacilityManagement and EquipmentManagement are not served: none of their operations were approved, so no route, model or table was created for them.
+
+### Persistence
+
+One migration creates the 18 tables for the domain: `services/api/database/migrations/2026_12_19_000003_create_healthcare_operations_tables.php`. Every table uses a UUID primary key, named foreign keys, indexes for the scoped read paths, uniqueness rules where a record may exist only once, and PostgreSQL check constraints for the legal status values.
+
+### Access and isolation
+
+Every route requires an authenticated session. Reads and writes are scoped to the workspace, and where a record names a facility, patient record, encounter or inpatient stay, the request must also name that record and it must belong to the same workspace and facility. A provider may act only on records inside the workspaces their membership covers; a workspace manager may act on the whole workspace; an outsider is refused, and a record in another workspace is not found rather than reported as forbidden.
+
+The shared clinical services live in `services/api/app/Shared/Clinical`: `FacilityScope` resolves the owning organisation of a facility through `HealthcareOrganization`, `RecordScope` resolves the patient record and encounter behind a clinical row, and `WorkspaceClinicalAccess` decides whether the caller may reach the workspace.
+
+### Legal transitions
+
+Fifteen status enums implement `App\Shared\Contracts\StepStatus`, and every one accepts only the states the migration allows. A state change that is not legal for the current status is refused, and a change that carries a stale `version` is refused with HTTP 409 rather than applied.
+
+Bed occupancy is held by an open `bed_assignments` row. Assigning a bed does not change the bed's condition. Releasing a bed closes the assignment and moves the bed to `cleaning`. The legal bed transitions are:
+
+| From | To |
+| ---- | -- |
+| `available` | `cleaning`, `maintenance`, `closed` |
+| `cleaning` | `available`, `maintenance`, `closed` |
+| `maintenance` | `available`, `closed` |
+| `closed` | none; the state is terminal |
+
+Nursing-note amendments are held in `nursing_notes.amends_note_id`, a nullable self-reference, so an amendment keeps its parent rather than replacing it.
+
+Blood services follow the crossmatch, not the unit, once matched. Matching reserves an available blood unit. Issuing, transfusion and return all use the crossmatch's own version. Returning a reserved or issued unit makes that unit available again, and `BloodUnitStatus` permits `issued` to move to `available`.
+
+### Contracts, client and tests
+
+`packages/contracts/src/types/healthcare-operations.ts` holds the resource types and the status unions for all 43 operations and is exported from the package index. `packages/api-client/src/endpoints/healthcare-operations/` holds 13 endpoint groups, registered as `client.healthcareOperations` on `ApiClient`, covering the URL, method, API version and request body of every served route.
+
+`docs/api/API_CONTRACTS.md` lists all 69 HealthcareOperations routes. `RouteClientParityTest` carries 69 HealthcareOperations cases and the documented contract parity test passes in both directions for them, with the five new placeholders `{reportId}`, `{actionId}`, `{roomId}`, `{unitId}` and `{crossmatchId}` substituted.
+
+`packages/api-client/tests/healthcare-operations.test.ts` holds 17 client tests. The Laravel suite `services/api/tests/Feature/HealthcareOperations/HealthcareOperationsTransitionsTest.php` holds the journey tests: 42 tests and 239 assertions, all passing.
+
+### Verification on the working tree
+
+| Check | Result |
+| ----- | ------ |
+| HealthcareOperations PHP syntax | 173 files linted, 0 failures |
+| Product inventory | 3 of 3 passed |
+| Route and client parity | 716 passed, 1286 assertions |
+| Contract schema parity and contract conformance | passed |
+| API-client tests | 5 files passed, 39 tests passed, including 17 HealthcareOperations tests |
+| Contracts tests | 2 files passed, 7 tests passed |
+| Contracts and API-client type checks | no compiler errors |
+| Documented contract parity | 718 passed, 1 failed, 1129 assertions |
+| Workspace type check | 10 of 10 tasks passed |
+| Native integration suite | 31 of 31 passed |
+| Full Laravel suite | 55 failed, 41 skipped, 2079 passed, 10269 assertions |
+
+The single documented-contract failure is pre-existing and unrelated: `SL-API-590 GET api/v1/intelligence/ai-settings` is served by `App\Modules\Governance\AIGovernance\Controllers\AiGovernanceController` while the contract expects the Intelligence module. The full Laravel suite has the same 55 failures as the baseline, confirmed by a JUnit comparison; no failure was introduced or fixed by this work.
+
+### Open items
+
+The migration was validated against SQLite in memory only. Applying it to the hosted PostgreSQL database was blocked because the application role may not read or write the `migrations` table, so it must be applied in an environment that permits that. The 13 modules remain `partial` in their module plans, because each one's create operation was not among the approved state changes. The create paths, and the four unserved modules, need a separate approval.
+
+`EncounterFactory` and `ProfessionalFactory` remain unimplemented scaffold stubs. Browser journeys, hosted PostgreSQL parity and independent clinical review are not established by this evidence.
+
 ## InstitutionalManagement
 
 Implementation boundary: `services/api/app/Modules/HealthcareOperations/InstitutionalManagement`.

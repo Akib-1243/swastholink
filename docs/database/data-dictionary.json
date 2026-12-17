@@ -16408,5 +16408,29 @@
     "constraints": "Index: (status, created_at)",
     "notes": "From the public contact and partner pages. Nothing deletes old messages yet; the period must be approved.",
     "status": "IMPLEMENTED"
+  },
+  {
+    "id": "SL-DB-284",
+    "table": "patient_profile_photos",
+    "domain": "HealthcareNetwork",
+    "module": "Patients",
+    "columns": [
+      {
+        "column": "patient_id",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "Primary key and foreign key to patients.id with cascading deletion"
+      },
+      {
+        "column": "jpeg_base64",
+        "type": "text",
+        "nullable": "No",
+        "rule": "Base64 of normalized JPEG"
+      }
+    ],
+    "common_columns": [],
+    "constraints": "One row per patient",
+    "notes": "Original upload is discarded.",
+    "status": "IMPLEMENTED"
   }
 ]

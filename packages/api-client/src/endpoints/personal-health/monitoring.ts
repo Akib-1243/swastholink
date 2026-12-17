@@ -4,6 +4,8 @@ import type {
   HealthMeasurement,
   HealthMonitoringPlan,
   HealthMonitoringPlanDetail,
+  OffsetPage,
+  PagePaginationParams,
 } from "@swastholink/contracts"
 import type { Transport } from "../../transport/fetch"
 import {
@@ -22,6 +24,13 @@ export function createPersonalHealthMonitoringEndpoints(transport: Transport) {
       HealthMonitoringPlan,
       CreateHealthMonitoringPlanRequest
     >(transport, BASE_PATH),
+
+    listMeasurements(params: PagePaginationParams & { metricType?: string } = {}) {
+      return transport.get<OffsetPage<HealthMeasurement>>(
+        `${BASE_PATH}/measurements`,
+        { query: { ...params } }
+      )
+    },
 
     /** With the newest readings. */
     getById(id: string): Promise<HealthMonitoringPlanDetail> {

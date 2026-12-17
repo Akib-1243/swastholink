@@ -1,17 +1,23 @@
 {
   "domain": "Privacy",
   "module": "DataSubjectRequests",
-  "publicApiStatus": "partial",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateDataSubjectRequest.php",
+    "Actions/ResolveDataSubjectRequest.php",
     "Controllers/DataSubjectRequestController.php",
     "Enums/DataRequestStatus.php",
     "Enums/DataRequestType.php",
+    "Enums/DataSubjectRequestStatus.php",
+    "Enums/DataSubjectRequestType.php",
     "Models/DataSubjectRequest.php",
     "Policies/DataSubjectRequestPolicy.php",
     "Queries/DataSubjectRequestQuery.php",
+    "Requests/ResolveDataSubjectRequestRequest.php",
+    "Requests/StoreDataSubjectRequest.php",
     "Requests/StoreDataSubjectRequestRequest.php",
-    "Resources/DataSubjectRequestResource.php"
+    "Resources/DataSubjectRequestResource.php",
+    "Services/DataSubjectRequestService.php"
   ],
   "requiredBeforeActivation": [
     "review implementation and migrations",

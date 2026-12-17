@@ -1,7 +1,7 @@
 {
   "domain": "Platform",
   "module": "Invitations",
-  "publicApiStatus": "partial",
+  "publicApiStatus": "served",
   "existingPhpFiles": [],
   "requiredBeforeActivation": [
     "review implementation and migrations",

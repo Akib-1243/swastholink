@@ -1,15 +1,19 @@
 {
   "domain": "HealthcareAccess",
   "module": "Bookings",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
+    "Actions/ChangeBookingStatus.php",
     "Actions/CreateBooking.php",
     "Controllers/BookingController.php",
+    "Enums/BookingStatus.php",
     "Models/Booking.php",
     "Policies/BookingPolicy.php",
     "Queries/BookingQuery.php",
+    "Requests/ChangeBookingStatusRequest.php",
     "Requests/StoreBookingRequest.php",
-    "Resources/BookingResource.php"
+    "Resources/BookingResource.php",
+    "Services/BookingService.php"
   ],
   "requiredBeforeActivation": [
     "review implementation and migrations",
@@ -17,5 +21,14 @@
     "enforce authorization and consent where applicable",
     "register routes",
     "integration and negative authorization tests"
+  ],
+  "servedOperations": [
+    "SL-API-407",
+    "SL-API-408",
+    "SL-API-409",
+    "SL-API-941",
+    "SL-API-942",
+    "SL-API-943",
+    "SL-API-944"
   ]
 }

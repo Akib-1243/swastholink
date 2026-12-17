@@ -23,7 +23,8 @@
     "Requests/StoreSupportTicketRequest.php",
     "Resources/ContactMessageResource.php",
     "Resources/SupportMessageResource.php",
-    "Resources/SupportTicketResource.php"
+    "Resources/SupportTicketResource.php",
+    "Services/SupportService.php"
   ],
   "requiredBeforeActivation": [
     "review implementation and migrations",

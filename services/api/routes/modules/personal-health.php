@@ -1,6 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
+use App\Modules\PersonalHealth\FamilyHealth\Controllers\FamilyMemberController;
+use App\Modules\PersonalHealth\FamilyHealth\Controllers\PatientRelationshipController;
 use App\Modules\PersonalHealth\HealthGraph\Controllers\HealthGraphController;
+use App\Modules\PersonalHealth\HealthMonitoring\Controllers\HealthMonitoringController;
 use App\Modules\PersonalHealth\HealthMonitoring\Controllers\HealthMonitoringPlanController;
 use App\Modules\PersonalHealth\HealthPassport\Controllers\HealthPassportController;
 use App\Modules\PersonalHealth\HealthProfiles\Controllers\HealthProfileController;
@@ -19,6 +24,7 @@ Route::middleware(['auth:web', 'account.active', 'throttle:api'])->prefix('patie
 
 Route::middleware(['auth:web', 'account.active', 'throttle:api', 'transactional'])->prefix('personal-health')->whereUuid('id')->group(function (): void {
     Route::get('/health-monitoring', [HealthMonitoringPlanController::class, 'index']);
+    Route::get('/health-monitoring/measurements', [HealthMonitoringController::class, 'measurements']);
     Route::get('/health-monitoring/{id}', [HealthMonitoringPlanController::class, 'show']);
     Route::post('/health-monitoring', [HealthMonitoringPlanController::class, 'store']);
     Route::post('/health-monitoring/{id}/pause', [HealthMonitoringPlanController::class, 'pause']);
@@ -36,4 +42,15 @@ Route::middleware(['auth:web', 'account.active', 'throttle:api', 'transactional'
     Route::post('/maternal-health', [MaternalHealthEpisodeController::class, 'store']);
     Route::post('/maternal-health/{id}/complete', [MaternalHealthEpisodeController::class, 'complete']);
     Route::post('/maternal-health/{id}/end', [MaternalHealthEpisodeController::class, 'end']);
+});
+
+Route::middleware(['auth:web', 'account.active', 'throttle:api'])->whereUuid('id')->group(function (): void {
+    Route::get('/family-members', [FamilyMemberController::class, 'index']);
+    Route::get('/family-members/{id}', [FamilyMemberController::class, 'show']);
+    Route::post('/family-members', [FamilyMemberController::class, 'store'])->middleware('transactional');
+    Route::post('/family-members/{id}/revoke', [FamilyMemberController::class, 'revoke'])->middleware('transactional');
+    Route::get('/patient-relationships', [PatientRelationshipController::class, 'index']);
+    Route::get('/patient-relationships/{id}', [PatientRelationshipController::class, 'show']);
+    Route::post('/patient-relationships', [PatientRelationshipController::class, 'store'])->middleware('transactional');
+    Route::post('/patient-relationships/{id}/revoke', [PatientRelationshipController::class, 'revoke'])->middleware('transactional');
 });

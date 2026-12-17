@@ -26,6 +26,10 @@ export default function HealthPage() {
           { label: "Vitals", href: routes.health.vitals },
           { label: "Allergies", href: routes.health.allergies },
           { label: "Diagnoses", href: routes.health.diagnoses },
+          { label: "Conditions", href: routes.health.conditions },
+          { label: "Procedures", href: routes.health.procedures },
+          { label: "Immunizations", href: routes.health.immunizations },
+          { label: "Care plans", href: routes.health.carePlans },
         ]}
       />
     </Container>

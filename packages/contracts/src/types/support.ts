@@ -71,3 +71,29 @@ export interface HandleContactMessageRequest {
   readonly status: "handled" | "spam"
   readonly version: number
 }
+
+/** Where a support ticket stands. */
+export const supportTicketStatuses = [
+  "open",
+  "waiting",
+  "escalated",
+  "resolved",
+  "closed",
+] as const
+
+export type SupportTicketStatus = (typeof supportTicketStatuses)[number]
+
+/** The kinds of help a patient can ask for. */
+export const supportCategories = [
+  "account",
+  "billing",
+  "technical",
+  "privacy",
+  "other",
+] as const
+
+/** One ticket together with the messages on it. */
+export interface SupportTicketDetails {
+  readonly ticket: SupportTicket
+  readonly messages: readonly SupportMessage[]
+}

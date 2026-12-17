@@ -1,23 +1,44 @@
 {
   "domain": "HealthcareOperations",
   "module": "BloodServices",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "partial",
   "existingPhpFiles": [
     "Actions/CreateBloodUnit.php",
+    "Controllers/BloodServiceController.php",
     "Controllers/BloodUnitController.php",
+    "Enums/BloodCrossmatchStatus.php",
+    "Enums/BloodRequestStatus.php",
+    "Enums/BloodUnitStatus.php",
     "Models/BloodCrossmatch.php",
     "Models/BloodRequest.php",
     "Models/BloodUnit.php",
+    "Policies/BloodServicePolicy.php",
     "Policies/BloodUnitPolicy.php",
     "Queries/BloodUnitQuery.php",
+    "Requests/IssueBloodRequest.php",
+    "Requests/MatchBloodRequest.php",
     "Requests/StoreBloodUnitRequest.php",
+    "Requests/TransfuseBloodRequest.php",
+    "Resources/BloodCrossmatchResource.php",
+    "Resources/BloodRequestResource.php",
     "Resources/BloodUnitResource.php"
   ],
-  "requiredBeforeActivation": [
-    "review implementation and migrations",
-    "define request and response contracts",
-    "enforce authorization and consent where applicable",
-    "register routes",
-    "integration and negative authorization tests"
+  "requiredBeforeActivation": [],
+  "servedOperations": [
+    "SL-API-907",
+    "SL-API-908",
+    "SL-API-909",
+    "SL-API-910",
+    "SL-API-911",
+    "SL-API-912",
+    "SL-API-913",
+    "SL-API-914",
+    "SL-API-915"
+  ],
+  "notes": [
+    "A unit begins in quarantine, is screened into the pool, is reserved for a request, is issued, and is transfused.",
+    "Matching a unit reserves it, so it may not be used elsewhere.",
+    "A unit that is not wanted goes back to the pool, and one that is no longer usable is discarded.",
+    "A crossmatch belongs to the request it serves, and through it to the workspace that raised the request."
   ]
 }

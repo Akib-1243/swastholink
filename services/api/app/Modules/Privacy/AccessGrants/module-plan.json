@@ -10,13 +10,10 @@
     "Queries/AccessGrantQuery.php",
     "Requests/RevokeAccessGrantRequest.php",
     "Requests/StoreAccessGrantRequest.php",
-    "Resources/AccessGrantResource.php"
+    "Resources/AccessGrantResource.php",
+    "Services/AccessGrantService.php"
   ],
-  "requiredBeforeActivation": [
-    "review implementation and migrations",
-    "define request and response contracts",
-    "enforce authorization and consent where applicable",
-    "register routes",
-    "integration and negative authorization tests"
-  ]
+  "requiredBeforeActivation": [],
+  "servedRouteCount": 4,
+  "notes": "Read-only projection over consent_grants, consent_scopes and consent_events, as the registry lists. Create and revoke stay with ConsentManagement because their request fields are not settled."
 }

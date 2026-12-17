@@ -1,13 +1,14 @@
 {
   "domain": "Platform",
   "module": "MasterData",
-  "publicApiStatus": "partial",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Controllers/MasterDataEntryController.php",
     "Models/AdministrativeArea.php",
     "Models/MasterDataEntry.php",
     "Policies/MasterDataEntryPolicy.php",
     "Queries/MasterDataEntryQuery.php",
+    "Requests/SaveMasterDataEntryRequest.php",
     "Resources/MasterDataEntryResource.php"
   ],
   "requiredBeforeActivation": [

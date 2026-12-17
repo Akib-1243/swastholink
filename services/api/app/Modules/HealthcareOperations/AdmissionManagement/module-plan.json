@@ -1,21 +1,27 @@
 {
   "domain": "HealthcareOperations",
   "module": "AdmissionManagement",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "partial",
   "existingPhpFiles": [
     "Actions/CreateAdmissionRequest.php",
     "Controllers/AdmissionRequestController.php",
+    "Enums/AdmissionRequestStatus.php",
     "Models/AdmissionRequest.php",
     "Policies/AdmissionRequestPolicy.php",
     "Queries/AdmissionRequestQuery.php",
     "Requests/StoreAdmissionRequestRequest.php",
     "Resources/AdmissionRequestResource.php"
   ],
-  "requiredBeforeActivation": [
-    "review implementation and migrations",
-    "define request and response contracts",
-    "enforce authorization and consent where applicable",
-    "register routes",
-    "integration and negative authorization tests"
+  "requiredBeforeActivation": [],
+  "servedOperations": [
+    "SL-API-878",
+    "SL-API-879",
+    "SL-API-880",
+    "SL-API-881"
+  ],
+  "notes": [
+    "A request is approved or declined, then the patient is admitted, or the request is cancelled.",
+    "The person who asked for the admission does not decide it.",
+    "The decision and the person who made it are both recorded."
   ]
 }

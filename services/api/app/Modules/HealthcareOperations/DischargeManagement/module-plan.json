@@ -1,21 +1,26 @@
 {
   "domain": "HealthcareOperations",
   "module": "DischargeManagement",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "partial",
   "existingPhpFiles": [
     "Actions/CreateDischargeSummary.php",
     "Controllers/DischargeSummaryController.php",
+    "Enums/DischargeSummaryStatus.php",
     "Models/DischargeSummary.php",
     "Policies/DischargeSummaryPolicy.php",
     "Queries/DischargeSummaryQuery.php",
     "Requests/StoreDischargeSummaryRequest.php",
+    "Requests/UpdateDischargeSummaryRequest.php",
     "Resources/DischargeSummaryResource.php"
   ],
-  "requiredBeforeActivation": [
-    "review implementation and migrations",
-    "define request and response contracts",
-    "enforce authorization and consent where applicable",
-    "register routes",
-    "integration and negative authorization tests"
+  "requiredBeforeActivation": [],
+  "servedOperations": [
+    "SL-API-882",
+    "SL-API-883"
+  ],
+  "notes": [
+    "A summary is corrected while it is still a draft, then it is approved.",
+    "An approved summary is final.",
+    "The summary belongs to a patient record, and through it to the workspace where the patient was treated."
   ]
 }

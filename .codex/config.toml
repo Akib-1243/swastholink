@@ -1,4 +1,4 @@
 # Codex is the independent reviewer: it reads, reports and asks. See docs/ai/DEVELOPMENT_WORKFLOW.md.
 # Loaded only when this project is trusted in the user's own Codex settings.
-sandbox_mode = "read-only"
+sandbox_mode = "workspace-write"
 approval_policy = "on-request"

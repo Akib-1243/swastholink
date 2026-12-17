@@ -122,9 +122,13 @@ async def main() -> int:
     from pydantic import SecretStr
 
     from app.llm.providers.language_models.gemini import GeminiProvider
+    from app.llm.providers.language_models.openrouter import FreeOpenRouter
 
     parser = argparse.ArgumentParser(
-        description="Run up to five fixed synthetic Gemini checks."
+        description="Run up to five fixed synthetic provider checks."
+    )
+    parser.add_argument(
+        "--provider", choices=["gemini", "openrouter"], default="gemini"
     )
     parser.add_argument("--model", required=True)
     parser.add_argument(
@@ -136,17 +140,23 @@ async def main() -> int:
         or os.getenv("AI_MODE") != "disabled"
     ):
         parser.error("Requires local or testing with AI_MODE disabled")
-    key = os.getenv("GEMINI_API_KEY")
+    name = "OPENROUTER_API_KEY" if args.provider == "openrouter" else "GEMINI_API_KEY"
+    key = os.getenv(name)
     if key is None:
         env_file = Path(__file__).resolve().parents[2] / ".env"
-        key = dotenv_values(env_file, interpolate=False).get("GEMINI_API_KEY")
+        key = dotenv_values(env_file, interpolate=False).get(name)
     async with httpx.AsyncClient(
         timeout=httpx.Timeout(15, connect=3), follow_redirects=False, trust_env=False
     ) as client:
         try:
-            provider = GeminiProvider(client, SecretStr(key or ""), args.model)
-        except ValueError:
-            parser.error("Check GEMINI_API_KEY and the model ID")
+            if args.provider == "openrouter":
+                provider = FreeOpenRouter(client, SecretStr(key or ""), args.model)
+                async with asyncio.timeout(15):
+                    await provider.check_catalog()
+            else:
+                provider = GeminiProvider(client, SecretStr(key or ""), args.model)
+        except ValueError, httpx.HTTPError, TimeoutError:
+            parser.error("Check local provider configuration and model availability")
         results = await assess(provider, args.model)
         print(json.dumps(results))
         return 0 if all(value == "passed" for value in results.values()) else 1

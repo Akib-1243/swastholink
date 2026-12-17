@@ -1,6 +1,6 @@
 from typing import Literal
 
-from pydantic import Field, model_validator
+from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -21,6 +21,15 @@ class Settings(BaseSettings):
     )
     service_token: str = Field(
         default="", validation_alias="AI_SERVICE_TOKEN", repr=False, exclude=True
+    )
+    verified_model: str = Field(
+        default="", validation_alias="AI_VERIFIED_OPENROUTER_MODEL"
+    )
+    openrouter_key: SecretStr = Field(
+        default=SecretStr(""),
+        validation_alias="OPENROUTER_API_KEY",
+        repr=False,
+        exclude=True,
     )
     ocr_tools: str = Field(default="", validation_alias="SWASTHOLINK_OCR_TOOLS")
     ocr_fixture_hashes: str = Field(
@@ -52,6 +61,19 @@ class Settings(BaseSettings):
             and " " not in self.service_token
         ):
             raise ValueError("AI processing requires a valid AI_SERVICE_TOKEN")
+        if self.verified_model:
+            from app.llm.providers.language_models.openrouter import FREE_MODELS
+
+            if (
+                self.environment != "local"
+                or self.mode != "synthetic"
+                or self.verified_model not in FREE_MODELS
+                or not self.openrouter_key.get_secret_value()
+                or self.openrouter_key.get_secret_value() == self.service_token
+            ):
+                raise ValueError(
+                    "OpenRouter requires separate credentials and a verified local free model"
+                )
         return self
 
 

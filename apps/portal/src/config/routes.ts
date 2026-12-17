@@ -25,6 +25,7 @@ export const routes = {
     invoices: "/billing/invoices",
     invoice: (invoiceId: string) =>
       `/billing/invoices/${encodeURIComponent(invoiceId)}` as const,
+    receivables: "/billing/receivables",
   },
 
   bookings: {
@@ -175,6 +176,7 @@ export const routes = {
 
   support: {
     index: "/support",
+    new: "/support/new",
     detail: (requestId: string) =>
       `/support/${encodeURIComponent(requestId)}` as const,
   },

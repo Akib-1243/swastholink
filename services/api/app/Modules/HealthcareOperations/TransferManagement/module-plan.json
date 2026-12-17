@@ -1,21 +1,26 @@
 {
   "domain": "HealthcareOperations",
   "module": "TransferManagement",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "partial",
   "existingPhpFiles": [
     "Actions/CreatePatientTransfer.php",
     "Controllers/PatientTransferController.php",
+    "Enums/PatientTransferStatus.php",
     "Models/PatientTransfer.php",
     "Policies/PatientTransferPolicy.php",
     "Queries/PatientTransferQuery.php",
     "Requests/StorePatientTransferRequest.php",
     "Resources/PatientTransferResource.php"
   ],
-  "requiredBeforeActivation": [
-    "review implementation and migrations",
-    "define request and response contracts",
-    "enforce authorization and consent where applicable",
-    "register routes",
-    "integration and negative authorization tests"
+  "requiredBeforeActivation": [],
+  "servedOperations": [
+    "SL-API-884",
+    "SL-API-885",
+    "SL-API-886",
+    "SL-API-887"
+  ],
+  "notes": [
+    "A transfer is accepted or declined, then the move is completed, or the request is cancelled.",
+    "The move belongs to the stay, and through it to the workspace that stay happened in."
   ]
 }

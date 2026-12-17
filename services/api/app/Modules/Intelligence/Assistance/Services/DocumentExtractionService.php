@@ -30,7 +30,7 @@ final class DocumentExtractionService
     public function start(Request $request, string $id): array
     {
         $actor = $request->user();
-        $this->requireEnabled();
+        $policy = $this->requireEnabled();
         $document = $this->documentFor($actor, $id);
         $lock = Cache::lock('ai:document-extraction:'.$document->id, 35);
         abort_unless($lock->get(), 429);
@@ -49,7 +49,8 @@ final class DocumentExtractionService
             $suggestion = $this->ocr->extract($bytes, $document->content_type, $correlation);
             abort_if($suggestion === null, 503);
 
-            return DB::transaction(function () use ($request, $actor, $id, $document, $correlation, $suggestion): array {
+            return DB::transaction(function () use ($request, $actor, $id, $document, $correlation, $suggestion, $policy): array {
+                abort_unless($this->requireEnabled(true) === $policy, 409);
                 $current = $this->documentFor($actor, $id, lock: true);
                 abort_unless($current->version === $document->version, 409);
                 $requestId = (string) Str::uuid();
@@ -77,7 +78,7 @@ final class DocumentExtractionService
 
     public function latest(User $actor, string $id): ?array
     {
-        $this->requireEnabled();
+        $policy = $this->requireEnabled();
         $document = $this->documentFor($actor, $id);
         $current = $this->results($document, $actor)->first();
 
@@ -102,6 +103,7 @@ final class DocumentExtractionService
         $actor = $request->user();
 
         return DB::transaction(function () use ($request, $actor, $input): array {
+            $this->requireEnabled(true);
             $id = $this->source($actor, $input['output_id']);
             $document = $this->documentFor($actor, $id, lock: true);
             $query = $this->results($document, $actor)->where('outputs.id', $input['output_id']);
@@ -122,9 +124,35 @@ final class DocumentExtractionService
         });
     }
 
-    private function requireEnabled(): void
+    public function tasks(User $actor): Builder
+    {
+        $this->requireEnabled();
+        $patient = $this->access->patientFor($actor);
+        $allowed = array_filter(array_map('trim', explode(',', (string) config('intelligence.synthetic_fixture_hashes'))));
+
+        return DB::table('ai_requests as r')
+            ->join('documents as d', 'd.id', '=', 'r.document_id')
+            ->join('ai_outputs as o', 'o.ai_request_id', '=', 'r.id')
+            ->where('r.requester_id', $actor->id)->where('r.patient_id', $patient->id)
+            ->whereColumn('d.patient_id', 'r.patient_id')->whereColumn('r.document_version', 'd.version')
+            ->where('d.status', 'active')->where('d.scan_status', 'clean')->whereIn('d.sha256', $allowed)
+            ->whereIn('d.content_type', ['image/png', 'image/jpeg'])->where('d.size_bytes', '<=', 2097152)
+            ->where('r.mode', 'synthetic')->where('r.task_type', 'document_extraction')
+            ->where('o.expires_at', '>', now())->where('o.review_status', 'approved')
+            ->orderByDesc('r.finished_at')->orderByDesc('r.id')
+            ->select('r.id', 'r.document_id', 'd.title', 'r.model_key', 'r.status', 'o.review_status', 'o.expires_at', 'o.id as output_id');
+    }
+
+    private function requireEnabled(bool $lock = false): int
     {
         abort_unless(app()->environment(['local', 'testing']) && config('intelligence.enabled'), 503);
+        $settings = DB::table('ai_settings')->where('task_type', 'extraction')
+            ->where('enabled', true)->whereNotNull('approved_review_id')
+            ->where('model_key', 'tesseract.js-6.0.1-eng-ben-best-int')->where('policy_version', 'local-v1');
+        $version = ($lock ? $settings->lockForUpdate() : $settings)->value('version');
+        abort_unless($version, 503);
+
+        return (int) $version;
     }
 
     private function documentFor(User $actor, string $id, bool $lock = false): Document

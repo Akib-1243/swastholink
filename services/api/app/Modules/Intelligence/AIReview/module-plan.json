@@ -1,7 +1,7 @@
 {
   "domain": "Intelligence",
   "module": "AIReview",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateAiReview.php",
     "Controllers/AiReviewController.php",

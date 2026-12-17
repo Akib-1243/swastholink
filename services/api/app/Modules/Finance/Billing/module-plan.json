@@ -1,7 +1,7 @@
 {
   "domain": "Finance",
   "module": "Billing",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "partial",
   "existingPhpFiles": [
     "Actions/CreateBillingAccount.php",
     "Controllers/BillingAccountController.php",
@@ -9,7 +9,8 @@
     "Policies/BillingAccountPolicy.php",
     "Queries/BillingAccountQuery.php",
     "Requests/StoreBillingAccountRequest.php",
-    "Resources/BillingAccountResource.php"
+    "Resources/BillingAccountResource.php",
+    "Services/BillingService.php"
   ],
   "requiredBeforeActivation": [
     "review implementation and migrations",

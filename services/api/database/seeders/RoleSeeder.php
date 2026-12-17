@@ -13,6 +13,7 @@ class RoleSeeder extends Seeder
     public function run(): void
     {
         $capabilities = [
+            'ai.manage' => 'Manage synthetic AI governance',
             'role.manage' => 'Delegate platform roles',
             'organization.lifecycle' => 'Suspend and restore organizations and workspaces',
             'account.manage' => 'Suspend and restore accounts',
@@ -47,7 +48,7 @@ class RoleSeeder extends Seeder
             'platform_admin' => [
                 'name' => 'Platform Administrator',
                 'scope' => 'platform',
-                'capabilities' => ['role.manage', 'organization.lifecycle', 'account.manage', 'account.read', 'catalog.manage', 'retention.manage', 'support.manage', 'admin.enter', 'verification.review', 'verification.read.scoped', 'audit.read.scoped'],
+                'capabilities' => ['ai.manage', 'role.manage', 'organization.lifecycle', 'account.manage', 'account.read', 'catalog.manage', 'retention.manage', 'support.manage', 'admin.enter', 'verification.review', 'verification.read.scoped', 'audit.read.scoped'],
             ],
             'platform_reviewer' => [
                 'name' => 'Verification Reviewer',

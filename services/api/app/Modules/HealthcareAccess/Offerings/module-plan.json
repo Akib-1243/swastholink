@@ -1,16 +1,20 @@
 {
   "domain": "HealthcareAccess",
   "module": "Offerings",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "partial",
   "existingPhpFiles": [
     "Actions/CreateOffering.php",
     "Actions/UpdateOffering.php",
     "Controllers/OfferingController.php",
+    "Controllers/ServiceOfferingController.php",
+    "Models/ServiceOffering.php",
     "Policies/OfferingPolicy.php",
     "Queries/OfferingQuery.php",
+    "Requests/ListOfferingsRequest.php",
     "Requests/StoreOfferingRequest.php",
     "Requests/UpdateOfferingRequest.php",
-    "Resources/OfferingResource.php"
+    "Resources/OfferingResource.php",
+    "Resources/ServiceOfferingResource.php"
   ],
   "requiredBeforeActivation": [
     "review implementation and migrations",
@@ -18,5 +22,7 @@
     "enforce authorization and consent where applicable",
     "register routes",
     "integration and negative authorization tests"
-  ]
+  ],
+  "servedRouteCount": 2,
+  "notes": "The read pair is served. The registry defines a create and an update operation for this module, but their request allowlists are still unresolved in the registry, so they are not implemented and no generic CRUD was inferred."
 }
