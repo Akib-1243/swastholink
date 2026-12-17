@@ -31,6 +31,10 @@ Capabilities use explicit action names, e.g. proposed `clinical.encounter.create
 
 RBAC capabilities plus ABAC current attributes and ReBAC relationships; consent remains independent. Scope before filtering/pagination/counts, current primary authority for revocation, no universal administrator bypass. Workspace selection is request context, not a grant. Current resource and field authorization on every protected disclosure; UI permissions are hints only. No new roles or capabilities inferred from this guideline.
 
+### Family relationships
+
+A family relationship is not a clinical capability, consent grant, or proof of legal authority. A relationship may inform relationship-based authorization only under an owner-approved policy; clinical authorization and consent remain independently enforced for every protected action. Adult delegation, child guardian eligibility, age transition and any applicable legal exceptions, identity/relationship evidence, approval, expiry, revocation authority and dispute handling remain unresolved. Do not infer access from parenthood or family status, and do not assume guardian authority automatically ends at age 18.
+
 ## Deployment migration and AI scope
 
 Same-origin routing is not authorization. Laravel remains authority for every business operation; UI guards and CORS are not access control. Do not retire the existing direct-origin protection until end-to-end security tests pass. The pgvector adapter requires explicit patient and document-version scope from an authorized Laravel caller, filters before ranking, and does not establish consent by itself. Recheck access before disclosing results; no browser route to FastAPI.

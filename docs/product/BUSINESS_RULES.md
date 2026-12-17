@@ -18,6 +18,14 @@ One canonical identity; participation is not role; membership is not consent. Ev
 | AI request         | queued → completed/failed/blocked                       | Authorized source selection; output validation; never writes clinical record                              |
 | Verification       | draft → submitted → approved/rejected                   | Independent authorized reviewer; evidence access; audit reason                                            |
 
+### Family access policy status
+
+**Confirmed documented rules:** A family relationship is not consent and does not by itself grant clinical record access. `PatientRelationships` owns relationship records and changes; `FamilyHealth` is a view. Clinical authorization and consent remain independently enforced. The designed relationship schema says a guardian cannot approve themselves and guardianship has an end date; this is schema design, not evidence of an approved eligibility or approval policy.
+
+**Proposed design only:** The relationship schema and API inventory contain candidate authority types, scopes, validity fields and lifecycle operations. They are not an approved policy or API contract.
+
+**Pending product/security owner and legal review:** Who may act for a child; the applicable age transition and any legal exceptions; who may authorize delegation for an adult; what identity or relationship evidence is required; who approves, grants or revokes access; when access expires or otherwise ends; what happens at adulthood; and how disputes or conflicting guardians are handled. Do not treat parenthood or a family relationship as proof of legal authority. Do not assume guardian authority automatically ends at age 18. Do not invent evidence rules, approval workflows, retention periods or dispute outcomes.
+
 ## Table-specific domain invariants
 
 ### Platform
