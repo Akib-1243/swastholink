@@ -8,7 +8,6 @@ use Illuminate\Foundation\Http\FormRequest;
 
 final class StoreMessageRequest extends FormRequest
 {
-    /** MessagingService decides who may post. */
     public function authorize(): bool
     {
         return $this->user() !== null;
@@ -20,7 +19,7 @@ final class StoreMessageRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'body' => ['required', 'string', 'max:5000'],
+            'body' => ['required', 'string', 'max:4000'],
         ];
     }
 }

@@ -38,8 +38,8 @@ export async function MessageThreadDetail({ id }: { readonly id: string }) {
     )
   }
 
-  const { thread, participants, messages } = outcome.result
-  const names = participants.map((participant) => participant.name).join(", ")
+  const { thread, messages } = outcome.result
+  const names = thread.participants.map((participant) => participant.name).filter(Boolean).join(", ")
 
   return (
     <div className="space-y-6">

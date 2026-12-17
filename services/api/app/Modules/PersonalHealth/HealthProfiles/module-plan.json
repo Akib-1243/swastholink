@@ -8,6 +8,7 @@
     "Controllers/HealthMeasurementController.php",
     "Controllers/HealthProfileController.php",
     "Enums/HealthGoalStatus.php",
+    "Enums/HealthSection.php",
     "Enums/MeasurementType.php",
     "Events/HealthProfileUpdated.php",
     "Exceptions/InvalidHealthMeasurementException.php",

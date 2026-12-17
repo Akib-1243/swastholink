@@ -7,6 +7,7 @@
     "Actions/CreatePrescription.php",
     "Actions/SignPrescription.php",
     "Controllers/PrescriptionController.php",
+    "Controllers/PrescriptionWorkController.php",
     "Enums/PrescriptionStatus.php",
     "Events/PrescriptionAmended.php",
     "Events/PrescriptionSigned.php",
@@ -14,10 +15,13 @@
     "Listeners/NotifyPrescriptionUpdate.php",
     "Models/Prescription.php",
     "Models/PrescriptionItem.php",
+    "Models/PrescriptionLineRecord.php",
     "Policies/PrescriptionPolicy.php",
     "Providers/MedicationServiceProvider.php",
+    "Queries/PrescriptionWorkQuery.php",
     "Requests/StorePrescriptionRequest.php",
-    "Resources/PrescriptionResource.php"
+    "Resources/PrescriptionResource.php",
+    "Services/PrescriptionAccess.php"
   ],
   "requiredBeforeActivation": [
     "review implementation and migrations",

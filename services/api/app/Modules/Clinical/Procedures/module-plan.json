@@ -1,0 +1,24 @@
+{
+  "domain": "Clinical",
+  "module": "Procedures",
+  "publicApiStatus": "served",
+  "existingPhpFiles": [
+    "Actions/AmendProcedure.php",
+    "Actions/CreateProcedure.php",
+    "Controllers/ProcedureController.php",
+    "Enums/ProcedureStatus.php",
+    "Models/Procedure.php",
+    "Policies/ProcedurePolicy.php",
+    "Queries/ProcedureQuery.php",
+    "Requests/AmendProcedureRequest.php",
+    "Requests/StoreProcedureRequest.php",
+    "Resources/ProcedureResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

@@ -21,7 +21,8 @@
     "@swastholink/auth": "workspace:*",
     "@swastholink/permissions": "workspace:*",
     "server-only": "catalog:",
-    "lucide-react": "catalog:"
+    "lucide-react": "catalog:",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "typescript": "catalog:",

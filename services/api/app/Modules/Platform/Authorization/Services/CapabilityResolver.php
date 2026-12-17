@@ -95,6 +95,23 @@ final class CapabilityResolver
             static fn (array $item): bool => ($item['workspaceId'] ?? null) === $workspaceId));
     }
 
+    /**
+     * The workspaces in which the user holds a capability.
+     *
+     * @return list<string>
+     */
+    public function workspaceIdsWith(User $user, string $capabilityCode): array
+    {
+        $ids = [];
+        foreach ($this->forUser($user) as $capability) {
+            if ($capability['code'] === $capabilityCode && isset($capability['workspaceId'])) {
+                $ids[] = $capability['workspaceId'];
+            }
+        }
+
+        return $ids;
+    }
+
     public function hasPlatformCapability(User $user, string $capabilityCode): bool
     {
         return User::query()->whereKey($user->id)->where('status', 'active')->whereNotNull('email_verified_at')

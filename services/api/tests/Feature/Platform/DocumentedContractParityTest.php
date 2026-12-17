@@ -79,7 +79,7 @@ final class DocumentedContractParityTest extends TestCase
     #[DataProvider('documentedEndpoints')]
     public function test_every_documented_endpoint_is_served(string $method, string $endpoint): void
     {
-        $route = Route::getRoutes()->match(Request::create('/api/v1'.str_replace(['{id}', '{patientId}'], self::SAMPLE_ID, $endpoint), $method));
+        $route = Route::getRoutes()->match(Request::create('/api/v1'.str_replace(['{id}', '{patientId}', '{countId}', '{messageId}'], self::SAMPLE_ID, $endpoint), $method));
 
         $this->assertContains(
             $method,
@@ -125,5 +125,42 @@ final class DocumentedContractParityTest extends TestCase
             $undocumented,
             'The server serves endpoints the account API contract does not document: '.implode(', ', $undocumented),
         );
+    }
+
+    public function test_served_business_routes_use_the_implementing_module(): void
+    {
+        $registry = json_decode(
+            file_get_contents(dirname(__DIR__, 5).'/docs/api/registry/business-operations.json'),
+            true,
+            flags: JSON_THROW_ON_ERROR,
+        );
+        $routeKey = static fn (string $method, string $path): string => $method.' '.preg_replace('/\{[^}]+\}/', '{}', $path);
+        $active = [];
+
+        foreach ($registry as $operation) {
+            if ($operation['approval'] !== 'REPLACED') {
+                $active[$routeKey($operation['method'], $operation['path'])] = $operation;
+            }
+        }
+
+        foreach (Route::getRoutes() as $route) {
+            foreach ($route->methods() as $method) {
+                $operation = $active[$routeKey($method, '/'.$route->uri())] ?? null;
+                if ($operation === null) {
+                    continue;
+                }
+
+                $domain = $operation['domain'];
+                // MO-03 assigns all invitation handling to Memberships.
+                $module = $domain === 'Platform' && $operation['module'] === 'Invitations'
+                    ? 'Memberships'
+                    : $operation['module'];
+                $this->assertStringStartsWith(
+                    "App\\Modules\\{$domain}\\{$module}\\",
+                    $route->getActionName(),
+                    $operation['id'].' '.$method.' '.$route->uri(),
+                );
+            }
+        }
     }
 }

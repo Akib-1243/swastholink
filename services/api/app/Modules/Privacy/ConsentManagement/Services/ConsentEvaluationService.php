@@ -57,14 +57,39 @@ final class ConsentEvaluationService
             ->orWhereExists($consents));
     }
 
+    /**
+     * For care data that is not a medical record. Matches the rows of an outer query whose workspace the user works in
+     * and whose patient lets that workspace, or this user, read every record of the kind.
+     *
+     * @return Builder<Consent>
+     */
+    public function sharing(User $user, ClinicalRecordKind $kind, string $patientColumn, string $workspaceColumn): Builder
+    {
+        return $this->activeFor($user)->whereColumn('consent_grants.patient_id', $patientColumn)
+            ->whereIn($workspaceColumn, $this->providers->workspaceIds($user))
+            ->where(fn ($q) => $q->whereColumn('consent_grants.recipient_workspace_id', $workspaceColumn)->orWhere('consent_grants.recipient_user_id', $user->id))
+            ->whereHas('scopes', fn ($scope) => $scope->where('action', ConsentAction::Read)->where('record_kind', $kind));
+    }
+
     /** Whether the user may add a record of this kind for the workspace, or correct the given one. */
     public function mayWrite(User $user, string $patientId, string $workspaceId, ClinicalRecordKind $kind, ?string $recordId = null): bool
+    {
+        return $this->allows(ConsentAction::Write, $user, $patientId, $workspaceId, $kind, $recordId);
+    }
+
+    /** Whether the user may read records of this kind, or the given one, in the name of the workspace. */
+    public function mayRead(User $user, string $patientId, string $workspaceId, ClinicalRecordKind $kind, ?string $recordId = null): bool
+    {
+        return $this->allows(ConsentAction::Read, $user, $patientId, $workspaceId, $kind, $recordId);
+    }
+
+    private function allows(ConsentAction $action, User $user, string $patientId, string $workspaceId, ClinicalRecordKind $kind, ?string $recordId): bool
     {
         // A consent given to one workspace cannot be used to write in the name of another.
         return in_array($workspaceId, $this->providers->workspaceIds($user), true)
             && $this->activeFor($user)->where('patient_id', $patientId)
                 ->where(fn ($q) => $q->where('recipient_workspace_id', $workspaceId)->orWhere('recipient_user_id', $user->id))
-                ->whereHas('scopes', fn ($scope) => $scope->where('action', ConsentAction::Write)->where(fn ($q) => $q
+                ->whereHas('scopes', fn ($scope) => $scope->where('action', $action)->where(fn ($q) => $q
                     ->where('record_kind', $kind)
                     ->when($recordId !== null, fn ($one) => $one->orWhere('record_id', $recordId))))
                 ->exists();
@@ -76,11 +101,17 @@ final class ConsentEvaluationService
      */
     public function workspaceMayWrite(string $patientId, string $workspaceId, ClinicalRecordKind $kind): bool
     {
+        return $this->workspaceMay(ConsentAction::Write, $patientId, $workspaceId, $kind);
+    }
+
+    /** Whether the patient shares every record of this kind with the workspace itself, which must be a reviewed provider. */
+    public function workspaceMay(ConsentAction $action, string $patientId, string $workspaceId, ClinicalRecordKind $kind): bool
+    {
         return Consent::query()->unexpired()->where('valid_from', '<=', now())
             ->where('patient_id', $patientId)->where('recipient_workspace_id', $workspaceId)
             ->whereHas('patient', fn ($q) => $q->where('status', 'active'))
             ->whereIn('recipient_workspace_id', $this->workspaces->reviewed()->select('id'))
-            ->whereHas('scopes', fn ($scope) => $scope->where('action', ConsentAction::Write)->where('record_kind', $kind))
+            ->whereHas('scopes', fn ($scope) => $scope->where('action', $action)->where('record_kind', $kind))
             ->exists();
     }
 

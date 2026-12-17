@@ -1,0 +1,19 @@
+{
+  "domain": "Finance",
+  "module": "FinancialReconciliation",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Controllers/FinancialReconciliationController.php",
+    "Models/FinancialReconciliation.php",
+    "Policies/FinancialReconciliationPolicy.php",
+    "Queries/FinancialReconciliationQuery.php",
+    "Resources/FinancialReconciliationResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

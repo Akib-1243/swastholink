@@ -1,0 +1,18 @@
+{
+  "domain": "Analytics",
+  "module": "BusinessAnalytics",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Controllers/BusinessAnalyticsController.php",
+    "Policies/BusinessAnalyticsPolicy.php",
+    "Queries/BusinessAnalyticsQuery.php",
+    "Resources/BusinessAnalyticsResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

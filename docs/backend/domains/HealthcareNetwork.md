@@ -22,12 +22,18 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 Implementation boundary: `services/api/app/Modules/HealthcareNetwork/PatientRelationships`.
 Owned table definitions: patient_relationships (SL-DB-022)
 
-| Operation ID | Method/path                                      | Purpose                          |
-| ------------ | ------------------------------------------------ | -------------------------------- |
-| SL-API-059   | `GET /api/v1/patient-relationships`              | List scoped records              |
-| SL-API-060   | `GET /api/v1/patient-relationships/{id}`         | Read scoped record               |
-| SL-API-061   | `POST /api/v1/patient-relationships`             | Create authorized record/request |
-| SL-API-062   | `POST /api/v1/patient-relationships/{id}/revoke` | {id}/revoke                      |
+See [MO-07](../../architecture/ARCHITECTURE_DECISIONS.md#module-ownership-decisions).
+
+PatientRelationships owns relationship records, authority type, lifecycle, validity, approval and revocation. A relationship is not consent or clinical access. Child guardian eligibility, adult delegation, age transition and any applicable legal exceptions, evidence, approval, expiry, revocation authority and disputes remain pending owner/legal review; the operations below remain planned inventory, not an approved API contract.
+
+| Operation ID | Method/path                                       | Purpose                          |
+| ------------ | ------------------------------------------------- | -------------------------------- |
+| SL-API-059   | `GET /api/v1/patient-relationships`               | List scoped records              |
+| SL-API-060   | `GET /api/v1/patient-relationships/{id}`          | Read scoped record               |
+| SL-API-061   | `POST /api/v1/patient-relationships`              | Create authorized record/request |
+| SL-API-062   | `POST /api/v1/patient-relationships/{id}/revoke`  | {id}/revoke                      |
+| SL-API-843   | `POST /api/v1/patient-relationships/{id}/accept`  | Accept: patient relationship     |
+| SL-API-844   | `POST /api/v1/patient-relationships/{id}/decline` | Decline: patient relationship    |
 
 Review gate: confirm field-level DTO, object scope, allowed lifecycle transitions and failure recovery for every operation. No generic CRUD assumption.
 
@@ -50,7 +56,7 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 ## Professionals
 
 Implementation boundary: `services/api/app/Modules/HealthcareNetwork/Professionals`.
-Owned table definitions: professionals (SL-DB-023), professional_affiliations (SL-DB-029)
+Owned table definitions: professionals (SL-DB-023). Reads professional_affiliations (SL-DB-029).
 
 | Operation ID | Method/path                            | Purpose                           |
 | ------------ | -------------------------------------- | --------------------------------- |
@@ -79,7 +85,9 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 ## ProfessionalPractice
 
 Implementation boundary: `services/api/app/Modules/HealthcareNetwork/ProfessionalPractice`.
-Owned table definitions: No own table. Uses professional_affiliations (SL-DB-029).
+Owned table definitions: professional_affiliations (SL-DB-029)
+
+See [MO-04](../../architecture/ARCHITECTURE_DECISIONS.md#module-ownership-decisions).
 
 | Operation ID | Method/path                                                   | Purpose                           |
 | ------------ | ------------------------------------------------------------- | --------------------------------- |

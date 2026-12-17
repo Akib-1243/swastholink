@@ -1,0 +1,20 @@
+{
+  "domain": "Finance",
+  "module": "Ledgers",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Controllers/JournalEntryController.php",
+    "Models/JournalEntry.php",
+    "Models/JournalLine.php",
+    "Policies/JournalEntryPolicy.php",
+    "Queries/JournalEntryQuery.php",
+    "Resources/JournalEntryResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

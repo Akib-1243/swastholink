@@ -18,6 +18,21 @@ One canonical identity; participation is not role; membership is not consent. Ev
 | AI request         | queued → completed/failed/blocked                       | Authorized source selection; output validation; never writes clinical record                              |
 | Verification       | draft → submitted → approved/rejected                   | Independent authorized reviewer; evidence access; audit reason                                            |
 
+### Family access policy status
+
+**Confirmed boundary:** A family relationship alone never grants clinical record access or consent. Clinical authorization and consent remain independently enforced.
+
+**PENDING legal review:** Child guardian eligibility and age transition, including any applicable legal exceptions.
+
+**PENDING owner approval:** Adult delegation and representative authority; the meaning and exact scopes of `can_view_records`, `can_book_care`, and `can_manage_consent`; whether invitees must have an account; identity/relationship evidence and approval authority; family invitation expiry; and accept/decline operation IDs and routes.
+
+**PENDING owner clarification:** The dependency disposition for Issues #39 and #40. Both remain open; neither is treated as approved, waived, or complete.
+**Confirmed documented rules:** A family relationship is not consent and does not by itself grant clinical record access. `PatientRelationships` owns relationship records and changes; `FamilyHealth` is a view. Clinical authorization and consent remain independently enforced. The designed relationship schema says a guardian cannot approve themselves and guardianship has an end date; this is schema design, not evidence of an approved eligibility or approval policy.
+
+**Proposed design only:** The relationship schema and API inventory contain candidate authority types, scopes, validity fields and lifecycle operations. They are not an approved policy or API contract.
+
+**Pending product/security owner and legal review:** Who may act for a child; the applicable age transition and any legal exceptions; who may authorize delegation for an adult; what identity or relationship evidence is required; who approves, grants or revokes access; when access expires or otherwise ends; what happens at adulthood; and how disputes or conflicting guardians are handled. Do not treat parenthood or a family relationship as proof of legal authority. Do not assume guardian authority automatically ends at age 18. Do not invent evidence rules, approval workflows, retention periods or dispute outcomes.
+
 ## Table-specific domain invariants
 
 ### Platform
@@ -44,14 +59,15 @@ One canonical identity; participation is not role; membership is not consent. Ev
 | mfa_recovery_codes      | Authentication   | Each code works once.                                                                                                              |
 | legacy_user_ids         | Identity         | Lookup from old numeric user IDs to UUIDs, so audit history recorded before the change can still be checked. Not a business table. |
 | audit_checkpoints       | Audit            | A daily seal over the audit list, to detect changes. `format` tells how the seal was calculated.                                   |
-| break_glass_accesses    | AccessManagement | Records an emergency claim. It opens nothing until a clinical policy is approved.                                                  |
-| temporary_access_grants | AccessManagement | A short, recorded permission for one staff member.                                                                                 |
+| break_glass_accesses    | Authorization    | Records an emergency claim. It opens nothing until a clinical policy is approved.                                                  |
+| temporary_access_grants | Authorization    | A short, recorded permission for one staff member.                                                                                 |
 | devices                 | Security         | Signed-in devices the person can review and remove.                                                                                |
 | idempotency_keys        | Configuration    | Stops a repeated request from doing its work twice.                                                                                |
 | feature_flags           | Configuration    | Unique (flag_key, workspace_id), empty values count as equal.                                                                      |
 | maintenance_windows     | Configuration    | ends_at > starts_at.                                                                                                               |
-| membership_invitations  | Invitations      | Only a digest of the invitation code and the recipient is stored.                                                                  |
+| membership_invitations  | Memberships      | Only a digest of the invitation code and the recipient is stored.                                                                  |
 | administrative_areas    | MasterData       | Divisions, districts and upazilas from the national code list. Used by patients, facilities, coverage and emergency requests.      |
+| departments             | Organizations    | Belongs to an organization and, when known, one facility.                                                                          |
 
 ### HealthcareNetwork
 
@@ -65,7 +81,7 @@ One canonical identity; participation is not role; membership is not consent. Ev
 | healthcare_facilities     | HealthcareFacilities    | unique healthcare_organization_id,slug; index district.                                                                                        |
 | specialties               | Specialties             | unique code and slug.                                                                                                                          |
 | professional_specialties  | Specialties             | unique pair.                                                                                                                                   |
-| professional_affiliations | Professionals           | unique active professional/workspace/facility; validate ownership.                                                                             |
+| professional_affiliations | ProfessionalPractice    | unique active professional/workspace/facility; validate ownership.                                                                             |
 | patient_connections       | PatientConnections      | exactly one recipient; partial unique active/requested recipient pair; no implied record permission.                                           |
 | professional_scopes       | ProfessionalScopes      | Prescribing, reporting and operating each need an approved scope.                                                                              |
 | professions               | Professions             | `regulator_code` names the body that licenses the profession, for example BMDC.                                                                |
@@ -133,20 +149,20 @@ One canonical identity; participation is not role; membership is not consent. Ev
 
 ### Diagnostics
 
-| Table                        | Module               | Schema constraint to enforce                                                                   |
-| ---------------------------- | -------------------- | ---------------------------------------------------------------------------------------------- |
-| test_catalog                 | TestCatalog          | unique code and slug.                                                                          |
-| diagnostic_orders            | DiagnosticOrders     | unique record_id; patient scope through record.                                                |
-| diagnostic_order_items       | DiagnosticOrders     | index order_id; repeat tests allowed with separate item IDs.                                   |
-| diagnostic_reports           | DiagnosticResults    | A final report does not change; a correction adds a revision.                                  |
-| diagnostic_result_items      | DiagnosticResults    | unique report_id,observation_id; same patient/workspace across links.                          |
-| test_offerings               | TestCatalog          | Unique (workspace_id, test_id, facility_id), empty values count as equal.                      |
-| laboratory_work_items        | Laboratory           | Common rules only; see the database schema.                                                    |
-| imaging_studies              | Imaging              | Stores a link to the study and its files. It is not a DICOM server.                            |
-| specimens                    | SpecimenManagement   | Unique (workspace_id, accession_number); received_at >= collected_at.                          |
-| diagnostic_processing_events | DiagnosticProcessing | Append only: the database refuses changes and deletion.                                        |
-| diagnostic_quality_reviews   | DiagnosticQuality    | Common rules only; see the database schema.                                                    |
-| result_acknowledgements      | DiagnosticResults    | A critical result stays open until a clinician confirms it. The limits need clinical approval. |
+| Table                        | Module               | Schema constraint to enforce                                                                                       |
+| ---------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| test_catalog                 | TestCatalog          | unique code and slug.                                                                                              |
+| diagnostic_orders            | DiagnosticOrders     | unique record_id; patient scope through record.                                                                    |
+| diagnostic_order_items       | DiagnosticOrders     | Unique (order_id, position); repeat tests allowed with separate item IDs; never changed after the order is placed. |
+| diagnostic_reports           | DiagnosticResults    | A final report does not change; a correction adds a revision.                                                      |
+| diagnostic_result_items      | DiagnosticResults    | unique report_id,observation_id; same patient/workspace across links.                                              |
+| test_offerings               | TestCatalog          | Unique (workspace_id, test_id, facility_id), empty values count as equal.                                          |
+| laboratory_work_items        | Laboratory           | One open item for each ordered test; a test does not start before its sample is received.                          |
+| imaging_studies              | Imaging              | Stores a link to the study and its files. It is not a DICOM server.                                                |
+| specimens                    | SpecimenManagement   | Unique (workspace_id, accession_number); received_at >= collected_at.                                              |
+| diagnostic_processing_events | DiagnosticProcessing | Append only: the database refuses changes and deletion.                                                            |
+| diagnostic_quality_reviews   | DiagnosticQuality    | The reviewer is not the author of the report.                                                                      |
+| result_acknowledgements      | DiagnosticResults    | A critical result stays open until a clinician confirms it. The limits need clinical approval.                     |
 
 ### MedicationManagement
 
@@ -167,7 +183,6 @@ One canonical identity; participation is not role; membership is not consent. Ev
 | Table                  | Module                  | Schema constraint to enforce                                                                                                                                                              |
 | ---------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | institutional_profiles | InstitutionalManagement | Unique (institution_code); Unique (organization_id); licensed_beds >= 0.                                                                                                                  |
-| departments            | DepartmentManagement    | Belongs to an organization and, when known, one facility.                                                                                                                                 |
 | outpatient_visits      | OutpatientManagement    | Unique (encounter_id).                                                                                                                                                                    |
 | inpatient_stays        | InpatientManagement     | Unique (workspace_id, admission_number); Unique (patient_id, workspace_id) when status = 'admitted'; discharged_at >= admitted_at; (status = 'discharged') = (discharged_at is not null). |
 | admission_requests     | AdmissionManagement     | Unique (stay_id) when stay_id IS NOT NULL; (status = 'admitted') = (stay_id is not null).                                                                                                 |

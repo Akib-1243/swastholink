@@ -19,6 +19,8 @@ class RoleSeeder extends Seeder
             'account.manage' => 'Suspend and restore accounts',
             'account.read' => 'Inspect the account directory',
             'catalog.manage' => 'Maintain shared reference lists such as specialties',
+            'retention.manage' => 'Review how long records are kept',
+            'support.manage' => 'Answer support tickets and contact messages',
             'admin.enter' => 'Enter the platform administration console',
             'verification.review' => 'Approve or reject verification requests',
             'verification.read.scoped' => 'Read verification requests within authorized scope',
@@ -46,7 +48,7 @@ class RoleSeeder extends Seeder
             'platform_admin' => [
                 'name' => 'Platform Administrator',
                 'scope' => 'platform',
-                'capabilities' => ['ai.manage', 'role.manage', 'organization.lifecycle', 'account.manage', 'account.read', 'catalog.manage', 'admin.enter', 'verification.review', 'verification.read.scoped', 'audit.read.scoped'],
+                'capabilities' => ['ai.manage', 'role.manage', 'organization.lifecycle', 'account.manage', 'account.read', 'catalog.manage', 'retention.manage', 'support.manage', 'admin.enter', 'verification.review', 'verification.read.scoped', 'audit.read.scoped'],
             ],
             'platform_reviewer' => [
                 'name' => 'Verification Reviewer',

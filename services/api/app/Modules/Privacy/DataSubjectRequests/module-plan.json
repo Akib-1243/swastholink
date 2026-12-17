@@ -1,16 +1,27 @@
 {
   "domain": "Privacy",
   "module": "DataSubjectRequests",
-  "publicApiStatus": "served",
+  "publicApiStatus": "partial",
   "existingPhpFiles": [
+    "Actions/CreateDataSubjectRequest.php",
     "Controllers/DataSubjectRequestController.php",
+    "Enums/DataRequestStatus.php",
+    "Enums/DataRequestType.php",
     "Enums/DataSubjectRequestStatus.php",
     "Enums/DataSubjectRequestType.php",
     "Models/DataSubjectRequest.php",
+    "Policies/DataSubjectRequestPolicy.php",
+    "Queries/DataSubjectRequestQuery.php",
     "Requests/StoreDataSubjectRequest.php",
+    "Requests/StoreDataSubjectRequestRequest.php",
     "Resources/DataSubjectRequestResource.php",
     "Services/DataSubjectRequestService.php"
   ],
-  "requiredBeforeActivation": [],
-  "servedRouteCount": 3
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
 }

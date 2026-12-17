@@ -3,7 +3,11 @@
   "module": "TestCatalog",
   "publicApiStatus": "served",
   "existingPhpFiles": [
-    "Models/DiagnosticTest.php"
+    "Controllers/DiagnosticTestController.php",
+    "Models/DiagnosticTest.php",
+    "Policies/DiagnosticTestPolicy.php",
+    "Requests/SaveDiagnosticTestRequest.php",
+    "Resources/DiagnosticTestResource.php"
   ],
   "requiredBeforeActivation": [
     "review implementation and migrations",

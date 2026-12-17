@@ -1,7 +1,7 @@
 {
   "domain": "CareDelivery",
   "module": "Scheduling",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "partial",
   "existingPhpFiles": [
     "Actions/ReserveTimeSlot.php",
     "Contracts/AvailabilityReader.php",

@@ -6,38 +6,30 @@ namespace App\Modules\SharedServices\Support\Models;
 
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 /**
  * @property string $id
- * @property string $support_ticket_id
- * @property string $author_user_id
+ * @property string $ticket_id
+ * @property int $author_id
  * @property string $body
- * @property \Illuminate\Support\Carbon $sent_at
- * @property int $version
+ * @property bool $internal Only for support staff.
+ * @property Carbon $sent_at
  */
 final class SupportMessage extends Model
 {
     use HasUuids;
 
-    protected $fillable = ['support_ticket_id', 'author_user_id', 'body', 'sent_at'];
+    protected $fillable = ['ticket_id', 'author_id', 'body', 'internal', 'sent_at'];
 
-    protected $table = 'support_messages';
+    protected $attributes = ['internal' => false];
 
-    protected $attributes = ['version' => 1];
-
-    protected $casts = [
-        'sent_at' => 'immutable_datetime',
-        'version' => 'integer',
-    ];
-
-    public function ticket(): BelongsTo
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
     {
-        return $this->belongsTo(SupportTicket::class, 'support_ticket_id');
-    }
-
-    public function author(): BelongsTo
-    {
-        return $this->belongsTo(\App\Modules\Platform\Identity\Models\User::class, 'author_user_id');
+        // Users write health details although the page asks them not to.
+        return ['body' => 'encrypted', 'internal' => 'boolean', 'sent_at' => 'datetime'];
     }
 }

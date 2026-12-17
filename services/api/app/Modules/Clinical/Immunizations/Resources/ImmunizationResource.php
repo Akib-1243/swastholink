@@ -18,14 +18,17 @@ final class ImmunizationResource extends ClinicalEntryResource
         $immunization = $this->resource;
 
         return [
+            'encounterId' => $immunization->encounter_id,
+            'vaccineCodeSystem' => $immunization->vaccine_code_system,
+            'vaccineCode' => $immunization->vaccine_code,
             'display' => $immunization->display,
-            'clinicalStatus' => $immunization->clinical_status->value,
-            'codingSystem' => $immunization->coding_system,
-            'code' => $immunization->code,
+            'doseNumber' => $immunization->dose_number,
             'lotNumber' => $immunization->lot_number,
-            'manufacturer' => $immunization->manufacturer,
-            'site' => $immunization->site,
-            'route' => $immunization->route,
+            'administeredAt' => $immunization->administered_at->toIso8601ZuluString(),
+            'administeredBy' => $immunization->administered_by,
+            'siteCode' => $immunization->site_code,
+            'routeCode' => $immunization->route_code,
+            'status' => $immunization->status->value,
         ];
     }
 }

@@ -1,0 +1,20 @@
+{
+  "domain": "CareDelivery",
+  "module": "Telehealth",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/JoinTelehealthSession.php",
+    "Controllers/TelehealthSessionController.php",
+    "Models/TelehealthSession.php",
+    "Policies/TelehealthSessionPolicy.php",
+    "Queries/TelehealthSessionQuery.php",
+    "Resources/TelehealthSessionResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "domain": "HealthcareNetwork",
+  "module": "Providers",
+  "publicApiStatus": "served",
+  "existingPhpFiles": [
+    "Actions/CreateProviderProfile.php",
+    "Actions/UpdateProviderProfile.php",
+    "Controllers/ProviderProfileController.php",
+    "Enums/PublicationStatus.php",
+    "Models/ProviderProfile.php",
+    "Policies/ProviderProfilePolicy.php",
+    "Queries/ProviderProfileQuery.php",
+    "Requests/StoreProviderProfileRequest.php",
+    "Requests/UpdateProviderProfileRequest.php",
+    "Resources/ProviderProfileResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

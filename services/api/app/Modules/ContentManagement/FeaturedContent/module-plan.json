@@ -1,0 +1,23 @@
+{
+  "domain": "ContentManagement",
+  "module": "FeaturedContent",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateFeaturedContent.php",
+    "Actions/UpdateFeaturedContent.php",
+    "Controllers/FeaturedContentController.php",
+    "Models/FeaturedContent.php",
+    "Policies/FeaturedContentPolicy.php",
+    "Queries/FeaturedContentQuery.php",
+    "Requests/StoreFeaturedContentRequest.php",
+    "Requests/UpdateFeaturedContentRequest.php",
+    "Resources/FeaturedContentResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

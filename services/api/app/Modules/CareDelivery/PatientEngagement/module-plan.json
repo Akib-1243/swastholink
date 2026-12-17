@@ -1,0 +1,22 @@
+{
+  "domain": "CareDelivery",
+  "module": "PatientEngagement",
+  "publicApiStatus": "served",
+  "existingPhpFiles": [
+    "Actions/CreatePatientEngagementEvent.php",
+    "Controllers/PatientEngagementEventController.php",
+    "Enums/EngagementChannel.php",
+    "Models/PatientEngagementEvent.php",
+    "Policies/PatientEngagementEventPolicy.php",
+    "Queries/PatientEngagementEventQuery.php",
+    "Requests/StorePatientEngagementEventRequest.php",
+    "Resources/PatientEngagementEventResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

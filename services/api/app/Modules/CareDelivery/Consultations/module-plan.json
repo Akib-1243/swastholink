@@ -3,11 +3,16 @@
   "module": "Consultations",
   "publicApiStatus": "served",
   "existingPhpFiles": [
+    "Actions/StartConsultation.php",
     "Controllers/ConsultationController.php",
+    "Enums/ConsultationModality.php",
     "Enums/ConsultationStatus.php",
     "Models/Consultation.php",
+    "Policies/ConsultationPolicy.php",
     "Providers/CareServiceProvider.php",
+    "Queries/ConsultationQuery.php",
     "Requests/ListConsultationsRequest.php",
+    "Requests/StoreConsultationRequest.php",
     "Resources/ConsultationResource.php",
     "Services/ConsultationScope.php"
   ],

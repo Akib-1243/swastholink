@@ -1,0 +1,21 @@
+{
+  "domain": "MedicalResponse",
+  "module": "PrehospitalCare",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreatePrehospitalRecord.php",
+    "Controllers/PrehospitalRecordController.php",
+    "Models/PrehospitalRecord.php",
+    "Policies/PrehospitalRecordPolicy.php",
+    "Queries/PrehospitalRecordQuery.php",
+    "Requests/StorePrehospitalRecordRequest.php",
+    "Resources/PrehospitalRecordResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

@@ -4,42 +4,56 @@ declare(strict_types=1);
 
 namespace App\Modules\CareDelivery\Consultations\Models;
 
+use App\Modules\CareDelivery\CareEpisodes\Models\CareRecord;
+use App\Modules\CareDelivery\Consultations\Enums\ConsultationModality;
 use App\Modules\CareDelivery\Consultations\Enums\ConsultationStatus;
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
-use Illuminate\Database\Eloquent\Model;
+use App\Modules\Clinical\Encounters\Models\Encounter;
+use App\Modules\Clinical\PatientRecords\Models\PatientRecord;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * @property string $id
- * @property string $workspace_id
- * @property string $professional_id
- * @property string $patient_id
+ * The talk between a doctor and a patient. Its medical content is the encounter, so the encounter's consent applies.
+ *
  * @property string|null $appointment_id
- * @property string $modality
+ * @property string $encounter_id
+ * @property ConsultationModality $modality
  * @property ConsultationStatus $status
- * @property \Illuminate\Support\Carbon $starts_at
- * @property \Illuminate\Support\Carbon|null $ended_at
- * @property string|null $summary
- * @property int $version
+ * @property-read Encounter $encounter
  */
-final class Consultation extends Model
+final class Consultation extends CareRecord
 {
-    use HasUuids;
+    protected $fillable = ['appointment_id', 'encounter_id', 'modality', 'status'];
 
-    protected $fillable = ['workspace_id', 'professional_id', 'patient_id', 'appointment_id',
-        'modality', 'status', 'starts_at', 'ended_at', 'summary'];
+    protected $attributes = ['status' => 'in_progress', 'version' => 1];
 
-    protected $attributes = ['status' => 'scheduled', 'version' => 1];
-
-    protected $casts = [
-        'status' => ConsultationStatus::class,
-        'starts_at' => 'immutable_datetime',
-        'ended_at' => 'immutable_datetime',
-        'version' => 'integer',
-    ];
-
-    public function professional(): BelongsTo
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
     {
-        return $this->belongsTo(\App\Modules\HealthcareNetwork\Professionals\Models\Professional::class, 'professional_id');
+        return ['modality' => ConsultationModality::class, 'status' => ConsultationStatus::class];
+    }
+
+    /**
+     * @return BelongsTo<Encounter, $this>
+     */
+    public function encounter(): BelongsTo
+    {
+        return $this->belongsTo(Encounter::class, 'encounter_id');
+    }
+
+    public function record(): PatientRecord
+    {
+        return $this->encounter->record ?? throw new \LogicException('An encounter always has a record.');
+    }
+
+    public function patientId(): string
+    {
+        return $this->record()->patient_id;
+    }
+
+    public function workspaceId(): string
+    {
+        return $this->record()->workspace_id;
     }
 }

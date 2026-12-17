@@ -29,7 +29,8 @@
     "Requests/StoreAppointmentRequest.php",
     "Requests/UpdateAppointmentRequest.php",
     "Resources/AppointmentResource.php",
-    "Services/AppointmentConflictService.php"
+    "Services/AppointmentConflictService.php",
+    "Services/ProviderCare.php"
   ],
   "requiredBeforeActivation": [
     "review implementation and migrations",
@@ -38,5 +39,5 @@
     "register routes",
     "integration and negative authorization tests"
   ],
-  "servedRouteCount": 10
+  "servedRouteCount": 6
 }

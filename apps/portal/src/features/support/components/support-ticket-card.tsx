@@ -2,7 +2,6 @@ import type { SupportTicket } from "@swastholink/contracts"
 import { Badge } from "@swastholink/ui/components/badge"
 import {
   Card,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from "@swastholink/ui/components/card"
@@ -31,7 +30,6 @@ export function SupportTicketCard({
           </Badge>
           <Badge variant="outline">{supportStatusLabel(ticket.status)}</Badge>
         </div>
-        <CardDescription className="break-words">{ticket.body}</CardDescription>
         <p className="text-sm text-muted-foreground">
           Raised {supportDate(ticket.createdAt)}
         </p>

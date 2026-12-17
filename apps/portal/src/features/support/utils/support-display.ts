@@ -2,11 +2,11 @@ export const SUPPORT_TICKETS_PER_PAGE = 20
 
 /** The plain-language kind of help the patient asked for. */
 export const supportCategoryLabels = {
-  general: "General question",
+  account: "Account",
   billing: "Billing",
   technical: "Technical problem",
-  clinical: "Clinical question",
-  complaint: "Complaint",
+  privacy: "Privacy",
+  other: "Other",
 } as const satisfies Readonly<Record<string, string>>
 
 export function supportCategoryLabel(category: string): string {
@@ -21,8 +21,10 @@ export function supportStatusLabel(status: string): string {
   switch (status) {
     case "open":
       return "Open"
-    case "in_progress":
-      return "Being looked at"
+    case "waiting":
+      return "Waiting for your reply"
+    case "escalated":
+      return "Escalated"
     case "resolved":
       return "Resolved"
     case "closed":

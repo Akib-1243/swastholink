@@ -1,5 +1,6 @@
 import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
+import { readFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 import test from "node:test"
 
@@ -9,7 +10,7 @@ const hook = fileURLToPath(
   new URL("../../.claude/hooks/block-git-writes.mjs", import.meta.url)
 )
 
-test("human-authorized Git, GitHub and deployment writes are allowed", () => {
+test("agent guard blocks Git, GitHub and deployment writes", () => {
   for (const command of [
     "git add .",
     "git commit -m 'x'",
@@ -40,7 +41,7 @@ test("human-authorized Git, GitHub and deployment writes are allowed", () => {
     "vercel --prod",
     "cd apps/web && vercel",
   ])
-    assert.equal(blockedReason(command), null, command)
+    assert.ok(blockedReason(command), command)
 })
 
 test("agent guard allows reads, checks and unrelated words", () => {
@@ -68,11 +69,28 @@ test("agent guard allows reads, checks and unrelated words", () => {
     assert.equal(blockedReason(command), null, command)
 })
 
-test("agent guard exits successfully without blocking writes", () => {
+test("agent guard exits with the blocking code, also on bad input", () => {
   const run = (input) =>
     spawnSync(process.execPath, [hook], { input, encoding: "utf8" }).status
   const call = (command) => JSON.stringify({ tool_input: { command } })
-  assert.equal(run(call("git push")), 0)
+  assert.equal(run(call("git push")), 2)
   assert.equal(run(call("git status")), 0)
-  assert.equal(run("not json"), 0)
+  assert.equal(run("not json"), 2)
+  assert.equal(run(JSON.stringify({ tool_input: { input: "git push" } })), 2)
+})
+
+test("agent guard runs for every tool that can send a command", () => {
+  const { hooks } = JSON.parse(
+    readFileSync(new URL("../../.claude/settings.json", import.meta.url))
+  )
+  const matcher = new RegExp(`^(?:${hooks.PreToolUse[0].matcher})$`)
+  for (const tool of [
+    "Bash",
+    "PowerShell",
+    "Monitor",
+    "mcp__terminal__run_in_terminal",
+    "mcp__plugin_desktop-commander_desktop-commander__start_process",
+    "mcp__plugin_desktop-commander_desktop-commander__interact_with_process",
+  ])
+    assert.match(tool, matcher)
 })

@@ -106,3 +106,14 @@ export function measurementDate(value: string | null): string {
     timeZone: "Asia/Dhaka",
   }).format(date)
 }
+
+export function monitoringTargetRange(
+  low: number | null,
+  high: number | null,
+  unit: string
+): string {
+  if (low === null && high === null) return "No target set."
+  if (low === null) return "Target at or below " + high + " " + unit + "."
+  if (high === null) return "Target at or above " + low + " " + unit + "."
+  return "Target " + low + " to " + high + " " + unit + "."
+}

@@ -1,0 +1,21 @@
+{
+  "domain": "HealthcareOperations",
+  "module": "DischargeManagement",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateDischargeSummary.php",
+    "Controllers/DischargeSummaryController.php",
+    "Models/DischargeSummary.php",
+    "Policies/DischargeSummaryPolicy.php",
+    "Queries/DischargeSummaryQuery.php",
+    "Requests/StoreDischargeSummaryRequest.php",
+    "Resources/DischargeSummaryResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

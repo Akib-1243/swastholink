@@ -45,50 +45,134 @@ export interface ObservationContent {
   readonly unitCode: string | null
 }
 
-/** A long-standing problem the patient has. */
+/** A long-term problem. Dates are `YYYY-MM-DD`; only a resolved condition has `resolvedOn`. */
 export interface ConditionContent {
-  readonly encounterId: string | null
-  readonly codingSystem: "icd-10" | "icd-11" | "snomed-ct" | null
+  readonly codeSystem: "icd-10" | "icd-11" | "snomed-ct" | null
   readonly code: string | null
   readonly display: string
+  readonly onsetOn: string | null
+  readonly resolvedOn: string | null
   readonly clinicalStatus: ClinicalStatus
-  readonly onsetDate: string | null
-  readonly note: string | null
 }
 
-/** Something that was done to the patient. */
 export interface ProcedureContent {
   readonly encounterId: string | null
-  readonly codingSystem: "icd-10" | "icd-11" | "snomed-ct" | null
+  readonly codeSystem: "snomed-ct" | "icd-10-pcs" | null
   readonly code: string | null
   readonly display: string
-  readonly clinicalStatus: ClinicalStatus
-  readonly note: string | null
+  readonly performedAt: string
+  /** A professional id. Null when the person has no account here. */
+  readonly performedBy: string | null
+  readonly outcome: string | null
+  readonly status: "completed" | "stopped"
 }
 
-/** A vaccine the patient was given. */
 export interface ImmunizationContent {
   readonly encounterId: string | null
-  readonly codingSystem: "cpt" | "icd-10" | "snomed-ct" | null
-  readonly code: string | null
+  readonly vaccineCodeSystem: "cvx" | "snomed-ct" | "icd-11"
+  readonly vaccineCode: string
   readonly display: string
-  readonly clinicalStatus: ClinicalStatus
+  readonly doseNumber: number | null
   readonly lotNumber: string | null
-  readonly manufacturer: string | null
-  readonly site: string | null
-  readonly route: string | null
+  /** For a dose that was not given, the time this was decided. */
+  readonly administeredAt: string
+  readonly administeredBy: string | null
+  readonly siteCode: string | null
+  readonly routeCode: string | null
+  readonly status: "completed" | "not_done"
 }
 
-/** The agreed course of treatment for a patient. */
 export interface CarePlanContent {
   readonly title: string
-  readonly goalText: string | null
-  readonly startsOn: string | null
+  readonly goalText: string
+  readonly startsOn: string
   readonly endsOn: string | null
 }
 
+export type CarePlanState = CarePlanContent & {
+  readonly status: "draft" | "active" | "on_hold" | "completed" | "cancelled"
+}
+
+export interface ReferralContent {
+  readonly encounterId: string | null
+  readonly recipientWorkspaceId: string | null
+  readonly recipientProfessionalId: string | null
+  /** Only for a provider who is not on SwasthoLink, without the other two. */
+  readonly recipientName: string | null
+  readonly specialtyId: string | null
+  readonly urgency: "routine" | "urgent" | "emergency"
+  readonly reason: string
+}
+
+export type ReferralState = ReferralContent & {
+  readonly referringProfessionalId: string
+  readonly status: "sent" | "accepted" | "declined" | "completed" | "cancelled"
+  readonly answeredAt: string | null
+  readonly appointmentId: string | null
+  /** Send this with a status change, not `record.version`. */
+  readonly version: number
+}
+
+/** What the server returns. The extra fields come only from an imported laboratory value. */
+export type ObservationState = ObservationContent & {
+  readonly valueCodeSystem: "loinc" | "snomed-ct" | null
+  readonly valueCode: string | null
+  /** The laboratory's own flag, for example "H" for high. Never worked out here. */
+  readonly interpretation:
+    "N" | "A" | "AA" | "H" | "HH" | "L" | "LL" | "POS" | "NEG" | "IND" | null
+  readonly referenceRange: string | null
+}
+
+/** An entry in a list. `record.version` is the version to send with a change. */
+export type ClinicalEntry<TContent> = TContent & {
+  readonly id: string
+  readonly record: PatientRecord
+}
+
+export type ClinicalEntryDetails<TContent> = TContent & {
+  readonly id: string
+  readonly record: PatientRecordDetails
+}
+
+export type EncounterState = EncounterContent & {
+  readonly status: "in_progress" | "completed"
+  readonly endedAt: string | null
+}
+
+/** A new record, or an empty one made earlier with `patient-records`. */
+export type ClinicalEntryTarget =
+  | {
+      patientId: string
+      workspaceId: string
+      eventAt: string
+      recordId?: never
+    }
+  | {
+      recordId: string
+      patientId?: never
+      workspaceId?: never
+      eventAt?: never
+    }
+
+type NullableKeys<T> = {
+  [K in keyof T]: null extends T[K] ? K : never
+}[keyof T]
+
+/** Fields that may be empty can be left out. */
+export type NewClinicalContent<T> = Omit<T, NullableKeys<T>> &
+  Partial<Pick<T, NullableKeys<T>>>
+
+/** Either the corrected fields, or `enteredInError` for the whole entry. */
+export type ClinicalCorrection<T> = {
+  version: number
+  reasonCode: AmendmentReason
+} & (
+  | (Partial<T> & { eventAt?: string; enteredInError?: never })
+  | { enteredInError: true }
+)
+
 /** What a prescription says. A patient reads it; only a clinician may write one. */
-export interface PrescriptionContent {
+export interface PortalPrescriptionContent {
   readonly medication: string
   readonly instructions: string
   readonly cancelled: boolean
@@ -103,7 +187,7 @@ export const consultationStatuses = [
 
 export type ConsultationStatus = (typeof consultationStatuses)[number]
 
-export interface Consultation {
+export interface PortalConsultation {
   readonly id: string
   readonly version: number
   readonly patientId: string
@@ -182,7 +266,7 @@ export const healthTargetDirections = ["within", "below", "above"] as const
 export type HealthTargetDirection = (typeof healthTargetDirections)[number]
 
 /** What the patient is keeping an eye on, and the target they set themselves. */
-export interface HealthMonitoringPlan {
+export interface PortalHealthMonitoringPlan {
   readonly id: string
   readonly version: number
   readonly patientId: string
@@ -201,7 +285,7 @@ export interface HealthMonitoringPlan {
 }
 
 /** One reading taken by the patient. */
-export interface HealthMeasurement {
+export interface PortalHealthMeasurement {
   readonly id: string
   readonly version: number
   readonly patientId: string
@@ -218,62 +302,6 @@ export interface HealthMeasurement {
 
 /** One plan together with the readings recorded against it. */
 export interface HealthMonitoringPlanDetails {
-  readonly plan: HealthMonitoringPlan
-  readonly measurements: readonly HealthMeasurement[]
+  readonly plan: PortalHealthMonitoringPlan
+  readonly measurements: readonly PortalHealthMeasurement[]
 }
-export type ObservationState = ObservationContent & {
-  readonly valueCodeSystem: "loinc" | "snomed-ct" | null
-  readonly valueCode: string | null
-  /** The laboratory's own flag, for example "H" for high. Never worked out here. */
-  readonly interpretation:
-    "N" | "A" | "AA" | "H" | "HH" | "L" | "LL" | "POS" | "NEG" | "IND" | null
-  readonly referenceRange: string | null
-}
-
-/** An entry in a list. `record.version` is the version to send with a change. */
-export type ClinicalEntry<TContent> = TContent & {
-  readonly id: string
-  readonly record: PatientRecord
-}
-
-export type ClinicalEntryDetails<TContent> = TContent & {
-  readonly id: string
-  readonly record: PatientRecordDetails
-}
-
-export type EncounterState = EncounterContent & {
-  readonly status: "in_progress" | "completed"
-  readonly endedAt: string | null
-}
-
-/** A new record, or an empty one made earlier with `patient-records`. */
-export type ClinicalEntryTarget =
-  | {
-      patientId: string
-      workspaceId: string
-      eventAt: string
-      recordId?: never
-    }
-  | {
-      recordId: string
-      patientId?: never
-      workspaceId?: never
-      eventAt?: never
-    }
-
-type NullableKeys<T> = {
-  [K in keyof T]: null extends T[K] ? K : never
-}[keyof T]
-
-/** Fields that may be empty can be left out. */
-export type NewClinicalContent<T> = Omit<T, NullableKeys<T>> &
-  Partial<Pick<T, NullableKeys<T>>>
-
-/** Either the corrected fields, or `enteredInError` for the whole entry. */
-export type ClinicalCorrection<T> = {
-  version: number
-  reasonCode: AmendmentReason
-} & (
-  | (Partial<T> & { eventAt?: string; enteredInError?: never })
-  | { enteredInError: true }
-)

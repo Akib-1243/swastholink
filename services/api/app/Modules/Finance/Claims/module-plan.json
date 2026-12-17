@@ -1,0 +1,25 @@
+{
+  "domain": "Finance",
+  "module": "Claims",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateClaim.php",
+    "Actions/ReviewClaim.php",
+    "Actions/SubmitClaim.php",
+    "Controllers/ClaimController.php",
+    "Models/Claim.php",
+    "Models/ClaimItem.php",
+    "Policies/ClaimPolicy.php",
+    "Queries/ClaimQuery.php",
+    "Requests/ReviewClaimRequest.php",
+    "Requests/StoreClaimRequest.php",
+    "Resources/ClaimResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

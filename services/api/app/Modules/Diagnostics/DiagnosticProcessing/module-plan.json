@@ -1,0 +1,22 @@
+{
+  "domain": "Diagnostics",
+  "module": "DiagnosticProcessing",
+  "publicApiStatus": "served",
+  "existingPhpFiles": [
+    "Actions/CreateDiagnosticProcessingEvent.php",
+    "Controllers/DiagnosticProcessingEventController.php",
+    "Enums/ProcessingOutcome.php",
+    "Models/DiagnosticProcessingEvent.php",
+    "Policies/DiagnosticProcessingEventPolicy.php",
+    "Queries/DiagnosticProcessingEventQuery.php",
+    "Requests/StoreDiagnosticProcessingEventRequest.php",
+    "Resources/DiagnosticProcessingEventResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "domain": "SupplyChain",
+  "module": "ProductCatalog",
+  "publicApiStatus": "served",
+  "existingPhpFiles": [
+    "Actions/CreateProduct.php",
+    "Actions/UpdateProduct.php",
+    "Controllers/ProductController.php",
+    "Enums/ProductCategory.php",
+    "Enums/ProductStatus.php",
+    "Models/Product.php",
+    "Policies/ProductPolicy.php",
+    "Queries/ProductQuery.php",
+    "Requests/StoreProductRequest.php",
+    "Requests/UpdateProductRequest.php",
+    "Resources/ProductResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

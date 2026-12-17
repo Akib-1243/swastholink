@@ -6,7 +6,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@swastholink/ui/components/card"
-import { measurementTargetLabel, measurementTime } from "../utils/monitoring-display"
+import { measurementTargetLabel, measurementTime, monitoringMetricLabel } from "../utils/monitoring-display"
 
 export function MeasurementCard({
   measurement,
@@ -17,30 +17,22 @@ export function MeasurementCard({
   readonly target?: number | null
   readonly targetDirection?: string
 }) {
-  const position = measurementTargetLabel(
-    measurement.value,
-    target ?? null,
-    targetDirection ?? "within"
-  )
-
+  const position = measurementTargetLabel(measurement.value, target ?? null, targetDirection ?? "within")
   return (
     <Card size="sm">
       <CardHeader>
         <div className="flex flex-wrap items-center gap-2">
           <CardTitle>
             <h3 className="break-words">
-              {measurement.value} {measurement.unit}
+              {measurement.value}{measurement.valueSecond === null ? "" : `/${measurement.valueSecond}`} {measurement.unitCode}
             </h3>
           </CardTitle>
-          <Badge variant="secondary">{measurement.metricLabel}</Badge>
+          <Badge variant="secondary">{monitoringMetricLabel(measurement.metricCode)}</Badge>
           <Badge variant={position === "On target" ? "default" : "outline"}>
             {position}
           </Badge>
         </div>
         <CardDescription>{measurementTime(measurement.measuredAt)}</CardDescription>
-        {measurement.notes ? (
-          <p className="text-sm text-muted-foreground">{measurement.notes}</p>
-        ) : null}
       </CardHeader>
     </Card>
   )

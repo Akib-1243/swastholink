@@ -1,0 +1,21 @@
+{
+  "domain": "HealthcareAccess",
+  "module": "Fulfillment",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateFulfillmentEvent.php",
+    "Controllers/FulfillmentEventController.php",
+    "Models/FulfillmentEvent.php",
+    "Policies/FulfillmentEventPolicy.php",
+    "Queries/FulfillmentEventQuery.php",
+    "Requests/StoreFulfillmentEventRequest.php",
+    "Resources/FulfillmentEventResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

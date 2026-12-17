@@ -5,11 +5,9 @@ declare(strict_types=1);
 namespace App\Modules\SharedServices\Messaging\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 final class StoreMessageThreadRequest extends FormRequest
 {
-    /** MessagingService decides who may look. */
     public function authorize(): bool
     {
         return $this->user() !== null;
@@ -21,10 +19,13 @@ final class StoreMessageThreadRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'workspaceId' => ['required', 'uuid'],
+            'patientId' => ['required', 'uuid'],
+            // The patient names who should answer. A professional may name one colleague who joins.
+            'professionalId' => ['sometimes', 'nullable', 'uuid'],
+            'appointmentId' => ['sometimes', 'nullable', 'uuid'],
             'subject' => ['required', 'string', 'max:200'],
-            'body' => ['required', 'string', 'max:5000'],
-            'patientId' => ['nullable', 'uuid', Rule::exists('patients', 'id')],
-            'workspaceId' => ['nullable', 'uuid', Rule::exists('workspaces', 'id')],
+            'body' => ['required', 'string', 'max:4000'],
         ];
     }
 }

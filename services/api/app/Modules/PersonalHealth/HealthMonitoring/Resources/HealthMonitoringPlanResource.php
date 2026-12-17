@@ -4,39 +4,29 @@ declare(strict_types=1);
 
 namespace App\Modules\PersonalHealth\HealthMonitoring\Resources;
 
+use App\Modules\CareDelivery\CareEpisodes\Resources\CareRecordResource;
 use App\Modules\PersonalHealth\HealthMonitoring\Models\HealthMonitoringPlan;
-use Illuminate\Http\Request;
-use Illuminate\Http\Resources\Json\JsonResource;
 
-/**
- * @mixin HealthMonitoringPlan
- */
-final class HealthMonitoringPlanResource extends JsonResource
+final class HealthMonitoringPlanResource extends CareRecordResource
 {
-    /**
-     * @return array<string, mixed>
-     */
-    public function toArray(Request $request): array
+    protected function content(): array
     {
         /** @var HealthMonitoringPlan $plan */
         $plan = $this->resource;
 
         return [
-            'id' => $plan->id,
-            'version' => $plan->version,
             'patientId' => $plan->patient_id,
-            'name' => $plan->name,
-            'metricType' => $plan->metric_type->value,
-            'metricLabel' => $plan->metric_type->label(),
-            'unit' => $plan->unit ?? $plan->metric_type->defaultUnit(),
-            'targetValue' => $plan->target_value,
-            'targetDirection' => $plan->target_direction->value,
-            'targetLabel' => $plan->target_direction->label(),
-            'frequencyDays' => $plan->frequency_days,
-            'startedAt' => $plan->started_at?->toIso8601ZuluString(),
-            'endedAt' => $plan->ended_at?->toIso8601ZuluString(),
-            'notes' => $plan->notes,
-            'createdAt' => $plan->created_at?->toIso8601ZuluString(),
+            'workspaceId' => $plan->workspace_id,
+            'metricCode' => $plan->metric_code,
+            'frequencyText' => $plan->frequency_text,
+            'unitCode' => $plan->unit_code,
+            'targetLow' => $plan->target_low === null ? null : (float) $plan->target_low,
+            'targetHigh' => $plan->target_high === null ? null : (float) $plan->target_high,
+            'startsOn' => $plan->starts_on->toDateString(),
+            'endsOn' => $plan->ends_on?->toDateString(),
+            'orderedByProfessionalId' => $plan->ordered_by,
+            // Only when one plan is read.
+            ...($plan->relationLoaded('measurements') ? ['measurements' => HealthMeasurementResource::collection($plan->measurements)->resolve()] : []),
         ];
     }
 }

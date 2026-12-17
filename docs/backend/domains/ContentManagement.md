@@ -7,13 +7,18 @@ Source-derived ownership and route inventory; candidate persistence, DTOs and ac
 Implementation boundary: `services/api/app/Modules/ContentManagement/Pages`.
 Owned table definitions: content_pages (SL-DB-221), job_openings (SL-DB-278)
 
-| Operation ID | Method/path                                          | Purpose                           |
-| ------------ | ---------------------------------------------------- | --------------------------------- |
-| SL-API-671   | `GET /api/v1/content-management/pages`               | List scoped records               |
-| SL-API-672   | `GET /api/v1/content-management/pages/{id}`          | Read scoped record                |
-| SL-API-673   | `POST /api/v1/content-management/pages`              | Create authorized record/request  |
-| SL-API-674   | `PATCH /api/v1/content-management/pages/{id}`        | Update allowlisted mutable fields |
-| SL-API-675   | `POST /api/v1/content-management/pages/{id}/publish` | {id}/publish                      |
+| Operation ID | Method/path                                                   | Purpose                           |
+| ------------ | ------------------------------------------------------------- | --------------------------------- |
+| SL-API-671   | `GET /api/v1/content-management/pages`                        | List scoped records               |
+| SL-API-672   | `GET /api/v1/content-management/pages/{id}`                   | Read scoped record                |
+| SL-API-673   | `POST /api/v1/content-management/pages`                       | Create authorized record/request  |
+| SL-API-674   | `PATCH /api/v1/content-management/pages/{id}`                 | Update allowlisted mutable fields |
+| SL-API-675   | `POST /api/v1/content-management/pages/{id}/publish`          | {id}/publish                      |
+| SL-API-1048  | `POST /api/v1/content-management/pages/{id}/unpublish`        | Unpublish: page                   |
+| SL-API-1049  | `GET /api/v1/content-management/pages/job-openings`           | List or read job openings         |
+| SL-API-1050  | `GET /api/v1/content-management/pages/job-openings/{jobId}`   | List or read job openings         |
+| SL-API-1051  | `POST /api/v1/content-management/pages/job-openings`          | Create job openings               |
+| SL-API-1052  | `PATCH /api/v1/content-management/pages/job-openings/{jobId}` | Change job openings               |
 
 Review gate: confirm field-level DTO, object scope, allowed lifecycle transitions and failure recovery for every operation. No generic CRUD assumption.
 
@@ -22,13 +27,14 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 Implementation boundary: `services/api/app/Modules/ContentManagement/Articles`.
 Owned table definitions: articles (SL-DB-222)
 
-| Operation ID | Method/path                                             | Purpose                           |
-| ------------ | ------------------------------------------------------- | --------------------------------- |
-| SL-API-676   | `GET /api/v1/content-management/articles`               | List scoped records               |
-| SL-API-677   | `GET /api/v1/content-management/articles/{id}`          | Read scoped record                |
-| SL-API-678   | `POST /api/v1/content-management/articles`              | Create authorized record/request  |
-| SL-API-679   | `PATCH /api/v1/content-management/articles/{id}`        | Update allowlisted mutable fields |
-| SL-API-680   | `POST /api/v1/content-management/articles/{id}/publish` | {id}/publish                      |
+| Operation ID | Method/path                                               | Purpose                           |
+| ------------ | --------------------------------------------------------- | --------------------------------- |
+| SL-API-676   | `GET /api/v1/content-management/articles`                 | List scoped records               |
+| SL-API-677   | `GET /api/v1/content-management/articles/{id}`            | Read scoped record                |
+| SL-API-678   | `POST /api/v1/content-management/articles`                | Create authorized record/request  |
+| SL-API-679   | `PATCH /api/v1/content-management/articles/{id}`          | Update allowlisted mutable fields |
+| SL-API-680   | `POST /api/v1/content-management/articles/{id}/publish`   | {id}/publish                      |
+| SL-API-1053  | `POST /api/v1/content-management/articles/{id}/unpublish` | Unpublish: article                |
 
 Review gate: confirm field-level DTO, object scope, allowed lifecycle transitions and failure recovery for every operation. No generic CRUD assumption.
 
@@ -44,6 +50,7 @@ Owned table definitions: announcements (SL-DB-223)
 | SL-API-683   | `POST /api/v1/content-management/announcements`              | Create authorized record/request  |
 | SL-API-684   | `PATCH /api/v1/content-management/announcements/{id}`        | Update allowlisted mutable fields |
 | SL-API-685   | `POST /api/v1/content-management/announcements/{id}/publish` | {id}/publish                      |
+| SL-API-1054  | `POST /api/v1/content-management/announcements/{id}/archive` | Archive: announcement             |
 
 Review gate: confirm field-level DTO, object scope, allowed lifecycle transitions and failure recovery for every operation. No generic CRUD assumption.
 
@@ -80,11 +87,12 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 Implementation boundary: `services/api/app/Modules/ContentManagement/Media`.
 Owned table definitions: media_assets (SL-DB-226)
 
-| Operation ID | Method/path                                 | Purpose                          |
-| ------------ | ------------------------------------------- | -------------------------------- |
-| SL-API-694   | `GET /api/v1/content-management/media`      | List scoped records              |
-| SL-API-695   | `GET /api/v1/content-management/media/{id}` | Read scoped record               |
-| SL-API-696   | `POST /api/v1/content-management/media`     | Create authorized record/request |
+| Operation ID | Method/path                                          | Purpose                          |
+| ------------ | ---------------------------------------------------- | -------------------------------- |
+| SL-API-694   | `GET /api/v1/content-management/media`               | List scoped records              |
+| SL-API-695   | `GET /api/v1/content-management/media/{id}`          | Read scoped record               |
+| SL-API-696   | `POST /api/v1/content-management/media`              | Create authorized record/request |
+| SL-API-1055  | `POST /api/v1/content-management/media/{id}/archive` | Archive: media file              |
 
 Review gate: confirm field-level DTO, object scope, allowed lifecycle transitions and failure recovery for every operation. No generic CRUD assumption.
 

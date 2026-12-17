@@ -18,12 +18,12 @@ final class ConditionResource extends ClinicalEntryResource
         $condition = $this->resource;
 
         return [
-            'display' => $condition->display,
-            'clinicalStatus' => $condition->clinical_status->value,
-            'codingSystem' => $condition->coding_system,
+            'codeSystem' => $condition->code_system,
             'code' => $condition->code,
-            'onsetDate' => $condition->onset_date,
-            'note' => $condition->note,
+            'display' => $condition->display,
+            'onsetOn' => $condition->onset_on?->toDateString(),
+            'resolvedOn' => $condition->resolved_on?->toDateString(),
+            'clinicalStatus' => $condition->clinical_status->value,
         ];
     }
 }

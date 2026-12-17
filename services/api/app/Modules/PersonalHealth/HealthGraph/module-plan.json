@@ -2,7 +2,10 @@
   "domain": "PersonalHealth",
   "module": "HealthGraph",
   "publicApiStatus": "served",
-  "existingPhpFiles": [],
+  "existingPhpFiles": [
+    "Controllers/HealthGraphController.php",
+    "Services/HealthGraphService.php"
+  ],
   "requiredBeforeActivation": [
     "review implementation and migrations",
     "define request and response contracts",

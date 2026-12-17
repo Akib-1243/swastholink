@@ -14,6 +14,8 @@ export const medicalHistoryKindLabels = {
   care_plan: "Care plan",
   diagnostic_report: "Diagnostic report",
   prescription: "Prescription",
+  referral: "Referral",
+  medication_reconciliation: "Medicine review",
 } as const satisfies Readonly<Record<ClinicalRecordKind, string>>
 
 /**

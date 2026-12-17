@@ -57,7 +57,6 @@ export async function SupportTicketDetail({ id }: { readonly id: string }) {
         <p className="text-sm text-muted-foreground">
           Raised {supportDate(ticket.createdAt)}
         </p>
-        <p className="whitespace-pre-wrap break-words">{ticket.body}</p>
       </div>
 
       <section aria-labelledby="support-messages-heading" className="space-y-3">

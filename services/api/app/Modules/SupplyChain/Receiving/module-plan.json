@@ -1,0 +1,22 @@
+{
+  "domain": "SupplyChain",
+  "module": "Receiving",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateReceipt.php",
+    "Controllers/ReceiptController.php",
+    "Models/Receipt.php",
+    "Models/ReceiptItem.php",
+    "Policies/ReceiptPolicy.php",
+    "Queries/ReceiptQuery.php",
+    "Requests/StoreReceiptRequest.php",
+    "Resources/ReceiptResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

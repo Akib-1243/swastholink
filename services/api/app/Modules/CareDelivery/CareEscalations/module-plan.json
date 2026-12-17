@@ -1,0 +1,23 @@
+{
+  "domain": "CareDelivery",
+  "module": "CareEscalations",
+  "publicApiStatus": "served",
+  "existingPhpFiles": [
+    "Actions/CreateCareEscalation.php",
+    "Controllers/CareEscalationController.php",
+    "Enums/CareEscalationSeverity.php",
+    "Enums/CareEscalationStatus.php",
+    "Models/CareEscalation.php",
+    "Policies/CareEscalationPolicy.php",
+    "Queries/CareEscalationQuery.php",
+    "Requests/StoreCareEscalationRequest.php",
+    "Resources/CareEscalationResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

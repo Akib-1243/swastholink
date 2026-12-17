@@ -3,14 +3,14 @@
 > **Full-product specification v1.0.** This document and [data-dictionary.json](data-dictionary.json) describe the same tables. The dictionary is the machine-readable copy.
 
 **Schema specification:** v1.0 design | 2026-12-16
-**Coverage:** 19 domains, 215 modules, 277 tables. Laravel's own tables (sessions, cache, jobs, password reset, migrations) are not counted.
+**Coverage:** 19 domains, 215 modules, 276 tables. Laravel's own tables (sessions, cache, jobs, password reset, migrations) are not counted.
 
 | State                                   |  Tables |
 | --------------------------------------- | ------: |
-| In the code today, no structural change |      28 |
-| In the code today, changes designed     |      27 |
-| Designed, no migration yet              |     222 |
-| **Total**                               | **277** |
+| In the code today, no structural change |      27 |
+| In the code today, changes designed     |      28 |
+| Designed, no migration yet              |     221 |
+| **Total**                               | **276** |
 
 ## Source baseline
 
@@ -18,7 +18,7 @@ The earlier v1.0 list had 240 tables. It was compared with the 21 migrations, th
 
 Two changes apply to the tables that exist today. User IDs change from `bigint` to `uuid`; each such column is marked. Times change from `timestamp` to `timestamptz`; this is not marked, and tables where it is the only change count as unchanged.
 
-### How the original 276-table baseline was counted
+### Why 276 and not 240
 
 | Change                                                                |   Count |
 | --------------------------------------------------------------------- | ------: |
@@ -113,14 +113,14 @@ Full AI feature persistence map: agents/operational intelligence/population heal
 
 | Domain               | Modules |  Tables |
 | -------------------- | ------: | ------: |
-| Platform             |      15 |      28 |
-| HealthcareNetwork    |      14 |      19 |
+| Platform             |      15 |      29 |
+| HealthcareNetwork    |      14 |      18 |
 | PersonalHealth       |       8 |       6 |
 | Clinical             |      13 |      13 |
 | CareDelivery         |      18 |      21 |
 | Diagnostics          |       9 |      12 |
 | MedicationManagement |       7 |       9 |
-| HealthcareOperations |      18 |      23 |
+| HealthcareOperations |      18 |      22 |
 | MedicalResponse      |      13 |      13 |
 | HealthcareAccess     |      12 |      14 |
 | Finance              |      20 |      26 |
@@ -132,7 +132,7 @@ Full AI feature persistence map: agents/operational intelligence/population heal
 | Analytics            |       6 |       1 |
 | ContentManagement    |       7 |       8 |
 | SharedServices       |       8 |      18 |
-| **Total**            | **215** | **277** |
+| **Total**            | **215** | **276** |
 
 ## Entity relationships (overview)
 
@@ -181,23 +181,23 @@ Tables are in domain order, not build order.
 
 ### Platform
 
-| Module           | Tables                                                                           |
-| ---------------- | -------------------------------------------------------------------------------- |
-| Identity         | `users`, `legacy_user_ids`                                                       |
-| Authentication   | `account_tokens`, `mfa_methods`, `mfa_recovery_codes`                            |
-| Authorization    | `roles`, `capabilities`, `role_capabilities`, `user_roles`, `membership_roles`   |
-| AccessManagement | `access_reviews`, `break_glass_accesses`, `temporary_access_grants`              |
-| Participation    | read from `patients`, `professionals` and `memberships`                          |
-| Organizations    | `organizations`                                                                  |
-| Memberships      | `memberships`                                                                    |
-| Invitations      | `membership_invitations`                                                         |
-| Workspaces       | `workspaces`                                                                     |
-| Locations        | `locations`                                                                      |
-| Configuration    | `workspace_settings`, `idempotency_keys`, `feature_flags`, `maintenance_windows` |
-| MasterData       | `master_data_entries`, `administrative_areas`                                    |
-| Verification     | `verification_requests`                                                          |
-| Security         | `devices`, and `audit_events` for security activity                              |
-| Audit            | `audit_events`, `audit_checkpoints`                                              |
+| Module           | Tables                                                                                                                            |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Identity         | `users`, `legacy_user_ids`                                                                                                        |
+| Authentication   | `account_tokens`, `mfa_methods`, `mfa_recovery_codes`                                                                             |
+| Authorization    | `roles`, `capabilities`, `role_capabilities`, `user_roles`, `membership_roles`, `break_glass_accesses`, `temporary_access_grants` |
+| AccessManagement | `access_reviews`                                                                                                                  |
+| Participation    | read from `patients`, `professionals` and `memberships`                                                                           |
+| Organizations    | `organizations`, `departments`                                                                                                    |
+| Memberships      | `memberships`, `membership_invitations`                                                                                           |
+| Invitations      | Uses `membership_invitations`; stores nothing of its own                                                                          |
+| Workspaces       | `workspaces`                                                                                                                      |
+| Locations        | `locations`                                                                                                                       |
+| Configuration    | `workspace_settings`, `idempotency_keys`, `feature_flags`, `maintenance_windows`                                                  |
+| MasterData       | `master_data_entries`, `administrative_areas`                                                                                     |
+| Verification     | `verification_requests`                                                                                                           |
+| Security         | `devices`, and `audit_events` for security activity                                                                               |
+| Audit            | `audit_events`, `audit_checkpoints`                                                                                               |
 
 #### `users` — Identity
 
@@ -418,7 +418,7 @@ State: in the code today, changes designed. Append only. No health information.
 
 #### `access_reviews` — AccessManagement
 
-State: designed, no migration yet.
+State: in the code today, changes designed.
 
 | Column          | Type          | Nullable | Reference / rule                                        |
 | --------------- | ------------- | -------- | ------------------------------------------------------- |
@@ -436,7 +436,7 @@ State: designed, no migration yet.
 
 #### `locations` — Locations
 
-State: designed, no migration yet.
+State: in the code today.
 
 | Column            | Type           | Nullable | Reference / rule                                        |
 | ----------------- | -------------- | -------- | ------------------------------------------------------- |
@@ -457,7 +457,7 @@ State: designed, no migration yet.
 
 #### `workspace_settings` — Configuration
 
-State: designed, no migration yet. Only keys known to the application. Never a password or an access key.
+State: in the code today. Only keys known to the application. Never a password or an access key.
 
 | Column         | Type           | Nullable | Reference / rule                                        |
 | -------------- | -------------- | -------- | ------------------------------------------------------- |
@@ -472,7 +472,7 @@ State: designed, no migration yet. Only keys known to the application. Never a p
 
 #### `master_data_entries` — MasterData
 
-State: designed, no migration yet. Countries, marital status, blood groups and other short lists. Large coded lists have their own tables.
+State: in the code today. Countries, marital status, blood groups and other short lists. Large coded lists have their own tables.
 
 | Column       | Type           | Nullable | Reference / rule                                        |
 | ------------ | -------------- | -------- | ------------------------------------------------------- |
@@ -551,7 +551,7 @@ State: in the code today, changes designed. A daily seal over the audit list, to
 - Primary key (day)
 - Append only: the database refuses changes and deletion
 
-#### `break_glass_accesses` — AccessManagement
+#### `break_glass_accesses` — Authorization
 
 State: in the code today, changes designed. Records an emergency claim. It opens nothing until a clinical policy is approved.
 
@@ -569,7 +569,7 @@ State: in the code today, changes designed. Records an emergency claim. It opens
 
 - Index: (user_id, expires_at), (workspace_id, created_at)
 
-#### `temporary_access_grants` — AccessManagement
+#### `temporary_access_grants` — Authorization
 
 State: in the code today, changes designed. A short, recorded permission for one staff member.
 
@@ -662,7 +662,7 @@ State: designed, no migration yet.
 - Check: `ends_at > starts_at`
 - Index: (created_by)
 
-#### `membership_invitations` — Invitations
+#### `membership_invitations` — Memberships
 
 State: in the code today, changes designed. Only a digest of the invitation code and the recipient is stored.
 
@@ -685,7 +685,7 @@ State: in the code today, changes designed. Only a digest of the invitation code
 
 #### `administrative_areas` — MasterData
 
-State: designed, no migration yet. Divisions, districts and upazilas from the national code list. Used by patients, facilities, coverage and emergency requests.
+State: in the code today. Divisions, districts and upazilas from the national code list. Used by patients, facilities, coverage and emergency requests.
 
 | Column           | Type           | Nullable | Reference / rule                           |
 | ---------------- | -------------- | -------- | ------------------------------------------ |
@@ -702,14 +702,31 @@ State: designed, no migration yet. Divisions, districts and upazilas from the na
 - Unique (level, code)
 - Check: `(level = 'division') = (parent_id IS NULL)`
 
+#### `departments` — Organizations
+
+State: in the code today, changes designed. Belongs to an organization and, when known, one facility.
+
+| Column            | Type           | Nullable | Reference / rule                                |
+| ----------------- | -------------- | -------- | ----------------------------------------------- |
+| `organization_id` | `uuid`         | No       | FK → `organizations.id`                         |
+| `name`            | `varchar(150)` | No       | —                                               |
+| `code`            | `varchar(32)`  | No       | —                                               |
+| `status`          | `varchar(32)`  | No       | Allowed: `active`, `inactive`; Default `active` |
+| `facility_id`     | `uuid`         | Yes      | FK → `healthcare_facilities.id`; New column     |
+
+**Constraints / indexes:**
+
+- Unique (organization_id, code)
+- Index: (facility_id)
+
 ### HealthcareNetwork
 
 | Module                  | Tables                                                                                              |
 | ----------------------- | --------------------------------------------------------------------------------------------------- |
-| Patients                | `patients`, `patient_identifiers`, `patient_addresses`, `patient_contacts`, `patient_registrations`, `patient_profile_photos` |
+| Patients                | `patients`, `patient_identifiers`, `patient_addresses`, `patient_contacts`, `patient_registrations` |
 | PatientRelationships    | `patient_relationships`                                                                             |
 | PatientConnections      | `patient_connections`                                                                               |
-| Professionals           | `professionals`, `professional_affiliations`                                                        |
+| Professionals           | `professionals`; reads `professional_affiliations`                                                  |
 | ProfessionalCredentials | `professional_credentials`                                                                          |
 | ProfessionalPractice    | `professional_affiliations`                                                                         |
 | ProfessionalScopes      | `professional_scopes`                                                                               |
@@ -895,9 +912,9 @@ State: in the code today. Links a professional to a specialty.
 - Primary key (professional_id, specialty_id)
 - Index: (specialty_id)
 
-#### `professional_affiliations` — Professionals
+#### `professional_affiliations` — ProfessionalPractice
 
-State: designed, no migration yet. The facility and department must belong to the workspace's organization (service rule).
+State: in the code today. The facility and department must belong to the workspace's organization (service rule).
 
 | Column             | Type          | Nullable | Reference / rule                                        |
 | ------------------ | ------------- | -------- | ------------------------------------------------------- |
@@ -940,7 +957,7 @@ State: in the code today, changes designed. Exactly one recipient. A connection 
 
 #### `professional_scopes` — ProfessionalScopes
 
-State: designed, no migration yet. Prescribing, reporting and operating each need an approved scope.
+State: in the code today, changes designed. Prescribing, reporting and operating each need an approved scope.
 
 | Column            | Type          | Nullable | Reference / rule                                        |
 | ----------------- | ------------- | -------- | ------------------------------------------------------- |
@@ -960,15 +977,16 @@ State: designed, no migration yet. Prescribing, reporting and operating each nee
 
 #### `professions` — Professions
 
-State: designed, no migration yet. `regulator_code` names the body that licenses the profession, for example BMDC.
+State: in the code today. `regulator_code` names the body that licenses the profession, for example BMDC.
 
-| Column           | Type           | Nullable | Reference / rule              |
-| ---------------- | -------------- | -------- | ----------------------------- |
-| `code`           | `varchar(64)`  | No       | —                             |
-| `name`           | `varchar(150)` | No       | —                             |
-| `slug`           | `varchar(150)` | No       | —                             |
-| `regulator_code` | `varchar(32)`  | Yes      | —                             |
-| `status`         | `varchar(16)`  | No       | Allowed: `active`, `inactive` |
+| Column           | Type           | Nullable | Reference / rule                                        |
+| ---------------- | -------------- | -------- | ------------------------------------------------------- |
+| `code`           | `varchar(64)`  | No       | —                                                       |
+| `name`           | `varchar(150)` | No       | —                                                       |
+| `slug`           | `varchar(150)` | No       | —                                                       |
+| `regulator_code` | `varchar(32)`  | Yes      | —                                                       |
+| `status`         | `varchar(16)`  | No       | Allowed: `active`, `inactive`                           |
+| `version`        | `integer`      | No       | Goes up by one on every change; an old value is refused |
 
 **Constraints / indexes:**
 
@@ -977,7 +995,7 @@ State: designed, no migration yet. `regulator_code` names the body that licenses
 
 #### `provider_profiles` — Providers
 
-State: designed, no migration yet.
+State: in the code today, changes designed. The logo and cover columns follow when the `documents` table exists.
 
 | Column               | Type           | Nullable | Reference / rule                                        |
 | -------------------- | -------------- | -------- | ------------------------------------------------------- |
@@ -998,14 +1016,15 @@ State: designed, no migration yet.
 
 #### `organization_types` — OrganizationTypes
 
-State: designed, no migration yet.
+State: in the code today.
 
-| Column   | Type           | Nullable | Reference / rule              |
-| -------- | -------------- | -------- | ----------------------------- |
-| `code`   | `varchar(64)`  | No       | —                             |
-| `name`   | `varchar(150)` | No       | —                             |
-| `slug`   | `varchar(150)` | No       | —                             |
-| `status` | `varchar(16)`  | No       | Allowed: `active`, `inactive` |
+| Column    | Type           | Nullable | Reference / rule                                        |
+| --------- | -------------- | -------- | ------------------------------------------------------- |
+| `code`    | `varchar(64)`  | No       | —                                                       |
+| `name`    | `varchar(150)` | No       | —                                                       |
+| `slug`    | `varchar(150)` | No       | —                                                       |
+| `status`  | `varchar(16)`  | No       | Allowed: `active`, `inactive`                           |
+| `version` | `integer`      | No       | Goes up by one on every change; an old value is refused |
 
 **Constraints / indexes:**
 
@@ -1125,7 +1144,7 @@ State: designed, no migration yet. Which workspace registered the patient, with 
 
 #### `health_monitoring_plans` — HealthMonitoring
 
-State: designed, no migration yet.
+State: in the code today.
 
 | Column           | Type            | Nullable | Reference / rule                                        |
 | ---------------- | --------------- | -------- | ------------------------------------------------------- |
@@ -1145,12 +1164,13 @@ State: designed, no migration yet.
 **Constraints / indexes:**
 
 - Unique (patient_id, workspace_id, metric_code) when status = 'active'
-- Check: `target_high >= target_low`
+- Check: target_high >= target_low
 - Index: (ordered_by), (patient_id), (workspace_id)
+- Check: ends_on >= starts_on
 
 #### `preventive_health_plans` — PreventiveHealth
 
-State: designed, no migration yet.
+State: in the code today.
 
 | Column                | Type           | Nullable | Reference / rule                                        |
 | --------------------- | -------------- | -------- | ------------------------------------------------------- |
@@ -1169,7 +1189,7 @@ State: designed, no migration yet.
 
 #### `maternal_health_episodes` — MaternalHealth
 
-State: designed, no migration yet.
+State: in the code today.
 
 | Column                 | Type          | Nullable | Reference / rule                                        |
 | ---------------------- | ------------- | -------- | ------------------------------------------------------- |
@@ -1187,7 +1207,7 @@ State: designed, no migration yet.
 **Constraints / indexes:**
 
 - Unique (patient_id) when status = 'active'
-- Check: `(status = 'active') = (ended_on is null)`
+- Check: (status = 'active') = (ended_on is null)
 - Index: (lead_professional_id), (patient_id), (workspace_id)
 
 #### `health_passports` — HealthPassport
@@ -1221,12 +1241,12 @@ State: in the code today. The records inside a passport, with their version at t
 
 #### `health_measurements` — HealthMonitoring
 
-State: designed, no migration yet. Readings the patient takes at home, for example blood pressure (`value_second` is the lower number). Kept apart from clinical observations and labelled as reported by the patient.
+State: in the code today. Readings the patient takes at home, for example blood pressure (`value_second` is the lower number). Kept apart from clinical observations and labelled as reported by the patient. A reading belongs to a plan and cannot be changed or removed.
 
 | Column          | Type            | Nullable | Reference / rule                  |
 | --------------- | --------------- | -------- | --------------------------------- |
 | `patient_id`    | `uuid`          | No       | FK → `patients.id`                |
-| `plan_id`       | `uuid`          | Yes      | FK → `health_monitoring_plans.id` |
+| `plan_id`       | `uuid`          | No       | FK → `health_monitoring_plans.id` |
 | `metric_code`   | `varchar(64)`   | No       | —                                 |
 | `value_numeric` | `numeric(18,6)` | No       | —                                 |
 | `value_second`  | `numeric(18,6)` | Yes      | —                                 |
@@ -1235,11 +1255,10 @@ State: designed, no migration yet. Readings the patient takes at home, for examp
 | `recorded_by`   | `uuid`          | No       | FK → `users.id`                   |
 | `source`        | `varchar(16)`   | No       | Allowed: `manual`, `device`       |
 | `device_label`  | `varchar(120)`  | Yes      | —                                 |
-| `retracted_at`  | `timestamptz`   | Yes      | —                                 |
 
 **Constraints / indexes:**
 
-- Index: (patient_id, metric_code, measured_at), (plan_id), (recorded_by)
+- Index: (patient_id, metric_code, measured_at), (plan_id, measured_at), (recorded_by)
 
 ### Clinical
 
@@ -1383,7 +1402,7 @@ State: in the code today. Exactly one value. Units are checked by the applicatio
 
 #### `conditions` — Conditions
 
-State: designed, no migration yet. The patient's long-term problem list. `diagnoses` belong to one visit.
+State: in the code today. The patient's long-term problem list. `diagnoses` belong to one visit.
 
 | Column            | Type           | Nullable | Reference / rule                          |
 | ----------------- | -------------- | -------- | ----------------------------------------- |
@@ -1403,7 +1422,7 @@ State: designed, no migration yet. The patient's long-term problem list. `diagno
 
 #### `procedures` — Procedures
 
-State: designed, no migration yet.
+State: in the code today.
 
 | Column         | Type           | Nullable | Reference / rule                |
 | -------------- | -------------- | -------- | ------------------------------- |
@@ -1425,7 +1444,7 @@ State: designed, no migration yet.
 
 #### `immunizations` — Immunizations
 
-State: designed, no migration yet.
+State: in the code today.
 
 | Column                | Type           | Nullable | Reference / rule                 |
 | --------------------- | -------------- | -------- | -------------------------------- |
@@ -1450,7 +1469,7 @@ State: designed, no migration yet.
 
 #### `care_plans` — CarePlans
 
-State: designed, no migration yet.
+State: in the code today.
 
 | Column      | Type           | Nullable | Reference / rule                                                |
 | ----------- | -------------- | -------- | --------------------------------------------------------------- |
@@ -1468,7 +1487,7 @@ State: designed, no migration yet.
 
 #### `referrals` — Referrals
 
-State: designed, no migration yet. A referral gives no access to records. The patient must consent to the recipient.
+State: in the code today. A referral gives no access to records. The patient must consent to the recipient.
 
 | Column                      | Type           | Nullable | Reference / rule                                                  |
 | --------------------------- | -------------- | -------- | ----------------------------------------------------------------- |
@@ -1639,7 +1658,7 @@ State: designed, no migration yet. `reason` is encrypted. Visits only; buying a 
 
 #### `consultations` — Consultations
 
-State: designed, no migration yet.
+State: in the code today.
 
 | Column           | Type          | Nullable | Reference / rule                                        |
 | ---------------- | ------------- | -------- | ------------------------------------------------------- |
@@ -1678,7 +1697,7 @@ State: designed, no migration yet. No recording in v1.0. Joining needs a short t
 
 #### `care_coordination_cases` — CareCoordination
 
-State: designed, no migration yet.
+State: in the code today.
 
 | Column           | Type          | Nullable | Reference / rule                                        |
 | ---------------- | ------------- | -------- | ------------------------------------------------------- |
@@ -1698,7 +1717,7 @@ State: designed, no migration yet.
 
 #### `care_programs` — CarePrograms
 
-State: designed, no migration yet.
+State: in the code today.
 
 | Column           | Type           | Nullable | Reference / rule                                        |
 | ---------------- | -------------- | -------- | ------------------------------------------------------- |
@@ -1715,7 +1734,7 @@ State: designed, no migration yet.
 
 #### `care_enrollments` — CareEnrollment
 
-State: designed, no migration yet.
+State: in the code today.
 
 | Column            | Type          | Nullable | Reference / rule                                        |
 | ----------------- | ------------- | -------- | ------------------------------------------------------- |
@@ -1735,7 +1754,7 @@ State: designed, no migration yet.
 
 #### `care_episodes` — CareEpisodes
 
-State: designed, no migration yet.
+State: in the code today.
 
 | Column                 | Type           | Nullable | Reference / rule                                                  |
 | ---------------------- | -------------- | -------- | ----------------------------------------------------------------- |
@@ -1756,7 +1775,7 @@ State: designed, no migration yet.
 
 #### `caregiver_assignments` — Caregivers
 
-State: designed, no migration yet.
+State: in the code today. `relationship_id` waits for patient relationships.
 
 | Column              | Type          | Nullable | Reference / rule                                        |
 | ------------------- | ------------- | -------- | ------------------------------------------------------- |
@@ -1776,7 +1795,7 @@ State: designed, no migration yet.
 
 #### `care_visits` — CareVisits
 
-State: designed, no migration yet.
+State: in the code today. `address_id` waits for patient addresses.
 
 | Column            | Type          | Nullable | Reference / rule                                                      |
 | ----------------- | ------------- | -------- | --------------------------------------------------------------------- |
@@ -1798,7 +1817,7 @@ State: designed, no migration yet.
 
 #### `care_tasks` — CareTasks
 
-State: designed, no migration yet.
+State: in the code today.
 
 | Column         | Type           | Nullable | Reference / rule                                        |
 | -------------- | -------------- | -------- | ------------------------------------------------------- |
@@ -1819,7 +1838,7 @@ State: designed, no migration yet.
 
 #### `home_care_plans` — HomeCare
 
-State: designed, no migration yet.
+State: in the code today. `address_id` waits for patient addresses.
 
 | Column                   | Type          | Nullable | Reference / rule                                        |
 | ------------------------ | ------------- | -------- | ------------------------------------------------------- |
@@ -1837,7 +1856,7 @@ State: designed, no migration yet.
 
 #### `rehabilitation_sessions` — Rehabilitation
 
-State: designed, no migration yet.
+State: in the code today.
 
 | Column            | Type          | Nullable | Reference / rule                                        |
 | ----------------- | ------------- | -------- | ------------------------------------------------------- |
@@ -1856,7 +1875,7 @@ State: designed, no migration yet.
 
 #### `medication_support_tasks` — MedicationSupport
 
-State: designed, no migration yet.
+State: in the code today.
 
 | Column                 | Type          | Nullable | Reference / rule                                        |
 | ---------------------- | ------------- | -------- | ------------------------------------------------------- |
@@ -1876,7 +1895,7 @@ State: designed, no migration yet.
 
 #### `patient_engagement_events` — PatientEngagement
 
-State: designed, no migration yet.
+State: in the code today.
 
 | Column         | Type          | Nullable | Reference / rule                                    |
 | -------------- | ------------- | -------- | --------------------------------------------------- |
@@ -1894,7 +1913,7 @@ State: designed, no migration yet.
 
 #### `follow_ups` — FollowUps
 
-State: designed, no migration yet. The visit that asked for it is linked, so every doctor can use follow-ups without a care programme.
+State: in the code today. The visit that asked for it is linked, so every doctor can use follow-ups without a care programme.
 
 | Column                | Type          | Nullable | Reference / rule                                             |
 | --------------------- | ------------- | -------- | ------------------------------------------------------------ |
@@ -1915,7 +1934,7 @@ State: designed, no migration yet. The visit that asked for it is linked, so eve
 
 #### `care_escalations` — CareEscalations
 
-State: designed, no migration yet.
+State: in the code today.
 
 | Column            | Type          | Nullable | Reference / rule                                        |
 | ----------------- | ------------- | -------- | ------------------------------------------------------- |
@@ -1937,7 +1956,7 @@ State: designed, no migration yet.
 
 #### `care_transitions` — CareTransitions
 
-State: designed, no migration yet.
+State: in the code today. `handover_document_id` waits for the document tables.
 
 | Column                 | Type          | Nullable | Reference / rule                                                       |
 | ---------------------- | ------------- | -------- | ---------------------------------------------------------------------- |
@@ -2031,7 +2050,7 @@ State: in the code today, changes designed. The shared test list. `loinc_code` i
 
 #### `diagnostic_orders` — DiagnosticOrders
 
-State: designed, no migration yet.
+State: in the code today in an older form. Today the table has `workspace_id`, `professional_id`, `patient_id`, `test_name`, `result_id`, `performing_workspace_id`, `priority`, `clinical_reason`, `version` and the status `ordered`, `reported` or `cancelled`; the other columns are designed.
 
 | Column                    | Type          | Nullable | Reference / rule                                                          |
 | ------------------------- | ------------- | -------- | ------------------------------------------------------------------------- |
@@ -2054,19 +2073,19 @@ State: designed, no migration yet.
 
 #### `diagnostic_order_items` — DiagnosticOrders
 
-State: designed, no migration yet.
+State: in the code today. Never changes after the order is placed. The progress of a test is in the sample, laboratory and imaging tables. The same test may be ordered twice. `test_offering_id` waits for test offerings.
 
-| Column             | Type          | Nullable | Reference / rule                                                         |
-| ------------------ | ------------- | -------- | ------------------------------------------------------------------------ |
-| `order_id`         | `uuid`        | No       | FK → `diagnostic_orders.id`                                              |
-| `test_id`          | `uuid`        | No       | FK → `test_catalog.id`                                                   |
-| `test_offering_id` | `uuid`        | Yes      | FK → `test_offerings.id`                                                 |
-| `status`           | `varchar(16)` | No       | Allowed: `requested`, `collected`, `processing`, `reported`, `cancelled` |
-| `version`          | `integer`     | No       | Goes up by one on every change; an old value is refused                  |
+| Column     | Type       | Nullable | Reference / rule            |
+| ---------- | ---------- | -------- | --------------------------- |
+| `order_id` | `uuid`     | No       | FK → `diagnostic_orders.id` |
+| `position` | `smallint` | No       | —                           |
+| `test_id`  | `uuid`     | No       | FK → `test_catalog.id`      |
 
 **Constraints / indexes:**
 
-- Index: (order_id), (test_id), (test_offering_id)
+- Unique (order_id, "position")
+- Check: position > 0
+- Index: (test_id)
 
 #### `diagnostic_reports` — DiagnosticResults
 
@@ -2124,7 +2143,7 @@ State: designed, no migration yet.
 
 #### `laboratory_work_items` — Laboratory
 
-State: designed, no migration yet.
+State: in the code today.
 
 | Column          | Type          | Nullable | Reference / rule                                                     |
 | --------------- | ------------- | -------- | -------------------------------------------------------------------- |
@@ -2140,11 +2159,13 @@ State: designed, no migration yet.
 
 **Constraints / indexes:**
 
+- Unique (order_item_id) when status in ('queued','running','awaiting_review')
+- Check: (status = 'done') = (finished_at is not null)
 - Index: (assigned_to), (order_item_id), (specimen_id), (workspace_id, status)
 
 #### `imaging_studies` — Imaging
 
-State: designed, no migration yet. Stores a link to the study and its files. It is not a DICOM server.
+State: in the code today. Keeps the number of the study. It is not a DICOM server, and a link to its files waits for the document tables.
 
 | Column          | Type           | Nullable | Reference / rule                                           |
 | --------------- | -------------- | -------- | ---------------------------------------------------------- |
@@ -2153,18 +2174,18 @@ State: designed, no migration yet. Stores a link to the study and its files. It 
 | `modality`      | `varchar(16)`  | No       | —                                                          |
 | `body_site`     | `varchar(120)` | Yes      | —                                                          |
 | `performed_at`  | `timestamptz`  | Yes      | —                                                          |
-| `document_id`   | `uuid`         | Yes      | FK → `documents.id`                                        |
 | `status`        | `varchar(16)`  | No       | Allowed: `scheduled`, `available`, `reported`, `cancelled` |
 | `version`       | `integer`      | No       | Goes up by one on every change; an old value is refused    |
 
 **Constraints / indexes:**
 
 - Unique (study_uid)
-- Index: (document_id), (order_item_id)
+- Check: status not in ('available','reported') or performed_at is not null
+- Index: (order_item_id)
 
 #### `specimens` — SpecimenManagement
 
-State: designed, no migration yet.
+State: in the code today.
 
 | Column                 | Type           | Nullable | Reference / rule                                                      |
 | ---------------------- | -------------- | -------- | --------------------------------------------------------------------- |
@@ -2182,12 +2203,13 @@ State: designed, no migration yet.
 **Constraints / indexes:**
 
 - Unique (workspace_id, accession_number)
-- Check: `received_at >= collected_at`
+- Check: received_at >= collected_at
+- Check: status <> 'rejected' or rejected_reason_code is not null
 - Index: (collected_by), (order_item_id)
 
 #### `diagnostic_processing_events` — DiagnosticProcessing
 
-State: designed, no migration yet.
+State: in the code today.
 
 | Column          | Type          | Nullable | Reference / rule                           |
 | --------------- | ------------- | -------- | ------------------------------------------ |
@@ -2205,7 +2227,7 @@ State: designed, no migration yet.
 
 #### `diagnostic_quality_reviews` — DiagnosticQuality
 
-State: designed, no migration yet.
+State: in the code today.
 
 | Column        | Type          | Nullable | Reference / rule                |
 | ------------- | ------------- | -------- | ------------------------------- |
@@ -2256,7 +2278,7 @@ State: designed, no migration yet. A critical result stays open until a clinicia
 
 #### `prescriptions` — Prescriptions
 
-State: designed, no migration yet. Never changed after issue. A correction is a new prescription that points to the old one. Only a verified prescriber may issue.
+State: in the code today in a shorter form, changes designed. Never changed after issue. A correction is a new prescription that points to the old one. Only a verified prescriber may issue. Today the table has `record_id`, the two texts `medication` and `instructions`, `cancelled` and `valid_until`; the other columns are designed.
 
 | Column                | Type          | Nullable | Reference / rule                                        |
 | --------------------- | ------------- | -------- | ------------------------------------------------------- |
@@ -2284,7 +2306,7 @@ State: designed, no migration yet. Never changed after issue. A correction is a 
 
 #### `prescription_items` — Prescriptions
 
-State: designed, no migration yet. `medication_name` keeps what the doctor wrote, even if the catalogue changes later.
+State: in the code today. `medication_name` keeps what the doctor wrote, even if the catalogue changes later. Lines change only by a correction, and only while nothing has used them. A short prescription has no lines.
 
 | Column                 | Type            | Nullable | Reference / rule             |
 | ---------------------- | --------------- | -------- | ---------------------------- |
@@ -2300,6 +2322,7 @@ State: designed, no migration yet. `medication_name` keeps what the doctor wrote
 | `as_needed`            | `boolean`       | No       | Default `false`              |
 | `duration_days`        | `smallint`      | Yes      | —                            |
 | `quantity`             | `numeric(18,6)` | Yes      | —                            |
+| `quantity_unit`        | `varchar(32)`   | Yes      | Set when quantity is set     |
 | `refills_allowed`      | `smallint`      | No       | Default `0`                  |
 | `substitution_allowed` | `boolean`       | No       | Default `false`              |
 | `instructions`         | `text`          | Yes      | —                            |
@@ -2314,7 +2337,7 @@ State: designed, no migration yet. `medication_name` keeps what the doctor wrote
 
 #### `medication_catalog` — MedicationCatalog
 
-State: designed, no migration yet. Imported from the DGDA list. `release` shows which import it came from.
+State: in the code today. Imported from the DGDA list. `release` shows which import it came from.
 
 | Column                  | Type           | Nullable | Reference / rule                                        |
 | ----------------------- | -------------- | -------- | ------------------------------------------------------- |
@@ -2340,7 +2363,7 @@ State: designed, no migration yet. Imported from the DGDA list. `release` shows 
 
 #### `medication_dispenses` — MedicationDispensing
 
-State: designed, no migration yet. The item is empty only for medicine sold without a prescription, which the service refuses for antibiotics and controlled medicine. The total given may not pass what was prescribed.
+State: in the code today. The item is empty only for medicine sold without a prescription, which the service refuses for antibiotics and controlled medicine. The total given may not pass what was prescribed. `stock_movement_id` and `batch_id` are empty when the medicine was not taken from stock.
 
 | Column                 | Type            | Nullable | Reference / rule                                        |
 | ---------------------- | --------------- | -------- | ------------------------------------------------------- |
@@ -2361,12 +2384,12 @@ State: designed, no migration yet. The item is empty only for medicine sold with
 **Constraints / indexes:**
 
 - Unique (workspace_id, idempotency_key)
-- Check: `quantity > 0`
+- Check: quantity > 0
 - Index: (batch_id), (dispensed_by), (medication_id), (patient_id), (prescription_item_id), (stock_movement_id)
 
 #### `medication_administrations` — MedicationAdministration
 
-State: designed, no migration yet.
+State: in the code today. `stay_id` waits for inpatient stays.
 
 | Column                 | Type           | Nullable | Reference / rule                                                       |
 | ---------------------- | -------------- | -------- | ---------------------------------------------------------------------- |
@@ -2387,7 +2410,7 @@ State: designed, no migration yet.
 
 #### `medication_reconciliations` — MedicationReconciliation
 
-State: designed, no migration yet.
+State: in the code today. The version is the one of the record.
 
 | Column          | Type          | Nullable | Reference / rule                                        |
 | --------------- | ------------- | -------- | ------------------------------------------------------- |
@@ -2407,7 +2430,7 @@ State: designed, no migration yet.
 
 #### `medication_safety_reviews` — MedicationSafety
 
-State: designed, no migration yet.
+State: in the code today.
 
 | Column                 | Type          | Nullable | Reference / rule                                        |
 | ---------------------- | ------------- | -------- | ------------------------------------------------------- |
@@ -2429,7 +2452,7 @@ State: designed, no migration yet.
 
 #### `refill_requests` — Refills
 
-State: designed, no migration yet.
+State: in the code today.
 
 | Column                  | Type          | Nullable | Reference / rule                                                       |
 | ----------------------- | ------------- | -------- | ---------------------------------------------------------------------- |
@@ -2450,7 +2473,7 @@ State: designed, no migration yet.
 
 #### `medication_reconciliation_items` — MedicationReconciliation
 
-State: designed, no migration yet.
+State: in the code today.
 
 | Column                 | Type           | Nullable | Reference / rule                            |
 | ---------------------- | -------------- | -------- | ------------------------------------------- |
@@ -2471,7 +2494,7 @@ State: designed, no migration yet.
 | Module                  | Tables                                                |
 | ----------------------- | ----------------------------------------------------- |
 | InstitutionalManagement | `institutional_profiles`                              |
-| DepartmentManagement    | `departments`                                         |
+| DepartmentManagement    | Uses `departments`; stores nothing of its own         |
 | OutpatientManagement    | `outpatient_visits`                                   |
 | InpatientManagement     | `inpatient_stays`                                     |
 | AdmissionManagement     | `admission_requests`                                  |
@@ -2508,23 +2531,6 @@ State: designed, no migration yet.
 - Unique (institution_code)
 - Unique (organization_id)
 - Check: `licensed_beds >= 0`
-
-#### `departments` — DepartmentManagement
-
-State: in the code today, changes designed. Belongs to an organization and, when known, one facility.
-
-| Column            | Type           | Nullable | Reference / rule                                |
-| ----------------- | -------------- | -------- | ----------------------------------------------- |
-| `organization_id` | `uuid`         | No       | FK → `organizations.id`                         |
-| `name`            | `varchar(150)` | No       | —                                               |
-| `code`            | `varchar(32)`  | No       | —                                               |
-| `status`          | `varchar(32)`  | No       | Allowed: `active`, `inactive`; Default `active` |
-| `facility_id`     | `uuid`         | Yes      | FK → `healthcare_facilities.id`; New column     |
-
-**Constraints / indexes:**
-
-- Unique (organization_id, code)
-- Index: (facility_id)
 
 #### `outpatient_visits` — OutpatientManagement
 
@@ -4240,7 +4246,7 @@ State: designed, no migration yet.
 
 #### `products` — ProductCatalog
 
-State: designed, no migration yet. An empty workspace means the shared catalogue.
+State: in the code today. An empty workspace means the shared catalogue. The unit, category and medicine are fixed once the product has a batch.
 
 | Column                | Type           | Nullable | Reference / rule                                                   |
 | --------------------- | -------------- | -------- | ------------------------------------------------------------------ |
@@ -4258,12 +4264,12 @@ State: designed, no migration yet. An empty workspace means the shared catalogue
 **Constraints / indexes:**
 
 - Unique (workspace_id, code), empty values count as equal
-- Check: `category <> 'medicine' or requires_batch`
+- Check: category <> 'medicine' or requires_batch
 - Index: (medication_id)
 
 #### `warehouses` — Warehouses
 
-State: designed, no migration yet.
+State: in the code today.
 
 | Column           | Type           | Nullable | Reference / rule                                        |
 | ---------------- | -------------- | -------- | ------------------------------------------------------- |
@@ -4282,7 +4288,7 @@ State: designed, no migration yet.
 
 #### `product_batches` — Batches
 
-State: designed, no migration yet.
+State: in the code today. `expired` is not set by anything: the date decides.
 
 | Column            | Type           | Nullable | Reference / rule                                          |
 | ----------------- | -------------- | -------- | --------------------------------------------------------- |
@@ -4297,12 +4303,12 @@ State: designed, no migration yet.
 **Constraints / indexes:**
 
 - Unique (product_id, lot_number, manufacturer), empty values count as equal
-- Check: `expires_on > manufactured_on`
+- Check: expires_on > manufactured_on
 - Index: (expires_on)
 
 #### `stock_movements` — Inventory
 
-State: designed, no migration yet. The true history of stock. A mistake is corrected with a new movement.
+State: in the code today. The true history of stock. A mistake is corrected with a new movement.
 
 | Column            | Type            | Nullable | Reference / rule                                                                                                  |
 | ----------------- | --------------- | -------- | ----------------------------------------------------------------------------------------------------------------- |
@@ -4320,10 +4326,11 @@ State: designed, no migration yet. The true history of stock. A mistake is corre
 **Constraints / indexes:**
 
 - Unique (warehouse_id, idempotency_key)
-- Check: `quantity_delta <> 0`
-- Check: `movement_type not in ('adjustment','disposal') or reason_code is not null`
+- Check: quantity_delta <> 0
+- Check: movement_type not in ('adjustment','disposal') or reason_code is not null
 - Index: (batch_id, occurred_at), (moved_by)
-- Each new row updates `stock_balances`; a recalled, blocked or expired batch cannot be dispensed or distributed
+- Each new row updates `stock_balances`
+- the service refuses to receive or dispense a recalled, blocked or expired batch
 - Append only: the database refuses changes and deletion
 
 #### `suppliers` — Suppliers
@@ -4611,7 +4618,7 @@ State: designed, no migration yet. A recall blocks the batch at once. Patients w
 
 #### `stock_balances` — Inventory
 
-State: designed, no migration yet. Kept by the database from `stock_movements`; the application never writes it. It stops two sales taking the last item.
+State: in the code today. Kept by the database from `stock_movements`; the application never writes it. It stops two sales taking the last item.
 
 | Column         | Type            | Nullable | Reference / rule          |
 | -------------- | --------------- | -------- | ------------------------- |
@@ -4622,12 +4629,12 @@ State: designed, no migration yet. Kept by the database from `stock_movements`; 
 **Constraints / indexes:**
 
 - Unique (warehouse_id, batch_id)
-- Check: `quantity >= 0`
+- Check: quantity >= 0
 - Index: (batch_id)
 
 #### `stock_counts` — Inventory
 
-State: designed, no migration yet.
+State: in the code today. Two open counts would correct the same difference twice.
 
 | Column         | Type          | Nullable | Reference / rule                                        |
 | -------------- | ------------- | -------- | ------------------------------------------------------- |
@@ -4640,12 +4647,13 @@ State: designed, no migration yet.
 
 **Constraints / indexes:**
 
-- Check: `approved_by <> counted_by and (status <> 'approved' or approved_by is not null)`
+- Check: approved_by <> counted_by and (status <> 'approved' or approved_by is not null)
 - Index: (approved_by), (counted_by), (warehouse_id)
+- Unique (warehouse_id) when status in ('draft','submitted')
 
 #### `stock_count_items` — Inventory
 
-State: designed, no migration yet.
+State: in the code today.
 
 | Column              | Type            | Nullable | Reference / rule          |
 | ------------------- | --------------- | -------- | ------------------------- |
@@ -4658,7 +4666,7 @@ State: designed, no migration yet.
 **Constraints / indexes:**
 
 - Unique (count_id, batch_id)
-- Check: `counted_quantity >= 0`
+- Check: counted_quantity >= 0
 - Index: (batch_id), (movement_id)
 
 ### Interoperability
@@ -5245,7 +5253,7 @@ State: in the code today. Never more than the consent allows.
 
 #### `privacy_preferences` — PrivacyPreferences
 
-State: designed, no migration yet. Everything starts switched off.
+State: in the code today, changes designed. Everything starts switched off.
 
 | Column           | Type          | Nullable | Reference / rule                                        |
 | ---------------- | ------------- | -------- | ------------------------------------------------------- |
@@ -5260,7 +5268,7 @@ State: designed, no migration yet. Everything starts switched off.
 
 #### `data_subject_requests` — DataSubjectRequests
 
-State: designed, no migration yet. An erasure request deletes nothing by itself; a person decides. The time limit needs legal approval.
+State: in the code today, changes designed. An erasure request deletes nothing by itself; a person decides. The time limit needs legal approval.
 
 | Column         | Type          | Nullable | Reference / rule                                          |
 | -------------- | ------------- | -------- | --------------------------------------------------------- |
@@ -5283,7 +5291,7 @@ State: designed, no migration yet. An erasure request deletes nothing by itself;
 
 #### `retention_rules` — DataRetention
 
-State: designed, no migration yet.
+State: in the code today, changes designed.
 
 | Column           | Type          | Nullable | Reference / rule                                        |
 | ---------------- | ------------- | -------- | ------------------------------------------------------- |
@@ -5486,17 +5494,16 @@ State: designed, no migration yet.
 
 #### `clinical_safety_cases` — ClinicalSafety
 
-State: designed, no migration yet.
+State: in the code today. `incident_id` and `risk_id` wait for the incident and risk tables of wave 6.
 
 | Column         | Type           | Nullable | Reference / rule                                        |
 | -------------- | -------------- | -------- | ------------------------------------------------------- |
-| `workspace_id` | `uuid`         | Yes      | FK → `workspaces.id`                                    |
-| `incident_id`  | `uuid`         | Yes      | FK → `incidents.id`                                     |
-| `risk_id`      | `uuid`         | Yes      | FK → `risk_register.id`                                 |
+| `workspace_id` | `uuid`         | No       | FK → `workspaces.id`                                    |
 | `record_id`    | `uuid`         | Yes      | FK → `patient_records.id`                               |
 | `title`        | `varchar(200)` | No       | —                                                       |
 | `hazard`       | `text`         | No       | —                                                       |
 | `mitigation`   | `text`         | Yes      | —                                                       |
+| `written_by`   | `uuid`         | No       | FK → `users.id`                                         |
 | `approved_by`  | `uuid`         | Yes      | FK → `users.id`                                         |
 | `approved_at`  | `timestamptz`  | Yes      | —                                                       |
 | `status`       | `varchar(16)`  | No       | Allowed: `draft`, `in_review`, `approved`, `closed`     |
@@ -5504,8 +5511,9 @@ State: designed, no migration yet.
 
 **Constraints / indexes:**
 
-- Check: `(approved_at is null) = (approved_by is null)`
-- Index: (approved_by), (incident_id), (record_id), (risk_id), (workspace_id)
+- Check: (approved_at is null) = (approved_by is null)
+- Check: approved_by <> written_by
+- Index: (approved_by), (record_id), (workspace_id), (written_by)
 
 #### `incidents` — IncidentManagement
 
@@ -5893,7 +5901,7 @@ State: designed, no migration yet.
 
 #### `communication_preferences` — Communication
 
-State: designed, no migration yet. Security messages cannot be turned off.
+State: in the code today. Security messages cannot be turned off. Only choices are stored: without one, in-app is on and the other channels are off.
 
 | Column     | Type          | Nullable | Reference / rule                                                          |
 | ---------- | ------------- | -------- | ------------------------------------------------------------------------- |
@@ -5901,19 +5909,19 @@ State: designed, no migration yet. Security messages cannot be turned off.
 | `category` | `varchar(16)` | No       | Allowed: `appointments`, `results`, `billing`, `care`, `security`, `news` |
 | `channel`  | `varchar(16)` | No       | Allowed: `in_app`, `email`, `sms`                                         |
 | `enabled`  | `boolean`     | No       | Default `false`                                                           |
-| `version`  | `integer`     | No       | Goes up by one on every change; an old value is refused                   |
 
 **Constraints / indexes:**
 
 - Unique (user_id, category, channel)
+- Check: enabled or category <> 'security'
 
 #### `notifications` — Notifications
 
-State: designed, no migration yet. The text is built from the template when shown, so no health detail is stored here.
+State: in the code today, changes designed. The text is built from the template when shown, so no health detail is stored here.
 
 | Column         | Type           | Nullable | Reference / rule                                                          |
 | -------------- | -------------- | -------- | ------------------------------------------------------------------------- |
-| `user_id`      | `uuid`         | No       | FK → `users.id`                                                           |
+| `user_id`      | `uuid`         | No       | FK → `users.id`; Changes from bigint                                      |
 | `category`     | `varchar(16)`  | No       | Allowed: `appointments`, `results`, `billing`, `care`, `security`, `news` |
 | `template_key` | `varchar(100)` | No       | —                                                                         |
 | `subject_type` | `varchar(64)`  | Yes      | —                                                                         |
@@ -5926,16 +5934,16 @@ State: designed, no migration yet. The text is built from the template when show
 
 #### `message_threads` — Messaging
 
-State: designed, no migration yet.
+State: in the code today.
 
 | Column            | Type           | Nullable | Reference / rule                                        |
 | ----------------- | -------------- | -------- | ------------------------------------------------------- |
-| `workspace_id`    | `uuid`         | Yes      | FK → `workspaces.id`                                    |
-| `patient_id`      | `uuid`         | Yes      | FK → `patients.id`                                      |
+| `workspace_id`    | `uuid`         | No       | FK → `workspaces.id`                                    |
+| `patient_id`      | `uuid`         | No       | FK → `patients.id`                                      |
 | `appointment_id`  | `uuid`         | Yes      | FK → `appointments.id`                                  |
-| `subject`         | `varchar(200)` | Yes      | —                                                       |
+| `subject`         | `varchar(200)` | No       | —                                                       |
 | `status`          | `varchar(16)`  | No       | Allowed: `open`, `closed`                               |
-| `last_message_at` | `timestamptz`  | Yes      | —                                                       |
+| `last_message_at` | `timestamptz`  | No       | —                                                       |
 | `version`         | `integer`      | No       | Goes up by one on every change; an old value is refused |
 
 **Constraints / indexes:**
@@ -5944,15 +5952,14 @@ State: designed, no migration yet.
 
 #### `message_participants` — Messaging
 
-State: designed, no migration yet.
+State: in the code today.
 
-| Column         | Type          | Nullable | Reference / rule                                        |
-| -------------- | ------------- | -------- | ------------------------------------------------------- |
-| `thread_id`    | `uuid`        | No       | FK → `message_threads.id`                               |
-| `user_id`      | `uuid`        | No       | FK → `users.id`                                         |
-| `status`       | `varchar(16)` | No       | Allowed: `active`, `left`                               |
-| `last_read_at` | `timestamptz` | Yes      | —                                                       |
-| `version`      | `integer`     | No       | Goes up by one on every change; an old value is refused |
+| Column         | Type          | Nullable | Reference / rule          |
+| -------------- | ------------- | -------- | ------------------------- |
+| `thread_id`    | `uuid`        | No       | FK → `message_threads.id` |
+| `user_id`      | `uuid`        | No       | FK → `users.id`           |
+| `status`       | `varchar(16)` | No       | Allowed: `active`, `left` |
+| `last_read_at` | `timestamptz` | Yes      | —                         |
 
 **Constraints / indexes:**
 
@@ -5961,7 +5968,7 @@ State: designed, no migration yet.
 
 #### `messages` — Messaging
 
-State: designed, no migration yet. Not for emergencies. The page must say so.
+State: in the code today. A message never changes. Not for emergencies. The page must say so.
 
 | Column           | Type          | Nullable | Reference / rule              |
 | ---------------- | ------------- | -------- | ----------------------------- |
@@ -5969,7 +5976,6 @@ State: designed, no migration yet. Not for emergencies. The page must say so.
 | `sender_id`      | `uuid`        | No       | FK → `users.id`               |
 | `body_encrypted` | `text`        | No       | Encrypted before it is stored |
 | `sent_at`        | `timestamptz` | No       | —                             |
-| `retracted_at`   | `timestamptz` | Yes      | —                             |
 
 **Constraints / indexes:**
 
@@ -6058,7 +6064,7 @@ State: designed, no migration yet.
 
 #### `support_tickets` — Support
 
-State: designed, no migration yet.
+State: in the code today. Not assigned to one person yet: every support user sees all tickets.
 
 | Column          | Type           | Nullable | Reference / rule                                              |
 | --------------- | -------------- | -------- | ------------------------------------------------------------- |
@@ -6068,9 +6074,7 @@ State: designed, no migration yet.
 | `category`      | `varchar(64)`  | No       | —                                                             |
 | `subject`       | `varchar(200)` | No       | —                                                             |
 | `priority`      | `varchar(16)`  | No       | Allowed: `low`, `normal`, `high`, `urgent`                    |
-| `assigned_to`   | `uuid`         | Yes      | FK → `users.id`                                               |
 | `escalated_at`  | `timestamptz`  | Yes      | —                                                             |
-| `escalated_to`  | `uuid`         | Yes      | FK → `users.id`                                               |
 | `resolved_at`   | `timestamptz`  | Yes      | —                                                             |
 | `status`        | `varchar(16)`  | No       | Allowed: `open`, `waiting`, `escalated`, `resolved`, `closed` |
 | `version`       | `integer`      | No       | Goes up by one on every change; an old value is refused       |
@@ -6078,24 +6082,23 @@ State: designed, no migration yet.
 **Constraints / indexes:**
 
 - Unique (ticket_number)
-- Index: (assigned_to), (escalated_to), (requester_id), (status, priority, created_at), (workspace_id)
+- Index: (requester_id), (status, priority, created_at), (workspace_id)
 
 #### `support_messages` — Support
 
-State: designed, no migration yet.
+State: in the code today.
 
-| Column        | Type          | Nullable | Reference / rule          |
-| ------------- | ------------- | -------- | ------------------------- |
-| `ticket_id`   | `uuid`        | No       | FK → `support_tickets.id` |
-| `author_id`   | `uuid`        | No       | FK → `users.id`           |
-| `body`        | `text`        | No       | —                         |
-| `internal`    | `boolean`     | No       | Default `false`           |
-| `document_id` | `uuid`        | Yes      | FK → `documents.id`       |
-| `sent_at`     | `timestamptz` | No       | —                         |
+| Column      | Type          | Nullable | Reference / rule              |
+| ----------- | ------------- | -------- | ----------------------------- |
+| `ticket_id` | `uuid`        | No       | FK → `support_tickets.id`     |
+| `author_id` | `uuid`        | No       | FK → `users.id`               |
+| `body`      | `text`        | No       | Encrypted before it is stored |
+| `internal`  | `boolean`     | No       | Default `false`               |
+| `sent_at`   | `timestamptz` | No       | —                             |
 
 **Constraints / indexes:**
 
-- Index: (author_id), (document_id), (ticket_id, sent_at)
+- Index: (author_id), (ticket_id, sent_at)
 
 #### `notification_deliveries` — Notifications
 
@@ -6169,22 +6172,20 @@ State: in the code today. Tracks each file upload so an unfinished one can be fo
 
 #### `contact_messages` — Support
 
-State: designed, no migration yet. From the public contact and partner pages. Deleted after the approved period.
+State: in the code today. From the public contact and partner pages. Nothing deletes old messages yet; the period must be approved.
 
-| Column          | Type           | Nullable | Reference / rule                                          |
-| --------------- | -------------- | -------- | --------------------------------------------------------- |
-| `name`          | `varchar(150)` | No       | —                                                         |
-| `email`         | `varchar(254)` | No       | —                                                         |
-| `topic`         | `varchar(16)`  | No       | Allowed: `general`, `partner`, `press`, `career`, `other` |
-| `body`          | `text`         | No       | —                                                         |
-| `source_digest` | `char(64)`     | Yes      | —                                                         |
-| `ticket_id`     | `uuid`         | Yes      | FK → `support_tickets.id`                                 |
-| `status`        | `varchar(16)`  | No       | Allowed: `new`, `handled`, `spam`                         |
-| `version`       | `integer`      | No       | Goes up by one on every change; an old value is refused   |
+| Column    | Type           | Nullable | Reference / rule                                          |
+| --------- | -------------- | -------- | --------------------------------------------------------- |
+| `name`    | `varchar(150)` | No       | —                                                         |
+| `email`   | `varchar(254)` | No       | —                                                         |
+| `topic`   | `varchar(16)`  | No       | Allowed: `general`, `partner`, `press`, `career`, `other` |
+| `body`    | `text`         | No       | Encrypted before it is stored                             |
+| `status`  | `varchar(16)`  | No       | Allowed: `new`, `handled`, `spam`                         |
+| `version` | `integer`      | No       | Goes up by one on every change; an old value is refused   |
 
 **Constraints / indexes:**
 
-- Index: (ticket_id)
+- Index: (status, created_at)
 
 ## Security, indexes and lifecycle
 

@@ -46,25 +46,20 @@ final class InvitationService
             ->paginate($perPage, ['*'], 'page', $page);
     }
 
+    /** An invitation in any state. Someone who cannot manage its workspace gets the same answer as for an unknown id. */
+    public function find(User $actor, string $id): OrganizationInvitation
+    {
+        $invitation = OrganizationInvitation::query()->with('inviter')->findOrFail($id);
+        abort_unless($actor->can('create', [Membership::class, $invitation->workspace_id]), 404);
+
+        return $invitation;
+    }
+
     public function revoke(Request $request, string $id): void
     {
         $invitation = OrganizationInvitation::query()->pending()->lockForUpdate()->findOrFail($id);
         abort_unless($request->user()->can('create', [Membership::class, $invitation->workspace_id]), 403);
         $invitation->forceFill(['revoked_at' => now()])->save();
         $this->audit->record($request, 'invitation.revoke', 'invitation', $id, workspaceId: $invitation->workspace_id);
-    }
-
-    /**
-     * One invitation, visible only to a member who may manage that workspace's memberships.
-     *
-     * The workspace scope is taken from the invitation itself, so the capability
-     * is checked against the workspace that issued it rather than the caller's.
-     */
-    public function find(Request $request, string $id): OrganizationInvitation
-    {
-        $invitation = OrganizationInvitation::query()->with('inviter')->findOrFail($id);
-        abort_unless($request->user()->can('create', [Membership::class, $invitation->workspace_id]), 403);
-
-        return $invitation;
     }
 }

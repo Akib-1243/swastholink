@@ -4,36 +4,33 @@ declare(strict_types=1);
 
 namespace App\Modules\Privacy\PrivacyPreferences\Models;
 
+use App\Modules\Privacy\PrivacyPreferences\Enums\PreferenceKey;
+use App\Shared\Concerns\HasVersion;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 
 /**
- * One choice a person made about their own data.
- *
- * A preference belongs to the account that made it, so one person never sees
- * or changes another person's choices.
- *
  * @property string $id
  * @property int $user_id
- * @property string $preference_key
+ * @property PreferenceKey $preference_key
  * @property bool $enabled
  * @property int $version
+ * @property Carbon|null $updated_at
  */
 final class PrivacyPreference extends Model
 {
-    use HasUuids;
-
-    protected $table = 'privacy_preferences';
+    use HasUuids, HasVersion;
 
     protected $fillable = ['user_id', 'preference_key', 'enabled'];
 
-    protected $attributes = ['version' => 1, 'enabled' => true];
+    protected $attributes = ['enabled' => false, 'version' => 1];
 
     /**
      * @return array<string, string>
      */
     protected function casts(): array
     {
-        return ['enabled' => 'boolean'];
+        return ['preference_key' => PreferenceKey::class, 'enabled' => 'boolean'];
     }
 }

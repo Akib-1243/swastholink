@@ -1,0 +1,21 @@
+{
+  "domain": "ContentManagement",
+  "module": "Media",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateMediaAsset.php",
+    "Controllers/MediaAssetController.php",
+    "Models/MediaAsset.php",
+    "Policies/MediaAssetPolicy.php",
+    "Queries/MediaAssetQuery.php",
+    "Requests/StoreMediaAssetRequest.php",
+    "Resources/MediaAssetResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

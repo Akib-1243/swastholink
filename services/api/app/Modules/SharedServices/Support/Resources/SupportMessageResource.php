@@ -5,14 +5,18 @@ declare(strict_types=1);
 namespace App\Modules\SharedServices\Support\Resources;
 
 use App\Modules\SharedServices\Support\Models\SupportMessage;
+use App\Modules\SharedServices\Support\Models\SupportTicket;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-/**
- * @mixin SupportMessage
- */
+/** The name of the staff member is not shown. */
 final class SupportMessageResource extends JsonResource
 {
+    public function __construct(SupportMessage $message, private SupportTicket $ticket)
+    {
+        parent::__construct($message);
+    }
+
     /**
      * @return array<string, mixed>
      */
@@ -23,11 +27,10 @@ final class SupportMessageResource extends JsonResource
 
         return [
             'id' => $message->id,
-            'version' => $message->version,
-            'ticketId' => $message->support_ticket_id,
-            'authorUserId' => $message->author_user_id,
             'body' => $message->body,
-            'sentAt' => $message->sent_at?->toIso8601ZuluString(),
+            'fromStaff' => $message->author_id !== $this->ticket->requester_id,
+            'internal' => $message->internal,
+            'sentAt' => $message->sent_at->toIso8601ZuluString(),
         ];
     }
 }

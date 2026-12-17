@@ -1,6 +1,6 @@
 "use client"
 
-import type { DataSubjectRequestType } from "@swastholink/contracts"
+import type { DataRequestType } from "@swastholink/contracts"
 import { Button } from "@swastholink/ui/components/button"
 import {
   Card,
@@ -15,11 +15,10 @@ import { Textarea } from "@swastholink/ui/components/textarea"
 import { useState } from "react"
 import { useCreateDataSubjectRequest } from "../hooks/use-create-data-subject-request"
 
-const TYPES: readonly { value: DataSubjectRequestType; label: string }[] = [
+const TYPES: readonly { value: DataRequestType; label: string }[] = [
   { value: "access", label: "Access my data" },
   { value: "correction", label: "Correct my data" },
-  { value: "deletion", label: "Delete my data" },
-  { value: "restriction", label: "Restrict use of my data" },
+  { value: "erasure", label: "Delete my data" },
   { value: "portability", label: "Take my data elsewhere" },
 ]
 
@@ -27,7 +26,7 @@ const TYPES: readonly { value: DataSubjectRequestType; label: string }[] = [
 export function DataSubjectRequestForm() {
   const create = useCreateDataSubjectRequest()
   const [requestType, setRequestType] =
-    useState<DataSubjectRequestType>("access")
+    useState<DataRequestType>("access")
   const [note, setNote] = useState("")
   const [message, setMessage] = useState<string | null>(null)
 
@@ -64,7 +63,7 @@ export function DataSubjectRequestForm() {
               id="request-type"
               value={requestType}
               onChange={(event) =>
-                setRequestType(event.target.value as DataSubjectRequestType)
+                setRequestType(event.target.value as DataRequestType)
               }
             >
               {TYPES.map((type) => (

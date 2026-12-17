@@ -20,6 +20,7 @@
     "Policies/HealthRecordPolicy.php",
     "Policies/MedicalHistoryPolicy.php",
     "Queries/HealthTimelineQuery.php",
+    "Requests/HealthTimelineRequest.php",
     "Resources/FamilyHistoryResource.php",
     "Resources/HealthRecordResource.php",
     "Resources/MedicalHistoryResource.php",

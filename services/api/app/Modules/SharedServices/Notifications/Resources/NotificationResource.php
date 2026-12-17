@@ -14,7 +14,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 final class NotificationResource extends JsonResource
 {
     /**
-     * @return array<string, mixed>
+     * @return array<string, string|null>
      */
     public function toArray(Request $request): array
     {
@@ -23,12 +23,13 @@ final class NotificationResource extends JsonResource
 
         return [
             'id' => $notification->id,
-            'category' => $notification->category,
-            'title' => $notification->title,
-            'body' => $notification->body,
-            'actionUrl' => $notification->action_url,
+            'category' => $notification->category->value,
+            'title' => $notification->template_key->title(),
+            'body' => $notification->template_key->body(),
+            'subjectType' => $notification->subject_type,
+            'subjectId' => $notification->subject_id,
             'readAt' => $notification->read_at?->toIso8601ZuluString(),
-            'createdAt' => $notification->created_at?->toIso8601ZuluString(),
+            'createdAt' => $notification->created_at->toIso8601ZuluString(),
         ];
     }
 }

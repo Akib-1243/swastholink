@@ -1,11 +1,15 @@
 {
   "domain": "HealthcareAccess",
   "module": "Orders",
-  "publicApiStatus": "served",
+  "publicApiStatus": "partial",
   "existingPhpFiles": [
+    "Actions/CreateAccessOrder.php",
     "Controllers/AccessOrderController.php",
     "Models/AccessOrder.php",
     "Models/AccessOrderItem.php",
+    "Policies/AccessOrderPolicy.php",
+    "Queries/AccessOrderQuery.php",
+    "Requests/StoreAccessOrderRequest.php",
     "Requests/StoreOrderRequest.php",
     "Resources/AccessOrderResource.php",
     "Services/OrderService.php"

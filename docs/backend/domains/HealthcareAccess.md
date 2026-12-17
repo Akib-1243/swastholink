@@ -77,11 +77,15 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 Implementation boundary: `services/api/app/Modules/HealthcareAccess/Bookings`.
 Owned table definitions: bookings (SL-DB-128)
 
-| Operation ID | Method/path                                   | Purpose                          |
-| ------------ | --------------------------------------------- | -------------------------------- |
-| SL-API-407   | `GET /api/v1/healthcare-access/bookings`      | List scoped records              |
-| SL-API-408   | `GET /api/v1/healthcare-access/bookings/{id}` | Read scoped record               |
-| SL-API-409   | `POST /api/v1/healthcare-access/bookings`     | Create authorized record/request |
+| Operation ID | Method/path                                             | Purpose                          |
+| ------------ | ------------------------------------------------------- | -------------------------------- |
+| SL-API-407   | `GET /api/v1/healthcare-access/bookings`                | List scoped records              |
+| SL-API-408   | `GET /api/v1/healthcare-access/bookings/{id}`           | Read scoped record               |
+| SL-API-409   | `POST /api/v1/healthcare-access/bookings`               | Create authorized record/request |
+| SL-API-941   | `POST /api/v1/healthcare-access/bookings/{id}/confirm`  | Confirm: booking                 |
+| SL-API-942   | `POST /api/v1/healthcare-access/bookings/{id}/complete` | Complete: booking                |
+| SL-API-943   | `POST /api/v1/healthcare-access/bookings/{id}/cancel`   | Cancel: booking                  |
+| SL-API-944   | `POST /api/v1/healthcare-access/bookings/{id}/no-show`  | No show: booking                 |
 
 Review gate: confirm field-level DTO, object scope, allowed lifecycle transitions and failure recovery for every operation. No generic CRUD assumption.
 
@@ -90,11 +94,13 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 Implementation boundary: `services/api/app/Modules/HealthcareAccess/Reservations`.
 Owned table definitions: reservations (SL-DB-129)
 
-| Operation ID | Method/path                                       | Purpose                          |
-| ------------ | ------------------------------------------------- | -------------------------------- |
-| SL-API-410   | `GET /api/v1/healthcare-access/reservations`      | List scoped records              |
-| SL-API-411   | `GET /api/v1/healthcare-access/reservations/{id}` | Read scoped record               |
-| SL-API-412   | `POST /api/v1/healthcare-access/reservations`     | Create authorized record/request |
+| Operation ID | Method/path                                                | Purpose                          |
+| ------------ | ---------------------------------------------------------- | -------------------------------- |
+| SL-API-410   | `GET /api/v1/healthcare-access/reservations`               | List scoped records              |
+| SL-API-411   | `GET /api/v1/healthcare-access/reservations/{id}`          | Read scoped record               |
+| SL-API-412   | `POST /api/v1/healthcare-access/reservations`              | Create authorized record/request |
+| SL-API-945   | `POST /api/v1/healthcare-access/reservations/{id}/use`     | Use: reservation                 |
+| SL-API-946   | `POST /api/v1/healthcare-access/reservations/{id}/release` | Release: reservation             |
 
 Review gate: confirm field-level DTO, object scope, allowed lifecycle transitions and failure recovery for every operation. No generic CRUD assumption.
 
@@ -103,11 +109,15 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 Implementation boundary: `services/api/app/Modules/HealthcareAccess/Orders`.
 Owned table definitions: access_orders (SL-DB-130), access_order_items (SL-DB-131)
 
-| Operation ID | Method/path                                 | Purpose                          |
-| ------------ | ------------------------------------------- | -------------------------------- |
-| SL-API-413   | `GET /api/v1/healthcare-access/orders`      | List scoped records              |
-| SL-API-414   | `GET /api/v1/healthcare-access/orders/{id}` | Read scoped record               |
-| SL-API-415   | `POST /api/v1/healthcare-access/orders`     | Create authorized record/request |
+| Operation ID | Method/path                                           | Purpose                          |
+| ------------ | ----------------------------------------------------- | -------------------------------- |
+| SL-API-413   | `GET /api/v1/healthcare-access/orders`                | List scoped records              |
+| SL-API-414   | `GET /api/v1/healthcare-access/orders/{id}`           | Read scoped record               |
+| SL-API-415   | `POST /api/v1/healthcare-access/orders`               | Create authorized record/request |
+| SL-API-947   | `POST /api/v1/healthcare-access/orders/{id}/place`    | Place: access order              |
+| SL-API-948   | `POST /api/v1/healthcare-access/orders/{id}/accept`   | Accept: access order             |
+| SL-API-949   | `POST /api/v1/healthcare-access/orders/{id}/complete` | Complete: access order           |
+| SL-API-950   | `POST /api/v1/healthcare-access/orders/{id}/cancel`   | Cancel: access order             |
 
 Review gate: confirm field-level DTO, object scope, allowed lifecycle transitions and failure recovery for every operation. No generic CRUD assumption.
 
@@ -143,12 +153,14 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 Implementation boundary: `services/api/app/Modules/HealthcareAccess/Reviews`.
 Owned table definitions: reviews (SL-DB-134), review_reports (SL-DB-268)
 
-| Operation ID | Method/path                                          | Purpose                          |
-| ------------ | ---------------------------------------------------- | -------------------------------- |
-| SL-API-423   | `GET /api/v1/healthcare-access/reviews`              | List scoped records              |
-| SL-API-424   | `GET /api/v1/healthcare-access/reviews/{id}`         | Read scoped record               |
-| SL-API-425   | `POST /api/v1/healthcare-access/reviews`             | Create authorized record/request |
-| SL-API-426   | `POST /api/v1/healthcare-access/reviews/{id}/report` | {id}/report                      |
+| Operation ID | Method/path                                                         | Purpose                          |
+| ------------ | ------------------------------------------------------------------- | -------------------------------- |
+| SL-API-423   | `GET /api/v1/healthcare-access/reviews`                             | List scoped records              |
+| SL-API-424   | `GET /api/v1/healthcare-access/reviews/{id}`                        | Read scoped record               |
+| SL-API-425   | `POST /api/v1/healthcare-access/reviews`                            | Create authorized record/request |
+| SL-API-426   | `POST /api/v1/healthcare-access/reviews/{id}/report`                | {id}/report                      |
+| SL-API-951   | `POST /api/v1/healthcare-access/reviews/reports/{reportId}/uphold`  | Uphold: reports                  |
+| SL-API-952   | `POST /api/v1/healthcare-access/reviews/reports/{reportId}/dismiss` | Dismiss: reports                 |
 
 Review gate: confirm field-level DTO, object scope, allowed lifecycle transitions and failure recovery for every operation. No generic CRUD assumption.
 

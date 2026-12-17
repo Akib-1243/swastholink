@@ -1,0 +1,23 @@
+{
+  "domain": "SupplyChain",
+  "module": "Suppliers",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateSupplier.php",
+    "Actions/UpdateSupplier.php",
+    "Controllers/SupplierController.php",
+    "Models/Supplier.php",
+    "Policies/SupplierPolicy.php",
+    "Queries/SupplierQuery.php",
+    "Requests/StoreSupplierRequest.php",
+    "Requests/UpdateSupplierRequest.php",
+    "Resources/SupplierResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

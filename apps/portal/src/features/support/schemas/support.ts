@@ -1,7 +1,7 @@
 import { z } from "zod"
 
 export const supportTicketCreateSchema = z.object({
-  category: z.enum(["general", "billing", "technical", "clinical", "complaint"]),
+  category: z.enum(["account", "billing", "technical", "privacy", "other"]),
   subject: z
     .string()
     .trim()

@@ -38,9 +38,9 @@ export function DataSubjectRequestCard({
           {subjectRequest.status.replace("_", " ")}
         </Badge>
       </CardHeader>
-      {subjectRequest.note ? (
+      {subjectRequest.details ? (
         <CardContent className="text-sm text-muted-foreground">
-          {subjectRequest.note}
+          {subjectRequest.details}
         </CardContent>
       ) : null}
     </Card>

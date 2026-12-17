@@ -1,0 +1,13 @@
+{
+  "domain": "Platform",
+  "module": "Invitations",
+  "publicApiStatus": "partial",
+  "existingPhpFiles": [],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "domain": "Finance",
+  "module": "Refunds",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/ApproveRefund.php",
+    "Actions/CreateRefund.php",
+    "Controllers/RefundController.php",
+    "Models/Refund.php",
+    "Policies/RefundPolicy.php",
+    "Queries/RefundQuery.php",
+    "Requests/ApproveRefundRequest.php",
+    "Requests/StoreRefundRequest.php",
+    "Resources/RefundResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

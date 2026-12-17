@@ -1,0 +1,32 @@
+{
+  "domain": "SharedServices",
+  "module": "Messaging",
+  "publicApiStatus": "served",
+  "existingPhpFiles": [
+    "Actions/CreateMessageThread.php",
+    "Actions/LeaveMessageThread.php",
+    "Actions/ReadMessages.php",
+    "Actions/SendMessage.php",
+    "Controllers/MessageThreadController.php",
+    "Enums/ParticipantStatus.php",
+    "Enums/ThreadStatus.php",
+    "Models/Message.php",
+    "Models/MessageAttachment.php",
+    "Models/MessageParticipant.php",
+    "Models/MessageThread.php",
+    "Policies/MessageThreadPolicy.php",
+    "Queries/MessageThreadQuery.php",
+    "Requests/StoreMessageRequest.php",
+    "Requests/StoreMessageThreadRequest.php",
+    "Resources/MessageResource.php",
+    "Resources/MessageThreadResource.php",
+    "Services/MessagingService.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

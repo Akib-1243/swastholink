@@ -1,0 +1,24 @@
+{
+  "domain": "HealthcareAccess",
+  "module": "Reviews",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateReview.php",
+    "Actions/ReportReview.php",
+    "Controllers/ReviewController.php",
+    "Models/Review.php",
+    "Models/ReviewReport.php",
+    "Policies/ReviewPolicy.php",
+    "Queries/ReviewQuery.php",
+    "Requests/ReportReviewRequest.php",
+    "Requests/StoreReviewRequest.php",
+    "Resources/ReviewResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

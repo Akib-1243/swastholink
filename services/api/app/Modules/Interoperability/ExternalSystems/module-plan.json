@@ -9,6 +9,7 @@
     "Enums/IntegrationStatus.php",
     "Exceptions/IntegrationUnavailableException.php",
     "Listeners/NotifyIntegrationFailure.php",
+    "Models/ExternalSystem.php",
     "Policies/IntegrationPolicy.php",
     "Providers/IntegrationServiceProvider.php",
     "Requests/StoreIntegrationRequest.php",

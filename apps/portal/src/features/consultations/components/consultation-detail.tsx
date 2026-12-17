@@ -16,9 +16,9 @@ export async function ConsultationDetail({
 }: {
   readonly consultationId: string
 }) {
-  const outcome = await getConsultation(consultationId)
+  const consultation = await getConsultation(consultationId).catch(() => null)
 
-  if (outcome.status === "error") {
+  if (!consultation) {
     return (
       <Alert variant="destructive">
         <icons.alert aria-hidden="true" />
@@ -39,5 +39,5 @@ export async function ConsultationDetail({
     )
   }
 
-  return <ConsultationCard consultation={outcome.result} />
+  return <ConsultationCard consultation={consultation} />
 }

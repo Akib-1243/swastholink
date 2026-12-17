@@ -1,0 +1,25 @@
+{
+  "domain": "SupplyChain",
+  "module": "Warehouses",
+  "publicApiStatus": "served",
+  "existingPhpFiles": [
+    "Actions/CreateWarehouse.php",
+    "Actions/UpdateWarehouse.php",
+    "Controllers/WarehouseController.php",
+    "Enums/WarehouseStatus.php",
+    "Enums/WarehouseType.php",
+    "Models/Warehouse.php",
+    "Policies/WarehousePolicy.php",
+    "Queries/WarehouseQuery.php",
+    "Requests/StoreWarehouseRequest.php",
+    "Requests/UpdateWarehouseRequest.php",
+    "Resources/WarehouseResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

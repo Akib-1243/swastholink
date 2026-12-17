@@ -4,42 +4,49 @@ declare(strict_types=1);
 
 namespace App\Modules\Privacy\AccessGrants\Controllers;
 
+use App\Modules\Privacy\AccessGrants\Actions\CreateAccessGrant;
+use App\Modules\Privacy\AccessGrants\Actions\RevokeAccessGrant;
+use App\Modules\Privacy\AccessGrants\Queries\AccessGrantQuery;
+use App\Modules\Privacy\AccessGrants\Requests\StoreAccessGrantRequest;
 use App\Modules\Privacy\AccessGrants\Resources\AccessGrantResource;
-use App\Modules\Privacy\AccessGrants\Services\AccessGrantService;
+use App\Modules\Privacy\ConsentManagement\Models\Consent;
 use App\Shared\Http\Page;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-/**
- * The access the signed-in patient has granted to other people.
- *
- * The registry approves list and read for this module. Creating and revoking
- * a grant stay with the consent module, because their request fields are not
- * settled yet.
- */
 final class AccessGrantController
 {
-    public function __construct(private AccessGrantService $grants) {}
+    public function __construct(private AccessGrantQuery $grants) {}
 
     public function index(Request $request): JsonResponse
     {
-        $filters = $request->validate([
-            'status' => ['sometimes', 'nullable', 'in:requested,denied,active,revoked,expired'],
-        ]);
+        $filters = $request->validate(['patientId' => ['sometimes', 'nullable', 'uuid']]);
 
-        $page = $this->grants->paginate($request->user(), Page::size($request), $filters['status'] ?? null);
-
-        return response()->json([
-            'data' => AccessGrantResource::collection($page->items())->resolve($request),
-            'meta' => ['page' => $page->currentPage(), 'perPage' => $page->perPage(), 'total' => $page->total()],
-            'counts' => $this->grants->counts($request->user()),
-        ]);
+        return Page::response($request, $this->grants->paginate($request->user(), $filters, Page::size($request)), AccessGrantResource::class);
     }
 
     public function show(Request $request, string $id): JsonResponse
     {
-        $grant = $this->grants->find($request->user(), $id);
+        return $this->respond($request, $this->grants->visibleTo($request->user())->findOrFail($id));
+    }
 
-        return response()->json((new AccessGrantResource($grant))->resolve($request));
+    public function store(StoreAccessGrantRequest $request, CreateAccessGrant $create): JsonResponse
+    {
+        return $this->respond($request, $create->handle($request), 201);
+    }
+
+    public function revoke(Request $request, string $id, RevokeAccessGrant $revoke): JsonResponse
+    {
+        $consent = $this->grants->visibleTo($request->user())->findOrFail($id);
+        $revoke->handle($request, $request->user(), $consent);
+
+        return $this->respond($request, $consent);
+    }
+
+    private function respond(Request $request, Consent $consent, int $status = 200): JsonResponse
+    {
+        $consent->load(['recipientUser.professional', 'recipientWorkspace', 'scopes']);
+
+        return response()->json((new AccessGrantResource($consent))->resolve($request), $status);
     }
 }

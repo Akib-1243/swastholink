@@ -1,0 +1,21 @@
+{
+  "domain": "Finance",
+  "module": "Compensation",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateCompensationEntry.php",
+    "Controllers/CompensationEntryController.php",
+    "Models/CompensationEntry.php",
+    "Policies/CompensationEntryPolicy.php",
+    "Queries/CompensationEntryQuery.php",
+    "Requests/StoreCompensationEntryRequest.php",
+    "Resources/CompensationEntryResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

@@ -4,55 +4,66 @@ declare(strict_types=1);
 
 namespace App\Modules\PersonalHealth\HealthMonitoring\Models;
 
-use App\Modules\PersonalHealth\HealthMonitoring\Enums\MeasurementMetric;
-use App\Modules\PersonalHealth\HealthMonitoring\Enums\TargetDirection;
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use App\Modules\CareDelivery\CareEpisodes\Models\CareRecord;
+use App\Modules\PersonalHealth\HealthMonitoring\Enums\MonitoringPlanStatus;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
 /**
- * @property string $id
+ * A clinician asks the patient to measure something at home, for example blood pressure every morning.
+ *
  * @property string $patient_id
- * @property string $name
- * @property MeasurementMetric $metric_type
- * @property string|null $unit
- * @property float|null $target_value
- * @property TargetDirection $target_direction
- * @property int $frequency_days
- * @property \Illuminate\Support\Carbon $started_at
- * @property \Illuminate\Support\Carbon|null $ended_at
- * @property string|null $notes
- * @property int $version
+ * @property string $workspace_id
+ * @property string $metric_code
+ * @property string $frequency_text
+ * @property string|null $target_low
+ * @property string|null $target_high
+ * @property string $unit_code
+ * @property Carbon $starts_on
+ * @property Carbon|null $ends_on
+ * @property string|null $ordered_by
+ * @property MonitoringPlanStatus $status
  */
-final class HealthMonitoringPlan extends Model
+final class HealthMonitoringPlan extends CareRecord
 {
-    use HasUuids;
+    /** The only metric with two numbers. */
+    public const string BLOOD_PRESSURE = 'blood_pressure';
 
-    protected $fillable = ['patient_id', 'name', 'metric_type', 'unit', 'target_value',
-        'target_direction', 'frequency_days', 'started_at', 'ended_at', 'notes'];
+    protected $fillable = ['patient_id', 'workspace_id', 'metric_code', 'frequency_text', 'target_low', 'target_high', 'unit_code', 'starts_on', 'ends_on', 'ordered_by', 'status'];
 
-    protected $table = 'health_monitoring_plans';
+    protected $attributes = ['status' => 'active', 'version' => 1];
 
-    protected $attributes = ['version' => 1];
-
-    protected $casts = [
-        'metric_type' => MeasurementMetric::class,
-        'target_direction' => TargetDirection::class,
-        'target_value' => 'float',
-        'frequency_days' => 'integer',
-        'started_at' => 'immutable_datetime',
-        'ended_at' => 'immutable_datetime',
-        'version' => 'integer',
-    ];
-
-    public function patient(): BelongsTo
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
     {
-        return $this->belongsTo(\App\Modules\HealthcareNetwork\Patients\Models\Patient::class, 'patient_id');
+        return ['starts_on' => 'date:Y-m-d', 'ends_on' => 'date:Y-m-d', 'status' => MonitoringPlanStatus::class];
     }
 
+    /**
+     * @return HasMany<HealthMeasurement, $this>
+     */
     public function measurements(): HasMany
     {
-        return $this->hasMany(HealthMeasurement::class, 'health_monitoring_plan_id');
+        return $this->hasMany(HealthMeasurement::class, 'plan_id');
+    }
+
+    /** Days follow Dhaka. */
+    public function covers(Carbon $moment): bool
+    {
+        $day = $moment->copy()->setTimezone('Asia/Dhaka')->toDateString();
+
+        return $day >= $this->starts_on->toDateString() && ($this->ends_on === null || $day <= $this->ends_on->toDateString());
+    }
+
+    public function patientId(): string
+    {
+        return $this->patient_id;
+    }
+
+    public function workspaceId(): string
+    {
+        return $this->workspace_id;
     }
 }

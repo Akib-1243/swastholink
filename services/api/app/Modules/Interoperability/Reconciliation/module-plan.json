@@ -1,0 +1,19 @@
+{
+  "domain": "Interoperability",
+  "module": "Reconciliation",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Controllers/ExchangeReconciliationController.php",
+    "Models/ExchangeReconciliation.php",
+    "Policies/ExchangeReconciliationPolicy.php",
+    "Queries/ExchangeReconciliationQuery.php",
+    "Resources/ExchangeReconciliationResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

@@ -1,15 +1,26 @@
 {
   "domain": "Privacy",
   "module": "DataRetention",
-  "publicApiStatus": "served",
+  "publicApiStatus": "partial",
   "existingPhpFiles": [
+    "Actions/ReviewRetentionRule.php",
     "Controllers/DataRetentionController.php",
+    "Controllers/RetentionRuleController.php",
+    "Enums/RetentionStatus.php",
     "Models/LegalHold.php",
     "Models/RetentionRule.php",
+    "Policies/RetentionRulePolicy.php",
+    "Queries/RetentionRuleQuery.php",
+    "Requests/ReviewRetentionRuleRequest.php",
     "Resources/DataRetentionResource.php",
+    "Resources/RetentionRuleResource.php",
     "Services/DataRetentionService.php"
   ],
-  "requiredBeforeActivation": [],
-  "servedRouteCount": 2,
-  "notes": "List and read are served. The registry review action names no reviewer role, so it stays unimplemented."
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
 }

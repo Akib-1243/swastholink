@@ -1,0 +1,21 @@
+{
+  "domain": "HealthcareOperations",
+  "module": "EmergencyManagement",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateEmergencyVisit.php",
+    "Controllers/EmergencyVisitController.php",
+    "Models/EmergencyVisit.php",
+    "Policies/EmergencyVisitPolicy.php",
+    "Queries/EmergencyVisitQuery.php",
+    "Requests/StoreEmergencyVisitRequest.php",
+    "Resources/EmergencyVisitResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

@@ -1,22 +1,20 @@
 import "server-only"
-import type { Consultation } from "@swastholink/contracts"
+import { ApiError } from "@swastholink/api-client"
+import { isValidIdentifier } from "@swastholink/contracts"
 import { createServerApiClient } from "@/lib/api/server"
+import { getOwnPatientId } from "@/lib/clinical/patient-context"
 
-export type ConsultationResult =
-  | { readonly status: "ok"; readonly result: Consultation }
-  | { readonly status: "error" }
+export async function getConsultation(id: string) {
+  if (!isValidIdentifier(id)) return null
+  const patientId = await getOwnPatientId()
+  if (!patientId) return null
 
-/** One consultation. The backend refuses one that is not the caller's. */
-export async function getConsultation(
-  consultationId: string
-): Promise<ConsultationResult> {
+  const client = await createServerApiClient()
   try {
-    const client = await createServerApiClient()
-    const result = await client.careDelivery.consultations.getById<Consultation>(
-      consultationId
-    )
-    return { status: "ok", result }
-  } catch {
-    return { status: "error" }
+    const result = await client.careDelivery.consultations.getById(id)
+    return result.patientId === patientId ? result : null
+  } catch (error) {
+    if (error instanceof ApiError && [403, 404].includes(error.status)) return null
+    throw error
   }
 }

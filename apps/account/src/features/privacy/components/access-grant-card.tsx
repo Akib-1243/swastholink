@@ -1,4 +1,4 @@
-import type { PrivacyAccessGrant } from "@swastholink/contracts"
+import type { PatientAccessGrant } from "@swastholink/contracts"
 import { Badge } from "@swastholink/ui/components/badge"
 import {
   Card,
@@ -9,8 +9,8 @@ import {
 } from "@swastholink/ui/components/card"
 
 /** One access the patient granted to another party. */
-export function AccessGrantCard({ grant }: { readonly grant: PrivacyAccessGrant }) {
-  const recipient = grant.recipient.name ?? grant.recipient.workspaceId ?? grant.recipient.professionalId ?? "Unknown recipient"
+export function AccessGrantCard({ grant }: { readonly grant: PatientAccessGrant }) {
+  const recipient = grant.recipient.name ?? grant.recipient.id ?? "Unknown recipient"
 
   return (
     <Card>

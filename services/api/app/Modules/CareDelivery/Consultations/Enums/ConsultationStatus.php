@@ -4,20 +4,16 @@ declare(strict_types=1);
 
 namespace App\Modules\CareDelivery\Consultations\Enums;
 
-enum ConsultationStatus: string
+use App\Modules\CareDelivery\CareEpisodes\Enums\CareStatus;
+
+enum ConsultationStatus: string implements CareStatus
 {
-    case Scheduled = 'scheduled';
     case InProgress = 'in_progress';
     case Completed = 'completed';
     case Cancelled = 'cancelled';
 
-    public function label(): string
+    public function canBecome(CareStatus $next): bool
     {
-        return match ($this) {
-            self::Scheduled => 'Scheduled',
-            self::InProgress => 'In progress',
-            self::Completed => 'Completed',
-            self::Cancelled => 'Cancelled',
-        };
+        return $this === self::InProgress && $next !== self::InProgress;
     }
 }

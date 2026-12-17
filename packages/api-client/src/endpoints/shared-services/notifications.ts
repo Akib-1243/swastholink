@@ -1,43 +1,39 @@
-import {
-  assertIdentifier,
-  clampPageSize,
-  type PagePaginationParams,
+import { assertIdentifier, clampPageSize } from "@swastholink/contracts"
+import type {
+  Notification,
+  NotificationCategory,
+  OffsetPage,
+  PagePaginationParams,
 } from "@swastholink/contracts"
-import type { Transport, TransportRequestOptions } from "../../transport/fetch"
+import type { Transport } from "../../transport/fetch"
 
 const BASE_PATH = "/api/v1/shared-services/notifications"
 
+function path(id: string): string {
+  return `${BASE_PATH}/${encodeURIComponent(assertIdentifier(id))}`
+}
+
 export function createSharedNotificationsEndpoints(transport: Transport) {
   return {
-    /** The notifications of the signed-in account. */
-    list<T = unknown>(
-      params: PagePaginationParams & { readonly unread?: boolean } = {},
-      options: Omit<TransportRequestOptions<T>, "query"> = {}
-    ): Promise<T> {
-      return transport.get<T>(BASE_PATH, {
-        ...options,
+    /** Newest first. The total of `status: "unread"` is the unread count. */
+    list(
+      params: PagePaginationParams & {
+        category?: NotificationCategory
+        status?: "unread" | "read"
+      } = {}
+    ): Promise<OffsetPage<Notification>> {
+      return transport.get<OffsetPage<Notification>>(BASE_PATH, {
         query: { ...params, perPage: clampPageSize(params.perPage) },
       })
     },
 
-    getById<T = unknown>(
-      id: string,
-      options: TransportRequestOptions<T> = {}
-    ): Promise<T> {
-      const safeId = assertIdentifier(id)
-      return transport.get<T>(`${BASE_PATH}/${encodeURIComponent(safeId)}`, options)
+    getById(id: string): Promise<Notification> {
+      return transport.get<Notification>(path(id))
     },
 
-    /** Marks one notification as read. */
-    markRead<T = unknown>(
-      id: string,
-      options: TransportRequestOptions<T> = {}
-    ): Promise<T> {
-      const safeId = assertIdentifier(id)
-      return transport.post<T>(
-        `${BASE_PATH}/${encodeURIComponent(safeId)}/read`,
-        options
-      )
+    /** Safe to repeat. */
+    markRead(id: string): Promise<Notification> {
+      return transport.post<Notification>(`${path(id)}/read`)
     },
   }
 }

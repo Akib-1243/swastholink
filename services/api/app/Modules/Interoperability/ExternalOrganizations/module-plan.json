@@ -1,0 +1,23 @@
+{
+  "domain": "Interoperability",
+  "module": "ExternalOrganizations",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateExternalOrganization.php",
+    "Actions/UpdateExternalOrganization.php",
+    "Controllers/ExternalOrganizationController.php",
+    "Models/ExternalOrganization.php",
+    "Policies/ExternalOrganizationPolicy.php",
+    "Queries/ExternalOrganizationQuery.php",
+    "Requests/StoreExternalOrganizationRequest.php",
+    "Requests/UpdateExternalOrganizationRequest.php",
+    "Resources/ExternalOrganizationResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

@@ -9,6 +9,6 @@ export function createClinicalImmunizationsEndpoints(transport: Transport) {
     ImmunizationContent,
     ImmunizationContent,
     ImmunizationContent,
-    Record<never, never>
+    { encounterId?: string }
   >(transport, BASE_PATH)
 }

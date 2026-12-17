@@ -153,7 +153,6 @@ test("native candidate has fixed app mounts and no legacy deployment files", asy
     "gateway.ts",
     "wrangler.jsonc",
     "Caddyfile",
-    "compose.yaml",
     "compose.dev.yaml",
     ".dev.vars.example",
   ]) {
@@ -178,6 +177,20 @@ test("native candidate has fixed app mounts and no legacy deployment files", asy
   }
   assert.equal(existsSync(new URL("services/api/Dockerfile", root)), true)
   assert.equal(existsSync(new URL("services/ai/Dockerfile", root)), true)
+  assert.equal(existsSync(new URL("compose.yaml", root)), true)
+  const rootCompose = read("compose.yaml")
+  assert.match(rootCompose, /dockerfile:\s*services\/api\/Dockerfile/)
+  assert.match(rootCompose, /dockerfile:\s*services\/ai\/Dockerfile/)
+  assert.doesNotMatch(rootCompose, /\bapps\//)
+  const portLines = [
+    ...rootCompose.matchAll(/^\s*-\s*["']?([^"'\r\n]+)["']?/gm),
+  ].map((m) => m[1])
+  assert.ok(portLines.length >= 4)
+  for (const mapping of portLines) {
+    if (/^\d|^0\.0\.0\.0:|^127\.0\.0\.1:/.test(mapping)) {
+      assert.match(mapping, /^127\.0\.0\.1:\d+:\d+$/)
+    }
+  }
   const manifest = JSON.parse(read("package.json"))
   assert.ok(!Object.hasOwn(manifest.devDependencies, "wrangler"))
   assert.ok(

@@ -11,7 +11,7 @@ import { cn } from "@swastholink/ui/lib/utils"
 import Link from "next/link"
 import { routes } from "@/config/routes"
 import { getMonitoringPlan } from "../api/get-monitoring"
-import { measurementTime } from "../utils/monitoring-display"
+import { measurementDate, monitoringMetricLabel, monitoringTargetRange } from "../utils/monitoring-display"
 import { MeasurementCard } from "./measurement-card"
 
 export async function MonitoringPlanDetail({ id }: { readonly id: string }) {
@@ -38,26 +38,21 @@ export async function MonitoringPlanDetail({ id }: { readonly id: string }) {
     )
   }
 
-  const { plan, measurements } = outcome.result
+  const { measurements, ...plan } = outcome.result
 
   return (
     <div className="space-y-6">
       <div className="space-y-2">
         <div className="flex flex-wrap items-center gap-2">
-          <h2 className="break-words text-xl font-semibold">{plan.name}</h2>
-          <Badge variant="secondary">{plan.metricLabel}</Badge>
+          <h2 className="break-words text-xl font-semibold">{monitoringMetricLabel(plan.metricCode)}</h2>
+          <Badge variant="secondary">{plan.frequencyText}</Badge>
         </div>
         <p className="text-sm text-muted-foreground">
-          {plan.targetValue === null
-            ? "No target set."
-            : `Target ${plan.targetValue} ${plan.unit} ${plan.targetLabel}.`}
+          {monitoringTargetRange(plan.targetLow, plan.targetHigh, plan.unitCode)}
         </p>
         <p className="text-sm text-muted-foreground">
-          Started {measurementTime(plan.startedAt)}
+          Started {measurementDate(plan.startsOn)}
         </p>
-        {plan.notes ? (
-          <p className="text-sm text-muted-foreground">{plan.notes}</p>
-        ) : null}
       </div>
 
       <section aria-labelledby="readings-heading" className="space-y-3">
@@ -76,8 +71,6 @@ export async function MonitoringPlanDetail({ id }: { readonly id: string }) {
               <li key={measurement.id}>
                 <MeasurementCard
                   measurement={measurement}
-                  target={plan.targetValue}
-                  targetDirection={plan.targetDirection}
                 />
               </li>
             ))}

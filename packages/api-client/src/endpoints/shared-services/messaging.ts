@@ -1,65 +1,55 @@
-import {
-  assertIdentifier,
-  clampPageSize,
-  type PagePaginationParams,
+import { clampPageSize } from "@swastholink/contracts"
+import type {
+  Message,
+  MessageThread,
+  OffsetPage,
+  PagePaginationParams,
+  StartMessageThreadRequest,
 } from "@swastholink/contracts"
-import type { Transport, TransportRequestOptions } from "../../transport/fetch"
+import type { Transport } from "../../transport/fetch"
+import { createResourceReader, resourcePath } from "../resource"
 
-const MESSAGING_PATH = "/api/v1/shared-services/messaging"
+const BASE_PATH = "/api/v1/shared-services/messaging"
+
+type ThreadFilters = {
+  workspaceId?: string
+  patientId?: string
+  status?: string
+}
 
 export function createSharedMessagingEndpoints(transport: Transport) {
+  const step = (id: string, name: string, version: number) =>
+    transport.post<MessageThread>(`${resourcePath(BASE_PATH, id)}/${name}`, {
+      body: { version },
+    })
+
   return {
-    /** The threads the signed-in account takes part in. */
-    listThreads<T = unknown>(
-      params: PagePaginationParams = {},
-      options: Omit<TransportRequestOptions<T>, "query"> = {}
-    ): Promise<T> {
-      return transport.get<T>(MESSAGING_PATH, {
-        ...options,
-        query: { ...params, perPage: clampPageSize(params.perPage) },
-      })
+    ...createResourceReader<MessageThread, ThreadFilters>(transport, BASE_PATH),
+
+    start(body: StartMessageThreadRequest): Promise<MessageThread> {
+      return transport.post<MessageThread>(BASE_PATH, { body })
     },
 
-    /** One thread with the people on it and the messages sent. */
-    getThread<T = unknown>(
+    /** Newest first. The first page marks the conversation as read. */
+    listMessages(
       id: string,
-      options: TransportRequestOptions<T> = {}
-    ): Promise<T> {
-      const safeId = assertIdentifier(id)
-      return transport.get<T>(
-        `${MESSAGING_PATH}/${encodeURIComponent(safeId)}`,
-        options
+      params: PagePaginationParams = {}
+    ): Promise<OffsetPage<Message>> {
+      return transport.get<OffsetPage<Message>>(
+        `${resourcePath(BASE_PATH, id)}/messages`,
+        { query: { ...params, perPage: clampPageSize(params.perPage) } }
       )
     },
 
-    /** Starts a new thread with the first message in it. */
-    createThread<
-      TResponse = unknown,
-      TInput = Readonly<Record<string, unknown>>,
-    >(
-      payload: TInput,
-      options: Omit<TransportRequestOptions<TResponse>, "body"> = {}
-    ): Promise<TResponse> {
-      return transport.post<TResponse>(MESSAGING_PATH, {
-        ...options,
-        body: payload,
-      })
-    },
-
-    /** Adds a message to a thread the account takes part in. */
-    reply<
-      TResponse = unknown,
-      TInput = Readonly<Record<string, unknown>>,
-    >(
-      id: string,
-      payload: TInput,
-      options: Omit<TransportRequestOptions<TResponse>, "body"> = {}
-    ): Promise<TResponse> {
-      const safeId = assertIdentifier(id)
-      return transport.post<TResponse>(
-        `${MESSAGING_PATH}/${encodeURIComponent(safeId)}/reply`,
-        { ...options, body: payload }
+    send(id: string, body: string): Promise<Message> {
+      return transport.post<Message>(
+        `${resourcePath(BASE_PATH, id)}/messages`,
+        { body: { body } }
       )
     },
+
+    close: (id: string, version: number) => step(id, "close", version),
+    /** A professional leaves while another stays. */
+    leave: (id: string, version: number) => step(id, "leave", version),
   }
 }

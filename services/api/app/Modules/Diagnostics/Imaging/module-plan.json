@@ -1,0 +1,24 @@
+{
+  "domain": "Diagnostics",
+  "module": "Imaging",
+  "publicApiStatus": "served",
+  "existingPhpFiles": [
+    "Actions/CreateImagingStudy.php",
+    "Controllers/ImagingStudyController.php",
+    "Enums/ImagingModality.php",
+    "Enums/ImagingStudyStatus.php",
+    "Models/ImagingStudy.php",
+    "Policies/ImagingStudyPolicy.php",
+    "Queries/ImagingStudyQuery.php",
+    "Requests/MakeStudyAvailableRequest.php",
+    "Requests/StoreImagingStudyRequest.php",
+    "Resources/ImagingStudyResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

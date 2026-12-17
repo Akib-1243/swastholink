@@ -1,0 +1,22 @@
+{
+  "domain": "CareDelivery",
+  "module": "CareTransitions",
+  "publicApiStatus": "served",
+  "existingPhpFiles": [
+    "Actions/CreateCareTransition.php",
+    "Controllers/CareTransitionController.php",
+    "Enums/CareTransitionStatus.php",
+    "Models/CareTransition.php",
+    "Policies/CareTransitionPolicy.php",
+    "Queries/CareTransitionQuery.php",
+    "Requests/StoreCareTransitionRequest.php",
+    "Resources/CareTransitionResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

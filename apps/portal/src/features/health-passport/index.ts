@@ -7,3 +7,4 @@ export {
   formatPassportDate,
   passportSections,
 } from "./utils/passport-display"
+export { HealthPassportContent } from "./components/health-passport-content"

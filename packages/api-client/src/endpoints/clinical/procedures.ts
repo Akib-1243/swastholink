@@ -9,6 +9,6 @@ export function createClinicalProceduresEndpoints(transport: Transport) {
     ProcedureContent,
     ProcedureContent,
     ProcedureContent,
-    Record<never, never>
+    { encounterId?: string }
   >(transport, BASE_PATH)
 }

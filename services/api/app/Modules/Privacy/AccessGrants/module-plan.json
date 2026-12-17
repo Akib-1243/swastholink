@@ -3,11 +3,17 @@
   "module": "AccessGrants",
   "publicApiStatus": "served",
   "existingPhpFiles": [
+    "Actions/CreateAccessGrant.php",
+    "Actions/RevokeAccessGrant.php",
     "Controllers/AccessGrantController.php",
+    "Policies/AccessGrantPolicy.php",
+    "Queries/AccessGrantQuery.php",
+    "Requests/RevokeAccessGrantRequest.php",
+    "Requests/StoreAccessGrantRequest.php",
     "Resources/AccessGrantResource.php",
     "Services/AccessGrantService.php"
   ],
   "requiredBeforeActivation": [],
-  "servedRouteCount": 2,
+  "servedRouteCount": 4,
   "notes": "Read-only projection over consent_grants, consent_scopes and consent_events, as the registry lists. Create and revoke stay with ConsentManagement because their request fields are not settled."
 }

@@ -21,9 +21,7 @@ export async function getSupportTickets(params: {
 }): Promise<SupportTicketsResult> {
   try {
     const client = await createServerApiClient()
-    const result = await client.sharedServices.support.listTickets<
-      OffsetPage<SupportTicket>
-    >({
+    const result = await client.sharedServices.support.list({
       page: params.page,
       perPage: SUPPORT_TICKETS_PER_PAGE,
     })
@@ -39,10 +37,8 @@ export async function getSupportTicket(
 ): Promise<SupportTicketResult> {
   try {
     const client = await createServerApiClient()
-    const result = await client.sharedServices.support.getTicket<
-      SupportTicketDetails
-    >(id)
-    return { status: "ok", result }
+    const { messages, ...ticket } = await client.sharedServices.support.getById(id)
+    return { status: "ok", result: { ticket, messages } }
   } catch {
     return { status: "error" }
   }

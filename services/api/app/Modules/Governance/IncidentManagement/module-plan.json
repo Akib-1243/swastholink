@@ -1,0 +1,21 @@
+{
+  "domain": "Governance",
+  "module": "IncidentManagement",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateIncident.php",
+    "Controllers/IncidentController.php",
+    "Models/Incident.php",
+    "Policies/IncidentPolicy.php",
+    "Queries/IncidentQuery.php",
+    "Requests/StoreIncidentRequest.php",
+    "Resources/IncidentResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

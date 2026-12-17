@@ -20,8 +20,9 @@ final class CarePlanResource extends ClinicalEntryResource
         return [
             'title' => $plan->title,
             'goalText' => $plan->goal_text,
-            'startsOn' => $plan->starts_on?->format('Y-m-d'),
-            'endsOn' => $plan->ends_on?->format('Y-m-d'),
+            'startsOn' => $plan->starts_on->toDateString(),
+            'endsOn' => $plan->ends_on?->toDateString(),
+            'status' => $plan->status->value,
         ];
     }
 }

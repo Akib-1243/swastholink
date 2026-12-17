@@ -77,15 +77,15 @@ export function NewSupportTicketForm() {
           <NativeSelect
             id="support-category"
             name="category"
-            defaultValue="general"
+            defaultValue="account"
             className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
             aria-invalid={Boolean(fieldErrors.category)}
           >
-            <NativeSelectOption value="general">General question</NativeSelectOption>
+            <NativeSelectOption value="account">Account</NativeSelectOption>
             <NativeSelectOption value="billing">Billing</NativeSelectOption>
             <NativeSelectOption value="technical">Technical problem</NativeSelectOption>
-            <NativeSelectOption value="clinical">Clinical question</NativeSelectOption>
-            <NativeSelectOption value="complaint">Complaint</NativeSelectOption>
+            <NativeSelectOption value="privacy">Privacy</NativeSelectOption>
+            <NativeSelectOption value="other">Other</NativeSelectOption>
           </NativeSelect>
           {fieldErrors.category && <p role="alert">{fieldErrors.category}</p>}
         </div>

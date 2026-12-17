@@ -29,6 +29,12 @@ const kindLabels = {
   observation: "Observation",
   diagnostic_report: "Diagnostic report",
   prescription: "Prescription",
+  referral: "Referral",
+  medication_reconciliation: "Medicine review",
+  condition: "Condition",
+  procedure: "Procedure",
+  immunization: "Immunization",
+  care_plan: "Care plan",
 } as const
 
 function entryTitle(entry: HealthRecord): string {

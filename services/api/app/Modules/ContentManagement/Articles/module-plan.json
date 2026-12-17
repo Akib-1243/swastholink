@@ -1,0 +1,24 @@
+{
+  "domain": "ContentManagement",
+  "module": "Articles",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateArticle.php",
+    "Actions/PublishArticle.php",
+    "Actions/UpdateArticle.php",
+    "Controllers/ArticleController.php",
+    "Models/Article.php",
+    "Policies/ArticlePolicy.php",
+    "Queries/ArticleQuery.php",
+    "Requests/StoreArticleRequest.php",
+    "Requests/UpdateArticleRequest.php",
+    "Resources/ArticleResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

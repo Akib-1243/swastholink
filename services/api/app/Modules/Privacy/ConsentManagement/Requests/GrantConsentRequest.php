@@ -20,7 +20,7 @@ use Illuminate\Validation\Rule;
  *
  * @phpstan-type ConsentInput array{purpose: string, valid_from: \Illuminate\Support\Carbon, valid_until: \Illuminate\Support\Carbon}
  */
-final class GrantConsentRequest extends FormRequest
+class GrantConsentRequest extends FormRequest
 {
     private ?bool $fromPatient = null;
 

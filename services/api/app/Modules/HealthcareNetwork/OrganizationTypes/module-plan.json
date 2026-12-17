@@ -1,0 +1,23 @@
+{
+  "domain": "HealthcareNetwork",
+  "module": "OrganizationTypes",
+  "publicApiStatus": "served",
+  "existingPhpFiles": [
+    "Actions/CreateOrganizationType.php",
+    "Actions/UpdateOrganizationType.php",
+    "Controllers/OrganizationTypeController.php",
+    "Models/OrganizationType.php",
+    "Policies/OrganizationTypePolicy.php",
+    "Queries/OrganizationTypeQuery.php",
+    "Requests/StoreOrganizationTypeRequest.php",
+    "Requests/UpdateOrganizationTypeRequest.php",
+    "Resources/OrganizationTypeResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

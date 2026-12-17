@@ -1,5 +1,5 @@
 import "server-only"
-import type { MessageThread, MessageThreadDetails, OffsetPage } from "@swastholink/contracts"
+import type { Message, MessageThread, OffsetPage } from "@swastholink/contracts"
 import { createServerApiClient } from "@/lib/api/server"
 import { MESSAGE_THREADS_PER_PAGE } from "../utils/messaging-display"
 
@@ -8,7 +8,7 @@ export type MessageThreadsResult =
   | { readonly status: "error" }
 
 export type MessageThreadResult =
-  | { readonly status: "ok"; readonly result: MessageThreadDetails }
+  | { readonly status: "ok"; readonly result: { readonly thread: MessageThread; readonly messages: readonly Message[] } }
   | { readonly status: "error" }
 
 /** The threads the signed-in account takes part in. */
@@ -17,9 +17,7 @@ export async function getMessageThreads(params: {
 }): Promise<MessageThreadsResult> {
   try {
     const client = await createServerApiClient()
-    const result = await client.sharedServices.messaging.listThreads<
-      OffsetPage<MessageThread>
-    >({
+    const result = await client.sharedServices.messaging.list({
       page: params.page,
       perPage: MESSAGE_THREADS_PER_PAGE,
     })
@@ -35,10 +33,9 @@ export async function getMessageThread(
 ): Promise<MessageThreadResult> {
   try {
     const client = await createServerApiClient()
-    const result = await client.sharedServices.messaging.getThread<
-      MessageThreadDetails
-    >(id)
-    return { status: "ok", result }
+    const thread = await client.sharedServices.messaging.getById(id)
+    const { data: messages } = await client.sharedServices.messaging.listMessages(id)
+    return { status: "ok", result: { thread, messages: [...messages].reverse() } }
   } catch {
     return { status: "error" }
   }

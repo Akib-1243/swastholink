@@ -1,38 +1,27 @@
+import { buttonVariants } from "@swastholink/ui/components/button"
 import { Container } from "@swastholink/ui/components/container"
 import { PageHeader } from "@swastholink/ui/components/page-header"
-import { Skeleton } from "@swastholink/ui/components/skeleton"
 import type { Metadata } from "next"
-import { Suspense } from "react"
+import Link from "next/link"
 import { routes } from "@/config/routes"
-import { ConsultationDetail } from "@/features/consultations"
+import { ConsultationDetails } from "@/features/consultations"
 import { requireAuth } from "@/lib/auth/require-auth"
 
-export const metadata: Metadata = { title: "Consultation" }
+export const metadata: Metadata = { title: "Consultation details" }
 
-interface Props {
+export default async function ConsultationDetailsPage({
+  params,
+}: {
   readonly params: Promise<{ consultationId: string }>
-}
-
-export default async function ConsultationDetailPage({ params }: Props) {
+}) {
   const { consultationId } = await params
   await requireAuth(routes.consultations.detail(consultationId))
 
   return (
     <Container size="lg" padding="none" className="space-y-6">
-      <PageHeader
-        title="Consultation"
-        description="What happened during this visit."
-      />
-      <Suspense
-        key={consultationId}
-        fallback={
-          <div role="status" aria-label="Loading" className="space-y-3">
-            <Skeleton aria-hidden="true" className="h-32 w-full rounded-xl" />
-          </div>
-        }
-      >
-        <ConsultationDetail consultationId={consultationId} />
-      </Suspense>
+      <PageHeader title="Consultation details" />
+      <Link className={buttonVariants({ variant: "outline", size: "sm" })} href={routes.consultations.index}>All consultations</Link>
+      <ConsultationDetails id={consultationId} />
     </Container>
   )
 }

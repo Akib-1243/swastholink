@@ -1,6 +1,6 @@
 import type {
   DataSubjectRequest,
-  DataSubjectRequestType,
+  DataRequestType,
   PrivacyPreference,
   PrivacyPreferenceKey,
 } from "@swastholink/contracts"
@@ -14,11 +14,11 @@ import { apiClient } from "@/lib/api/client"
 export async function updatePrivacyPreference(
   id: string,
   enabled: boolean,
-  expectedVersion?: number
+  version: number
 ): Promise<PrivacyPreference> {
   return apiClient.privacy.preferences.update(id, {
     enabled,
-    ...(expectedVersion === undefined ? {} : { expectedVersion }),
+    version,
   })
 }
 
@@ -32,9 +32,13 @@ export async function createPrivacyPreference(body: {
 
 /** Raises one request about the signed-in account's own data. */
 export async function createDataSubjectRequest(body: {
-  requestType: DataSubjectRequestType
+  requestType: DataRequestType
   patientId?: string | null
   note?: string | null
 }): Promise<DataSubjectRequest> {
-  return apiClient.privacy.dataSubjectRequests.create(body)
+  return apiClient.privacy.dataRequests.create({
+    requestType: body.requestType,
+    patientId: body.patientId,
+    details: body.note,
+  })
 }

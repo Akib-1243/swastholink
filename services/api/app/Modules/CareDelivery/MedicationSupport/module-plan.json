@@ -1,0 +1,22 @@
+{
+  "domain": "CareDelivery",
+  "module": "MedicationSupport",
+  "publicApiStatus": "served",
+  "existingPhpFiles": [
+    "Actions/CreateMedicationSupportTask.php",
+    "Controllers/MedicationSupportTaskController.php",
+    "Enums/MedicationSupportStatus.php",
+    "Models/MedicationSupportTask.php",
+    "Policies/MedicationSupportTaskPolicy.php",
+    "Queries/MedicationSupportTaskQuery.php",
+    "Requests/StoreMedicationSupportTaskRequest.php",
+    "Resources/MedicationSupportTaskResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

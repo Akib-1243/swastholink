@@ -1,0 +1,23 @@
+{
+  "domain": "PersonalHealth",
+  "module": "PreventiveHealth",
+  "publicApiStatus": "served",
+  "existingPhpFiles": [
+    "Actions/CreatePreventiveHealthPlan.php",
+    "Controllers/PreventiveHealthPlanController.php",
+    "Enums/PreventivePlanStatus.php",
+    "Models/PreventiveHealthPlan.php",
+    "Policies/PreventiveHealthPlanPolicy.php",
+    "Queries/PreventiveHealthPlanQuery.php",
+    "Requests/CompletePreventiveHealthPlanRequest.php",
+    "Requests/StorePreventiveHealthPlanRequest.php",
+    "Resources/PreventiveHealthPlanResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

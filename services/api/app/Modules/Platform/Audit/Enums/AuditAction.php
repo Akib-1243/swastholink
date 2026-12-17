@@ -105,6 +105,14 @@ enum AuditAction: string
     case ClinicalRecordCreate = 'clinical.record.create';
     case ClinicalRecordAmend = 'clinical.record.amend';
     case ClinicalEncounterComplete = 'clinical.encounter.complete';
+    case ClinicalCarePlanActivate = 'clinical.care_plan.activate';
+    case ClinicalCarePlanHold = 'clinical.care_plan.hold';
+    case ClinicalCarePlanComplete = 'clinical.care_plan.complete';
+    case ClinicalCarePlanCancel = 'clinical.care_plan.cancel';
+    case ClinicalReferralAccept = 'clinical.referral.accept';
+    case ClinicalReferralDecline = 'clinical.referral.decline';
+    case ClinicalReferralComplete = 'clinical.referral.complete';
+    case ClinicalReferralCancel = 'clinical.referral.cancel';
     case HealthPassportGenerate = 'health.passport.generate';
     case AiFeedback = 'ai.feedback.create';
     case AiWorkflow = 'ai.workflow.run';
@@ -138,6 +146,59 @@ enum AuditAction: string
     case PaymentIntentCreate = 'payment_intent.create';
     case MessageThreadCreate = 'message_thread.create';
     case MessageCreate = 'message.create';
+    case AccessReviewCreate = 'access_review.create';
+    case AccessReviewUpdate = 'access_review.update';
+    case WorkspaceSettingCreate = 'workspace_setting.create';
+    case WorkspaceSettingUpdate = 'workspace_setting.update';
+    case ProfessionCreate = 'profession.create';
+    case ProfessionUpdate = 'profession.update';
+    case OrganizationTypeCreate = 'organization_type.create';
+    case OrganizationTypeUpdate = 'organization_type.update';
+    case ProfessionalScopeRequest = 'professional_scope.request';
+    case ProfessionalScopeApprove = 'professional_scope.approve';
+    case ProfessionalScopeRevoke = 'professional_scope.revoke';
+    case AffiliationRequest = 'professional_affiliation.request';
+    case AffiliationUpdate = 'professional_affiliation.update';
+    case AffiliationActivate = 'professional_affiliation.activate';
+    case AffiliationEnd = 'professional_affiliation.end';
+    case ProviderProfileCreate = 'provider_profile.create';
+    case ProviderProfileUpdate = 'provider_profile.update';
+    case PrivacyPreferenceCreate = 'privacy_preference.create';
+    case PrivacyPreferenceChanged = 'privacy_preference.update';
+    case DataSubjectRequestSubmitted = 'data_subject_request.create';
+    case MedicationCreate = 'medication.create';
+    case MedicationUpdate = 'medication.update';
+    case MedicationReconciliationComplete = 'clinical.medication_reconciliation.complete';
+    case CareProgramCreate = 'care_program.create';
+    case CareProgramActivate = 'care_program.activate';
+    case CareProgramClose = 'care_program.close';
+    case ProductCreate = 'product.create';
+    case ProductUpdate = 'product.update';
+    case WarehouseCreate = 'warehouse.create';
+    case WarehouseUpdate = 'warehouse.update';
+    case ProductBatchCreate = 'product_batch.create';
+    case ProductBatchQuarantine = 'product_batch.quarantine';
+    case ProductBatchRelease = 'product_batch.release';
+    case StockMovementCreate = 'stock_movement.create';
+    case StockCountCreate = 'stock_count.create';
+    case StockCountSubmit = 'stock_count.submit';
+    case StockCountApprove = 'stock_count.approve';
+    case StockCountCancel = 'stock_count.cancel';
+    case CommunicationPreferenceUpdate = 'communication_preference.update';
+    case MessageThreadMessage = 'message_thread.message';
+    case MessageThreadClose = 'message_thread.close';
+    case MessageThreadLeave = 'message_thread.leave';
+    case SupportTicketMessage = 'support_ticket.message';
+    case SupportTicketEscalate = 'support_ticket.escalate';
+    case SupportTicketResolve = 'support_ticket.resolve';
+    case SupportTicketClose = 'support_ticket.close';
+    case ContactMessageHandle = 'contact_message.handle';
+    case ClinicalSafetyCaseCreate = 'clinical_safety_case.create';
+    case ClinicalSafetyCaseSubmit = 'clinical_safety_case.submit';
+    case ClinicalSafetyCaseApprove = 'clinical_safety_case.approve';
+    case ClinicalSafetyCaseClose = 'clinical_safety_case.close';
+    case RetentionRuleActivate = 'retention_rule.activate';
+    case RetentionRuleRetire = 'retention_rule.retire';
 
     public function target(): string
     {
@@ -153,7 +214,7 @@ enum AuditAction: string
             self::ConnectionRequest, self::ConnectionAccept, self::ConnectionReject, self::ConnectionEnd => 'patient_connection',
             self::ConsentRequest, self::ConsentGrant, self::ConsentDeny, self::ConsentRevoke => 'consent',
             self::PrivacyPreferenceUpdate => 'privacy_preference',
-            self::DataSubjectRequestCreate => 'data_subject_request',
+            self::DataSubjectRequestCreate, self::DataSubjectRequestSubmitted => 'data_subject_request',
             self::AiFeedback, self::AiWorkflow => 'ai_workflow',
             self::AiReview => 'ai_governance_review',
             self::AiSettings => 'ai_setting',
@@ -162,11 +223,9 @@ enum AuditAction: string
             self::FamilyMemberCreate, self::FamilyMemberRevoke => 'family_member',
             self::PatientDelegateCreate, self::PatientDelegateRevoke => 'patient_delegate',
             self::NotificationRead => 'notification',
-            self::SupportTicketCreate => 'support_ticket',
             self::SupportMessageCreate => 'support_message',
             self::BillingAccountCreate => 'billing_account',
             self::PaymentIntentCreate => 'payment_intent',
-            self::MessageThreadCreate => 'message_thread',
             self::MessageCreate => 'message',
             self::IntegrationSystemCreate, self::IntegrationSystemUpdate, self::IntegrationSystemDisable => 'external_system',
             self::IntegrationConnectionCreate, self::IntegrationConnectionActivate, self::IntegrationConnectionRevoke, self::SynchronizationRetry => 'system_connection',
@@ -182,12 +241,36 @@ enum AuditAction: string
             self::AuthSessionRevoke => 'session',
             self::AuthDeviceRemove => 'device',
             self::CareRead, self::CareWrite => 'care_operation',
-            self::ClinicalRecordAccess, self::ClinicalRecordCreate, self::ClinicalRecordAmend, self::ClinicalEncounterComplete => 'clinical_record',
+            self::ClinicalRecordAccess, self::ClinicalRecordCreate, self::ClinicalRecordAmend, self::ClinicalEncounterComplete,
+            self::ClinicalCarePlanActivate, self::ClinicalCarePlanHold, self::ClinicalCarePlanComplete, self::ClinicalCarePlanCancel,
+            self::ClinicalReferralAccept, self::ClinicalReferralDecline, self::ClinicalReferralComplete, self::ClinicalReferralCancel,
+            self::MedicationReconciliationComplete => 'clinical_record',
             self::DepartmentCreate, self::DepartmentUpdate => 'department',
             self::EmergencyAccessGrant, self::EmergencyAccessEnd => 'emergency_access',
             self::FinanceTransactionRecord => 'financial_transaction',
             self::PermissionGrant, self::PermissionRevoke => 'capability',
             self::TemporaryAccessGrant, self::TemporaryAccessRevoke => 'temporary_access',
+            self::AccessReviewCreate, self::AccessReviewUpdate => 'access_review',
+            self::WorkspaceSettingCreate, self::WorkspaceSettingUpdate => 'workspace_setting',
+            self::ProfessionCreate, self::ProfessionUpdate => 'profession',
+            self::OrganizationTypeCreate, self::OrganizationTypeUpdate => 'organization_type',
+            self::ProfessionalScopeRequest, self::ProfessionalScopeApprove, self::ProfessionalScopeRevoke => 'professional_scope',
+            self::AffiliationRequest, self::AffiliationUpdate, self::AffiliationActivate, self::AffiliationEnd => 'professional_affiliation',
+            self::ProviderProfileCreate, self::ProviderProfileUpdate => 'provider_profile',
+            self::PrivacyPreferenceCreate, self::PrivacyPreferenceChanged => 'privacy_preference',
+            self::MedicationCreate, self::MedicationUpdate => 'medication',
+            self::CareProgramCreate, self::CareProgramActivate, self::CareProgramClose => 'care_program',
+            self::ProductCreate, self::ProductUpdate => 'product',
+            self::WarehouseCreate, self::WarehouseUpdate => 'warehouse',
+            self::ProductBatchCreate, self::ProductBatchQuarantine, self::ProductBatchRelease => 'product_batch',
+            self::StockMovementCreate => 'stock_movement',
+            self::StockCountCreate, self::StockCountSubmit, self::StockCountApprove, self::StockCountCancel => 'stock_count',
+            self::CommunicationPreferenceUpdate => 'communication_preference',
+            self::MessageThreadCreate, self::MessageThreadMessage, self::MessageThreadClose, self::MessageThreadLeave => 'message_thread',
+            self::SupportTicketCreate, self::SupportTicketMessage, self::SupportTicketEscalate, self::SupportTicketResolve, self::SupportTicketClose => 'support_ticket',
+            self::ContactMessageHandle => 'contact_message',
+            self::ClinicalSafetyCaseCreate, self::ClinicalSafetyCaseSubmit, self::ClinicalSafetyCaseApprove, self::ClinicalSafetyCaseClose => 'clinical_safety_case',
+            self::RetentionRuleActivate, self::RetentionRuleRetire => 'retention_rule',
             default => 'user',
         };
     }

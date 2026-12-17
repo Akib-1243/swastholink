@@ -1,3 +1,61 @@
+import type { Consent } from "./patient-access"
+
+export type PrivacyPreferenceKey = "ai_assistance" | "analytics" | "marketing"
+
+/** A missing preference means no. */
+export interface PrivacyPreference {
+  readonly id: string
+  readonly preferenceKey: PrivacyPreferenceKey
+  readonly enabled: boolean
+  readonly updatedAt: string | null
+  readonly version: number
+}
+
+/** A consent that is active today. `id` is the consent id. */
+export interface PatientAccessGrant extends Pick<
+  Consent,
+  | "id"
+  | "recipient"
+  | "purpose"
+  | "status"
+  | "validFrom"
+  | "validUntil"
+  | "scopes"
+> {
+  readonly patientId: string
+}
+
+export type DataRequestType =
+  "access" | "correction" | "portability" | "erasure"
+
+export type DataRequestStatus =
+  "received" | "in_review" | "completed" | "refused"
+
+export interface DataSubjectRequest {
+  readonly id: string
+  readonly patientId: string | null
+  readonly requestType: DataRequestType
+  readonly details: string | null
+  readonly status: DataRequestStatus
+  readonly dueAt: string
+  readonly reasonCode: string | null
+  readonly resolvedAt: string | null
+  readonly createdAt: string | null
+}
+
+export interface RetentionRule {
+  readonly id: string
+  readonly recordKind: string
+  readonly jurisdiction: string
+  readonly policyVersion: string
+  readonly retentionDays: number | null
+  readonly action: "delete" | "anonymise" | "keep"
+  readonly legalBasis: string
+  readonly approvedBy: string | null
+  readonly status: "draft" | "active" | "retired"
+  readonly version: number
+}
+
 /** Where an access grant stands. */
 export const accessGrantStatuses = [
   "requested",
@@ -74,18 +132,6 @@ export const privacyPreferenceKeys = [
   "personalisation",
 ] as const
 
-export type PrivacyPreferenceKey = (typeof privacyPreferenceKeys)[number]
-
-/** One choice a person made about their own data. */
-export interface PrivacyPreference {
-  readonly id: string
-  readonly version: number
-  readonly preferenceKey: PrivacyPreferenceKey
-  readonly enabled: boolean
-  readonly createdAt: string | null
-  readonly updatedAt: string | null
-}
-
 /** What a person asks the platform to do with their data. */
 export const dataSubjectRequestTypes = [
   "access",
@@ -106,18 +152,6 @@ export const dataSubjectRequestStatuses = [
 ] as const
 
 export type DataSubjectRequestStatus = (typeof dataSubjectRequestStatuses)[number]
-
-/** One request a person raised about their own data. */
-export interface DataSubjectRequest {
-  readonly id: string
-  readonly version: number
-  readonly patientId: string | null
-  readonly requestType: DataSubjectRequestType
-  readonly status: DataSubjectRequestStatus
-  readonly note: string | null
-  readonly resolvedAt: string | null
-  readonly createdAt: string | null
-}
 
 /** A reason why data is kept longer than its rule allows. */
 export interface LegalHold {

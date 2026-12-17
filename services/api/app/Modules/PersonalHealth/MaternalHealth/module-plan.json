@@ -1,0 +1,23 @@
+{
+  "domain": "PersonalHealth",
+  "module": "MaternalHealth",
+  "publicApiStatus": "served",
+  "existingPhpFiles": [
+    "Actions/CreateMaternalHealthEpisode.php",
+    "Controllers/MaternalHealthEpisodeController.php",
+    "Enums/MaternalEpisodeStatus.php",
+    "Models/MaternalHealthEpisode.php",
+    "Policies/MaternalHealthEpisodePolicy.php",
+    "Queries/MaternalHealthEpisodeQuery.php",
+    "Requests/EndMaternalHealthEpisodeRequest.php",
+    "Requests/StoreMaternalHealthEpisodeRequest.php",
+    "Resources/MaternalHealthEpisodeResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

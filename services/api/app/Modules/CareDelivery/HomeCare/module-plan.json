@@ -1,0 +1,22 @@
+{
+  "domain": "CareDelivery",
+  "module": "HomeCare",
+  "publicApiStatus": "served",
+  "existingPhpFiles": [
+    "Actions/CreateHomeCarePlan.php",
+    "Controllers/HomeCarePlanController.php",
+    "Enums/HomeCarePlanStatus.php",
+    "Models/HomeCarePlan.php",
+    "Policies/HomeCarePlanPolicy.php",
+    "Queries/HomeCarePlanQuery.php",
+    "Requests/StoreHomeCarePlanRequest.php",
+    "Resources/HomeCarePlanResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import type { DataSubjectRequestType } from "@swastholink/contracts"
+import type { DataRequestType } from "@swastholink/contracts"
 import { createDataSubjectRequest } from "../api/privacy-actions"
 
 /** Raises one request about the signed-in account's own data. */
@@ -8,7 +8,7 @@ export function useCreateDataSubjectRequest() {
 
   return useMutation({
     mutationFn: (body: {
-      requestType: DataSubjectRequestType
+      requestType: DataRequestType
       note?: string | null
     }) => createDataSubjectRequest(body),
     onSuccess: () => {

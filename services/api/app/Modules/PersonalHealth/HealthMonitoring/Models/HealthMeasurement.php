@@ -4,48 +4,50 @@ declare(strict_types=1);
 
 namespace App\Modules\PersonalHealth\HealthMonitoring\Models;
 
-use App\Modules\PersonalHealth\HealthMonitoring\Enums\MeasurementMetric;
+use App\Modules\HealthcareNetwork\Patients\Models\Patient;
+use App\Modules\PersonalHealth\HealthMonitoring\Enums\MeasurementSource;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 /**
+ * One reading taken at home. It is not a clinical observation, and it never changes.
+ *
  * @property string $id
  * @property string $patient_id
- * @property string|null $health_monitoring_plan_id
- * @property MeasurementMetric $metric_type
- * @property string|null $unit
- * @property float $value
- * @property \Illuminate\Support\Carbon $measured_at
- * @property string $source
- * @property string|null $notes
- * @property int $version
+ * @property string $plan_id
+ * @property string $metric_code
+ * @property string $value_numeric
+ * @property string|null $value_second
+ * @property string $unit_code
+ * @property Carbon $measured_at
+ * @property int $recorded_by
+ * @property MeasurementSource $source
+ * @property string|null $device_label
+ * @property-read Patient $patient
  */
 final class HealthMeasurement extends Model
 {
     use HasUuids;
 
-    protected $fillable = ['patient_id', 'health_monitoring_plan_id', 'metric_type', 'unit',
-        'value', 'measured_at', 'source', 'notes'];
+    protected $fillable = ['patient_id', 'plan_id', 'metric_code', 'value_numeric', 'value_second', 'unit_code', 'measured_at', 'recorded_by', 'source', 'device_label'];
 
-    protected $table = 'health_measurements';
+    protected $attributes = ['source' => 'manual'];
 
-    protected $attributes = ['version' => 1];
-
-    protected $casts = [
-        'metric_type' => MeasurementMetric::class,
-        'value' => 'float',
-        'measured_at' => 'immutable_datetime',
-        'version' => 'integer',
-    ];
-
-    public function patient(): BelongsTo
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
     {
-        return $this->belongsTo(\App\Modules\HealthcareNetwork\Patients\Models\Patient::class, 'patient_id');
+        return ['measured_at' => 'datetime', 'source' => MeasurementSource::class];
     }
 
-    public function plan(): BelongsTo
+    /**
+     * @return BelongsTo<Patient, $this>
+     */
+    public function patient(): BelongsTo
     {
-        return $this->belongsTo(HealthMonitoringPlan::class, 'health_monitoring_plan_id');
+        return $this->belongsTo(Patient::class);
     }
 }

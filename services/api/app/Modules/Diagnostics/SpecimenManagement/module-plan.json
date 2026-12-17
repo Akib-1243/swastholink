@@ -1,0 +1,24 @@
+{
+  "domain": "Diagnostics",
+  "module": "SpecimenManagement",
+  "publicApiStatus": "served",
+  "existingPhpFiles": [
+    "Actions/CreateSpecimen.php",
+    "Controllers/SpecimenController.php",
+    "Enums/SpecimenStatus.php",
+    "Models/Specimen.php",
+    "Policies/SpecimenPolicy.php",
+    "Queries/SpecimenQuery.php",
+    "Requests/CollectSpecimenRequest.php",
+    "Requests/RejectSpecimenRequest.php",
+    "Requests/StoreSpecimenRequest.php",
+    "Resources/SpecimenResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

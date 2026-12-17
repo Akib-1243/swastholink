@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Platform\Memberships\Models;
 
 use App\Modules\Platform\Identity\Models\User;
+use App\Modules\Platform\Memberships\Enums\InvitationStatus;
 use App\Modules\Platform\Workspaces\Models\Workspace;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -45,6 +46,17 @@ class OrganizationInvitation extends Model
     public function scopePending(Builder $query): void
     {
         $query->whereNull('accepted_at')->whereNull('revoked_at');
+    }
+
+    /** Derived, because the daily cleanup closes an expired invitation by setting `revoked_at`. */
+    public function status(): InvitationStatus
+    {
+        return match (true) {
+            $this->accepted_at !== null => InvitationStatus::Accepted,
+            $this->revoked_at !== null && $this->revoked_at->lt($this->expires_at) => InvitationStatus::Revoked,
+            ! $this->expires_at->isFuture() => InvitationStatus::Expired,
+            default => InvitationStatus::Open,
+        };
     }
 
     /**

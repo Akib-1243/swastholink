@@ -1,0 +1,21 @@
+{
+  "domain": "Governance",
+  "module": "RiskManagement",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateRiskRegister.php",
+    "Controllers/RiskRegisterController.php",
+    "Models/RiskRegister.php",
+    "Policies/RiskRegisterPolicy.php",
+    "Queries/RiskRegisterQuery.php",
+    "Requests/StoreRiskRegisterRequest.php",
+    "Resources/RiskRegisterResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

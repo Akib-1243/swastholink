@@ -8,9 +8,6 @@ use App\Modules\SharedServices\Messaging\Models\Message;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-/**
- * @mixin Message
- */
 final class MessageResource extends JsonResource
 {
     /**
@@ -23,17 +20,20 @@ final class MessageResource extends JsonResource
 
         return [
             'id' => $message->id,
-            'version' => $message->version,
-            'threadId' => $message->message_thread_id,
-            'senderUserId' => $message->sender_user_id,
-            'body' => $message->body,
-            'sentAt' => $message->sent_at?->toIso8601ZuluString(),
-            'attachments' => $message->attachments->map(fn ($attachment): array => [
-                'id' => $attachment->id,
-                'fileName' => $attachment->file_name,
-                'mediaType' => $attachment->media_type,
-                'sizeBytes' => $attachment->size_bytes,
-            ])->values()->all(),
+            'threadId' => $message->thread_id,
+            'body' => $message->body_encrypted,
+            'sentAt' => $message->sent_at->toIso8601ZuluString(),
+            'sentByMe' => $message->sender_id === $request->user()?->getAuthIdentifier(),
+            'senderName' => $this->name($message),
         ];
+    }
+
+    /** The controller gives every message the conversation with its people. */
+    private function name(Message $message): ?string
+    {
+        $thread = $message->thread;
+        $sender = $thread->participants->firstWhere('user_id', $message->sender_id);
+
+        return $thread->patient->user_id === $message->sender_id ? $thread->patient->display_name : $sender?->user->professional?->public_name;
     }
 }

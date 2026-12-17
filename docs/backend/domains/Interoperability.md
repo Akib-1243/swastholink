@@ -116,9 +116,10 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 Implementation boundary: `services/api/app/Modules/Interoperability/Reconciliation`.
 Owned table definitions: exchange_reconciliations (SL-DB-187)
 
-| Operation ID | Method/path                                        | Purpose             |
-| ------------ | -------------------------------------------------- | ------------------- |
-| SL-API-573   | `GET /api/v1/interoperability/reconciliation`      | List scoped records |
-| SL-API-574   | `GET /api/v1/interoperability/reconciliation/{id}` | Read scoped record  |
+| Operation ID | Method/path                                                 | Purpose                      |
+| ------------ | ----------------------------------------------------------- | ---------------------------- |
+| SL-API-573   | `GET /api/v1/interoperability/reconciliation`               | List scoped records          |
+| SL-API-574   | `GET /api/v1/interoperability/reconciliation/{id}`          | Read scoped record           |
+| SL-API-1013  | `POST /api/v1/interoperability/reconciliation/{id}/resolve` | Resolve: exchange difference |
 
 Review gate: confirm field-level DTO, object scope, allowed lifecycle transitions and failure recovery for every operation. No generic CRUD assumption.

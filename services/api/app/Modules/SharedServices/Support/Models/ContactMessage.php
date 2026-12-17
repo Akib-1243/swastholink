@@ -4,40 +4,39 @@ declare(strict_types=1);
 
 namespace App\Modules\SharedServices\Support\Models;
 
+use App\Modules\SharedServices\Support\Enums\ContactMessageStatus;
+use App\Modules\SharedServices\Support\Enums\ContactTopic;
+use App\Shared\Concerns\HasSteps;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 /**
- * A message sent to the support team without a ticket, or from an address
- * that is not signed in.
+ * A message from the public contact or partner page. The sender may have no account.
  *
  * @property string $id
- * @property string|null $support_ticket_id
- * @property string|null $sender_user_id
  * @property string $name
  * @property string $email
- * @property string $category
+ * @property ContactTopic $topic
  * @property string $body
- * @property string $status
+ * @property ContactMessageStatus $status
  * @property int $version
+ * @property Carbon|null $created_at
  */
 final class ContactMessage extends Model
 {
+    use HasSteps;
     use HasUuids;
 
-    protected $fillable = ['support_ticket_id', 'sender_user_id', 'name', 'email', 'category', 'body', 'status'];
+    protected $fillable = ['name', 'email', 'topic', 'body', 'status'];
 
-    protected $table = 'contact_messages';
+    protected $attributes = ['status' => 'new', 'version' => 1];
 
-    protected $attributes = ['version' => 1];
-
-    protected $casts = [
-        'version' => 'integer',
-    ];
-
-    public function ticket(): BelongsTo
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
     {
-        return $this->belongsTo(SupportTicket::class, 'support_ticket_id');
+        return ['topic' => ContactTopic::class, 'body' => 'encrypted', 'status' => ContactMessageStatus::class];
     }
 }

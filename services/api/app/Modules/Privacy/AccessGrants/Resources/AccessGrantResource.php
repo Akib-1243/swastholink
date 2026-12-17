@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Modules\Privacy\AccessGrants\Resources;
 
 use App\Modules\Privacy\ConsentManagement\Models\Consent;
+use App\Modules\Privacy\ConsentManagement\Models\ConsentScope;
+use App\Modules\Privacy\ConsentManagement\Resources\ConsentResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * One access grant, as the account page needs it.
- *
  * @mixin Consent
  */
 final class AccessGrantResource extends JsonResource
@@ -20,30 +20,22 @@ final class AccessGrantResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        /** @var Consent $grant */
-        $grant = $this->resource;
+        /** @var Consent $consent */
+        $consent = $this->resource;
 
         return [
-            'id' => $grant->id,
-            'version' => $grant->version,
-            'patientId' => $grant->patient_id,
-            'purpose' => $grant->purpose->value,
-            'status' => $grant->currentStatus()->value,
-            'validFrom' => $grant->valid_from?->toIso8601ZuluString(),
-            'validUntil' => $grant->valid_until?->toIso8601ZuluString(),
-            'revokedAt' => $grant->revoked_at?->toIso8601ZuluString(),
-            'recipient' => [
-                'kind' => $grant->recipient_workspace_id !== null ? 'workspace' : 'professional',
-                'workspaceId' => $grant->recipient_workspace_id,
-                'professionalId' => $grant->recipientUser?->professional?->id,
-                'name' => $grant->recipientWorkspace?->name ?? $grant->recipientUser?->professional?->public_name,
-            ],
-            'scopes' => $grant->scopes->map(fn ($scope): array => [
+            'id' => $consent->id,
+            'patientId' => $consent->patient_id,
+            'recipient' => ConsentResource::recipient($consent),
+            'purpose' => $consent->purpose->value,
+            'status' => $consent->currentStatus()->value,
+            'validFrom' => $consent->valid_from->toIso8601ZuluString(),
+            'validUntil' => $consent->valid_until->toIso8601ZuluString(),
+            'scopes' => $consent->scopes->map(fn (ConsentScope $scope): array => [
                 'recordKind' => $scope->record_kind,
                 'recordId' => $scope->record_id,
                 'action' => $scope->action,
             ])->values()->all(),
-            'createdAt' => $grant->created_at?->toIso8601ZuluString(),
         ];
     }
 }

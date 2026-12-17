@@ -134,11 +134,16 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 Implementation boundary: `services/api/app/Modules/Clinical/CarePlans`.
 Owned table definitions: care_plans (SL-DB-048)
 
-| Operation ID | Method/path                            | Purpose                          |
-| ------------ | -------------------------------------- | -------------------------------- |
-| SL-API-163   | `GET /api/v1/clinical/care-plans`      | List scoped records              |
-| SL-API-164   | `GET /api/v1/clinical/care-plans/{id}` | Read scoped record               |
-| SL-API-165   | `POST /api/v1/clinical/care-plans`     | Create authorized record/request |
+| Operation ID | Method/path                                        | Purpose                          |
+| ------------ | -------------------------------------------------- | -------------------------------- |
+| SL-API-163   | `GET /api/v1/clinical/care-plans`                  | List scoped records              |
+| SL-API-164   | `GET /api/v1/clinical/care-plans/{id}`             | Read scoped record               |
+| SL-API-165   | `POST /api/v1/clinical/care-plans`                 | Create authorized record/request |
+| SL-API-780   | `POST /api/v1/clinical/care-plans/{id}/amendments` | Correct a care plan              |
+| SL-API-781   | `POST /api/v1/clinical/care-plans/{id}/activate`   | Start or resume a care plan      |
+| SL-API-782   | `POST /api/v1/clinical/care-plans/{id}/hold`       | Pause a care plan                |
+| SL-API-783   | `POST /api/v1/clinical/care-plans/{id}/complete`   | Complete a care plan             |
+| SL-API-784   | `POST /api/v1/clinical/care-plans/{id}/cancel`     | Cancel a care plan               |
 
 Review gate: confirm field-level DTO, object scope, allowed lifecycle transitions and failure recovery for every operation. No generic CRUD assumption.
 
@@ -147,11 +152,15 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 Implementation boundary: `services/api/app/Modules/Clinical/Referrals`.
 Owned table definitions: referrals (SL-DB-049)
 
-| Operation ID | Method/path                           | Purpose                          |
-| ------------ | ------------------------------------- | -------------------------------- |
-| SL-API-166   | `GET /api/v1/clinical/referrals`      | List scoped records              |
-| SL-API-167   | `GET /api/v1/clinical/referrals/{id}` | Read scoped record               |
-| SL-API-168   | `POST /api/v1/clinical/referrals`     | Create authorized record/request |
+| Operation ID | Method/path                                     | Purpose                          |
+| ------------ | ----------------------------------------------- | -------------------------------- |
+| SL-API-166   | `GET /api/v1/clinical/referrals`                | List scoped records              |
+| SL-API-167   | `GET /api/v1/clinical/referrals/{id}`           | Read scoped record               |
+| SL-API-168   | `POST /api/v1/clinical/referrals`               | Create authorized record/request |
+| SL-API-785   | `POST /api/v1/clinical/referrals/{id}/accept`   | Accept a referral                |
+| SL-API-786   | `POST /api/v1/clinical/referrals/{id}/decline`  | Decline a referral               |
+| SL-API-787   | `POST /api/v1/clinical/referrals/{id}/complete` | Complete a referral              |
+| SL-API-788   | `POST /api/v1/clinical/referrals/{id}/cancel`   | Cancel a referral                |
 
 Review gate: confirm field-level DTO, object scope, allowed lifecycle transitions and failure recovery for every operation. No generic CRUD assumption.
 
@@ -174,9 +183,11 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 Implementation boundary: `services/api/app/Modules/Clinical/ClinicalDecisionSupport`.
 Owned table definitions: clinical_decision_reviews (SL-DB-050)
 
-| Operation ID | Method/path                                           | Purpose             |
-| ------------ | ----------------------------------------------------- | ------------------- |
-| SL-API-173   | `GET /api/v1/clinical/clinical-decision-support`      | List scoped records |
-| SL-API-174   | `GET /api/v1/clinical/clinical-decision-support/{id}` | Read scoped record  |
+| Operation ID | Method/path                                                   | Purpose                 |
+| ------------ | ------------------------------------------------------------- | ----------------------- |
+| SL-API-173   | `GET /api/v1/clinical/clinical-decision-support`              | List scoped records     |
+| SL-API-174   | `GET /api/v1/clinical/clinical-decision-support/{id}`         | Read scoped record      |
+| SL-API-857   | `POST /api/v1/clinical/clinical-decision-support/{id}/accept` | Accept: decision review |
+| SL-API-858   | `POST /api/v1/clinical/clinical-decision-support/{id}/reject` | Reject: decision review |
 
 Review gate: confirm field-level DTO, object scope, allowed lifecycle transitions and failure recovery for every operation. No generic CRUD assumption.

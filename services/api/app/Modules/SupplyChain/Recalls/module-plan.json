@@ -1,0 +1,21 @@
+{
+  "domain": "SupplyChain",
+  "module": "Recalls",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateProductRecall.php",
+    "Controllers/ProductRecallController.php",
+    "Models/ProductRecall.php",
+    "Policies/ProductRecallPolicy.php",
+    "Queries/ProductRecallQuery.php",
+    "Requests/StoreProductRecallRequest.php",
+    "Resources/ProductRecallResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

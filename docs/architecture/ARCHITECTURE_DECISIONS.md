@@ -63,6 +63,40 @@ All entries below are approved planning direction, not tested implementation. Co
 
 Approved 2026-12-14 as documentation-only refinements to D01–D20. The canonical origin, engineering direction and protected registries are unchanged. The [release gate register](../development/TESTING_STRATEGY.md#release-gate-register) tracks F01–F12 evidence and unresolved implementation blockers. ADR-011 selects the centralized direction; current source uses native Laravel database sessions. Browser integration and handoff compatibility remain unverified; existing schema and contracts are preserved. Historical alternatives remain evidence, not parallel approved implementations. No exact dependency version, provider capacity or runtime result is established by this revision. Separate approval is required for any protected inventory change.
 
+## Module ownership decisions
+
+Approved by the project owner on 2026-12-16. One module writes a table; others read it through that module's service or query. The 19 domains, 215 modules, 765 operations and 276 tables stay as registered.
+
+| ID    | Subject                                           | Decision                                                                                                                                                                                                                                                                                                                    |
+| ----- | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MO-01 | `departments`                                     | `Platform/Organizations` owns and writes the table, as the code does today. `HealthcareOperations/DepartmentManagement` holds hospital work that uses departments                                                                                                                                                           |
+| MO-02 | `break_glass_accesses`, `temporary_access_grants` | `Platform/Authorization` owns and writes both, as the code does today. `Platform/AccessManagement` only does access reviews                                                                                                                                                                                                 |
+| MO-03 | `membership_invitations`                          | `Platform/Memberships` owns the table and serves every invitation operation. `Platform/Invitations` gets no second implementation                                                                                                                                                                                           |
+| MO-04 | `professional_affiliations`                       | `HealthcareNetwork/ProfessionalPractice` writes it. `Professionals` and others read it                                                                                                                                                                                                                                      |
+| MO-05 | Access grants                                     | `Privacy/ConsentManagement` makes every consent change. `Privacy/AccessGrants` lists who has access; its create (SL-API-609) and revoke (SL-API-610) may only call `ConsentManagement`                                                                                                                                      |
+| MO-06 | Receivables                                       | `Finance/Receivables` is a read view of invoices and payments. Its create operation (SL-API-480) stays registered but is not built until it is reviewed, because `Invoicing` issues invoices                                                                                                                                |
+| MO-07 | Family access                                     | `HealthcareNetwork/PatientRelationships` owns relationship records, authority type, lifecycle, validity, approval and revocation. `PersonalHealth/FamilyHealth` provides patient-facing family-member and access views; relationship mutations call `PatientRelationships`. A family relationship does not itself grant clinical record access or consent; clinical authorization and consent remain independent. Eligibility, adult delegation, age transition (including any applicable legal exceptions), proof, approval workflow, expiry and revocation policy remain pending in [#42](https://github.com/sihab-hasan/swastholink/issues/42) |
+
+These pairs look alike but stay separate:
+
+- `Clinical/Diagnoses` belongs to one visit; `Clinical/Conditions` is the long-term problem list.
+- `HealthcareOperations/TransferManagement` moves a patient inside one hospital; `MedicalResponse/MedicalTransfers` moves a patient between hospitals.
+- `HealthcareAccess/Reservations` holds a place for a few minutes, `HealthcareAccess/Bookings` books a service, and `CareDelivery/Appointments` is a visit with a professional.
+
+## Delivery order decision
+
+Approved by the project owner on 2026-12-16.
+
+| ID    | Decision                                                                                                                                                                         |
+| ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| DO-01 | Build the API and shared packages of all modules first, in the six waves of the [backend-first order](../development/FEATURE_WORKFLOW.md#backend-first-order), then the pages    |
+| DO-02 | Add the missing operations that change a status, for example accept or complete, in the wave that builds their module. The 765 registered operations grow with each one          |
+| DO-03 | Register all missing operations at once (approved on 2026-12-17): 823 become 1,055. Then write the contracts of a whole wave and have them approved before any code of that wave |
+
+This changes ADR-015 and D20 for the order of work only: a slice may now be one backend module without its pages. Contract-first work, tests, access checks and review stay as they were.
+
+The risk is that a wrong contract is found only when its page is built. So every wave ends by connecting at least one real page, and a feature is not Done until its pages work.
+
 ## Retained navigation and consultation refinements
 
 Eleven previously approved page additions are already included in the 465-page product registry; ten navigation hubs and a scoped consultation list. No new business API, domain, module, AI feature or business table. Existing API contract remains authoritative; consultation SDK aligned to `/api/v1/consultations` and documented complete action. Backend route registration, policy, DTO and integration tests remain open. No dedicated demonstration functionality in production.

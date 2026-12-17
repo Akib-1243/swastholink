@@ -4,56 +4,48 @@ declare(strict_types=1);
 
 namespace App\Modules\Privacy\DataRetention\Models;
 
+use App\Modules\Platform\Identity\Models\User;
+use App\Modules\Privacy\DataRetention\Enums\RetentionStatus;
+use App\Shared\Concerns\HasVersion;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Carbon;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * How long a kind of data is kept.
- *
- * A rule is policy, not personal data, so it is not tied to one person. A
- * legal hold on a rule keeps the data longer than the rule would.
+ * How long one kind of record is kept, and what happens then. Nothing is deleted by reading or approving a rule.
  *
  * @property string $id
- * @property string $scope
- * @property int $retention_days
- * @property Carbon|null $reviewed_at
- * @property int|null $reviewed_by
+ * @property string $record_kind
+ * @property string $jurisdiction
+ * @property string $policy_version
+ * @property int|null $retention_days
+ * @property string $action
+ * @property string $legal_basis
+ * @property int|null $approved_by
+ * @property RetentionStatus $status
  * @property int $version
  */
 final class RetentionRule extends Model
 {
-    use HasUuids;
+    use HasUuids, HasVersion;
 
-    protected $table = 'retention_rules';
+    protected $fillable = ['record_kind', 'jurisdiction', 'policy_version', 'retention_days', 'action', 'legal_basis', 'approved_by', 'status'];
 
-    protected $fillable = ['scope', 'retention_days', 'reviewed_at', 'reviewed_by'];
-
-    protected $attributes = ['version' => 1];
+    protected $attributes = ['status' => 'draft', 'version' => 1];
 
     /**
      * @return array<string, string>
      */
     protected function casts(): array
     {
-        return [
-            'retention_days' => 'integer',
-            'reviewed_at' => 'datetime',
-        ];
+        return ['retention_days' => 'integer', 'status' => RetentionStatus::class];
     }
 
     /**
-     * @return HasMany<LegalHold, $this>
+     * @return BelongsTo<User, $this>
      */
-    public function legalHolds(): HasMany
+    public function approver(): BelongsTo
     {
-        return $this->hasMany(LegalHold::class, 'scope_id')->orderBy('placed_at')->orderBy('id');
-    }
-
-    /** A hold that has not been released keeps the data past its rule. */
-    public function onHold(): bool
-    {
-        return $this->legalHolds->contains(fn (LegalHold $hold): bool => $hold->released_at === null);
+        return $this->belongsTo(User::class, 'approved_by');
     }
 }

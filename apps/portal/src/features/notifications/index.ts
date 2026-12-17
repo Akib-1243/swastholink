@@ -6,3 +6,5 @@ export {
   notificationCategoryLabels,
   notificationTime,
 } from "./utils/notification-display"
+
+export { NotificationsInbox } from "./components/notifications-inbox"

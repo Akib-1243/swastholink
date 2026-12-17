@@ -1,0 +1,18 @@
+{
+  "domain": "Analytics",
+  "module": "PopulationHealth",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Controllers/PopulationHealthController.php",
+    "Policies/PopulationHealthPolicy.php",
+    "Queries/PopulationHealthQuery.php",
+    "Resources/PopulationHealthResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "domain": "HealthcareOperations",
+  "module": "BloodServices",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateBloodUnit.php",
+    "Controllers/BloodUnitController.php",
+    "Models/BloodCrossmatch.php",
+    "Models/BloodRequest.php",
+    "Models/BloodUnit.php",
+    "Policies/BloodUnitPolicy.php",
+    "Queries/BloodUnitQuery.php",
+    "Requests/StoreBloodUnitRequest.php",
+    "Resources/BloodUnitResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

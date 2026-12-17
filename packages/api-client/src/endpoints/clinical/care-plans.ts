@@ -1,52 +1,34 @@
-import { assertIdentifier, clampPageSize } from "@swastholink/contracts"
 import type {
-  ClinicalEntry,
+  CarePlanContent,
+  CarePlanState,
   ClinicalEntryDetails,
-  ClinicalEntryTarget,
-  NewClinicalContent,
-  OffsetPage,
-  PagePaginationParams,
 } from "@swastholink/contracts"
 import type { Transport } from "../../transport/fetch"
-import type { ResponseValidator } from "../../transport/response"
-import type { CarePlanContent } from "@swastholink/contracts"
+import { resourcePath } from "../resource"
+import { createClinicalEntryEndpoints } from "./entries"
 
 const BASE_PATH = "/api/v1/clinical/care-plans"
 
-/**
- * A care plan is read and created, but not corrected: the registry defines no
- * amendment operation for it, so the client offers none.
- */
+type CarePlanDetails = ClinicalEntryDetails<CarePlanState>
+
 export function createClinicalCarePlansEndpoints(transport: Transport) {
-  const path = (id: string) =>
-    `${BASE_PATH}/${encodeURIComponent(assertIdentifier(id))}`
+  const change = (id: string, step: string, version: number) =>
+    transport.post<CarePlanDetails>(`${resourcePath(BASE_PATH, id)}/${step}`, {
+      body: { version },
+    })
 
   return {
-    list<TResult = OffsetPage<ClinicalEntry<CarePlanContent>>>(
-      params?: PagePaginationParams & { patientId?: string },
-      options?: { readonly validate?: ResponseValidator<TResult> }
-    ): Promise<TResult> {
-      return transport.get<TResult>(BASE_PATH, {
-        query: { ...params, perPage: clampPageSize(params?.perPage) },
-        ...(options?.validate ? { validate: options.validate } : {}),
-      })
-    },
+    ...createClinicalEntryEndpoints<
+      CarePlanContent,
+      CarePlanState,
+      CarePlanContent,
+      Record<never, never>
+    >(transport, BASE_PATH),
 
-    getById<TResult = ClinicalEntryDetails<CarePlanContent>>(
-      id: string,
-      options?: { readonly validate?: ResponseValidator<TResult> }
-    ): Promise<TResult> {
-      return transport.get<TResult>(path(id), {
-        ...(options?.validate ? { validate: options.validate } : {}),
-      })
-    },
-
-    create(
-      body: ClinicalEntryTarget & NewClinicalContent<CarePlanContent>
-    ): Promise<ClinicalEntryDetails<CarePlanContent>> {
-      return transport.post<ClinicalEntryDetails<CarePlanContent>>(BASE_PATH, {
-        body,
-      })
-    },
+    /** `version` is `record.version` in all four. Also ends a hold. */
+    activate: (id: string, version: number) => change(id, "activate", version),
+    hold: (id: string, version: number) => change(id, "hold", version),
+    complete: (id: string, version: number) => change(id, "complete", version),
+    cancel: (id: string, version: number) => change(id, "cancel", version),
   }
 }

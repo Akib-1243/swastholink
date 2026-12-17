@@ -1,0 +1,18 @@
+{
+  "domain": "SharedServices",
+  "module": "Search",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Controllers/SearchController.php",
+    "Policies/SearchPolicy.php",
+    "Queries/SearchQuery.php",
+    "Resources/SearchResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

@@ -23,11 +23,10 @@ final class PrivacyPreferenceResource extends JsonResource
 
         return [
             'id' => $preference->id,
-            'version' => $preference->version,
-            'preferenceKey' => $preference->preference_key,
-            'enabled' => (bool) $preference->enabled,
-            'createdAt' => $preference->created_at?->toIso8601ZuluString(),
+            'preferenceKey' => $preference->preference_key->value,
+            'enabled' => $preference->enabled,
             'updatedAt' => $preference->updated_at?->toIso8601ZuluString(),
+            'version' => $preference->version,
         ];
     }
 }

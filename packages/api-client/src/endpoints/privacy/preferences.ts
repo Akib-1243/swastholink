@@ -1,51 +1,31 @@
-import { assertIdentifier, clampPageSize } from "@swastholink/contracts"
 import type {
-  OffsetPage,
-  PagePaginationParams,
   PrivacyPreference,
   PrivacyPreferenceKey,
 } from "@swastholink/contracts"
 import type { Transport } from "../../transport/fetch"
+import { createResourceReader, resourcePath } from "../resource"
 
 const BASE_PATH = "/api/v1/privacy/privacy-preferences"
 
-function path(id: string): string {
-  return `${BASE_PATH}/${encodeURIComponent(assertIdentifier(id))}`
-}
-
-/**
- * The privacy choices of the signed-in account.
- *
- * The owner is always the signed-in account, so no body names it.
- */
-export function createPrivacyPreferenceEndpoints(transport: Transport) {
+export function createPrivacyPreferencesEndpoints(transport: Transport) {
   return {
-    list(
-      params: PagePaginationParams & { preferenceKey?: PrivacyPreferenceKey } = {}
-    ): Promise<OffsetPage<PrivacyPreference>> {
-      return transport.get<OffsetPage<PrivacyPreference>>(BASE_PATH, {
-        query: { ...params, perPage: clampPageSize(params.perPage) },
-      })
-    },
+    ...createResourceReader<PrivacyPreference>(transport, BASE_PATH),
 
-    getById(id: string): Promise<PrivacyPreference> {
-      return transport.get<PrivacyPreference>(path(id))
-    },
-
-    /** Sets one choice. Setting the same key again changes the choice. */
     create(body: {
       preferenceKey: PrivacyPreferenceKey
-      enabled?: boolean
+      enabled: boolean
     }): Promise<PrivacyPreference> {
       return transport.post<PrivacyPreference>(BASE_PATH, { body })
     },
 
-    /** Turns one choice on or off. */
+    /** Fails with 409 when `version` is not the current one. */
     update(
       id: string,
-      body: { enabled: boolean; expectedVersion?: number }
+      body: { enabled: boolean; version: number }
     ): Promise<PrivacyPreference> {
-      return transport.patch<PrivacyPreference>(path(id), { body })
+      return transport.patch<PrivacyPreference>(resourcePath(BASE_PATH, id), {
+        body,
+      })
     },
   }
 }

@@ -1,36 +1,29 @@
-import { assertIdentifier, clampPageSize } from "@swastholink/contracts"
-import type {
-  AccessGrantStatus,
-  PagePaginationParams,
-  PrivacyAccessGrant,
-  PrivacyAccessGrantPage,
-} from "@swastholink/contracts"
+import type { PatientAccessGrant } from "@swastholink/contracts"
 import type { Transport } from "../../transport/fetch"
+import { createResourceReader, resourcePath } from "../resource"
+import type { ConsentTerms } from "./consent"
 
 const BASE_PATH = "/api/v1/privacy/access-grants"
 
-function path(id: string): string {
-  return `${BASE_PATH}/${encodeURIComponent(assertIdentifier(id))}`
-}
-
-/**
- * The access the signed-in patient granted to other people.
- *
- * The registry approves list and read for this module. Creating and revoking
- * a grant stay with the consent module, so there are no write calls here.
- */
-export function createPrivacyAccessGrantEndpoints(transport: Transport) {
+/** Who can open records today. The rules are those of consent. */
+export function createPrivacyAccessGrantsEndpoints(transport: Transport) {
   return {
-    list(
-      params: PagePaginationParams & { status?: AccessGrantStatus } = {}
-    ): Promise<PrivacyAccessGrantPage> {
-      return transport.get<PrivacyAccessGrantPage>(BASE_PATH, {
-        query: { ...params, perPage: clampPageSize(params.perPage) },
-      })
+    ...createResourceReader<PatientAccessGrant, { patientId?: string }>(
+      transport,
+      BASE_PATH
+    ),
+
+    /** Only the patient can do this. */
+    create(
+      body: ConsentTerms & { confirmed: true; requestId?: string }
+    ): Promise<PatientAccessGrant> {
+      return transport.post<PatientAccessGrant>(BASE_PATH, { body })
     },
 
-    getById(id: string): Promise<PrivacyAccessGrant> {
-      return transport.get<PrivacyAccessGrant>(path(id))
+    revoke(id: string): Promise<PatientAccessGrant> {
+      return transport.post<PatientAccessGrant>(
+        `${resourcePath(BASE_PATH, id)}/revoke`
+      )
     },
   }
 }

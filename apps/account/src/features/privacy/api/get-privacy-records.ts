@@ -1,6 +1,6 @@
 import type {
   DataSubjectRequest,
-  DataRetentionRule,
+  RetentionRule,
   OffsetPage,
   PrivacyPreference,
 } from "@swastholink/contracts"
@@ -17,12 +17,12 @@ export async function getPrivacyPreferences(): Promise<
 export async function getDataSubjectRequests(): Promise<
   OffsetPage<DataSubjectRequest>
 > {
-  return apiClient.privacy.dataSubjectRequests.list()
+  return apiClient.privacy.dataRequests.list()
 }
 
 /** How long each kind of data is kept. */
 export async function getDataRetentionRules(): Promise<
-  OffsetPage<DataRetentionRule>
+  OffsetPage<RetentionRule>
 > {
-  return apiClient.privacy.dataRetention.list()
+  return apiClient.privacy.retention.list()
 }

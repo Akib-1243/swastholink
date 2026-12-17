@@ -18,18 +18,19 @@ final class DataSubjectRequestResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        /** @var DataSubjectRequest $subjectRequest */
-        $subjectRequest = $this->resource;
+        /** @var DataSubjectRequest $data */
+        $data = $this->resource;
 
         return [
-            'id' => $subjectRequest->id,
-            'version' => $subjectRequest->version,
-            'patientId' => $subjectRequest->patient_id,
-            'requestType' => $subjectRequest->request_type->value,
-            'status' => $subjectRequest->status->value,
-            'note' => $subjectRequest->note,
-            'resolvedAt' => $subjectRequest->resolved_at?->toIso8601ZuluString(),
-            'createdAt' => $subjectRequest->created_at?->toIso8601ZuluString(),
+            'id' => $data->id,
+            'patientId' => $data->patient_id,
+            'requestType' => $data->request_type->value,
+            'details' => $data->details,
+            'status' => $data->status->value,
+            'dueAt' => $data->due_at->toIso8601ZuluString(),
+            'reasonCode' => $data->reason_code,
+            'resolvedAt' => $data->resolved_at?->toIso8601ZuluString(),
+            'createdAt' => $data->created_at?->toIso8601ZuluString(),
         ];
     }
 }

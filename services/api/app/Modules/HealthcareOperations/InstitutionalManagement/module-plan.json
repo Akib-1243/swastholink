@@ -1,0 +1,23 @@
+{
+  "domain": "HealthcareOperations",
+  "module": "InstitutionalManagement",
+  "publicApiStatus": "planned",
+  "existingPhpFiles": [
+    "Actions/CreateInstitutionalProfile.php",
+    "Actions/UpdateInstitutionalProfile.php",
+    "Controllers/InstitutionalProfileController.php",
+    "Models/InstitutionalProfile.php",
+    "Policies/InstitutionalProfilePolicy.php",
+    "Queries/InstitutionalProfileQuery.php",
+    "Requests/StoreInstitutionalProfileRequest.php",
+    "Requests/UpdateInstitutionalProfileRequest.php",
+    "Resources/InstitutionalProfileResource.php"
+  ],
+  "requiredBeforeActivation": [
+    "review implementation and migrations",
+    "define request and response contracts",
+    "enforce authorization and consent where applicable",
+    "register routes",
+    "integration and negative authorization tests"
+  ]
+}

@@ -1,10 +1,13 @@
 {
   "domain": "HealthcareAccess",
   "module": "Bookings",
-  "publicApiStatus": "served",
+  "publicApiStatus": "partial",
   "existingPhpFiles": [
+    "Actions/CreateBooking.php",
     "Controllers/BookingController.php",
     "Models/Booking.php",
+    "Policies/BookingPolicy.php",
+    "Queries/BookingQuery.php",
     "Requests/StoreBookingRequest.php",
     "Resources/BookingResource.php",
     "Services/BookingService.php"

@@ -2,10 +2,11 @@ import "server-only"
 import type {
   HealthMeasurement,
   HealthMonitoringPlan,
-  HealthMonitoringPlanDetails,
+  HealthMonitoringPlanDetail,
   OffsetPage,
 } from "@swastholink/contracts"
 import { createServerApiClient } from "@/lib/api/server"
+import { getOwnPatientId } from "@/lib/clinical/patient-context"
 import { MONITORING_PLANS_PER_PAGE } from "../utils/monitoring-display"
 
 export type MonitoringPlansResult =
@@ -17,7 +18,7 @@ export type MonitoringMeasurementsResult =
   | { readonly status: "error" }
 
 export type MonitoringPlanResult =
-  | { readonly status: "ok"; readonly result: HealthMonitoringPlanDetails }
+  | { readonly status: "ok"; readonly result: HealthMonitoringPlanDetail }
   | { readonly status: "error" }
 
 /** The signed-in patient's own monitoring plans. */
@@ -27,12 +28,13 @@ export async function getMonitoringPlans(params: {
 }): Promise<MonitoringPlansResult> {
   try {
     const client = await createServerApiClient()
-    const result = await client.personalHealth.monitoring.listPlans<
-      OffsetPage<HealthMonitoringPlan>
-    >({
+    const patientId = await getOwnPatientId()
+    if (!patientId) return { status: "error" }
+
+    const result = await client.personalHealth.monitoring.list({
+      patientId,
       page: params.page,
       perPage: MONITORING_PLANS_PER_PAGE,
-      metricType: params.metricType,
     })
     return { status: "ok", result }
   } catch {
@@ -47,9 +49,7 @@ export async function getMonitoringMeasurements(params: {
 }): Promise<MonitoringMeasurementsResult> {
   try {
     const client = await createServerApiClient()
-    const result = await client.personalHealth.monitoring.listMeasurements<
-      OffsetPage<HealthMeasurement>
-    >({
+    const result = await client.personalHealth.monitoring.listMeasurements({
       page: params.page,
       perPage: MONITORING_PLANS_PER_PAGE,
       metricType: params.metricType,
@@ -66,9 +66,7 @@ export async function getMonitoringPlan(
 ): Promise<MonitoringPlanResult> {
   try {
     const client = await createServerApiClient()
-    const result = await client.personalHealth.monitoring.getPlan<
-      HealthMonitoringPlanDetails
-    >(id)
+    const result = await client.personalHealth.monitoring.getById(id)
     return { status: "ok", result }
   } catch {
     return { status: "error" }

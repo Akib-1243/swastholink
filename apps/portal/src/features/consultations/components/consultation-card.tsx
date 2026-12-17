@@ -25,17 +25,9 @@ export function ConsultationCard({
               {consultationModalityLabel(consultation.modality)}
             </h2>
           </CardTitle>
-          <Badge variant="secondary">{consultation.statusLabel}</Badge>
+          <Badge variant="secondary">{consultation.status.replaceAll("_", " ")}</Badge>
         </div>
-        <CardDescription>{consultationTime(consultation.startsAt)}</CardDescription>
-        {consultation.professional ? (
-          <p className="text-sm text-muted-foreground">
-            Seen by {consultation.professional.name}
-          </p>
-        ) : null}
-        {consultation.summary ? (
-          <p className="text-sm text-foreground">{consultation.summary}</p>
-        ) : null}
+        <CardDescription>Recorded {consultationTime(consultation.createdAt)}</CardDescription>
       </CardHeader>
     </Card>
   )

@@ -8,7 +8,7 @@ import {
 } from "@swastholink/ui/components/card"
 import Link from "next/link"
 import { routes } from "@/config/routes"
-import { measurementTime } from "../utils/monitoring-display"
+import { measurementDate, monitoringMetricLabel, monitoringTargetRange } from "../utils/monitoring-display"
 
 export function MonitoringPlanCard({
   plan,
@@ -20,18 +20,16 @@ export function MonitoringPlanCard({
       <CardHeader>
         <div className="flex flex-wrap items-center gap-2">
           <CardTitle>
-            <h2 className="break-words">{plan.name}</h2>
+            <h2 className="break-words">{monitoringMetricLabel(plan.metricCode)}</h2>
           </CardTitle>
-          <Badge variant="secondary">{plan.metricLabel}</Badge>
-          {plan.endedAt ? <Badge variant="outline">Stopped</Badge> : null}
+          <Badge variant="secondary">{plan.frequencyText}</Badge>
+          {plan.status === "ended" ? <Badge variant="outline">Stopped</Badge> : null}
         </div>
         <CardDescription>
-          {plan.targetValue === null
-            ? "No target set."
-            : `Target ${plan.targetValue} ${plan.unit} ${plan.targetLabel}.`}
+          {monitoringTargetRange(plan.targetLow, plan.targetHigh, plan.unitCode)}
         </CardDescription>
         <p className="text-sm text-muted-foreground">
-          Started {measurementTime(plan.startedAt)}
+          Started {measurementDate(plan.startsOn)}
         </p>
         <Link
           className="text-sm font-medium underline underline-offset-4"

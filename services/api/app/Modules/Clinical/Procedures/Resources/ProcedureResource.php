@@ -18,11 +18,14 @@ final class ProcedureResource extends ClinicalEntryResource
         $procedure = $this->resource;
 
         return [
-            'display' => $procedure->display,
-            'clinicalStatus' => $procedure->clinical_status->value,
-            'codingSystem' => $procedure->coding_system,
+            'encounterId' => $procedure->encounter_id,
+            'codeSystem' => $procedure->code_system,
             'code' => $procedure->code,
-            'note' => $procedure->note,
+            'display' => $procedure->display,
+            'performedAt' => $procedure->performed_at->toIso8601ZuluString(),
+            'performedBy' => $procedure->performed_by,
+            'outcome' => $procedure->outcome,
+            'status' => $procedure->status->value,
         ];
     }
 }

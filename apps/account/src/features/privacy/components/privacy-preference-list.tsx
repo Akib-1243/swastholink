@@ -21,29 +21,14 @@ const CHOICES: readonly {
     detail: "Helps us understand which parts of the service people use.",
   },
   {
-    key: "research",
-    label: "Use my records for research",
-    detail: "Allows research projects to use your records with an approval.",
+    key: "ai_assistance",
+    label: "Allow AI assistance",
+    detail: "Stores your choice about AI assistance.",
   },
   {
     key: "marketing",
     label: "Send me product and service news",
     detail: "Turn off to stop news about the service and your care options.",
-  },
-  {
-    key: "care_sharing",
-    label: "Let connected providers see my records",
-    detail: "Connected providers may read your records without asking each time.",
-  },
-  {
-    key: "activity_visibility",
-    label: "Show my account activity to me",
-    detail: "Shows the audit trail of your own account activity.",
-  },
-  {
-    key: "personalisation",
-    label: "Personalise the service for me",
-    detail: "Tailors what the service shows you to what you use.",
   },
 ]
 
@@ -103,7 +88,7 @@ export function PrivacyPreferenceList() {
       <ul className="divide-y rounded-xl border">
         {CHOICES.map((choice) => {
           const preference = saved.get(choice.key)
-          const enabled = preference ? preference.enabled : true
+          const enabled = preference?.enabled ?? false
 
           return (
             <li
