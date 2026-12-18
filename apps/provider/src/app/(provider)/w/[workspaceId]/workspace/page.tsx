@@ -1,6 +1,6 @@
 import { PageHeader } from "@swastholink/ui/components/page-header"
 import type { Metadata } from "next"
-import { SectionLinks } from "@/components/layout/section-links"
+import { NavList } from "@/components/layout/nav-list"
 import { routes } from "@/config/routes"
 import { OrganizationPage as OrganizationDetails } from "@/features/workspace"
 
@@ -19,7 +19,7 @@ export default async function OrganizationPage({
         title="Organization"
         description="The organization, its locations and its members."
       />
-      <SectionLinks
+      <NavList
         label="Organization"
         links={[
           {

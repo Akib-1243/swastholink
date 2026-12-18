@@ -21,7 +21,7 @@ export function SectionCard({
   readonly children: ReactNode
 }) {
   return (
-    <Card>
+    <Card variant="outlined">
       <CardHeader>
         <CardTitle>
           <h2>{title}</h2>

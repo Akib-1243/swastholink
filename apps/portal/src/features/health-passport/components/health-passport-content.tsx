@@ -5,13 +5,16 @@ import { getPassport } from "../api/get-passport"
 import { GeneratePassportForm } from "./generate-passport-form"
 
 const date = new Intl.DateTimeFormat("en-GB", {
-  dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Dhaka",
+  dateStyle: "medium",
+  timeStyle: "short",
+  timeZone: "Asia/Dhaka",
 })
 
 export async function HealthPassportContent() {
-  const result = await getPassport().catch(() => null)
-
-  if (result === null) {
+  let result
+  try {
+    result = await getPassport()
+  } catch {
     return (
       <Alert variant="destructive">
         <AlertDescription>Your passport could not be loaded.</AlertDescription>
@@ -30,7 +33,6 @@ export async function HealthPassportContent() {
   }
 
   const { patientId, passport } = result
-
   return (
     <div className="space-y-4">
       {passport ? (

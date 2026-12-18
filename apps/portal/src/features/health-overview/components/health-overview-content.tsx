@@ -4,12 +4,15 @@ import { getOverview } from "../api/get-overview"
 import { HealthSectionCards } from "./health-section-cards"
 
 export async function HealthOverviewContent() {
-  const profile = await getOverview().catch(() => null)
-
-  if (profile === null) {
+  let profile
+  try {
+    profile = await getOverview()
+  } catch {
     return (
       <Alert variant="destructive">
-        <AlertDescription>Your health overview could not be loaded.</AlertDescription>
+        <AlertDescription>
+          Your health overview could not be loaded.
+        </AlertDescription>
       </Alert>
     )
   }
@@ -23,6 +26,5 @@ export async function HealthOverviewContent() {
       />
     )
   }
-
   return <HealthSectionCards sections={profile.sections} />
 }

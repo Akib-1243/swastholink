@@ -1,9 +1,9 @@
-import { SectionLinks } from "@/components/layout/section-links"
+import { NavList } from "@/components/layout/nav-list"
 import { routes } from "@/config/routes"
 
 export function JoinOptionList() {
   return (
-    <SectionLinks
+    <NavList
       label="Ways to join"
       links={[
         {

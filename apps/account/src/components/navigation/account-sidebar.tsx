@@ -5,15 +5,12 @@ import {
   AvatarFallback,
   AvatarImage,
 } from "@swastholink/ui/components/avatar"
-import { BrandLockup } from "@swastholink/ui/components/brand"
 import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
-  SidebarGroupLabel,
-  SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
@@ -28,12 +25,23 @@ import {
   type AccountUser,
   type NavigationItem,
 } from "@/config/navigation"
-import { routes } from "@/lib/routes"
-import { siteConfig } from "@/config/site"
 
-const groups: readonly { label: string; items: readonly NavigationItem[] }[] = [
-  { label: "Account", items: navigation.main },
-  { label: "Security", items: navigation.security },
+const allItems: readonly NavigationItem[] = [
+  ...navigation.main,
+  ...navigation.security,
+]
+
+function pickByTitles(titles: readonly string[]): NavigationItem[] {
+  const byTitle = new Map(allItems.map((item) => [item.title, item]))
+  return titles
+    .map((title) => byTitle.get(title))
+    .filter((item): item is NavigationItem => item !== undefined)
+}
+
+const clusters: readonly (readonly NavigationItem[])[] = [
+  pickByTitles(["Overview", "Profile", "Organizations"]),
+  pickByTitles(["Privacy", "Security"]),
+  pickByTitles(["Notifications", "Preferences"]),
 ]
 
 function getInitials(name: string): string {
@@ -51,33 +59,18 @@ export function AccountSidebar({ user }: { user?: AccountUser }) {
   const contactLabel = user?.email ?? "No email linked"
 
   return (
-    <Sidebar collapsible="icon">
-      <SidebarHeader className="border-b border-sidebar-border px-3 py-3">
-        <Link
-          href={routes.home}
-          className="flex items-center gap-2.5 text-sm font-semibold tracking-tight"
-        >
-          <BrandLockup
-            brand={siteConfig.name}
-            product="Account"
-            markClassName="size-7"
-            textClassName="group-data-[collapsible=icon]:hidden"
-          />
-        </Link>
-      </SidebarHeader>
-
-      <SidebarContent>
-        {groups.map((group) => (
-          <SidebarGroup key={group.label}>
-            <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
+    <Sidebar collapsible="icon" mobileTitle="Account">
+      <SidebarContent className="gap-4 py-2">
+        {clusters.map((items, index) => (
+          <SidebarGroup key={index}>
             <SidebarGroupContent>
               <SidebarMenu>
-                {group.items.map((item) => {
+                {items.map((item) => {
                   const Icon = icons[item.icon]
                   const active = isHrefNavigationActive(
                     pathname,
                     item.href,
-                    item.match
+                    item.title === "Overview" ? "exact" : "prefix"
                   )
 
                   return (
@@ -87,7 +80,7 @@ export function AccountSidebar({ user }: { user?: AccountUser }) {
                         tooltip={item.title}
                         render={<Link href={item.href} />}
                       >
-                        <Icon className="size-4 shrink-0" aria-hidden="true" />
+                        <Icon className="shrink-0" aria-hidden="true" />
                         <span>{item.title}</span>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
@@ -100,7 +93,7 @@ export function AccountSidebar({ user }: { user?: AccountUser }) {
       </SidebarContent>
 
       {user ? (
-        <SidebarFooter className="border-t border-sidebar-border p-3">
+        <SidebarFooter className="p-3">
           <div className="flex items-center gap-2.5 group-data-[collapsible=icon]:justify-center">
             <Avatar size="default">
               {user.image ? (
@@ -109,8 +102,8 @@ export function AccountSidebar({ user }: { user?: AccountUser }) {
               <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
             </Avatar>
             <div className="min-w-0 flex-1 group-data-[collapsible=icon]:hidden">
-              <p className="truncate text-xs font-medium">{user.name}</p>
-              <p className="truncate text-[11px] text-muted-foreground">
+              <p className="truncate text-sm font-medium">{user.name}</p>
+              <p className="truncate text-xs text-muted-foreground">
                 {contactLabel}
               </p>
             </div>

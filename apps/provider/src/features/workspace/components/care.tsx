@@ -29,7 +29,7 @@ export const button = "font-semibold"
 export const link = "font-semibold text-primary hover:underline"
 export const grid = "grid gap-3 sm:grid-cols-2"
 export const card =
-  "space-y-3 rounded-2xl border border-border bg-card p-5 shadow-sm"
+  "space-y-3 rounded-md border border-border bg-card p-5"
 export function useScope() {
   const { workspaceId, patientId } = useParams<{
     workspaceId: string

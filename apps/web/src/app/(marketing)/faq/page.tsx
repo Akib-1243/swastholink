@@ -1,14 +1,18 @@
 import { Container } from "@swastholink/ui/components/container"
-import { PageHeader } from "@swastholink/ui/components/page-header"
 import type { Metadata } from "next"
+import { FaqContent } from "@/features/marketing"
+import { pageMetadata } from "@/lib/seo/metadata"
 
-export const metadata: Metadata = { title: "FAQ" }
+export const metadata: Metadata = pageMetadata({
+  title: "FAQ",
+  description: "Answers for patients, professionals and organizations.",
+  path: "/faq",
+})
 
 export default function FaqPage() {
   return (
-    <Container size="xl" className="space-y-6 py-8">
-      <PageHeader title="FAQ" description="Marketing — FAQ." />
-      {/* Future implementation (SL-PG-WEB-007): <FaqContent /> */}
+    <Container size="lg" className="space-y-8 py-8">
+      <FaqContent />
     </Container>
   )
 }

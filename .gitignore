@@ -41,3 +41,4 @@ test-results/
 /docs/enterprise-registry/
 .claude/launch.json
 backend-api-plan.md
+SwasthoLink_Design/*

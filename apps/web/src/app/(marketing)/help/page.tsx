@@ -1,14 +1,18 @@
 import { Container } from "@swastholink/ui/components/container"
-import { PageHeader } from "@swastholink/ui/components/page-header"
 import type { Metadata } from "next"
+import { HelpContent } from "@/features/marketing"
+import { pageMetadata } from "@/lib/seo/metadata"
 
-export const metadata: Metadata = { title: "Help" }
+export const metadata: Metadata = pageMetadata({
+  title: "Help",
+  description: "Guides for using SwasthoLink.",
+  path: "/help",
+})
 
 export default function HelpPage() {
   return (
-    <Container size="xl" className="space-y-6 py-8">
-      <PageHeader title="Help" description="Marketing — Help." />
-      {/* Future implementation (SL-PG-WEB-008): <HelpContent /> */}
+    <Container size="xl" className="space-y-8 py-8">
+      <HelpContent />
     </Container>
   )
 }

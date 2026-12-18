@@ -1,14 +1,13 @@
-import { Container } from "@swastholink/ui/components/container"
-import { PageHeader } from "@swastholink/ui/components/page-header"
 import type { Metadata } from "next"
+import { AboutContent } from "@/features/marketing"
+import { pageMetadata } from "@/lib/seo/metadata"
 
-export const metadata: Metadata = { title: "About" }
+export const metadata: Metadata = pageMetadata({
+  title: "About",
+  description: "What SwasthoLink is, and the principles it is built on.",
+  path: "/about",
+})
 
 export default function AboutPage() {
-  return (
-    <Container size="xl" className="space-y-6 py-8">
-      <PageHeader title="About" description="Marketing — About." />
-      {/* Future implementation (SL-PG-WEB-002): <AboutContent /> */}
-    </Container>
-  )
+  return <AboutContent />
 }

@@ -1,14 +1,15 @@
 import { Container } from "@swastholink/ui/components/container"
-import { routes } from "@/config/routes"
-import { DirectoryDetails } from "@/features/public-directory"
+import { TestDetails } from "@/features/tests"
 
-export default async function Page({ params }: {
+export default async function Page({
+  params,
+}: {
   readonly params: Promise<{ slug: string }>
 }) {
   const { slug } = await params
   return (
-    <Container size="lg" className="space-y-6 py-8">
-      <DirectoryDetails category="tests" slug={slug} href={routes.discovery.tests} />
+    <Container size="lg" className="py-8">
+      <TestDetails slug={slug} />
     </Container>
   )
 }

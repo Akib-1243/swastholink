@@ -15,12 +15,12 @@ export const navigation = {
     { title: "Tests", href: routes.discovery.tests },
     { title: "Packages", href: routes.discovery.packages },
   ],
+  // News stays out of the footer until articles are published.
   footer: [
     { title: "About", href: routes.public.about },
     { title: "How It Works", href: routes.public.howItWorks },
     { title: "Partners", href: routes.public.partners },
     { title: "Careers", href: routes.public.careers },
-    { title: "News", href: routes.public.news },
     { title: "Help", href: routes.public.help },
     { title: "FAQ", href: routes.public.faq },
     { title: "Contact", href: routes.public.contact },

@@ -1,6 +1,6 @@
 import { PageHeader } from "@swastholink/ui/components/page-header"
 import type { Metadata } from "next"
-import { SectionLinks } from "@/components/layout/section-links"
+import { NavList } from "@/components/layout/nav-list"
 import { routes } from "@/config/routes"
 
 export const metadata: Metadata = { title: "Diagnostics" }
@@ -17,7 +17,7 @@ export default async function DiagnosticsPage({
         title="Diagnostics"
         description="Navigate diagnostic operations in this workspace."
       />
-      <SectionLinks
+      <NavList
         label="Diagnostics"
         links={[
           {

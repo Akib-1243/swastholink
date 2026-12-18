@@ -1,4 +1,4 @@
-import { SectionLinks } from "@/components/layout/section-links"
+import { NavList } from "@/components/layout/nav-list"
 import { routes } from "@/config/routes"
 
 export function QuickLinks({ workspaceId }: { readonly workspaceId: string }) {
@@ -8,7 +8,7 @@ export function QuickLinks({ workspaceId }: { readonly workspaceId: string }) {
   return (
     <section className="space-y-3">
       <h2 className="font-medium">Quick links</h2>
-      <SectionLinks
+      <NavList
         label="Quick links"
         links={[
           {
