@@ -25,7 +25,7 @@ export default async function Page({
   const title = isProfession(profession) ? professionHeading(profession) : "Professionals"
   return (
     <Container size="xl" className="space-y-6 py-8">
-      <PageIntro title={title} description="Verified professionals you can book after signing in. Filter by specialty and free times." breadcrumb={[{ label: "Professionals", href: routes.discovery.professionals }, { label: title }]} />
+      <PageIntro title={title} description="Browse published professionals in this field and filter by specialty." breadcrumb={[{ label: "Professionals", href: routes.discovery.professionals }, { label: title }]} />
       <ProfessionalList searchParams={await searchParams} profession={profession} />
     </Container>
   )

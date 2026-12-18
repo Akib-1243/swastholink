@@ -17,7 +17,7 @@ export default async function Page({
 }) {
   return (
     <Container size="xl" className="space-y-6 py-8">
-      <PageIntro title={"Professionals"} description="Verified doctors, nurses, pharmacists and other professionals. Filter by specialty and free times." breadcrumb={[{ label: "Professionals" }]} />
+      <PageIntro title="Professionals" description="Browse published doctors, nurses, pharmacists and other healthcare professionals. Filter by specialty." breadcrumb={[{ label: "Professionals" }]} />
       <ProfessionalList searchParams={await searchParams} />
     </Container>
   )

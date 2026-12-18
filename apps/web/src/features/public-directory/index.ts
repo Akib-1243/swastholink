@@ -11,9 +11,7 @@ export type {
   SearchParams,
 } from "./types/directory-query"
 export {
-  availabilityOptions,
   directoryHref,
-  professionalSortOptions,
   isOrganizationType,
   isProfession,
   organizationTypeHeading,

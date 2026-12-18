@@ -74,13 +74,17 @@ export async function DirectoryShell<T>({
   )
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {intro}
-      <DirectoryFilters href={href} label={label} query={carried} />
-      <div className={cn("grid gap-8", fields.length > 0 && "lg:grid-cols-[15rem_minmax(0,1fr)]")}>
+      <div className="rounded-2xl border border-primary/10 bg-card p-3 shadow-sm sm:p-4">
+        <DirectoryFilters href={href} label={label} query={carried} />
+      </div>
+      <div className={cn("grid gap-6", fields.length > 0 && "lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-8")}>
         {fields.length > 0 ? (
           <aside aria-label={`Filter ${label}`} className="hidden lg:block">
-            <div className="sticky top-24">{panel(true, "side")}</div>
+            <div className="sticky top-24 rounded-2xl border border-border bg-card p-5 shadow-sm">
+              {panel(true, "side")}
+            </div>
           </aside>
         ) : null}
         <div className="min-w-0 space-y-4">

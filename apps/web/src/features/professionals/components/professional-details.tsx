@@ -2,7 +2,7 @@ import type { ProfessionCode, PublicProfessional } from "@swastholink/contracts"
 import { Badge } from "@swastholink/ui/components/badge"
 import { ButtonLink } from "@swastholink/ui/components/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@swastholink/ui/components/card"
-import { BadgeCheckIcon, CalendarClockIcon } from "lucide-react"
+import { CalendarClockIcon } from "lucide-react"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { itemMetadata } from "@/lib/seo/metadata"
@@ -43,7 +43,7 @@ export async function ProfessionalDetails({
         const item = await getProfessional(code, slug)
         const first = item.specialties[0]
         const related = first
-          ? await getProfessionals({ specialty: first.slug, perPage: 4, sort: "soonest" })
+          ? await getProfessionals({ specialty: first.slug, perPage: 4, sort: "name" })
               .then((page) => page.data.filter((other) => other.id !== item.id).slice(0, 3))
               .catch(() => [] as PublicProfessional[])
           : []
@@ -57,21 +57,12 @@ export async function ProfessionalDetails({
       backLabel={`All ${professionHeading(code).toLowerCase()}`}
       render={({ item, related, firstSpecialty }) => {
         const days = groupFreeTimes(item.availableTimes ?? [])
+        const nextFreeTime = item.availableTimes?.[0]
         return {
           title: item.name,
           description: [professionLabel(item.professionCode), ...item.specialties.map(({ name }) => name)].join(" · "),
-          eyebrow: (
-            <>
-              <Badge variant="outline">{professionLabel(item.professionCode)}</Badge>
-              {item.verified ? (
-                <Badge variant="secondary">
-                  <BadgeCheckIcon aria-hidden="true" />
-                  Verified credential
-                </Badge>
-              ) : null}
-            </>
-          ),
-          actions: item.nextAvailableAt ? (
+          eyebrow: <Badge variant="outline">{professionLabel(item.professionCode)}</Badge>,
+          actions: nextFreeTime ? (
             <ButtonLink size="lg" href={portalBookingUrl}>
               Book a visit
             </ButtonLink>
@@ -95,8 +86,8 @@ export async function ProfessionalDetails({
                       </h2>
                     </CardTitle>
                     <CardDescription>
-                      {item.nextAvailableAt
-                        ? `Next: ${formatFreeTime(item.nextAvailableAt)}. Times are in Bangladesh time and may be taken at any moment.`
+                      {nextFreeTime
+                        ? `Next: ${formatFreeTime(nextFreeTime)}. Times are in Bangladesh time and may be taken at any moment.`
                         : "This professional has not published free times for the next two weeks."}
                     </CardDescription>
                   </CardHeader>
@@ -186,5 +177,5 @@ export async function ProfessionalDetails({
 /** Title and description for the page, from the same read. */
 export async function professionalMetadata(profession: string, slug: string) {
   if (!isProfession(profession)) return { title: "Not found" }
-  return itemMetadata(() => getProfessional(profession, slug), slugRoute.profession(profession, slug), "A verified healthcare professional on SwasthoLink, with free times to book.")
+  return itemMetadata(() => getProfessional(profession, slug), slugRoute.profession(profession, slug), "A healthcare professional listed publicly on SwasthoLink.")
 }

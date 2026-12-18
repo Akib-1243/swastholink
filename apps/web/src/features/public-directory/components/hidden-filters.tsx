@@ -1,7 +1,7 @@
 import { Input } from "@swastholink/ui/components/input"
 import type { DirectoryQuery } from "../types/directory-query"
 
-const kept = ["q", "sort", "view", "profession", "organizationType", "specialty", "district", "available"] as const
+const kept = ["q", "sort", "view", "profession", "organizationType", "specialty", "district"] as const
 
 /**
  * Carries the current filters through a form that changes only some of them,

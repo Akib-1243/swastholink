@@ -36,17 +36,6 @@ export const sortOptions = [
   { value: "-name", label: "Name, Z to A" },
 ] as const satisfies readonly DirectorySortOption[]
 
-/** Professionals can also be sorted by their next free time. */
-export const professionalSortOptions = [
-  ...sortOptions,
-  { value: "soonest", label: "Soonest available" },
-] as const satisfies readonly DirectorySortOption[]
-
-export const availabilityOptions = [
-  { value: "today", label: "Available today" },
-  { value: "week", label: "Available this week" },
-] as const
-
 export type DirectorySort = DirectoryQuery["sort"]
 
 export function isProfession(value: string): value is ProfessionCode {
