@@ -1,5 +1,4 @@
 import { getOwnPatientId } from "@/lib/clinical/patient-context"
-import { QueryProvider } from "@/providers/query-provider"
 import { getOfferings } from "../api/get-offerings"
 import { NewBookingForm } from "./new-booking-form"
 
@@ -30,11 +29,9 @@ export async function NewBooking() {
   }
 
   return (
-    <QueryProvider>
-      <NewBookingForm
-        patientId={patientId}
-        offerings={offerings.map(({ id, name }) => ({ id, name }))}
-      />
-    </QueryProvider>
+    <NewBookingForm
+      patientId={patientId}
+      offerings={offerings.map(({ id, name }) => ({ id, name }))}
+    />
   )
 }
