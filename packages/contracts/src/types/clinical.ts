@@ -244,7 +244,50 @@ export interface PatientDelegate {
   readonly validFrom: string
   readonly validUntil: string | null
   readonly revokedAt: string | null
+  /** Where the relationship stands. `legacy` means it predates invitations. */
+  readonly status: RelationshipStatus
+  readonly statusLabel: string
+  /** When the invitation was sent. Null when the row was never an invitation. */
+  readonly invitationSentAt: string | null
+  /** The deadline for answering. Separate from the relationship's validity. */
+  readonly expiresAt: string | null
+  readonly acceptedAt: string | null
+  readonly declinedAt: string | null
   readonly createdAt: string | null
+}
+
+/**
+ * Where a patient relationship stands.
+ *
+ * `legacy` is not a stored value. It is what a relationship recorded before
+ * invitations existed reads as, because its status is null. Such a
+ * relationship was never sent to anybody and was never accepted.
+ */
+export const relationshipStatuses = [
+  "pending",
+  "accepted",
+  "declined",
+  "expired",
+  "revoked",
+  "legacy",
+] as const
+
+export type RelationshipStatus = (typeof relationshipStatuses)[number]
+
+/** The body of an accept or a decline. */
+export interface AnswerRelationshipInvitation {
+  /** The version the invitee read. A stale version is refused. */
+  readonly version: number
+}
+
+/** The body of a withdrawal. */
+export interface WithdrawRelationship {
+  /**
+   * The version the patient read. Optional, because a relationship recorded
+   * before the invitation lifecycle existed is withdrawn without one, but a
+   * stale version is refused.
+   */
+  readonly version?: number
 }
 
 /** The kinds of value a patient can track. */

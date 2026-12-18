@@ -714,6 +714,8 @@ final class RouteClientParityTest extends TestCase
             ['GET', '/api/v1/patient-relationships/{id}'],
             ['POST', '/api/v1/patient-relationships'],
             ['POST', '/api/v1/patient-relationships/{id}/revoke'],
+            ['POST', '/api/v1/patient-relationships/{id}/accept'],
+            ['POST', '/api/v1/patient-relationships/{id}/decline'],
             ['GET', '/api/v1/finance/billing'],
             ['GET', '/api/v1/finance/billing/{id}'],
             ['POST', '/api/v1/finance/billing'],

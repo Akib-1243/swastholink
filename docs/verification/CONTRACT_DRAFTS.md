@@ -5,6 +5,10 @@ Each draft states what the code actually does today, what the registry records,
 the decisions that are still open, and a filled plan ready to code once the
 owner answers the open questions.
 
+Section 3 records the family-access contract the owner approved on
+19 December 2026 for issue #42. That slice is implemented and verified; the
+rest of this document is still a draft.
+
 Nothing in this document is a decision. Where the answer is not visible in the
 code, the code, the schema or the registry, the question is left open rather
 than guessed.
@@ -304,12 +308,235 @@ settle this contract before any code is written.
 
 ---
 
-## 3. What this document does not do
+## 3. Family access, issue #42, invite-only slice
+
+**Status:** `OWNER_APPROVED` by the owner on 19 December 2026, limited to the
+invite-only slice. Implemented and verified on this branch.
+
+Operations: SL-API-843 `POST /api/v1/patient-relationships/{id}/accept` and
+SL-API-844 `POST /api/v1/patient-relationships/{id}/decline`. Module
+`HealthcareNetwork/PatientRelationships`, tracker 5.1, wave 1.
+
+### 3.1 The scope the owner approved
+
+The patient sends an invitation addressed to an **existing account**, and only
+the signed-in invitee named on that invitation may accept or decline it.
+
+Acceptance records the relationship and nothing else. It grants **no** family-list
+access, no patient-view access, no clinical record access, no authority to act
+for the patient, and no consent. A family relationship does not by itself grant
+clinical record access or consent, and clinical authorization and consent remain
+independent (MO-07).
+
+Deliberately outside this slice: accountless invitations, staff approval,
+guardianship, age transitions and legal exceptions, and representative
+authority. Those remain open for issue #42 and are recorded in
+[open gaps](OPEN_GAPS.md).
+
+### 3.2 The decisions the owner took
+
+| # | Decision | Answer |
+| --- | -------- | ------ |
+| 1 | Credential | The invitation id, with the signed-in account required to match the named invitee. No token |
+| 2 | Expiry | Seven days from sending, as the product default for synthetic verification. The invitation deadline stays separate from the relationship's own validity dates |
+| 3 | Retention | Pending. Decision history is kept and no automated deletion is added |
+| 4 | History | The sending patient sees their own declined and expired invitations through an explicit status filter. The default list behaviour and the access scope are preserved. The filter agrees with the status the API reports, so an invitation past its deadline is found by `expired` and not by `pending` |
+| 5 | Withdrawal | The sending patient may revoke their own pending invitation. The withdrawal uses the same row-locking and version discipline as an answer: the row is locked, the version is checked when one is sent, the change is a conditional update, a repeat is idempotent, and a stale version or a declined invitation returns 409 |
+| 6 | Resending | A new invitation row. The original decision history is preserved |
+| 7 | Expired response | 409, consistent with the other transition conflicts |
+
+### 3.3 How legacy rows stay out of the invitation flow
+
+A row created before this slice was never sent to anyone and was never
+accepted. Treating it as pending would let a named account "accept" a
+relationship that was created silently, and would make the acceptance a false
+historical record.
+
+Two independent discriminators keep legacy rows out, and neither depends on
+the other:
+
+- `invitation_sent_at IS NULL` marks a row that was never sent.
+- `status IS NULL` marks a row that predates the invitation lifecycle. The
+  column is nullable and is written **only** by the invitation path, so a
+  legacy row's status stays null for the life of the row.
+
+Every query that can reach an accept or decline requires a non-null status and
+a matching invitee, so a legacy row is not found. The database check constraint
+refuses any non-null status on a row that has no invitation, so a bug in the
+application cannot promote a legacy row either.
+
+A legacy row is never re-issued, re-tokened or backfilled. If the patient wants
+an invitation for that relationship, they create a new row. There is no
+"convert legacy to pending" path.
+
+Revoking a legacy row keeps its status null and sets `revoked_at`, exactly as
+the existing revoke route does today. The existing patient-only list and detail
+routes keep returning legacy rows unchanged. A legacy row is withdrawn without
+a version, because it predates the version-checked invitation flow, and it
+keeps its null status either way.
+
+### 3.4 The two date ranges
+
+`valid_from` and `valid_until` are the **relationship's validity**, are the
+patient's own statement, and are already in the request contract. They are not
+an invitation deadline.
+
+`expires_at` is the **invitation deadline**: how long the invitee has to
+answer. It is set by the server when the invitation is sent, seven days ahead.
+
+They are independent. A relationship may be valid for two years while the
+invitation expires in seven days. A stored `valid_until` in the past does not
+expire the invitation, and an expired invitation does not shorten `valid_until`.
+The accept and decline path reads `expires_at` only.
+
+### 3.5 The transition table
+
+Status is stored rather than derived, because a decline must be distinguishable
+from an invitation that was never answered. A null status reads as `legacy`.
+
+| From | Action | To | Actor |
+| ---- | ------ | -- | ----- |
+| — | `POST /patient-relationships` with an existing invitee | `pending` | the patient |
+| `pending` | `POST /{id}/accept` | `accepted` | the named invitee |
+| `pending` | `POST /{id}/decline` | `declined` | the named invitee |
+| `pending` | `POST /{id}/revoke` | `revoked` | the patient, withdrawing their own invitation |
+| `pending` | the clock passes `expires_at` | `expired` | the system |
+| `accepted` | `POST /{id}/revoke` | `revoked` | the patient |
+| `declined`, `expired`, `revoked` | — | unchanged | terminal |
+| `legacy` (null status) | — | unchanged | not an invitation |
+
+`pending → accepted | declined | expired | revoked`, and `accepted → revoked`.
+Every other transition is refused.
+
+### 3.6 Retries and competing requests
+
+The decision is applied inside a transaction with a row lock, and as a
+conditional update rather than a read-then-write, so the row can only be
+decided once even if two requests race.
+
+| Situation | Result |
+| --------- | ------ |
+| The same invitee accepts twice | Idempotent. The second returns 200 with the same record |
+| The invitee accepts, then declines | 409. The acceptance stands |
+| The invitee declines, then accepts | 409. The decline stands |
+| A stale `version` | 409 |
+| Two decisions at the same moment | Exactly one applies. The other is refused |
+| The audit event | Written once, inside the same transaction as the decision |
+
+A third party is refused with 404, so the response does not confirm that the
+invitation exists.
+
+### 3.7 The history the patient sees
+
+The sending patient sees the full history of every invitation they sent,
+including the ones that did not succeed: the invitee, the relationship type,
+the status, when it was sent, when it was decided, when it expired, and the
+relationship's own validity dates.
+
+The patient reads that history through an explicit `status` filter on the
+existing relationship list. The **default list behaviour is preserved**: with
+no filter, the list is unchanged from today.
+
+The family-member list keeps its current behaviour exactly. A revoked family
+member is withdrawn from that list, because it is a contact list and not a
+history.
+
+The invitee sees only their own invitation and its own state. They learn
+nothing about the patient's other relationships, family members, records or
+views.
+
+Retention of the invitation and its decision history is **pending**. The rows
+and their decision timestamps are kept, and no automated deletion is added, so
+that nothing is destroyed before the owner sets a period.
+
+### 3.8 How the invitee is expected to receive the invitation id
+
+The accept and decline paths take the invitation id. The repository has **no
+invitee discovery route**: there is no endpoint that lists the invitations
+addressed to the signed-in account, and no notification is sent.
+
+This is recorded as a **separate contract decision and an open journey**, not
+as part of this slice. The backend contract is complete and verified without
+it, because the id is what the credential is. But the in-app journey is not:
+until a discovery route or a notification exists, a real invitee has no way to
+learn the id, and the slice cannot be exercised end to end by a person.
+
+The nearest precedent is `GET /api/v1/memberships/invitations/received`, which
+lists the invitations addressed to the signed-in account for workspace
+membership. A family equivalent would follow that shape. It is a new
+registered operation, so it needs the registry changed first and the owner's
+approval, and it is left open here.
+
+The browser journey confirmed this from the running stack rather than from the
+route table, and found a second half to the same gap. `delegateUserId` takes
+the raw integer id of an existing account, and no route resolves an email
+address to an account for a patient: `GET /api/v1/identity/people/{id}` needs
+an id, and the account administration routes need the platform admin role. So
+the patient cannot name an invitee by email either, and the journey had to
+take the id from the registration response.
+
+Both halves belong to the same open decision. A patient-facing way to name an
+invitee, and a way for the invitee to learn that they have been invited, are
+two sides of one discovery contract.
+
+### 3.9 The migration and the legacy-data plan
+
+`services/api/database/migrations/2026_12_19_000007_add_relationship_invitation_lifecycle_to_patient_delegates.php`
+
+New columns on `patient_delegates`, all nullable so the table keeps accepting
+a legacy row:
+
+| Column | Purpose |
+| ------ | ------- |
+| `status` | `pending`, `accepted`, `declined`, `expired`, `revoked`. Null means legacy. Not backfilled |
+| `invitation_sent_at` | Set when the patient sends the invitation |
+| `expires_at` | The invitation deadline. Separate from `valid_until` |
+| `accepted_at` | When the invitee accepted |
+| `declined_at` | When the invitee declined |
+| `decided_by_user_id` | The invitee who decided, for the audit trail |
+
+Indexes: `(delegate_user_id, status)` for the invitee's own view, and
+`(patient_id, status)` for the patient's history list.
+
+The PostgreSQL check constraints refuse a non-null status on a row that has no
+invitation, and refuse an accepted row with no acceptance time or a declined
+row with both times. The constraint permits `status IS NULL` unconditionally,
+so a legacy row stays valid and stays legacy.
+
+The rollback drops the constraints, the indexes and the new columns. The
+pre-existing columns are untouched.
+
+### 3.10 The reconciliation with the registry and the served-route table
+
+The registry names `patient_relationships` as the persistence candidate for all
+six PatientRelationships operations. The real table is `patient_delegates`,
+created by `2026_12_18_000002_create_patient_family_tables.php`. No migration
+creates a `patient_relationships` table. The registry rows are corrected to
+`patient_delegates`. No table is renamed, so the served routes and the
+migration history are unaffected.
+
+`docs/api/API_CONTRACTS.md` contradicted itself. Line 308 said the family rows
+"are planned route inventory, not approved contracts or served operations",
+while the served operations table at lines 1565-1568 and 1858-1861 listed the
+eight family and relationship routes with the access rule "Signed-in, active
+patient". Both statements were in the same document.
+
+The correction keeps the served table truthful and puts the open question
+where it belongs. The eight routes are served and are patient-only, and that is
+what the served table now says. The policy gate records that the **delegate**
+access text is what awaits issue #42, instead of denying that the routes
+exist.
+
+---
+
+## 4. What this document does not do
 
 It does not implement anything, and it does not answer the open questions. No
-route, table, model, policy, contract type or client call was changed for
-either slice. The only code changed on this branch is recorded in
-[implementation status](IMPLEMENTATION_STATUS.md).
+route, table, model, policy, contract type or client call was changed for the
+Scheduling or Finance slices. The only code changed on this branch is recorded
+in [implementation status](IMPLEMENTATION_STATUS.md).
 
 Scheduling stays pending until the owner answers section 1.8. The Finance
-slice stays a draft until the owner answers section 2.5.
+slice stays a draft until the owner answers section 2.5. The family-access
+slice in section 3 is implemented; the invitee discovery journey in section 3.8
+stays open.

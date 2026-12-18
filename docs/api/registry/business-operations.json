@@ -833,7 +833,7 @@
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Patient/authorized delegate or scoped participant; explicit policy",
-    "persistence_candidate": "patient_relationships",
+    "persistence_candidate": "patient_delegates",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -847,7 +847,7 @@
     "request_candidate": "No body; scoped path IDs; list query only where applicable",
     "response_candidate": "200 scoped DTO / list; never serialize ORM directly",
     "contract_access": "Patient/authorized delegate or scoped participant; explicit policy",
-    "persistence_candidate": "patient_relationships",
+    "persistence_candidate": "patient_delegates",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -861,7 +861,7 @@
     "request_candidate": "Candidate allowlist, not final DTO: patient_id (uuid), delegate_user_id (uuid), relationship_type (text), valid_from (timestamptz), valid_until (timestamptz)",
     "response_candidate": "201 create / 200 action / 202 queued / 204 empty as applicable; finalize per operation",
     "contract_access": "Patient/authorized delegate or scoped participant; explicit policy",
-    "persistence_candidate": "patient_relationships",
+    "persistence_candidate": "patient_delegates",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -875,7 +875,7 @@
     "request_candidate": "Explicit action; optional reason_code and expected_version where applicable; derive actor; validate legal transition",
     "response_candidate": "201 create / 200 action / 202 queued / 204 empty as applicable; finalize per operation",
     "contract_access": "Patient/authorized delegate or scoped participant; explicit policy",
-    "persistence_candidate": "patient_relationships",
+    "persistence_candidate": "patient_delegates",
     "approval": "PENDING_CONTRACT_REVIEW"
   },
   {
@@ -11812,7 +11812,7 @@
     "request_candidate": "version, and what the module contract adds",
     "response_candidate": "200 the record",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "patient_relationships",
+    "persistence_candidate": "patient_delegates",
     "approval": "OWNER_APPROVED"
   },
   {
@@ -11826,7 +11826,7 @@
     "request_candidate": "version, and what the module contract adds",
     "response_candidate": "200 the record",
     "contract_access": "Authenticated; module capability + object/workspace scope",
-    "persistence_candidate": "patient_relationships",
+    "persistence_candidate": "patient_delegates",
     "approval": "OWNER_APPROVED"
   },
   {

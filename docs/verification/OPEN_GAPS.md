@@ -2,7 +2,7 @@
 
 ## AKIB and develop integration
 
-Laravel registers 716 of 1058 active business operations, leaving 342. Of 213 modules with active operations, 93 still have unserved operations. This is a route registration count, recounted on the reconciled Phase 0 branch. End-to-end, PostgreSQL and hosted release checks remain open. The integration preserves develop migration history. AKIB-only databases require a disposable rebuild.
+Laravel registers 718 of 1058 active business operations, leaving 340. Of 213 modules with active operations, 92 still have unserved operations. This is a route registration count, recounted on the reconciled Phase 0 branch. End-to-end, PostgreSQL and hosted release checks remain open. The integration preserves develop migration history. AKIB-only databases require a disposable rebuild.
 
 | Gap                               | Required completion                                                                                                                             |
 | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -34,6 +34,32 @@ They are planned, not built. Remove one, or add another, when the contract of it
 ## Patient portal verification still open
 
 Hosted browser journeys, synthetic browser persistence, PostgreSQL parity, independent security review, deployed AI qualification and release rehearsal remain open. See [implementation status](IMPLEMENTATION_STATUS.md).
+
+## Family relationship invitations, invite-only slice
+
+The invite-only slice of issue #42 is implemented and served: SL-API-843
+(`POST /api/v1/patient-relationships/{id}/accept`) and SL-API-844
+(`POST /api/v1/patient-relationships/{id}/decline`). The contract, the owner's
+decisions and the migration plan are in
+[contract drafts](CONTRACT_DRAFTS.md#3-family-access-issue-42-invite-only-slice),
+and the implementation is in
+[implementation status](IMPLEMENTATION_STATUS.md#family-relationship-invitations-19-december-2026).
+
+What remains open on this slice:
+
+| Gap | Required completion |
+| --- | ------------------- |
+| Invitee discovery | There is no route that lists the invitations addressed to the signed-in account, and no notification is sent. Until one exists, a real invitee cannot learn the invitation id, so the journey cannot be exercised end to end by a person. It is a new registered operation, so the registry changes first and the owner approves it. The nearest precedent is `GET /api/v1/memberships/invitations/received` |
+| Naming an invitee | `delegateUserId` takes the raw integer id of an existing account. No route resolves an email address to an account for a patient: `GET /api/v1/identity/people/{id}` needs an id and the account administration routes need the platform admin role. So the patient cannot name an invitee by email either. This was confirmed by running the browser journey, which had to obtain the id from the registration response. A way to name an invitee belongs with the discovery decision |
+| Expiry approval | Seven days is the proposed product default for synthetic verification. Production use needs the owner's approval |
+| Retention | The retention period for invitations and their decision history is pending the owner. No automated deletion was added, so nothing is destroyed before a period is set |
+| Browser verification | The slice is verified by feature tests only. No hosted browser journey has been run for it |
+| PostgreSQL parity | The suite passed on a disposable PostgreSQL 16 container. Parity against the hosted database is still open |
+
+Out of scope for this slice and still open on issue #42: accountless
+invitations, staff approval, guardianship, age transitions, legal exceptions and
+representative authority. The family member as caregiver question also stays
+open.
 
 ## Upstream baseline failures now fixed
 

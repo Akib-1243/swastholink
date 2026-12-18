@@ -1,10 +1,42 @@
 {
   "domain": "HealthcareNetwork",
   "module": "PatientRelationships",
-  "publicApiStatus": "partial",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Controllers/PatientRelationshipController.php",
-    "Providers/NetworkServiceProvider.php"
+    "Enums/RelationshipStatus.php",
+    "Providers/NetworkServiceProvider.php",
+    "Requests/AnswerRelationshipInvitationRequest.php",
+    "Requests/WithdrawRelationshipRequest.php",
+    "Services/InvitationDecision.php",
+    "Services/RelationshipInvitationService.php"
+  ],
+  "ownedTables": [
+    "patient_delegates"
+  ],
+  "servedOperations": [
+    "SL-API-059",
+    "SL-API-060",
+    "SL-API-061",
+    "SL-API-062",
+    "SL-API-843",
+    "SL-API-844"
+  ],
+  "approvedSlice": {
+    "issue": 42,
+    "scope": "invite-only",
+    "operations": [
+      "SL-API-843",
+      "SL-API-844"
+    ],
+    "contract": "docs/verification/CONTRACT_DRAFTS.md#3-family-access-issue-42-invite-only-slice",
+    "notes": "The patient sends an invitation to an existing account and only the signed-in account named on it may answer. The invitation id is the credential. Acceptance records the relationship and grants no access, authority or consent. The invitation deadline is seven days from sending and is separate from the relationship validity."
+  },
+  "openBeforeFullActivation": [
+    "invitee discovery route or notification, so an invitee can learn the invitation id",
+    "owner approval of the seven-day expiry for production",
+    "owner decision on the retention period for invitations and their decision history",
+    "the rest of the issue #42 family-access policy: accountless invitations, staff approval, guardianship, age transitions, legal exceptions and representative authority"
   ],
   "requiredBeforeActivation": [
     "review implementation and migrations",

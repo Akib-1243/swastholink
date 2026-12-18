@@ -20,22 +20,24 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 ## PatientRelationships
 
 Implementation boundary: `services/api/app/Modules/HealthcareNetwork/PatientRelationships`.
-Owned table definitions: patient_relationships (SL-DB-022)
+Owned table definitions: patient_delegates (SL-DB-022). The registry named `patient_relationships` for these six operations; the table that exists is `patient_delegates`, created by `2026_12_18_000002_create_patient_family_tables.php`. No migration creates a `patient_relationships` table, and no table was renamed.
 
 See [MO-07](../../architecture/ARCHITECTURE_DECISIONS.md#module-ownership-decisions).
 
-PatientRelationships owns relationship records, authority type, lifecycle, validity, approval and revocation. A relationship is not consent or clinical access. Child guardian eligibility, adult delegation, age transition and any applicable legal exceptions, evidence, approval, expiry, revocation authority and disputes remain pending owner/legal review; the operations below remain planned inventory, not an approved API contract.
+PatientRelationships owns relationship records, authority type, lifecycle, validity, approval and revocation. A relationship is not consent or clinical access. Child guardian eligibility, adult delegation, age transition and any applicable legal exceptions, evidence, approval, expiry, revocation authority and disputes remain pending owner/legal review.
+
+The invite-only slice of issue #42 is approved and built. A patient sends an invitation to an existing account and only the signed-in account named on that invitation may accept or decline it. The invitation id is the credential, the invitee must have a verified email, and acceptance records the relationship and grants no access, no authority and no consent. The invitation deadline is seven days from sending and is separate from the relationship's own validity. The invitee discovery journey, the production expiry approval and the retention period stay open. See [contract drafts](../../verification/CONTRACT_DRAFTS.md#3-family-access-issue-42-invite-only-slice) and [implementation status](../../verification/IMPLEMENTATION_STATUS.md#family-relationship-invitations-19-december-2026).
 
 | Operation ID | Method/path                                       | Purpose                          |
 | ------------ | ------------------------------------------------- | -------------------------------- |
 | SL-API-059   | `GET /api/v1/patient-relationships`               | List scoped records              |
 | SL-API-060   | `GET /api/v1/patient-relationships/{id}`          | Read scoped record               |
 | SL-API-061   | `POST /api/v1/patient-relationships`              | Create authorized record/request |
-| SL-API-062   | `POST /api/v1/patient-relationships/{id}/revoke`  | {id}/revoke                      |
+| SL-API-062   | `POST /api/v1/patient-relationships/{id}/revoke`  | Withdraw: patient relationship   |
 | SL-API-843   | `POST /api/v1/patient-relationships/{id}/accept`  | Accept: patient relationship     |
 | SL-API-844   | `POST /api/v1/patient-relationships/{id}/decline` | Decline: patient relationship    |
 
-Review gate: confirm field-level DTO, object scope, allowed lifecycle transitions and failure recovery for every operation. No generic CRUD assumption.
+Review gate: confirm field-level DTO, object scope, allowed lifecycle transitions and failure recovery for every operation. No generic CRUD assumption. SL-API-843 and SL-API-844 are served under the approved invite-only contract; the other four remain planned inventory.
 
 ## PatientConnections
 

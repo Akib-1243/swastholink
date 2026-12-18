@@ -1,7 +1,10 @@
 import {
   assertIdentifier,
   clampPageSize,
+  type AnswerRelationshipInvitation,
   type PagePaginationParams,
+  type RelationshipStatus,
+  type WithdrawRelationship,
 } from "@swastholink/contracts"
 import type { Transport, TransportRequestOptions } from "../../transport/fetch"
 
@@ -59,7 +62,7 @@ export function createPersonalHealthFamilyEndpoints(transport: Transport) {
 
     /** The people the patient allows to act for them. */
     listRelationships<T = unknown>(
-      params: PagePaginationParams = {},
+      params: PagePaginationParams & { readonly status?: RelationshipStatus } = {},
       options: Omit<TransportRequestOptions<T>, "query"> = {}
     ): Promise<T> {
       return transport.get<T>(RELATIONSHIPS_PATH, {
@@ -92,14 +95,64 @@ export function createPersonalHealthFamilyEndpoints(transport: Transport) {
       })
     },
 
-    revokeRelationship<TResponse = unknown>(
+    /**
+     * Withdraws a relationship.
+     *
+     * The version is optional. A relationship recorded before the invitation
+     * lifecycle existed is withdrawn without one, but a stale version is
+     * refused the same way a stale answer is.
+     */
+    revokeRelationship<
+      TResponse = unknown,
+      TInput = WithdrawRelationship,
+    >(
       id: string,
-      options: TransportRequestOptions<TResponse> = {}
+      payload: TInput = {} as TInput,
+      options: Omit<TransportRequestOptions<TResponse>, "body"> = {}
     ): Promise<TResponse> {
       const safeId = assertIdentifier(id)
       return transport.post<TResponse>(
         `${RELATIONSHIPS_PATH}/${encodeURIComponent(safeId)}/revoke`,
-        options
+        { ...options, body: payload }
+      )
+    },
+
+    /**
+     * The named invitee accepts the invitation.
+     *
+     * The invitation id is the credential. The signed-in account must be the
+     * one named on the invitation and must have a verified email address.
+     * Accepting records the relationship and grants no access, no authority
+     * and no consent.
+     */
+    acceptRelationshipInvitation<
+      TResponse = unknown,
+      TInput = AnswerRelationshipInvitation,
+    >(
+      id: string,
+      payload: TInput,
+      options: Omit<TransportRequestOptions<TResponse>, "body"> = {}
+    ): Promise<TResponse> {
+      const safeId = assertIdentifier(id)
+      return transport.post<TResponse>(
+        `${RELATIONSHIPS_PATH}/${encodeURIComponent(safeId)}/accept`,
+        { ...options, body: payload }
+      )
+    },
+
+    /** The named invitee declines the invitation. */
+    declineRelationshipInvitation<
+      TResponse = unknown,
+      TInput = AnswerRelationshipInvitation,
+    >(
+      id: string,
+      payload: TInput,
+      options: Omit<TransportRequestOptions<TResponse>, "body"> = {}
+    ): Promise<TResponse> {
+      const safeId = assertIdentifier(id)
+      return transport.post<TResponse>(
+        `${RELATIONSHIPS_PATH}/${encodeURIComponent(safeId)}/decline`,
+        { ...options, body: payload }
       )
     },
   }
