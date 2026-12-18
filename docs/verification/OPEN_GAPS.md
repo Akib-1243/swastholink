@@ -55,6 +55,34 @@ The full Laravel suite now passes on PostgreSQL 16 and on SQLite with the same 2
 
 What this does not establish: parity against the hosted PostgreSQL database rather than a disposable container, hosted browser behaviour, deployment, rollback rehearsal, and independent security review. The CI result on the pushed branch is the next gate.
 
+## Contract drafts awaiting owner review
+
+Two backend slices are drafted and waiting for the owner, in
+[contract drafts](CONTRACT_DRAFTS.md).
+
+Scheduling, `GET /api/v1/schedules/{id}/slots` (SL-API-185), stays pending.
+The registered nested path is kept and the contract is drafted, but the draft
+first records a disagreement between the registry and the schema. The registry
+names four tables for the Scheduling module, `schedules`, `schedule_slots`,
+`schedule_rules` and `schedule_exceptions`. Only `schedules` exists. Checked
+against a disposable PostgreSQL 16 database migrated from the repository's own
+migrations, there is no `schedule_slots`, no `schedule_rules` and no
+`schedule_exceptions` table, and the `Schedule` model and the
+`TimeSlotController` are `PLANNED:` stubs. Each `schedules` row is itself one
+bookable slot. The draft therefore sets out three models and asks the owner to
+choose, because the parent schedule, the weekly rules and the exceptions the
+owner asked to have defined are a business decision and not a description of
+what is built.
+
+The next backend slice with an approved contract is
+`POST /api/v1/finance/payments/provider-events` (SL-API-961). It is
+`OWNER_APPROVED`, its table and both its models already exist, it needs no new
+permission code and no new table, and the repository already carries a skipped
+scaffold test named `PaymentWebhookReplayTest` that names the behaviour. The
+provider authentication rule, the replay rule and the ordering rule are
+finance decisions that need the owner, and the replay rule needs a column or a
+unique index the table does not have yet.
+
 ## Registry coverage
 
 342 active operations and 93 modules are not fully served. If full registry parity stays a requirement, this is the remaining build scope. The temporary counting helper `services/api/tools/count-served-operations.php` reports the figure and is a candidate for either promotion to a maintained operational tool or removal.

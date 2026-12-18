@@ -115,6 +115,7 @@
 - [security/SECURITY_PRIVACY.md](security/SECURITY_PRIVACY.md)
 - [security/THREAT_MODEL.md](security/THREAT_MODEL.md)
 - [testing/TRACEABILITY_AND_RELEASE.md](testing/TRACEABILITY_AND_RELEASE.md)
+- [verification/CONTRACT_DRAFTS.md](verification/CONTRACT_DRAFTS.md)
 - [verification/DOCUMENTATION_AUDIT.md](verification/DOCUMENTATION_AUDIT.md)
 - [verification/IMPLEMENTATION_STATUS.md](verification/IMPLEMENTATION_STATUS.md)
 - [verification/OPEN_GAPS.md](verification/OPEN_GAPS.md)

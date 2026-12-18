@@ -92,6 +92,40 @@ The Frontend CI job also failed, on the extension SDK regression test. The patie
 
 This evidence is local and uses a disposable database container. It does not establish hosted PostgreSQL parity against the production database, hosted browser behaviour, deployment, rollback rehearsal or independent security review.
 
+## Contract drafts, 19 December 2026
+
+Two backend slices are drafted for owner review in
+[contract drafts](CONTRACT_DRAFTS.md). Neither is implemented. No route,
+table, model, policy, contract type or client call was changed for either
+slice.
+
+Scheduling, `GET /api/v1/schedules/{id}/slots` (SL-API-185), stays pending.
+The registered nested path is kept and the contract is drafted. The draft
+records a disagreement between the registry and the schema first: the registry
+names four tables for the Scheduling module and only `schedules` exists, with
+no `schedule_slots`, no `schedule_rules` and no `schedule_exceptions` table in
+a PostgreSQL 16 database migrated from the repository's own migrations. Each
+`schedules` row is one bookable slot, so the parent schedule, the weekly rules
+and the exceptions the owner asked to have defined would have to be built, not
+described. The draft sets out three models and asks the owner to choose. The
+`booked` count is left out of the draft, because no workflow needs it, and the
+reason is recorded: for a single slot the count can only be 0 or 1, so it
+reads as a capacity signal it is not. The existing `GET /api/v1/schedules/{id}`
+route does return it, and that is recorded too, so the choice is a real one
+rather than a change of behaviour.
+
+The next backend slice with an approved contract is
+`POST /api/v1/finance/payments/provider-events` (SL-API-961), which is
+`OWNER_APPROVED`. There are 93 registered `OWNER_APPROVED` operations that are
+not served, in 49 module groups, and most of those groups are `PLANNED:` stubs
+whose tables do not exist. `Finance/Payments` is the strongest candidate
+because its table, its two models, its resource and its service are real, and
+the repository already carries a skipped scaffold test named
+`PaymentWebhookReplayTest` that names the intended behaviour. The provider
+authentication rule, the replay rule and the ordering rule are finance
+decisions, and the replay rule needs a column or a unique index the table does
+not have yet, so the slice is drafted and left for the owner.
+
 ## Backend baseline fixes
 
 The four existing settings routes now use the `Intelligence/AISettings` controller named by the registry. The governance controller keeps review operations. Both use the existing local administrator rules and the same lock to serialize reviews and settings changes.
