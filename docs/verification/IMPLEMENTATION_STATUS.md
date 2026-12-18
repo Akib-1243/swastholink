@@ -29,7 +29,7 @@ Fresh verification on the reconciled tree:
 | Portal lint and typecheck | `apps/portal` | passed |
 | Workspace lint and typecheck | root pnpm workspace | 10 of 10 tasks each |
 
-The registry recount on this tree gives 1,058 active operations, 716 served and 342 unserved, with 120 of 213 modules fully served.
+The registry recount on this tree gives 1,058 active operations, 718 served and 340 unserved, with 121 of 213 modules fully served.
 
 The two remaining workspace failures are fixed, and the whole workspace suite is green. The Account privacy page test was written against an older privacy contract family. The server serves `RetentionRule` with `recordKind`, `jurisdiction`, `policyVersion` and `legalBasis`, and it serves no `counts` object on an access grant, only `meta.total`. A preference is changed with `enabled` and `version`, and a data-subject request is raised with `requestType`, `patientId` and `details`. The test now asserts the contract the server actually serves, so the assertions still hold against the privacy and access rules rather than bypassing them. The Base UI tab control activates on `mouseDown`, so the test presses the tab before clicking it.
 
@@ -50,7 +50,139 @@ The Admin governance test failed at import because the governance barrel exports
 
 The Account and Admin suites carry pre-existing `todo` placeholders for workflows that are not implemented. They are placeholders, not failures.
 
-This evidence is local. It does not establish hosted browser behaviour, PostgreSQL parity, deployment, rollback rehearsal or independent security review. Family invitation accept and decline remain pending owner policy approval, and the family member as caregiver question stays open.
+This evidence is local. It does not establish hosted browser behaviour, PostgreSQL parity, deployment, rollback rehearsal or independent security review. The family member as caregiver question stays open.
+
+## Family relationship invitations, 19 December 2026
+
+The invite-only slice of issue #42 is implemented and served. The owner
+approved SL-API-843 `POST /api/v1/patient-relationships/{id}/accept` and
+SL-API-844 `POST /api/v1/patient-relationships/{id}/decline`. The contract, the
+decisions and the migration plan are in
+[contract drafts](verification/CONTRACT_DRAFTS.md#3-family-access-issue-42-invite-only-slice).
+
+The patient sends an invitation to an **existing account**, and only the
+signed-in account named on that invitation may answer it. The invitation id is
+the credential; there is no invitation token. The invitee must have a verified
+email address. A third party receives `404`, so the response does not confirm
+that the invitation exists.
+
+Acceptance records the relationship and nothing else. It grants no family-list
+access, no patient-view access, no clinical record access, no authority to act
+for the patient and no consent. The consent tables and the membership tables
+are not touched by the accept path, and the test asserts that.
+
+The invitation deadline is `expires_at`, seven days from sending, and it is
+separate from the relationship's own `valid_from` and `valid_until`. The status
+is stored: `pending`, `accepted`, `declined`, `expired` or `revoked`. A null
+status is a row that predates this slice; it was never sent to anybody and was
+never accepted, so it is not answerable and it reads as `legacy`. A PostgreSQL
+check constraint refuses a non-null status on a row with no invitation, so a
+defect in the application cannot promote a legacy row. A withdrawn invitation
+keeps the decision it already carried, so the constraint allows `revoked`
+alongside an `accepted_at` timestamp; it still refuses a `declined_at` on a
+withdrawn row, because the application refuses that withdrawal.
+
+The decision is applied in a transaction with a row lock and as a conditional
+update, so two competing requests cannot both record a decision. Repeating the
+same decision is idempotent and returns the same record. The opposite decision,
+a stale `version` and an expired invitation all return `409`. The audit event
+is written once, by the request that recorded the decision, so a retry does not
+duplicate it.
+
+The sending patient sees their own history through an explicit `status` filter
+on the existing relationship list; the default list behaviour and the access
+scope are unchanged. The filter agrees with the status the API reports: a
+pending invitation whose deadline has passed reads as `expired`, so it is found
+by `status=expired` and is not found by `status=pending`. The sending patient
+may revoke their own pending invitation. Resending creates a new row and keeps
+the original decision history.
+
+A withdrawal uses the same discipline as an answer: the row is locked, the
+version the patient read is checked when one is sent, and the change is applied
+as a conditional update, so a retry and a competing request cannot withdraw
+twice. Repeating a withdrawal is idempotent and writes no second audit event. A
+stale version and a withdrawal over a declined invitation return `409`. An
+accepted relationship can still be withdrawn, because the patient may end a
+relationship they established. The version is optional, because a relationship
+recorded before this slice is withdrawn without one and keeps its null status,
+so it stays `legacy`.
+
+New files: the migration
+`2026_12_19_000007_add_relationship_invitation_lifecycle_to_patient_delegates.php`,
+`RelationshipStatus`, `AnswerRelationshipInvitationRequest`,
+`WithdrawRelationshipRequest`, `RelationshipInvitationService` and
+`InvitationDecision` in
+`HealthcareNetwork/PatientRelationships`, and
+`tests/Feature/PersonalHealth/RelationshipInvitationTest.php`. Changed: the
+`PatientDelegate` model, the `PatientRelationshipController`, the
+`PatientDelegateResource`, the `AuditAction` enum and the personal-health route
+file. The registry's six PatientRelationships rows now name `patient_delegates`,
+which is the table that exists; no table was renamed.
+
+`StorePatientDelegateRequest` validated `delegateUserId` as a UUID while
+`patient_delegates.delegate_user_id` is a foreign id to `users` and therefore an
+integer. The rule now validates an integer, so an invitee can actually be
+named.
+
+Not built or not checked: the invitee discovery journey, which is a separate
+contract decision and is recorded as open in section 3.8 of the contract
+drafts. Until a discovery route or a notification exists, a real invitee has no
+way to learn the invitation id, so the slice cannot be exercised end to end by a
+person. Retention of the invitations and their decision history stays pending
+the owner, and no automated deletion was added. The seven-day expiry is the
+proposed product default for synthetic verification and still needs production
+approval. Accountless invitations, staff approval, guardianship, age
+transitions, legal exceptions and representative authority remain out of
+scope. The family member as caregiver question stays open.
+
+### What was checked
+
+| Check | Result |
+| ----- | ------ |
+| `vendor/bin/pint --dirty --test` | 13 changed PHP files, no style issues |
+| PHPStan on the changed files | No error in any changed file. The tree has 62 errors, one fewer than the 63 on the baseline, so this slice fixed one and added none |
+| New feature tests | `RelationshipInvitationTest`, 43 tests, 570 assertions, all passing |
+| Existing family tests | `FamilyMemberTest`, 10 tests, 122 assertions, all passing |
+| Laravel suite on SQLite | 2,205 passed, 39 skipped, 0 failed, 12,353 assertions |
+| Laravel suite on PostgreSQL 16 | 2,205 passed, 39 skipped, 0 failed, 12,353 assertions, against a disposable `postgres:16-alpine` container with `DB_SSLMODE=disable` |
+| Migration on PostgreSQL 16 | Applied cleanly. Both check constraints are present and correctly formed |
+| Migration rollback on PostgreSQL 16 | The six columns and both constraints are removed, and the migration re-applies || Route registration | `php artisan route:list --path=patient-relationships` lists all six routes |
+| Route and client parity | `RouteClientParityTest` passes with the two new routes |
+| Documented contract parity | `DocumentedContractParityTest` passes; the served table lists 718 operations |
+| Audit action parity | `AuditActionTest` passes |
+| Workspace test suite | `pnpm test`, 15 of 15 turbo tasks successful |
+| Workspace lint and typecheck | `pnpm check`, 10 of 10 turbo tasks successful, both lint and typecheck |
+| Contracts and api-client typecheck | `tsc --noEmit` clean in both packages |
+| api-client tests | 51 passed across 8 files, including 8 family endpoint tests |
+| Native integration suite | `pnpm test:native`, 31 of 31 passed, including the register inventory check |
+| Browser | `pnpm test:browser`, 3 of 3 passed against a disposable local stack: the account sign-in journey, the mobile accessibility check, and the new relationship invitation journey |
+| Stack routing | `pnpm test:stack`, 2 of 2 passed |
+
+The browser journey is `tests/e2e/relationship-invitation.spec.ts`. It runs
+against a disposable local stack with synthetic data and the AI service
+disabled. It registers three separate accounts in three separate browser
+contexts, so the sessions never share a cookie jar, and it verifies each
+account's email address through the local mail sink the way a person would.
+It then sends the invitation, checks that an account which is not named on it
+receives `404`, accepts it as the named invitee, checks that the opposite
+decision is refused with `409` and that a retry of the same decision is
+idempotent, checks that the invitee still has no access to the patient's
+relationships or family list, checks that the patient sees the acceptance and
+the status filter, and checks that a stale withdrawal version is refused with
+`409`, that a withdrawal with the current version succeeds, that a retried
+withdrawal is idempotent and moves the version only once, that a withdrawn
+invitation cannot be answered, and that it stays in the history.
+
+### What the browser journey could not do
+
+The journey had to hand the API the invitee's raw user id, because that is all
+`delegateUserId` accepts. There is no route that resolves an email address to
+an account: `GET /api/v1/identity/people/{id}` needs an id, and the account
+administration routes need the platform admin role. So a patient has no way to
+name an invitee by email, and no way to learn the id of an invitation sent to
+them. This is the invitee discovery gap, confirmed by running the journey
+rather than by reading the route table, and it is the reason the in-app journey
+stays open.
 
 ## PostgreSQL parity, 19 December 2026
 
@@ -134,7 +266,7 @@ The existing clinical decision-support reads also use their registered module co
 
 Conversation list, detail and create also use their registered module controller with the existing synthetic contract. The archive endpoint keeps its separate state-change policy and persistence.
 
-Knowledge access, AI feedback, AI usage, assisted tasks and extraction review now use the controllers in their registered modules. Patient relationship routes use the approved `HealthcareNetwork/PatientRelationships` owner. The family invitation accept and decline routes remain pending policy approval.
+Knowledge access, AI feedback, AI usage, assisted tasks and extraction review now use the controllers in their registered modules. Patient relationship routes use the approved `HealthcareNetwork/PatientRelationships` owner. The family invitation accept and decline routes are implemented on the invite-only slice approved for issue #42.
 
 The route ownership check, AI governance and transition tests, family tests and extraction tests passed in a 766-test run. Invitation read tests now cover the current scoped response with identical `404` responses for inaccessible and unknown invitations. Notifications retain their first read time and record the first read once in the route transaction. The audit enum and transition checks passed in a 55-test run, with existing historical audit identifiers retained.
 

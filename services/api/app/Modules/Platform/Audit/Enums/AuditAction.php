@@ -143,6 +143,9 @@ enum AuditAction: string
     case FamilyMemberRevoke = 'family_member.revoke';
     case PatientDelegateCreate = 'patient_delegate.create';
     case PatientDelegateRevoke = 'patient_delegate.revoke';
+    case PatientDelegateInvite = 'patient_delegate.invite';
+    case PatientDelegateAccept = 'patient_delegate.accept';
+    case PatientDelegateDecline = 'patient_delegate.decline';
     case NotificationRead = 'notification.read';
     case SupportTicketCreate = 'support_ticket.create';
     case SupportMessageCreate = 'support_message.create';
@@ -316,6 +319,7 @@ enum AuditAction: string
             default => false,
         };
     }
+
     public function target(): string
     {
         return match ($this) {
@@ -339,7 +343,7 @@ enum AuditAction: string
             self::DocumentUpload, self::DocumentArchive, self::DocumentDownload, self::DocumentExtractionCreate, self::DocumentExtractionReview => 'document',
             self::RecordShareCreate, self::RecordShareRevoke, self::RecordShareOpen => 'record_share',
             self::FamilyMemberCreate, self::FamilyMemberRevoke => 'family_member',
-            self::PatientDelegateCreate, self::PatientDelegateRevoke => 'patient_delegate',
+            self::PatientDelegateCreate, self::PatientDelegateRevoke, self::PatientDelegateInvite, self::PatientDelegateAccept, self::PatientDelegateDecline => 'patient_delegate',
             self::NotificationRead => 'notification',
             self::SupportMessageCreate => 'support_message',
             self::BillingAccountCreate => 'billing_account',
