@@ -371,7 +371,10 @@ final class IntelligenceTransitionsTest extends TestCase
     private function approvedWorkflow(): AiWorkflowDefinition
     {
         $workflow = $this->workflow();
-        $workflow->step($workflow->version, AiWorkflowStatus::Approved);
+        // An approved workflow records who approved it, as the controller does.
+        $workflow->step($workflow->version, AiWorkflowStatus::Approved, fn (): array => [
+            'approved_by' => $this->owner->id,
+        ]);
 
         return $workflow->refresh();
     }
@@ -390,7 +393,11 @@ final class IntelligenceTransitionsTest extends TestCase
     private function approvedKnowledgeSource(): KnowledgeSource
     {
         $source = $this->knowledgeSource();
-        $source->step($source->version, KnowledgeSourceStatus::Approved);
+        // An approved source records who reviewed it, as the controller does.
+        $source->step($source->version, KnowledgeSourceStatus::Approved, fn (): array => [
+            'reviewed_by' => $this->owner->id,
+            'reviewed_at' => now(),
+        ]);
 
         return $source->refresh();
     }
