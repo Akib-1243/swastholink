@@ -134,7 +134,7 @@ test("modules, operations and tables match the v1.0 registers", () => {
   const tables = [
     ...read("docs/database/DATABASE_SCHEMA.md").matchAll(/^#### `([^`]+)`/gm),
   ].map((m) => m[1])
-  assert.equal(tables.length, 277)
+  assert.equal(tables.length, 327)
   assert.deepEqual(
     tables.sort(),
     json("docs/database/data-dictionary.json")

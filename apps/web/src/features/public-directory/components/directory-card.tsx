@@ -48,13 +48,13 @@ export function DirectoryCard({
   return (
     <Card
       className={cn(
-        "relative h-full transition-shadow focus-within:ring-3 focus-within:ring-ring/50 hover:shadow-md",
+        "relative h-full rounded-2xl border-border/80 bg-card transition-[border-color,box-shadow] focus-within:ring-3 focus-within:ring-ring/50 hover:border-primary/30 hover:shadow-md",
         row && "sm:flex-row sm:items-center"
       )}
     >
       <CardHeader className={cn("flex flex-row items-start gap-3", row && "sm:flex-1")}>
         <span
-          className="flex size-11 shrink-0 items-center justify-center rounded-full bg-secondary text-sm font-semibold text-secondary-foreground"
+          className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-sm font-semibold text-primary"
           aria-hidden="true"
         >
           {initials ?? <Icon className="size-5" />}

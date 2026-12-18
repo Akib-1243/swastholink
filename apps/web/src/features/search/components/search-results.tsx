@@ -23,9 +23,14 @@ export async function SearchResults({ searchParams }: { readonly searchParams: S
   const scope = query.category ? categoryInfo(query.category).label.toLowerCase() : "all categories"
 
   return (
-    <div className="space-y-6">
-      <SearchForm q={query.q} category={query.category} />
-      <SearchCategoryTabs q={query.q} sort={query.sort} category={query.category} />
+    <div className="space-y-8">
+      <section
+        aria-label="Search public healthcare listings"
+        className="space-y-5 rounded-3xl border border-primary/10 bg-secondary/30 p-5 shadow-sm sm:p-8"
+      >
+        <SearchForm q={query.q} category={query.category} size="large" />
+        <SearchCategoryTabs q={query.q} sort={query.sort} category={query.category} />
+      </section>
       {result === null ? (
         <>
           <ErrorState title="Search is not answering" description="Results could not be loaded right now. Try again in a moment." />

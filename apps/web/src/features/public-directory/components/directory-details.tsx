@@ -56,14 +56,16 @@ export async function DirectoryDetails<T>({
   const { title, description, eyebrow, actions, body } = render(item)
   return (
     <div className="space-y-8">
-      <PageIntro
-        title={title}
-        description={description}
-        eyebrow={eyebrow}
-        actions={actions}
-        breadcrumb={[...breadcrumb, { label: title }]}
-      />
-      {body}
+      <div className="rounded-3xl border border-primary/10 bg-secondary/30 p-5 sm:p-8">
+        <PageIntro
+          title={title}
+          description={description}
+          eyebrow={eyebrow}
+          actions={actions}
+          breadcrumb={[...breadcrumb, { label: title }]}
+        />
+      </div>
+      <div className="space-y-8">{body}</div>
       <AccountCta />
       <ButtonLink variant="outline" size="sm" href={backHref}>
         {backLabel}

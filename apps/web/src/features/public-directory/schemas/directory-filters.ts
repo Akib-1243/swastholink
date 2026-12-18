@@ -28,12 +28,9 @@ const text = (max: number) =>
 export const directoryQuerySchema = z.object({
   q: text(100),
   sort: single.transform((value) =>
-    value === "-name" || value === "soonest" ? value : ("name" as const)
+    value === "-name" ? value : ("name" as const)
   ),
   view: single.transform((value) => (value === "list" ? "list" : ("grid" as const))),
-  available: single.transform((value) =>
-    value === "today" || value === "week" ? value : undefined
-  ),
   page: single.transform((value) => {
     const page = value && /^\d{1,6}$/.test(value) ? Number(value) : 1
     return page > 0 ? page : 1
