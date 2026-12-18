@@ -11,7 +11,7 @@ export function PackageList({ searchParams }: { readonly searchParams: SearchPar
       label="packages"
       load={(query) => getPackages({ q: query.q, sort: query.sort, page: query.page, perPage: 12 })}
       itemKey={(item) => item.id}
-      renderItem={(item) => <PackageCard healthPackage={item} />}
+      renderItem={(item, view) => <PackageCard healthPackage={item} view={view} />}
     />
   )
 }

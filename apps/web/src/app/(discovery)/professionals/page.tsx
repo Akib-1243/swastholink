@@ -1,6 +1,6 @@
 import { Container } from "@swastholink/ui/components/container"
 import type { Metadata } from "next"
-import { PageBreadcrumb } from "@/components/common/page-breadcrumb"
+import { PageIntro } from "@/components/common/page-intro"
 import { ProfessionalList } from "@/features/professionals"
 import { pageMetadata } from "@/lib/seo/metadata"
 
@@ -17,7 +17,7 @@ export default async function Page({
 }) {
   return (
     <Container size="xl" className="space-y-6 py-8">
-      <PageBreadcrumb items={[{ label: "Professionals" }]} />
+      <PageIntro title={"Professionals"} description="Verified doctors, nurses, pharmacists and other professionals. Filter by specialty and free times." breadcrumb={[{ label: "Professionals" }]} />
       <ProfessionalList searchParams={await searchParams} />
     </Container>
   )

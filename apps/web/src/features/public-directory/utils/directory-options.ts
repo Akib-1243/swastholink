@@ -2,6 +2,7 @@ import type {
   HealthcareOrganizationType,
   ProfessionCode,
 } from "@swastholink/contracts"
+import type { DirectoryQuery, DirectorySortOption } from "../types/directory-query"
 
 /** The six professions Laravel publishes, in menu order. */
 export const professionOptions = [
@@ -33,9 +34,20 @@ export const organizationTypeOptions = [
 export const sortOptions = [
   { value: "name", label: "Name, A to Z" },
   { value: "-name", label: "Name, Z to A" },
+] as const satisfies readonly DirectorySortOption[]
+
+/** Professionals can also be sorted by their next free time. */
+export const professionalSortOptions = [
+  ...sortOptions,
+  { value: "soonest", label: "Soonest available" },
+] as const satisfies readonly DirectorySortOption[]
+
+export const availabilityOptions = [
+  { value: "today", label: "Available today" },
+  { value: "week", label: "Available this week" },
 ] as const
 
-export type DirectorySort = (typeof sortOptions)[number]["value"]
+export type DirectorySort = DirectoryQuery["sort"]
 
 export function isProfession(value: string): value is ProfessionCode {
   return professionOptions.some((option) => option.value === value)
@@ -82,6 +94,7 @@ export function directoryHref(
     if (value === undefined || value === "") continue
     if (key === "page" && value === 1) continue
     if (key === "sort" && value === "name") continue
+    if (key === "view" && value === "grid") continue
     params.set(key, String(value))
   }
   const query = params.toString()

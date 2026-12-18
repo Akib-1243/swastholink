@@ -1,5 +1,6 @@
 import { Card, CardContent } from "@swastholink/ui/components/card"
 import Link from "next/link"
+import { itemMetadata } from "@/lib/seo/metadata"
 import { JsonLd } from "@/components/seo/json-ld"
 import { routes, slugRoute } from "@/config/routes"
 import { DirectoryDetails, directoryHref } from "@/features/public-directory"
@@ -18,7 +19,8 @@ export function TestDetails({ slug }: { readonly slug: string }) {
       backHref={routes.discovery.tests}
       backLabel="All tests"
       render={(item) => ({
-        crumb: item.name,
+        title: item.name,
+        description: item.specimenType ? `A diagnostic test on a ${item.specimenType.toLowerCase()} sample.` : "A diagnostic test.",
         body: (
           <>
             <JsonLd data={medicalTestData({ name: item.name, path: slugRoute.test(item.slug) })} />
@@ -48,4 +50,9 @@ export function TestDetails({ slug }: { readonly slug: string }) {
       })}
     />
   )
+}
+
+/** Title and description for the page, from the same read. */
+export async function testMetadata(slug: string) {
+  return itemMetadata(() => getTest(slug), slugRoute.test(slug), "A diagnostic test listed on SwasthoLink.")
 }

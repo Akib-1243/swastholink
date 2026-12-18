@@ -1,6 +1,7 @@
 import { Container } from "@swastholink/ui/components/container"
+import { PageIntro } from "@/components/common/page-intro"
 import { routes } from "@/config/routes"
-import { aboutApps, aboutPrinciples, aboutWhat } from "../utils/about-copy"
+import { aboutApps, aboutMission, aboutPrinciples, aboutWhat } from "../utils/about-copy"
 import { AudienceCards } from "./audience-cards"
 import { CtaBand } from "./cta-band"
 import { FeatureGrid } from "./feature-grid"
@@ -10,6 +11,7 @@ export function AboutContent() {
   return (
     <>
       <Container size="xl" className="pt-8">
+        <PageIntro title="About SwasthoLink" description={aboutMission.text} />
       </Container>
       <MarketingSection id="about-what" title={aboutWhat.title}>
         <div className="max-w-prose space-y-4 text-base text-foreground">

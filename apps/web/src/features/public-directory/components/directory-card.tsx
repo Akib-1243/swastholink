@@ -1,41 +1,74 @@
 import { Badge } from "@swastholink/ui/components/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@swastholink/ui/components/card"
 import { icons, type IconName } from "@swastholink/ui/icons"
+import { cn } from "@swastholink/ui/lib/utils"
+import { BadgeCheckIcon } from "lucide-react"
 import Link from "next/link"
 import type { ReactNode } from "react"
 
 /**
- * One listing in a grid. The whole card is clickable through the title link,
- * so there is one tab stop and one accessible name per card.
+ * One listing in a grid or list. The whole card is clickable through the
+ * title link, so there is one tab stop and one accessible name per card;
+ * an `action` sits above that link and stays its own tab stop.
  */
 export function DirectoryCard({
   href,
   title,
   icon,
+  initials,
   label,
   description,
   tags = [],
+  verified = false,
+  meta,
   footer,
+  action,
+  view = "grid",
 }: {
   readonly href: string
   readonly title: string
   readonly icon: IconName
+  /** Shown instead of the icon, such as a person's initials. */
+  readonly initials?: string
   /** Short kind, such as "Physician" or "Hospital". */
   readonly label?: string
   readonly description?: string | null
   readonly tags?: readonly string[]
+  readonly verified?: boolean
+  /** One short line such as the next free time. */
+  readonly meta?: ReactNode
   readonly footer?: ReactNode
+  /** A second link, such as "Book", above the card link. */
+  readonly action?: ReactNode
+  readonly view?: "grid" | "list"
 }) {
   const Icon = icons[icon]
-  const shown = tags.slice(0, 3)
+  const shown = tags.slice(0, view === "list" ? 5 : 3)
+  const row = view === "list"
   return (
-    <Card className="relative h-full transition-shadow focus-within:ring-3 focus-within:ring-ring/50 hover:shadow-md">
-      <CardHeader className="flex flex-row items-start gap-3">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary text-secondary-foreground" aria-hidden="true">
-          <Icon className="size-5" />
+    <Card
+      className={cn(
+        "relative h-full transition-shadow focus-within:ring-3 focus-within:ring-ring/50 hover:shadow-md",
+        row && "sm:flex-row sm:items-center"
+      )}
+    >
+      <CardHeader className={cn("flex flex-row items-start gap-3", row && "sm:flex-1")}>
+        <span
+          className="flex size-11 shrink-0 items-center justify-center rounded-full bg-secondary text-sm font-semibold text-secondary-foreground"
+          aria-hidden="true"
+        >
+          {initials ?? <Icon className="size-5" />}
         </span>
         <div className="min-w-0 space-y-1">
-          {label ? <Badge variant="outline">{label}</Badge> : null}
+          <div className="flex flex-wrap items-center gap-1.5">
+            {label ? <Badge variant="outline">{label}</Badge> : null}
+            {verified ? (
+              <Badge variant="secondary">
+                <BadgeCheckIcon aria-hidden="true" />
+                Verified
+              </Badge>
+            ) : null}
+          </div>
           <CardTitle>
             <h2 className="text-base font-medium">
               <Link href={href} className="outline-none after:absolute after:inset-0 hover:underline">
@@ -43,11 +76,12 @@ export function DirectoryCard({
               </Link>
             </h2>
           </CardTitle>
+          {meta ? <p className="text-sm text-muted-foreground">{meta}</p> : null}
         </div>
       </CardHeader>
-      {description || shown.length > 0 || footer ? (
-        <CardContent className="space-y-3 text-sm text-muted-foreground">
-          {description ? <p className="line-clamp-2">{description}</p> : null}
+      {description || shown.length > 0 || footer || action ? (
+        <CardContent className={cn("space-y-3 text-sm text-muted-foreground", row && "sm:max-w-sm sm:py-4")}>
+          {description ? <p className={cn(!row && "line-clamp-2")}>{description}</p> : null}
           {shown.length > 0 ? (
             <ul className="flex flex-wrap gap-1.5" aria-label="Details">
               {shown.map((tag) => (
@@ -63,6 +97,7 @@ export function DirectoryCard({
             </ul>
           ) : null}
           {footer}
+          {action ? <div className="relative z-10 flex flex-wrap gap-2">{action}</div> : null}
         </CardContent>
       ) : null}
     </Card>

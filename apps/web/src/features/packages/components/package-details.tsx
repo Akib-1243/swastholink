@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@swastholink/ui/compon
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@swastholink/ui/components/table"
 import Link from "next/link"
 import { routes, slugRoute } from "@/config/routes"
+import { itemMetadata } from "@/lib/seo/metadata"
 import { DirectoryDetails, organizationTypeLabel, professionLabel } from "@/features/public-directory"
 import { getPackage } from "../api/get-packages"
 import { formatPrice } from "../utils/package-price"
@@ -30,7 +31,8 @@ export function PackageDetails({ slug }: { readonly slug: string }) {
             : professionLabel(item.provider.type)
           : null
         return {
-          crumb: item.name,
+          title: item.name,
+          description: item.provider.name ? `${formatPrice(item.price)} · offered by ${item.provider.name}` : formatPrice(item.price),
           body: (
             <>
               <div className="grid gap-4 md:grid-cols-[2fr_1fr]">
@@ -97,4 +99,9 @@ export function PackageDetails({ slug }: { readonly slug: string }) {
       }}
     />
   )
+}
+
+/** Title and description for the page, from the same read. */
+export async function packageMetadata(slug: string) {
+  return itemMetadata(() => getPackage(slug), slugRoute.package(slug), "A health package from an approved provider on SwasthoLink.")
 }

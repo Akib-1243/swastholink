@@ -1,6 +1,7 @@
 import { ButtonLink } from "@swastholink/ui/components/button"
 import { EmptyState } from "@swastholink/ui/components/empty-state"
-import { routes } from "@/config/routes"
+import { routes, slugRoute } from "@/config/routes"
+import { itemMetadata } from "@/lib/seo/metadata"
 import { ProfessionalCard } from "@/features/professionals"
 import { DirectoryDetails, directoryHref } from "@/features/public-directory"
 import { getSpecialty } from "../api/get-specialties"
@@ -15,7 +16,8 @@ export function SpecialtyDetails({ slug }: { readonly slug: string }) {
       render={({ specialty, professionals }) => {
         const allHref = directoryHref(routes.discovery.professionals, { specialty: specialty.slug })
         return {
-          crumb: specialty.name,
+          title: specialty.name,
+          description: `Verified professionals who practise ${specialty.name.toLowerCase()} on SwasthoLink.`,
           body: (
             <>
               <section aria-labelledby="specialty-professionals" className="space-y-4">
@@ -53,4 +55,9 @@ export function SpecialtyDetails({ slug }: { readonly slug: string }) {
       }}
     />
   )
+}
+
+/** Title and description for the page, from the same read. */
+export async function specialtyMetadata(slug: string) {
+  return itemMetadata(async () => (await getSpecialty(slug)).specialty, slugRoute.specialty(slug), "Verified professionals in this specialty on SwasthoLink.")
 }

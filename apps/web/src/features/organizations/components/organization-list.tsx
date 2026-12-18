@@ -57,7 +57,7 @@ export function OrganizationList({
         })
       }
       itemKey={(item) => item.id}
-      renderItem={(item) => <OrganizationCard organization={item} />}
+      renderItem={(item, view) => <OrganizationCard organization={item} view={view} />}
     />
   )
 }

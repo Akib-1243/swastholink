@@ -17,6 +17,7 @@ use App\Shared\Support\SearchTerm;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use stdClass;
 
@@ -63,7 +64,56 @@ final class HealthcareDiscoveryService
      */
     public function professionals(): EloquentBuilder
     {
-        return $this->professionals->published()->with('specialties');
+        return $this->professionals->published()->with('specialties')
+            ->select('professionals.*')
+            ->addSelect(['next_available_at' => $this->freeTimes()->whereColumn('schedules.professional_id', 'professionals.id')->selectRaw('min(schedules.starts_at)')]);
+    }
+
+    /**
+     * Future times a patient could still book: open, and not taken by an appointment that stands.
+     * Only the start time is ever made public, never the workspace or the patient.
+     */
+    public function freeTimes(): Builder
+    {
+        return DB::table('schedules')
+            ->where('schedules.available', true)
+            ->where('schedules.starts_at', '>', now())
+            ->whereNotExists(fn (Builder $taken) => $taken->selectRaw('1')->from('appointments')
+                ->whereColumn('appointments.schedule_id', 'schedules.id')
+                ->where('appointments.status', '!=', 'cancelled'));
+    }
+
+    /**
+     * Keeps professionals with a free time before the end of today (Dhaka) or within seven days.
+     *
+     * @param  EloquentBuilder<Professional>  $query
+     * @return EloquentBuilder<Professional>
+     */
+    public function availableWithin(EloquentBuilder $query, string $window): EloquentBuilder
+    {
+        $until = $window === 'today' ? now('Asia/Dhaka')->endOfDay()->utc() : now()->addDays(7);
+
+        return $query->whereExists($this->freeTimes()->selectRaw('1')
+            ->whereColumn('schedules.professional_id', 'professionals.id')
+            ->where('schedules.starts_at', '<=', $until));
+    }
+
+    /**
+     * The next free times of one professional, up to two weeks ahead.
+     *
+     * @return list<string>
+     */
+    public function upcomingFreeTimes(string $professionalId, int $limit = 12): array
+    {
+        return $this->freeTimes()
+            ->where('schedules.professional_id', $professionalId)
+            ->where('schedules.starts_at', '<', now()->addDays(14))
+            ->orderBy('schedules.starts_at')
+            ->limit($limit)
+            ->pluck('schedules.starts_at')
+            ->map(fn (mixed $startsAt): string => Carbon::parse((string) $startsAt)->utc()->toIso8601ZuluString())
+            ->values()
+            ->all();
     }
 
     /**

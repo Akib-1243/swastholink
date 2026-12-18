@@ -4,6 +4,7 @@ import { ErrorState } from "@swastholink/ui/components/error-state"
 import { notFound } from "next/navigation"
 import type { ReactNode } from "react"
 import { PageBreadcrumb, type Crumb } from "@/components/common/page-breadcrumb"
+import { PageIntro } from "@/components/common/page-intro"
 import { AccountCta } from "@/components/marketing/account-cta"
 
 /**
@@ -19,7 +20,14 @@ export async function DirectoryDetails<T>({
   backLabel,
 }: {
   readonly load: () => Promise<T | null>
-  readonly render: (item: T) => { readonly crumb: string; readonly body: ReactNode }
+  /** `title` is the page h1 and the last crumb; `eyebrow` holds badges above it. */
+  readonly render: (item: T) => {
+    readonly title: string
+    readonly description?: string
+    readonly eyebrow?: ReactNode
+    readonly actions?: ReactNode
+    readonly body: ReactNode
+  }
   readonly breadcrumb: readonly Crumb[]
   readonly backHref: string
   readonly backLabel: string
@@ -45,10 +53,16 @@ export async function DirectoryDetails<T>({
   }
   if (item === null) notFound()
 
-  const { crumb, body } = render(item)
+  const { title, description, eyebrow, actions, body } = render(item)
   return (
     <div className="space-y-8">
-      <PageBreadcrumb items={[...breadcrumb, { label: crumb }]} />
+      <PageIntro
+        title={title}
+        description={description}
+        eyebrow={eyebrow}
+        actions={actions}
+        breadcrumb={[...breadcrumb, { label: title }]}
+      />
       {body}
       <AccountCta />
       <ButtonLink variant="outline" size="sm" href={backHref}>

@@ -1,6 +1,7 @@
 import { Card, CardContent } from "@swastholink/ui/components/card"
 import Link from "next/link"
-import { routes } from "@/config/routes"
+import { routes, slugRoute } from "@/config/routes"
+import { itemMetadata } from "@/lib/seo/metadata"
 import { DirectoryDetails, directoryHref } from "@/features/public-directory"
 import { getService } from "../api/get-services"
 
@@ -16,7 +17,8 @@ export function ServiceDetails({ slug }: { readonly slug: string }) {
       backHref={routes.discovery.services}
       backLabel="All services"
       render={(item) => ({
-        crumb: item.name,
+        title: item.name,
+        description: item.description ?? undefined,
         body: (
           <>
             <Card>
@@ -40,4 +42,9 @@ export function ServiceDetails({ slug }: { readonly slug: string }) {
       })}
     />
   )
+}
+
+/** Title and description for the page, from the same read. */
+export async function serviceMetadata(slug: string) {
+  return itemMetadata(() => getService(slug), slugRoute.service(slug), "A healthcare service listed on SwasthoLink.")
 }

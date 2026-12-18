@@ -1,5 +1,11 @@
 import { Container } from "@swastholink/ui/components/container"
-import { OrganizationDetails } from "@/features/organizations"
+import type { Metadata } from "next"
+import { OrganizationDetails, organizationMetadata } from "@/features/organizations"
+
+export async function generateMetadata({ params }: { readonly params: Promise<{ organizationType: string; slug: string }> }): Promise<Metadata> {
+  const { organizationType, slug } = await params
+  return organizationMetadata(organizationType, slug)
+}
 
 export default async function Page({
   params,

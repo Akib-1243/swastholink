@@ -45,7 +45,21 @@ export interface PublicProfessional {
     readonly slug: string
     readonly name: string
   }[]
+  /** Always true: only professionals with a valid credential are public. */
+  readonly verified: boolean
+  /** Earliest free time a patient could book, ISO 8601 UTC, or null. */
+  readonly nextAvailableAt: string | null
 }
+
+/** The detail read adds the next free times, up to two weeks ahead. */
+export interface PublicProfessionalDetail extends PublicProfessional {
+  readonly availableTimes: readonly string[]
+}
+
+/** `soonest` orders professionals by their next free time; other lists sort by name. */
+export type DiscoverySort = "name" | "-name" | "soonest"
+
+export type DiscoveryAvailability = "today" | "week"
 
 export interface PublicOrganization {
   readonly id: string

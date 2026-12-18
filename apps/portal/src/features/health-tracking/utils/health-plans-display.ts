@@ -38,9 +38,9 @@ export function healthPlanDate(value: string | null): string {
   const date = dateOnly
     ? new Date(
         Date.UTC(
-          Number.parseInt(dateOnly[1], 10),
-          Number.parseInt(dateOnly[2], 10) - 1,
-          Number.parseInt(dateOnly[3], 10)
+          Number.parseInt(dateOnly[1] ?? "", 10),
+          Number.parseInt(dateOnly[2] ?? "", 10) - 1,
+          Number.parseInt(dateOnly[3] ?? "", 10)
         )
       )
     : new Date(value)

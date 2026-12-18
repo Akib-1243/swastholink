@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation"
-import { PageBreadcrumb } from "@/components/common/page-breadcrumb"
+import { PageIntro } from "@/components/common/page-intro"
 import { routes, slugRoute } from "@/config/routes"
 import { findHelpTopic } from "../utils/help-topics"
 import { CtaBand } from "./cta-band"
@@ -17,7 +17,11 @@ export function HelpArticle({ slug }: { readonly slug: string }) {
 
   return (
     <div className="space-y-8">
-      <PageBreadcrumb items={[{ label: "Help", href: routes.public.help }, { label: topic.title }]} />
+      <PageIntro
+        title={topic.title}
+        description={topic.summary}
+        breadcrumb={[{ label: "Help", href: routes.public.help }, { label: topic.title }]}
+      />
       <div className="grid gap-8 lg:grid-cols-[1fr_18rem]">
         <RichText blocks={topic.body} />
         <RelatedLinks links={related} />

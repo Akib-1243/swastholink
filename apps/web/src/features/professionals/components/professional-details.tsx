@@ -1,21 +1,30 @@
-import type { ProfessionCode } from "@swastholink/contracts"
-import { Card, CardContent, CardHeader, CardTitle } from "@swastholink/ui/components/card"
+import type { ProfessionCode, PublicProfessional } from "@swastholink/contracts"
+import { Badge } from "@swastholink/ui/components/badge"
+import { ButtonLink } from "@swastholink/ui/components/button"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@swastholink/ui/components/card"
+import { BadgeCheckIcon, CalendarClockIcon } from "lucide-react"
 import Link from "next/link"
 import { notFound } from "next/navigation"
+import { itemMetadata } from "@/lib/seo/metadata"
 import { JsonLd } from "@/components/seo/json-ld"
 import { routes, slugRoute } from "@/config/routes"
 import {
   DirectoryDetails,
+  directoryHref,
   isProfession,
   professionHeading,
+  professionLabel,
 } from "@/features/public-directory"
 import { professionalData } from "@/lib/seo/structured-data"
-import { getProfessional } from "../api/get-professionals"
+import { getProfessional, getProfessionals } from "../api/get-professionals"
+import { formatFreeTime, groupFreeTimes } from "../utils/free-time"
+import { portalBookingUrl, ProfessionalCard } from "./professional-card"
 
 /**
- * Today the API sends the name, profession and specialties. Bio, photo,
- * verified status, practice locations and offered packages follow once
- * Laravel publishes them.
+ * A professional's public profile: who they are, their specialties, their
+ * next free times and others in the same specialty. Booking itself happens
+ * in the patient portal after sign-in. Bio, photo, fee and practice places
+ * are not public data yet, so they are not shown.
  */
 export async function ProfessionalDetails({
   profession,
@@ -30,52 +39,152 @@ export async function ProfessionalDetails({
 
   return (
     <DirectoryDetails
-      load={() => getProfessional(code, slug)}
+      load={async () => {
+        const item = await getProfessional(code, slug)
+        const first = item.specialties[0]
+        const related = first
+          ? await getProfessionals({ specialty: first.slug, perPage: 4, sort: "soonest" })
+              .then((page) => page.data.filter((other) => other.id !== item.id).slice(0, 3))
+              .catch(() => [] as PublicProfessional[])
+          : []
+        return { item, related, firstSpecialty: first }
+      }}
       breadcrumb={[
         { label: "Professionals", href: routes.discovery.professionals },
         { label: professionHeading(code), href: listHref },
       ]}
       backHref={listHref}
       backLabel={`All ${professionHeading(code).toLowerCase()}`}
-      render={(item) => ({
-        crumb: item.name,
-        body: (
-          <>
-            <JsonLd
-              data={professionalData({
-                name: item.name,
-                path: slugRoute.profession(code, item.slug),
-                specialties: item.specialties.map(({ name }) => name),
-              })}
-            />
-            <Card>
-              <CardHeader>
-                <CardTitle>
-                  <h2 className="text-base font-medium">Specialties</h2>
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                {item.specialties.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">No specialties are listed yet.</p>
-                ) : (
-                  <ul className="flex flex-wrap gap-2">
-                    {item.specialties.map((specialty) => (
-                      <li key={specialty.slug}>
-                        <Link
-                          href={slugRoute.specialty(specialty.slug)}
-                          className="inline-flex h-8 items-center rounded-lg border border-border px-3 text-sm hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-                        >
-                          {specialty.name}
-                        </Link>
+      render={({ item, related, firstSpecialty }) => {
+        const days = groupFreeTimes(item.availableTimes ?? [])
+        return {
+          title: item.name,
+          description: [professionLabel(item.professionCode), ...item.specialties.map(({ name }) => name)].join(" · "),
+          eyebrow: (
+            <>
+              <Badge variant="outline">{professionLabel(item.professionCode)}</Badge>
+              {item.verified ? (
+                <Badge variant="secondary">
+                  <BadgeCheckIcon aria-hidden="true" />
+                  Verified credential
+                </Badge>
+              ) : null}
+            </>
+          ),
+          actions: item.nextAvailableAt ? (
+            <ButtonLink size="lg" href={portalBookingUrl}>
+              Book a visit
+            </ButtonLink>
+          ) : null,
+          body: (
+            <>
+              <JsonLd
+                data={professionalData({
+                  name: item.name,
+                  path: slugRoute.profession(code, item.slug),
+                  specialties: item.specialties.map(({ name }) => name),
+                })}
+              />
+              <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+                <Card>
+                  <CardHeader>
+                    <CardTitle>
+                      <h2 className="flex items-center gap-2 text-base font-medium">
+                        <CalendarClockIcon aria-hidden="true" className="size-4 text-muted-foreground" />
+                        Free times
+                      </h2>
+                    </CardTitle>
+                    <CardDescription>
+                      {item.nextAvailableAt
+                        ? `Next: ${formatFreeTime(item.nextAvailableAt)}. Times are in Bangladesh time and may be taken at any moment.`
+                        : "This professional has not published free times for the next two weeks."}
+                    </CardDescription>
+                  </CardHeader>
+                  {days.length > 0 ? (
+                    <CardContent className="space-y-4">
+                      {days.map((day) => (
+                        <div key={day.label} className="space-y-2">
+                          <h3 className="text-sm font-medium text-foreground">{day.label}</h3>
+                          <ul className="flex flex-wrap gap-2">
+                            {day.times.map((slot) => (
+                              <li key={slot.iso}>
+                                <a
+                                  href={portalBookingUrl}
+                                  className="inline-flex h-9 items-center rounded-md border border-border px-3 text-sm hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                                >
+                                  <time dateTime={slot.iso}>{slot.time}</time>
+                                  <span className="sr-only">, book in the patient portal</span>
+                                </a>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      ))}
+                      <p className="text-xs text-muted-foreground">
+                        Choosing a time opens the patient portal, where you sign in and confirm it.
+                      </p>
+                    </CardContent>
+                  ) : null}
+                </Card>
+                <Card className="h-fit">
+                  <CardHeader>
+                    <CardTitle>
+                      <h2 className="text-base font-medium">Specialties</h2>
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    {item.specialties.length === 0 ? (
+                      <p className="text-sm text-muted-foreground">No specialties are listed yet.</p>
+                    ) : (
+                      <ul className="flex flex-wrap gap-2">
+                        {item.specialties.map((specialty) => (
+                          <li key={specialty.slug}>
+                            <Link
+                              href={slugRoute.specialty(specialty.slug)}
+                              className="inline-flex h-8 items-center rounded-lg border border-border px-3 text-sm hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                            >
+                              {specialty.name}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </CardContent>
+                </Card>
+              </div>
+              {related.length > 0 && firstSpecialty ? (
+                <section aria-labelledby="related-professionals" className="space-y-4">
+                  <div className="flex flex-wrap items-end justify-between gap-3">
+                    <h2 id="related-professionals" className="text-xl font-medium text-foreground">
+                      Others in {firstSpecialty.name}
+                    </h2>
+                    <ButtonLink
+                      variant="outline"
+                      size="sm"
+                      href={directoryHref(routes.discovery.professionals, { specialty: firstSpecialty.slug })}
+                    >
+                      See all
+                    </ButtonLink>
+                  </div>
+                  <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    {related.map((other) => (
+                      <li key={other.id} className="min-w-0">
+                        <ProfessionalCard professional={other} />
                       </li>
                     ))}
                   </ul>
-                )}
-              </CardContent>
-            </Card>
-          </>
-        ),
-      })}
+                </section>
+              ) : null}
+            </>
+          ),
+        }
+      }}
     />
   )
+}
+
+/** Title and description for the page, from the same read. */
+export async function professionalMetadata(profession: string, slug: string) {
+  if (!isProfession(profession)) return { title: "Not found" }
+  return itemMetadata(() => getProfessional(profession, slug), slugRoute.profession(profession, slug), "A verified healthcare professional on SwasthoLink, with free times to book.")
 }
