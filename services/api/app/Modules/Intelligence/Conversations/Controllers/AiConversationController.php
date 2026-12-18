@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Intelligence\Conversations\Controllers;
 
+use App\Modules\Intelligence\Assistance\Services\FictionalExamples;
 use App\Modules\Intelligence\Conversations\Enums\AiConversationStatus;
 use App\Modules\Intelligence\Conversations\Models\AiConversation;
 use App\Modules\Intelligence\Conversations\Policies\AiConversationPolicy;
@@ -18,9 +19,8 @@ use Illuminate\Http\Request;
 /**
  * The conversations a person is having with the assistant.
  *
- * Only the owner-approved state changes are served here (SL-API-1014). The
- * list, read and create surfaces are still under contract review, so they keep
- * the routes they already have.
+ * List, read and create keep the local synthetic contract. Archive uses the
+ * separately approved conversation state-change contract (SL-API-1014).
  */
 final class AiConversationController
 {
@@ -29,6 +29,21 @@ final class AiConversationController
         private AiConversationPolicy $policy,
         private AuditService $audit,
     ) {}
+
+    public function index(Request $request, FictionalExamples $examples): JsonResponse
+    {
+        return $examples->index($request, 'assistant');
+    }
+
+    public function show(Request $request, FictionalExamples $examples): JsonResponse
+    {
+        return $examples->show($request, 'assistant');
+    }
+
+    public function store(Request $request, FictionalExamples $examples): JsonResponse
+    {
+        return $examples->create($request, 'assistant');
+    }
 
     /** The conversation is finished and kept as part of the record. */
     public function archive(ChangeStatusRequest $request, string $id): JsonResponse

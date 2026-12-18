@@ -21,6 +21,7 @@ final class StoreDataSubjectRequestRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'userId' => ['prohibited'],
             'requestType' => ['required', Rule::enum(DataRequestType::class)],
             'patientId' => ['sometimes', 'nullable', 'uuid', Rule::exists('patients', 'id')->where('user_id', $this->user()?->getKey())],
             'details' => ['required_if:requestType,correction', 'nullable', 'string', 'max:4000'],

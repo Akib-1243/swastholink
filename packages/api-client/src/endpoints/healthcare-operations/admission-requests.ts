@@ -24,8 +24,11 @@ export function createAdmissionRequestEndpoints(transport: Transport) {
     approve: (id: string, version: number) => step(id, "approve", version),
     /** The request is not agreed. */
     decline: (id: string, version: number) => step(id, "decline", version),
-    /** The patient is admitted. */
-    admit: (id: string, version: number) => step(id, "admit", version),
+    /** The patient is admitted into the stay named. */
+    admit: (id: string, version: number, stayId: string) =>
+      transport.post<AdmissionRequest>(`${resourcePath(BASE_PATH, id)}/admit`, {
+        body: { version, stayId },
+      }),
     /** The request is withdrawn. */
     cancel: (id: string, version: number) => step(id, "cancel", version),
   }

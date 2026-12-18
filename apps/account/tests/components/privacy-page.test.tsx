@@ -6,8 +6,8 @@ import { render } from "../render"
 const api = vi.hoisted(() => ({
   accessGrants: { list: vi.fn(), getById: vi.fn() },
   preferences: { list: vi.fn(), getById: vi.fn(), create: vi.fn(), update: vi.fn() },
-  dataSubjectRequests: { list: vi.fn(), getById: vi.fn(), create: vi.fn() },
-  dataRetention: { list: vi.fn(), getById: vi.fn() },
+  dataRequests: { list: vi.fn(), getById: vi.fn(), create: vi.fn() },
+  retention: { list: vi.fn(), getById: vi.fn() },
 }))
 
 vi.mock("@/lib/api/client", () => ({
@@ -40,11 +40,10 @@ beforeEach(() => {
   api.accessGrants.list.mockResolvedValue({
     data: [grant],
     meta: { page: 1, perPage: 20, total: 1 },
-    counts: { active: 1, expired: 0, revoked: 0, denied: 0, total: 1 },
   })
   api.preferences.list.mockResolvedValue(emptyPage)
-  api.dataSubjectRequests.list.mockResolvedValue(emptyPage)
-  api.dataRetention.list.mockResolvedValue(emptyPage)
+  api.dataRequests.list.mockResolvedValue(emptyPage)
+  api.retention.list.mockResolvedValue(emptyPage)
 })
 
 afterEach(cleanup)
@@ -63,15 +62,14 @@ it("shows the counts the server derived", async () => {
   render(<PrivacyPage />)
 
   await screen.findByText("Green Clinic")
-  expect(screen.getByText("Active")).toBeTruthy()
-  expect(screen.getByText("Total")).toBeTruthy()
+  expect(screen.getByText("Total grants")).toBeTruthy()
+  expect(screen.getByText("1")).toBeTruthy()
 })
 
 it("shows an empty state when no access was granted", async () => {
   api.accessGrants.list.mockResolvedValue({
     data: [],
     meta: { page: 1, perPage: 20, total: 0 },
-    counts: { active: 0, expired: 0, revoked: 0, denied: 0, total: 0 },
   })
 
   render(<PrivacyPage />)
@@ -116,7 +114,9 @@ it("turns a privacy choice off and saves it", async () => {
 
   render(<PrivacyPage />)
 
-  fireEvent.click(await screen.findByRole("tab", { name: "Choices" }))
+  const choicesTab = await screen.findByRole("tab", { name: "Choices" })
+  fireEvent.mouseDown(choicesTab)
+  fireEvent.click(choicesTab)
 
   const toggle = await screen.findByLabelText(
     "Use my data to improve the service"
@@ -126,7 +126,7 @@ it("turns a privacy choice off and saves it", async () => {
   await waitFor(() =>
     expect(api.preferences.update).toHaveBeenCalledWith("pref-1", {
       enabled: false,
-      expectedVersion: 3,
+      version: 3,
     })
   )
   await waitFor(() =>
@@ -135,20 +135,23 @@ it("turns a privacy choice off and saves it", async () => {
 })
 
 it("raises a request about the person's own data", async () => {
-  api.dataSubjectRequests.create.mockResolvedValue({
+  api.dataRequests.create.mockResolvedValue({
     id: "req-1",
-    version: 1,
     patientId: null,
     requestType: "access",
-    status: "open",
-    note: "Please send me a copy.",
+    details: "Please send me a copy.",
+    status: "received",
+    dueAt: "2027-01-01T00:00:00Z",
+    reasonCode: null,
     resolvedAt: null,
     createdAt: "2026-01-01T00:00:00Z",
   })
 
   render(<PrivacyPage />)
 
-  fireEvent.click(await screen.findByRole("tab", { name: "Requests" }))
+  const requestsTab = await screen.findByRole("tab", { name: "Requests" })
+  fireEvent.mouseDown(requestsTab)
+  fireEvent.click(requestsTab)
 
   fireEvent.change(await screen.findByLabelText("What do you want?"), {
     target: { value: "access" },
@@ -159,24 +162,28 @@ it("raises a request about the person's own data", async () => {
   fireEvent.click(screen.getByText("Send request"))
 
   await waitFor(() =>
-    expect(api.dataSubjectRequests.create).toHaveBeenCalledWith({
+    expect(api.dataRequests.create).toHaveBeenCalledWith({
       requestType: "access",
-      note: "Please send me a copy.",
+      patientId: undefined,
+      details: "Please send me a copy.",
     })
   )
 })
 
 it("shows how long each kind of data is kept", async () => {
-  api.dataRetention.list.mockResolvedValue({
+  api.retention.list.mockResolvedValue({
     data: [
       {
         id: "rule-1",
         version: 1,
-        scope: "clinical_records",
+        recordKind: "clinical_records",
+        jurisdiction: "BD",
+        policyVersion: "test-v1",
         retentionDays: 3650,
-        onHold: false,
-        legalHolds: [],
-        reviewedAt: null,
+        action: "delete",
+        legalBasis: "Synthetic example.",
+        approvedBy: null,
+        status: "active",
       },
     ],
     meta: { page: 1, perPage: 20, total: 1 },
@@ -184,8 +191,10 @@ it("shows how long each kind of data is kept", async () => {
 
   render(<PrivacyPage />)
 
-  fireEvent.click(await screen.findByRole("tab", { name: "Retention" }))
+  const retentionTab = await screen.findByRole("tab", { name: "Retention" })
+  fireEvent.mouseDown(retentionTab)
+  fireEvent.click(retentionTab)
 
-  expect(await screen.findByText("Clinical records")).toBeTruthy()
+  expect(await screen.findByText("clinical records")).toBeTruthy()
   expect(screen.getByText(/3650 days/)).toBeTruthy()
 })

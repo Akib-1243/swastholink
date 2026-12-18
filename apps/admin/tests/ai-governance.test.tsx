@@ -15,6 +15,7 @@ const api = vi.hoisted(() => ({
   record: vi.fn(),
   change: vi.fn(),
 }))
+vi.mock("server-only", () => ({}))
 vi.mock("@/lib/api/client", () => ({
   apiClient: { intelligence: { governance: api } },
 }))

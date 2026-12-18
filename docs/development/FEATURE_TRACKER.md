@@ -2,7 +2,7 @@
 
 This is the task list for the full product v1.0: what is built, what is left and what comes next. Follow the [feature workflow](FEATURE_WORKFLOW.md) to build each item.
 
-API coverage was recounted on 2026-12-18 from `php artisan route:list` against `docs/api/registry/business-operations.json` (excluding 14 `REPLACED` entries). The browser evidence below comes from the individual branches.
+API coverage was recounted on the reconciled Phase 0 branch from `php artisan route:list` against `docs/api/registry/business-operations.json` (excluding 14 `REPLACED` entries). The browser evidence below comes from the individual branches.
 
 ## Status words
 
@@ -21,8 +21,8 @@ Nothing is marked Done yet.
 
 | Area                                | Now | Full v1.0 | Left |
 | ----------------------------------- | --- | --------- | ---- |
-| Business API operations served | 716 | 1058 | 342 |
-| Modules with every operation served | 120 | 213 | 93 |
+| Business API operations served | 718 | 1058 | 340 |
+| Modules with every operation served | 121 | 213 | 92 |
 | Page files that exist | 467 | 467 | 0 |
 | Pages connected to real data | Recount pending | 467 | Recount pending |
 | AI service operations enabled       | 0   | 18        | 18   |
@@ -80,11 +80,11 @@ The backend and packages come first: follow the [backend-first order](FEATURE_WO
 - [ ] A patient grants and revokes consent. [#40](https://github.com/sihab-hasan/swastholink/issues/40)
 - [ ] A patient creates and revokes a share link, and the named provider opens it after signing in. [#41](https://github.com/sihab-hasan/swastholink/issues/41)
 
-### 5. Family access (Not started)
+### 5. Family access (partly: the invite-only slice is built)
 
 Issue #46 excludes SL-PG-PORTAL-023 (`/portal/family/access`); the page remains registered outside #46. The #39/#40 dependency disposition is PENDING owner clarification; both issues remain open and are not treated as approved, waived, or complete.
 
-- [ ] Decide who may act for whom. [MO-07](../architecture/ARCHITECTURE_DECISIONS.md#module-ownership-decisions) already divides the work of the two family modules. [#42](https://github.com/sihab-hasan/swastholink/issues/42)
+- [ ] Decide who may act for whom. [MO-07](../architecture/ARCHITECTURE_DECISIONS.md#module-ownership-decisions) already divides the work of the two family modules. The invite-only slice is built and served: a patient sends an invitation to an existing account and the named invitee accepts or declines it (SL-API-843, SL-API-844). Acceptance records the relationship and grants no access, authority or consent. The invitee discovery journey, the production expiry approval and the retention period stay open, and the rest of the policy is still to be decided. [#42](https://github.com/sihab-hasan/swastholink/issues/42)
 - [ ] A patient adds a family member. [#46](https://github.com/sihab-hasan/swastholink/issues/46)
 - [ ] A patient revokes family access. [#47](https://github.com/sihab-hasan/swastholink/issues/47)
 

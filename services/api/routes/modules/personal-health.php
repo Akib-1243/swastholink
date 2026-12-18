@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Modules\HealthcareNetwork\PatientRelationships\Controllers\PatientRelationshipController;
 use App\Modules\PersonalHealth\FamilyHealth\Controllers\FamilyMemberController;
-use App\Modules\PersonalHealth\FamilyHealth\Controllers\PatientRelationshipController;
 use App\Modules\PersonalHealth\HealthGraph\Controllers\HealthGraphController;
 use App\Modules\PersonalHealth\HealthMonitoring\Controllers\HealthMonitoringController;
 use App\Modules\PersonalHealth\HealthMonitoring\Controllers\HealthMonitoringPlanController;
@@ -53,4 +53,8 @@ Route::middleware(['auth:web', 'account.active', 'throttle:api'])->whereUuid('id
     Route::get('/patient-relationships/{id}', [PatientRelationshipController::class, 'show']);
     Route::post('/patient-relationships', [PatientRelationshipController::class, 'store'])->middleware('transactional');
     Route::post('/patient-relationships/{id}/revoke', [PatientRelationshipController::class, 'revoke'])->middleware('transactional');
+    Route::post('/patient-relationships/{id}/accept', [PatientRelationshipController::class, 'accept'])
+        ->middleware(['throttle:5,15,accept:', 'transactional']);
+    Route::post('/patient-relationships/{id}/decline', [PatientRelationshipController::class, 'decline'])
+        ->middleware(['throttle:5,15,decline:', 'transactional']);
 });

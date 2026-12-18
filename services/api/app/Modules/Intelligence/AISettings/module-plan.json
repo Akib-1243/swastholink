@@ -11,7 +11,8 @@
     "Queries/AiSettingQuery.php",
     "Requests/StoreAiSettingRequest.php",
     "Requests/UpdateAiSettingRequest.php",
-    "Resources/AiSettingResource.php"
+    "Resources/AiSettingResource.php",
+    "Services/AiSettingState.php"
   ],
   "requiredBeforeActivation": [
     "review implementation and migrations",

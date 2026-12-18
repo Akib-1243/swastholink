@@ -50,6 +50,8 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 ## HealthMonitoring
 
 Implementation boundary: `services/api/app/Modules/PersonalHealth/HealthMonitoring`.
+
+The plan list accepts `metricType` to filter by the stored metric code after applying the caller's existing patient and workspace scope. The account's own measurements can be filtered by the same query field.
 Owned table definitions: health_monitoring_plans (SL-DB-036), health_measurements (SL-DB-259)
 
 | Operation ID | Method/path                                                        | Purpose                  |

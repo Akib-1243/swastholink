@@ -20,6 +20,7 @@ final class PatientDelegateResource extends JsonResource
     {
         /** @var PatientDelegate $delegate */
         $delegate = $this->resource;
+        $status = $delegate->relationshipStatus();
 
         return [
             'id' => $delegate->id,
@@ -32,6 +33,12 @@ final class PatientDelegateResource extends JsonResource
             'validFrom' => $delegate->valid_from->toIso8601ZuluString(),
             'validUntil' => $delegate->valid_until?->toIso8601ZuluString(),
             'revokedAt' => $delegate->revoked_at?->toIso8601ZuluString(),
+            'status' => $status->value,
+            'statusLabel' => $status->label(),
+            'invitationSentAt' => $delegate->invitation_sent_at?->toIso8601ZuluString(),
+            'expiresAt' => $delegate->expires_at?->toIso8601ZuluString(),
+            'acceptedAt' => $delegate->accepted_at?->toIso8601ZuluString(),
+            'declinedAt' => $delegate->declined_at?->toIso8601ZuluString(),
             'createdAt' => $delegate->created_at?->toIso8601ZuluString(),
         ];
     }

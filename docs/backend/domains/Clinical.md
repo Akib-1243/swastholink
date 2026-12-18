@@ -190,4 +190,6 @@ Owned table definitions: clinical_decision_reviews (SL-DB-050)
 | SL-API-857   | `POST /api/v1/clinical/clinical-decision-support/{id}/accept` | Accept: decision review |
 | SL-API-858   | `POST /api/v1/clinical/clinical-decision-support/{id}/reject` | Reject: decision review |
 
+`ClinicalDecisionReviewController` serves the two existing synthetic reads. It uses the same scoped examples service and does not read clinical decision-review records. The accept and reject contracts remain pending.
+
 Review gate: confirm field-level DTO, object scope, allowed lifecycle transitions and failure recovery for every operation. No generic CRUD assumption.

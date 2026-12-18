@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\CareDelivery;
 
-use App\Modules\Clinical\Encounters\Models\Encounter;
-use App\Modules\Clinical\PatientRecords\Models\PatientRecord;
+use App\Modules\Platform\Identity\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Feature\Support\ClinicalScenario;
 use Tests\TestCase;
@@ -14,11 +13,16 @@ final class ConsultationTest extends TestCase
 {
     use ClinicalScenario, RefreshDatabase;
 
+    private string $consultation;
+
     protected function setUp(): void
     {
         parent::setUp();
         $this->createClinicalScenario();
-        $this->seedConsultation();
+        $started = $this->startConsultation($this->patient, 'in_person');
+        $this->consultation = $started['id'];
+        $this->postJson("/api/v1/consultations/{$this->consultation}/complete", ['version' => $started['version']])
+            ->assertOk()->assertJsonPath('status', 'completed');
     }
 
     public function test_a_patient_sees_only_their_own_consultations(): void
@@ -32,18 +36,24 @@ final class ConsultationTest extends TestCase
 
     public function test_a_patient_cannot_see_another_patients_consultation(): void
     {
-        $stranger = \App\Modules\Platform\Identity\Models\User::factory()->create(['name' => 'Otto Other']);
+        $stranger = User::factory()->create(['name' => 'Otto Other']);
         $other = $this->as($stranger)->postJson('/api/v1/patients',
             ['displayName' => 'Otto Other', 'birthDate' => '1988-01-01', 'administrativeGender' => 'male'])->assertCreated()->json('id');
-        $this->consultationFor($other);
+        $this->postJson('/api/v1/consents', [
+            ...$this->consentBody([['recordKind' => 'encounter', 'action' => 'read'], ['recordKind' => 'encounter', 'action' => 'write']]),
+            'patientId' => $other,
+            'confirmed' => true,
+        ])->assertCreated();
+        $otherConsultation = $this->startConsultation($other, 'video')['id'];
 
-        $this->as($this->patientUser)->getJson('/api/v1/consultations')->assertOk()->assertJsonCount(1, 'data');
+        $this->as($this->patientUser)->getJson('/api/v1/consultations')
+            ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $this->consultation);
+        $this->getJson("/api/v1/consultations/{$otherConsultation}")->assertNotFound();
     }
 
     public function test_a_stranger_cannot_read_a_consultation(): void
     {
-        $id = $this->consultationId();
-        $this->as($this->rival)->getJson("/api/v1/consultations/{$id}")->assertNotFound();
+        $this->as($this->rival)->getJson("/api/v1/consultations/{$this->consultation}")->assertNotFound();
     }
 
     public function test_the_list_may_be_filtered_by_status(): void
@@ -60,54 +70,27 @@ final class ConsultationTest extends TestCase
             ->assertUnprocessable()->assertJsonValidationErrors('status');
     }
 
-    public function test_the_professional_who_ran_it_sees_it_too(): void
+    public function test_a_professional_can_read_the_consultation_until_consent_is_revoked(): void
     {
-        $this->as($this->doctor)->getJson('/api/v1/consultations')
-            ->assertOk()->assertJsonCount(1, 'data');
+        $this->as($this->doctor)->getJson("/api/v1/consultations/{$this->consultation}")->assertOk();
+        $this->as($this->patientUser)->postJson("/api/v1/consents/{$this->consent}/revoke")->assertOk();
+        $this->as($this->doctor)->getJson("/api/v1/consultations/{$this->consultation}")->assertNotFound();
     }
 
-    public function test_a_signed_in_user_without_a_care_relationship_is_refused(): void
+    public function test_a_signed_in_user_without_consent_has_an_empty_list(): void
     {
-        $unrelated = \App\Modules\Platform\Identity\Models\User::factory()->create(['name' => 'Una Unrelated']);
+        $unrelated = User::factory()->create(['name' => 'Una Unrelated']);
         $this->as($unrelated)->getJson('/api/v1/consultations')->assertOk()->assertJsonCount(0, 'data');
     }
 
-    private function consultationId(): string
+    /** @return array{id: string, version: int} */
+    private function startConsultation(string $patientId, string $modality): array
     {
-        return $this->as($this->patientUser)->getJson('/api/v1/consultations')->assertOk()->json('data.0.id');
-    }
+        $encounter = $this->enter('encounters', ['encounterType' => 'outpatient', 'patientId' => $patientId])->assertCreated()->json('id');
 
-    private function consultationFor(string $patientId): void
-    {
-        $record = PatientRecord::query()->create([
-            'patient_id' => $patientId,
-            'workspace_id' => $this->workspace,
-            'record_kind' => 'encounter',
-            'authored_by' => $this->doctor->id,
-            'source_kind' => 'manual',
-            'event_at' => now(),
-            'recorded_at' => now(),
-            'status' => 'final',
-        ]);
-        $encounter = new Encounter(['encounter_type' => 'outpatient']);
-        $encounter->record_id = $record->id;
-        $encounter->save();
+        $response = $this->postJson('/api/v1/consultations', ['encounterId' => $encounter, 'modality' => $modality])
+            ->assertCreated()->assertJsonPath('encounterId', $encounter)->assertJsonPath('status', 'in_progress');
 
-        \App\Modules\CareDelivery\Consultations\Models\Consultation::query()->create([
-            'encounter_id' => $encounter->id,
-            'modality' => 'video',
-            'status' => 'in_progress',
-        ]);
-    }
-
-    private function seedConsultation(): void
-    {
-        $encounterId = $this->enter('encounters', ['encounterType' => 'outpatient'])->assertCreated()->json('id');
-
-        \App\Modules\CareDelivery\Consultations\Models\Consultation::query()->create([
-            'encounter_id' => $encounterId,
-            'modality' => 'in_person',
-            'status' => 'completed',
-        ]);
+        return ['id' => $response->json('id'), 'version' => $response->json('version')];
     }
 }

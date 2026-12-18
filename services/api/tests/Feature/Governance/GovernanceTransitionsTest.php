@@ -528,7 +528,10 @@ final class GovernanceTransitionsTest extends TestCase
     private function approvedPolicy(): GovernancePolicy
     {
         $policy = $this->policy();
-        $policy->step($policy->version, GovernancePolicyStatus::Approved);
+        // An approved policy records who approved it, as the controller does.
+        $policy->step($policy->version, GovernancePolicyStatus::Approved, fn (): array => [
+            'approved_by' => $this->admin->id,
+        ]);
 
         return $policy->refresh();
     }

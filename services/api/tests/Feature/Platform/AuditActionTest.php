@@ -11,9 +11,8 @@ use Tests\TestCase;
 /**
  * Pins the emitted audit action identifiers to the AuditAction enum.
  *
- * Audit rows are written with raw string literals at the call site; this test
- * fails if a call site emits an action the enum does not declare, which would
- * otherwise leave an unqueryable action in the audit trail.
+ * Tracks audit actions selected by literal or enum at the call site so new
+ * events remain queryable and historical identifiers remain readable.
  */
 final class AuditActionTest extends TestCase
 {
@@ -43,16 +42,14 @@ final class AuditActionTest extends TestCase
         foreach ($files as $file) {
             $source = (string) file_get_contents($file);
 
-            if (preg_match_all("/(?:audit|this)->record\(\s*\\\$request,\s*'([^']+)'\s*,/", $source, $matches) > 0) {
-                foreach ($matches[1] as $action) {
-                    $actions[] = $action;
-                }
+            preg_match_all("/(?:audit|this)->record\(\s*\\\$request,\s*'([^']+)'/", $source, $literals);
+            foreach ($literals[1] as $action) {
+                $actions[] = $action;
             }
 
-            if (preg_match_all('/AuditAction::(\w+)->value/', $source, $enumMatches) > 0) {
-                foreach ($enumMatches[1] as $case) {
-                    $actions[] = constant(AuditAction::class.'::'.$case)->value;
-                }
+            preg_match_all('/AuditAction::(\w+)->value/', $source, $cases);
+            foreach ($cases[1] as $case) {
+                $actions[] = constant(AuditAction::class.'::'.$case)->value;
             }
         }
 
@@ -92,14 +89,15 @@ final class AuditActionTest extends TestCase
 
     public function test_the_enum_declares_the_actions_the_platform_emits(): void
     {
-        $declared = array_map(
-            static fn (AuditAction $action): string => $action->value,
-            AuditAction::cases(),
-        );
-
         $emitted = $this->declaredActions();
 
         $this->assertNotEmpty($emitted);
-        $this->assertSame([], array_values(array_diff($declared, $emitted)));
+        foreach (AuditAction::cases() as $action) {
+            if ($action->isHistorical()) {
+                $this->assertNotContains($action->value, $emitted);
+            } else {
+                $this->assertContains($action->value, $emitted);
+            }
+        }
     }
 }

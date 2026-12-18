@@ -22,7 +22,7 @@ export async function HealthPassportContent() {
     )
   }
 
-  if (!result)
+  if (!result) {
     return (
       <EmptyState
         icon="file-text"
@@ -30,6 +30,7 @@ export async function HealthPassportContent() {
         description="Your health passport will be available when you have an active patient profile."
       />
     )
+  }
 
   const { patientId, passport } = result
   return (

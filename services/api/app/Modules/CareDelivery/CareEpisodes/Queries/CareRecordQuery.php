@@ -54,11 +54,11 @@ abstract class CareRecordQuery
     /**
      * What a list can be narrowed to besides the patient and the workspace.
      *
-     * @return list<string>
+     * @return array<string, list<string>>
      */
-    public function linkNames(Model $record): array
+    public function linkRules(Model $record): array
     {
-        return array_keys($this->links($record));
+        return array_fill_keys(array_keys($this->links($record)), ['sometimes', 'nullable', 'uuid']);
     }
 
     /**

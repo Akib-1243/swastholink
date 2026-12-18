@@ -51,6 +51,9 @@ final class ScopedResourceReadTest extends TestCase
         ])->assertJsonPath('id', $id)
             ->assertJsonPath('workspaceId', $this->workspace)
             ->assertJsonPath('invitedBy', 'Olive Owner')
+            ->assertJsonPath('status', 'open')
+            ->assertJsonPath('acceptedAt', null)
+            ->assertJsonPath('revokedAt', null)
             ->assertJsonMissingPath('recipientDigest')
             ->assertJsonMissingPath('tokenDigest')
             ->assertJsonMissingPath('email')
@@ -71,7 +74,7 @@ final class ScopedResourceReadTest extends TestCase
         $admin->roles()->attach(Role::query()->where('code', 'platform_admin')->firstOrFail());
         $this->actingAs($admin)->getJson($path.'/'.$id)->assertNotFound();
 
-        // The resource is resolved first, then the workspace scope applies to it.
+        // An inaccessible invitation and an unknown invitation give the same response status.
         $this->actingAs($this->outsider)->getJson($path.'/'.fake()->uuid())->assertNotFound();
         $this->getJson($path.'/'.fake()->uuid())->assertNotFound();
         $this->getJson($path.'/not-a-uuid')->assertNotFound();
@@ -84,7 +87,11 @@ final class ScopedResourceReadTest extends TestCase
         $id = $this->postJson($path, ['workspaceId' => $this->workspace, 'email' => 'new@example.test'])->assertAccepted()->json('id');
         $this->postJson($path.'/'.$id.'/revoke')->assertNoContent();
 
-        $this->getJson($path.'/'.$id)->assertOk()->assertJsonPath('id', $id);
+        $this->getJson($path.'/'.$id)->assertOk()
+            ->assertJsonPath('id', $id)
+            ->assertJsonPath('status', 'revoked')
+            ->assertJsonPath('acceptedAt', null)
+            ->assertJsonStructure(['revokedAt']);
     }
 
     public function test_a_member_can_read_one_department_inside_its_own_organization(): void

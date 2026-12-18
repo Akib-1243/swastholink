@@ -22,7 +22,8 @@ export function createPersonalHealthMonitoringEndpoints(transport: Transport) {
   return {
     ...createCareRecordEndpoints<
       HealthMonitoringPlan,
-      CreateHealthMonitoringPlanRequest
+      CreateHealthMonitoringPlanRequest,
+      { workspaceId?: string; patientId?: string; status?: string; metricType?: string }
     >(transport, BASE_PATH),
 
     listMeasurements(params: PagePaginationParams & { metricType?: string } = {}) {

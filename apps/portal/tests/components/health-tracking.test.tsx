@@ -7,9 +7,9 @@ import {
 } from "@/features/health-tracking"
 
 const api = vi.hoisted(() => ({
-  listPlans: vi.fn(),
+  list: vi.fn(),
   listMeasurements: vi.fn(),
-  getPlan: vi.fn(),
+  getById: vi.fn(),
 }))
 vi.mock("server-only", () => ({}))
 vi.mock("next/navigation", () => ({
@@ -19,12 +19,15 @@ vi.mock("@/lib/api/server", () => ({
   createServerApiClient: async () => ({
     personalHealth: {
       monitoring: {
-        listPlans: api.listPlans,
+        list: api.list,
         listMeasurements: api.listMeasurements,
-        getPlan: api.getPlan,
+        getById: api.getById,
       },
     },
   }),
+}))
+vi.mock("@/lib/clinical/patient-context", () => ({
+  getOwnPatientId: async () => "patient",
 }))
 
 afterEach(() => {
@@ -37,18 +40,20 @@ function plan(overrides: Record<string, unknown> = {}) {
     id: "plan-1",
     version: 1,
     patientId: "patient",
-    name: "Morning blood pressure",
-    metricType: "blood_pressure",
-    metricLabel: "Blood pressure",
-    unit: "mmHg",
-    targetValue: 120,
-    targetDirection: "below",
-    targetLabel: "below the target",
-    frequencyDays: 1,
-    startedAt: "2026-01-01T08:00:00Z",
-    endedAt: null,
-    notes: null,
+    workspaceId: "workspace-1",
+    metricCode: "blood_pressure",
+    frequencyText: "daily",
+    unitCode: "mmHg",
+    targetLow: null,
+    targetHigh: 120,
+    startsOn: "2026-01-01",
+    endsOn: null,
+    orderedByProfessionalId: null,
+    status: "active",
+    record: { id: "plan-1", patientId: "patient" },
+    display: "Blood pressure",
     createdAt: "2026-01-01T08:00:00Z",
+    updatedAt: "2026-01-01T08:00:00Z",
     ...overrides,
   }
 }
@@ -56,17 +61,15 @@ function plan(overrides: Record<string, unknown> = {}) {
 function measurement(overrides: Record<string, unknown> = {}) {
   return {
     id: "measurement-1",
-    version: 1,
-    patientId: "patient",
     planId: "plan-1",
-    metricType: "blood_pressure",
-    metricLabel: "Blood pressure",
-    unit: "mmHg",
+    metricCode: "blood_pressure",
     value: 128,
+    valueSecond: null,
+    unitCode: "mmHg",
     measuredAt: "2026-01-10T08:00:00Z",
     source: "manual",
-    notes: null,
-    createdAt: "2026-01-10T08:00:00Z",
+    deviceLabel: null,
+    recordedByPatient: true,
     ...overrides,
   }
 }
@@ -76,26 +79,28 @@ function page(data: unknown[]) {
 }
 
 it("lists the patient's own tracking plans", async () => {
-  api.listPlans.mockResolvedValue(page([plan()]))
+  api.list.mockResolvedValue(page([plan()]))
 
   render(await MonitoringPlanList({ page: 1 }))
 
-  expect(api.listPlans).toHaveBeenCalledWith({
+  expect(api.list).toHaveBeenCalledWith({
+    patientId: "patient",
     page: 1,
     perPage: 20,
     metricType: undefined,
   })
-  expect(screen.getByText("Morning blood pressure")).toBeTruthy()
   expect(screen.getByText("Blood pressure")).toBeTruthy()
-  expect(screen.getByText("Target 120 mmHg below the target.")).toBeTruthy()
+  expect(screen.getByText("daily")).toBeTruthy()
+  expect(screen.getByText("Target at or below 120 mmHg.")).toBeTruthy()
 })
 
 it("asks for one metric only when asked", async () => {
-  api.listPlans.mockResolvedValue(page([]))
+  api.list.mockResolvedValue(page([]))
 
   render(await MonitoringPlanList({ page: 1, metricType: "weight" }))
 
-  expect(api.listPlans).toHaveBeenCalledWith({
+  expect(api.list).toHaveBeenCalledWith({
+    patientId: "patient",
     page: 1,
     perPage: 20,
     metricType: "weight",
@@ -103,7 +108,7 @@ it("asks for one metric only when asked", async () => {
 })
 
 it("says there is nothing tracked yet", async () => {
-  api.listPlans.mockResolvedValue(page([]))
+  api.list.mockResolvedValue(page([]))
 
   render(await MonitoringPlanList({ page: 1 }))
 
@@ -111,7 +116,7 @@ it("says there is nothing tracked yet", async () => {
 })
 
 it("offers a way back to the first page when a later page is empty", async () => {
-  api.listPlans.mockResolvedValue(page([]))
+  api.list.mockResolvedValue(page([]))
 
   render(await MonitoringPlanList({ page: 4 }))
 
@@ -119,7 +124,7 @@ it("offers a way back to the first page when a later page is empty", async () =>
 })
 
 it("reports a failed load of the plans", async () => {
-  api.listPlans.mockRejectedValue(new Error("unavailable"))
+  api.list.mockRejectedValue(new Error("unavailable"))
 
   render(await MonitoringPlanList({ page: 1 }))
 
@@ -173,7 +178,7 @@ it("reports a failed load of the readings", async () => {
 })
 
 it("reads one plan with the readings recorded against it", async () => {
-  api.getPlan.mockResolvedValue({
+  api.getById.mockResolvedValue({
     plan: plan(),
     measurements: [measurement()],
     meta: { page: 1, perPage: 20, total: 1 },
@@ -181,13 +186,13 @@ it("reads one plan with the readings recorded against it", async () => {
 
   render(await MonitoringPlanDetail({ id: "plan-1" }))
 
-  expect(api.getPlan).toHaveBeenCalledWith("plan-1")
-  expect(screen.getByText("Morning blood pressure")).toBeTruthy()
+  expect(api.getById).toHaveBeenCalledWith("plan-1")
+  expect(screen.getByText("Blood pressure")).toBeTruthy()
   expect(screen.getByText("128 mmHg")).toBeTruthy()
 })
 
 it("says a plan has no readings yet", async () => {
-  api.getPlan.mockResolvedValue({
+  api.getById.mockResolvedValue({
     plan: plan(),
     measurements: [],
     meta: { page: 1, perPage: 20, total: 0 },
@@ -199,7 +204,7 @@ it("says a plan has no readings yet", async () => {
 })
 
 it("reports a failed load of one plan", async () => {
-  api.getPlan.mockRejectedValue(new Error("unavailable"))
+  api.getById.mockRejectedValue(new Error("unavailable"))
 
   render(await MonitoringPlanDetail({ id: "plan-1" }))
 

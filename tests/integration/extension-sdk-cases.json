@@ -60,6 +60,24 @@
     "path": "/api/v1/patients"
   },
   {
+    "family": "healthcare-network/patients",
+    "method": "getPhoto",
+    "http": "GET",
+    "path": "/api/v1/patients/{id}/photo"
+  },
+  {
+    "family": "healthcare-network/patients",
+    "method": "uploadPhoto",
+    "http": "POST",
+    "path": "/api/v1/patients/{id}/photo"
+  },
+  {
+    "family": "healthcare-network/patients",
+    "method": "removePhoto",
+    "http": "DELETE",
+    "path": "/api/v1/patients/{id}/photo"
+  },
+  {
     "family": "healthcare-network/professionals",
     "method": "list",
     "http": "GET",

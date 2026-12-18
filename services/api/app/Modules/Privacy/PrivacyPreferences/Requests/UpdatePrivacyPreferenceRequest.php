@@ -19,6 +19,7 @@ final class UpdatePrivacyPreferenceRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'userId' => ['prohibited'],
             'enabled' => ['required', 'boolean'],
             'version' => ['required', 'integer', 'min:1'],
         ];
