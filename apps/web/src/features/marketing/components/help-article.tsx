@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation"
 import { PageBreadcrumb } from "@/components/common/page-breadcrumb"
 import { routes, slugRoute } from "@/config/routes"
-import { audienceLabels } from "../utils/audiences"
 import { findHelpTopic } from "../utils/help-topics"
 import { CtaBand } from "./cta-band"
 import { RelatedLinks } from "./related-links"

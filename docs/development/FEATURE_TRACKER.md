@@ -35,7 +35,7 @@ Some pages are static or only link to others, so not all 465 need real data. `Pl
 
 | App      | Planned | Not created | Heading only | Empty | Links or redirect | Screen only | Connected |
 | -------- | ------- | ----------- | ------------ | ----- | ----------------- | ----------- | --------- |
-| Web      | 30      | 0           | 30           | 0     | 0                 | 0           | 0         |
+| Web      | 30      | 0           | 0            | 3     | 0                 | 10          | 17        |
 | Account  | 39      | 0           | 19           | 0     | 1                 | 1           | 18        |
 | Portal   | 94      | 0           | 78           | 0     | 5                 | 0           | 11        |
 | Provider | 199     | 0           | 139          | 0     | 8                 | 16          | 36        |
@@ -44,6 +44,8 @@ Some pages are static or only link to others, so not all 465 need real data. `Pl
 "Heading only" means the page shows a title and description, with no feature behind it. "Screen only" means the page shows an interface but does not call the API.
 
 "Connected" means the page's code calls the API.
+
+Web was recounted on 2026-12-18: 17 connected pages are the 15 public discovery pages, the home page's featured directory lists and the contact form. The other 10 screens hold static marketing or legal copy, and 3 are empty until a public content API exists.
 
 ## Next tasks
 

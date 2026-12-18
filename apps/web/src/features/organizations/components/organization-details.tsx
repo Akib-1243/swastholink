@@ -8,7 +8,6 @@ import {
   DirectoryDetails,
   isOrganizationType,
   organizationTypeHeading,
-  organizationTypeLabel,
 } from "@/features/public-directory"
 import { organizationData } from "@/lib/seo/structured-data"
 import { getOrganization } from "../api/get-organizations"

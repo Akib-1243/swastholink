@@ -6,7 +6,7 @@ import Link from "next/link"
 import { routes, slugRoute } from "@/config/routes"
 import { DirectoryDetails, organizationTypeLabel, professionLabel } from "@/features/public-directory"
 import { getPackage } from "../api/get-packages"
-import { countItems, formatPrice } from "../utils/package-price"
+import { formatPrice } from "../utils/package-price"
 
 function providerHref(provider: PublicPackage["provider"]) {
   if (!provider.type || !provider.slug) return null

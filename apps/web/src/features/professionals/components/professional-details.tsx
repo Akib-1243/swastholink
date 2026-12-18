@@ -8,7 +8,6 @@ import {
   DirectoryDetails,
   isProfession,
   professionHeading,
-  professionLabel,
 } from "@/features/public-directory"
 import { professionalData } from "@/lib/seo/structured-data"
 import { getProfessional } from "../api/get-professionals"

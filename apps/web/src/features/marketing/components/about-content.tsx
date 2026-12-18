@@ -1,6 +1,6 @@
 import { Container } from "@swastholink/ui/components/container"
 import { routes } from "@/config/routes"
-import { aboutApps, aboutMission, aboutPrinciples, aboutWhat } from "../utils/about-copy"
+import { aboutApps, aboutPrinciples, aboutWhat } from "../utils/about-copy"
 import { AudienceCards } from "./audience-cards"
 import { CtaBand } from "./cta-band"
 import { FeatureGrid } from "./feature-grid"
