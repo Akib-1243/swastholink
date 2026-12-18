@@ -2,7 +2,7 @@
 
 ## AKIB and develop integration
 
-Laravel registers 573 of 1058 active business operations, leaving 485. Of 213 modules with active operations, 111 still have unserved operations. This is a route registration count. End-to-end, PostgreSQL and hosted release checks remain open. The integration preserves develop migration history. AKIB-only databases require a disposable rebuild.
+Laravel registers 716 of 1058 active business operations, leaving 342. Of 213 modules with active operations, 93 still have unserved operations. This is a route registration count, recounted on the reconciled Phase 0 branch. End-to-end, PostgreSQL and hosted release checks remain open. The integration preserves develop migration history. AKIB-only databases require a disposable rebuild.
 
 | Gap                               | Required completion                                                                                                                             |
 | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -34,3 +34,11 @@ They are planned, not built. Remove one, or add another, when the contract of it
 ## Patient portal verification still open
 
 Hosted browser journeys, synthetic browser persistence, PostgreSQL parity, independent security review, deployed AI qualification and release rehearsal remain open. See [implementation status](IMPLEMENTATION_STATUS.md).
+
+## Upstream baseline failures outside this reconciliation
+
+Two known failures are not caused by the Phase 0 reconciliation and were not fixed in it. `apps/account/tests/components/privacy-page.test.tsx` fails 4 assertions against the upstream privacy page, and the Account app is byte-identical to `origin/develop`. `apps/admin/tests/ai-governance.test.tsx` fails at import because `server-only` is reached through the upstream governance barrel, and the relevant Admin governance files match `origin/develop`. Both need an owner decision: fix upstream behaviour here, or track them separately.
+
+## Registry coverage
+
+342 active operations and 93 modules are not fully served. If full registry parity stays a requirement, this is the remaining build scope. The temporary counting helper `services/api/tools/count-served-operations.php` reports the figure and is a candidate for either promotion to a maintained operational tool or removal.

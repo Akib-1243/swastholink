@@ -13,10 +13,12 @@ final class MarkNotificationRead
 {
     public function __construct(private NotificationPolicy $policy) {}
 
-    public function handle(User $actor, Notification $notification): void
+    public function handle(User $actor, Notification $notification): bool
     {
         abort_unless($this->policy->markRead($actor, $notification), 403);
-        Notification::query()->whereKey($notification->id)->whereNull('read_at')->update(['read_at' => now()]);
+        $changed = Notification::query()->whereKey($notification->id)->whereNull('read_at')->update(['read_at' => now()]);
         $notification->refresh();
+
+        return $changed === 1;
     }
 }

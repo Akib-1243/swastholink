@@ -3,6 +3,7 @@
   "module": "PatientRelationships",
   "publicApiStatus": "partial",
   "existingPhpFiles": [
+    "Controllers/PatientRelationshipController.php",
     "Providers/NetworkServiceProvider.php"
   ],
   "requiredBeforeActivation": [

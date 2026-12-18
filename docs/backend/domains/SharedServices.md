@@ -18,6 +18,8 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 ## Notifications
 
 Implementation boundary: `services/api/app/Modules/SharedServices/Notifications`.
+
+Marking an owner's notification as read records its first read time and one audit event in the same transaction. Requests to repeat the action keep the original time and do not add another event.
 Owned table definitions: notifications (SL-DB-231), notification_deliveries (SL-DB-279), outbox_events (SL-DB-280)
 
 | Operation ID | Method/path                                            | Purpose             |

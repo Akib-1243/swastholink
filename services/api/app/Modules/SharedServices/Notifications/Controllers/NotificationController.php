@@ -17,7 +17,7 @@ use Illuminate\Validation\Rule;
 
 final class NotificationController
 {
-    public function __construct(private NotificationQuery $notifications, private AuditService $audit) {}
+    public function __construct(private NotificationQuery $notifications) {}
 
     public function index(Request $request): JsonResponse
     {
@@ -34,11 +34,12 @@ final class NotificationController
         return $this->respond($request, $this->find($request, $id));
     }
 
-    public function read(Request $request, string $id, MarkNotificationRead $action): JsonResponse
+    public function read(Request $request, string $id, MarkNotificationRead $action, AuditService $audit): JsonResponse
     {
         $notification = $this->find($request, $id);
-        $action->handle($request->user(), $notification);
-        $this->audit->record($request, 'notification.read', 'notification', $notification->id);
+        if ($action->handle($request->user(), $notification)) {
+            $audit->record($request, 'notification.read', 'notification', $notification->id);
+        }
 
         return $this->respond($request, $notification);
     }

@@ -35,57 +35,9 @@ final class ClinicalEntryTest extends TestCase
             'observation' => ['observations', 'observation', ['display' => 'Body temperature', 'valueKind' => 'numeric', 'value' => '37.2', 'unit' => '°C', 'unitCode' => 'Cel'], ['valueKind' => 'numeric', 'value' => '38.2']],
             'condition' => ['clinical/conditions', 'condition', ['display' => 'Asthma', 'clinicalStatus' => 'active'], ['clinicalStatus' => 'resolved']],
             'procedure' => ['clinical/procedures', 'procedure', ['display' => 'Appendectomy', 'performedAt' => '2026-01-02T09:00:00Z', 'status' => 'completed'], ['status' => 'stopped']],
-            'immunization' => ['clinical/immunizations', 'immunization', ['vaccineCodeSystem' => 'cvx', 'vaccineCode' => '141', 'display' => 'Influenza vaccine', 'administeredAt' => '2026-01-02T09:00:00Z', 'status' => 'completed'], ['status' => 'not_done']],
+            'immunization' => ['clinical/immunizations', 'immunization', ['display' => 'Influenza vaccine', 'vaccineCodeSystem' => 'cvx', 'vaccineCode' => '140', 'administeredAt' => '2026-01-02T09:00:00Z', 'status' => 'completed'], ['status' => 'not_done']],
+            'care_plan' => ['clinical/care-plans', 'care_plan', ['title' => 'Diabetes management plan', 'goalText' => 'Synthetic plan goal.', 'startsOn' => '2026-01-01', 'endsOn' => '2026-06-30'], ['goalText' => 'Corrected synthetic plan goal.']],
         ];
-    }
-
-    /**
-     * Entries the registry defines as read and create only, with no amendment.
-     *
-     * @return array<string, array{0: string, 1: string, 2: array<string, mixed>}>
-     */
-    public static function entriesWithoutAmendments(): array
-    {
-        return [
-            'care_plan' => ['clinical/care-plans', 'care_plan', ['title' => 'Diabetes management plan', 'goalText' => 'Keep blood sugar below 8', 'startsOn' => '2026-01-01', 'endsOn' => '2026-06-30']],
-        ];
-    }
-
-    /**
-     * @param  array<string, mixed>  $content
-     * @param  array<string, mixed>  $correction
-     */
-    #[DataProvider('entriesWithoutAmendments')]
-    public function test_an_entry_without_amendments_is_written_and_read(string $path, string $kind, array $content): void
-    {
-        $entry = $this->enter($path, $content)->assertCreated()->assertJson($content)
-            ->assertJson(['record' => ['recordKind' => $kind, 'hasContent' => true, 'status' => 'final']]);
-        $url = "/api/v1/{$path}/".$entry->json('id');
-        $this->enter($path, $content)->assertConflict();
-        $this->as($this->patientUser)->getJson($url)->assertOk()->assertJson($content);
-        $this->getJson("/api/v1/{$path}?patientId={$this->patient}")->assertOk()->assertJsonPath('meta.total', 1);
-
-        // Care plans now support amendments; an empty amendment body is rejected.
-        $this->postJson("{$url}/amendments", ['version' => 1, 'reasonCode' => 'incorrect_entry'])->assertUnprocessable();
-    }
-
-    /**
-     * @param  array<string, mixed>  $content
-     */
-    #[DataProvider('entriesWithoutAmendments')]
-    public function test_only_consent_opens_an_entry_without_amendments(string $path, string $kind, array $content): void
-    {
-        $url = "/api/v1/{$path}/".$this->enter($path, $content)->assertCreated()->json('id');
-        $this->as($this->rival)->getJson($url)->assertNotFound();
-        $this->getJson("/api/v1/{$path}")->assertOk()->assertJsonPath('meta.total', 0);
-
-        $this->as($this->doctor)->getJson($url)->assertOk();
-        $this->assertSame(1, AuditEvent::query()->where('action', 'clinical.record.access')->count());
-
-        $this->as($this->patientUser)->postJson("/api/v1/consents/{$this->consent}/revoke")->assertOk();
-        $this->as($this->doctor)->getJson($url)->assertNotFound();
-        $this->enter($path, $content, '2026-01-05T09:00:00Z')->assertForbidden();
-        $this->as($this->patientUser)->getJson($url)->assertOk();
     }
 
     /**

@@ -4,8 +4,8 @@ import { afterEach, expect, it, vi } from "vitest"
 import { SupportTicketDetail, SupportTicketList } from "@/features/support"
 
 const api = vi.hoisted(() => ({
-  listTickets: vi.fn(),
-  getTicket: vi.fn(),
+  list: vi.fn(),
+  getById: vi.fn(),
 }))
 vi.mock("server-only", () => ({}))
 vi.mock("next/navigation", () => ({
@@ -15,8 +15,8 @@ vi.mock("@/lib/api/server", () => ({
   createServerApiClient: async () => ({
     sharedServices: {
       support: {
-        listTickets: api.listTickets,
-        getTicket: api.getTicket,
+        list: api.list,
+        getById: api.getById,
       },
     },
   }),
@@ -68,18 +68,18 @@ const show = async (element: React.ReactElement) =>
   )
 
 it("lists the requests the account raised", async () => {
-  api.listTickets.mockResolvedValue(page([ticket()]))
+  api.list.mockResolvedValue(page([ticket()]))
 
   await show(await SupportTicketList({ page: 1 }))
 
-  expect(api.listTickets).toHaveBeenCalledWith({ page: 1, perPage: 20 })
+  expect(api.list).toHaveBeenCalledWith({ page: 1, perPage: 20 })
   expect(screen.getByText("I was charged twice")).toBeTruthy()
   expect(screen.getByText("Billing")).toBeTruthy()
   expect(screen.getByText("Open")).toBeTruthy()
 })
 
 it("says there are no support requests yet", async () => {
-  api.listTickets.mockResolvedValue(page([]))
+  api.list.mockResolvedValue(page([]))
 
   await show(await SupportTicketList({ page: 1 }))
 
@@ -88,7 +88,7 @@ it("says there are no support requests yet", async () => {
 })
 
 it("offers a way back to the first page when a later page is empty", async () => {
-  api.listTickets.mockResolvedValue(page([]))
+  api.list.mockResolvedValue(page([]))
 
   await show(await SupportTicketList({ page: 3 }))
 
@@ -96,7 +96,7 @@ it("offers a way back to the first page when a later page is empty", async () =>
 })
 
 it("reports a failed load", async () => {
-  api.listTickets.mockRejectedValue(new Error("unavailable"))
+  api.list.mockRejectedValue(new Error("unavailable"))
 
   await show(await SupportTicketList({ page: 1 }))
 
@@ -107,25 +107,17 @@ it("reports a failed load", async () => {
 })
 
 it("reads one request with the messages on it", async () => {
-  api.getTicket.mockResolvedValue({
-    ticket: ticket(),
-    messages: [message()],
-    meta: { page: 1, perPage: 20, total: 1 },
-  })
+  api.getById.mockResolvedValue({ ...ticket(), messages: [message()] })
 
   await show(await SupportTicketDetail({ id: "ticket-1" }))
 
-  expect(api.getTicket).toHaveBeenCalledWith("ticket-1")
+  expect(api.getById).toHaveBeenCalledWith("ticket-1")
   expect(screen.getByText("I was charged twice")).toBeTruthy()
   expect(screen.getByText("Here is a photo of the receipt.")).toBeTruthy()
 })
 
 it("says a request has no messages yet", async () => {
-  api.getTicket.mockResolvedValue({
-    ticket: ticket(),
-    messages: [],
-    meta: { page: 1, perPage: 20, total: 0 },
-  })
+  api.getById.mockResolvedValue({ ...ticket(), messages: [] })
 
   await show(await SupportTicketDetail({ id: "ticket-1" }))
 
@@ -133,7 +125,7 @@ it("says a request has no messages yet", async () => {
 })
 
 it("reports a failed load of one request", async () => {
-  api.getTicket.mockRejectedValue(new Error("unavailable"))
+  api.getById.mockRejectedValue(new Error("unavailable"))
 
   await show(await SupportTicketDetail({ id: "ticket-1" }))
 

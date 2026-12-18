@@ -38,7 +38,7 @@ final class MessagingTest extends TestCase
             ->assertOk()
             ->assertJsonPath('subject', 'Question about my results');
 
-        $this->as($this->patientUser)->getJson("/api/v1/shared-services/messaging/{$thread}/messages")
+        $this->getJson("/api/v1/shared-services/messaging/{$thread}/messages")
             ->assertOk()
             ->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.body', 'When will my results be ready?');
@@ -48,21 +48,23 @@ final class MessagingTest extends TestCase
     {
         $thread = $this->startThread('Question about my results');
 
-        $this->as($this->patientUser)->postJson("/api/v1/shared-services/messaging/{$thread}/reply",
+        $reply = $this->as($this->patientUser)->postJson("/api/v1/shared-services/messaging/{$thread}/reply",
             ['body' => 'Thank you for the update.'])->assertCreated()
-            ->assertJsonPath('body', 'Thank you for the update.');
+            ->assertJsonPath('body', 'Thank you for the update.')->json('id');
 
-        $this->as($this->patientUser)->getJson("/api/v1/shared-services/messaging/{$thread}/messages")
+        $this->getJson("/api/v1/shared-services/messaging/{$thread}/messages")
             ->assertOk()->assertJsonCount(2, 'data');
+        $this->assertDatabaseHas('messages', ['id' => $reply, 'thread_id' => $thread]);
     }
 
-    public function test_the_newest_message_comes_first(): void
+    public function test_the_newest_message_comes_first_in_the_backend_page(): void
     {
         $thread = $this->startThread('Question about my results');
+        $this->travel(1)->minutes();
         $this->as($this->patientUser)->postJson("/api/v1/shared-services/messaging/{$thread}/reply",
             ['body' => 'A second message.'])->assertCreated();
 
-        $this->as($this->patientUser)->getJson("/api/v1/shared-services/messaging/{$thread}/messages")
+        $this->getJson("/api/v1/shared-services/messaging/{$thread}/messages")
             ->assertOk()
             ->assertJsonPath('data.0.body', 'A second message.')
             ->assertJsonPath('data.1.body', 'When will my results be ready?');
@@ -75,6 +77,7 @@ final class MessagingTest extends TestCase
 
         $this->as($stranger)->getJson('/api/v1/shared-services/messaging')->assertOk()->assertJsonCount(0, 'data');
         $this->as($stranger)->getJson("/api/v1/shared-services/messaging/{$thread}")->assertNotFound();
+        $this->getJson("/api/v1/shared-services/messaging/{$thread}/messages")->assertNotFound();
         $this->as($stranger)->postJson("/api/v1/shared-services/messaging/{$thread}/reply",
             ['body' => 'Let me in.'])->assertNotFound();
     }
@@ -107,8 +110,8 @@ final class MessagingTest extends TestCase
     private function startThread(string $subject): string
     {
         return $this->as($this->patientUser)->postJson('/api/v1/shared-services/messaging', [
-            'workspaceId' => $this->workspace,
             'patientId' => $this->patient,
+            'workspaceId' => $this->workspace,
             'professionalId' => $this->doctorId,
             'subject' => $subject,
             'body' => 'When will my results be ready?',

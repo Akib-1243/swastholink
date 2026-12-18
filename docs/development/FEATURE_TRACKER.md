@@ -2,7 +2,7 @@
 
 This is the task list for the full product v1.0: what is built, what is left and what comes next. Follow the [feature workflow](FEATURE_WORKFLOW.md) to build each item.
 
-API coverage was recounted on 2026-12-18 from `php artisan route:list` against `docs/api/registry/business-operations.json` (excluding 14 `REPLACED` entries). The browser evidence below comes from the individual branches.
+API coverage was recounted on the reconciled Phase 0 branch from `php artisan route:list` against `docs/api/registry/business-operations.json` (excluding 14 `REPLACED` entries). The browser evidence below comes from the individual branches.
 
 ## Status words
 
