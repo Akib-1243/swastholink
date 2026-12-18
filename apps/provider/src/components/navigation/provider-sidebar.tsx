@@ -2,46 +2,86 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { BrandLockup } from "@swastholink/ui/components/brand"
 import { icons } from "@swastholink/ui/icons"
 import { findActiveHrefNavigationItem } from "@swastholink/ui/lib/navigation"
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
-  SidebarGroupLabel,
-  SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@swastholink/ui/components/sidebar"
+import { AllToolsDialog } from "@/components/navigation/all-tools-dialog"
 import {
   buildWorkspaceNavigation,
   type NavigationItem,
 } from "@/config/navigation"
-import { siteConfig } from "@/config/site"
-import { routes } from "@/lib/routes"
 
-function NavigationGroup({
-  label,
-  items,
-  activeItem,
-}: {
-  label: string
-  items: readonly NavigationItem[]
-  activeItem: NavigationItem | undefined
-}) {
-  return (
-    <SidebarGroup>
-      <SidebarGroupLabel>{label}</SidebarGroupLabel>
+function pickByTitles(
+  items: readonly NavigationItem[],
+  titles: readonly string[]
+): NavigationItem[] {
+  const byTitle = new Map(items.map((item) => [item.title, item]))
+  return titles
+    .map((title) => byTitle.get(title))
+    .filter((item): item is NavigationItem => item !== undefined)
+}
+
+export function ProviderSidebar({ workspaceId }: { workspaceId: string }) {
+  const pathname = usePathname()
+  const navigation = buildWorkspaceNavigation(workspaceId)
+  const allItems: readonly NavigationItem[] = [
+    ...navigation.main,
+    ...navigation.operations,
+    ...navigation.organization,
+  ]
+  const activeItem = findActiveHrefNavigationItem(pathname, allItems)
+
+  const clusters: readonly (readonly NavigationItem[])[] = [
+    pickByTitles(allItems, [
+      "Dashboard",
+      "Appointments",
+      "Patients",
+      "Clinical",
+      "Diagnostics",
+      "Prescriptions",
+      "Documents",
+      "Telemedicine",
+    ]),
+    pickByTitles(allItems, [
+      "Messages",
+      "Care Programs",
+      "Pharmacy",
+      "Billing",
+      "Finance",
+      "Supply",
+      "Response",
+    ]),
+    pickByTitles(allItems, [
+      "Analytics",
+      "Intelligence",
+      "Integrations",
+      "Workspace",
+    ]),
+  ]
+
+  const utilityItems = pickByTitles(allItems, ["Settings"])
+
+  const renderCluster = (
+    items: readonly NavigationItem[],
+    key: string,
+    className?: string
+  ) => (
+    <SidebarGroup key={key} className={className}>
       <SidebarGroupContent>
         <SidebarMenu>
           {items.map((item) => {
             const Icon = item.icon
               ? icons[item.icon]
               : icons["layout-dashboard"]
-
             return (
               <SidebarMenuItem key={item.href}>
                 <SidebarMenuButton
@@ -49,7 +89,7 @@ function NavigationGroup({
                   tooltip={item.title}
                   render={<Link href={item.href} />}
                 >
-                  <Icon className="size-4 shrink-0" aria-hidden="true" />
+                  <Icon className="shrink-0" aria-hidden="true" />
                   <span>{item.title}</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
@@ -59,49 +99,20 @@ function NavigationGroup({
       </SidebarGroupContent>
     </SidebarGroup>
   )
-}
-
-export function ProviderSidebar({ workspaceId }: { workspaceId: string }) {
-  const pathname = usePathname()
-  const navigation = buildWorkspaceNavigation(workspaceId)
-  const activeItem = findActiveHrefNavigationItem(pathname, [
-    ...navigation.main,
-    ...navigation.operations,
-    ...navigation.organization,
-  ])
 
   return (
-    <Sidebar collapsible="icon">
-      <SidebarHeader className="border-b border-sidebar-border px-3 py-3">
-        <Link
-          href={routes.workspaceScoped.dashboard(workspaceId)}
-          className="flex items-center gap-2.5 text-sm font-semibold tracking-tight"
-        >
-          <BrandLockup
-            brand={siteConfig.name}
-            product="Provider Workspace"
-            markClassName="size-7"
-            textClassName="group-data-[collapsible=icon]:hidden"
-          />
-        </Link>
-      </SidebarHeader>
-      <SidebarContent>
-        <NavigationGroup
-          label="Care"
-          items={navigation.main}
-          activeItem={activeItem}
-        />
-        <NavigationGroup
-          label="Operations"
-          items={navigation.operations}
-          activeItem={activeItem}
-        />
-        <NavigationGroup
-          label="Organization"
-          items={navigation.organization}
-          activeItem={activeItem}
-        />
+    <Sidebar collapsible="icon" mobileTitle="Provider Workspace">
+      <SidebarContent className="gap-4 py-2">
+        {clusters.map((items, index) => renderCluster(items, String(index)))}
+        {renderCluster(utilityItems, "utility", "mt-auto")}
       </SidebarContent>
+      <SidebarFooter className="p-2">
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <AllToolsDialog workspaceId={workspaceId} />
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarFooter>
     </Sidebar>
   )
 }

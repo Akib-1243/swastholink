@@ -1,7 +1,7 @@
 import { Container } from "@swastholink/ui/components/container"
 import { PageHeader } from "@swastholink/ui/components/page-header"
 import type { Metadata } from "next"
-import { SectionLinks } from "@/components/layout/section-links"
+import { NavList } from "@/components/layout/nav-list"
 import { routes } from "@/config/routes"
 
 export const metadata: Metadata = { title: "Health" }
@@ -13,7 +13,7 @@ export default function HealthPage() {
         title="Health"
         description="Explore your personal health information."
       />
-      <SectionLinks
+      <NavList
         label="Health"
         links={[
           { label: "Health overview", href: routes.health.overview },

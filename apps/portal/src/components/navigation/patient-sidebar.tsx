@@ -1,15 +1,12 @@
 "use client"
 
 import { Avatar, AvatarFallback } from "@swastholink/ui/components/avatar"
-import { BrandLockup } from "@swastholink/ui/components/brand"
 import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
-  SidebarGroupLabel,
-  SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
@@ -24,8 +21,38 @@ import {
   type NavigationItem,
   type PortalUser,
 } from "@/config/navigation"
-import { routes } from "@/lib/routes"
-import { siteConfig } from "@/config/site"
+
+const allPortalItems: readonly NavigationItem[] = [
+  ...navigation.main,
+  ...navigation.account,
+]
+
+function pickByTitles(titles: readonly string[]): NavigationItem[] {
+  const byTitle = new Map(allPortalItems.map((item) => [item.title, item]))
+  return titles
+    .map((title) => byTitle.get(title))
+    .filter((item): item is NavigationItem => item !== undefined)
+}
+
+const clusters: readonly (readonly NavigationItem[])[] = [
+  pickByTitles([
+    "Dashboard",
+    "Providers",
+    "Appointments",
+    "Bookings",
+    "Consultations",
+  ]),
+  pickByTitles([
+    "Health",
+    "Health Tracking",
+    "My Records",
+    "Documents",
+    "Health Insights",
+  ]),
+  pickByTitles(["Messages", "Billing", "Family"]),
+]
+
+const utilityItems = pickByTitles(["Emergency", "Support", "Settings"])
 
 function getInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean)
@@ -37,18 +64,17 @@ function getInitials(name: string): string {
   return first.slice(0, 2).toUpperCase() || "SL"
 }
 
-function NavGroup({
-  label,
+function NavCluster({
   items,
   pathname,
+  className,
 }: {
-  label: string
   items: readonly NavigationItem[]
   pathname: string
+  className?: string
 }) {
   return (
-    <SidebarGroup>
-      <SidebarGroupLabel>{label}</SidebarGroupLabel>
+    <SidebarGroup className={className}>
       <SidebarGroupContent>
         <SidebarMenu>
           {items.map((item) => {
@@ -68,7 +94,7 @@ function NavGroup({
                   tooltip={item.title}
                   render={<Link href={item.href} />}
                 >
-                  <Icon className="size-4 shrink-0" aria-hidden="true" />
+                  <Icon className="shrink-0" aria-hidden="true" />
                   <span>{item.title}</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
@@ -85,39 +111,27 @@ export function PatientSidebar({ user }: { user?: PortalUser }) {
   const contactLabel = user?.email ?? user?.phoneNumber ?? "Patient account"
 
   return (
-    <Sidebar collapsible="icon">
-      <SidebarHeader className="border-b border-sidebar-border px-3 py-3">
-        <Link
-          href={routes.dashboard}
-          className="flex items-center gap-2.5 text-sm font-semibold tracking-tight"
-        >
-          <BrandLockup
-            brand={siteConfig.name}
-            product="Patient Portal"
-            markClassName="size-7"
-            textClassName="group-data-[collapsible=icon]:hidden"
-          />
-        </Link>
-      </SidebarHeader>
-
-      <SidebarContent>
-        <NavGroup label="Care" items={navigation.main} pathname={pathname} />
-        <NavGroup
-          label="Account"
-          items={navigation.account}
+    <Sidebar collapsible="icon" mobileTitle="Patient Portal">
+      <SidebarContent className="gap-4 py-2">
+        {clusters.map((items, index) => (
+          <NavCluster key={index} items={items} pathname={pathname} />
+        ))}
+        <NavCluster
+          items={utilityItems}
           pathname={pathname}
+          className="mt-auto"
         />
       </SidebarContent>
 
       {user ? (
-        <SidebarFooter className="border-t border-sidebar-border p-3">
+        <SidebarFooter className="p-3">
           <div className="flex items-center gap-2.5 group-data-[collapsible=icon]:justify-center">
             <Avatar size="default">
               <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
             </Avatar>
             <div className="min-w-0 flex-1 group-data-[collapsible=icon]:hidden">
-              <p className="truncate text-xs font-medium">{user.name}</p>
-              <p className="truncate text-[11px] text-muted-foreground">
+              <p className="truncate text-sm font-medium">{user.name}</p>
+              <p className="truncate text-xs text-muted-foreground">
                 {contactLabel}
               </p>
             </div>

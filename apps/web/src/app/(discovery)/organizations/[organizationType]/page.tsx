@@ -1,20 +1,32 @@
 import { Container } from "@swastholink/ui/components/container"
-import { PageHeader } from "@swastholink/ui/components/page-header"
 import type { Metadata } from "next"
-import { slugRoute } from "@/config/routes"
-import { DirectoryList } from "@/features/public-directory"
+import { PageBreadcrumb } from "@/components/common/page-breadcrumb"
+import { routes } from "@/config/routes"
+import { OrganizationList } from "@/features/organizations"
+import { isOrganizationType, organizationTypeHeading } from "@/features/public-directory"
+import { pageMetadata } from "@/lib/seo/metadata"
 
-export const metadata: Metadata = { title: "Organizations" }
+type Params = Promise<{ organizationType: string }>
 
-export default async function Page({ searchParams, params }: {
-  readonly searchParams: Promise<{ page?: string | string[]; q?: string | string[] }>
-  readonly params: Promise<{ organizationType: string }>
+export async function generateMetadata({ params }: { readonly params: Params }): Promise<Metadata> {
+  const { organizationType } = await params
+  if (!isOrganizationType(organizationType)) return { title: "Not found" }
+  return pageMetadata({ title: organizationTypeHeading(organizationType), path: `/organizations/${organizationType}` })
+}
+
+export default async function Page({
+  params,
+  searchParams,
+}: {
+  readonly params: Params
+  readonly searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
   const { organizationType } = await params
+  const title = isOrganizationType(organizationType) ? organizationTypeHeading(organizationType) : "Organizations"
   return (
     <Container size="xl" className="space-y-6 py-8">
-      <PageHeader title="Organizations" />
-      <DirectoryList category="organizations" query={await searchParams} href={slugRoute.organizationCategory(organizationType)} filter={organizationType} />
+      <PageBreadcrumb items={[{ label: "Organizations", href: routes.discovery.organizations }, { label: title }]} />
+      <OrganizationList searchParams={await searchParams} organizationType={organizationType} />
     </Container>
   )
 }

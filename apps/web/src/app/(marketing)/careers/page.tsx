@@ -1,14 +1,18 @@
 import { Container } from "@swastholink/ui/components/container"
-import { PageHeader } from "@swastholink/ui/components/page-header"
 import type { Metadata } from "next"
+import { CareersContent } from "@/features/marketing"
+import { pageMetadata } from "@/lib/seo/metadata"
 
-export const metadata: Metadata = { title: "Careers" }
+export const metadata: Metadata = pageMetadata({
+  title: "Careers",
+  description: "Work with us on connected, consent-first healthcare.",
+  path: "/careers",
+})
 
 export default function CareersPage() {
   return (
-    <Container size="xl" className="space-y-6 py-8">
-      <PageHeader title="Careers" description="Marketing — Careers." />
-      {/* Future implementation (SL-PG-WEB-003): <CareersContent /> */}
+    <Container size="xl" className="space-y-8 py-8">
+      <CareersContent />
     </Container>
   )
 }

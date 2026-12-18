@@ -1,14 +1,14 @@
 import { Container } from "@swastholink/ui/components/container"
-import { PageHeader } from "@swastholink/ui/components/page-header"
 import type { Metadata } from "next"
+import { TermsNotice } from "@/features/marketing"
 
-export const metadata: Metadata = { title: "Terms" }
+/** PLACEHOLDER: outline only until the owner approves the text, so it is not indexed. */
+export const metadata: Metadata = { title: "Terms of use", robots: { index: false, follow: true } }
 
 export default function TermsPage() {
   return (
-    <Container size="lg" className="space-y-6 py-8">
-      <PageHeader title="Terms" description="Legal — Terms." />
-      {/* Future implementation (SL-PG-WEB-028): <TermsContent /> */}
+    <Container size="lg" className="py-8">
+      <TermsNotice />
     </Container>
   )
 }

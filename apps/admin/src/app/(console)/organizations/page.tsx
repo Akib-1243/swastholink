@@ -2,7 +2,8 @@ import { canPlatform } from "@swastholink/permissions"
 import { Container } from "@swastholink/ui/components/container"
 import { PageHeader } from "@swastholink/ui/components/page-header"
 import type { Metadata } from "next"
-import { SectionLinks } from "@/components/layout/section-links"
+import { NavList } from "@/components/layout/nav-list"
+import { navigation, type NavigationItem } from "@/config/navigation"
 import { routes } from "@/config/routes"
 import { OrganizationDirectory } from "@/features/organizations"
 import { requireAdminAccess } from "@/lib/auth/require-auth"
@@ -17,13 +18,15 @@ export default async function OrganizationsPage() {
         title="Organizations"
         description="Navigate organization governance."
       />
-      <SectionLinks
+      <NavList
         label="Organizations"
-        links={[
-          { label: "Pending", href: routes.organizations.pending },
-          { label: "Verification", href: routes.organizations.verification },
-          { label: "Verified", href: routes.organizations.verified },
-        ]}
+        links={(navigation.organizations as readonly NavigationItem[])
+          .slice(1)
+          .map((item) => ({
+            label: item.title,
+            href: item.href,
+            icon: item.icon,
+          }))}
       />
       {canPlatform(session, "organization.lifecycle") ? (
         <OrganizationDirectory key={session.identity.userId} />

@@ -93,16 +93,19 @@ export const navigation = {
       title: "Password",
       href: routes.security.password,
       icon: "lock",
+      keywords: ["reset", "credentials", "change password"],
     },
     {
       title: "Sessions",
       href: routes.security.sessions,
       icon: "monitor-smartphone",
+      keywords: ["logout", "signed in", "active sessions"],
     },
     {
       title: "MFA",
       href: routes.security.mfa,
       icon: "shield",
+      keywords: ["2fa", "two factor", "otp", "totp"],
     },
     {
       title: "Authenticator",

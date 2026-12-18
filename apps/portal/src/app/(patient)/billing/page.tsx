@@ -3,6 +3,8 @@ import { PageHeader } from "@swastholink/ui/components/page-header"
 import { Skeleton } from "@swastholink/ui/components/skeleton"
 import type { Metadata } from "next"
 import { Suspense } from "react"
+import { NavList } from "@/components/layout/nav-list"
+import { navigation, type NavigationItem } from "@/config/navigation"
 import { routes } from "@/config/routes"
 import { PaymentList } from "@/features/billing"
 import { requireAuth } from "@/lib/auth/require-auth"
@@ -32,6 +34,18 @@ export default async function BillingPage({ searchParams }: Props) {
       <PageHeader
         title="Billing"
         description="What you have paid, and against which invoice."
+      />
+      <NavList
+        label="Billing sections"
+        links={(navigation.account as readonly NavigationItem[])
+          .filter((item) =>
+            ["Balance owed", "Orders", "Payments"].includes(item.title)
+          )
+          .map((item) => ({
+            label: item.title,
+            href: item.href,
+            icon: item.icon,
+          }))}
       />
       <Suspense
         key={page}

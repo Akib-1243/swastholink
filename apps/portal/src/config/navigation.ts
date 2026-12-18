@@ -64,11 +64,13 @@ export const navigation = {
       title: "Prescriptions",
       href: routes.health.prescriptions,
       icon: "clipboard-list",
+      keywords: ["medicine", "medication", "rx", "drugs"],
     },
     {
       title: "Lab Reports",
       href: routes.health.labReports,
       icon: "test-tube",
+      keywords: ["diagnostics", "test results", "blood", "pathology"],
     },
     {
       title: "Health Insights",

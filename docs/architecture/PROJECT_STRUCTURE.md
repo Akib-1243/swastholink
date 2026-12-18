@@ -991,7 +991,7 @@ apps/admin/src/components/integrations/.gitkeep
 apps/admin/src/components/integrations/README.md
 apps/admin/src/components/layout/README.md
 apps/admin/src/components/layout/admin-console-shell.tsx
-apps/admin/src/components/layout/section-links.tsx
+apps/admin/src/components/layout/nav-list.tsx
 apps/admin/src/components/navigation/README.md
 apps/admin/src/components/navigation/admin-header.tsx
 apps/admin/src/components/navigation/admin-sidebar.tsx
@@ -1235,7 +1235,7 @@ apps/portal/src/components/health/README.md
 apps/portal/src/components/layout/README.md
 apps/portal/src/components/layout/bottom-bar.tsx
 apps/portal/src/components/layout/patient-shell.tsx
-apps/portal/src/components/layout/section-links.tsx
+apps/portal/src/components/layout/nav-list.tsx
 apps/portal/src/components/layout/shared-record-shell.tsx
 apps/portal/src/components/navigation/README.md
 apps/portal/src/components/navigation/patient-header.tsx
@@ -1479,7 +1479,7 @@ apps/provider/src/components/diagnostics/README.md
 apps/provider/src/components/layout/README.md
 apps/provider/src/components/layout/provider-entry-shell.tsx
 apps/provider/src/components/layout/provider-workspace-shell.tsx
-apps/provider/src/components/layout/section-links.tsx
+apps/provider/src/components/layout/nav-list.tsx
 apps/provider/src/components/navigation/README.md
 apps/provider/src/components/navigation/provider-header.tsx
 apps/provider/src/components/navigation/provider-sidebar.tsx

@@ -1,14 +1,16 @@
-import { Container } from "@swastholink/ui/components/container"
-import { PageHeader } from "@swastholink/ui/components/page-header"
 import type { Metadata } from "next"
+import { HomeContent } from "@/features/marketing"
+import { pageMetadata } from "@/lib/seo/metadata"
 
-export const metadata: Metadata = { title: "Home" }
+export const metadata: Metadata = {
+  ...pageMetadata({
+    title: "Find verified healthcare",
+    description: "Find verified professionals and healthcare organizations, and keep your health records under your consent.",
+    path: "/",
+  }),
+  title: { absolute: "SwasthoLink | Find verified healthcare" },
+}
 
 export default function HomePage() {
-  return (
-    <Container size="xl" className="space-y-6 py-8">
-      <PageHeader title="Home" description="Marketing — Home." />
-      {/* Future implementation (SL-PG-WEB-001): <HomeContent /> */}
-    </Container>
-  )
+  return <HomeContent />
 }

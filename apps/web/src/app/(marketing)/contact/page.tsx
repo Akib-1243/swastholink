@@ -1,14 +1,23 @@
 import { Container } from "@swastholink/ui/components/container"
-import { PageHeader } from "@swastholink/ui/components/page-header"
 import type { Metadata } from "next"
+import { ContactContent } from "@/features/marketing"
+import { pageMetadata } from "@/lib/seo/metadata"
 
-export const metadata: Metadata = { title: "Contact" }
+export const metadata: Metadata = pageMetadata({
+  title: "Contact",
+  description: "Send a question, a partnership request or press enquiry to the SwasthoLink team.",
+  path: "/contact",
+})
 
-export default function ContactPage() {
+export default async function ContactPage({
+  searchParams,
+}: {
+  readonly searchParams: Promise<{ topic?: string | string[] }>
+}) {
+  const { topic } = await searchParams
   return (
-    <Container size="xl" className="space-y-6 py-8">
-      <PageHeader title="Contact" description="Marketing — Contact." />
-      {/* Future implementation (SL-PG-WEB-005): <ContactContent /> */}
+    <Container size="xl" className="space-y-8 py-8">
+      <ContactContent topic={topic} />
     </Container>
   )
 }

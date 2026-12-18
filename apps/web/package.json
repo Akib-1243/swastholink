@@ -20,6 +20,7 @@
     "@swastholink/ui": "workspace:*",
     "@swastholink/auth": "workspace:*",
     "@swastholink/permissions": "workspace:*",
+    "@tanstack/react-query": "catalog:",
     "server-only": "catalog:",
     "lucide-react": "catalog:",
     "zod": "catalog:"

@@ -17,6 +17,18 @@ export async function serverRequestOptions() {
   }
 }
 
+/**
+ * Public discovery routes need no sign-in, so the visitor's session cookie is
+ * never forwarded to them.
+ */
+export async function createDiscoveryClient() {
+  const { apiUrl, requestId } = await serverRequestOptions()
+  const context = serverRequestContext({ apiUrl, requestId })
+  return createServerClient(context.origin, {
+    defaultHeaders: context.headers,
+  }).healthcareAccess.discovery
+}
+
 export async function createServerApiClient() {
   const context = serverRequestContext(await serverRequestOptions())
   return createServerClient(context.origin, { defaultHeaders: context.headers })

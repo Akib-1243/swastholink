@@ -1,14 +1,25 @@
 import { Container } from "@swastholink/ui/components/container"
-import { PageHeader } from "@swastholink/ui/components/page-header"
 import type { Metadata } from "next"
+import { HelpArticle, helpArticleTitle, helpTopics } from "@/features/marketing"
+import { pageMetadata } from "@/lib/seo/metadata"
 
-export const metadata: Metadata = { title: "Help detail" }
+type Params = Promise<{ slug: string }>
 
-export default function HelpDetailPage() {
+export function generateStaticParams() {
+  return helpTopics.map((topic) => ({ slug: topic.slug }))
+}
+
+export async function generateMetadata({ params }: { readonly params: Params }): Promise<Metadata> {
+  const { slug } = await params
+  const title = helpArticleTitle(slug)
+  return title ? pageMetadata({ title, path: `/help/${slug}` }) : { title: "Not found" }
+}
+
+export default async function HelpTopicPage({ params }: { readonly params: Params }) {
+  const { slug } = await params
   return (
-    <Container size="lg" className="space-y-6 py-8">
-      <PageHeader title="Help detail" description="Marketing — Help detail." />
-      {/* Future implementation (SL-PG-WEB-009): <HelpDetailContent /> */}
+    <Container size="xl" className="py-8">
+      <HelpArticle slug={slug} />
     </Container>
   )
 }

@@ -1,70 +1,82 @@
 "use client"
 
-import { Badge } from "@swastholink/ui/components/badge"
+import { AppBar, AppSearch } from "@swastholink/ui/components/app-bar"
+import { Avatar, AvatarFallback } from "@swastholink/ui/components/avatar"
+import { BrandLockup } from "@swastholink/ui/components/brand"
 import { ButtonLink } from "@swastholink/ui/components/button"
-import { Separator } from "@swastholink/ui/components/separator"
 import { SidebarTrigger } from "@swastholink/ui/components/sidebar"
 import { ThemeToggle } from "@swastholink/ui/components/theme-toggle"
 import { icons } from "@swastholink/ui/icons"
-import { usePathname } from "next/navigation"
-import { findActiveHrefNavigationItem } from "@swastholink/ui/lib/navigation"
+import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { navigation, type PortalUser } from "@/config/navigation"
+import { routes } from "@/lib/routes"
 import { siteConfig } from "@/config/site"
 
+const searchGroups = [
+  { label: "Care", items: navigation.main },
+  { label: "Account", items: navigation.account },
+]
+
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean)
+  const first = parts[0] ?? ""
+  const second = parts[1] ?? ""
+  if (first && second) {
+    return `${first.charAt(0)}${second.charAt(0)}`.toUpperCase()
+  }
+  return first.slice(0, 2).toUpperCase() || "SL"
+}
+
 export function PatientHeader({ user }: { user?: PortalUser }) {
-  const pathname = usePathname()
-  const activeItem = findActiveHrefNavigationItem(pathname, [
-    ...navigation.main,
-    ...navigation.account,
-  ])
-  const ChevronRightIcon = icons["chevron-right"]
-  const ExternalLinkIcon = icons["external-link"]
+  const router = useRouter()
+  const HelpIcon = icons.help
 
   return (
-    <header className="sticky top-0 z-20 flex h-12 shrink-0 items-center justify-between gap-2 border-b bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/80">
-      <div className="flex min-w-0 items-center gap-2">
-        <SidebarTrigger />
-        <Separator orientation="vertical" className="h-4" />
-        {activeItem ? (
-          <nav
-            aria-label="Breadcrumb"
-            className="flex min-w-0 items-center gap-1.5 text-xs"
+    <AppBar
+      leading={
+        <>
+          <SidebarTrigger />
+          <Link
+            href={routes.dashboard}
+            className="flex min-w-0 items-center rounded-full px-2 outline-none focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid"
           >
-            <span className="truncate text-muted-foreground">
-              Patient Portal
-            </span>
-            <ChevronRightIcon
-              className="size-3.5 shrink-0 text-muted-foreground"
-              aria-hidden="true"
+            <BrandLockup
+              brand={siteConfig.name}
+              product="Patient Portal"
+              markClassName="size-7"
+              textClassName="max-md:[&>span:nth-child(2)]:hidden max-sm:hidden"
             />
-            <span className="truncate font-medium text-foreground">
-              {activeItem.title}
-            </span>
-          </nav>
-        ) : (
-          <span className="truncate text-xs font-medium text-muted-foreground">
-            Patient Portal
-          </span>
-        )}
-      </div>
-
-      <div className="flex shrink-0 items-center gap-2">
-        <ThemeToggle />
-        {user ? (
-          <Badge variant="secondary" className="capitalize">
-            {user.role.replace("_", " ")}
-          </Badge>
-        ) : null}
-        <ButtonLink
-          variant="ghost"
-          size="xs"
-          href={`${siteConfig.accountUrl}/overview`}
-          rel="noopener noreferrer"
-        >
-          Account
-          <ExternalLinkIcon className="size-3" aria-hidden="true" />
-        </ButtonLink>
-      </div>
-    </header>
+          </Link>
+        </>
+      }
+      search={
+        <AppSearch
+          groups={searchGroups}
+          onNavigate={(href) => router.push(href)}
+          placeholder="Search the portal"
+          storageKey="sl-recent-portal"
+        />
+      }
+      trailing={
+        <>
+          <ThemeToggle />
+          <ButtonLink
+            variant="ghost"
+            size="icon"
+            href={routes.support.index}
+            aria-label="Help and support"
+            className="max-sm:hidden"
+          >
+            <HelpIcon aria-hidden="true" />
+          </ButtonLink>
+          {user ? (
+            <Avatar size="default" className="ml-1" title={user.name}>
+              <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
+            </Avatar>
+          ) : null}
+        </>
+      }
+    />
   )
 }

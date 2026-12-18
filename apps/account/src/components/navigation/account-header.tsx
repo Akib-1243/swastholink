@@ -1,73 +1,89 @@
 "use client"
 
-import { Badge } from "@swastholink/ui/components/badge"
+import { AppBar, AppSearch } from "@swastholink/ui/components/app-bar"
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from "@swastholink/ui/components/avatar"
+import { BrandLockup } from "@swastholink/ui/components/brand"
 import { ButtonLink } from "@swastholink/ui/components/button"
-import { Separator } from "@swastholink/ui/components/separator"
 import { SidebarTrigger } from "@swastholink/ui/components/sidebar"
 import { ThemeToggle } from "@swastholink/ui/components/theme-toggle"
 import { icons } from "@swastholink/ui/icons"
 import Link from "next/link"
-import { usePathname } from "next/navigation"
-import { findActiveHrefNavigationItem } from "@swastholink/ui/lib/navigation"
+import { useRouter } from "next/navigation"
 import { navigation, type AccountUser } from "@/config/navigation"
 import { routes } from "@/lib/routes"
 import { siteConfig } from "@/config/site"
 
+const searchGroups = [
+  { label: "Account", items: navigation.main },
+  { label: "Security", items: navigation.security },
+]
+
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean)
+  const first = parts[0] ?? ""
+  const second = parts[1] ?? ""
+  if (first && second) {
+    return `${first.charAt(0)}${second.charAt(0)}`.toUpperCase()
+  }
+  return first.slice(0, 2).toUpperCase() || "SL"
+}
+
 export function AccountHeader({ user }: { user?: AccountUser }) {
-  const pathname = usePathname()
-  const activeItem = findActiveHrefNavigationItem(pathname, navigation.main)
-  const ChevronRightIcon = icons["chevron-right"]
-  const ExternalLinkIcon = icons["external-link"]
+  const router = useRouter()
+  const HelpIcon = icons.help
 
   return (
-    <header className="sticky top-0 z-20 flex h-12 shrink-0 items-center justify-between gap-2 border-b bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/80">
-      <div className="flex min-w-0 items-center gap-2">
-        <SidebarTrigger />
-        <Separator orientation="vertical" className="h-4" />
-        {activeItem ? (
-          <nav
-            aria-label="Breadcrumb"
-            className="flex min-w-0 items-center gap-1.5 text-xs"
+    <AppBar
+      leading={
+        <>
+          <SidebarTrigger />
+          <Link
+            href={routes.home}
+            className="flex min-w-0 items-center rounded-full px-2 outline-none focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid"
           >
-            <Link
-              href={routes.home}
-              className="truncate text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-            >
-              Account
-            </Link>
-            <ChevronRightIcon
-              className="size-3.5 shrink-0 text-muted-foreground"
-              aria-hidden="true"
+            <BrandLockup
+              brand={siteConfig.name}
+              product="Account"
+              markClassName="size-7"
+              textClassName="max-sm:hidden"
             />
-            <span className="truncate font-medium text-foreground">
-              {activeItem.title}
-            </span>
-          </nav>
-        ) : (
-          <span className="truncate text-xs font-medium text-muted-foreground">
-            Account
-          </span>
-        )}
-      </div>
-      <div className="flex shrink-0 items-center gap-2">
-        {user?.hasPatientAccess ? (
+          </Link>
+        </>
+      }
+      search={
+        <AppSearch
+          groups={searchGroups}
+          onNavigate={(href) => router.push(href)}
+          placeholder="Search your account"
+          storageKey="sl-recent-account"
+        />
+      }
+      trailing={
+        <>
+          <ThemeToggle />
           <ButtonLink
             variant="ghost"
-            size="xs"
-            href={`${siteConfig.portalUrl}/dashboard`}
-            rel="noopener noreferrer"
+            size="icon"
+            href={`mailto:${siteConfig.supportEmail}`}
+            aria-label="Help"
+            className="max-sm:hidden"
           >
-            <span>Patient App</span>
-            <ExternalLinkIcon className="size-3" aria-hidden="true" />
+            <HelpIcon aria-hidden="true" />
           </ButtonLink>
-        ) : null}
-        {user ? (
-          <Badge variant="secondary" className="capitalize">
-            {user.role.replaceAll("_", " ")}
-          </Badge>
-        ) : null}
-        <ThemeToggle />
-      </div>
-    </header>
+          {user ? (
+            <Avatar size="default" className="ml-1" title={user.name}>
+              {user.image ? (
+                <AvatarImage src={user.image} alt={user.name} />
+              ) : null}
+              <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
+            </Avatar>
+          ) : null}
+        </>
+      }
+    />
   )
 }

@@ -31,7 +31,7 @@ export async function PatientDetailHeader({
     <div className="space-y-4">
       <Card size="sm">
         <CardContent className="flex-row items-center">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary text-secondary-foreground">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary-container text-on-secondary-container">
             {jpeg ? (
               <Image
                 unoptimized

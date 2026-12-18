@@ -8,7 +8,7 @@ import { siteConfig } from "@/config/site"
 export function ProviderEntryShell({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-svh flex-col">
-      <header className="shrink-0 border-b bg-background/95 backdrop-blur">
+      <header className="shrink-0 border-b border-border bg-background">
         <Container
           size="xl"
           className="flex min-h-16 items-center justify-between gap-4 py-2"

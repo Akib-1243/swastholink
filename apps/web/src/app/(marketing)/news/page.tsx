@@ -1,14 +1,14 @@
 import { Container } from "@swastholink/ui/components/container"
-import { PageHeader } from "@swastholink/ui/components/page-header"
 import type { Metadata } from "next"
+import { NewsContent } from "@/features/marketing"
 
-export const metadata: Metadata = { title: "News" }
+/** PLACEHOLDER until a public articles API exists; kept out of search engines while empty. */
+export const metadata: Metadata = { title: "News", robots: { index: false, follow: true } }
 
 export default function NewsPage() {
   return (
-    <Container size="xl" className="space-y-6 py-8">
-      <PageHeader title="News" description="Marketing — News." />
-      {/* Future implementation (SL-PG-WEB-011): <NewsContent /> */}
+    <Container size="xl" className="space-y-8 py-8">
+      <NewsContent />
     </Container>
   )
 }

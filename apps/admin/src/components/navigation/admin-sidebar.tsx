@@ -2,80 +2,100 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { BrandLockup } from "@swastholink/ui/components/brand"
-import { icons } from "@swastholink/ui/icons"
+import { icons, type IconName } from "@swastholink/ui/icons"
 import { isHrefNavigationActive } from "@swastholink/ui/lib/navigation"
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
-  SidebarGroupLabel,
-  SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@swastholink/ui/components/sidebar"
+import { AllToolsDialog } from "@/components/navigation/all-tools-dialog"
 import { navigation, type NavigationItem } from "@/config/navigation"
-import { siteConfig } from "@/config/site"
-import { routes } from "@/lib/routes"
 
-const groups: readonly { label: string; items: readonly NavigationItem[] }[] = [
-  { label: "Overview", items: navigation.main },
-  { label: "Organizations", items: navigation.organizations },
-  { label: "Professionals", items: navigation.professionals },
-  { label: "Providers", items: navigation.providers },
-  { label: "Governance", items: navigation.governance },
-  { label: "Operations", items: navigation.operations },
-  { label: "Finance", items: navigation.finance },
-  { label: "Content", items: navigation.content },
-  { label: "Integrations", items: navigation.integrations },
-  { label: "Platform", items: navigation.platform },
-  { label: "Support", items: navigation.support },
-  { label: "Security", items: navigation.security },
+function pickFrom(
+  items: readonly NavigationItem[],
+  titles: readonly string[]
+): NavigationItem[] {
+  const byTitle = new Map(items.map((item) => [item.title, item]))
+  return titles
+    .map((title) => byTitle.get(title))
+    .filter((item): item is NavigationItem => item !== undefined)
+}
+
+function firstOf(
+  items: readonly NavigationItem[],
+  label: string,
+  icon: IconName
+): NavigationItem | undefined {
+  const first = items[0]
+  if (!first) {
+    return undefined
+  }
+  return { ...first, title: label, icon }
+}
+
+const clusters: readonly (readonly NavigationItem[])[] = [
+  pickFrom(navigation.main, [
+    "Dashboard",
+    "Analytics",
+    "Reports",
+    "Notifications",
+  ]),
+  [
+    ...pickFrom(navigation.security, ["Users"]),
+    firstOf(navigation.organizations, "Organizations", "building"),
+    firstOf(navigation.professionals, "Professionals", "stethoscope"),
+    firstOf(navigation.providers, "Providers", "hospital"),
+  ].filter((item): item is NavigationItem => item !== undefined),
+  [
+    firstOf(navigation.operations, "Operations", "activity"),
+    firstOf(navigation.finance, "Finance", "wallet"),
+    firstOf(navigation.support, "Support", "help"),
+    firstOf(navigation.content, "Content", "file-text"),
+  ].filter((item): item is NavigationItem => item !== undefined),
+  [
+    firstOf(navigation.governance, "Governance", "shield"),
+    firstOf(navigation.integrations, "Integrations", "plug"),
+    ...pickFrom(navigation.platform, ["Intelligence"]),
+    firstOf(navigation.platform, "Platform", "server"),
+    firstOf(navigation.security, "Security", "lock"),
+    ...pickFrom(navigation.platform, ["Settings"]),
+  ].filter((item): item is NavigationItem => item !== undefined),
 ]
 
 export function AdminSidebar() {
   const pathname = usePathname()
 
   return (
-    <Sidebar collapsible="icon">
-      <SidebarHeader className="border-b border-sidebar-border px-3 py-3">
-        <Link
-          href={routes.home}
-          className="flex items-center gap-2.5 text-sm font-semibold tracking-tight"
-        >
-          <BrandLockup
-            brand={siteConfig.name}
-            product="Admin Console"
-            markClassName="size-7"
-            textClassName="group-data-[collapsible=icon]:hidden"
-          />
-        </Link>
-      </SidebarHeader>
-      <SidebarContent>
-        {groups.map((group) => (
-          <SidebarGroup key={group.label}>
-            <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
+    <Sidebar collapsible="icon" mobileTitle="Admin Console">
+      <SidebarContent className="gap-4 py-2">
+        {clusters.map((items, index) => (
+          <SidebarGroup key={index}>
             <SidebarGroupContent>
               <SidebarMenu>
-                {group.items.map((item) => {
+                {items.map((item) => {
                   const Icon = item.icon
                     ? icons[item.icon]
                     : icons["layout-dashboard"]
+                  const active = isHrefNavigationActive(
+                    pathname,
+                    item.href,
+                    item.match
+                  )
 
                   return (
                     <SidebarMenuItem key={item.href}>
                       <SidebarMenuButton
-                        isActive={isHrefNavigationActive(
-                          pathname,
-                          item.href,
-                          item.match
-                        )}
+                        isActive={active}
                         tooltip={item.title}
                         render={<Link href={item.href} />}
                       >
-                        <Icon className="size-4 shrink-0" aria-hidden="true" />
+                        <Icon className="shrink-0" aria-hidden="true" />
                         <span>{item.title}</span>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
@@ -86,6 +106,13 @@ export function AdminSidebar() {
           </SidebarGroup>
         ))}
       </SidebarContent>
+      <SidebarFooter className="p-2">
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <AllToolsDialog />
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarFooter>
     </Sidebar>
   )
 }

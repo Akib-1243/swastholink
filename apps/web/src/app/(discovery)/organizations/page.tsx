@@ -1,20 +1,24 @@
 import { Container } from "@swastholink/ui/components/container"
-import { PageHeader } from "@swastholink/ui/components/page-header"
 import type { Metadata } from "next"
-import { routes } from "@/config/routes"
-import { DirectoryList } from "@/features/public-directory"
+import { PageBreadcrumb } from "@/components/common/page-breadcrumb"
+import { OrganizationList } from "@/features/organizations"
+import { pageMetadata } from "@/lib/seo/metadata"
 
-export const metadata: Metadata = { title: "Organizations" }
+export const metadata: Metadata = pageMetadata({
+  title: "Organizations",
+  description: "Find hospitals, clinics, diagnostic centers and pharmacies.",
+  path: "/organizations",
+})
 
-export default async function Page({ searchParams }: {
-  readonly searchParams: Promise<{ page?: string | string[]; q?: string | string[] }>
-  
+export default async function Page({
+  searchParams,
+}: {
+  readonly searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
-  
   return (
     <Container size="xl" className="space-y-6 py-8">
-      <PageHeader title="Organizations" />
-      <DirectoryList category="organizations" query={await searchParams} href={routes.discovery.organizations} />
+      <PageBreadcrumb items={[{ label: "Organizations" }]} />
+      <OrganizationList searchParams={await searchParams} />
     </Container>
   )
 }

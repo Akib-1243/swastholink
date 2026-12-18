@@ -3,6 +3,8 @@ import { PageHeader } from "@swastholink/ui/components/page-header"
 import { Skeleton } from "@swastholink/ui/components/skeleton"
 import type { Metadata } from "next"
 import { Suspense } from "react"
+import { NavList } from "@/components/layout/nav-list"
+import { navigation, type NavigationItem } from "@/config/navigation"
 import { routes } from "@/config/routes"
 import {
   HealthRecordFilters,
@@ -32,6 +34,21 @@ export default async function HealthRecordsPage({ searchParams }: Props) {
       <PageHeader
         title="Health records"
         description="Your longitudinal clinical records, newest first."
+      />
+      <NavList
+        label="Record sections"
+        links={[
+          ...(navigation.main as readonly NavigationItem[]).filter((item) =>
+            ["Documents", "Prescriptions", "Lab Reports"].includes(item.title)
+          ),
+          ...(navigation.account as readonly NavigationItem[]).filter(
+            (item) => item.title === "Share"
+          ),
+        ].map((item) => ({
+          label: item.title,
+          href: item.href,
+          icon: item.icon,
+        }))}
       />
       <HealthRecordFilters activeKind={recordKind} />
       <Suspense

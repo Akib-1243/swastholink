@@ -1,6 +1,6 @@
 import { PageHeader } from "@swastholink/ui/components/page-header"
 import type { Metadata } from "next"
-import { SectionLinks } from "@/components/layout/section-links"
+import { NavList } from "@/components/layout/nav-list"
 import { routes } from "@/config/routes"
 import { ClinicalInsights } from "@/features/intelligence"
 
@@ -19,7 +19,7 @@ export default async function IntelligencePage({
         title="Intelligence"
         description="Clinical summaries, trends and care insights."
       />
-      <SectionLinks
+      <NavList
         label="Intelligence"
         links={[
           {

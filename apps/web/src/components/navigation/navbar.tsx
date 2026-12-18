@@ -23,10 +23,10 @@ export function PublicHeader() {
   const SearchIcon = icons.search
 
   return (
-    <header className="sticky top-0 z-30 border-b border-border/70 bg-background/90 shadow-sm backdrop-blur-xl">
+    <header className="sticky top-0 z-30 border-b border-border bg-background">
       <Container
         size="xl"
-        className="flex min-h-16 items-center justify-between gap-2 py-2 lg:min-h-[4.5rem] lg:gap-6"
+        className="flex min-h-16 items-center justify-between gap-2 py-2 lg:gap-6"
       >
         <div className="flex min-w-0 items-center gap-2 lg:gap-8">
           <PublicSidebar />
@@ -54,8 +54,8 @@ export function PublicHeader() {
                   aria-current={isActive ? "page" : undefined}
                   className={
                     isActive
-                      ? "rounded-full bg-accent px-3 py-2 text-sm font-semibold text-accent-foreground transition-colors"
-                      : "rounded-full px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+                      ? "rounded-full bg-secondary-container px-3 py-2 text-sm font-medium text-on-secondary-container transition-colors"
+                      : "rounded-full px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-surface-container-high hover:text-ink"
                   }
                 >
                   {item.title}
