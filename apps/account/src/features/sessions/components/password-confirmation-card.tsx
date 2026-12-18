@@ -13,9 +13,11 @@ import { useState, type FormEvent } from "react"
 export function PasswordConfirmationCard({
   pending,
   onConfirm,
+  description = "Recent authentication is required before revoking sessions.",
 }: {
   readonly pending: boolean
   readonly onConfirm: (password: string) => Promise<void>
+  readonly description?: string
 }) {
   const [password, setPassword] = useState("")
 
@@ -28,9 +30,7 @@ export function PasswordConfirmationCard({
     <Card>
       <CardHeader>
         <CardTitle className="text-base">Confirm your password</CardTitle>
-        <CardDescription>
-          Recent authentication is required before revoking sessions.
-        </CardDescription>
+        <CardDescription>{description}</CardDescription>
       </CardHeader>
       <form onSubmit={submit} noValidate>
         <CardContent className="flex flex-col gap-3 sm:flex-row sm:items-end">

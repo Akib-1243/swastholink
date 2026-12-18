@@ -1,10 +1,12 @@
 import { cleanup, render, screen } from "@testing-library/react"
 import { afterEach, expect, it, vi } from "vitest"
-import { FamilyMemberList, PatientDelegateList } from "@/features/family"
+import { FamilyMemberList, FamilyMemberDetail, PatientDelegateList } from "@/features/family"
 
 const api = vi.hoisted(() => ({
   listMembers: vi.fn(),
   listRelationships: vi.fn(),
+  getMember: vi.fn(),
+  participations: vi.fn(),
 }))
 vi.mock("server-only", () => ({}))
 vi.mock("next/navigation", () => ({
@@ -12,10 +14,12 @@ vi.mock("next/navigation", () => ({
 }))
 vi.mock("@/lib/api/server", () => ({
   createServerApiClient: async () => ({
+    platform: { identity: { participations: api.participations } },
     personalHealth: {
       family: {
         listMembers: api.listMembers,
         listRelationships: api.listRelationships,
+        getMember: api.getMember,
       },
     },
   }),
@@ -116,4 +120,29 @@ it("says nobody may act for the patient", async () => {
   render(await PatientDelegateList({ page: 1 }))
 
   expect(screen.getByText("Nobody may act for you")).toBeTruthy()
+})
+
+it("shows one family member's saved details", async () => {
+  api.participations.mockResolvedValue([
+    { id: "patient", kind: "patient", status: "active" },
+  ])
+  api.getMember.mockResolvedValue(member())
+
+  render(await FamilyMemberDetail({ memberId: "member-1" }))
+
+  expect(api.getMember).toHaveBeenCalledWith("member-1")
+  expect(screen.getAllByText("Nana Roy").length).toBeGreaterThan(0)
+  expect(screen.getAllByText("+8801700000000").length).toBeGreaterThan(0)
+  expect(screen.getByRole("button", { name: "Withdraw family member" })).toBeTruthy()
+})
+
+it("does not show another patient's family member", async () => {
+  api.participations.mockResolvedValue([
+    { id: "other-patient", kind: "patient", status: "active" },
+  ])
+  api.getMember.mockResolvedValue(member())
+
+  render(await FamilyMemberDetail({ memberId: "member-1" }))
+
+  expect(screen.getByText("Family member not found")).toBeTruthy()
 })

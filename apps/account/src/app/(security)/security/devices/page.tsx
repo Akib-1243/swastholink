@@ -1,14 +1,8 @@
-import { Container } from "@swastholink/ui/components/container"
-import { PageHeader } from "@swastholink/ui/components/page-header"
 import type { Metadata } from "next"
+import { DeviceSettings } from "@/features/sessions"
 
 export const metadata: Metadata = { title: "Devices" }
 
 export default function SecurityDevicesPage() {
-  return (
-    <Container size="lg" padding="none" className="space-y-6">
-      <PageHeader title="Devices" description="Security — Devices." />
-      {/* Future implementation (SL-PG-ACCOUNT-030): <SecurityDevicesContent /> */}
-    </Container>
-  )
+  return <DeviceSettings />
 }

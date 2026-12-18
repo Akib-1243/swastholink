@@ -36,7 +36,7 @@ Some pages are static or only link to others, so not all 465 need real data. `Pl
 | App      | Planned | Not created | Heading only | Empty | Links or redirect | Screen only | Connected |
 | -------- | ------- | ----------- | ------------ | ----- | ----------------- | ----------- | --------- |
 | Web      | 30      | 0           | 0            | 3     | 0                 | 10          | 17        |
-| Account  | 39      | 0           | 19           | 0     | 1                 | 1           | 18        |
+| Account  | 39      | 0           | 10           | 0     | 2                 | 1           | 26        |
 | Portal   | 94      | 0           | 78           | 0     | 5                 | 0           | 11        |
 | Provider | 199     | 0           | 139          | 0     | 8                 | 16          | 36        |
 | Admin    | 103     | 0           | 88           | 0     | 2                 | 0           | 13        |
@@ -46,6 +46,8 @@ Some pages are static or only link to others, so not all 465 need real data. `Pl
 "Connected" means the page's code calls the API.
 
 Web was recounted on 2026-12-18: 17 connected pages are the 15 public discovery pages, the home page's featured directory lists and the contact form. The other 10 screens hold static marketing or legal copy, and 3 are empty until a public content API exists.
+
+Account was recounted on 2026-12-18: 26 connected pages now include `/invitations`, `/preferences`, `/access`, `/security/activity`, `/security/devices` and `/onboarding/identity`. One page is screen-only (`/onboarding/account-type`), two are links or redirects (the Account root redirect and the Security index), and 10 are heading-only because no served page-specific API exists yet: connected apps, MFA, OTP and phone verification, provider onboarding, welcome, authenticator, backup codes, security MFA and recovery. The Account pages have local component tests but have not been browser-checked in this slice.
 
 ## Next tasks
 
@@ -226,16 +228,22 @@ Issues: 10: [#58](https://github.com/sihab-hasan/swastholink/issues/58), [#59](h
 
 | Number | Feature               | Domain     | API | Status      | Build first |
 | ------ | --------------------- | ---------- | --- | ----------- | ----------- |
-| 10     | Security              | `Platform` | -   | Not started | -           |
+| 10     | Security              | `Platform` | -   | Partly      | -           |
 | 11     | Invitations           | `Platform` | 5/6 | Partly      | -           |
 | 12     | Access Management     | `Platform` | 4/4 | API only    | -           |
 | 13     | Master Data           | `Platform` | 2/4 | Partly      | -           |
 | 14     | Configuration         | `Platform` | 4/4 | API only    | -           |
 | 15     | Locations             | `Platform` | 2/4 | Partly      | -           |
-| 16     | Privacy Preferences   | `Privacy`  | 4/4 | API only    | -           |
+| 16     | Privacy Preferences   | `Privacy`  | 4/4 | Built       | -           |
 | 17     | Access Grants         | `Privacy`  | 4/4 | API only    | 4.1         |
 | 18     | Data Subject Requests | `Privacy`  | 3/5 | Partly      | -           |
 | 19     | Data Retention        | `Privacy`  | 3/4 | Partly      | -           |
+
+Security (`10`) is partly built on the Account side: `/security/devices` uses the served Authentication device endpoints and `/security/activity` uses the served Audit security-activity and Authentication login-history endpoints. MFA, authenticator, backup codes and recovery remain heading-only because no served backend route exists for them.
+
+Invitations (`11`) lists received workspace invitations from the served received-invitations endpoint. Acceptance stays on the Account overview with the emailed `#invitation=` link token, and no decline flow is served.
+
+Privacy Preferences (`16`) is connected through the Account `/privacy` page. Communication (`113`) is connected through the Account `/preferences` page. Neither new Account flow has been browser-checked yet.
 
 ### Provider network
 
@@ -374,7 +382,7 @@ Issues: 10: [#58](https://github.com/sihab-hasan/swastholink/issues/58), [#59](h
 
 | Number | Feature       | Domain           | API   | Status      | Build first |
 | ------ | ------------- | ---------------- | ----- | ----------- | ----------- |
-| 113    | Communication | `SharedServices` | 3/3   | API only    | 8.1         |
+| 113    | Communication | `SharedServices` | 3/3   | Built       | 8.1         |
 | 114    | Messaging     | `SharedServices` | 7/7   | API only    | 113         |
 | 115    | Workflow      | `SharedServices` | 0/5   | Not started | -           |
 | 116    | Support       | `SharedServices` | 10/10 | API only    | -           |

@@ -8,7 +8,7 @@ export default async function Page({
 }) {
   const { profession, slug } = await params
   return (
-    <Container size="lg" className="py-8">
+    <Container size="xl" className="py-8">
       <ProfessionalDetails profession={profession} slug={slug} />
     </Container>
   )
