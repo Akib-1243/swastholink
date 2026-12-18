@@ -21,6 +21,7 @@ final class StorePrivacyPreferenceRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'userId' => ['prohibited'],
             'preferenceKey' => ['required', Rule::enum(PreferenceKey::class)],
             'enabled' => ['required', 'boolean'],
         ];

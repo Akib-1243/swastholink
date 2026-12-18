@@ -358,8 +358,10 @@ final class AccessTransitionsTest extends TestCase
     /** A hold the patient took on a slot the clinic offers. */
     private function reservation(): Reservation
     {
+        $offeringId = $this->offeringId();
+
         $availability = OfferingAvailability::query()->create([
-            'service_offering_id' => $this->offeringId(),
+            'service_offering_id' => $offeringId,
             'starts_at' => now()->addHour(),
             'ends_at' => now()->addHours(2),
             'capacity' => 1,
@@ -367,8 +369,17 @@ final class AccessTransitionsTest extends TestCase
             'status' => 'open',
         ]);
 
+        // A hold that is used stands behind the booking that took the place.
+        $booking = Booking::query()->create([
+            'patient_id' => $this->patient,
+            'workspace_id' => $this->workspace,
+            'service_offering_id' => $offeringId,
+            'status' => 'requested',
+        ]);
+
         return Reservation::query()->create([
             'availability_id' => $availability->id,
+            'booking_id' => $booking->id,
             'held_by' => $this->patientUser->id,
             'quantity' => 1,
             'expires_at' => now()->addMinutes(5),

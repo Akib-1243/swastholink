@@ -5,6 +5,8 @@ Source-derived ownership and route inventory; candidate persistence, DTOs and ac
 ## Conversations
 
 Implementation boundary: `services/api/app/Modules/Intelligence/Conversations`.
+
+`AiConversationController` continues to use the shared local synthetic service for list, detail and create. The archive endpoint uses the conversation state-change policy.
 Owned table definitions: ai_conversations (SL-DB-191), ai_messages (SL-DB-192)
 
 | Operation ID | Method/path                                            | Purpose                          |
@@ -33,6 +35,8 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 
 Implementation boundary: `services/api/app/Modules/Intelligence/AssistedTasks`.
 Owned table definitions: ai_tasks (SL-DB-193)
+
+The existing task list, detail and create routes use `IntelligenceRequestController` in this module. The document-extraction and local examples services retain their current request and access rules.
 
 | Operation ID | Method/path                                              | Purpose                          |
 | ------------ | -------------------------------------------------------- | -------------------------------- |
@@ -65,6 +69,8 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 Implementation boundary: `services/api/app/Modules/Intelligence/KnowledgeAccess`.
 Owned table definitions: knowledge_sources (SL-DB-195)
 
+The existing list, detail and create routes use `KnowledgeSourceController` with the shared local synthetic service. Approve and retire continue to use the knowledge-source state-change policy.
+
 | Operation ID | Method/path                                               | Purpose                          |
 | ------------ | --------------------------------------------------------- | -------------------------------- |
 | SL-API-587   | `GET /api/v1/intelligence/knowledge-access`               | List scoped records              |
@@ -80,6 +86,8 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 Implementation boundary: `services/api/app/Modules/Intelligence/AISettings`.
 Owned table definitions: ai_settings (SL-DB-196)
 
+`AiSettingController` serves the existing settings routes. Reviews use the same local administrator policy and the same transaction lock as settings changes. Recording a review invalidates the setting's prior approval through `AiSettingState`.
+
 | Operation ID | Method/path                                   | Purpose                           |
 | ------------ | --------------------------------------------- | --------------------------------- |
 | SL-API-590   | `GET /api/v1/intelligence/ai-settings`        | List scoped records               |
@@ -94,6 +102,8 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 Implementation boundary: `services/api/app/Modules/Intelligence/AIUsage`.
 Owned table definitions: ai_usage_events (SL-DB-197)
 
+The registered controller serves the existing local synthetic usage history through the shared examples service.
+
 | Operation ID | Method/path                              | Purpose             |
 | ------------ | ---------------------------------------- | ------------------- |
 | SL-API-594   | `GET /api/v1/intelligence/ai-usage`      | List scoped records |
@@ -106,6 +116,8 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 Implementation boundary: `services/api/app/Modules/Intelligence/AIFeedback`.
 Owned table definitions: ai_feedback (SL-DB-198)
 
+The registered controller serves existing local synthetic feedback through the shared examples service, including its one-feedback-per-result rule.
+
 | Operation ID | Method/path                                 | Purpose                          |
 | ------------ | ------------------------------------------- | -------------------------------- |
 | SL-API-596   | `GET /api/v1/intelligence/ai-feedback`      | List scoped records              |
@@ -117,6 +129,8 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 ## AIReview
 
 Implementation boundary: `services/api/app/Modules/Intelligence/AIReview`.
+
+`AiReviewController` serves the existing extraction review routes. The extraction service continues to enforce document access and the review requirements.
 Owned table definitions: ai_reviews (SL-DB-199)
 
 | Operation ID | Method/path                               | Purpose                          |

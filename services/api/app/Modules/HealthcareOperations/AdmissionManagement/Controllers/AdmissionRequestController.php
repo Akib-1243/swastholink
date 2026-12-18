@@ -8,7 +8,9 @@ use App\Modules\HealthcareOperations\AdmissionManagement\Enums\AdmissionRequestS
 use App\Modules\HealthcareOperations\AdmissionManagement\Models\AdmissionRequest;
 use App\Modules\HealthcareOperations\AdmissionManagement\Policies\AdmissionRequestPolicy;
 use App\Modules\HealthcareOperations\AdmissionManagement\Queries\AdmissionRequestQuery;
+use App\Modules\HealthcareOperations\AdmissionManagement\Requests\AdmitAdmissionRequest;
 use App\Modules\HealthcareOperations\AdmissionManagement\Resources\AdmissionRequestResource;
+use App\Modules\HealthcareOperations\InpatientManagement\Models\InpatientStay;
 use App\Modules\Platform\Audit\Services\AuditService;
 use App\Modules\Platform\Identity\Models\User;
 use App\Shared\Http\ChangeStatusRequest;
@@ -76,13 +78,23 @@ final class AdmissionRequestController
     }
 
     /** The patient is admitted. */
-    public function admit(ChangeStatusRequest $request, string $id): JsonResponse
+    public function admit(AdmitAdmissionRequest $request, string $id): JsonResponse
     {
         $admission = $this->find($request, $id);
         abort_unless($this->policy->decide($this->user($request), $admission), 403, 'You may not admit on this request.');
 
+        // The stay named must be the stay for this patient in this workspace,
+        // so a request cannot be admitted into somebody else's admission.
+        $stay = InpatientStay::query()->findOrFail($request->validated('stayId'));
+        abort_unless(
+            $stay->patient_id === $admission->patient_id && $stay->workspace_id === $admission->workspace_id,
+            409,
+            'The stay named is not a stay for this patient in this workspace.',
+        );
+
         $admission->step($request->integer('version'), AdmissionRequestStatus::Admitted, fn (): array => [
             'decided_by' => $this->user($request)->id,
+            'stay_id' => $stay->id,
         ]);
         $this->audit->record($request, 'admission_request.admit', 'admission_request', $admission->id, workspaceId: $admission->workspace_id);
 

@@ -2971,9 +2971,8 @@ services/api/app/Modules/Intelligence/Assistance/Actions/SubmitIntelligenceReque
 services/api/app/Modules/Intelligence/Assistance/Contracts/IntelligenceGateway.php
 services/api/app/Modules/Intelligence/Assistance/Controllers/AssistantController.php
 services/api/app/Modules/Intelligence/Assistance/Controllers/IntelligenceFeedbackController.php
-services/api/app/Modules/Intelligence/Assistance/Controllers/IntelligenceRequestController.php
+services/api/app/Modules/Intelligence/AssistedTasks/Controllers/IntelligenceRequestController.php
 services/api/app/Modules/Intelligence/Assistance/Controllers/IntelligenceResultController.php
-services/api/app/Modules/Intelligence/Assistance/Controllers/IntelligenceReviewController.php
 services/api/app/Modules/Intelligence/Assistance/DTOs/IntelligenceRequestData.php
 services/api/app/Modules/Intelligence/Assistance/DTOs/IntelligenceResultData.php
 services/api/app/Modules/Intelligence/Assistance/Enums/IntelligenceRequestStatus.php

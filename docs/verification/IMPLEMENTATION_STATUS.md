@@ -1,54 +1,144 @@
 # Product implementation and release status
 
-## Frontend API batch, 18 December 2026
+## Phase 0 baseline reconciliation, 19 December 2026
 
-The existing notification pages in Account, Admin, Portal, and Provider use the signed-in notifications API for paging and marking an item as read. Web uses the public Discovery API for the six directory categories, their detail routes, and the organization and profession category routes. These requests omit the signed-in session cookie.
+The local working tree was reconciled against three upstream revisions without any Git write: `db32ee4c` (Phase 0 Laravel baseline), `28bb312d` (Clinical Decision Support) and `585ccc14` (telehealth session management and Portal updates). Every local modification, deletion and untracked file was preserved; upstream functionality the local tree had reverted was restored, and local improvements that still applied were carried forward.
 
-The Portal batch connects health overview and consultation detail and keeps the existing timeline, passport and consent workflows. Provider has paginated, workspace-scoped read views for conditions, care plans and referrals. Admin has paginated read views for professions, organization types and specialties. Laravel still decides access. The inventory retains the existing page routes.
+The clinical decision-support module now keeps both sides. The local list and detail reads serve the module's synthetic examples with the clinician and workspace access checks, and the upstream audited `accept` and `reject` transitions write their audit events. The registered routes are `GET /api/v1/clinical/clinical-decision-support`, `GET /api/v1/clinical/clinical-decision-support/{id}` and `POST /api/v1/clinical/clinical-decision-support/{id}/accept`, with no duplicates.
 
-## CareDelivery/Telehealth session creation and ending, 18 December 2026
+The documented contract parity test no longer carries the transitional allowlist. Routes that now use their registered module controller are checked against that owner. Patient-relationship routes resolve to `App\Modules\HealthcareNetwork\PatientRelationships\Controllers\PatientRelationshipController`.
 
-Implemented the two owner-approved `CareDelivery/Telehealth` operations (`SL-API-859` `POST /api/v1/care-delivery/telehealth` and `SL-API-860` `POST /api/v1/care-delivery/telehealth/{id}/end`) while keeping `GET` list/read and `join` (`SL-API-190` to `SL-API-192`) unserved pending contract review.
+Notification auditing stays limited to the first unread-to-read transition. A repeated read keeps the original timestamp and writes no further audit event. The audit enum retains its historical cases, `PrivacyPreferenceUpdate`, `DataSubjectRequestCreate`, `SupportMessageCreate` and `MessageCreate`, alongside the local `isHistorical()` behaviour.
 
-- Added migration `2026_12_19_000005_create_telehealth_sessions_table` (`telehealth_sessions`) with PostgreSQL status, window (`ends_at >= starts_at`), and `recording_allowed = false` check constraints, applied cleanly against local Docker PostgreSQL 17.
-- Implemented `TelehealthSessionStatus` (`StepStatus`), `TelehealthProvider` (`internal`, `livekit`, `jitsi`, `daily`), `TelehealthSession` (`HasSteps`, encrypted `provider_session_ref_encrypted` never exposed in API responses), `StoreTelehealthSessionRequest` (`recordingAllowed` prohibited), `TelehealthSessionQuery` (`ProviderAccess` workspace scoping), `TelehealthSessionPolicy` (`ConsentEvaluationService::mayWrite` on the consultation's encounter record), `TelehealthSessionResource`, `TelehealthSessionController`, and `AuditAction` entries (`telehealth.session.create`, `telehealth.session.end`).
-- Added TypeScript contracts in `packages/contracts`, typed endpoints `client.careDelivery.telehealth.{create, end}` and unit tests in `packages/api-client`, and updated `docs/api/API_CONTRACTS.md`.
+The Portal mocks were brought onto the current `api-client` method contracts: support uses `list` and `getById`; messaging uses `list`, `getById` and `listMessages`; health monitoring uses `list`, `listMeasurements` and `getById`, and forwards `metricType` in plan requests. The `HealthMonitoringPlan` and `HealthMeasurement` fixtures were reshaped to the current contract fields, and the health-overview and health-passport components now build their JSX outside `try`/`catch` using the repository's `.catch(() => null)` pattern. The duplicate `@tanstack/react-query` entry was removed from the Portal manifest.
 
-Verification on the local workspace:
-- PostgreSQL 17 migration (`docker compose exec -T api php artisan migrate --no-interaction`): `2026_12_19_000005_create_telehealth_sessions_table` **DONE**.
-- Laravel PHPUnit (`TelehealthSessionTest`, `AuditActionTest`, `DocumentedContractParityTest`, `RouteClientParityTest`): **1,451 passed, 0 failed** (3,115 assertions).
-- `@swastholink/contracts` & `@swastholink/api-client`: **50 tests passed** (`7 + 43`), `typecheck` and `lint` passed.
-- `pnpm test:native`: **31 passed**.
+AI remains disabled by default through `AI_ENABLED=false` in `services/api/config/intelligence.php`, and all data used is synthetic.
 
-## ClinicalDecisionSupport state changes, 18 December 2026
+Fresh verification on the reconciled tree:
 
-Implemented the two owner-approved state-change operations for `Clinical/ClinicalDecisionSupport` (`SL-API-857` `POST /api/v1/clinical/clinical-decision-support/{id}/accept` and `SL-API-858` `POST /api/v1/clinical/clinical-decision-support/{id}/reject`) while leaving the `GET` list/read surfaces on `FictionalAssistantController` pending contract review.
+| Check | Environment | Result |
+| ----- | ----------- | ------ |
+| Route ownership, client parity, audit actions | `services/api` | 1,445 tests, 3,305 assertions, 0 failures |
+| CDS, telehealth, notifications, consultations | `services/api` | 26 tests, 345 assertions, 0 failures |
+| Family access, monitoring, privacy, scoped reads | `services/api` | 47 tests, 575 assertions, 0 failures |
+| Full Laravel suite | `services/api` | 2,197 tests, 11,755 assertions, 41 skipped, 0 failures |
+| Contracts | root pnpm workspace, Vitest 5.1.2 | 2 files, 7 tests passed |
+| API client | root pnpm workspace, Vitest 5.1.2 | 7 files, 43 tests passed, including CDS and telehealth |
+| Native integration | root pnpm workspace, Node test runner | 31 tests passed |
+| Portal suite | `apps/portal` | 218 passed, 1 skipped, 1 todo, 0 failed |
+| Portal lint and typecheck | `apps/portal` | passed |
+| Workspace lint and typecheck | root pnpm workspace | 10 of 10 tasks each |
 
-- Added migration `2026_12_19_000004_create_clinical_decision_reviews_table` (`clinical_decision_reviews`, `SL-DB-050`) with PostgreSQL status, source (`num_nonnulls(ai_request_id, rule_key) = 1`), and review-completion check constraints, applied cleanly against local Docker PostgreSQL 17.
-- Implemented `ClinicalDecisionReviewStatus` (`StepStatus`), `ClinicalDecisionReview` (`HasSteps` optimistic locking), `AcceptClinicalDecisionReviewRequest` (optional `decisionReason`), `RejectClinicalDecisionReviewRequest` (required `decisionReason`), `ClinicalDecisionReviewQuery` (verified workspace clinicians only via `ProviderAccess`), `ClinicalDecisionReviewPolicy` (`ConsentEvaluationService::mayWrite`), `ClinicalDecisionReviewResource`, `ClinicalDecisionReviewController`, and `AuditAction` entries (`clinical.decision_review.accept`, `clinical.decision_review.reject`).
-- Added TypeScript contracts in `packages/contracts`, typed endpoints `client.clinical.decisionSupport.{accept, reject}` and unit tests in `packages/api-client`, and updated `docs/api/API_CONTRACTS.md`.
+The registry recount on this tree gives 1,058 active operations, 716 served and 342 unserved, with 120 of 213 modules fully served.
 
-Verification on the local workspace:
-- PostgreSQL 17 migration (`docker compose exec -T api php artisan migrate --no-interaction`): `2026_12_19_000004_create_clinical_decision_reviews_table` **DONE**.
-- Laravel PHPUnit (`ClinicalDecisionSupportTest`, `AuditActionTest`, `DocumentedContractParityTest`, `RouteClientParityTest`): **1,448 passed, 0 failed** (3,104 assertions).
-- `@swastholink/contracts` & `@swastholink/api-client`: **48 tests passed** (`7 + 41`), `typecheck` and `lint` passed.
-- `pnpm test:native`: **31 passed**.
+The two remaining workspace failures are fixed, and the whole workspace suite is green. The Account privacy page test was written against an older privacy contract family. The server serves `RetentionRule` with `recordKind`, `jurisdiction`, `policyVersion` and `legalBasis`, and it serves no `counts` object on an access grant, only `meta.total`. A preference is changed with `enabled` and `version`, and a data-subject request is raised with `requestType`, `patientId` and `details`. The test now asserts the contract the server actually serves, so the assertions still hold against the privacy and access rules rather than bypassing them. The Base UI tab control activates on `mouseDown`, so the test presses the tab before clicking it.
 
-## Phase 0 baseline reconciliation, 18 December 2026
+The Admin governance test failed at import because the governance barrel exports the server-only catalog list alongside the client governance component. The test now mocks `server-only`, the pattern the Portal and Provider suites already use.
 
-A live recount of `php artisan route:list` against `docs/api/registry/business-operations.json` (excluding 14 `REPLACED` entries) shows **712 of 1,058** active business operations served (**119 of 213** modules with every active operation served; `Platform`, `Privacy`, `PersonalHealth`, `MedicationManagement`, and `Intelligence` at 100% active route registration).
+| Check | Environment | Result |
+| ----- | ----------- | ------ |
+| Native integration | root pnpm workspace | 31 passed, 0 failed |
+| Permissions, contracts, auth, ui | root pnpm workspace | 2, 7, 8 and 5 tests passed |
+| API client | root pnpm workspace | 43 tests passed |
+| Web | `apps/web` | 15 tests passed |
+| Account | `apps/account` | 23 tests passed |
+| Provider | `apps/provider` | 31 tests passed |
+| Admin | `apps/admin` | 32 passed, 35 todo, 0 failed |
+| Portal | `apps/portal` | 218 passed, 1 todo, 0 failed |
+| Workspace test | root pnpm workspace | exit code 0 |
+| Workspace lint and typecheck | root pnpm workspace | 10 of 10 tasks each |
 
-Local PostgreSQL migration verification caught and fixed two schema issues against Docker PostgreSQL 17: `patient_delegates.delegate_user_id` changed from `foreignUuid` to `foreignId` (with matching request validation and model docblock updates), and the self-referential foreign key on `nursing_notes.amends_note_id` was moved to a `Schema::table` call after table creation.
+The Account and Admin suites carry pre-existing `todo` placeholders for workflows that are not implemented. They are placeholders, not failures.
 
-All 55 pre-existing Laravel baseline failures/errors were reconciled (audit action enum/emission alignment, notification read auditing, stale feature test expectations after the AKIB integration, and a strict 27-operation transitional allowlist in `DocumentedContractParityTest` for existing synthetic-AI facade controllers and `FamilyHealth\PatientRelationshipController` pending `MO-07`).
+This evidence is local. It does not establish hosted browser behaviour, PostgreSQL parity, deployment, rollback rehearsal or independent security review. Family invitation accept and decline remain pending owner policy approval, and the family member as caregiver question stays open.
 
-Verification on the local workspace:
-- Laravel suite (`php -d memory_limit=1G vendor/phpunit/phpunit/phpunit`): **2,134 passed, 41 skipped, 0 failed, 0 errors** (2,175 tests, 11,138 assertions).
-- `pnpm contracts:check`: **7 passed**.
-- `pnpm test:native`: **31 passed**.
-- `pnpm lint` and `pnpm typecheck`: **9 of 10** workspace tasks passed (all 5 `packages/*` plus `account`, `admin`, `web`, `provider`). `@swastholink/portal` failed with 11 pre-existing `react-hooks/error-boundaries` lint errors and stale `.next/types/validator.ts` entries referencing removed `(sharing)` files.
+## PostgreSQL parity, 19 December 2026
 
-This evidence is local only and does not establish hosted PostgreSQL parity, browser behavior, or production readiness.
+CI run `50227470895` reported the Laravel job failing with 41 failures against PostgreSQL 16 while the same commit passed locally on SQLite. The failures were reproduced and fixed against a disposable `postgres:16-alpine` container matching the CI service image, user, database and `DB_SSLMODE=disable`.
+
+Seven distinct constraint violations sat behind those 41 failures. SQLite does not enforce check constraints and allows a null in a column PostgreSQL declares `NOT NULL`, so none of them could appear in the local run.
+
+Five were fixture defects. A test that wrote a row directly, rather than through the controller, left out a column the controller always writes, and the direct write then broke the rule the controller upholds.
+
+- `knowledge_sources_review_check` needs a reviewer before a source is approved; the fixture wrote the approved row without `reviewed_by` and `reviewed_at`.
+- `governance_policies_approval_check` and `ai_workflow_definitions_approval_check` need the approver; the fixtures wrote the approved row without `approved_by`.
+- `healthcare_facilities` and `professionals` declare `slug` as `NOT NULL`; the direct inserts left it empty.
+- `reservations_quantity_check` requires a used reservation to name the booking that took the place. The fixture held a reservation with no booking, so using it broke the rule. The fixture now creates the booking and links it.
+
+Two were production defects, where a served endpoint always failed on PostgreSQL and never on SQLite.
+
+- `inpatient_stays_discharge_type_check` allowed `recovered`, `referred`, `against_advice`, `absconded`, `died` and `other`, while the discharge endpoint accepts and writes `home`, `hospital`, `transfer`, `self` and `cancelled`. Every discharge and every cancellation was refused by the database. Migration `2026_12_19_000006` replaces the constraint with the vocabulary the application writes, keeping the earlier values accepted so no stored row becomes invalid. This follows the pattern the HealthcareAccess migration already used when it replaced its own narrower checks.
+- `admission_requests_admitted_check` requires an admitted request to name its stay, and the admit transition never set one, so the endpoint always failed. The transition now takes the stay in the body as `stayId`, the pattern the bed assignment action already uses. The stay named must belong to the same patient and the same workspace as the request, otherwise the admission is refused with 409, so a request cannot be admitted into somebody else's admission.
+
+One further production defect sat behind the cancellation failure. `inpatient_stays_discharge_state_check` requires a discharged stay to record when the patient left, so a cancelled stay must leave `discharged_at` empty. The cancellation wrote a discharge time for a patient who never left. It now records only how the stay ended.
+
+The API client was brought onto the same contract: `admissionRequests.admit` takes the stay as a third argument and sends `stayId` with the version. The client test asserts the body. The module plan lists the new request class, and the domain document and the API contract table record the module contract for the admit, discharge and cancel operations.
+
+| Check | Environment | Result |
+| ----- | ----------- | ------ |
+| Full Laravel suite | `services/api`, PostgreSQL 16 | 2,158 tests, 11,767 assertions, 39 skipped, 0 failures, exit code 0 |
+| Full Laravel suite | `services/api`, SQLite | 2,158 tests, 11,767 assertions, 39 skipped, 0 failures, exit code 0 |
+| Affected transition classes | `services/api`, PostgreSQL 16 | 133 tests, 790 assertions, 0 failures |
+| Workspace test | root pnpm workspace | exit code 0 |
+| Extension SDK regression | root pnpm workspace, Node test runner | 13 tests passed |
+| Contracts | root pnpm workspace, Vitest 5.1.2 | 7 tests passed |
+| API client | root pnpm workspace, Vitest 5.1.2 | 43 tests passed |
+| Workspace lint and typecheck | root pnpm workspace | exit code 0 each |
+| Build of the five frontend apps | root pnpm workspace | all compiled successfully |
+| Contract, session and R2 checks | `tests/integration` | 7, 24 and 19 checks passed |
+| Route registration | `services/api` | 728 routes registered |
+
+The Frontend CI job also failed, on the extension SDK regression test. The patient client exposes `getPhoto`, `uploadPhoto` and `removePhoto` for the three registered photo operations, and the approved-cases list had not been extended with them, so the assertion on the exported method set failed. The three cases were added; the test now exercises those methods and their path building as well.
+
+This evidence is local and uses a disposable database container. It does not establish hosted PostgreSQL parity against the production database, hosted browser behaviour, deployment, rollback rehearsal or independent security review.
+
+## Contract drafts, 19 December 2026
+
+Two backend slices are drafted for owner review in
+[contract drafts](CONTRACT_DRAFTS.md). Neither is implemented. No route,
+table, model, policy, contract type or client call was changed for either
+slice.
+
+Scheduling, `GET /api/v1/schedules/{id}/slots` (SL-API-185), stays pending.
+The registered nested path is kept and the contract is drafted. The draft
+records a disagreement between the registry and the schema first: the registry
+names four tables for the Scheduling module and only `schedules` exists, with
+no `schedule_slots`, no `schedule_rules` and no `schedule_exceptions` table in
+a PostgreSQL 16 database migrated from the repository's own migrations. Each
+`schedules` row is one bookable slot, so the parent schedule, the weekly rules
+and the exceptions the owner asked to have defined would have to be built, not
+described. The draft sets out three models and asks the owner to choose. The
+`booked` count is left out of the draft, because no workflow needs it, and the
+reason is recorded: for a single slot the count can only be 0 or 1, so it
+reads as a capacity signal it is not. The existing `GET /api/v1/schedules/{id}`
+route does return it, and that is recorded too, so the choice is a real one
+rather than a change of behaviour.
+
+The next backend slice with an approved contract is
+`POST /api/v1/finance/payments/provider-events` (SL-API-961), which is
+`OWNER_APPROVED`. There are 93 registered `OWNER_APPROVED` operations that are
+not served, in 49 module groups, and most of those groups are `PLANNED:` stubs
+whose tables do not exist. `Finance/Payments` is the strongest candidate
+because its table, its two models, its resource and its service are real, and
+the repository already carries a skipped scaffold test named
+`PaymentWebhookReplayTest` that names the intended behaviour. The provider
+authentication rule, the replay rule and the ordering rule are finance
+decisions, and the replay rule needs a column or a unique index the table does
+not have yet, so the slice is drafted and left for the owner.
+
+## Backend baseline fixes
+
+The four existing settings routes now use the `Intelligence/AISettings` controller named by the registry. The governance controller keeps review operations. Both use the existing local administrator rules and the same lock to serialize reviews and settings changes.
+
+The existing clinical decision-support reads also use their registered module controller. Their shared service retains the synthetic data and clinician/workspace access checks.
+
+Conversation list, detail and create also use their registered module controller with the existing synthetic contract. The archive endpoint keeps its separate state-change policy and persistence.
+
+Knowledge access, AI feedback, AI usage, assisted tasks and extraction review now use the controllers in their registered modules. Patient relationship routes use the approved `HealthcareNetwork/PatientRelationships` owner. The family invitation accept and decline routes remain pending policy approval.
+
+The route ownership check, AI governance and transition tests, family tests and extraction tests passed in a 766-test run. Invitation read tests now cover the current scoped response with identical `404` responses for inaccessible and unknown invitations. Notifications retain their first read time and record the first read once in the route transaction. The audit enum and transition checks passed in a 55-test run, with existing historical audit identifiers retained.
+
+The full Laravel suite passed on SQLite with 2,135 passes, 41 skips and 11,532 assertions. The initial run had 35 failures and 20 errors. An isolated SQLite migration run applied all 49 migrations. FastAPI passed 130 tests and 7 subtests with AI disabled. The contracts and API client passed 46 tests combined and type checking. All 31 native integration checks passed. The workspace test run still reported 22 Portal test failures. PostgreSQL and hosted verification remain open.
 
 ## HealthcareOperations, 19 December 2026
 

@@ -6,6 +6,7 @@ namespace Tests\Feature\Privacy;
 
 use App\Modules\Platform\Identity\Models\User;
 use App\Modules\Privacy\ConsentManagement\Models\Consent;
+use App\Modules\Privacy\DataRetention\Models\LegalHold;
 use App\Modules\Privacy\DataRetention\Models\RetentionRule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Feature\Support\CareScenario;
@@ -43,14 +44,13 @@ final class AccountPrivacyTest extends TestCase
             ->assertJsonPath('data.0.recipient.id', $this->workspace);
     }
 
-    public function test_the_grant_counts_are_derived_by_the_server(): void
+    public function test_the_access_grant_page_excludes_revoked_grants(): void
     {
-        $this->grant([['recordKind' => 'observation', 'action' => 'read']])->assertCreated();
+        $grant = $this->grant([['recordKind' => 'observation', 'action' => 'read']])->assertCreated()->json('id');
 
-        $this->as($this->patientUser)->getJson('/api/v1/privacy/access-grants')
-            ->assertOk()
-            ->assertJsonPath('meta.total', 1)
-            ->assertJsonPath('data.0.status', 'active');
+        $this->getJson('/api/v1/privacy/access-grants')->assertOk()->assertJsonPath('meta.total', 1);
+        $this->postJson("/api/v1/consents/{$grant}/revoke")->assertOk();
+        $this->getJson('/api/v1/privacy/access-grants')->assertOk()->assertJsonPath('meta.total', 0);
     }
 
     public function test_a_patient_reads_one_grant(): void
@@ -67,9 +67,9 @@ final class AccountPrivacyTest extends TestCase
         $grant = $this->grant([['recordKind' => 'observation', 'action' => 'read']])->assertCreated();
 
         $other = User::factory()->create();
-        $otherPatient = $this->as($other)->postJson('/api/v1/patients', [
+        $this->as($other)->postJson('/api/v1/patients', [
             'displayName' => 'Other Patient', 'birthDate' => '1988-01-01', 'administrativeGender' => 'male',
-        ])->assertCreated()->json('id');
+        ])->assertCreated();
 
         // The rival has a profile of their own, so the grant is simply not there for them.
         $this->as($other)->getJson('/api/v1/privacy/access-grants')
@@ -79,18 +79,19 @@ final class AccountPrivacyTest extends TestCase
             ->assertNotFound();
     }
 
-    public function test_a_user_without_a_patient_profile_is_refused_the_grants(): void
+    public function test_an_unrelated_account_has_no_access_grants(): void
     {
+        $grant = $this->grant([['recordKind' => 'observation', 'action' => 'read']])->assertCreated()->json('id');
         $stranger = User::factory()->create();
 
-        $this->as($stranger)->getJson('/api/v1/privacy/access-grants')
-            ->assertOk()->assertJsonPath('meta.total', 0);
+        $this->as($stranger)->getJson('/api/v1/privacy/access-grants')->assertOk()->assertJsonPath('meta.total', 0);
+        $this->getJson("/api/v1/privacy/access-grants/{$grant}")->assertNotFound();
     }
 
     public function test_a_signed_out_visitor_is_refused_the_grants(): void
     {
         $this->flushSession();
-        $this->app->make('auth')->forgetGuards();
+        $this->app['auth']->forgetGuards();
 
         $this->getJson('/api/v1/privacy/access-grants')->assertUnauthorized();
     }
@@ -115,12 +116,12 @@ final class AccountPrivacyTest extends TestCase
     public function test_a_person_changes_their_own_preference(): void
     {
         $created = $this->as($this->patientUser)->postJson('/api/v1/privacy/privacy-preferences', [
-            'preferenceKey' => 'marketing', 'enabled' => false,
+            'preferenceKey' => 'ai_assistance', 'enabled' => false,
         ])->assertCreated();
 
         $this->as($this->patientUser)->patchJson('/api/v1/privacy/privacy-preferences/'.$created->json('id'), [
-            'enabled' => true, 'version' => 1,
-        ])->assertOk()->assertJson(['enabled' => true]);
+            'enabled' => true, 'version' => $created->json('version'),
+        ])->assertOk()->assertJson(['enabled' => true, 'version' => $created->json('version') + 1]);
     }
 
     public function test_one_account_cannot_read_or_change_the_preference_of_another(): void
@@ -137,7 +138,7 @@ final class AccountPrivacyTest extends TestCase
         $this->as($other)->getJson('/api/v1/privacy/privacy-preferences/'.$created->json('id'))
             ->assertNotFound();
 
-        $this->as($other)->patchJson('/api/v1/privacy/privacy-preferences/'.$created->json('id'), ['enabled' => true, 'version' => 1])
+        $this->as($other)->patchJson('/api/v1/privacy/privacy-preferences/'.$created->json('id'), ['enabled' => true, 'version' => $created->json('version')])
             ->assertNotFound();
     }
 
@@ -147,19 +148,15 @@ final class AccountPrivacyTest extends TestCase
 
         $this->as($this->patientUser)->postJson('/api/v1/privacy/privacy-preferences', [
             'userId' => $other->id, 'preferenceKey' => 'analytics', 'enabled' => true,
-        ])->assertCreated();
-
-        $this->as($other)->getJson('/api/v1/privacy/privacy-preferences')
-            ->assertOk()->assertJsonPath('meta.total', 0);
-        $this->as($this->patientUser)->getJson('/api/v1/privacy/privacy-preferences')
-            ->assertOk()->assertJsonPath('meta.total', 1);
+        ])->assertUnprocessable()->assertJsonValidationErrors('userId');
+        $this->assertDatabaseMissing('privacy_preferences', ['user_id' => $other->id]);
     }
 
     public function test_an_unknown_preference_key_is_refused(): void
     {
         $this->as($this->patientUser)->postJson('/api/v1/privacy/privacy-preferences', [
-            'preferenceKey' => 'not_a_real_preference',
-        ])->assertStatus(422);
+            'preferenceKey' => 'not_a_real_preference', 'enabled' => true,
+        ])->assertUnprocessable()->assertJsonValidationErrors('preferenceKey');
     }
 
     public function test_a_stale_preference_change_is_refused(): void
@@ -227,7 +224,7 @@ final class AccountPrivacyTest extends TestCase
 
         $this->as($this->patientUser)->postJson('/api/v1/privacy/data-subject-requests', [
             'patientId' => $otherPatient, 'requestType' => 'access',
-        ])->assertStatus(422)->assertJsonValidationErrors('patientId');
+        ])->assertUnprocessable()->assertJsonValidationErrors('patientId');
     }
 
     public function test_a_request_for_another_account_is_refused(): void
@@ -236,12 +233,8 @@ final class AccountPrivacyTest extends TestCase
 
         $this->as($this->patientUser)->postJson('/api/v1/privacy/data-subject-requests', [
             'userId' => $other->id, 'requestType' => 'access',
-        ])->assertCreated();
-
-        $this->as($other)->getJson('/api/v1/privacy/data-subject-requests')
-            ->assertOk()->assertJsonPath('meta.total', 0);
-        $this->as($this->patientUser)->getJson('/api/v1/privacy/data-subject-requests')
-            ->assertOk()->assertJsonPath('meta.total', 1);
+        ])->assertUnprocessable()->assertJsonValidationErrors('userId');
+        $this->assertDatabaseMissing('data_subject_requests', ['user_id' => $other->id]);
     }
 
     public function test_an_unknown_request_type_is_refused(): void
@@ -268,45 +261,27 @@ final class AccountPrivacyTest extends TestCase
     /* Data retention */
     /* ------------------------------------------------------------------ */
 
-    public function test_a_person_reads_the_retention_rules(): void
+    public function test_a_retention_manager_reads_the_rules(): void
     {
-        $rule = RetentionRule::query()->create([
-            'record_kind' => 'observation',
-            'jurisdiction' => 'BD',
-            'policy_version' => 'v1',
-            'retention_days' => 3650,
-            'action' => 'archive',
-            'legal_basis' => 'statutory',
-        ]);
-
-        $this->as($this->patientUser)->getJson('/api/v1/privacy/data-retention')->assertForbidden();
+        $rule = $this->retentionRule();
 
         $this->as($this->admin)->getJson('/api/v1/privacy/data-retention')
-            ->assertOk()
-            ->assertJsonPath('meta.total', 1)
+            ->assertOk()->assertJsonPath('meta.total', 1)
             ->assertJsonPath('data.0.recordKind', 'observation')
-            ->assertJsonPath('data.0.retentionDays', 3650);
+            ->assertJsonPath('data.0.retentionDays', 3650)
+            ->assertJsonPath('data.0.status', 'draft');
 
-        $this->as($this->admin)->getJson('/api/v1/privacy/data-retention/'.$rule->id)
+        $this->getJson('/api/v1/privacy/data-retention/'.$rule->id)
             ->assertOk()->assertJsonPath('recordKind', 'observation');
     }
 
-    public function test_an_admin_reads_retention_rule_metadata(): void
+    public function test_a_patient_cannot_read_staff_retention_rules_or_hold_details(): void
     {
-        $rule = RetentionRule::query()->create([
-            'record_kind' => 'observation',
-            'jurisdiction' => 'BD',
-            'policy_version' => 'v1',
-            'retention_days' => 3650,
-            'action' => 'archive',
-            'legal_basis' => 'statutory',
-        ]);
+        $rule = $this->retentionRule();
+        LegalHold::query()->create(['scope_id' => $rule->id, 'reason' => 'Synthetic hold', 'placed_at' => now()]);
 
-        $this->as($this->admin)->getJson('/api/v1/privacy/data-retention/'.$rule->id)
-            ->assertOk()
-            ->assertJsonPath('status', 'draft')
-            ->assertJsonPath('version', 1)
-            ->assertJsonPath('policyVersion', 'v1');
+        $this->as($this->patientUser)->getJson('/api/v1/privacy/data-retention')->assertForbidden();
+        $this->getJson('/api/v1/privacy/data-retention/'.$rule->id)->assertForbidden();
     }
 
     public function test_an_unknown_retention_rule_is_not_found(): void
@@ -315,20 +290,31 @@ final class AccountPrivacyTest extends TestCase
             ->assertNotFound();
     }
 
-    /* ------------------------------------------------------------------ */
-    /* The registry defines no other operation */
-    /* ------------------------------------------------------------------ */
-
-    public function test_the_registry_defines_no_other_privacy_operation(): void
+    public function test_privacy_writes_enforce_the_supported_methods_and_actor(): void
     {
-        $this->as($this->patientUser)->patchJson('/api/v1/privacy/access-grants/00000000-0000-4000-8000-000000000000', [])->assertStatus(405);
-        $this->deleteJson('/api/v1/privacy/data-retention/00000000-0000-4000-8000-000000000000')->assertStatus(405);
+        $this->as($this->patientUser)->postJson('/api/v1/privacy/access-grants', [])->assertForbidden();
+        $this->patchJson('/api/v1/privacy/access-grants/00000000-0000-4000-8000-000000000000', [])->assertMethodNotAllowed();
 
-        $request = $this->as($this->patientUser)->postJson('/api/v1/privacy/data-subject-requests', [
+        $rule = $this->retentionRule();
+        $this->postJson('/api/v1/privacy/data-retention/'.$rule->id.'/review', ['decision' => 'activate', 'version' => 1])
+            ->assertForbidden();
+
+        $request = $this->postJson('/api/v1/privacy/data-subject-requests', [
             'requestType' => 'access',
         ])->assertCreated();
+        $this->patchJson('/api/v1/privacy/data-subject-requests/'.$request->json('id'), [])->assertMethodNotAllowed();
+    }
 
-        $this->patchJson('/api/v1/privacy/data-subject-requests/'.$request->json('id'), [])->assertStatus(405);
+    private function retentionRule(): RetentionRule
+    {
+        return RetentionRule::query()->create([
+            'record_kind' => 'observation',
+            'jurisdiction' => 'BD',
+            'policy_version' => 'test-v1',
+            'retention_days' => 3650,
+            'action' => 'delete',
+            'legal_basis' => 'Synthetic example.',
+        ]);
     }
 
     public function test_the_consent_module_still_serves_its_own_routes(): void

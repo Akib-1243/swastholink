@@ -47,7 +47,7 @@ abstract class CareRecordController
             'patientId' => ['sometimes', 'nullable', 'uuid'],
             'episodeId' => ['prohibited'],
             'prescriptionId' => ['prohibited'],
-            ...array_fill_keys($this->records->linkNames($model), ['sometimes', 'nullable', 'uuid']),
+            ...$this->records->linkRules($model),
             'status' => $status === null ? ['prohibited'] : ['sometimes', 'nullable', Rule::enum($status)],
         ]);
         $page = $this->records->paginate($user, $filters, Page::size($request));

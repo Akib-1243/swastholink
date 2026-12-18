@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Intelligence\KnowledgeAccess\Controllers;
 
+use App\Modules\Intelligence\Assistance\Services\FictionalExamples;
 use App\Modules\Intelligence\KnowledgeAccess\Enums\KnowledgeSourceStatus;
 use App\Modules\Intelligence\KnowledgeAccess\Models\KnowledgeSource;
 use App\Modules\Intelligence\KnowledgeAccess\Policies\KnowledgeSourcePolicy;
@@ -18,9 +19,8 @@ use Illuminate\Http\Request;
 /**
  * The documents the assistant may rely on.
  *
- * Only the owner-approved state changes are served here (SL-API-1020 and
- * SL-API-1021). The list, read and create surfaces are still under contract
- * review, so they keep the routes they already have.
+ * List, read and create keep the local synthetic contract. Approval and retirement
+ * use the separately approved source state-change contract (SL-API-1020 and SL-API-1021).
  */
 final class KnowledgeSourceController
 {
@@ -29,6 +29,21 @@ final class KnowledgeSourceController
         private KnowledgeSourcePolicy $policy,
         private AuditService $audit,
     ) {}
+
+    public function index(Request $request, FictionalExamples $examples): JsonResponse
+    {
+        return $examples->index($request, 'knowledge');
+    }
+
+    public function show(Request $request, FictionalExamples $examples): JsonResponse
+    {
+        return $examples->show($request, 'knowledge');
+    }
+
+    public function store(Request $request, FictionalExamples $examples): JsonResponse
+    {
+        return $examples->create($request, 'knowledge');
+    }
 
     /** The assistant may now rely on this source. */
     public function approve(ChangeStatusRequest $request, string $id): JsonResponse

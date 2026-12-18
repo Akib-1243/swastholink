@@ -144,6 +144,10 @@ Owned table definitions: inpatient_stays (SL-DB-092)
 | SL-API-876   | `POST /api/v1/healthcare-operations/inpatient-management/{id}/discharge` | Discharge: inpatient stay        |
 | SL-API-877   | `POST /api/v1/healthcare-operations/inpatient-management/{id}/cancel`    | Cancel: inpatient stay           |
 
+Module contract for SL-API-876: the body carries `version` and an optional `dischargeType`, one of `home`, `hospital`, `transfer`, `self`, `cancelled`. The database rule `inpatient_stays_discharge_state_check` requires a discharged stay to record when the patient left, so a discharge always sets `dischargedAt`.
+
+Module contract for SL-API-877: the body carries `version`. A cancelled stay records only how it ended, because the patient never left, so `dischargedAt` stays empty.
+
 Review gate: confirm field-level DTO, object scope, allowed lifecycle transitions and failure recovery for every operation. No generic CRUD assumption.
 
 ## AdmissionManagement
@@ -160,6 +164,8 @@ Owned table definitions: admission_requests (SL-DB-093)
 | SL-API-879   | `POST /api/v1/healthcare-operations/admission-management/{id}/decline` | Decline: admission request       |
 | SL-API-880   | `POST /api/v1/healthcare-operations/admission-management/{id}/admit`   | Admit: admission request         |
 | SL-API-881   | `POST /api/v1/healthcare-operations/admission-management/{id}/cancel`  | Cancel: admission request        |
+
+Module contract for SL-API-880: the body carries `version` and `stayId`. The stay named must belong to the same patient and the same workspace as the request, otherwise the admission is refused with 409. The database rule `admission_requests_admitted_check` requires an admitted request to name its stay, so the stay is the record of the admission.
 
 Review gate: confirm field-level DTO, object scope, allowed lifecycle transitions and failure recovery for every operation. No generic CRUD assumption.
 

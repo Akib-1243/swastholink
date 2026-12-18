@@ -35,6 +35,7 @@ export async function getMonitoringPlans(params: {
       patientId,
       page: params.page,
       perPage: MONITORING_PLANS_PER_PAGE,
+      metricType: params.metricType,
     })
     return { status: "ok", result }
   } catch {

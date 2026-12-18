@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Modules\Intelligence\Assistance\Controllers;
+namespace App\Modules\Intelligence\AssistedTasks\Controllers;
 
 use App\Modules\Intelligence\Assistance\Services\DocumentExtractionService;
 use App\Modules\Intelligence\Assistance\Services\FictionalExamples;

@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Modules\HealthcareNetwork\PatientRelationships\Controllers\PatientRelationshipController;
 use App\Modules\PersonalHealth\FamilyHealth\Controllers\FamilyMemberController;
-use App\Modules\PersonalHealth\FamilyHealth\Controllers\PatientRelationshipController;
 use App\Modules\PersonalHealth\HealthGraph\Controllers\HealthGraphController;
 use App\Modules\PersonalHealth\HealthMonitoring\Controllers\HealthMonitoringController;
 use App\Modules\PersonalHealth\HealthMonitoring\Controllers\HealthMonitoringPlanController;

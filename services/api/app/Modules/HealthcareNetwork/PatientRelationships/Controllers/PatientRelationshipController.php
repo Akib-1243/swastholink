@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\Modules\PersonalHealth\FamilyHealth\Controllers;
+namespace App\Modules\HealthcareNetwork\PatientRelationships\Controllers;
 
-use App\Modules\Platform\Audit\Services\AuditService;
 use App\Modules\PersonalHealth\FamilyHealth\Models\FamilyMember;
 use App\Modules\PersonalHealth\FamilyHealth\Models\PatientDelegate;
 use App\Modules\PersonalHealth\FamilyHealth\Requests\StorePatientDelegateRequest;
 use App\Modules\PersonalHealth\FamilyHealth\Resources\PatientDelegateResource;
 use App\Modules\PersonalHealth\FamilyHealth\Services\FamilyMemberService;
+use App\Modules\Platform\Audit\Services\AuditService;
 use App\Shared\Http\Page;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;

@@ -11,6 +11,7 @@ use App\Modules\Clinical\ClinicalDecisionSupport\Queries\ClinicalDecisionReviewQ
 use App\Modules\Clinical\ClinicalDecisionSupport\Requests\AcceptClinicalDecisionReviewRequest;
 use App\Modules\Clinical\ClinicalDecisionSupport\Requests\RejectClinicalDecisionReviewRequest;
 use App\Modules\Clinical\ClinicalDecisionSupport\Resources\ClinicalDecisionReviewResource;
+use App\Modules\Intelligence\Assistance\Services\FictionalExamples;
 use App\Modules\Platform\Audit\Enums\AuditAction;
 use App\Modules\Platform\Audit\Services\AuditService;
 use App\Modules\Platform\Identity\Models\User;
@@ -19,7 +20,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * Owner-approved state changes for clinical decision reviews (SL-API-857, SL-API-858).
+ * Clinical decision reviews: the existing synthetic reads plus the owner-approved
+ * state changes (SL-API-857, SL-API-858).
  */
 final class ClinicalDecisionReviewController
 {
@@ -27,7 +29,20 @@ final class ClinicalDecisionReviewController
         private ClinicalDecisionReviewQuery $reviews,
         private ClinicalDecisionReviewPolicy $policy,
         private AuditService $audit,
+        private FictionalExamples $examples,
     ) {}
+
+    /** The list read keeps the local synthetic contract. */
+    public function index(Request $request): JsonResponse
+    {
+        return $this->examples->index($request, 'clinical_intelligence');
+    }
+
+    /** The single read keeps the local synthetic contract. */
+    public function show(Request $request): JsonResponse
+    {
+        return $this->examples->show($request, 'clinical_intelligence');
+    }
 
     public function accept(AcceptClinicalDecisionReviewRequest $request, string $id): JsonResponse
     {

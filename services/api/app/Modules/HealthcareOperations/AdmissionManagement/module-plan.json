@@ -9,6 +9,7 @@
     "Models/AdmissionRequest.php",
     "Policies/AdmissionRequestPolicy.php",
     "Queries/AdmissionRequestQuery.php",
+    "Requests/AdmitAdmissionRequest.php",
     "Requests/StoreAdmissionRequestRequest.php",
     "Resources/AdmissionRequestResource.php"
   ],

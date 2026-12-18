@@ -194,10 +194,15 @@ final class HealthcareOperationsTransitionsTest extends TestCase
             ->assertJsonPath('status', 'approved');
 
         $request->refresh();
+        $stay = $this->stay();
         $this->as($this->owner)
-            ->postJson("/api/v1/healthcare-operations/admission-management/{$request->id}/admit", ['version' => $request->version])
+            ->postJson("/api/v1/healthcare-operations/admission-management/{$request->id}/admit", [
+                'version' => $request->version,
+                'stayId' => $stay->id,
+            ])
             ->assertOk()
-            ->assertJsonPath('status', 'admitted');
+            ->assertJsonPath('status', 'admitted')
+            ->assertJsonPath('stayId', $stay->id);
     }
 
     public function test_an_admission_request_is_declined(): void
@@ -262,7 +267,11 @@ final class HealthcareOperationsTransitionsTest extends TestCase
     public function test_an_approved_discharge_summary_is_not_changed_again(): void
     {
         $summary = $this->dischargeSummary();
-        $summary->step($summary->version, DischargeSummaryStatus::Approved);
+        // An approved summary records who approved it and when.
+        $summary->step($summary->version, DischargeSummaryStatus::Approved, fn (): array => [
+            'approved_by' => $this->owner->id,
+            'approved_at' => now(),
+        ]);
 
         $this->as($this->owner)
             ->patchJson("/api/v1/healthcare-operations/discharge-management/{$summary->id}", ['version' => $summary->refresh()->version, 'summary' => 'A later change.'])
@@ -502,7 +511,10 @@ final class HealthcareOperationsTransitionsTest extends TestCase
     public function test_a_critical_care_stay_may_not_end_twice(): void
     {
         $stay = $this->criticalCareStay();
-        $stay->step($stay->version, CriticalCareStayStatus::Ended);
+        // An ended critical care stay records when the patient left.
+        $stay->step($stay->version, CriticalCareStayStatus::Ended, fn (): array => [
+            'ended_at' => now(),
+        ]);
 
         $this->as($this->owner)
             ->postJson("/api/v1/healthcare-operations/critical-care/{$stay->id}/end", ['version' => $stay->refresh()->version])
@@ -729,7 +741,11 @@ final class HealthcareOperationsTransitionsTest extends TestCase
     private function dischargedStay(): InpatientStay
     {
         $stay = $this->stay();
-        $stay->step($stay->version, InpatientStayStatus::Discharged);
+        // A discharged stay records when and how the patient left.
+        $stay->step($stay->version, InpatientStayStatus::Discharged, fn (): array => [
+            'discharged_at' => now(),
+            'discharge_type' => 'home',
+        ]);
 
         return $stay->refresh();
     }
@@ -1022,6 +1038,8 @@ final class HealthcareOperationsTransitionsTest extends TestCase
             'id' => $this->facility,
             'healthcare_organization_id' => $healthcareOrganization,
             'name' => 'Green Clinic',
+            // The slug is required by the schema, which SQLite does not enforce.
+            'slug' => trim(Str::slug('Green Clinic').'-'.Str::lower(Str::random(8)), '-'),
             'status' => 'active',
             'created_at' => now(),
             'updated_at' => now(),
@@ -1042,6 +1060,8 @@ final class HealthcareOperationsTransitionsTest extends TestCase
             'user_id' => $this->owner->id,
             'profession_code' => 'nurse',
             'public_name' => 'Olive Owner',
+            // The slug is required by the schema, which SQLite does not enforce.
+            'slug' => trim(Str::slug('Olive Owner').'-'.Str::lower(Str::random(8)), '-'),
             'publication_status' => 'published',
             'created_at' => now(),
             'updated_at' => now(),

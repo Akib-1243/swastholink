@@ -4,8 +4,9 @@ import { afterEach, expect, it, vi } from "vitest"
 import { MessageThreadDetail, MessageThreadList } from "@/features/messaging"
 
 const api = vi.hoisted(() => ({
-  listThreads: vi.fn(),
-  getThread: vi.fn(),
+  list: vi.fn(),
+  getById: vi.fn(),
+  listMessages: vi.fn(),
 }))
 vi.mock("server-only", () => ({}))
 vi.mock("next/navigation", () => ({
@@ -15,8 +16,9 @@ vi.mock("@/lib/api/server", () => ({
   createServerApiClient: async () => ({
     sharedServices: {
       messaging: {
-        listThreads: api.listThreads,
-        getThread: api.getThread,
+        list: api.list,
+        getById: api.getById,
+        listMessages: api.listMessages,
       },
     },
   }),
@@ -35,6 +37,7 @@ function thread(overrides: Record<string, unknown> = {}) {
     workspaceId: null,
     subject: "Question about my results",
     status: "open",
+    participants: [{ id: "doctor", name: "Dr. Dot Doctor" }],
     lastMessageAt: "2026-01-10T08:00:00Z",
     createdAt: "2026-01-09T08:00:00Z",
     ...overrides,
@@ -66,17 +69,17 @@ const show = async (element: React.ReactElement) =>
   )
 
 it("lists the conversations the account takes part in", async () => {
-  api.listThreads.mockResolvedValue(page([thread()]))
+  api.list.mockResolvedValue(page([thread()]))
 
   await show(await MessageThreadList({ page: 1 }))
 
-  expect(api.listThreads).toHaveBeenCalledWith({ page: 1, perPage: 20 })
+  expect(api.list).toHaveBeenCalledWith({ page: 1, perPage: 20 })
   expect(screen.getByText("Question about my results")).toBeTruthy()
   expect(screen.getByText("Open")).toBeTruthy()
 })
 
 it("says there are no messages yet", async () => {
-  api.listThreads.mockResolvedValue(page([]))
+  api.list.mockResolvedValue(page([]))
 
   await show(await MessageThreadList({ page: 1 }))
 
@@ -84,7 +87,7 @@ it("says there are no messages yet", async () => {
 })
 
 it("offers a way back to the first page when a later page is empty", async () => {
-  api.listThreads.mockResolvedValue(page([]))
+  api.list.mockResolvedValue(page([]))
 
   await show(await MessageThreadList({ page: 3 }))
 
@@ -92,7 +95,7 @@ it("offers a way back to the first page when a later page is empty", async () =>
 })
 
 it("reports a failed load", async () => {
-  api.listThreads.mockRejectedValue(new Error("unavailable"))
+  api.list.mockRejectedValue(new Error("unavailable"))
 
   await show(await MessageThreadList({ page: 1 }))
 
@@ -101,30 +104,20 @@ it("reports a failed load", async () => {
 })
 
 it("reads one conversation with the messages sent", async () => {
-  api.getThread.mockResolvedValue({
-    thread: thread(),
-    participants: [{ id: "doctor", name: "Dr. Dot Doctor" }],
-    messages: [message()],
-    unreadCount: 0,
-    meta: { page: 1, perPage: 20, total: 1 },
-  })
+  api.getById.mockResolvedValue(thread())
+  api.listMessages.mockResolvedValue(page([message()]))
 
   await show(await MessageThreadDetail({ id: "thread-1" }))
 
-  expect(api.getThread).toHaveBeenCalledWith("thread-1")
+  expect(api.getById).toHaveBeenCalledWith("thread-1")
   expect(screen.getByText("Question about my results")).toBeTruthy()
   expect(screen.getByText("With Dr. Dot Doctor")).toBeTruthy()
   expect(screen.getByText("When will my results be ready?")).toBeTruthy()
 })
 
 it("says a conversation has no messages yet", async () => {
-  api.getThread.mockResolvedValue({
-    thread: thread(),
-    participants: [],
-    messages: [],
-    unreadCount: 0,
-    meta: { page: 1, perPage: 20, total: 0 },
-  })
+  api.getById.mockResolvedValue(thread({ participants: [] }))
+  api.listMessages.mockResolvedValue(page([]))
 
   await show(await MessageThreadDetail({ id: "thread-1" }))
 
@@ -135,7 +128,7 @@ it("says a conversation has no messages yet", async () => {
 })
 
 it("reports a failed load of one conversation", async () => {
-  api.getThread.mockRejectedValue(new Error("unavailable"))
+  api.getById.mockRejectedValue(new Error("unavailable"))
 
   await show(await MessageThreadDetail({ id: "thread-1" }))
 
