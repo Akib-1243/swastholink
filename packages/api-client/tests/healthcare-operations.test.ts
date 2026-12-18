@@ -85,10 +85,12 @@ describe("healthcare operations endpoints", () => {
 
   it("approves, declines, admits and cancels an admission request", async () => {
     const seen: string[] = []
+    const bodies: unknown[] = []
     const client = createClient({
       baseUrl: "https://example.test",
-      fetcher: async (url) => {
+      fetcher: async (url, init) => {
         seen.push(String(url))
+        bodies.push(JSON.parse(String(init?.body)))
 
         return Response.json({ id: ADMISSION_ID, version: 2, status: "approved" })
       },
@@ -96,7 +98,7 @@ describe("healthcare operations endpoints", () => {
 
     await client.healthcareOperations.admissionRequests.approve(ADMISSION_ID, 1)
     await client.healthcareOperations.admissionRequests.decline(ADMISSION_ID, 1)
-    await client.healthcareOperations.admissionRequests.admit(ADMISSION_ID, 2)
+    await client.healthcareOperations.admissionRequests.admit(ADMISSION_ID, 2, STAY_ID)
     await client.healthcareOperations.admissionRequests.cancel(ADMISSION_ID, 1)
 
     expect(seen).toEqual([
@@ -105,6 +107,9 @@ describe("healthcare operations endpoints", () => {
       `https://example.test/api/v1/healthcare-operations/admission-management/${ADMISSION_ID}/admit`,
       `https://example.test/api/v1/healthcare-operations/admission-management/${ADMISSION_ID}/cancel`,
     ])
+
+    // The admission names the stay the patient is admitted into.
+    expect(bodies[2]).toEqual({ version: 2, stayId: STAY_ID })
   })
 
   it("corrects and approves a discharge summary", async () => {

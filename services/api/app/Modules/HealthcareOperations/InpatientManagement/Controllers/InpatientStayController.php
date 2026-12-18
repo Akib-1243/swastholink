@@ -62,8 +62,9 @@ final class InpatientStayController
         $stay = $this->find($request, $id);
         abort_unless($this->policy->discharge($this->user($request), $stay), 403, 'You may not cancel this stay.');
 
+        // The patient never left, so there is no discharge time; only the way
+        // the stay ended is recorded.
         $stay->step($request->integer('version'), InpatientStayStatus::Cancelled, fn (): array => [
-            'discharged_at' => now(),
             'discharge_type' => 'cancelled',
         ]);
         $this->audit->record($request, 'inpatient_stay.cancel', 'inpatient_stay', $stay->id, workspaceId: $stay->workspace_id);
