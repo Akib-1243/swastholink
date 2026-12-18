@@ -31,7 +31,24 @@ Fresh verification on the reconciled tree:
 
 The registry recount on this tree gives 1,058 active operations, 716 served and 342 unserved, with 120 of 213 modules fully served.
 
-Two failures remain and are unrelated to this reconciliation. `apps/account/tests/components/privacy-page.test.tsx` has 4 failures; the Account app is byte-identical to `origin/develop` with no local Account modification. `apps/admin/tests/ai-governance.test.tsx` fails at import time because `server-only` is reached through the upstream governance barrel; the relevant Admin governance files match `origin/develop`.
+The two remaining workspace failures are fixed, and the whole workspace suite is green. The Account privacy page test was written against an older privacy contract family. The server serves `RetentionRule` with `recordKind`, `jurisdiction`, `policyVersion` and `legalBasis`, and it serves no `counts` object on an access grant, only `meta.total`. A preference is changed with `enabled` and `version`, and a data-subject request is raised with `requestType`, `patientId` and `details`. The test now asserts the contract the server actually serves, so the assertions still hold against the privacy and access rules rather than bypassing them. The Base UI tab control activates on `mouseDown`, so the test presses the tab before clicking it.
+
+The Admin governance test failed at import because the governance barrel exports the server-only catalog list alongside the client governance component. The test now mocks `server-only`, the pattern the Portal and Provider suites already use.
+
+| Check | Environment | Result |
+| ----- | ----------- | ------ |
+| Native integration | root pnpm workspace | 31 passed, 0 failed |
+| Permissions, contracts, auth, ui | root pnpm workspace | 2, 7, 8 and 5 tests passed |
+| API client | root pnpm workspace | 43 tests passed |
+| Web | `apps/web` | 15 tests passed |
+| Account | `apps/account` | 23 tests passed |
+| Provider | `apps/provider` | 31 tests passed |
+| Admin | `apps/admin` | 32 passed, 35 todo, 0 failed |
+| Portal | `apps/portal` | 218 passed, 1 todo, 0 failed |
+| Workspace test | root pnpm workspace | exit code 0 |
+| Workspace lint and typecheck | root pnpm workspace | 10 of 10 tasks each |
+
+The Account and Admin suites carry pre-existing `todo` placeholders for workflows that are not implemented. They are placeholders, not failures.
 
 This evidence is local. It does not establish hosted browser behaviour, PostgreSQL parity, deployment, rollback rehearsal or independent security review. Family invitation accept and decline remain pending owner policy approval, and the family member as caregiver question stays open.
 

@@ -35,9 +35,13 @@ They are planned, not built. Remove one, or add another, when the contract of it
 
 Hosted browser journeys, synthetic browser persistence, PostgreSQL parity, independent security review, deployed AI qualification and release rehearsal remain open. See [implementation status](IMPLEMENTATION_STATUS.md).
 
-## Upstream baseline failures outside this reconciliation
+## Upstream baseline failures now fixed
 
-Two known failures are not caused by the Phase 0 reconciliation and were not fixed in it. `apps/account/tests/components/privacy-page.test.tsx` fails 4 assertions against the upstream privacy page, and the Account app is byte-identical to `origin/develop`. `apps/admin/tests/ai-governance.test.tsx` fails at import because `server-only` is reached through the upstream governance barrel, and the relevant Admin governance files match `origin/develop`. Both need an owner decision: fix upstream behaviour here, or track them separately.
+The two upstream baseline failures are fixed and the workspace suite is green. The Account privacy page test asserted an older privacy contract family that the server never served: `counts` on an access grant, `expectedVersion` on a preference change, `note` on a data-subject request, and the older retention shape. The server serves `meta.total`, `version`, `details`, and `RetentionRule` with `recordKind` and `jurisdiction`. The test now asserts the contract the server actually serves. The Admin governance test failed at import because the governance barrel exports a server-only catalog list next to the client governance component; the test now mocks `server-only`, the pattern the Portal and Provider suites already use.
+
+Neither change relaxes a privacy or access check. The Laravel side is unchanged: a patient still reads only their own access grants, preferences and requests, and a patient is still refused the staff retention rules.
+
+The Admin and Account suites carry pre-existing `todo` placeholders for workflows that are not implemented yet. They are placeholders rather than failures, and they are not counted as coverage.
 
 ## Registry coverage
 
