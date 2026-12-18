@@ -52,6 +52,46 @@ The Account and Admin suites carry pre-existing `todo` placeholders for workflow
 
 This evidence is local. It does not establish hosted browser behaviour, PostgreSQL parity, deployment, rollback rehearsal or independent security review. Family invitation accept and decline remain pending owner policy approval, and the family member as caregiver question stays open.
 
+## PostgreSQL parity, 19 December 2026
+
+CI run `50227470895` reported the Laravel job failing with 41 failures against PostgreSQL 16 while the same commit passed locally on SQLite. The failures were reproduced and fixed against a disposable `postgres:16-alpine` container matching the CI service image, user, database and `DB_SSLMODE=disable`.
+
+Seven distinct constraint violations sat behind those 41 failures. SQLite does not enforce check constraints and allows a null in a column PostgreSQL declares `NOT NULL`, so none of them could appear in the local run.
+
+Five were fixture defects. A test that wrote a row directly, rather than through the controller, left out a column the controller always writes, and the direct write then broke the rule the controller upholds.
+
+- `knowledge_sources_review_check` needs a reviewer before a source is approved; the fixture wrote the approved row without `reviewed_by` and `reviewed_at`.
+- `governance_policies_approval_check` and `ai_workflow_definitions_approval_check` need the approver; the fixtures wrote the approved row without `approved_by`.
+- `healthcare_facilities` and `professionals` declare `slug` as `NOT NULL`; the direct inserts left it empty.
+- `reservations_quantity_check` requires a used reservation to name the booking that took the place. The fixture held a reservation with no booking, so using it broke the rule. The fixture now creates the booking and links it.
+
+Two were production defects, where a served endpoint always failed on PostgreSQL and never on SQLite.
+
+- `inpatient_stays_discharge_type_check` allowed `recovered`, `referred`, `against_advice`, `absconded`, `died` and `other`, while the discharge endpoint accepts and writes `home`, `hospital`, `transfer`, `self` and `cancelled`. Every discharge and every cancellation was refused by the database. Migration `2026_12_19_000006` replaces the constraint with the vocabulary the application writes, keeping the earlier values accepted so no stored row becomes invalid. This follows the pattern the HealthcareAccess migration already used when it replaced its own narrower checks.
+- `admission_requests_admitted_check` requires an admitted request to name its stay, and the admit transition never set one, so the endpoint always failed. The transition now takes the stay in the body as `stayId`, the pattern the bed assignment action already uses. The stay named must belong to the same patient and the same workspace as the request, otherwise the admission is refused with 409, so a request cannot be admitted into somebody else's admission.
+
+One further production defect sat behind the cancellation failure. `inpatient_stays_discharge_state_check` requires a discharged stay to record when the patient left, so a cancelled stay must leave `discharged_at` empty. The cancellation wrote a discharge time for a patient who never left. It now records only how the stay ended.
+
+The API client was brought onto the same contract: `admissionRequests.admit` takes the stay as a third argument and sends `stayId` with the version. The client test asserts the body. The module plan lists the new request class, and the domain document and the API contract table record the module contract for the admit, discharge and cancel operations.
+
+| Check | Environment | Result |
+| ----- | ----------- | ------ |
+| Full Laravel suite | `services/api`, PostgreSQL 16 | 2,158 tests, 11,767 assertions, 39 skipped, 0 failures, exit code 0 |
+| Full Laravel suite | `services/api`, SQLite | 2,158 tests, 11,767 assertions, 39 skipped, 0 failures, exit code 0 |
+| Affected transition classes | `services/api`, PostgreSQL 16 | 133 tests, 790 assertions, 0 failures |
+| Workspace test | root pnpm workspace | exit code 0 |
+| Extension SDK regression | root pnpm workspace, Node test runner | 13 tests passed |
+| Contracts | root pnpm workspace, Vitest 5.1.2 | 7 tests passed |
+| API client | root pnpm workspace, Vitest 5.1.2 | 43 tests passed |
+| Workspace lint and typecheck | root pnpm workspace | exit code 0 each |
+| Build of the five frontend apps | root pnpm workspace | all compiled successfully |
+| Contract, session and R2 checks | `tests/integration` | 7, 24 and 19 checks passed |
+| Route registration | `services/api` | 728 routes registered |
+
+The Frontend CI job also failed, on the extension SDK regression test. The patient client exposes `getPhoto`, `uploadPhoto` and `removePhoto` for the three registered photo operations, and the approved-cases list had not been extended with them, so the assertion on the exported method set failed. The three cases were added; the test now exercises those methods and their path building as well.
+
+This evidence is local and uses a disposable database container. It does not establish hosted PostgreSQL parity against the production database, hosted browser behaviour, deployment, rollback rehearsal or independent security review.
+
 ## Backend baseline fixes
 
 The four existing settings routes now use the `Intelligence/AISettings` controller named by the registry. The governance controller keeps review operations. Both use the existing local administrator rules and the same lock to serialize reviews and settings changes.

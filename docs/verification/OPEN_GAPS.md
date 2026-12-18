@@ -43,6 +43,18 @@ Neither change relaxes a privacy or access check. The Laravel side is unchanged:
 
 The Admin and Account suites carry pre-existing `todo` placeholders for workflows that are not implemented yet. They are placeholders rather than failures, and they are not counted as coverage.
 
+## PostgreSQL-only failures now fixed
+
+CI run `50227470895` failed the Laravel job with 41 failures that the local SQLite run could not show, and failed the Frontend job on the extension SDK regression test. Both were reproduced and fixed against a disposable `postgres:16-alpine` container matching the CI service image.
+
+Seven constraint violations sat behind the 41 failures. Five were fixture defects: a test that wrote a row directly left out a column the controller always writes, and the direct write then broke the rule the controller upholds. Two were production defects, where a served endpoint always failed on PostgreSQL and never on SQLite: the discharge type vocabulary in the database did not match the one the discharge endpoint writes, and the admit transition never recorded the stay that the admission rule requires. A third production defect sat behind the cancellation failure: a cancelled stay recorded a discharge time for a patient who never left.
+
+The Frontend failure was an allowlist drift. The patient client exposes three photo methods for three registered photo operations, and the approved-cases list had not been extended with them.
+
+The full Laravel suite now passes on PostgreSQL 16 and on SQLite with the same 2,158 tests, 11,767 assertions and 39 skips, and the workspace test, lint, typecheck and build all pass. The full evidence is in [implementation status](IMPLEMENTATION_STATUS.md#postgresql-parity-19-december-2026).
+
+What this does not establish: parity against the hosted PostgreSQL database rather than a disposable container, hosted browser behaviour, deployment, rollback rehearsal, and independent security review. The CI result on the pushed branch is the next gate.
+
 ## Registry coverage
 
 342 active operations and 93 modules are not fully served. If full registry parity stays a requirement, this is the remaining build scope. The temporary counting helper `services/api/tools/count-served-operations.php` reports the figure and is a candidate for either promotion to a maintained operational tool or removal.
