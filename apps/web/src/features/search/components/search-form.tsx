@@ -23,8 +23,13 @@ export function SearchForm({
         maxLength={100}
         className={size === "large" ? "h-14 flex-1 bg-card shadow-sm" : "flex-1"}
       />
-      {category ? <input type="hidden" name="category" value={category} /> : null}
-      <Button type="submit" size={size === "large" ? "lg" : "default"} className="rounded-full px-5">
+      <Button
+        type="submit"
+        name={category ? "category" : undefined}
+        value={category}
+        size={size === "large" ? "lg" : "default"}
+        className="rounded-full px-5"
+      >
         Search
       </Button>
     </form>
