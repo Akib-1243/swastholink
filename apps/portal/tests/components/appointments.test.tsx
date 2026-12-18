@@ -40,7 +40,12 @@ function page(data: unknown[], total = data.length) {
   return { data, meta: { page: 1, perPage: 20, total } }
 }
 
-const show = async (props: { page: number; status?: string }) =>
+const show = async (props: {
+  page: number
+  status?: string
+  upcoming?: boolean
+  basePath?: string
+}) =>
   render(
     <QueryClientProvider client={new QueryClient()}>
       {await AppointmentList(props)}
@@ -151,4 +156,63 @@ it("reports a failed load", async () => {
   await show({ page: 1 })
 
   expect(screen.getByRole("alert")).toBeTruthy()
+})
+
+it("asks the API for upcoming appointments only", async () => {
+  api.participations.mockResolvedValue([
+    { id: "patient", kind: "patient", status: "active" },
+  ])
+  api.list.mockResolvedValue(page([appointment()]))
+
+  await show({ page: 1, upcoming: true, basePath: "/appointments/upcoming" })
+
+  expect(api.list).toHaveBeenCalledWith({
+    patientId: "patient",
+    page: 1,
+    perPage: 20,
+    status: undefined,
+    upcoming: true,
+  })
+})
+
+it("says there are no upcoming appointments", async () => {
+  api.participations.mockResolvedValue([
+    { id: "patient", kind: "patient", status: "active" },
+  ])
+  api.list.mockResolvedValue(page([]))
+
+  await show({ page: 1, upcoming: true, basePath: "/appointments/upcoming" })
+
+  expect(screen.getByText("No upcoming appointments")).toBeTruthy()
+})
+
+it("pages through upcoming appointments under their own path", async () => {
+  api.participations.mockResolvedValue([
+    { id: "patient", kind: "patient", status: "active" },
+  ])
+  api.list.mockResolvedValue(
+    page([appointment()], 40)
+  )
+
+  await show({ page: 1, upcoming: true, basePath: "/appointments/upcoming" })
+
+  expect(screen.getByText("Page 1 of 2")).toBeTruthy()
+  expect(
+    screen.getByRole("link", { name: "Go to next page" }).getAttribute("href")
+  ).toBe("/appointments/upcoming?page=2")
+})
+
+it("returns to the upcoming first page when a later upcoming page is empty", async () => {
+  api.participations.mockResolvedValue([
+    { id: "patient", kind: "patient", status: "active" },
+  ])
+  api.list.mockResolvedValue(page([]))
+
+  await show({ page: 4, upcoming: true, basePath: "/appointments/upcoming" })
+
+  expect(
+    screen
+      .getByRole("link", { name: "Return to first page" })
+      .getAttribute("href")
+  ).toBe("/appointments/upcoming")
 })

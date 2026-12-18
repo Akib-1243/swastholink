@@ -34,10 +34,12 @@ export async function AppointmentList({
   page,
   status,
   upcoming,
+  basePath = routes.appointments.index,
 }: {
   readonly page: number
   readonly status?: string
   readonly upcoming?: boolean
+  readonly basePath?: string
 }) {
   const outcome = await getAppointments({ page, status, upcoming })
 
@@ -53,7 +55,7 @@ export async function AppointmentList({
               buttonVariants({ variant: "outline", size: "sm" }),
               "min-h-11 sm:min-h-8"
             )}
-            href={routes.appointments.index}
+            href={basePath}
           >
             Try again
           </Link>
@@ -77,9 +79,30 @@ export async function AppointmentList({
                 buttonVariants({ variant: "outline", size: "sm" }),
                 "min-h-11 sm:min-h-8"
               )}
-              href={routes.appointments.index}
+              href={basePath}
             >
               Return to first page
+            </Link>
+          }
+        />
+      )
+    }
+
+    if (upcoming) {
+      return (
+        <EmptyState
+          icon="calendar"
+          title="No upcoming appointments"
+          description="Visits that are still ahead will appear here, soonest first."
+          action={
+            <Link
+              className={cn(
+                buttonVariants({ variant: "outline", size: "sm" }),
+                "min-h-11 sm:min-h-8"
+              )}
+              href={routes.appointments.book}
+            >
+              Book an appointment
             </Link>
           }
         />
@@ -157,7 +180,7 @@ export async function AppointmentList({
             {meta.page > 1 ? (
               <PaginationItem>
                 <Link
-                  href={`${routes.appointments.index}?page=${meta.page - 1}`}
+                  href={`${basePath}?page=${meta.page - 1}`}
                   aria-label="Go to previous page"
                   className={cn(
                     buttonVariants({ variant: "outline", size: "sm" }),
@@ -179,7 +202,7 @@ export async function AppointmentList({
             {meta.page < totalPages ? (
               <PaginationItem>
                 <Link
-                  href={`${routes.appointments.index}?page=${meta.page + 1}`}
+                  href={`${basePath}?page=${meta.page + 1}`}
                   aria-label="Go to next page"
                   className={cn(
                     buttonVariants({ variant: "outline", size: "sm" }),
