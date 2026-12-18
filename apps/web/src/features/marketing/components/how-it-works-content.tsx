@@ -1,5 +1,6 @@
 import { Container } from "@swastholink/ui/components/container"
 import { accountRegisterUrl } from "@/components/marketing/account-cta"
+import { PageIntro } from "@/components/common/page-intro"
 import { routes } from "@/config/routes"
 import { howItWorksTracks } from "../utils/how-it-works-steps"
 import { AudienceStepList } from "./audience-step-list"
@@ -10,6 +11,7 @@ export function HowItWorksContent() {
   return (
     <>
       <Container size="xl" className="pt-8">
+        <PageIntro title="How SwasthoLink works" description={"Find a provider, book a visit and share your records with consent. Here are the steps for each kind of user."} />
       </Container>
       <MarketingSection id="how-tracks" title="Choose who you are">
         <AudienceStepList tracks={howItWorksTracks} />

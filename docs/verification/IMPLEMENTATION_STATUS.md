@@ -1,5 +1,28 @@
 # Product implementation and release status
 
+## Account frontend connections, 18 December 2026
+
+Six Account pages that had served APIs now call them instead of showing placeholder headings:
+
+- `/invitations` lists the signed-in account's received invitations page by page from `GET /api/v1/memberships/invitations/received`, showing status and timestamps. Acceptance remains on the overview with the emailed `#invitation=<token>` link; no list-based acceptance or decline API is invented.
+- `/preferences` reads and replaces the account's communication choices through `GET`/`POST /api/v1/shared-services/communication`. It shows the server defaults (in-app on, email and SMS off), keeps security messages from being turned off, and shows API errors such as the 422 security refusal. These preferences are distinct from the privacy data choices under `/privacy`.
+- `/access` lists the platform and workspace capability codes returned by `GET /api/v1/authorization/capabilities`; it makes no access decision in the browser.
+- `/security/activity` shows paginated security events from `GET /api/v1/account/security-activity` and paginated sign-in history from `GET /api/v1/auth/login-history`.
+- `/security/devices` lists devices from `GET /api/v1/auth/devices` and removes a non-current device with `DELETE /api/v1/auth/devices/{id}`. A 403 opens the existing password-confirmation step-up; 409 and 404 show the server message, and the current device offers no remove button.
+- `/onboarding/identity` reuses the identity details from `GET /api/v1/identity/me` and links to the existing participation choice.
+
+Ten Account pages remain heading-only because no served page-specific backend API exists: `/connected-apps`, `/mfa`, `/verify-otp`, `/verify-phone`, `/onboarding/provider`, `/welcome`, `/security/authenticator`, `/security/backup-codes`, `/security/mfa` and `/security/recovery`. They were not mocked or connected to guessed endpoints.
+
+Checks run on the local working tree (no backend or package changes, synthetic test fixtures only):
+
+| Check | Command | Result |
+| ----- | ------- | ------ |
+| Account unit/component tests | `pnpm --filter @swastholink/account test` | 13 files, 43 tests passed |
+| Account lint | `pnpm --filter @swastholink/account lint` | passed |
+| Account typecheck | `pnpm --filter @swastholink/account typecheck` | 3 pre-existing errors in `apps/account/src/config/navigation.ts` lines 96, 102, 108 (`keywords` not on `NavigationItem`); no errors in changed files |
+
+Not run in this slice: Laravel tests (no backend changes), contract/API-client tests (no package changes), browser checks (phone width/keyboard), and Next.js production build (blocked by the pre-existing navigation type errors). The Account browser flows, CI, review and hosted checks remain open. Rollback is limited to reverting the changed Account feature/page/test files and the documentation updates; no schema, migration, environment or Git state was changed.
+
 ## Phase 0 baseline reconciliation, 19 December 2026
 
 The local working tree was reconciled against three upstream revisions without any Git write: `db32ee4c` (Phase 0 Laravel baseline), `28bb312d` (Clinical Decision Support) and `585ccc14` (telehealth session management and Portal updates). Every local modification, deletion and untracked file was preserved; upstream functionality the local tree had reverted was restored, and local improvements that still applied were carried forward.

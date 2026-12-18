@@ -1,5 +1,6 @@
 import { Alert, AlertDescription, AlertTitle } from "@swastholink/ui/components/alert"
 import type { ReactNode } from "react"
+import { PageIntro } from "@/components/common/page-intro"
 import type { LegalDocument as LegalDocumentContent } from "../types/content"
 import { RichText } from "./rich-text"
 
@@ -14,6 +15,10 @@ export function LegalDocument({
 }) {
   return (
     <div className="space-y-8">
+      <PageIntro
+        title={document.title}
+        description={document.lastUpdated ? `${document.summary} Last updated ${document.lastUpdated}.` : document.summary}
+      />
       {document.lastUpdated === null ? (
         <Alert>
           <AlertTitle>Draft, pending review</AlertTitle>

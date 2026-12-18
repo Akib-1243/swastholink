@@ -27,7 +27,13 @@ const text = (max: number) =>
 /** Filters of a directory list as they stand in its address. Bad values fall back to defaults. */
 export const directoryQuerySchema = z.object({
   q: text(100),
-  sort: single.transform((value) => (value === "-name" ? "-name" : "name") as "name" | "-name"),
+  sort: single.transform((value) =>
+    value === "-name" || value === "soonest" ? value : ("name" as const)
+  ),
+  view: single.transform((value) => (value === "list" ? "list" : ("grid" as const))),
+  available: single.transform((value) =>
+    value === "today" || value === "week" ? value : undefined
+  ),
   page: single.transform((value) => {
     const page = value && /^\d{1,6}$/.test(value) ? Number(value) : 1
     return page > 0 ? page : 1

@@ -1,10 +1,11 @@
 import "server-only"
-import type { HealthcareOrganizationType } from "@swastholink/contracts"
+import type {
+  DiscoverySort, HealthcareOrganizationType } from "@swastholink/contracts"
 import { createDiscoveryClient } from "@/lib/api/server"
 
 export interface OrganizationQuery {
   readonly q?: string
-  readonly sort?: "name" | "-name"
+  readonly sort?: DiscoverySort
   readonly page?: number
   readonly perPage?: number
   readonly organizationType?: HealthcareOrganizationType

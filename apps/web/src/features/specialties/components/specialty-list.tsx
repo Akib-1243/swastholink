@@ -11,7 +11,7 @@ export function SpecialtyList({ searchParams }: { readonly searchParams: SearchP
       label="specialties"
       load={(query) => getSpecialties({ q: query.q, sort: query.sort, page: query.page, perPage: 24 })}
       itemKey={(item) => item.id}
-      renderItem={(item) => <SpecialtyCard specialty={item} />}
+      renderItem={(item, view) => <SpecialtyCard specialty={item} view={view} />}
     />
   )
 }

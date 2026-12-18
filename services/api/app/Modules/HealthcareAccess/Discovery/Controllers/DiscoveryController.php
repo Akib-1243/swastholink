@@ -30,15 +30,23 @@ final class DiscoveryController
         $query = $this->discovery->professionals()
             ->when($request->text('profession'), fn ($q, $code) => $q->where('profession_code', $code))
             ->when($request->text('specialty'), fn ($q, $slug) => $q->whereHas('specialties', fn ($s) => $s->where('slug', $slug)));
+        $query = $request->text('available') === null ? $query : $this->discovery->availableWithin($query, $request->text('available'));
 
-        return Page::response($request, $request->searchAndSort($query, 'public_name')->paginate(Page::size($request)), PublicProfessionalResource::class);
+        $sorted = $request->text('sort') === 'soonest'
+            ? $request->search($query, 'public_name')->orderByRaw('next_available_at asc nulls last')->orderBy('public_name')->orderBy('professionals.id')
+            : $request->searchAndSort($query, 'public_name');
+
+        return Page::response($request, $sorted->paginate(Page::size($request)), PublicProfessionalResource::class);
     }
 
     public function professional(Request $request, string $profession, string $slug): JsonResponse
     {
         $professional = $this->discovery->professionals()->where('profession_code', $profession)->where('slug', $slug)->firstOrFail();
 
-        return response()->json((new PublicProfessionalResource($professional))->resolve($request));
+        return response()->json([
+            ...(new PublicProfessionalResource($professional))->resolve($request),
+            'availableTimes' => $this->discovery->upcomingFreeTimes($professional->id),
+        ]);
     }
 
     public function organizations(DiscoveryRequest $request): JsonResponse

@@ -13,6 +13,9 @@ use App\Modules\Platform\Verification\Models\VerificationRequest;
 use Database\Seeders\ReferenceDataSeeder;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Tests\Feature\Support\PlatformScenario;
 use Tests\TestCase;
 
@@ -45,7 +48,7 @@ final class HealthcareDiscoveryTest extends TestCase
             ->assertJsonPath('meta.total', 1)->assertJsonPath('data.0.name', 'Dr. Dora')->assertJsonPath('data.0.specialties.0.slug', 'cardiology');
         $this->getJson(self::PATH.'/professionals?specialty=neurology')->assertOk()->assertJsonPath('meta.total', 0);
         $body = $this->getJson(self::PATH."/professionals/physician/{$doctor->slug}")->assertOk()->json();
-        $this->assertSame(['id', 'name', 'professionCode', 'slug', 'specialties'], array_keys($body));
+        $this->assertSame(['id', 'name', 'professionCode', 'slug', 'specialties', 'verified', 'nextAvailableAt', 'availableTimes'], array_keys($body));
         $this->getJson(self::PATH."/professionals/nurse/{$doctor->slug}")->assertNotFound();
 
         $this->getJson(self::PATH.'/organizations?district=dhaka&organizationType=clinic')->assertOk()->assertJsonPath('data.0.slug', 'green');
@@ -75,6 +78,32 @@ final class HealthcareDiscoveryTest extends TestCase
         $this->getJson(self::PATH.'?q=outpatient&category=services')->assertOk()->assertJsonPath('meta.total', 2);
         $this->getJson(self::PATH.'?q=%25')->assertOk()->assertJsonPath('meta.total', 0);
         $this->getJson(self::PATH.'?category=patients')->assertUnprocessable();
+    }
+
+    public function test_a_visitor_sees_only_free_future_times(): void
+    {
+        $doctor = $this->enrollDoctor();
+        $this->approveAll();
+        $this->signOut();
+        $this->travelTo(Carbon::parse('2026-12-20 03:00:00', 'UTC'));
+        $this->getJson(self::PATH.'/professionals?available=week')->assertOk()->assertJsonPath('meta.total', 0);
+        $this->getJson(self::PATH.'/professionals')->assertOk()
+            ->assertJsonPath('data.0.verified', true)->assertJsonPath('data.0.nextAvailableAt', null);
+
+        $this->slot($doctor, '2026-12-19 10:00:00');
+        $this->slot($doctor, '2026-12-20 04:00:00', available: false);
+        $this->slot($doctor, '2026-12-22 05:30:00');
+        $this->slot($doctor, '2026-12-20 08:00:00');
+
+        $this->getJson(self::PATH.'/professionals?available=today&sort=soonest')->assertOk()
+            ->assertJsonPath('meta.total', 1)->assertJsonPath('data.0.nextAvailableAt', '2026-12-20T08:00:00Z');
+        $this->getJson(self::PATH."/professionals/physician/{$doctor->slug}")->assertOk()
+            ->assertJsonPath('availableTimes', ['2026-12-20T08:00:00Z', '2026-12-22T05:30:00Z']);
+
+        DB::table('schedules')->where('starts_at', '2026-12-20 08:00:00')->update(['available' => false]);
+        $this->getJson(self::PATH.'/professionals?available=today')->assertOk()->assertJsonPath('meta.total', 0);
+        $this->getJson(self::PATH.'/professionals?available=week')->assertOk()->assertJsonPath('data.0.nextAvailableAt', '2026-12-22T05:30:00Z');
+        $this->getJson(self::PATH.'/professionals?available=month')->assertUnprocessable();
     }
 
     public function test_lists_sort_and_hide_retired_entries(): void
@@ -124,6 +153,12 @@ final class HealthcareDiscoveryTest extends TestCase
         ])->assertCreated();
 
         return $doctor;
+    }
+
+    private function slot(Professional $doctor, string $startsAt, bool $available = true): void
+    {
+        DB::table('schedules')->insert(['id' => (string) Str::uuid(), 'workspace_id' => $this->workspace, 'professional_id' => $doctor->id,
+            'starts_at' => $startsAt, 'available' => $available, 'created_at' => now(), 'updated_at' => now()]);
     }
 
     private function publishPackage(): string

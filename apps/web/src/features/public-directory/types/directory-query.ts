@@ -1,12 +1,17 @@
 /** Filters of a directory list after the address has been checked. */
 export interface DirectoryQuery {
   readonly q?: string
-  readonly sort: "name" | "-name"
+  /** `soonest` is offered only where a list passes it in its sort options. */
+  readonly sort: "name" | "-name" | "soonest"
   readonly page: number
+  /** Cards in a grid, or one wider row per result. */
+  readonly view: "grid" | "list"
   readonly profession?: string
   readonly organizationType?: string
   readonly specialty?: string
   readonly district?: string
+  /** Professionals with a free time today or within seven days. */
+  readonly available?: "today" | "week"
 }
 
 export type DirectoryFilterName =
@@ -14,8 +19,9 @@ export type DirectoryFilterName =
   | "organizationType"
   | "specialty"
   | "district"
+  | "available"
 
-/** An extra filter a category adds next to the search box and sort. */
+/** An extra filter a category adds to the filter panel. */
 export type DirectoryFilterField =
   | {
       readonly kind: "select"
@@ -30,5 +36,10 @@ export type DirectoryFilterField =
       readonly label: string
       readonly placeholder: string
     }
+
+export interface DirectorySortOption {
+  readonly value: DirectoryQuery["sort"]
+  readonly label: string
+}
 
 export type SearchParams = Readonly<Record<string, string | string[] | undefined>>

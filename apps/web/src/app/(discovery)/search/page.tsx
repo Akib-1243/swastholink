@@ -1,6 +1,6 @@
 import { Container } from "@swastholink/ui/components/container"
 import type { Metadata } from "next"
-import { PageBreadcrumb } from "@/components/common/page-breadcrumb"
+import { PageIntro } from "@/components/common/page-intro"
 import { SearchResults } from "@/features/search"
 import { pageMetadata } from "@/lib/seo/metadata"
 
@@ -17,7 +17,7 @@ export default async function Page({
 }) {
   return (
     <Container size="xl" className="space-y-6 py-8">
-      <PageBreadcrumb items={[{ label: "Search" }]} />
+      <PageIntro title={"Search"} description="Search across professionals, organizations, specialties, services, tests and packages." breadcrumb={[{ label: "Search" }]} />
       <SearchResults searchParams={await searchParams} />
     </Container>
   )

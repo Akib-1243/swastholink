@@ -97,6 +97,7 @@
 - [product/PRODUCT_VISION.md](product/PRODUCT_VISION.md)
 - [product/USER_PERSONAS.md](product/USER_PERSONAS.md)
 - [product/USER_WORKFLOWS.md](product/USER_WORKFLOWS.md)
+- [product/project-mvp.md](product/project-mvp.md) — MVP pages and APIs for the separate swastholink-mvp repository
 - [product/products/ACCESS.md](product/products/ACCESS.md)
 - [product/products/CARE.md](product/products/CARE.md)
 - [product/products/CONNECT.md](product/products/CONNECT.md)

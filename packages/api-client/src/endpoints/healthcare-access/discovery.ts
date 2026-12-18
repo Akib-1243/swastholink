@@ -1,8 +1,10 @@
 import {
   clampPageSize,
   parseDiscoveryResponse,
+  type DiscoveryAvailability,
   type DiscoveryQuery,
   type DiscoveryResponse,
+  type DiscoverySort,
   type HealthcareOrganizationType,
   type OffsetPage,
   type PagePaginationParams,
@@ -10,6 +12,7 @@ import {
   type PublicOrganization,
   type PublicPackage,
   type PublicProfessional,
+  type PublicProfessionalDetail,
   type PublicService,
   type PublicSpecialty,
   type PublicTest,
@@ -18,7 +21,8 @@ import type { Transport, TransportRequestOptions } from "../../transport/fetch"
 
 const BASE_PATH = "/api/v1/discovery"
 
-type ListParams = PagePaginationParams & Pick<DiscoveryQuery, "q" | "sort">
+/** Lists other than professionals accept `soonest` and fall back to name order. */
+type ListParams = PagePaginationParams & Pick<DiscoveryQuery, "q"> & { sort?: DiscoverySort }
 
 /** Public, read-only lists. No sign-in is needed. */
 export function createHealthcareDiscoveryEndpoints(transport: Transport) {
@@ -52,10 +56,11 @@ export function createHealthcareDiscoveryEndpoints(transport: Transport) {
       params: ListParams & {
         profession?: ProfessionCode
         specialty?: string
+        available?: DiscoveryAvailability
       } = {}
     ) => list<PublicProfessional>("professionals", params),
     professional: (profession: string, slug: string) =>
-      entry<PublicProfessional>("professionals", profession, slug),
+      entry<PublicProfessionalDetail>("professionals", profession, slug),
 
     organizations: (
       params: ListParams & {

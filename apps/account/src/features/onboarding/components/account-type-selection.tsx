@@ -24,7 +24,14 @@ export function AccountTypeSelection() {
           <AccountTypeCard key={accountType.href} accountType={accountType} />
         ))}
       </div>
-      <div className="text-center">
+      <div className="flex flex-wrap items-center justify-center gap-2">
+        <ButtonLink
+          href={accountPath(routes.onboarding.identity)}
+          variant="outline"
+          size="sm"
+        >
+          Review your identity
+        </ButtonLink>
         <ButtonLink
           href={accountPath(routes.account.overview)}
           variant="ghost"

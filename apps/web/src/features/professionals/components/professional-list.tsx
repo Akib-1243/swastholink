@@ -2,9 +2,11 @@ import type { ProfessionCode } from "@swastholink/contracts"
 import { notFound } from "next/navigation"
 import { routes, slugRoute } from "@/config/routes"
 import {
+  availabilityOptions,
   DirectoryShell,
   DirectoryTypeFilters,
   isProfession,
+  professionalSortOptions,
   professionOptions,
   type DirectoryFilterField,
   type SearchParams,
@@ -28,6 +30,7 @@ export async function ProfessionalList({
 
   const specialties = await getSpecialtyOptions().catch(() => [])
   const fields: DirectoryFilterField[] = [
+    { kind: "select", name: "available", label: "Availability", anyLabel: "Any time", options: availabilityOptions },
     ...(specialties.length > 0
       ? [{ kind: "select" as const, name: "specialty" as const, label: "Specialty", anyLabel: "All specialties", options: specialties }]
       : []),
@@ -40,6 +43,7 @@ export async function ProfessionalList({
       label="professionals"
       fields={fields}
       fixed={{ profession: fixed }}
+      sorts={professionalSortOptions}
       intro={
         <DirectoryTypeFilters
           label="Professions"
@@ -62,10 +66,11 @@ export async function ProfessionalList({
           perPage: PER_PAGE,
           profession: fixed,
           specialty: query.specialty,
+          available: query.available,
         })
       }
       itemKey={(item) => item.id}
-      renderItem={(item) => <ProfessionalCard professional={item} />}
+      renderItem={(item, view) => <ProfessionalCard professional={item} view={view} />}
     />
   )
 }

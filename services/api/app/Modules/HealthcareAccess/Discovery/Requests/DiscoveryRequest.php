@@ -28,7 +28,8 @@ final class DiscoveryRequest extends FormRequest
     {
         return [
             'q' => ['sometimes', 'nullable', 'string', 'max:100'],
-            'sort' => ['sometimes', 'nullable', 'in:name,-name'],
+            'sort' => ['sometimes', 'nullable', 'in:name,-name,soonest'],
+            'available' => ['sometimes', 'nullable', 'in:today,week'],
             'category' => ['sometimes', 'nullable', Rule::in(HealthcareDiscoveryService::CATEGORIES)],
             'profession' => ['sometimes', 'nullable', Rule::in(Professional::PROFESSIONS)],
             'specialty' => ['sometimes', 'nullable', 'string', 'max:150'],
@@ -60,8 +61,22 @@ final class DiscoveryRequest extends FormRequest
      */
     public function searchAndSort(Builder $query, string $name): Builder
     {
+        return $this->search($query, $name)->orderBy($name, $this->descending() ? 'desc' : 'asc')->orderBy($query->qualifyColumn('id'));
+    }
+
+    /**
+     * Applies the search term only, for a list that sorts in its own way.
+     *
+     * @template TModel of Model
+     *
+     * @param  Builder<TModel>  $query
+     * @param  literal-string  $name
+     * @return Builder<TModel>
+     */
+    public function search(Builder $query, string $name): Builder
+    {
         SearchTerm::apply($query, [$name], $this->text('q'));
 
-        return $query->orderBy($name, $this->descending() ? 'desc' : 'asc')->orderBy($query->qualifyColumn('id'));
+        return $query;
     }
 }

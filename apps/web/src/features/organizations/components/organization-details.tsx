@@ -2,6 +2,7 @@ import type { HealthcareOrganizationType } from "@swastholink/contracts"
 import { Card, CardContent, CardHeader, CardTitle } from "@swastholink/ui/components/card"
 import { icons } from "@swastholink/ui/icons"
 import { notFound } from "next/navigation"
+import { itemMetadata } from "@/lib/seo/metadata"
 import { JsonLd } from "@/components/seo/json-ld"
 import { routes, slugRoute } from "@/config/routes"
 import {
@@ -40,7 +41,10 @@ export function OrganizationDetails({
       backHref={listHref}
       backLabel={`All ${organizationTypeHeading(type).toLowerCase()}`}
       render={(item) => ({
-        crumb: item.name,
+        title: item.name,
+        description: `${organizationTypeLabel(item.organizationType)} approved on SwasthoLink${
+          item.facilities.length > 0 ? `, with ${item.facilities.length === 1 ? "one facility" : `${item.facilities.length} facilities`}` : ""
+        }.`,
         body: (
           <>
             <JsonLd
@@ -81,4 +85,10 @@ export function OrganizationDetails({
       })}
     />
   )
+}
+
+/** Title and description for the page, from the same read. */
+export async function organizationMetadata(organizationType: string, slug: string) {
+  if (!isOrganizationType(organizationType)) return { title: "Not found" }
+  return itemMetadata(() => getOrganization(organizationType, slug), slugRoute.organizationType(organizationType, slug), "A healthcare organization approved on SwasthoLink.")
 }

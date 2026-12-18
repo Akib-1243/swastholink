@@ -11,7 +11,7 @@ export function TestList({ searchParams }: { readonly searchParams: SearchParams
       label="tests"
       load={(query) => getTests({ q: query.q, sort: query.sort, page: query.page, perPage: 12 })}
       itemKey={(item) => item.id}
-      renderItem={(item) => <TestCard test={item} />}
+      renderItem={(item, view) => <TestCard test={item} view={view} />}
     />
   )
 }

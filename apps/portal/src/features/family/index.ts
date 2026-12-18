@@ -1,5 +1,6 @@
 export { AddFamilyMemberForm } from "./components/add-family-member-form"
 export { FamilyMemberCard } from "./components/family-member-card"
+export { FamilyMemberDetail } from "./components/family-member-detail"
 export { FamilyMemberList } from "./components/family-member-list"
 export { PatientDelegateList } from "./components/patient-delegate-list"
 export { FAMILY_MEMBERS_PER_PAGE } from "./utils/family-display"

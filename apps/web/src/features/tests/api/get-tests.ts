@@ -1,9 +1,10 @@
 import "server-only"
+import type { DiscoverySort } from "@swastholink/contracts"
 import { createDiscoveryClient } from "@/lib/api/server"
 
 export interface TestQuery {
   readonly q?: string
-  readonly sort?: "name" | "-name"
+  readonly sort?: DiscoverySort
   readonly page?: number
   readonly perPage?: number
 }

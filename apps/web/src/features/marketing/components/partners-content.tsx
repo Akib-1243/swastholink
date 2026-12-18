@@ -1,4 +1,5 @@
 import { Container } from "@swastholink/ui/components/container"
+import { PageIntro } from "@/components/common/page-intro"
 import { routes } from "@/config/routes"
 import { partnerBenefits, partnerSteps, partnerTypes } from "../utils/partner-copy"
 import { CtaBand } from "./cta-band"
@@ -12,6 +13,7 @@ export function PartnersContent() {
   return (
     <>
       <Container size="xl" className="pt-8">
+        <PageIntro title="Partner with SwasthoLink" description={"Bring your hospital, clinic, diagnostic center or pharmacy onto one connected, consent-first network."} />
       </Container>
       <MarketingSection id="partner-types" title="Who can partner">
         <FeatureGrid items={partnerTypes} columns={3} />

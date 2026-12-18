@@ -1,5 +1,11 @@
 import { Container } from "@swastholink/ui/components/container"
-import { TestDetails } from "@/features/tests"
+import type { Metadata } from "next"
+import { TestDetails, testMetadata } from "@/features/tests"
+
+export async function generateMetadata({ params }: { readonly params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params
+  return testMetadata(slug)
+}
 
 export default async function Page({
   params,
@@ -8,7 +14,7 @@ export default async function Page({
 }) {
   const { slug } = await params
   return (
-    <Container size="lg" className="py-8">
+    <Container size="xl" className="py-8">
       <TestDetails slug={slug} />
     </Container>
   )

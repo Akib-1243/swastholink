@@ -1,5 +1,6 @@
 export { AccountTypeSelection } from "./components/account-type-selection"
 export { OnboardingComplete } from "./components/onboarding-complete"
+export { OnboardingIdentityOverview } from "./components/onboarding-identity-overview"
 export { OrganizationEnrollmentForm } from "./components/organization-enrollment-form"
 export { PatientEnrollmentForm } from "./components/patient-enrollment-form"
 export { ProfessionalEnrollmentForm } from "./components/professional-enrollment-form"

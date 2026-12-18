@@ -1,3 +1,5 @@
+"use client"
+
 import { EmptyCard } from "@swastholink/ui/components/empty-card"
 import { ErrorState } from "@swastholink/ui/components/error-state"
 import { Skeleton } from "@swastholink/ui/components/skeleton"

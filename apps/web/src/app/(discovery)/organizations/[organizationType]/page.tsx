@@ -1,6 +1,6 @@
 import { Container } from "@swastholink/ui/components/container"
 import type { Metadata } from "next"
-import { PageBreadcrumb } from "@/components/common/page-breadcrumb"
+import { PageIntro } from "@/components/common/page-intro"
 import { routes } from "@/config/routes"
 import { OrganizationList } from "@/features/organizations"
 import { isOrganizationType, organizationTypeHeading } from "@/features/public-directory"
@@ -25,7 +25,7 @@ export default async function Page({
   const title = isOrganizationType(organizationType) ? organizationTypeHeading(organizationType) : "Organizations"
   return (
     <Container size="xl" className="space-y-6 py-8">
-      <PageBreadcrumb items={[{ label: "Organizations", href: routes.discovery.organizations }, { label: title }]} />
+      <PageIntro title={title} description="Approved organizations of this type. Filter by district." breadcrumb={[{ label: "Organizations", href: routes.discovery.organizations }, { label: title }]} />
       <OrganizationList searchParams={await searchParams} organizationType={organizationType} />
     </Container>
   )

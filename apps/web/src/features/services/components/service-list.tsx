@@ -11,7 +11,7 @@ export function ServiceList({ searchParams }: { readonly searchParams: SearchPar
       label="services"
       load={(query) => getServices({ q: query.q, sort: query.sort, page: query.page, perPage: 12 })}
       itemKey={(item) => item.id}
-      renderItem={(item) => <ServiceCard service={item} />}
+      renderItem={(item, view) => <ServiceCard service={item} view={view} />}
     />
   )
 }

@@ -6,7 +6,13 @@ describe("directory address", () => {
   it("keeps valid filters and trims the search text", () => {
     expect(
       parseDirectoryQuery({ q: "  cardio  ", sort: "-name", page: "3", specialty: "cardiology", district: " Dhaka ", profession: "nurse" })
-    ).toEqual({ q: "cardio", sort: "-name", page: 3, specialty: "cardiology", district: "Dhaka", profession: "nurse", organizationType: undefined })
+    ).toEqual({ q: "cardio", sort: "-name", page: 3, view: "grid", specialty: "cardiology", district: "Dhaka", profession: "nurse", organizationType: undefined, available: undefined })
+  })
+
+  it("reads the view, the free-time filter and the soonest sort", () => {
+    expect(parseDirectoryQuery({ view: "list", available: "today", sort: "soonest" })).toMatchObject({ view: "list", available: "today", sort: "soonest" })
+    expect(parseDirectoryQuery({ view: "table", available: "month" })).toMatchObject({ view: "grid", available: undefined })
+    expect(directoryHref("/professionals", { view: "grid", available: "week" })).toBe("/professionals?available=week")
   })
 
   it("falls back to defaults for bad or repeated values", () => {
