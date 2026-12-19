@@ -25,7 +25,17 @@ final class DiagnosticTest extends Model
 
     protected $table = 'test_catalog';
 
-    protected $fillable = ['code', 'name', 'slug', 'specimen_type', 'status'];
+    protected $fillable = ['code', 'name', 'slug', 'specimen_type', 'status', 'loinc_code', 'is_imaging', 'preparation_text'];
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'is_imaging' => 'boolean',
+        ];
+    }
 
     protected $attributes = ['status' => 'active', 'version' => 1];
 }

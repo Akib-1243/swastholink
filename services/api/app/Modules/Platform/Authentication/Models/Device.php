@@ -29,14 +29,14 @@ final class Device extends Model
 {
     use HasUuids;
 
-    protected $fillable = ['user_id', 'label', 'sign_in_count', 'last_seen_at', 'revoked_at'];
+    protected $fillable = ['user_id', 'label', 'sign_in_count', 'last_seen_at', 'revoked_at', 'platform'];
 
     /**
      * @return array<string, string>
      */
     protected function casts(): array
     {
-        return ['last_seen_at' => 'datetime', 'revoked_at' => 'datetime', 'sign_in_count' => 'integer'];
+        return ['last_seen_at' => 'datetime', 'revoked_at' => 'datetime', 'sign_in_count' => 'integer', 'push_token_encrypted' => 'encrypted'];
     }
 
     /**

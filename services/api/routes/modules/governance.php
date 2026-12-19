@@ -2,8 +2,10 @@
 
 declare(strict_types=1);
 
+use App\Modules\Governance\Assurance\Controllers\AssuranceReviewController;
 use App\Modules\Governance\ClinicalSafety\Controllers\ClinicalSafetyCaseController;
 use App\Modules\Governance\Complaints\Controllers\ComplaintController;
+use App\Modules\Governance\Compliance\Controllers\ComplianceAssessmentController;
 use App\Modules\Governance\Disputes\Controllers\DisputeController;
 use App\Modules\Governance\IncidentManagement\Controllers\IncidentController;
 use App\Modules\Governance\Policies\Controllers\GovernancePolicyController;
@@ -70,3 +72,24 @@ Route::middleware(['auth:web', 'account.active', 'throttle:api', 'transactional'
     Route::post('/clinical-safety/{id}/approve', [ClinicalSafetyCaseController::class, 'approve']);
     Route::post('/clinical-safety/{id}/close', [ClinicalSafetyCaseController::class, 'close']);
 });
+
+// Assurance: assurance.
+Route::middleware(['auth:web', 'account.active', 'throttle:api'])
+    ->prefix('governance/assurance')
+    ->whereUuid('id')
+    ->group(function (): void {
+        Route::get('/', [AssuranceReviewController::class, 'index']);
+        Route::get('/{id}', [AssuranceReviewController::class, 'show']);
+        Route::post('/', [AssuranceReviewController::class, 'store'])->middleware('transactional');
+    });
+
+// Compliance: compliance.
+Route::middleware(['auth:web', 'account.active', 'throttle:api'])
+    ->prefix('governance/compliance')
+    ->whereUuid('id')
+    ->group(function (): void {
+        Route::get('/', [ComplianceAssessmentController::class, 'index']);
+        Route::get('/{id}', [ComplianceAssessmentController::class, 'show']);
+        Route::post('/', [ComplianceAssessmentController::class, 'store'])->middleware('transactional');
+        Route::patch('/{id}', [ComplianceAssessmentController::class, 'update'])->middleware('transactional');
+    });

@@ -23,7 +23,7 @@ final class ConsentEvent extends Model
 
     public $timestamps = false;
 
-    protected $fillable = ['actor_user_id', 'event_type', 'occurred_at'];
+    protected $fillable = ['actor_user_id', 'event_type', 'occurred_at', 'reason_code'];
 
     /**
      * @return array<string, string>

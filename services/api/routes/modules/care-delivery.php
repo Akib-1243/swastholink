@@ -28,6 +28,7 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['auth:web', 'account.active', 'throttle:api', 'transactional'])->whereUuid('id')->group(function (): void {
     Route::get('/schedules', [ScheduleController::class, 'index']);
     Route::get('/schedules/{id}', [ScheduleController::class, 'index']);
+    Route::get('/schedules/{id}/slots', [ScheduleController::class, 'slots']);
     Route::post('/schedules', [ScheduleController::class, 'store']);
     Route::patch('/schedules/{id}', [ScheduleController::class, 'update']);
     // The weekly plan behind the generated slots.
@@ -135,7 +136,10 @@ Route::middleware(['auth:web', 'account.active', 'throttle:api', 'transactional'
         Route::post('/medication-support/{id}/take', [MedicationSupportTaskController::class, 'take']);
         Route::post('/medication-support/{id}/miss', [MedicationSupportTaskController::class, 'miss']);
         Route::post('/medication-support/{id}/skip', [MedicationSupportTaskController::class, 'skip']);
+        Route::get('/telehealth', [TelehealthSessionController::class, 'index']);
+        Route::get('/telehealth/{id}', [TelehealthSessionController::class, 'show']);
         Route::post('/telehealth', [TelehealthSessionController::class, 'store']);
+        Route::post('/telehealth/{id}/join', [TelehealthSessionController::class, 'join']);
         Route::post('/telehealth/{id}/end', [TelehealthSessionController::class, 'end']);
     });
 });

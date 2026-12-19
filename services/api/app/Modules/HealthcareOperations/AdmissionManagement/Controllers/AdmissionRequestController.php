@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Modules\HealthcareOperations\AdmissionManagement\Controllers;
 
+use App\Modules\HealthcareOperations\AdmissionManagement\Actions\CreateAdmissionRequest;
 use App\Modules\HealthcareOperations\AdmissionManagement\Enums\AdmissionRequestStatus;
 use App\Modules\HealthcareOperations\AdmissionManagement\Models\AdmissionRequest;
 use App\Modules\HealthcareOperations\AdmissionManagement\Policies\AdmissionRequestPolicy;
 use App\Modules\HealthcareOperations\AdmissionManagement\Queries\AdmissionRequestQuery;
 use App\Modules\HealthcareOperations\AdmissionManagement\Requests\AdmitAdmissionRequest;
+use App\Modules\HealthcareOperations\AdmissionManagement\Requests\StoreAdmissionRequestRequest;
 use App\Modules\HealthcareOperations\AdmissionManagement\Resources\AdmissionRequestResource;
 use App\Modules\HealthcareOperations\InpatientManagement\Models\InpatientStay;
 use App\Modules\Platform\Audit\Services\AuditService;
@@ -111,6 +113,15 @@ final class AdmissionRequestController
         $this->audit->record($request, 'admission_request.cancel', 'admission_request', $admission->id, workspaceId: $admission->workspace_id);
 
         return $this->respond($request, $admission);
+    }
+
+    /** Asks for a patient to be admitted. The person who asks is recorded and may not decide it later. */
+    public function store(StoreAdmissionRequestRequest $request, CreateAdmissionRequest $create): JsonResponse
+    {
+        [$record, $workspaceId] = $create->handle($request->validated(), $this->user($request));
+        $this->audit->record($request, 'admission_request.create', 'admission_request', $record->id, workspaceId: $workspaceId);
+
+        return $this->respond($request, $record, 201);
     }
 
     private function find(Request $request, string $id): AdmissionRequest

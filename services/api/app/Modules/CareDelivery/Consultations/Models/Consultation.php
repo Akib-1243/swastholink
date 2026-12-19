@@ -22,7 +22,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 final class Consultation extends CareRecord
 {
-    protected $fillable = ['appointment_id', 'encounter_id', 'modality', 'status'];
+    protected $fillable = ['appointment_id', 'encounter_id', 'modality', 'status', 'started_at', 'follow_up_on'];
 
     protected $attributes = ['status' => 'in_progress', 'version' => 1];
 
@@ -31,7 +31,7 @@ final class Consultation extends CareRecord
      */
     protected function casts(): array
     {
-        return ['modality' => ConsultationModality::class, 'status' => ConsultationStatus::class];
+        return ['modality' => ConsultationModality::class, 'status' => ConsultationStatus::class, 'started_at' => 'datetime', 'follow_up_on' => 'date'];
     }
 
     /**

@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Modules\HealthcareOperations\InpatientManagement\Controllers;
 
+use App\Modules\HealthcareOperations\InpatientManagement\Actions\CreateInpatientStay;
 use App\Modules\HealthcareOperations\InpatientManagement\Enums\InpatientStayStatus;
 use App\Modules\HealthcareOperations\InpatientManagement\Models\InpatientStay;
 use App\Modules\HealthcareOperations\InpatientManagement\Policies\InpatientStayPolicy;
 use App\Modules\HealthcareOperations\InpatientManagement\Queries\InpatientStayQuery;
 use App\Modules\HealthcareOperations\InpatientManagement\Requests\DischargeInpatientStayRequest;
+use App\Modules\HealthcareOperations\InpatientManagement\Requests\StoreInpatientStayRequest;
 use App\Modules\HealthcareOperations\InpatientManagement\Resources\InpatientStayResource;
 use App\Modules\Platform\Audit\Services\AuditService;
 use App\Modules\Platform\Identity\Models\User;
@@ -70,6 +72,15 @@ final class InpatientStayController
         $this->audit->record($request, 'inpatient_stay.cancel', 'inpatient_stay', $stay->id, workspaceId: $stay->workspace_id);
 
         return $this->respond($request, $stay);
+    }
+
+    /** Admits a patient to a facility of the workspace. A patient has one open stay in a workspace. */
+    public function store(StoreInpatientStayRequest $request, CreateInpatientStay $create): JsonResponse
+    {
+        [$record, $workspaceId] = $create->handle($request->validated(), $this->user($request));
+        $this->audit->record($request, 'inpatient_stay.create', 'inpatient_stay', $record->id, workspaceId: $workspaceId);
+
+        return $this->respond($request, $record, 201);
     }
 
     private function find(Request $request, string $id): InpatientStay

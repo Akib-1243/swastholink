@@ -1,9 +1,13 @@
 <?php
 
+use App\Modules\HealthcareAccess\Availability\Controllers\OfferingAvailabilityController;
 use App\Modules\HealthcareAccess\Bookings\Controllers\BookingController;
+use App\Modules\HealthcareAccess\Fulfillment\Controllers\FulfillmentEventController;
 use App\Modules\HealthcareAccess\HealthcarePackages\Controllers\HealthcarePackageController;
+use App\Modules\HealthcareAccess\Listings\Controllers\ListingController;
 use App\Modules\HealthcareAccess\Offerings\Controllers\ServiceOfferingController;
 use App\Modules\HealthcareAccess\Orders\Controllers\AccessOrderController;
+use App\Modules\HealthcareAccess\Promotions\Controllers\PromotionController;
 use App\Modules\HealthcareAccess\Reservations\Controllers\ReservationController;
 use App\Modules\HealthcareAccess\Reviews\Controllers\ReviewController;
 use App\Modules\HealthcareAccess\ServiceCatalog\Controllers\HealthcareServiceController;
@@ -26,6 +30,8 @@ Route::middleware(['auth:web', 'account.active', 'throttle:api'])->whereUuid('id
 Route::middleware(['auth:web', 'account.active', 'throttle:api'])->whereUuid('id')->group(function (): void {
     Route::get('/healthcare-access/offerings', [ServiceOfferingController::class, 'index']);
     Route::get('/healthcare-access/offerings/{id}', [ServiceOfferingController::class, 'show']);
+    Route::post('/healthcare-access/offerings', [ServiceOfferingController::class, 'store'])->middleware('transactional');
+    Route::patch('/healthcare-access/offerings/{id}', [ServiceOfferingController::class, 'update'])->middleware('transactional');
 });
 
 // A patient's own bookings and orders. Writing one is a business event, so it is audited.
@@ -51,6 +57,7 @@ Route::middleware(['auth:web', 'account.active', 'throttle:api', 'transactional'
 Route::middleware(['auth:web', 'account.active', 'throttle:api', 'transactional'])->whereUuid('id')->group(function (): void {
     Route::get('/healthcare-access/reservations', [ReservationController::class, 'index']);
     Route::get('/healthcare-access/reservations/{id}', [ReservationController::class, 'show']);
+    Route::post('/healthcare-access/reservations', [ReservationController::class, 'store'])->middleware('transactional');
     Route::post('/healthcare-access/reservations/{id}/use', [ReservationController::class, 'use']);
     Route::post('/healthcare-access/reservations/{id}/release', [ReservationController::class, 'release']);
 });
@@ -59,6 +66,51 @@ Route::middleware(['auth:web', 'account.active', 'throttle:api', 'transactional'
 Route::middleware(['auth:web', 'account.active', 'throttle:api', 'transactional'])->whereUuid('id')->group(function (): void {
     Route::get('/healthcare-access/reviews', [ReviewController::class, 'index']);
     Route::get('/healthcare-access/reviews/{id}', [ReviewController::class, 'show']);
+    Route::post('/healthcare-access/reviews', [ReviewController::class, 'store'])->middleware('transactional');
+    Route::post('/healthcare-access/reviews/{id}/report', [ReviewController::class, 'report'])->middleware('transactional');
     Route::post('/healthcare-access/reviews/reports/{reportId}/uphold', [ReviewController::class, 'uphold']);
     Route::post('/healthcare-access/reviews/reports/{reportId}/dismiss', [ReviewController::class, 'dismiss']);
 });
+
+// Fulfillment: fulfillment.
+Route::middleware(['auth:web', 'account.active', 'throttle:api'])
+    ->prefix('healthcare-access/fulfillment')
+    ->whereUuid('id')
+    ->group(function (): void {
+        Route::get('/', [FulfillmentEventController::class, 'index']);
+        Route::get('/{id}', [FulfillmentEventController::class, 'show']);
+        Route::post('/', [FulfillmentEventController::class, 'store'])->middleware('transactional');
+    });
+
+// Listings: listings.
+Route::middleware(['auth:web', 'account.active', 'throttle:api'])
+    ->prefix('healthcare-access/listings')
+    ->whereUuid('id')
+    ->group(function (): void {
+        Route::get('/', [ListingController::class, 'index']);
+        Route::get('/{id}', [ListingController::class, 'show']);
+        Route::post('/', [ListingController::class, 'store'])->middleware('transactional');
+        Route::patch('/{id}', [ListingController::class, 'update'])->middleware('transactional');
+    });
+
+// Promotions: promotions.
+Route::middleware(['auth:web', 'account.active', 'throttle:api'])
+    ->prefix('healthcare-access/promotions')
+    ->whereUuid('id')
+    ->group(function (): void {
+        Route::get('/', [PromotionController::class, 'index']);
+        Route::get('/{id}', [PromotionController::class, 'show']);
+        Route::post('/', [PromotionController::class, 'store'])->middleware('transactional');
+        Route::patch('/{id}', [PromotionController::class, 'update'])->middleware('transactional');
+    });
+
+// Availability: availability.
+Route::middleware(['auth:web', 'account.active', 'throttle:api'])
+    ->prefix('healthcare-access/availability')
+    ->whereUuid('id')
+    ->group(function (): void {
+        Route::get('/', [OfferingAvailabilityController::class, 'index']);
+        Route::get('/{id}', [OfferingAvailabilityController::class, 'show']);
+        Route::post('/', [OfferingAvailabilityController::class, 'store'])->middleware('transactional');
+        Route::patch('/{id}', [OfferingAvailabilityController::class, 'update'])->middleware('transactional');
+    });

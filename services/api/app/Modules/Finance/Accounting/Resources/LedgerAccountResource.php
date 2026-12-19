@@ -9,6 +9,8 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
+ * A ledger account as the API returns it. Hashes and secrets are never returned.
+ *
  * @mixin LedgerAccount
  */
 final class LedgerAccountResource extends JsonResource
@@ -24,8 +26,15 @@ final class LedgerAccountResource extends JsonResource
         return [
             'id' => $record->id,
             'workspaceId' => $record->workspace_id,
+            'code' => $record->code,
+            'name' => $record->name,
+            'accountType' => $record->account_type,
+            'currency' => $record->currency,
+            'parentId' => $record->parent_id,
             'status' => $record->status->value,
             'version' => $record->version,
+            'createdAt' => $record->created_at,
+            'updatedAt' => $record->updated_at,
         ];
     }
 }

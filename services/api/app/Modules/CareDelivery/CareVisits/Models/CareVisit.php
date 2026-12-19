@@ -18,7 +18,7 @@ use Illuminate\Support\Carbon;
  */
 final class CareVisit extends EpisodeRecord
 {
-    protected $fillable = ['episode_id', 'professional_id', 'scheduled_at', 'arrived_at', 'finished_at', 'encounter_id', 'status'];
+    protected $fillable = ['episode_id', 'professional_id', 'scheduled_at', 'arrived_at', 'finished_at', 'encounter_id', 'status', 'address_id'];
 
     protected $attributes = ['status' => 'planned', 'version' => 1];
 

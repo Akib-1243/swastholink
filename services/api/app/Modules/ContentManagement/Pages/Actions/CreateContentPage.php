@@ -2,5 +2,63 @@
 
 declare(strict_types=1);
 
-// PLANNED: ContentManagement/Pages/Actions/CreateContentPage. No executable implementation; contract, access rules and schema require review.
-// API: SL-API-673
+namespace App\Modules\ContentManagement\Pages\Actions;
+
+use App\Modules\ContentManagement\Pages\Models\ContentPage;
+use App\Modules\Platform\Identity\Models\User;
+use Illuminate\Support\Carbon;
+
+/**
+ * Creates a content page. The server sets who did it, the reference number and any
+ * hash; the form never does.
+ */
+final class CreateContentPage
+{
+    /** Field of the body => column. */
+    private const array FIELDS = [
+        'pageType' => 'page_type',
+        'slug' => 'slug',
+        'language' => 'language',
+        'title' => 'title',
+        'body' => 'body',
+        'position' => 'position',
+    ];
+
+    /** Fields that hold a moment, stored in UTC. */
+    private const array MOMENTS = [];
+
+    /**
+     * The columns behind the fields the body holds. A field left out is left
+     * alone, so this also serves a partial change.
+     *
+     * @param  array<string, mixed>  $input  the validated body
+     * @return array<string, mixed>
+     */
+    public function columns(array $input): array
+    {
+        $columns = [];
+        foreach (self::FIELDS as $field => $column) {
+            if (! array_key_exists($field, $input)) {
+                continue;
+            }
+            $value = $input[$field];
+            $columns[$column] = $value !== null && in_array($field, self::MOMENTS, true) ? Carbon::parse($value)->utc() : $value;
+        }
+
+        return $columns;
+    }
+
+    /**
+     * Call inside the request's transaction.
+     *
+     * @param  array<string, mixed>  $input  the validated body
+     */
+    public function handle(array $input, User $actor): ContentPage
+    {
+        $record = new ContentPage($this->columns($input));
+        $record->author_id = $actor->id;
+        $record->save();
+
+        return $record;
+    }
+}

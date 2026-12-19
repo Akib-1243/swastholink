@@ -22,7 +22,7 @@ final class InvoiceItem extends Model
 {
     use HasUuids;
 
-    protected $fillable = ['invoice_id', 'description', 'quantity', 'unit_price_minor', 'tax_minor', 'total_minor'];
+    protected $fillable = ['invoice_id', 'description', 'quantity', 'unit_price_minor', 'tax_minor', 'total_minor', 'charge_id', 'position', 'unit_minor', 'discount_minor', 'tax_rate_id', 'line_minor'];
 
     protected $table = 'invoice_items';
 
@@ -34,6 +34,10 @@ final class InvoiceItem extends Model
         'tax_minor' => 'integer',
         'total_minor' => 'integer',
         'version' => 'integer',
+        'position' => 'integer',
+        'unit_minor' => 'integer',
+        'discount_minor' => 'integer',
+        'line_minor' => 'integer',
     ];
 
     public function invoice(): BelongsTo

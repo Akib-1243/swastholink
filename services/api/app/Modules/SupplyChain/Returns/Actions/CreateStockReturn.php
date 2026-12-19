@@ -2,5 +2,64 @@
 
 declare(strict_types=1);
 
-// PLANNED: SupplyChain/Returns/Actions/CreateStockReturn. No executable implementation; contract, access rules and schema require review.
-// API: SL-API-540
+namespace App\Modules\SupplyChain\Returns\Actions;
+
+use App\Modules\Platform\Identity\Models\User;
+use App\Modules\SupplyChain\Returns\Models\StockReturn;
+use Illuminate\Support\Carbon;
+
+/**
+ * Creates a stock return. The server sets who did it, the reference number and any
+ * hash; the form never does.
+ */
+final class CreateStockReturn
+{
+    /** Field of the body => column. */
+    private const array FIELDS = [
+        'warehouseId' => 'warehouse_id',
+        'batchId' => 'batch_id',
+        'supplierId' => 'supplier_id',
+        'dispenseId' => 'dispense_id',
+        'quantity' => 'quantity',
+        'reasonCode' => 'reason_code',
+        'movementId' => 'movement_id',
+    ];
+
+    /** Fields that hold a moment, stored in UTC. */
+    private const array MOMENTS = [];
+
+    /**
+     * The columns behind the fields the body holds. A field left out is left
+     * alone, so this also serves a partial change.
+     *
+     * @param  array<string, mixed>  $input  the validated body
+     * @return array<string, mixed>
+     */
+    public function columns(array $input): array
+    {
+        $columns = [];
+        foreach (self::FIELDS as $field => $column) {
+            if (! array_key_exists($field, $input)) {
+                continue;
+            }
+            $value = $input[$field];
+            $columns[$column] = $value !== null && in_array($field, self::MOMENTS, true) ? Carbon::parse($value)->utc() : $value;
+        }
+
+        return $columns;
+    }
+
+    /**
+     * Call inside the request's transaction.
+     *
+     * @param  array<string, mixed>  $input  the validated body
+     */
+    public function handle(array $input, User $actor): StockReturn
+    {
+        $record = new StockReturn($this->columns($input));
+        $record->recorded_by = $actor->id;
+        $record->save();
+
+        return $record;
+    }
+}

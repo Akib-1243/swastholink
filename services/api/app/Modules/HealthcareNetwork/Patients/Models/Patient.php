@@ -25,7 +25,7 @@ class Patient extends Model
 {
     use HasUuids, HasVersion;
 
-    protected $fillable = ['user_id', 'display_name', 'birth_date', 'administrative_gender', 'status'];
+    protected $fillable = ['user_id', 'display_name', 'birth_date', 'administrative_gender', 'status', 'name_en', 'name_bn', 'birth_date_estimated', 'phone_e164', 'marital_status', 'occupation'];
 
     protected $attributes = ['status' => 'active', 'version' => 1];
 
@@ -36,6 +36,7 @@ class Patient extends Model
     {
         return [
             'birth_date' => 'date',
+            'birth_date_estimated' => 'boolean',
         ];
     }
 

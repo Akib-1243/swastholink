@@ -24,7 +24,7 @@ final class LegalHold extends Model
 
     protected $table = 'legal_holds';
 
-    protected $fillable = ['scope_id', 'reason', 'placed_at', 'released_at'];
+    protected $fillable = ['scope_id', 'reason', 'placed_at', 'released_at', 'patient_id', 'workspace_id', 'reason_code', 'reference', 'starts_at'];
 
     /**
      * @return array<string, string>
@@ -34,6 +34,7 @@ final class LegalHold extends Model
         return [
             'placed_at' => 'datetime',
             'released_at' => 'datetime',
+            'starts_at' => 'datetime',
         ];
     }
 

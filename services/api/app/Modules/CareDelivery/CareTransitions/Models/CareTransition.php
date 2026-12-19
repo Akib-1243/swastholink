@@ -20,7 +20,7 @@ use Illuminate\Support\Carbon;
  */
 final class CareTransition extends EpisodeRecord
 {
-    protected $fillable = ['episode_id', 'from_workspace_id', 'to_workspace_id', 'requested_by', 'answered_by', 'answered_at', 'status'];
+    protected $fillable = ['episode_id', 'from_workspace_id', 'to_workspace_id', 'requested_by', 'answered_by', 'answered_at', 'status', 'handover_document_id'];
 
     protected $attributes = ['status' => 'requested', 'version' => 1];
 

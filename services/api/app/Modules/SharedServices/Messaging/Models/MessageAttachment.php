@@ -20,7 +20,7 @@ final class MessageAttachment extends Model
 {
     use HasUuids;
 
-    protected $fillable = ['message_id', 'file_name', 'media_type', 'size_bytes'];
+    protected $fillable = ['message_id', 'file_name', 'media_type', 'size_bytes', 'document_id'];
 
     protected $table = 'message_attachments';
 

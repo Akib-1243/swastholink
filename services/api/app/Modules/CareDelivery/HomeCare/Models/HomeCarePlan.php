@@ -14,7 +14,7 @@ use App\Modules\CareDelivery\HomeCare\Enums\HomeCarePlanStatus;
  */
 final class HomeCarePlan extends EpisodeRecord
 {
-    protected $fillable = ['episode_id', 'access_notes_encrypted', 'instructions', 'status'];
+    protected $fillable = ['episode_id', 'access_notes_encrypted', 'instructions', 'status', 'address_id'];
 
     protected $attributes = ['status' => 'draft', 'version' => 1];
 

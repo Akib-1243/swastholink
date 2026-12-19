@@ -9,6 +9,8 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
+ * A requisition as the API returns it. Hashes and secrets are never returned.
+ *
  * @mixin Requisition
  */
 final class RequisitionResource extends JsonResource
@@ -23,12 +25,18 @@ final class RequisitionResource extends JsonResource
 
         return [
             'id' => $record->id,
+            'caseId' => $record->case_id,
             'workspaceId' => $record->workspace_id,
-            'status' => $record->status->value,
-            'version' => $record->version,
+            'warehouseId' => $record->warehouse_id,
+            'requisitionNumber' => $record->requisition_number,
+            'requestedBy' => $record->requested_by,
+            'neededOn' => $record->needed_on?->toDateString(),
             'approvedBy' => $record->approved_by,
             'approvedAt' => $record->approved_at?->toIso8601ZuluString(),
-            'requestedBy' => $record->requested_by,
+            'status' => $record->status->value,
+            'version' => $record->version,
+            'createdAt' => $record->created_at,
+            'updatedAt' => $record->updated_at,
         ];
     }
 }

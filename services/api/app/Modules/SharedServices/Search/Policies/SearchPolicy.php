@@ -2,5 +2,10 @@
 
 declare(strict_types=1);
 
-// PLANNED: SharedServices/Search/Policies/SearchPolicy. No executable implementation; contract, access rules and schema require review.
-// API: SL-API-715
+namespace App\Modules\SharedServices\Search\Policies;
+
+/**
+ * Search needs no decision of its own: SearchQuery reads only what is already
+ * public, so anyone signed in may search.
+ */
+final class SearchPolicy {}

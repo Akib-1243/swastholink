@@ -6,6 +6,7 @@ namespace App\Modules\HealthcareAccess\Offerings\Models;
 
 use App\Modules\HealthcareAccess\ServiceCatalog\Models\HealthcareService;
 use App\Modules\Platform\Workspaces\Models\Workspace;
+use App\Shared\Concerns\HasVersion;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -17,19 +18,29 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $service_id
  * @property string $workspace_id
  * @property string $status
+ * @property int|null $price_minor
+ * @property string|null $currency
+ * @property string|null $facility_id
+ * @property string|null $professional_id
+ * @property string|null $description
+ * @property int|null $duration_minutes
+ * @property string|null $delivery
+ * @property string|null $publication_status
  * @property int $version
  */
 final class ServiceOffering extends Model
 {
     use HasUuids;
+    use HasVersion;
 
-    protected $fillable = ['service_id', 'workspace_id', 'status'];
+    protected $fillable = ['service_id', 'workspace_id', 'status', 'price_minor', 'currency', 'facility_id', 'professional_id',
+        'description', 'duration_minutes', 'delivery', 'publication_status'];
 
     protected $table = 'service_offerings';
 
     protected $attributes = ['status' => 'active', 'version' => 1];
 
-    protected $casts = ['version' => 'integer'];
+    protected $casts = ['version' => 'integer', 'price_minor' => 'integer', 'duration_minutes' => 'integer'];
 
     /**
      * @return BelongsTo<HealthcareService, $this>

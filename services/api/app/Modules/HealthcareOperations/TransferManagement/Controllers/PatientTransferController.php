@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Modules\HealthcareOperations\TransferManagement\Controllers;
 
+use App\Modules\HealthcareOperations\TransferManagement\Actions\CreatePatientTransfer;
 use App\Modules\HealthcareOperations\TransferManagement\Enums\PatientTransferStatus;
 use App\Modules\HealthcareOperations\TransferManagement\Models\PatientTransfer;
 use App\Modules\HealthcareOperations\TransferManagement\Policies\PatientTransferPolicy;
 use App\Modules\HealthcareOperations\TransferManagement\Queries\PatientTransferQuery;
+use App\Modules\HealthcareOperations\TransferManagement\Requests\StorePatientTransferRequest;
 use App\Modules\HealthcareOperations\TransferManagement\Resources\PatientTransferResource;
 use App\Modules\Platform\Audit\Services\AuditService;
 use App\Modules\Platform\Identity\Models\User;
@@ -92,6 +94,15 @@ final class PatientTransferController
         $this->audit->record($request, 'patient_transfer.cancel', 'patient_transfer', $transfer->id);
 
         return $this->respond($request, $transfer);
+    }
+
+    /** Asks to move an admitted patient to another ward of the same hospital. */
+    public function store(StorePatientTransferRequest $request, CreatePatientTransfer $create): JsonResponse
+    {
+        [$record, $workspaceId] = $create->handle($request->validated(), $this->user($request));
+        $this->audit->record($request, 'patient_transfer.create', 'patient_transfer', $record->id, workspaceId: $workspaceId);
+
+        return $this->respond($request, $record, 201);
     }
 
     private function find(Request $request, string $id): PatientTransfer

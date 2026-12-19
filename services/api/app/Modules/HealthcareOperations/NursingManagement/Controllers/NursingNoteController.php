@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Modules\HealthcareOperations\NursingManagement\Controllers;
 
+use App\Modules\HealthcareOperations\NursingManagement\Actions\CreateNursingNote;
 use App\Modules\HealthcareOperations\NursingManagement\Models\NursingNote;
 use App\Modules\HealthcareOperations\NursingManagement\Policies\NursingNotePolicy;
 use App\Modules\HealthcareOperations\NursingManagement\Queries\NursingNoteQuery;
 use App\Modules\HealthcareOperations\NursingManagement\Requests\AmendNursingNoteRequest;
+use App\Modules\HealthcareOperations\NursingManagement\Requests\StoreNursingNoteRequest;
 use App\Modules\HealthcareOperations\NursingManagement\Resources\NursingNoteResource;
 use App\Modules\Platform\Audit\Services\AuditService;
 use App\Modules\Platform\Identity\Models\User;
@@ -61,6 +63,15 @@ final class NursingNoteController
         $this->audit->record($request, 'nursing_note.amend', 'nursing_note', $amendment->id);
 
         return $this->respond($request, $amendment, 201);
+    }
+
+    /** Writes a nursing note for a stay, signed by the actor's professional profile. */
+    public function store(StoreNursingNoteRequest $request, CreateNursingNote $create): JsonResponse
+    {
+        [$record, $workspaceId] = $create->handle($request->validated(), $this->user($request));
+        $this->audit->record($request, 'nursing_note.create', 'nursing_note', $record->id, workspaceId: $workspaceId);
+
+        return $this->respond($request, $record, 201);
     }
 
     private function find(Request $request, string $id): NursingNote

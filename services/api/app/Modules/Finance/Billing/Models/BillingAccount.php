@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Finance\Billing\Models;
 
+use App\Shared\Concerns\HasVersion;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -20,8 +21,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 final class BillingAccount extends Model
 {
     use HasUuids;
+    use HasVersion;
 
-    protected $fillable = ['patient_id', 'workspace_id', 'currency', 'balance_minor'];
+    protected $fillable = ['patient_id', 'workspace_id', 'currency', 'balance_minor', 'status'];
 
     protected $table = 'billing_accounts';
 

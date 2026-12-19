@@ -27,7 +27,7 @@ class ProfessionalCredential extends Model
 
     public const array TYPES = ['medical_license', 'nursing_license', 'pharmacy_license', 'specialty_board'];
 
-    protected $fillable = ['professional_id', 'issuer', 'credential_type', 'identifier', 'status', 'expires_on'];
+    protected $fillable = ['professional_id', 'issuer', 'credential_type', 'identifier', 'status', 'expires_on', 'document_id', 'issuing_country', 'issued_on'];
 
     protected $attributes = ['status' => 'unverified'];
 
@@ -36,7 +36,7 @@ class ProfessionalCredential extends Model
      */
     protected function casts(): array
     {
-        return ['expires_on' => 'date'];
+        return ['expires_on' => 'date', 'issued_on' => 'date'];
     }
 
     /**

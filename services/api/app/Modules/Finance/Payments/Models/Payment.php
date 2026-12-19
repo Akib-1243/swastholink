@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Finance\Payments\Models;
 
+use App\Shared\Concerns\HasVersion;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -23,9 +24,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 final class Payment extends Model
 {
     use HasUuids;
+    use HasVersion;
 
     protected $fillable = ['invoice_id', 'patient_id', 'provider_reference', 'idempotency_key',
-        'amount_minor', 'currency', 'status'];
+        'amount_minor', 'currency', 'status', 'method', 'gateway', 'gateway_ref', 'receipt_number', 'received_by', 'paid_at'];
 
     protected $table = 'payments';
 
@@ -33,6 +35,7 @@ final class Payment extends Model
 
     protected $casts = [
         'amount_minor' => 'integer',
+        'paid_at' => 'immutable_datetime',
         'version' => 'integer',
     ];
 

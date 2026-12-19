@@ -9,6 +9,8 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
+ * A procurement case as the API returns it. Hashes and secrets are never returned.
+ *
  * @mixin ProcurementCase
  */
 final class ProcurementCaseResource extends JsonResource
@@ -24,8 +26,13 @@ final class ProcurementCaseResource extends JsonResource
         return [
             'id' => $record->id,
             'workspaceId' => $record->workspace_id,
+            'caseNumber' => $record->case_number,
+            'title' => $record->title,
+            'requestedBy' => $record->requested_by,
             'status' => $record->status->value,
             'version' => $record->version,
+            'createdAt' => $record->created_at,
+            'updatedAt' => $record->updated_at,
         ];
     }
 }

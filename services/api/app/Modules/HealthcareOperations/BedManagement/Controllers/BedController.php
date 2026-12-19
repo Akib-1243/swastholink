@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Modules\HealthcareOperations\BedManagement\Controllers;
 
+use App\Modules\HealthcareOperations\BedManagement\Actions\CreateBed;
 use App\Modules\HealthcareOperations\BedManagement\Enums\BedStatus;
 use App\Modules\HealthcareOperations\BedManagement\Models\Bed;
 use App\Modules\HealthcareOperations\BedManagement\Models\BedAssignment;
 use App\Modules\HealthcareOperations\BedManagement\Policies\BedPolicy;
 use App\Modules\HealthcareOperations\BedManagement\Queries\BedQuery;
 use App\Modules\HealthcareOperations\BedManagement\Requests\AssignBedRequest;
+use App\Modules\HealthcareOperations\BedManagement\Requests\StoreBedRequest;
 use App\Modules\HealthcareOperations\BedManagement\Requests\UpdateBedRequest;
 use App\Modules\HealthcareOperations\BedManagement\Resources\BedResource;
 use App\Modules\Platform\Audit\Services\AuditService;
@@ -104,6 +106,15 @@ final class BedController
         $this->audit->record($request, 'bed.release', 'bed', $bed->id);
 
         return $this->respond($request, $bed);
+    }
+
+    /** Adds a bed to a ward of a facility the actor works in. A new bed is available. */
+    public function store(StoreBedRequest $request, CreateBed $create): JsonResponse
+    {
+        [$record, $workspaceId] = $create->handle($request->validated(), $this->user($request));
+        $this->audit->record($request, 'bed.create', 'bed', $record->id, workspaceId: $workspaceId);
+
+        return $this->respond($request, $record, 201);
     }
 
     private function openAssignmentOf(Bed $bed): ?BedAssignment

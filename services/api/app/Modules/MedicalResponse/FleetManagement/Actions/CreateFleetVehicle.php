@@ -2,5 +2,62 @@
 
 declare(strict_types=1);
 
-// PLANNED: MedicalResponse/FleetManagement/Actions/CreateFleetVehicle. No executable implementation; contract, access rules and schema require review.
-// API: SL-API-379
+namespace App\Modules\MedicalResponse\FleetManagement\Actions;
+
+use App\Modules\MedicalResponse\FleetManagement\Models\FleetVehicle;
+use App\Modules\Platform\Identity\Models\User;
+use Illuminate\Support\Carbon;
+
+/**
+ * Creates a fleet vehicle. The server sets who did it, the reference number and any
+ * hash; the form never does.
+ */
+final class CreateFleetVehicle
+{
+    /** Field of the body => column. */
+    private const array FIELDS = [
+        'workspaceId' => 'workspace_id',
+        'vehicleCode' => 'vehicle_code',
+        'registrationNumber' => 'registration_number',
+        'vehicleType' => 'vehicle_type',
+        'licenseExpiresOn' => 'license_expires_on',
+    ];
+
+    /** Fields that hold a moment, stored in UTC. */
+    private const array MOMENTS = [];
+
+    /**
+     * The columns behind the fields the body holds. A field left out is left
+     * alone, so this also serves a partial change.
+     *
+     * @param  array<string, mixed>  $input  the validated body
+     * @return array<string, mixed>
+     */
+    public function columns(array $input): array
+    {
+        $columns = [];
+        foreach (self::FIELDS as $field => $column) {
+            if (! array_key_exists($field, $input)) {
+                continue;
+            }
+            $value = $input[$field];
+            $columns[$column] = $value !== null && in_array($field, self::MOMENTS, true) ? Carbon::parse($value)->utc() : $value;
+        }
+
+        return $columns;
+    }
+
+    /**
+     * Call inside the request's transaction.
+     *
+     * @param  array<string, mixed>  $input  the validated body
+     */
+    public function handle(array $input, User $actor): FleetVehicle
+    {
+        $record = new FleetVehicle($this->columns($input));
+
+        $record->save();
+
+        return $record;
+    }
+}

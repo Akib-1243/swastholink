@@ -25,7 +25,7 @@ class Membership extends Model
 {
     use HasUuids;
 
-    protected $fillable = ['workspace_id', 'user_id', 'status', 'joined_at'];
+    protected $fillable = ['workspace_id', 'user_id', 'status', 'joined_at', 'department_id', 'job_title'];
 
     /** @param Builder<Membership> $query */
     public function scopeEligible(Builder $query): void

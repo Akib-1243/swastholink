@@ -2,5 +2,22 @@
 
 declare(strict_types=1);
 
-// PLANNED: ContentManagement/Banners/Policies/BannerPolicy. No executable implementation; contract, access rules and schema require review.
-// API: SL-API-686, SL-API-687, SL-API-688, SL-API-689
+namespace App\Modules\ContentManagement\Banners\Policies;
+
+use App\Modules\ContentManagement\Banners\Models\Banner;
+use App\Shared\Records\RecordPolicy;
+
+/**
+ * Who may read and change a banner.
+ *
+ * Platform staff with `catalog.manage` keep these records; they belong to no workspace.
+ *
+ * @extends RecordPolicy<Banner>
+ */
+final class BannerPolicy extends RecordPolicy
+{
+    protected const string ACCESS = 'platform';
+
+    /** References a form may only make to rows of the actor's own workspaces. */
+    public const array REFERENCES = [];
+}

@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    // The shared secret a payment gateway signs its event callbacks with. Empty turns the callback off.
+    'payments' => [
+        'webhook_secret' => env('PAYMENT_WEBHOOK_SECRET'),
+    ],
+
 ];

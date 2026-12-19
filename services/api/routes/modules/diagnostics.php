@@ -39,6 +39,7 @@ Route::middleware(['auth:web', 'account.active', 'throttle:api'])->whereUuid('id
         Route::get('/diagnostic-quality/{id}', [DiagnosticQualityReviewController::class, 'show']);
         Route::get('/diagnostic-reports', [DiagnosticReportController::class, 'index']);
         Route::get('/diagnostic-reports/{id}', [DiagnosticReportController::class, 'show']);
+        Route::post('/diagnostic-reports', [DiagnosticReportController::class, 'store'])->middleware('transactional');
         Route::middleware('transactional')->group(function (): void {
             Route::post('/specimen-management', [SpecimenController::class, 'store']);
             Route::post('/specimen-management/{id}/collect', [SpecimenController::class, 'collect']);

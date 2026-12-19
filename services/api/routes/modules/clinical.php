@@ -3,6 +3,7 @@
 use App\Modules\Clinical\Allergies\Controllers\AllergyController;
 use App\Modules\Clinical\CarePlans\Controllers\CarePlanController;
 use App\Modules\Clinical\ClinicalDecisionSupport\Controllers\ClinicalDecisionReviewController;
+use App\Modules\Clinical\ClinicalDocuments\Controllers\ClinicalDocumentController;
 use App\Modules\Clinical\ClinicalNotes\Controllers\ClinicalNoteController;
 use App\Modules\Clinical\Conditions\Controllers\ConditionController;
 use App\Modules\Clinical\Diagnoses\Controllers\DiagnosisController;
@@ -47,6 +48,11 @@ Route::middleware(['auth:web', 'account.active', 'throttle:api'])->whereUuid('id
     Route::post('/observations/{id}/amendments', [ObservationController::class, 'amend'])->middleware('transactional');
 
     Route::prefix('clinical')->group(function (): void {
+        Route::get('/clinical-documents', [ClinicalDocumentController::class, 'index']);
+        Route::get('/clinical-documents/{id}', [ClinicalDocumentController::class, 'show']);
+        Route::post('/clinical-documents', [ClinicalDocumentController::class, 'store'])->middleware('transactional');
+        Route::post('/clinical-documents/{id}/amendments', [ClinicalDocumentController::class, 'amend'])->middleware('transactional');
+
         Route::get('/conditions', [ConditionController::class, 'index']);
         Route::get('/conditions/{id}', [ConditionController::class, 'show']);
         Route::post('/conditions', [ConditionController::class, 'store'])->middleware('transactional');

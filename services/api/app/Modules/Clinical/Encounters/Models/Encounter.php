@@ -22,14 +22,14 @@ final class Encounter extends ClinicalEntry
 
     protected $table = 'encounters';
 
-    protected $fillable = ['facility_id', 'encounter_type', 'ended_at'];
+    protected $fillable = ['facility_id', 'encounter_type', 'ended_at', 'appointment_id', 'professional_id', 'department_id', 'started_at'];
 
     /**
      * @return array<string, string>
      */
     protected function casts(): array
     {
-        return ['ended_at' => 'datetime'];
+        return ['ended_at' => 'datetime', 'started_at' => 'datetime', 'reason_text_encrypted' => 'encrypted'];
     }
 
     public static function kind(): ClinicalRecordKind

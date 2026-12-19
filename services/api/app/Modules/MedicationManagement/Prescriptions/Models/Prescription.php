@@ -22,7 +22,7 @@ use Illuminate\Support\Carbon;
  */
 final class Prescription extends ClinicalEntry
 {
-    protected $fillable = ['medication', 'instructions', 'cancelled', 'valid_until'];
+    protected $fillable = ['medication', 'instructions', 'cancelled', 'valid_until', 'encounter_id', 'cancel_reason_code'];
 
     protected $attributes = ['cancelled' => false];
 

@@ -2,5 +2,24 @@
 
 declare(strict_types=1);
 
-// PLANNED: MedicalResponse/ResponseAssignments/Policies/ResponseAssignmentPolicy. No executable implementation; contract, access rules and schema require review.
-// API: SL-API-356, SL-API-357, SL-API-358
+namespace App\Modules\MedicalResponse\ResponseAssignments\Policies;
+
+use App\Modules\MedicalResponse\ResponseAssignments\Models\ResponseAssignment;
+use App\Shared\Records\RecordPolicy;
+
+/**
+ * Who may read and change a response assignment.
+ *
+ * The verified professionals and managers of the workspace act on these records; readers may read them. A row reaches its workspace through `response_id active_responses`.
+ *
+ * @extends RecordPolicy<ResponseAssignment>
+ */
+final class ResponseAssignmentPolicy extends RecordPolicy
+{
+    protected const string ACCESS = 'clinical';
+
+    protected const array PATH = [['response_id', 'active_responses']];
+
+    /** References a form may only make to rows of the actor's own workspaces. */
+    public const array REFERENCES = ['response_id' => 'active_responses', 'vehicle_id' => 'fleet_vehicles'];
+}

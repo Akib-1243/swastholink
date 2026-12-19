@@ -24,7 +24,7 @@ final class ProviderProfile extends Model
 {
     use HasUuids, HasVersion;
 
-    protected $fillable = ['workspace_id', 'public_name', 'slug', 'summary', 'publication_status'];
+    protected $fillable = ['workspace_id', 'public_name', 'slug', 'summary', 'publication_status', 'logo_document_id', 'cover_document_id', 'logo_media_id', 'cover_media_id'];
 
     protected $attributes = ['publication_status' => 'draft', 'version' => 1];
 

@@ -6,54 +6,63 @@ namespace App\Modules\SupplyChain\PurchaseOrders\Models;
 
 use App\Modules\SupplyChain\PurchaseOrders\Enums\PurchaseOrderStatus;
 use App\Shared\Concerns\HasSteps;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Carbon;
 
 /**
- * A purchase orders moving through its approved steps.
+ * One row of `purchase_orders`.
  *
  * @property string $id
  * @property string $workspace_id
+ * @property string|null $case_id
+ * @property string|null $requisition_id
+ * @property string $supplier_id
+ * @property string $order_number
+ * @property string $currency
+ * @property int $total_minor
+ * @property string $ordered_by
  * @property string|null $approved_by
- * @property Carbon|null $ordered_at
- * @property string|null $ordered_by
- * @property string|null $approved_by
+ * @property \Illuminate\Support\Carbon|null $ordered_at
+ * @property \Illuminate\Support\Carbon|null $expected_on
  * @property PurchaseOrderStatus $status
  * @property int $version
- *
- * @method static Builder<PurchaseOrder> open()
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
  */
 final class PurchaseOrder extends Model
 {
-    use HasSteps;
-    use HasUuids;
+    use HasUuids, HasSteps;
 
     protected $table = 'purchase_orders';
 
     protected $fillable = [
-        'workspace_id', 'status', 'version',
+        'workspace_id',
+        'case_id',
+        'requisition_id',
+        'supplier_id',
+        'order_number',
+        'currency',
+        'total_minor',
+        'ordered_by',
         'approved_by',
         'ordered_at',
-        'ordered_by', 'approved_by',
+        'expected_on',
+        'status',
     ];
 
-    protected $attributes = ['status' => 'draft', 'version' => 1];
+    protected $attributes = ['version' => 1, 'status' => 'draft'];
 
     /**
      * @return array<string, string>
      */
     protected function casts(): array
     {
-        return ['status' => PurchaseOrderStatus::class];
-    }
-
-    /**
-     * @param  Builder<PurchaseOrder>  $query
-     */
-    public function scopeOpen(Builder $query): void
-    {
-        $query->whereIn('status', PurchaseOrderStatus::OPEN);
+        return [
+            'total_minor' => 'integer',
+            'ordered_at' => 'datetime',
+            'expected_on' => 'date',
+            'version' => 'integer',
+            'status' => PurchaseOrderStatus::class,
+        ];
     }
 }

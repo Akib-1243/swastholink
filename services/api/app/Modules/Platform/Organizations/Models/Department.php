@@ -23,7 +23,7 @@ final class Department extends Model
 {
     use HasUuids;
 
-    protected $fillable = ['organization_id', 'name', 'code', 'status'];
+    protected $fillable = ['organization_id', 'name', 'code', 'status', 'facility_id', 'specialty_id', 'description', 'phone_e164', 'location_label'];
 
     /**
      * @return BelongsTo<Organization, $this>

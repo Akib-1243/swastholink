@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Modules\HealthcareOperations\DischargeManagement\Controllers;
 
+use App\Modules\HealthcareOperations\DischargeManagement\Actions\CreateDischargeSummary;
 use App\Modules\HealthcareOperations\DischargeManagement\Enums\DischargeSummaryStatus;
 use App\Modules\HealthcareOperations\DischargeManagement\Models\DischargeSummary;
 use App\Modules\HealthcareOperations\DischargeManagement\Policies\DischargeSummaryPolicy;
 use App\Modules\HealthcareOperations\DischargeManagement\Queries\DischargeSummaryQuery;
+use App\Modules\HealthcareOperations\DischargeManagement\Requests\StoreDischargeSummaryRequest;
 use App\Modules\HealthcareOperations\DischargeManagement\Requests\UpdateDischargeSummaryRequest;
 use App\Modules\HealthcareOperations\DischargeManagement\Resources\DischargeSummaryResource;
 use App\Modules\Platform\Audit\Services\AuditService;
@@ -72,6 +74,15 @@ final class DischargeSummaryController
         $this->audit->record($request, 'discharge_summary.approve', 'discharge_summary', $summary->id);
 
         return $this->respond($request, $summary);
+    }
+
+    /** Drafts the discharge summary of a stay. It is a clinical note of the patient and needs the patient's consent. */
+    public function store(StoreDischargeSummaryRequest $request, CreateDischargeSummary $create): JsonResponse
+    {
+        [$record, $workspaceId] = $create->handle($request->validated(), $this->user($request));
+        $this->audit->record($request, 'discharge_summary.create', 'discharge_summary', $record->id, workspaceId: $workspaceId);
+
+        return $this->respond($request, $record, 201);
     }
 
     private function find(Request $request, string $id): DischargeSummary

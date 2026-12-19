@@ -25,7 +25,21 @@ class HealthcareFacility extends Model
 {
     use HasUuids, HasVersion;
 
-    protected $fillable = ['healthcare_organization_id', 'name', 'slug', 'city', 'district', 'address', 'status'];
+    protected $fillable = ['healthcare_organization_id', 'name', 'slug', 'city', 'district', 'address', 'status', 'phone', 'opening_hours', 'open_24_hours', 'area_id', 'email', 'website_url', 'latitude', 'longitude', 'dghs_facility_code', 'license_number', 'license_expires_on'];
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'opening_hours' => 'array',
+            'open_24_hours' => 'boolean',
+            'latitude' => 'decimal:6',
+            'longitude' => 'decimal:6',
+            'license_expires_on' => 'date',
+        ];
+    }
 
     protected $attributes = ['status' => 'active', 'version' => 1];
 

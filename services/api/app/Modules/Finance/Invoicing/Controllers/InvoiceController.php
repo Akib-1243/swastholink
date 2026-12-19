@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace App\Modules\Finance\Invoicing\Controllers;
 
+use App\Modules\Finance\Billing\Services\FinanceStaffAccess;
 use App\Modules\Finance\Invoicing\Models\Invoice;
 use App\Modules\Finance\Invoicing\Models\InvoiceItem;
 use App\Modules\Finance\Invoicing\Resources\InvoiceResource;
 use App\Modules\Finance\Invoicing\Services\InvoicingService;
+use App\Modules\Platform\Audit\Services\AuditService;
+use App\Shared\Http\ChangeStatusRequest;
 use App\Shared\Http\Page;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -72,5 +75,29 @@ final class InvoiceController
         }
 
         return response()->json((new InvoiceResource($invoice->refresh()))->resolve($request), 201);
+    }
+
+    /** A manager issues a draft invoice, which the patient then owes. */
+    public function issue(ChangeStatusRequest $request, FinanceStaffAccess $staff, AuditService $audit, string $id): JsonResponse
+    {
+        $invoice = $staff->invoice($request->user(), $id);
+        abort_unless($invoice->status === 'draft', 409, 'Only a draft invoice can be issued.');
+        abort_if($invoice->total_minor < 0, 422, 'An invoice cannot total less than zero.');
+        $invoice->changeAtVersion($request->integer('version'), ['status' => 'issued', 'issued_at' => now()]);
+        $audit->record($request, 'invoice.issue', 'invoice', $invoice->id, workspaceId: $staff->workspaceOf($invoice));
+
+        return response()->json((new InvoiceResource($invoice->refresh()))->resolve($request));
+    }
+
+    /** A manager voids an invoice nobody has paid anything towards. A paid amount is refunded instead. */
+    public function void(ChangeStatusRequest $request, FinanceStaffAccess $staff, AuditService $audit, string $id): JsonResponse
+    {
+        $invoice = $staff->invoice($request->user(), $id);
+        abort_unless(in_array($invoice->status, ['draft', 'issued'], true), 409, 'Only a draft or issued invoice can be voided.');
+        abort_if($invoice->amount_paid_minor > 0, 409, 'Part of this invoice is paid. Refund it instead of voiding it.');
+        $invoice->changeAtVersion($request->integer('version'), ['status' => 'voided', 'voided_at' => now()]);
+        $audit->record($request, 'invoice.void', 'invoice', $invoice->id, workspaceId: $staff->workspaceOf($invoice));
+
+        return response()->json((new InvoiceResource($invoice->refresh()))->resolve($request));
     }
 }

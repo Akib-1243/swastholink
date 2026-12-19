@@ -25,7 +25,7 @@ final class HealthcareService extends Model
 
     protected $table = 'service_catalog';
 
-    protected $fillable = ['code', 'name', 'slug', 'description', 'status'];
+    protected $fillable = ['code', 'name', 'slug', 'description', 'status', 'icon_key'];
 
     protected $attributes = ['status' => 'active', 'version' => 1];
 }

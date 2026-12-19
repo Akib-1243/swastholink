@@ -5,38 +5,24 @@ declare(strict_types=1);
 namespace App\Modules\SupplyChain\Requisitions\Policies;
 
 use App\Modules\SupplyChain\Requisitions\Models\Requisition;
-use App\Modules\Platform\Authorization\Services\CapabilityResolver;
-use App\Modules\Platform\Identity\Models\User;
+use App\Shared\Records\RecordPolicy;
 
 /**
- * Who may change a requisitions.
+ * Who may read and change a requisition.
  *
- * These are workspace records, so the managers of that workspace move them
- * through their steps. No new capability codes are introduced: the existing
- * workspace.manage capability is what gates a state change.
+ * Managers of the workspace change these records; readers may read them.
+ *
+ * @extends RecordPolicy<Requisition>
  */
-final class RequisitionPolicy
+final class RequisitionPolicy extends RecordPolicy
 {
-    public function __construct(private CapabilityResolver $capabilities) {}
 
-    /** The actor may move this record to its next step. */
-    public function manage(User $actor, Requisition $record): bool
-    {
-        return $this->capabilities->hasWorkspaceCapability($actor, $record->workspace_id, 'workspace.manage');
-    }
+    /** References a form may only make to rows of the actor's own workspaces. */
+    public const array REFERENCES = ['case_id' => 'procurement_cases', 'warehouse_id' => 'warehouses'];
 
     /**
-     * The workspaces whose records the actor may read.
-     *
-     * @return list<string>
-     */
-    public function readableWorkspaceIds(User $actor): array
-    {
-        return $this->capabilities->workspaceIdsWith($actor, 'workspace.manage');
-    }
-
-    /**
-     * The design says approved_by must differ from requested_by.
+     * The design says the person who approved a requisition may not be the one
+     * who asked for it.
      */
     public function separatesDuties(Requisition $record, string $actorId): bool
     {

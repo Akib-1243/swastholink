@@ -2,5 +2,21 @@
 
 declare(strict_types=1);
 
-// PLANNED: HealthcareAccess/Promotions/Policies/PromotionPolicy. No executable implementation; contract, access rules and schema require review.
-// API: SL-API-419, SL-API-420, SL-API-421, SL-API-422
+namespace App\Modules\HealthcareAccess\Promotions\Policies;
+
+use App\Modules\HealthcareAccess\Promotions\Models\Promotion;
+use App\Shared\Records\RecordPolicy;
+
+/**
+ * Who may read and change a promotion.
+ *
+ * Managers of the workspace change these records; readers may read them.
+ *
+ * @extends RecordPolicy<Promotion>
+ */
+final class PromotionPolicy extends RecordPolicy
+{
+
+    /** References a form may only make to rows of the actor's own workspaces. */
+    public const array REFERENCES = [];
+}

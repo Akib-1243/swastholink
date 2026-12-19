@@ -18,7 +18,7 @@ final class TaxRate extends Model
 {
     use HasUuids;
 
-    protected $fillable = ['name', 'rate_basis_points', 'currency'];
+    protected $fillable = ['name', 'rate_basis_points', 'currency', 'code', 'rate_percent', 'effective_from', 'effective_until'];
 
     protected $table = 'tax_rates';
 
@@ -27,5 +27,8 @@ final class TaxRate extends Model
     protected $casts = [
         'rate_basis_points' => 'integer',
         'version' => 'integer',
+        'rate_percent' => 'decimal:6',
+        'effective_from' => 'date',
+        'effective_until' => 'date',
     ];
 }

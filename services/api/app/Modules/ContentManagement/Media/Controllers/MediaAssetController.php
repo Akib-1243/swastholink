@@ -139,6 +139,19 @@ final class MediaAssetController
         return response()->json(['id' => $asset->id, 'status' => 'published']);
     }
 
+    /** One of the acting workspace's own assets, as data; the picture itself is served by show(). */
+    public function detail(Request $request, string $id): JsonResponse
+    {
+        $workspaceId = $this->actingWorkspace($request);
+        $asset = MediaAsset::query()
+            ->join('documents', 'documents.id', '=', 'media_assets.document_id')
+            ->where('media_assets.id', $id)->where('documents.workspace_id', $workspaceId)
+            ->select('media_assets.*', 'documents.content_type', 'documents.size_bytes')
+            ->firstOrFail();
+
+        return response()->json($this->present($asset));
+    }
+
     /** Withdraws a picture from the public directory. */
     public function archive(Request $request, string $id): JsonResponse
     {
