@@ -1,14 +1,14 @@
-import { Container } from "@swastholink/ui/components/container"
 import { PageHeader } from "@swastholink/ui/components/page-header"
 import type { Metadata } from "next"
+import { TransfersView } from "@/features/facility-operations"
 
 export const metadata: Metadata = { title: "Transfers" }
 
 export default function TransfersPage() {
   return (
-    <Container size="full" padding="none" className="space-y-6">
-      <PageHeader title="Transfers" description="Provider — Transfers." />
-      {/* Future implementation (SL-PG-PROVIDER-186): <TransfersContent /> */}
-    </Container>
+    <>
+      <PageHeader title={"Transfers"} description={"Patient transfers between locations."} />
+      <TransfersView />
+    </>
   )
 }

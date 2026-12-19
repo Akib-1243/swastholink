@@ -1,14 +1,14 @@
-import { Container } from "@swastholink/ui/components/container"
 import { PageHeader } from "@swastholink/ui/components/page-header"
 import type { Metadata } from "next"
+import { SupplyInventoryView } from "@/features/supply"
 
 export const metadata: Metadata = { title: "Inventory" }
 
 export default function SupplyInventoryPage() {
   return (
-    <Container size="full" padding="none" className="space-y-6">
-      <PageHeader title="Inventory" description="Supply — Inventory." />
-      {/* Future implementation (SL-PG-PROVIDER-171): <SupplyInventoryContent /> */}
-    </Container>
+    <>
+      <PageHeader title={"Inventory"} description={"Stock movements and counts."} />
+      <SupplyInventoryView />
+    </>
   )
 }

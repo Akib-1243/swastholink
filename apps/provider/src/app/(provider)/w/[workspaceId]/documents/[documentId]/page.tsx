@@ -1,17 +1,14 @@
-import { Container } from "@swastholink/ui/components/container"
 import { PageHeader } from "@swastholink/ui/components/page-header"
 import type { Metadata } from "next"
+import { DocumentDetailView } from "@/features/documents"
 
 export const metadata: Metadata = { title: "Documents detail" }
 
 export default function DocumentsDetailPage() {
   return (
-    <Container size="xl" padding="none" className="space-y-6">
-      <PageHeader
-        title="Documents detail"
-        description="Care — Documents detail."
-      />
-      {/* Future implementation (SL-PG-PROVIDER-072): <DocumentsDetailContent /> */}
-    </Container>
+    <>
+      <PageHeader title={"Documents detail"} description={"One document with its facts and allowed actions."} />
+      <DocumentDetailView />
+    </>
   )
 }

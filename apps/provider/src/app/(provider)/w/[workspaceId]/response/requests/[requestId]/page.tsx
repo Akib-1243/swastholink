@@ -1,17 +1,14 @@
-import { Container } from "@swastholink/ui/components/container"
 import { PageHeader } from "@swastholink/ui/components/page-header"
 import type { Metadata } from "next"
+import { ResponseRequestDetailView } from "@/features/response"
 
 export const metadata: Metadata = { title: "Requests detail" }
 
 export default function ResponseRequestsDetailPage() {
   return (
-    <Container size="full" padding="none" className="space-y-6">
-      <PageHeader
-        title="Requests detail"
-        description="Response — Requests detail."
-      />
-      {/* Future implementation (SL-PG-PROVIDER-161): <ResponseRequestsDetailContent /> */}
-    </Container>
+    <>
+      <PageHeader title={"Requests detail"} description={"One response request with its facts and actions."} />
+      <ResponseRequestDetailView />
+    </>
   )
 }

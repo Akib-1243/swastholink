@@ -1,14 +1,14 @@
-import { Container } from "@swastholink/ui/components/container"
 import { PageHeader } from "@swastholink/ui/components/page-header"
 import type { Metadata } from "next"
+import { DiagnosticsImagingView } from "@/features/diagnostics"
 
 export const metadata: Metadata = { title: "Imaging" }
 
 export default function DiagnosticsImagingPage() {
   return (
-    <Container size="full" padding="none" className="space-y-6">
-      <PageHeader title="Imaging" description="Provider — Imaging." />
-      {/* Future implementation (SL-PG-PROVIDER-061): <DiagnosticsImagingContent /> */}
-    </Container>
+    <>
+      <PageHeader title={"Imaging"} description={"Imaging studies and their progress."} />
+      <DiagnosticsImagingView />
+    </>
   )
 }

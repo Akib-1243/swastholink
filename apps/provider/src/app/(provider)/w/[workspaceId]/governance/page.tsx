@@ -1,14 +1,14 @@
-import { Container } from "@swastholink/ui/components/container"
 import { PageHeader } from "@swastholink/ui/components/page-header"
 import type { Metadata } from "next"
+import { GovernancePoliciesView } from "@/features/governance"
 
 export const metadata: Metadata = { title: "Governance" }
 
 export default function GovernancePage() {
   return (
-    <Container size="xl" padding="none" className="space-y-6">
-      <PageHeader title="Governance" description="Manage governance." />
-      {/* Future implementation (SL-PG-PROVIDER-087): <GovernanceContent /> */}
-    </Container>
+    <>
+      <PageHeader title={"Governance"} description={"Policies in force and their approval."} />
+      <GovernancePoliciesView />
+    </>
   )
 }

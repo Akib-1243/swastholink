@@ -1,14 +1,14 @@
-import { Container } from "@swastholink/ui/components/container"
 import { PageHeader } from "@swastholink/ui/components/page-header"
 import type { Metadata } from "next"
+import { SupplyReturnsView } from "@/features/supply"
 
 export const metadata: Metadata = { title: "Returns" }
 
 export default function SupplyReturnsPage() {
   return (
-    <Container size="full" padding="none" className="space-y-6">
-      <PageHeader title="Returns" description="Supply — Returns." />
-      {/* Future implementation (SL-PG-PROVIDER-178): <SupplyReturnsContent /> */}
-    </Container>
+    <>
+      <PageHeader title={"Returns"} description={"Stock returned to suppliers."} />
+      <SupplyReturnsView />
+    </>
   )
 }

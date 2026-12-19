@@ -1,17 +1,15 @@
-import { Container } from "@swastholink/ui/components/container"
-import { PageHeader } from "@swastholink/ui/components/page-header"
 import type { Metadata } from "next"
+import { redirect } from "next/navigation"
 
-export const metadata: Metadata = { title: "Patients detail" }
+export const metadata: Metadata = { title: "Patient" }
 
-export default function PatientsDetailPage() {
-  return (
-    <Container size="full" padding="none" className="space-y-6">
-      <PageHeader
-        title="Patients detail"
-        description="Care — Patients detail."
-      />
-      {/* Future implementation (SL-PG-PROVIDER-117): <PatientsDetailContent /> */}
-    </Container>
+export default async function PatientPage({
+  params,
+}: {
+  params: Promise<{ workspaceId: string; patientId: string }>
+}) {
+  const { workspaceId, patientId } = await params
+  redirect(
+    `/w/${encodeURIComponent(workspaceId)}/patients/${encodeURIComponent(patientId)}/profile`
   )
 }

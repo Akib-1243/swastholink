@@ -1,14 +1,14 @@
-import { Container } from "@swastholink/ui/components/container"
 import { PageHeader } from "@swastholink/ui/components/page-header"
 import type { Metadata } from "next"
+import { CareTasksView } from "@/features/care"
 
 export const metadata: Metadata = { title: "Tasks" }
 
 export default function CareTasksPage() {
   return (
-    <Container size="full" padding="none" className="space-y-6">
-      <PageHeader title="Tasks" description="Care — Tasks." />
-      {/* Future implementation (SL-PG-PROVIDER-043): <CareTasksContent /> */}
-    </Container>
+    <>
+      <PageHeader title={"Tasks"} description={"Care tasks assigned to the team."} />
+      <CareTasksView />
+    </>
   )
 }
