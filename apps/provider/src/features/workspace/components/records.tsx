@@ -600,7 +600,7 @@ function ReportOrder({
                 Observation
                 <NativeSelect
                   required
-                  className="block w-full rounded-lg border p-2"
+                  className="block w-full rounded-2xl bg-muted/60 p-2 shadow-sm shadow-foreground/5"
                   name="observationId"
                   defaultValue=""
                 >

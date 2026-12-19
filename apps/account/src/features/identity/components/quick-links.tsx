@@ -1,3 +1,4 @@
+import { MotionItem, MotionList } from "@swastholink/ui/components/motion-list"
 import { icons, type IconName } from "@swastholink/ui/icons"
 import Link from "next/link"
 import { routes } from "@/lib/routes"
@@ -11,32 +12,32 @@ const links: readonly { label: string; description: string; href: string; icon: 
   { label: "Activity", description: "Recent sign-ins and changes", href: routes.security.activity, icon: "history" },
 ]
 
-/** The account pages people open most, as tiles. */
+/** The account pages people open most, as borderless tiles that fade in sequence. */
 export function QuickLinks() {
   return (
-    <section aria-labelledby="quick-links" className="space-y-3">
-      <h2 id="quick-links" className="text-lg font-semibold">Manage your account</h2>
-      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <section aria-labelledby="quick-links" className="space-y-4">
+      <h2 id="quick-links" className="text-xl font-semibold tracking-tight">Manage your account</h2>
+      <MotionList className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {links.map((link) => {
           const Icon = icons[link.icon]
           return (
-            <li key={link.href}>
+            <MotionItem key={link.href} className="h-full">
               <Link
                 href={link.href}
-                className="flex h-full items-center gap-3 rounded-xl border bg-card p-4 shadow-sm ui-feedback hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="ui-feedback group flex h-full items-center gap-4 rounded-3xl bg-card p-4 shadow-sm shadow-foreground/5 outline-none transition duration-300 motion-reduce:transition-none hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary/10 focus-visible:outline-2 focus-visible:outline-ring"
               >
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-primary/20 to-primary/5 text-primary transition-transform group-hover:scale-105">
                   <Icon className="size-5" aria-hidden="true" />
                 </span>
                 <span className="min-w-0">
-                  <span className="block font-medium">{link.label}</span>
+                  <span className="block font-semibold">{link.label}</span>
                   <span className="block text-sm text-muted-foreground">{link.description}</span>
                 </span>
               </Link>
-            </li>
+            </MotionItem>
           )
         })}
-      </ul>
+      </MotionList>
     </section>
   )
 }

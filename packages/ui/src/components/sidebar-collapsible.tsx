@@ -61,7 +61,7 @@ function SidebarCollapsibleItem({
           <ChevronRightIcon
             aria-hidden="true"
             className={cn(
-              "ml-auto size-4 shrink-0 transition-transform duration-(--dur-short) ease-(--ease-standard) group-data-[collapsible=icon]:hidden",
+              "ml-auto size-4 shrink-0 transition-transform duration-(--ui-standard) ease-(--ui-ease) group-data-[collapsible=icon]:hidden",
               isOpen && "rotate-90"
             )}
           />

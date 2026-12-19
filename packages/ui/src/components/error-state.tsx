@@ -22,7 +22,7 @@ export function ErrorState({
     <div
       role="alert"
       className={cn(
-        "flex flex-col items-center justify-center rounded-xl border border-destructive/30 bg-destructive/5 px-6 py-10 text-center",
+        "flex flex-col items-center justify-center rounded-3xl bg-destructive/10 px-6 py-10 text-center shadow-sm shadow-destructive/10",
         className
       )}
     >

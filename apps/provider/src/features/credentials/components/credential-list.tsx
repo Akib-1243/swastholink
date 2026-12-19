@@ -76,7 +76,7 @@ export function CredentialList() {
 
   if (credentials.isError) {
     return (
-      <Card>
+      <Card className="rounded-3xl">
         <CardContent className="space-y-3 pt-6">
           <p role="alert" className="text-sm text-destructive">
             {requestError(credentials.error)}
@@ -95,7 +95,7 @@ export function CredentialList() {
 
   return (
     <div className="space-y-6">
-      <Card>
+      <Card className="rounded-3xl">
         <CardHeader>
           <CardTitle>Add credential details</CardTitle>
           <CardDescription>

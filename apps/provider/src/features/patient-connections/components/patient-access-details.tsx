@@ -5,7 +5,7 @@ import { RecordTable } from "@/components/shared/record-table"
 
 export function PatientAccessDetails() {
   return (
-    <Card>
+    <Card className="rounded-3xl">
       <CardContent>
         <PanelTabs
           panels={[

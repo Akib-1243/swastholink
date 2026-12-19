@@ -70,7 +70,7 @@ export async function AccessGrantList({ page }: { readonly page: number }) {
             <li key={grant.id} className="h-full">
               <Link
                 href={routes.settings.accessGrant(grant.id)}
-                className="ui-feedback block h-full space-y-3 rounded-2xl border border-border bg-card p-4 outline-none hover:border-primary/40 hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-ring"
+                className="ui-feedback block h-full space-y-3 rounded-2xl bg-card p-4 outline-none hover:border-primary/40 hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-ring shadow-sm shadow-foreground/5"
               >
                 <div className="flex items-start gap-3">
                   <Avatar>

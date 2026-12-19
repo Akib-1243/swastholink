@@ -74,7 +74,7 @@ export function NewBookingForm({
 
   if (offerings.length === 0) {
     return (
-      <p className="rounded-xl border border-border bg-muted/30 p-4 text-sm text-muted-foreground">
+      <p className="rounded-xl bg-muted/30 p-4 text-sm text-muted-foreground bg-muted/40">
         No services are being offered at the moment, so there is nothing to
         book yet.
       </p>

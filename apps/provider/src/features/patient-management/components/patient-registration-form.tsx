@@ -48,7 +48,7 @@ export function PatientRegistrationForm({
   const isLast = index === steps.length - 1
 
   return (
-    <Card>
+    <Card className="rounded-3xl">
       <CardHeader>
         <CardTitle>
           <h2>{title}</h2>

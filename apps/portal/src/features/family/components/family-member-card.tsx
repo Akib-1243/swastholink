@@ -39,7 +39,7 @@ export function FamilyMemberCard({
             {member.phone ?? member.email ?? "No contact details saved."}
           </CardDescription>
           {member.notes ? (
-            <p className="rounded-lg bg-muted/40 px-3 py-2 text-sm text-foreground">
+            <p className="rounded-xl bg-muted/40 px-3 py-2 text-sm text-foreground">
               {member.notes}
             </p>
           ) : null}

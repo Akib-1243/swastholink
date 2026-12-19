@@ -6,8 +6,8 @@ export function QuickLinks({ workspaceId }: { readonly workspaceId: string }) {
     routes.workspaceScoped
 
   return (
-    <section className="space-y-3">
-      <h2 className="font-medium">Quick links</h2>
+    <section className="space-y-4">
+      <h2 className="text-xl font-semibold tracking-tight">Quick links</h2>
       <NavList
         label="Quick links"
         links={[

@@ -39,7 +39,7 @@ export function PatientPhoto({ id }: { readonly id: string }) {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="flex flex-col items-center gap-4 rounded-2xl border border-border bg-muted/20 p-5 text-center sm:flex-row sm:text-left">
+        <div className="flex flex-col items-center gap-4 rounded-2xl bg-muted/20 p-5 text-center sm:flex-row sm:text-left bg-muted/40">
           {jpeg ? (
             <Image
               unoptimized

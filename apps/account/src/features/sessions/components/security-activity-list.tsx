@@ -30,7 +30,7 @@ export function SecurityActivityList({
           events.map((event) => (
             <div
               key={event.id}
-              className="flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs"
+              className="flex items-center justify-between gap-2 rounded-2xl bg-muted/50 px-3.5 py-2.5 text-xs shadow-sm shadow-foreground/5"
             >
               <div className="min-w-0">
                 <p className="font-mono font-medium">{event.action}</p>

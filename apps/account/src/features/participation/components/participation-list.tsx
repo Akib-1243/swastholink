@@ -4,6 +4,7 @@ import { ButtonLink } from "@swastholink/ui/components/button"
 import { EmptyCard } from "@swastholink/ui/components/empty-card"
 import { ErrorState } from "@swastholink/ui/components/error-state"
 import { Skeleton } from "@swastholink/ui/components/skeleton"
+import { MotionItem, MotionList } from "@swastholink/ui/components/motion-list"
 import { accountPath, routes } from "@/lib/routes"
 import { useParticipations } from "../hooks/use-participations"
 import { ParticipationCard } from "./participation-card"
@@ -35,13 +36,12 @@ export function ParticipationList() {
     )
 
   return (
-    <div className="grid gap-4 md:grid-cols-2">
+    <MotionList as="div" className="grid gap-4 md:grid-cols-2">
       {items.map((item) => (
-        <ParticipationCard
-          key={`${item.kind}-${item.id}`}
-          participation={item}
-        />
+        <MotionItem key={`${item.kind}-${item.id}`} as="div" className="h-full">
+          <ParticipationCard participation={item} />
+        </MotionItem>
       ))}
-    </div>
+    </MotionList>
   )
 }

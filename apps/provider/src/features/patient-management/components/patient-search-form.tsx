@@ -18,7 +18,7 @@ const SearchIcon = icons.search
 
 export function PatientSearchForm() {
   return (
-    <Card>
+    <Card className="rounded-3xl">
       <CardHeader>
         <CardTitle>
           <h2>Find a patient</h2>

@@ -8,7 +8,7 @@ import { EmptyState } from "@swastholink/ui/components/empty-state"
 
 export function PatientSearchResults() {
   return (
-    <Card>
+    <Card className="rounded-3xl">
       <CardHeader>
         <CardTitle>
           <h2>Search results</h2>

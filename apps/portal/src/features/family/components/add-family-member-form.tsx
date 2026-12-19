@@ -214,7 +214,7 @@ export function AddFamilyMemberForm() {
               </p>
             </div>
 
-            <div className="space-y-2 rounded-2xl border border-border bg-muted/20 p-1">
+            <div className="space-y-2 rounded-2xl bg-muted/20 p-1 bg-muted/40">
               <div className="flex min-h-11 items-center gap-3 px-3 py-1">
                 <Checkbox
                   id="family-emergency-contact"

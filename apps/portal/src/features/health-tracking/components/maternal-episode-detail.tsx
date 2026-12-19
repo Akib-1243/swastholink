@@ -32,7 +32,7 @@ function Fact({
   readonly children: ReactNode
 }) {
   return (
-    <div className="min-w-0 space-y-1 rounded-xl border border-border bg-muted/30 p-4">
+    <div className="min-w-0 space-y-1 rounded-xl bg-muted/30 p-4 bg-muted/40">
       <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
         {label}
       </dt>

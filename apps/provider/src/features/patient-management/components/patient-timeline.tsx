@@ -19,7 +19,7 @@ const eventTypes = [
 export function PatientTimeline() {
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[1fr_16rem]">
-      <Card>
+      <Card className="rounded-3xl">
         <CardContent>
           <EmptyState
             icon="clock"
@@ -28,7 +28,7 @@ export function PatientTimeline() {
           />
         </CardContent>
       </Card>
-      <Card className="max-lg:order-first">
+      <Card className="rounded-3xl max-lg:order-first">
         <CardHeader>
           <CardTitle>
             <h2>Event types</h2>

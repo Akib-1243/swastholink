@@ -4,6 +4,11 @@ import * as React from "react"
 import { cn } from "cn"
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
 import { IconButton } from "@swastholink/ui/components/icon-button"
+import {
+  motion,
+  motionTransitions,
+  useReducedMotion,
+} from "@swastholink/ui/lib/motion"
 import { isHrefNavigationActive } from "@swastholink/ui/lib/navigation"
 
 export interface RouteTab {
@@ -21,7 +26,9 @@ export type RouteTabLinkElement = React.ElementType<{
 }>
 
 /**
- * Route-backed Material 3 horizontal tab strip for sibling pages in one section.
+ * Route-backed horizontal tab strip for sibling pages in one section.
+ * Borderless tonal pill rail; the active pill glides between tabs with a
+ * shared layout animation (a plain fade when reduced motion is on).
  */
 function RouteTabs({
   label,
@@ -39,6 +46,7 @@ function RouteTabs({
   const scrollerRef = React.useRef<HTMLDivElement | null>(null)
   const [canScrollLeft, setCanScrollLeft] = React.useState(false)
   const [canScrollRight, setCanScrollRight] = React.useState(false)
+  const reduce = useReducedMotion()
 
   const syncScrollState = React.useCallback(() => {
     const el = scrollerRef.current
@@ -108,16 +116,14 @@ function RouteTabs({
     <nav
       data-slot="route-tabs"
       aria-label={label}
-      className={cn(
-        "relative flex items-center border-b border-outline-variant",
-        className
-      )}
+      className={cn("relative flex items-center gap-2", className)}
     >
       {canScrollLeft ? (
         <IconButton
           aria-label="Scroll tabs left"
+          variant="tonal"
           onClick={() => scrollTabs(-1)}
-          className="bg-background"
+          className="bg-card text-muted-foreground shadow-md shadow-foreground/10"
         >
           <ChevronLeftIcon aria-hidden="true" />
         </IconButton>
@@ -125,9 +131,9 @@ function RouteTabs({
 
       <div
         ref={scrollerRef}
-        className="[scrollbar-width:none] min-w-0 flex-1 overflow-x-auto"
+        className="[scrollbar-width:none] min-w-0 flex-1 overflow-x-auto rounded-full bg-muted/60 p-1"
       >
-        <ul className="flex items-center">
+        <ul className="flex items-center gap-1">
           {tabs.map((tab) => {
             const active = isHrefNavigationActive(pathname, tab.href, tab.match)
             return (
@@ -136,18 +142,21 @@ function RouteTabs({
                   href={tab.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "sl-state relative inline-flex h-12 shrink-0 items-center justify-center px-4 text-sm leading-5 font-medium whitespace-nowrap outline-none transition-colors duration-(--dur-fast) ease-(--ease-standard) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid",
-                    active ? "text-primary" : "text-ink-muted hover:text-ink"
+                    "ui-feedback relative inline-flex h-10 shrink-0 items-center justify-center rounded-full px-4 text-sm leading-5 font-medium whitespace-nowrap outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid",
+                    active
+                      ? "text-primary"
+                      : "text-muted-foreground hover:bg-card/60 hover:text-foreground"
                   )}
                 >
-                  {tab.label}
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      "pointer-events-none absolute inset-x-4 bottom-0 h-[3px] rounded-t-[3px] bg-primary motion-safe:transition-opacity motion-safe:duration-(--dur-medium) motion-safe:ease-(--ease-enter)",
-                      active ? "opacity-100" : "opacity-0"
-                    )}
-                  />
+                  {active ? (
+                    <motion.span
+                      aria-hidden="true"
+                      layoutId={reduce ? undefined : "route-tabs-active"}
+                      className="pointer-events-none absolute inset-0 rounded-full bg-card shadow-sm shadow-foreground/10"
+                      transition={motionTransitions.spring}
+                    />
+                  ) : null}
+                  <span className="relative z-10">{tab.label}</span>
                 </LinkComponent>
               </li>
             )
@@ -158,8 +167,9 @@ function RouteTabs({
       {canScrollRight ? (
         <IconButton
           aria-label="Scroll tabs right"
+          variant="tonal"
           onClick={() => scrollTabs(1)}
-          className="bg-background"
+          className="bg-card text-muted-foreground shadow-md shadow-foreground/10"
         >
           <ChevronRightIcon aria-hidden="true" />
         </IconButton>

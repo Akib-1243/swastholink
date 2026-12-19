@@ -107,7 +107,7 @@ export async function CareRecordGallery({
                   </span>
                 </>
               )
-              const className = "flex h-full items-start gap-3 rounded-2xl border border-border bg-card p-4"
+              const className = "flex h-full items-start gap-3 rounded-2xl bg-card p-4"
               return (
                 <li key={row.id} className="h-full">
                   {detailPath ? (

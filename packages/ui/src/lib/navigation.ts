@@ -6,6 +6,8 @@ export interface NavigationItem {
   route: string
   icon: IconName
   match?: "exact" | "prefix"
+  /** Extra search words matched by command palettes. */
+  readonly keywords?: readonly string[]
 }
 
 export interface HrefNavigationItem {
@@ -15,6 +17,8 @@ export interface HrefNavigationItem {
   readonly section?: string
   readonly icon?: IconName
   readonly match?: "exact" | "prefix"
+  /** Extra search words matched by command palettes. */
+  readonly keywords?: readonly string[]
 }
 
 export interface NavigationGroup {

@@ -67,11 +67,11 @@ export async function MedicationToday() {
             <span className="text-xs text-muted-foreground">taken</span>
           </ProgressRing>
           <dl className="grid w-full grid-cols-2 gap-3 text-center">
-            <div className="rounded-xl border border-border bg-muted/30 p-3">
+            <div className="rounded-xl bg-muted/30 p-3 bg-muted/40">
               <dt className="text-xs text-muted-foreground">Taken, 7 days</dt>
               <dd className="text-lg font-semibold tabular-nums">{weekTaken}</dd>
             </div>
-            <div className="rounded-xl border border-border bg-muted/30 p-3">
+            <div className="rounded-xl bg-muted/30 p-3 bg-muted/40">
               <dt className="text-xs text-muted-foreground">Missed, 7 days</dt>
               <dd className="text-lg font-semibold tabular-nums">{weekMissed}</dd>
             </div>

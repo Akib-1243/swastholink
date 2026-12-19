@@ -49,12 +49,20 @@ function BentoTile({
 }) {
   const resolvedVariant = variant ?? (featured ? "premium" : "outlined")
 
+  const variantClasses = {
+    outlined: "",
+    elevated: "shadow-lg shadow-foreground/10",
+    filled: "bg-muted/60",
+    premium: "bg-gradient-to-br from-primary via-primary to-primary/80 text-primary-foreground shadow-xl shadow-primary/25",
+  } as const
+
   return (
     <Card
       data-slot="bento-tile"
-      variant={resolvedVariant}
+      data-variant={resolvedVariant}
       className={cn(
-        "rounded-lg p-4",
+        "rounded-3xl p-5",
+        variantClasses[resolvedVariant],
         colSpanClasses[colSpan],
         rowSpanClasses[rowSpan],
         className

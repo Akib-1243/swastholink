@@ -39,7 +39,7 @@ function Fact({
   return (
     <div
       className={cn(
-        "min-w-0 space-y-1 rounded-xl border border-border/70 p-4",
+        "min-w-0 space-y-1 rounded-2xl p-4",
         tone === "default" ? "bg-muted/30" : "bg-card"
       )}
     >
@@ -241,7 +241,7 @@ export async function HealthRecordDetails({
         description="Original records are never overwritten; each correction keeps what was recorded before."
       >
         {record.amendments.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-border bg-muted/20 p-5 text-sm text-muted-foreground">
+          <p className="rounded-2xl border border-dashed border-border bg-muted/20 p-5 text-sm text-muted-foreground">
             No corrections have been recorded for this entry.
           </p>
         ) : (
@@ -256,7 +256,7 @@ export async function HealthRecordDetails({
               return (
                 <li
                   key={`${amendment.amendedAt}-${index}`}
-                  className="space-y-4 rounded-2xl border border-border bg-muted/20 p-4 sm:p-5"
+                  className="space-y-4 rounded-2xl bg-muted/20 p-4 sm:p-5 bg-muted/40"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="font-medium break-words">

@@ -33,7 +33,7 @@ function Fact({
   readonly children: ReactNode
 }) {
   return (
-    <div className="min-w-0 space-y-1 rounded-xl border border-border bg-muted/30 p-4">
+    <div className="min-w-0 space-y-1 rounded-xl bg-muted/30 p-4 bg-muted/40">
       <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
         {label}
       </dt>
@@ -103,7 +103,7 @@ export async function OrderDetail({ id }: { readonly id: string }) {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <ul className="divide-y divide-border rounded-xl border border-border">
+          <ul className="divide-y divide-border rounded-xl">
             {order.items.map((item) => (
               <li
                 key={item.id}

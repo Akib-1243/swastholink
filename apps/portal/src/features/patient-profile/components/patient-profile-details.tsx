@@ -57,7 +57,7 @@ export function PatientProfileDetails({
           {details.map(({ label, value }, index) => (
             <div
               key={label}
-              className={`min-w-0 space-y-1 rounded-xl border border-border bg-muted/30 p-4 ${
+              className={`min-w-0 space-y-1 rounded-2xl bg-muted/30 p-4 ${
                 index === 0 ? "sm:col-span-2" : ""
               }`}
             >

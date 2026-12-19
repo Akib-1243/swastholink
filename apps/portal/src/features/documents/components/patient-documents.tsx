@@ -222,7 +222,7 @@ function DocumentList() {
       {documents.data && documents.data.last_page > 1 && (
         <nav
           aria-label="Document pages"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-muted/20 px-4 py-3"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-muted/20 px-4 py-3 bg-muted/40"
         >
           <Button
             variant="outline"

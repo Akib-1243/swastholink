@@ -59,12 +59,12 @@ function DocumentOriginal({ id }: { id: string }) {
   }
 
   return (
-    <div className="space-y-3 rounded-2xl border border-border bg-muted/20 p-4">
+    <div className="space-y-3 rounded-2xl bg-muted/20 p-4 bg-muted/40">
       <p className="text-sm font-medium">Original image</p>
       <img
         ref={image}
         alt="Original uploaded image"
-        className="max-h-96 max-w-full rounded-xl border border-border bg-background object-contain"
+        className="max-h-96 max-w-full rounded-xl bg-background object-contain"
       />
     </div>
   )
@@ -85,7 +85,7 @@ function DocumentReview({
   const corrected = text.trim()
 
   return (
-    <div className="space-y-3 rounded-2xl border border-border bg-muted/20 p-4">
+    <div className="space-y-3 rounded-2xl bg-muted/20 p-4 bg-muted/40">
       <Label htmlFor="document-suggestion">OCR suggestion</Label>
       <Textarea
         id="document-suggestion"
@@ -216,7 +216,7 @@ export function DocumentExtractionPanel({ id }: { id: string }) {
         {output?.review_status === "rejected" && (
           <p
             role="status"
-            className="rounded-xl border border-border bg-muted/30 p-4 text-sm"
+            className="rounded-xl bg-muted/30 p-4 text-sm bg-muted/40"
           >
             Text suggestion rejected.
           </p>

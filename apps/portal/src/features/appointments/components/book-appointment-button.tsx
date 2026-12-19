@@ -66,7 +66,7 @@ export function BookAppointmentButton({
 
   return (
     <div className="space-y-3">
-      <div className="grid gap-4 rounded-2xl border border-border bg-muted/20 p-4 sm:grid-cols-2">
+      <div className="grid gap-4 rounded-2xl bg-muted/20 p-4 sm:grid-cols-2 bg-muted/40">
         <div className="space-y-1">
           <Label htmlFor={`visit-type-${slot.id}`}>Type of visit</Label>
           <NativeSelect

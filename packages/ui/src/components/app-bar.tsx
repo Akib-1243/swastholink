@@ -30,7 +30,7 @@ function AppBar({
     <header
       data-slot="app-bar"
       className={cn(
-        "sticky top-0 z-20 flex h-16 shrink-0 items-center gap-2 border-b border-border bg-background px-2 sm:px-4",
+        "sticky top-0 z-20 flex h-16 shrink-0 items-center gap-2 bg-background/85 px-2 shadow-sm shadow-foreground/5 backdrop-blur-xl sm:px-4",
         className
       )}
       {...props}
@@ -186,11 +186,11 @@ function AppSearch({
         aria-haspopup="dialog"
         onClick={openPalette}
         className={cn(
-          "flex h-12 w-full max-w-[720px] min-w-0 items-center gap-3 rounded-full bg-muted px-4 text-left text-base text-muted-foreground ui-feedback outline-none hover:bg-surface-raised hover:shadow-1 dark:hover:bg-[color-mix(in_srgb,var(--muted),var(--foreground)_8%)] dark:hover:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid max-sm:size-10 max-sm:justify-center max-sm:bg-transparent max-sm:px-0",
+          "flex h-12 w-full max-w-[720px] min-w-0 items-center gap-3 rounded-full bg-muted/70 px-4 text-left text-base text-muted-foreground shadow-sm shadow-foreground/5 ui-feedback outline-none hover:bg-card hover:text-foreground hover:shadow-lg hover:shadow-primary/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid max-sm:size-10 max-sm:justify-center max-sm:bg-transparent max-sm:px-0 max-sm:shadow-none",
           className
         )}
       >
-        <SearchIcon className="size-6 shrink-0" aria-hidden="true" />
+        <SearchIcon className="size-5 shrink-0 text-primary" aria-hidden="true" />
         <span className="truncate max-sm:sr-only">{placeholder}</span>
       </button>
       <CommandDialog

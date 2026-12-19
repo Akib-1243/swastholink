@@ -76,7 +76,7 @@ export function ConnectGuide() {
             <Link
               key={destination.href}
               href={destination.href}
-              className="group ui-feedback flex items-center gap-4 rounded-2xl border border-border bg-card p-5 outline-none hover:border-primary/40 hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-ring"
+              className="group ui-feedback flex items-center gap-4 rounded-2xl bg-card p-5 outline-none hover:border-primary/40 hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-ring shadow-sm shadow-foreground/5"
             >
               <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
                 <Icon className="size-6" aria-hidden="true" />

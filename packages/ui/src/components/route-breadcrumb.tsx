@@ -130,7 +130,7 @@ function BackIconLink({
       <span
         className={cn(
           iconButtonVisualVariants({ variant: "standard" }),
-          "group-hover/back:text-ink"
+          "group-hover/back:bg-primary/10 group-hover/back:text-primary"
         )}
       >
         <ArrowLeftIcon aria-hidden="true" />

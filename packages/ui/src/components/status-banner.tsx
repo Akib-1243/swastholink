@@ -13,10 +13,10 @@ export interface StatusBannerProps {
 }
 
 const toneStyles: Record<StatusBannerTone, string> = {
-  info: "border-border bg-muted/50 text-foreground",
-  success: "border-success/30 bg-success/10 text-foreground",
-  warning: "border-warning/30 bg-warning/10 text-foreground",
-  error: "border-destructive/30 bg-destructive/10 text-destructive",
+  info: "bg-muted/60 text-foreground",
+  success: "bg-success/10 text-foreground",
+  warning: "bg-warning/10 text-foreground",
+  error: "bg-destructive/10 text-destructive",
 }
 
 const iconStyles: Record<StatusBannerTone, string> = {
@@ -46,7 +46,7 @@ export function StatusBanner({
     <div
       role={tone === "error" ? "alert" : "status"}
       className={cn(
-        "flex flex-col gap-3 rounded-xl border px-4 py-3 sm:flex-row sm:items-center sm:justify-between",
+        "ui-feedback flex flex-col gap-3 rounded-2xl px-4 py-3.5 shadow-sm shadow-foreground/5 sm:flex-row sm:items-center sm:justify-between",
         toneStyles[tone],
         className
       )}

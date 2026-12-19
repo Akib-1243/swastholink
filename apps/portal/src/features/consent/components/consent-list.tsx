@@ -164,7 +164,7 @@ export async function ConsentList({
                     </CardDescription>
 
                     {consent.scopes.length > 0 ? (
-                      <p className="rounded-lg bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
+                      <p className="rounded-xl bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
                         Allows:{" "}
                         {consent.scopes
                           .map((scope) => consentActionLabels[scope.action])

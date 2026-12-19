@@ -8,7 +8,7 @@ import { PatientFilters } from "./patient-filters"
 
 export function PatientList({ workspaceId }: { readonly workspaceId: string }) {
   return (
-    <Card>
+    <Card className="rounded-3xl">
       <CardContent className="gap-6">
         <PatientFilters />
         <RecordTable
