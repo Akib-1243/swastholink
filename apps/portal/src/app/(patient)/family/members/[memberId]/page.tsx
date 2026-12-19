@@ -27,8 +27,8 @@ export default async function FamilyMemberDetailPage({ params }: Props) {
         key={memberId}
         fallback={
           <div role="status" aria-label="Loading" className="space-y-3">
-            <Skeleton aria-hidden="true" className="h-32 w-full rounded-xl" />
-            <Skeleton aria-hidden="true" className="h-40 w-full rounded-xl" />
+            <Skeleton aria-hidden="true" className="h-32 w-full" />
+            <Skeleton aria-hidden="true" className="h-40 w-full" />
           </div>
         }
       >

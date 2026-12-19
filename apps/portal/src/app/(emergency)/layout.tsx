@@ -19,5 +19,17 @@ export default async function Layout({
     redirect(`${siteConfig.accountUrl}/onboarding/patient`)
   }
 
-  return <PatientShell>{children}</PatientShell>
+  return (
+    <PatientShell
+      user={{
+        name: session.identity.displayName,
+        email: session.identity.email ?? null,
+        phoneNumber: null,
+        image: null,
+        role: "patient",
+      }}
+    >
+      {children}
+    </PatientShell>
+  )
 }

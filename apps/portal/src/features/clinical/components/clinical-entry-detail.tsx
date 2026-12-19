@@ -52,6 +52,31 @@ function formatTimestamp(value: string): string {
   return `${formatted} (Dhaka)`
 }
 
+/** One labelled fact from the entry, as a muted tile. */
+function Fact({
+  label,
+  children,
+  wide = false,
+}: {
+  readonly label: string
+  readonly children: React.ReactNode
+  readonly wide?: boolean
+}) {
+  return (
+    <div
+      className={cn(
+        "min-w-0 space-y-1 rounded-xl border border-border/70 bg-muted/30 p-4",
+        wide && "sm:col-span-2"
+      )}
+    >
+      <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+        {label}
+      </dt>
+      <dd className="font-medium break-words">{children}</dd>
+    </div>
+  )
+}
+
 export async function ClinicalEntryDetail({
   kind,
   id,
@@ -61,6 +86,7 @@ export async function ClinicalEntryDetail({
 }) {
   const entry = await getClinicalEntry(kind, id).catch(() => null)
   const backPath = routesByKind[kind]
+  const BackIcon = icons["arrow-left"]
 
   if (entry === null) {
     return (
@@ -96,38 +122,37 @@ export async function ClinicalEntryDetail({
     <div className="space-y-4">
       <Link
         className={cn(
-          buttonVariants({ variant: "outline", size: "sm" }),
+          buttonVariants({ variant: "ghost", size: "sm" }),
           "min-h-11"
         )}
         href={backPath}
       >
+        <BackIcon aria-hidden="true" />
         Back to the list
       </Link>
 
-      <Card
-        size="sm"
-        className="border border-border/70 bg-card/90 shadow-sm"
-      >
+      <Card>
         <CardHeader className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-4">
-          <span className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-            <icons.clipboard className="size-5" aria-hidden="true" />
+          <span className="mt-0.5 flex size-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+            <icons.clipboard className="size-6" aria-hidden="true" />
           </span>
-          <div className="min-w-0 space-y-3">
+          <div className="min-w-0 space-y-2">
             <CardTitle>
               <h2
                 className={cn(
-                  "break-words text-lg font-semibold leading-snug",
+                  "text-xl leading-snug font-semibold break-words",
                   isError && "line-through"
                 )}
               >
                 {fields.title}
               </h2>
             </CardTitle>
-            <CardDescription className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <CardDescription className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <span>{formatTimestamp(entry.record.eventAt)}</span>
+              <span aria-hidden="true">·</span>
               <span>Source: {source}</span>
             </CardDescription>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2 pt-1">
               {fields.clinicalStatus && !isError ? (
                 <Badge
                   variant={
@@ -150,7 +175,7 @@ export async function ClinicalEntryDetail({
         </CardHeader>
       </Card>
 
-      <Card className="border border-border/70 bg-card/90 shadow-sm">
+      <Card>
         <CardHeader>
           <CardTitle>
             <h2>Plan details</h2>
@@ -160,49 +185,29 @@ export async function ClinicalEntryDetail({
         <CardContent>
           <dl className="grid gap-3 sm:grid-cols-2">
             {fields.onsetDate ? (
-              <div className="min-w-0 space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4">
-                <dt className="text-sm text-muted-foreground">Started</dt>
-                <dd className="break-words font-medium">{fields.onsetDate}</dd>
-              </div>
+              <Fact label="Started">{fields.onsetDate}</Fact>
             ) : null}
             {fields.startsOn ? (
-              <div className="min-w-0 space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4">
-                <dt className="text-sm text-muted-foreground">Period</dt>
-                <dd className="break-words font-medium">
-                  {fields.endsOn
-                    ? `${fields.startsOn} to ${fields.endsOn}`
-                    : `From ${fields.startsOn}`}
-                </dd>
-              </div>
+              <Fact label="Period">
+                {fields.endsOn
+                  ? `${fields.startsOn} to ${fields.endsOn}`
+                  : `From ${fields.startsOn}`}
+              </Fact>
             ) : null}
             {fields.goalText ? (
-              <div className="min-w-0 space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4 sm:col-span-2">
-                <dt className="text-sm text-muted-foreground">Goal</dt>
-                <dd className="break-words font-medium">{fields.goalText}</dd>
-              </div>
+              <Fact label="Goal" wide>
+                {fields.goalText}
+              </Fact>
             ) : null}
             {fields.note ? (
-              <div className="min-w-0 space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4 sm:col-span-2">
-                <dt className="text-sm text-muted-foreground">Note</dt>
-                <dd className="break-words font-medium">{fields.note}</dd>
-              </div>
+              <Fact label="Note" wide>
+                {fields.note}
+              </Fact>
             ) : null}
             {fields.manufacturer ? (
-              <div className="min-w-0 space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4">
-                <dt className="text-sm text-muted-foreground">
-                  Manufacturer
-                </dt>
-                <dd className="break-words font-medium">
-                  {fields.manufacturer}
-                </dd>
-              </div>
+              <Fact label="Manufacturer">{fields.manufacturer}</Fact>
             ) : null}
-            <div className="min-w-0 space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4">
-              <dt className="text-sm text-muted-foreground">Care team</dt>
-              <dd className="break-words font-medium">
-                {entry.record.workspace.name}
-              </dd>
-            </div>
+            <Fact label="Care team">{entry.record.workspace.name}</Fact>
           </dl>
         </CardContent>
       </Card>

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import {
   Alert,
   AlertDescription,
@@ -8,6 +9,7 @@ import { buttonVariants } from "@swastholink/ui/components/button"
 import {
   Card,
   CardContent,
+  CardDescription,
   CardHeader,
   CardTitle,
 } from "@swastholink/ui/components/card"
@@ -21,6 +23,23 @@ import {
   healthPlanDate,
   maternalStatusLabel,
 } from "../utils/health-plans-display"
+
+function Fact({
+  label,
+  children,
+}: {
+  readonly label: string
+  readonly children: ReactNode
+}) {
+  return (
+    <div className="min-w-0 space-y-1 rounded-xl border border-border bg-muted/30 p-4">
+      <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+        {label}
+      </dt>
+      <dd className="font-medium break-words">{children}</dd>
+    </div>
+  )
+}
 
 export async function MaternalEpisodeDetail({
   episodeId,
@@ -74,40 +93,39 @@ export async function MaternalEpisodeDetail({
   const episode = outcome.result
 
   return (
-    <Card className="border-border/70 bg-card/90 shadow-sm">
-      <CardHeader>
-        <div className="flex flex-wrap items-center gap-2">
-          <CardTitle>
-            <h2 className="text-xl font-semibold">Maternal health episode</h2>
-          </CardTitle>
-          <Badge variant="secondary">
-            {maternalStatusLabel(episode.status)}
-          </Badge>
+    <Card>
+      <CardHeader className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-4">
+        <span className="mt-0.5 flex size-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+          <icons.heart className="size-6" aria-hidden="true" />
+        </span>
+        <div className="min-w-0 space-y-1.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <CardTitle>
+              <h2 className="text-xl font-semibold">Maternal health episode</h2>
+            </CardTitle>
+            <Badge variant="secondary">
+              {maternalStatusLabel(episode.status)}
+            </Badge>
+          </div>
+          <CardDescription>
+            Dates your care team recorded for this pregnancy.
+          </CardDescription>
         </div>
       </CardHeader>
       <CardContent>
         <dl className="grid gap-3 text-sm sm:grid-cols-2">
-          <div className="space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4">
-            <dt className="text-muted-foreground">Started</dt>
-            <dd>{healthPlanDate(episode.startedOn)}</dd>
-          </div>
-          <div className="space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4">
-            <dt className="text-muted-foreground">Last menstrual period</dt>
-            <dd>{healthPlanDate(episode.lastMenstrualOn)}</dd>
-          </div>
-          <div className="space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4">
-            <dt className="text-muted-foreground">Estimated due date</dt>
-            <dd>{healthPlanDate(episode.estimatedDueOn)}</dd>
-          </div>
-          <div className="space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4">
-            <dt className="text-muted-foreground">Ended</dt>
-            <dd>{healthPlanDate(episode.endedOn)}</dd>
-          </div>
+          <Fact label="Started">{healthPlanDate(episode.startedOn)}</Fact>
+          <Fact label="Last menstrual period">
+            {healthPlanDate(episode.lastMenstrualOn)}
+          </Fact>
+          <Fact label="Estimated due date">
+            {healthPlanDate(episode.estimatedDueOn)}
+          </Fact>
+          <Fact label="Ended">{healthPlanDate(episode.endedOn)}</Fact>
           {episode.outcomeCode ? (
-            <div className="space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4">
-              <dt className="text-muted-foreground">Outcome</dt>
-              <dd>{episode.outcomeCode.replaceAll("_", " ")}</dd>
-            </div>
+            <Fact label="Outcome">
+              {episode.outcomeCode.replaceAll("_", " ")}
+            </Fact>
           ) : null}
         </dl>
       </CardContent>

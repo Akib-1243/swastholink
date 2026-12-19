@@ -17,5 +17,9 @@ class DatabaseSeeder extends Seeder
             RoleSeeder::class,
             ReferenceDataSeeder::class,
         ]);
+
+        if (app()->environment('local')) {
+            $this->call(LocalDemoAccountSeeder::class);
+        }
     }
 }

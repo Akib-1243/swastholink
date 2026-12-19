@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import {
   Alert,
   AlertDescription,
@@ -21,6 +22,30 @@ import { formatReportDate } from "../utils/format-report-date"
 import { reportBadge } from "../utils/report-status"
 import { LabReportValues } from "./lab-report-values"
 
+function Fact({
+  label,
+  children,
+  wide = false,
+}: {
+  readonly label: string
+  readonly children: ReactNode
+  readonly wide?: boolean
+}) {
+  return (
+    <div
+      className={cn(
+        "min-w-0 space-y-1 rounded-xl border border-border bg-muted/30 p-4",
+        wide && "sm:col-span-2"
+      )}
+    >
+      <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+        {label}
+      </dt>
+      <dd className="font-medium break-words">{children}</dd>
+    </div>
+  )
+}
+
 export function LabReportDetails({
   report,
 }: {
@@ -36,7 +61,7 @@ export function LabReportDetails({
       <div>
         <Link
           className={cn(
-            buttonVariants({ variant: "outline", size: "sm" }),
+            buttonVariants({ variant: "ghost", size: "sm" }),
             "min-h-11"
           )}
           href={routes.health.labReports}
@@ -73,15 +98,15 @@ export function LabReportDetails({
           </AlertDescription>
         </Alert>
       ) : null}
-      <Card className="border border-border/70 bg-card/90 shadow-sm">
+      <Card>
         <CardHeader className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-4">
-          <span className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-            <icons.flask className="size-5" aria-hidden="true" />
+          <span className="mt-0.5 flex size-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+            <icons.flask className="size-6" aria-hidden="true" />
           </span>
-          <div className="min-w-0 space-y-3">
+          <div className="min-w-0 space-y-1.5">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <CardTitle>
-                <h2 className="break-words text-lg font-semibold leading-snug">
+                <h2 className="text-xl leading-snug font-semibold break-words">
                   {report.title}
                 </h2>
               </CardTitle>
@@ -92,22 +117,11 @@ export function LabReportDetails({
         </CardHeader>
         <CardContent>
           <dl className="grid gap-3 sm:grid-cols-2">
-            <div className="min-w-0 space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4">
-              <dt className="text-sm text-muted-foreground">Status</dt>
-              <dd className="font-medium">{badge.label}</dd>
-            </div>
-            <div className="min-w-0 space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4">
-              <dt className="text-sm text-muted-foreground">Report date</dt>
-              <dd className="font-medium">
-                {formatReportDate(report.issuedAt)}
-              </dd>
-            </div>
-            <div className="min-w-0 space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4 sm:col-span-2">
-              <dt className="text-sm text-muted-foreground">Conclusion</dt>
-              <dd className="font-medium break-words">
-                {conclusion ?? "Not available"}
-              </dd>
-            </div>
+            <Fact label="Status">{badge.label}</Fact>
+            <Fact label="Report date">{formatReportDate(report.issuedAt)}</Fact>
+            <Fact label="Conclusion" wide>
+              {conclusion ?? "Not available"}
+            </Fact>
           </dl>
         </CardContent>
       </Card>

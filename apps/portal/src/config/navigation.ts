@@ -53,7 +53,7 @@ export const navigation = {
     {
       title: "Health Tracking",
       href: routes.healthTracking.index,
-      icon: "heart",
+      icon: "gauge",
     },
     { title: "Providers", href: routes.providers.index, icon: "users" },
     { title: "Healthcare", href: routes.healthcare.index, icon: "building" },
@@ -67,6 +67,18 @@ export const navigation = {
       href: routes.health.prescriptions,
       icon: "clipboard-list",
       keywords: ["medicine", "medication", "rx", "drugs"],
+    },
+    {
+      title: "Medications",
+      href: routes.health.medications,
+      icon: "pill",
+      keywords: ["reminders", "doses", "medicine"],
+    },
+    {
+      title: "Vitals",
+      href: routes.health.vitals,
+      icon: "heart",
+      keywords: ["blood pressure", "pulse", "weight", "sugar"],
     },
     {
       title: "Lab Reports",
@@ -161,28 +173,30 @@ export const navigation = {
   sidebarGroups: [
     { label: "Overview", items: ["Dashboard"] },
     {
-      label: "Care",
-      items: ["Appointments", "Bookings", "Consultations"],
+      label: "My care",
+      items: ["Appointments", "Consultations", "Bookings", "Messages"],
     },
     {
-      label: "Health",
+      label: "My health",
       items: [
         "Health",
-        "Health Tracking",
+        "Lab Reports",
+        "Prescriptions",
+        "Medications",
+        "Vitals",
         "My Records",
         "Documents",
+        "Health Tracking",
         "Health Insights",
       ],
     },
+    { label: "Find care", items: ["Healthcare", "Providers"] },
+    { label: "Bills", items: ["Billing", "Payments"] },
     {
-      label: "Care network",
-      items: ["Providers", "Family", "Messages"],
+      label: "Family and privacy",
+      items: ["Family", "Privacy & Consent", "Access Grants"],
     },
-    {
-      label: "Account",
-      items: ["Billing", "Settings"],
-    },
-    { label: "Help & safety", items: ["Emergency", "Support"] },
+    { label: "Help", items: ["Notifications", "Support", "Settings"] },
   ],
 } as const satisfies {
   main: readonly NavigationItem[]

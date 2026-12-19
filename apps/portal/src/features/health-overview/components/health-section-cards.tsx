@@ -17,7 +17,7 @@ export function HealthSectionCards({ sections }: { readonly sections: Partial<He
           <li key={name}>
             <Card size="sm">
               <CardHeader><CardTitle><h2>{labels[name]}</h2></CardTitle></CardHeader>
-              <CardContent className="text-sm text-muted-foreground">
+              <CardContent className="text-sm">
                 {section.complete ? section.total + (section.total === 1 ? " record" : " records") : "Only shared records are visible"}
               </CardContent>
             </Card>

@@ -43,7 +43,7 @@ export function PatientProfileDetails({
   ]
 
   return (
-    <Card className="border-border/70 bg-card/90 shadow-sm">
+    <Card>
       <CardHeader>
         <CardTitle>Personal details</CardTitle>
         <CardDescription>
@@ -57,12 +57,14 @@ export function PatientProfileDetails({
           {details.map(({ label, value }, index) => (
             <div
               key={label}
-              className={`min-w-0 space-y-1 rounded-xl border border-border/70 bg-background/80 p-4 ${
+              className={`min-w-0 space-y-1 rounded-xl border border-border bg-muted/30 p-4 ${
                 index === 0 ? "sm:col-span-2" : ""
               }`}
             >
-              <dt className="text-sm text-muted-foreground">{label}</dt>
-              <dd className="break-words text-base font-semibold">{value}</dd>
+              <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                {label}
+              </dt>
+              <dd className="text-base font-semibold break-words">{value}</dd>
             </div>
           ))}
         </dl>

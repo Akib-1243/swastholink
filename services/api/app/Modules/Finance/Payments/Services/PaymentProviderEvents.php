@@ -24,7 +24,7 @@ final class PaymentProviderEvents
     public const array FAILED = ['payment.failed'];
 
     /**
-     * @param  array{gateway: string, eventRef: string, eventType: string, paymentReference: string, occurredAt: string}  $event
+     * @param  array{gateway: string, eventRef: string, eventType: string, paymentReference: string, occurredAt: string, amountMinor?: int, currency?: string}  $event
      * @param  array<string, mixed>  $payload  the body as sent, kept for the record
      */
     public function receive(array $event, array $payload, string $digest): PaymentProviderEvent
@@ -37,6 +37,7 @@ final class PaymentProviderEvents
         $outcome = match (true) {
             $seen !== null => 'duplicate',
             $payment === null => 'rejected',
+            ! $this->matchesPayment($payment, $event) => 'rejected',
             $payment->status !== 'pending' => 'ignored',
             in_array($event['eventType'], self::SUCCEEDED, true) => $this->succeed($payment, $event['eventType']),
             in_array($event['eventType'], self::FAILED, true) => $this->fail($payment),
@@ -55,6 +56,22 @@ final class PaymentProviderEvents
             'payload_digest' => $digest,
             'processed_outcome' => $outcome,
         ]);
+    }
+
+    /**
+     * A signed callback still has to describe the payment it claims to move.
+     * When the gateway reports an amount or a currency, it must equal the payment's own.
+     *
+     * @param  array{amountMinor?: int, currency?: string}  $event
+     */
+    private function matchesPayment(Payment $payment, array $event): bool
+    {
+        if (array_key_exists('amountMinor', $event) && (int) $event['amountMinor'] !== $payment->amount_minor) {
+            return false;
+        }
+
+        return ! array_key_exists('currency', $event)
+            || strcasecmp((string) $event['currency'], (string) $payment->currency) === 0;
     }
 
     private function succeed(Payment $payment, string $eventType): string

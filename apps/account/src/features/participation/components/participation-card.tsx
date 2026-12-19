@@ -22,7 +22,7 @@ export function ParticipationCard({
           {participation.status}
         </Badge>
       </CardHeader>
-      <CardContent className="space-y-1 text-xs text-muted-foreground">
+      <CardContent className="space-y-1 text-xs">
         <p>Context ID: {participation.id}</p>
         {participation.workspaceId ? (
           <p>Workspace ID: {participation.workspaceId}</p>

@@ -1,4 +1,5 @@
-import { Alert, AlertDescription } from "@swastholink/ui/components/alert"
+import type { ReactNode } from "react"
+import { Alert, AlertDescription, AlertTitle } from "@swastholink/ui/components/alert"
 import { Badge } from "@swastholink/ui/components/badge"
 import {
   Card,
@@ -6,6 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@swastholink/ui/components/card"
+import { icons } from "@swastholink/ui/icons"
 import { notFound } from "next/navigation"
 import { getConsultation } from "../api/get-consultation"
 
@@ -15,6 +17,17 @@ const date = new Intl.DateTimeFormat("en-GB", {
   timeZone: "Asia/Dhaka",
 })
 
+function Fact({ label, children }: { readonly label: string; readonly children: ReactNode }) {
+  return (
+    <div className="min-w-0 space-y-1 rounded-xl border border-border bg-muted/30 p-4">
+      <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+        {label}
+      </dt>
+      <dd className="font-medium break-words">{children}</dd>
+    </div>
+  )
+}
+
 export async function ConsultationDetails({ id }: { readonly id: string }) {
   let consultation
   try {
@@ -22,8 +35,10 @@ export async function ConsultationDetails({ id }: { readonly id: string }) {
   } catch {
     return (
       <Alert variant="destructive">
+        <icons.alert aria-hidden="true" />
+        <AlertTitle>Consultation details could not be loaded.</AlertTitle>
         <AlertDescription>
-          Consultation details could not be loaded.
+          Access may be restricted or the service may be unavailable.
         </AlertDescription>
       </Alert>
     )
@@ -31,7 +46,7 @@ export async function ConsultationDetails({ id }: { readonly id: string }) {
   if (!consultation) notFound()
 
   return (
-    <Card className="border-border/70 bg-card/90 shadow-sm">
+    <Card>
       <CardHeader>
         <CardTitle>
           <h2 className="text-lg font-semibold">Consultation summary</h2>
@@ -39,24 +54,19 @@ export async function ConsultationDetails({ id }: { readonly id: string }) {
       </CardHeader>
       <CardContent>
         <dl className="grid gap-3 sm:grid-cols-3">
-          <div className="space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4">
-            <dt className="text-sm text-muted-foreground">Type</dt>
-            <dd className="capitalize">
+          <Fact label="Type">
+            <span className="capitalize">
               {consultation.modality.replaceAll("_", " ")}
-            </dd>
-          </div>
-          <div className="space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4">
-            <dt className="text-sm text-muted-foreground">Status</dt>
-            <dd>
-              <Badge variant="secondary" className="capitalize">
-                {consultation.status.replaceAll("_", " ")}
-              </Badge>
-            </dd>
-          </div>
-          <div className="space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4">
-            <dt className="text-sm text-muted-foreground">Recorded</dt>
-            <dd>{date.format(new Date(consultation.createdAt))}</dd>
-          </div>
+            </span>
+          </Fact>
+          <Fact label="Status">
+            <Badge variant="secondary" className="capitalize">
+              {consultation.status.replaceAll("_", " ")}
+            </Badge>
+          </Fact>
+          <Fact label="Recorded">
+            {date.format(new Date(consultation.createdAt))}
+          </Fact>
         </dl>
       </CardContent>
     </Card>

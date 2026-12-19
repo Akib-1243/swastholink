@@ -140,19 +140,16 @@ export async function ConsentList({
 
           return (
             <li key={consent.id}>
-              <Card
-                size="sm"
-                className="border-border/70 bg-card/90 shadow-sm"
-              >
+              <Card className="ui-feedback">
                 <CardHeader className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-4">
-                  <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
                     <ShieldIcon className="size-5" aria-hidden="true" />
                   </span>
 
-                  <div className="min-w-0 space-y-3">
+                  <div className="min-w-0 space-y-2">
                     <div className="flex flex-wrap items-center gap-2">
                       <CardTitle>
-                        <h2 className="break-words text-lg font-semibold leading-snug">
+                        <h2 className="text-base leading-snug font-semibold break-words">
                           {recipientName}
                         </h2>
                       </CardTitle>
@@ -167,7 +164,7 @@ export async function ConsentList({
                     </CardDescription>
 
                     {consent.scopes.length > 0 ? (
-                      <p className="rounded-lg bg-muted/40 p-3 text-sm text-muted-foreground">
+                      <p className="rounded-lg bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
                         Allows:{" "}
                         {consent.scopes
                           .map((scope) => consentActionLabels[scope.action])
@@ -194,7 +191,7 @@ export async function ConsentList({
       </ul>
 
       {totalPages > 1 ? (
-        <Pagination>
+        <Pagination className="py-2">
           <PaginationContent>
             {meta.page > 1 ? (
               <PaginationItem>
@@ -213,7 +210,7 @@ export async function ConsentList({
             ) : null}
 
             <PaginationItem>
-              <span className="px-3 text-sm text-muted-foreground">
+              <span className="px-3 text-sm text-muted-foreground tabular-nums">
                 Page {meta.page} of {totalPages}
               </span>
             </PaginationItem>

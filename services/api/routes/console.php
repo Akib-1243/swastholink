@@ -17,6 +17,7 @@ use Illuminate\Filesystem\AwsS3V3Adapter;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schedule;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -74,6 +75,8 @@ Artisan::command('platform:maintain', function (): int {
     foreach ([ExpireOrganizationInvitations::class, ExpireAccountRecoveryRequests::class, ExpireTemporaryAccessGrants::class, PurgeExchangePayloads::class, ArchiveAuditLogs::class] as $job) {
         dispatch_sync(new $job);
     }
+    // Idempotency reservations expire after a day; nothing else removes the rows.
+    DB::table('idempotency_keys')->where('expires_at', '<=', now())->delete();
     try {
         dispatch_sync(new VerifyAuditIntegrity);
     } catch (AuditIntegrityException $exception) {

@@ -39,7 +39,7 @@ export function SessionSettings() {
         />
       ) : null}
       {loading ? (
-        <Skeleton className="h-56 w-full rounded-xl" />
+        <Skeleton className="h-56 w-full" />
       ) : failed || !data ? (
         <ErrorState
           description="Could not load sessions and security activity."

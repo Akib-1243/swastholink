@@ -13,3 +13,5 @@ export {
   paymentStatusLabel,
   receivableStatusLabel,
 } from "./utils/billing-display"
+export { PaymentTable } from "./components/payment-table"
+export { PaymentDetail } from "./components/payment-detail"

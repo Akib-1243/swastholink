@@ -52,25 +52,33 @@ export async function SupportTicketDetail({ id }: { readonly id: string }) {
 
   return (
     <div className="space-y-6">
-      <Card className="border-border/70 bg-card/90 shadow-sm">
-        <CardHeader>
-          <div className="flex flex-wrap items-center gap-2">
-            <CardTitle>
-              <h2 className="break-words text-xl font-semibold">
-                {ticket.subject}
-              </h2>
-            </CardTitle>
-            <Badge variant="secondary">
-              {supportCategoryLabel(ticket.category)}
-            </Badge>
-            <Badge variant="outline">{supportStatusLabel(ticket.status)}</Badge>
+      <Card>
+        <CardHeader className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-4">
+          <span className="mt-0.5 flex size-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+            <icons.help className="size-6" aria-hidden="true" />
+          </span>
+          <div className="min-w-0 space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <CardTitle>
+                <h2 className="text-xl font-semibold break-words">
+                  {ticket.subject}
+                </h2>
+              </CardTitle>
+              <Badge variant="secondary">
+                {supportCategoryLabel(ticket.category)}
+              </Badge>
+              <Badge variant="outline">{supportStatusLabel(ticket.status)}</Badge>
+            </div>
+            <CardDescription>Raised {supportDate(ticket.createdAt)}</CardDescription>
           </div>
-          <CardDescription>Raised {supportDate(ticket.createdAt)}</CardDescription>
         </CardHeader>
       </Card>
 
       <section aria-labelledby="support-messages-heading" className="space-y-3">
-        <h3 id="support-messages-heading" className="text-lg font-semibold">
+        <h3
+          id="support-messages-heading"
+          className="text-lg font-semibold tracking-tight"
+        >
           Messages
         </h3>
         {messages.length === 0 ? (
@@ -84,10 +92,10 @@ export async function SupportTicketDetail({ id }: { readonly id: string }) {
             {messages.map((message) => (
               <li
                 key={message.id}
-                className="rounded-xl border border-border/70 bg-card/80 p-4 shadow-sm sm:p-5"
+                className="rounded-2xl border border-border bg-card p-4 sm:p-5"
               >
                 <p className="whitespace-pre-wrap break-words">{message.body}</p>
-                <p className="mt-2 text-sm text-muted-foreground">
+                <p className="mt-3 border-t border-border pt-3 text-sm text-muted-foreground">
                   {supportDate(message.sentAt)}
                 </p>
               </li>
@@ -97,7 +105,10 @@ export async function SupportTicketDetail({ id }: { readonly id: string }) {
       </section>
 
       <section aria-labelledby="support-reply-heading" className="space-y-3">
-        <h3 id="support-reply-heading" className="text-lg font-semibold">
+        <h3
+          id="support-reply-heading"
+          className="text-lg font-semibold tracking-tight"
+        >
           Add a message
         </h3>
         <SupportReplyForm ticketId={ticket.id} />

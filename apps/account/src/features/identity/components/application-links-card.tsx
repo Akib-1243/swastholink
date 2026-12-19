@@ -24,9 +24,9 @@ export function ApplicationLinksCard({
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">Eligible Applications</CardTitle>
+        <CardTitle className="text-base">Your apps</CardTitle>
         <CardDescription>
-          Destinations enabled by your live server-derived participations.
+          The SwasthoLink apps your account can open.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-wrap gap-2">
@@ -55,8 +55,7 @@ export function ApplicationLinksCard({
         ) : null}
         {!hasPatient && !workspace && !hasAdmin ? (
           <p className="text-sm text-muted-foreground">
-            No application workspaces enrolled yet. Add a participation to get
-            started.
+            No apps yet. Add a role to get started.
           </p>
         ) : null}
       </CardContent>

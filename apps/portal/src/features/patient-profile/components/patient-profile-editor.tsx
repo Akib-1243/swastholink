@@ -3,17 +3,41 @@
 import { ApiError } from "@swastholink/api-client"
 import type { Patient } from "@swastholink/contracts"
 import { Button } from "@swastholink/ui/components/button"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@swastholink/ui/components/card"
 import { Input } from "@swastholink/ui/components/input"
 import { Label } from "@swastholink/ui/components/label"
 import {
   NativeSelect,
   NativeSelectOption,
 } from "@swastholink/ui/components/native-select"
+import { StatusBanner } from "@swastholink/ui/components/status-banner"
+import { icons } from "@swastholink/ui/icons"
 import { useState, type FormEvent } from "react"
 import { useUpdatePatientProfile } from "../hooks/use-update-patient-profile"
 import { patientProfileUpdateSchema } from "../schemas/patient-profile-update"
 import { PatientPhoto } from "./patient-photo"
 import { PatientProfileDetails } from "./patient-profile-details"
+
+/** One field's error line under its control. */
+function FieldError({ id, message }: { readonly id: string; readonly message?: string }) {
+  if (!message) return null
+  return (
+    <p
+      id={id}
+      role="alert"
+      className="flex items-start gap-1.5 text-sm text-destructive"
+    >
+      <icons.alert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+      {message}
+    </p>
+  )
+}
 
 export function PatientProfileEditor({
   initialPatient,
@@ -34,12 +58,10 @@ export function PatientProfileEditor({
       <PatientPhoto id={patient.id} />
       <div className="space-y-5">
         {saved && (
-          <p
-            role="status"
-            className="rounded-xl border border-success/30 bg-success/10 px-4 py-3 text-sm font-medium text-success"
-          >
-            Patient profile saved.
-          </p>
+          <StatusBanner
+            tone="success"
+            title="Patient profile saved."
+          />
         )}
         <PatientProfileDetails
           patient={patient}
@@ -51,6 +73,7 @@ export function PatientProfileEditor({
                 className="min-h-11"
                 onClick={startEditing}
               >
+                <icons.edit aria-hidden="true" />
                 Edit personal details
               </Button>
             ) : undefined
@@ -146,85 +169,106 @@ function EditPatientProfile({
   }
 
   return (
-    <form
-      className="space-y-4 rounded-2xl border border-border/70 bg-card/90 p-5 shadow-sm"
-      onSubmit={submit}
-      aria-label="Edit personal details"
-    >
-      <fieldset disabled={update.isPending} className="space-y-4">
-        <div className="space-y-2">
-          <Label htmlFor="patient-display-name">Patient name</Label>
-          <Input
-            id="patient-display-name"
-            name="displayName"
-            defaultValue={patient.displayName}
-            required
-            maxLength={150}
-            aria-invalid={Boolean(fieldErrors.displayName)}
-            aria-describedby={
-              fieldErrors.displayName ? "patient-display-name-error" : undefined
-            }
-          />
-          {fieldErrors.displayName && (
-            <p id="patient-display-name-error" role="alert">
-              {fieldErrors.displayName}
-            </p>
-          )}
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="patient-birth-date">Date of birth</Label>
-          <Input
-            id="patient-birth-date"
-            name="birthDate"
-            type="date"
-            defaultValue={patient.birthDate ?? ""}
-            aria-invalid={Boolean(fieldErrors.birthDate)}
-            aria-describedby={
-              fieldErrors.birthDate ? "patient-birth-date-error" : undefined
-            }
-          />
-          {fieldErrors.birthDate && (
-            <p id="patient-birth-date-error" role="alert">
-              {fieldErrors.birthDate}
-            </p>
-          )}
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="patient-gender">Administrative gender</Label>
-          <NativeSelect
-            id="patient-gender"
-            name="administrativeGender"
-            defaultValue={patient.administrativeGender ?? ""}
-            className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
-            aria-invalid={Boolean(fieldErrors.administrativeGender)}
-            aria-describedby={
-              fieldErrors.administrativeGender
-                ? "patient-gender-error"
-                : undefined
-            }
-          >
-            <NativeSelectOption value="">Not provided</NativeSelectOption>
-            <NativeSelectOption value="female">Female</NativeSelectOption>
-            <NativeSelectOption value="male">Male</NativeSelectOption>
-            <NativeSelectOption value="other">Other</NativeSelectOption>
-            <NativeSelectOption value="unknown">Unknown</NativeSelectOption>
-          </NativeSelect>
-          {fieldErrors.administrativeGender && (
-            <p id="patient-gender-error" role="alert">
-              {fieldErrors.administrativeGender}
-            </p>
-          )}
-        </div>
-        {problem && <p role="alert">{problem}</p>}
-        <div className="flex flex-wrap gap-2">
-          <Button type="submit" disabled={conflict}>
-            {update.isPending ? "Saving..." : "Save changes"}
-          </Button>
-          <Button type="button" variant="outline" onClick={onCancel}>
-            Cancel
-          </Button>
-        </div>
-      </fieldset>
-    </form>
+    <Card>
+      <CardHeader>
+        <CardTitle>
+          <h3 className="text-base font-semibold">Edit personal details</h3>
+        </CardTitle>
+        <CardDescription>
+          These details appear on your patient profile.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <form
+          className="space-y-4"
+          onSubmit={submit}
+          aria-label="Edit personal details"
+        >
+          <fieldset disabled={update.isPending} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="patient-display-name">Patient name</Label>
+              <Input
+                id="patient-display-name"
+                name="displayName"
+                defaultValue={patient.displayName}
+                required
+                maxLength={150}
+                aria-invalid={Boolean(fieldErrors.displayName)}
+                aria-describedby={
+                  fieldErrors.displayName ? "patient-display-name-error" : undefined
+                }
+              />
+              <FieldError
+                id="patient-display-name-error"
+                message={fieldErrors.displayName}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="patient-birth-date">Date of birth</Label>
+              <Input
+                id="patient-birth-date"
+                name="birthDate"
+                type="date"
+                defaultValue={patient.birthDate ?? ""}
+                aria-invalid={Boolean(fieldErrors.birthDate)}
+                aria-describedby={
+                  fieldErrors.birthDate ? "patient-birth-date-error" : undefined
+                }
+              />
+              <FieldError
+                id="patient-birth-date-error"
+                message={fieldErrors.birthDate}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="patient-gender">Administrative gender</Label>
+              <NativeSelect
+                id="patient-gender"
+                name="administrativeGender"
+                defaultValue={patient.administrativeGender ?? ""}
+                className="h-9 w-full px-3 text-sm"
+                aria-invalid={Boolean(fieldErrors.administrativeGender)}
+                aria-describedby={
+                  fieldErrors.administrativeGender
+                    ? "patient-gender-error"
+                    : undefined
+                }
+              >
+                <NativeSelectOption value="">Not provided</NativeSelectOption>
+                <NativeSelectOption value="female">Female</NativeSelectOption>
+                <NativeSelectOption value="male">Male</NativeSelectOption>
+                <NativeSelectOption value="other">Other</NativeSelectOption>
+                <NativeSelectOption value="unknown">Unknown</NativeSelectOption>
+              </NativeSelect>
+              <FieldError
+                id="patient-gender-error"
+                message={fieldErrors.administrativeGender}
+              />
+            </div>
+            {problem && (
+              <p
+                role="alert"
+                className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive"
+              >
+                {problem}
+              </p>
+            )}
+            <div className="flex flex-wrap gap-2">
+              <Button type="submit" disabled={conflict} className="min-h-11">
+                {update.isPending ? "Saving..." : "Save changes"}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                className="min-h-11"
+                onClick={onCancel}
+              >
+                Cancel
+              </Button>
+            </div>
+          </fieldset>
+        </form>
+      </CardContent>
+    </Card>
   )
 }

@@ -45,7 +45,7 @@ export function SignOutButton({
   return (
     <div className="flex flex-col gap-1">
       <Button
-        variant="ghost"
+        variant="destructive"
         size={iconOnly ? "icon-sm" : "sm"}
         className={className}
         onClick={handleSignOut}

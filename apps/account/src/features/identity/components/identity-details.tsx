@@ -8,7 +8,7 @@ import { IdentityDetailsCard } from "./identity-details-card"
 export function IdentityDetails() {
   const { data: identity, isPending, isError, refetch } = useIdentity()
 
-  if (isPending) return <Skeleton className="h-44 w-full rounded-xl" />
+  if (isPending) return <Skeleton className="h-44 w-full" />
   if (isError)
     return (
       <ErrorState

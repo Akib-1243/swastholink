@@ -35,7 +35,7 @@ export function DeviceSettings() {
         />
       ) : null}
       {loading ? (
-        <Skeleton className="h-56 w-full rounded-xl" />
+        <Skeleton className="h-56 w-full" />
       ) : failed ? (
         <ErrorState
           description="Could not load your devices."

@@ -20,7 +20,7 @@ export default async function SettingsProfilePage() {
       <Suspense
         fallback={
           <div role="status" aria-label="Loading">
-            <Skeleton aria-hidden="true" className="h-56 w-full rounded-xl" />
+            <Skeleton aria-hidden="true" className="h-56 w-full" />
           </div>
         }
       >

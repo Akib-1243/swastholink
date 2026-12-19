@@ -5,6 +5,7 @@ import { Button } from "@swastholink/ui/components/button"
 import {
   Card,
   CardContent,
+  CardDescription,
   CardHeader,
   CardTitle,
 } from "@swastholink/ui/components/card"
@@ -30,12 +31,15 @@ export function PatientPhoto({ id }: { readonly id: string }) {
   }
 
   return (
-    <Card className="border-border/70 bg-card/90 shadow-sm">
+    <Card>
       <CardHeader>
         <CardTitle>Profile photo</CardTitle>
+        <CardDescription>
+          The picture your care team sees next to your name.
+        </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="flex flex-col items-center gap-4 rounded-2xl bg-gradient-to-br from-secondary via-background to-accent/40 p-5 text-center sm:flex-row sm:text-left">
+        <div className="flex flex-col items-center gap-4 rounded-2xl border border-border bg-muted/20 p-5 text-center sm:flex-row sm:text-left">
           {jpeg ? (
             <Image
               unoptimized
@@ -43,12 +47,12 @@ export function PatientPhoto({ id }: { readonly id: string }) {
               alt="Your profile photo"
               width={96}
               height={96}
-              className="size-24 shrink-0 rounded-full border-4 border-background object-cover shadow-md"
+              className="size-24 shrink-0 rounded-full border-4 border-background object-cover shadow-sm"
             />
           ) : (
             <div
               aria-hidden="true"
-              className="flex size-24 shrink-0 items-center justify-center rounded-full border-4 border-background bg-primary/10 text-primary shadow-md"
+              className="flex size-24 shrink-0 items-center justify-center rounded-full border-4 border-background bg-primary/10 text-primary shadow-sm"
             >
               <ProfileIcon className="size-10" />
             </div>
@@ -72,12 +76,13 @@ export function PatientPhoto({ id }: { readonly id: string }) {
             required
             disabled={save.isPending}
           />
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2 pt-1">
             <Button
               type="submit"
               disabled={save.isPending}
               className="min-h-11"
             >
+              <icons.upload aria-hidden="true" />
               {jpeg ? "Replace photo" : "Upload photo"}
             </Button>
             {(jpeg || photo.isError) && (
@@ -98,7 +103,10 @@ export function PatientPhoto({ id }: { readonly id: string }) {
           <p role="status">{jpeg ? "Photo saved." : "Photo removed."}</p>
         )}
         {save.isError && (
-          <p role="alert">
+          <p
+            role="alert"
+            className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive"
+          >
             {save.error instanceof ApiError && save.error.status === 422
               ? (save.error.fieldErrors?.photo?.[0] ??
                 "Check the image format and size.")

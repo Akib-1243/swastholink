@@ -38,6 +38,7 @@ export function AccountHeader({ user }: { user?: AccountUser }) {
 
   return (
     <AppBar
+      className="border-b-0"
       leading={
         <>
           <SidebarTrigger />

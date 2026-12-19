@@ -2,13 +2,21 @@
 
 import { ApiError } from "@swastholink/api-client"
 import { Button } from "@swastholink/ui/components/button"
-import { Card, CardContent } from "@swastholink/ui/components/card"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@swastholink/ui/components/card"
 import { Label } from "@swastholink/ui/components/label"
 import {
   NativeSelect,
   NativeSelectOption,
 } from "@swastholink/ui/components/native-select"
+import { StatusBanner } from "@swastholink/ui/components/status-banner"
 import { Textarea } from "@swastholink/ui/components/textarea"
+import { icons } from "@swastholink/ui/icons"
 import { useRouter } from "next/navigation"
 import { useState, type FormEvent } from "react"
 import { useCreateBooking } from "../hooks/use-create-booking"
@@ -66,7 +74,7 @@ export function NewBookingForm({
 
   if (offerings.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground">
+      <p className="rounded-xl border border-border bg-muted/30 p-4 text-sm text-muted-foreground">
         No services are being offered at the moment, so there is nothing to
         book yet.
       </p>
@@ -74,7 +82,15 @@ export function NewBookingForm({
   }
 
   return (
-    <Card className="border-border/70 bg-card/90 shadow-sm">
+    <Card>
+      <CardHeader>
+        <CardTitle>
+          <h2 className="text-base font-semibold">Book a service</h2>
+        </CardTitle>
+        <CardDescription>
+          The provider will confirm the booking and get back to you.
+        </CardDescription>
+      </CardHeader>
       <CardContent>
         <form
           className="space-y-5"
@@ -117,12 +133,19 @@ export function NewBookingForm({
           </div>
 
           {problem && (
-            <p role="alert" className="text-sm text-destructive">
+            <p
+              role="alert"
+              className="flex items-start gap-2 rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive"
+            >
+              <icons.alert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
               {problem}
             </p>
           )}
           {created && (
-            <p role="status">Your booking was sent to the provider.</p>
+            <StatusBanner
+              tone="success"
+              title="Your booking was sent to the provider."
+            />
           )}
 
           <Button

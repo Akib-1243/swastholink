@@ -61,7 +61,7 @@ export function RescheduleSlotPicker({
           {slots.map((slot) => (
             <Label
               key={slot.id}
-              className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md border px-3 font-normal sm:min-h-8"
+              className="flex min-h-11 cursor-pointer items-center gap-2 px-3 font-normal sm:min-h-8"
             >
               <RadioGroupItem value={slot.id} />
               {formatAppointmentTime(slot.startsAt)}

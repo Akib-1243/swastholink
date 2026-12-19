@@ -47,6 +47,9 @@ class Settings(BaseSettings):
     max_concurrency: int = Field(
         default=2, ge=1, le=2, validation_alias="AI_MAX_CONCURRENCY"
     )
+    rate_limit_per_minute: int = Field(
+        default=120, ge=1, le=10_000, validation_alias="AI_RATE_LIMIT_PER_MINUTE"
+    )
 
     @model_validator(mode="after")
     def validate_runtime(self) -> Settings:

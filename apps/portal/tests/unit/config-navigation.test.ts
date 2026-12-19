@@ -41,13 +41,25 @@ describe("portal navigation configuration", () => {
       "Family",
       "Messages",
       "Billing",
-      "Emergency",
+      "Payments",
+      "Lab Reports",
+      "Prescriptions",
+      "Medications",
+      "Vitals",
+      "Healthcare",
+      "Privacy & Consent",
+      "Access Grants",
+      "Notifications",
       "Support",
       "Settings",
     ]
 
     expect(new Set(grouped).size).toBe(grouped.length)
     expect([...grouped].sort()).toEqual(currentSidebarItems.sort())
+  })
+
+  it("keeps Emergency reachable from the chrome outside the groups", () => {
+    expect(navigation.main.some((item) => item.href === routes.emergency.index)).toBe(true)
   })
 })
 

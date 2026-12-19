@@ -3,6 +3,12 @@
 import { useState, type FormEvent } from "react"
 import Link from "next/link"
 import type { DocumentFilters } from "@swastholink/contracts"
+import {
+  Alert,
+  AlertAction,
+  AlertDescription,
+  AlertTitle,
+} from "@swastholink/ui/components/alert"
 import { Button, buttonVariants } from "@swastholink/ui/components/button"
 import {
   Card,
@@ -11,12 +17,14 @@ import {
   CardHeader,
   CardTitle,
 } from "@swastholink/ui/components/card"
+import { EmptyState } from "@swastholink/ui/components/empty-state"
 import { Input } from "@swastholink/ui/components/input"
 import { Label } from "@swastholink/ui/components/label"
 import {
   NativeSelect,
   NativeSelectOption,
 } from "@swastholink/ui/components/native-select"
+import { Skeleton } from "@swastholink/ui/components/skeleton"
 import { icons } from "@swastholink/ui/icons"
 import { cn } from "@swastholink/ui/lib/utils"
 import { usePatientDocuments } from "../hooks/use-patient-documents"
@@ -56,21 +64,29 @@ function DocumentList() {
     })
   }
 
+  const items = documents.data?.items ?? []
+
   return (
     <div className="space-y-6">
-      <div className="flex justify-end">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0 space-y-1">
+          <h2 className="text-lg font-semibold tracking-tight">Your documents</h2>
+          <p className="text-sm text-muted-foreground">
+            Uploaded letters, reports and images you keep privately.
+          </p>
+        </div>
         <Link
           href="/documents/upload"
           className={cn(buttonVariants(), "min-h-11 w-full sm:w-auto")}
         >
+          <icons.upload aria-hidden="true" />
           Upload a document
         </Link>
       </div>
-      <Card className="border border-border/70 bg-card/90 shadow-sm">
+
+      <Card>
         <CardHeader>
-          <CardTitle>
-            <h2 className="text-lg font-semibold">Filter documents</h2>
-          </CardTitle>
+          <CardTitle>Filter documents</CardTitle>
           <CardDescription>
             Narrow the list by file type, status, or upload date.
           </CardDescription>
@@ -113,66 +129,73 @@ function DocumentList() {
               <Label htmlFor="document-date-to">Uploaded through</Label>
               <Input id="document-date-to" name="to" type="date" />
             </div>
-            <Button
-              type="submit"
-              variant="outline"
-              className="min-h-11 w-full"
-            >
+            <Button type="submit" variant="outline" className="min-h-11 w-full">
               Apply filters
             </Button>
           </form>
         </CardContent>
       </Card>
-      {filterError && (
-        <p
-          role="alert"
-          className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive"
-        >
-          {filterError}
-        </p>
-      )}
-      {documents.isPending && (
-        <p
-          role="status"
-          className="rounded-xl border border-border/70 bg-card/80 p-4 text-sm text-muted-foreground"
-        >
-          Loading documents…
-        </p>
-      )}
-      {documents.isError && (
-        <div className="space-y-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4">
-          <p role="alert" className="text-sm text-destructive">
-            Documents could not be loaded.
-          </p>
-          <Button
-            variant="outline"
-            onClick={() => void documents.refetch()}
-            className="min-h-11"
-          >
-            Try again
-          </Button>
+
+      {filterError ? (
+        <Alert variant="destructive">
+          <icons.alert aria-hidden="true" />
+          <AlertTitle>Check the filters</AlertTitle>
+          <AlertDescription>{filterError}</AlertDescription>
+        </Alert>
+      ) : null}
+
+      {documents.isPending ? (
+        <div role="status" aria-label="Loading" className="space-y-3">
+          <Skeleton aria-hidden="true" className="h-24 w-full" />
+          <Skeleton aria-hidden="true" className="h-24 w-full" />
+          <span className="sr-only">Loading documents…</span>
         </div>
-      )}
-      {documents.data?.items.length === 0 && (
-        <p
-          role="status"
-          className="rounded-xl border border-dashed border-border bg-muted/30 p-8 text-center text-sm text-muted-foreground"
-        >
-          No documents match these filters.
-        </p>
-      )}
-      {!!documents.data?.items.length && (
+      ) : null}
+
+      {documents.isError ? (
+        <Alert variant="destructive">
+          <icons.alert aria-hidden="true" />
+          <AlertTitle>Documents could not be loaded.</AlertTitle>
+          <AlertDescription>
+            Access may be restricted or the service may be unavailable.
+          </AlertDescription>
+          <AlertAction>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => void documents.refetch()}
+              className="min-h-11"
+            >
+              Try again
+            </Button>
+          </AlertAction>
+        </Alert>
+      ) : null}
+
+      {documents.data && items.length === 0 ? (
+        <Card>
+          <CardContent>
+            <EmptyState
+              icon="file-text"
+              title="No documents here"
+              description="No documents match these filters."
+            />
+          </CardContent>
+        </Card>
+      ) : null}
+
+      {items.length > 0 ? (
         <ul className="grid gap-3">
-          {documents.data.items.map((item) => (
+          {items.map((item) => (
             <li key={item.id}>
-              <Card className="border border-border/70 bg-card/90 shadow-sm transition-shadow duration-200 hover:shadow-md motion-reduce:transition-none">
+              <Card className="ui-feedback">
                 <CardHeader className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-4">
-                  <span className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <span className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
                     <FileIcon className="size-5" aria-hidden="true" />
                   </span>
-                  <div className="min-w-0 space-y-2">
+                  <div className="min-w-0 space-y-1.5">
                     <CardTitle>
-                      <h2 className="break-words text-lg font-semibold leading-snug">
+                      <h2 className="text-base leading-snug font-semibold break-words">
                         <Link
                           href={"/documents/" + item.id}
                           className="rounded-sm underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
@@ -183,7 +206,9 @@ function DocumentList() {
                     </CardTitle>
                     <CardDescription className="flex flex-wrap gap-x-3 gap-y-1">
                       <span>{documentTypeNames[item.content_type]}</span>
+                      <span aria-hidden="true">·</span>
                       <span>{documentDate(item)}</span>
+                      <span aria-hidden="true">·</span>
                       <span>{documentScanMessages[item.scan_status]}</span>
                     </CardDescription>
                   </div>
@@ -192,11 +217,12 @@ function DocumentList() {
             </li>
           ))}
         </ul>
-      )}
+      ) : null}
+
       {documents.data && documents.data.last_page > 1 && (
         <nav
           aria-label="Document pages"
-          className="flex flex-wrap items-center gap-3"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-muted/20 px-4 py-3"
         >
           <Button
             variant="outline"
@@ -208,7 +234,7 @@ function DocumentList() {
           >
             Previous
           </Button>
-          <span className="text-sm text-muted-foreground">
+          <span className="text-sm text-muted-foreground tabular-nums">
             Page {documents.data.page} of {documents.data.last_page}
           </span>
           <Button

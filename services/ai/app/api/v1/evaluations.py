@@ -29,11 +29,18 @@ class ProcessingRoute(APIRoute):
             # No unbounded queue. The semaphore is process-local only.
             if slots.locked():
                 raise HTTPException(429)
+            # No await happens between the check above and this acquire, and a free
+            # asyncio.Semaphore is taken without yielding, so no other request can
+            # slip in between. A request that cannot get a slot now gets 429, never
+            # a queued wait.
+            await slots.acquire()
             try:
-                async with slots, asyncio.timeout(state.settings.request_timeout):
+                async with asyncio.timeout(state.settings.request_timeout):
                     return await handler(request)
             except TimeoutError as exc:
                 raise HTTPException(504) from exc
+            finally:
+                slots.release()
 
         return protected
 

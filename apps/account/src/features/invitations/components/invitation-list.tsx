@@ -40,7 +40,7 @@ export function InvitationList() {
   const { data, isPending, isError, isFetching, refetch } =
     useReceivedInvitations(page)
 
-  if (isPending) return <Skeleton className="h-52 w-full rounded-xl" />
+  if (isPending) return <Skeleton className="h-52 w-full" />
   if (isError) {
     return (
       <ErrorState

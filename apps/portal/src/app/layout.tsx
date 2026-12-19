@@ -49,7 +49,7 @@ export default async function RootLayout({
       )}
     >
       <body
-        className="portal-theme min-h-svh overflow-x-hidden bg-background text-foreground"
+        className="min-h-svh overflow-x-hidden bg-background text-foreground"
       >
         <ThemeProvider>
           <QueryProvider>

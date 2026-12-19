@@ -19,7 +19,7 @@ export function ReviewedText({ text }: { text: string }) {
     <div className="min-w-0 space-y-3">
       <p
         role="status"
-        className="rounded-lg border border-border/70 bg-muted/30 p-3 text-sm"
+        className="rounded-xl border border-success/30 bg-success/10 px-3 py-2 text-sm font-medium text-success"
       >
         Text reviewed and approved.
       </p>
@@ -38,7 +38,7 @@ export function ReviewedText({ text }: { text: string }) {
       />
       {needle && (
         <div className="space-y-2">
-          <p role="status">
+          <p role="status" className="text-sm text-muted-foreground">
             {current === undefined
               ? "No matching lines."
               : "Match " +
@@ -71,7 +71,7 @@ export function ReviewedText({ text }: { text: string }) {
         </div>
       )}
       <div
-        className="max-h-72 overflow-auto rounded-xl border border-border/70 bg-muted/30 p-4 break-words whitespace-pre-wrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        className="max-h-72 overflow-auto rounded-xl border border-border bg-muted/30 p-4 break-words whitespace-pre-wrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         tabIndex={0}
         role="region"
         aria-label="Approved text"

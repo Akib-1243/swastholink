@@ -87,6 +87,14 @@ return [
 
     'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),
 
+    'local_demo_account' => [
+        'enabled' => env('LOCAL_DEMO_ACCOUNT_SEED_ENABLED', false),
+        'email' => env('LOCAL_DEMO_ACCOUNT_EMAIL'),
+        'password' => env('LOCAL_DEMO_ACCOUNT_PASSWORD'),
+        'profession_code' => env('LOCAL_DEMO_ACCOUNT_PROFESSION', 'physician'),
+        'workspace_name' => env('LOCAL_DEMO_WORKSPACE_NAME', 'Local Demo Workspace'),
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Encryption Key

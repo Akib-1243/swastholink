@@ -24,11 +24,7 @@ import {
   orderStatusLabels,
 } from "../utils/order-display"
 
-export async function OrderList({
-  page,
-}: {
-  readonly page: number
-}) {
+export async function OrderList({ page }: { readonly page: number }) {
   const result = await getOrders(page).catch(() => null)
 
   if (result === null) {
@@ -43,7 +39,11 @@ export async function OrderList({
               buttonVariants({ variant: "outline", size: "sm" }),
               "min-h-11 sm:min-h-8"
             )}
-            href={page > 1 ? `${routes.orders.index}?page=${page}` : routes.orders.index}
+            href={
+              page > 1
+                ? `${routes.orders.index}?page=${page}`
+                : routes.orders.index
+            }
           >
             Try again
           </Link>
@@ -88,39 +88,44 @@ export async function OrderList({
       <ul className="space-y-3">
         {result.data.map((order) => (
           <li key={order.id}>
-            <Card
-              size="sm"
-              className="border-border/70 bg-card/90 shadow-sm"
+            <Link
+              href={routes.orders.detail(order.id)}
+              className="block rounded-2xl outline-none focus-visible:outline-2 focus-visible:outline-ring"
             >
-              <CardHeader className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-4">
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                  <icons.package className="size-5" aria-hidden="true" />
-                </span>
-                <div className="min-w-0 space-y-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <CardTitle>
-                      <h2 className="break-words text-lg font-semibold tabular-nums">
-                        {formatOrderAmount(order.totalMinor, order.currency)}
-                      </h2>
-                    </CardTitle>
-                    <Badge variant={orderStatusBadge[order.status]}>
-                      {orderStatusLabels[order.status]}
-                    </Badge>
+              <Card className="ui-feedback">
+                <CardHeader className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-4">
+                  <span className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                    <icons.package className="size-5" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0 space-y-1.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <CardTitle>
+                        <h2 className="text-base font-semibold break-words tabular-nums">
+                          {formatOrderAmount(order.totalMinor, order.currency)}
+                        </h2>
+                      </CardTitle>
+                      <Badge variant={orderStatusBadge[order.status]}>
+                        {orderStatusLabels[order.status]}
+                      </Badge>
+                    </div>
+                    <CardDescription>
+                      Ordered {formatOrderTime(order.orderedAt)} ·{" "}
+                      {order.items.length}{" "}
+                      {order.items.length === 1 ? "line" : "lines"}
+                    </CardDescription>
                   </div>
-                  <CardDescription>
-                    Ordered {formatOrderTime(order.orderedAt)} ·{" "}
-                    {order.items.length}{" "}
-                    {order.items.length === 1 ? "line" : "lines"}
-                  </CardDescription>
-                </div>
-              </CardHeader>
-            </Card>
+                </CardHeader>
+              </Card>
+            </Link>
           </li>
         ))}
       </ul>
       {(page > 1 || result.hasNext) && (
-        <nav aria-label="Orders pages" className="flex gap-3">
-          {page > 1 && (
+        <nav
+          aria-label="Orders pages"
+          className="flex items-center justify-between gap-3 rounded-xl border border-border bg-muted/20 px-4 py-3"
+        >
+          {page > 1 ? (
             <Link
               className={cn(
                 buttonVariants({ variant: "outline", size: "sm" }),
@@ -130,8 +135,13 @@ export async function OrderList({
             >
               Previous
             </Link>
+          ) : (
+            <span />
           )}
-          {result.hasNext && (
+          <span className="text-sm text-muted-foreground tabular-nums">
+            Page {page}
+          </span>
+          {result.hasNext ? (
             <Link
               className={cn(
                 buttonVariants({ variant: "outline", size: "sm" }),
@@ -141,6 +151,8 @@ export async function OrderList({
             >
               Next
             </Link>
+          ) : (
+            <span />
           )}
         </nav>
       )}

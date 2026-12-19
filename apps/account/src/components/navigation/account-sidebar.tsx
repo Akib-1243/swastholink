@@ -59,7 +59,9 @@ export function AccountSidebar({ user }: { user?: AccountUser }) {
   const contactLabel = user?.email ?? "No email linked"
 
   return (
-    <Sidebar collapsible="icon" mobileTitle="Account">
+    <Sidebar
+      className="group-data-[side=left]:border-r-0 [--sidebar:var(--background)]"
+      collapsible="icon" mobileTitle="Account">
       <SidebarContent className="gap-4 py-2">
         {clusters.map((items, index) => (
           <SidebarGroup key={index}>

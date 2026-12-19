@@ -32,7 +32,7 @@ final class DashboardController
             'nextAppointmentAt' => ($next = (clone $upcoming)->min('starts_at')) === null ? null : now()->parse($next)->toIso8601ZuluString(),
             'openBookings' => DB::table('bookings')->where('patient_id', $patientId)->whereIn('status', ['requested', 'pending', 'confirmed'])->count(),
             'activePrescriptions' => DB::table('prescriptions')->join('patient_records', 'patient_records.id', '=', 'prescriptions.record_id')
-                ->where('patient_records.patient_id', $patientId)->where('prescriptions.status', 'issued')
+                ->where('patient_records.patient_id', $patientId)->where('prescriptions.cancelled', false)
                 ->where(fn ($query) => $query->whereNull('prescriptions.valid_until')->orWhere('prescriptions.valid_until', '>=', now()))->count(),
             'unpaidInvoices' => (clone $unpaid)->count(),
             'outstandingMinor' => (clone $unpaid)->groupBy('invoices.currency')

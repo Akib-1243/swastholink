@@ -29,3 +29,24 @@ def log_request(request: Request, status: int, started: float) -> None:
         "duration_ms": round((perf_counter() - started) * 1000, 2),
     }
     print(json.dumps(event, separators=(",", ":")), flush=True)
+
+
+def log_unhandled(request: Request, error_type: str) -> None:
+    """Record that an unexpected exception was converted to a 500.
+
+    Only the exception class name is logged: its message can echo supplied
+    content, credentials or provider output.
+    """
+    config: Settings = request.app.state.settings
+    event = {
+        "timestamp": datetime.now(UTC).isoformat(),
+        "service": "ai",
+        "environment": config.environment,
+        "release": config.release,
+        "severity": "ERROR",
+        "event": "http.unhandled_error",
+        "request_id": getattr(request.state, "request_id", None),
+        "route": getattr(request.scope.get("route"), "path", "unmatched"),
+        "error_type": error_type,
+    }
+    print(json.dumps(event, separators=(",", ":")), flush=True)

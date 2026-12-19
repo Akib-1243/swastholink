@@ -26,15 +26,15 @@ export function MeasurementCard({
 }) {
   const position = measurementTargetLabel(measurement.value, target ?? null, targetDirection ?? "within")
   return (
-    <Card size="sm" className="border-border/70 bg-card/90 shadow-sm">
+    <Card>
       <CardHeader className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-4">
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
           <ActivityIcon className="size-5" aria-hidden="true" />
         </span>
-        <div className="min-w-0 space-y-3">
+        <div className="min-w-0 space-y-2">
           <div className="flex flex-wrap items-center gap-2">
             <CardTitle>
-              <h3 className="break-words text-xl font-semibold tabular-nums">
+              <h3 className="text-xl font-semibold break-words tabular-nums">
                 {measurement.value}
                 {measurement.valueSecond === null
                   ? ""

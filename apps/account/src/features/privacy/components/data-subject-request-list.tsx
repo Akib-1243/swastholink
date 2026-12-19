@@ -10,7 +10,7 @@ import { DataSubjectRequestCard } from "./data-subject-request-card"
 export function DataSubjectRequestList() {
   const { data, isPending, isError, refetch } = useDataSubjectRequests()
 
-  if (isPending) return <Skeleton className="h-32 w-full rounded-xl" />
+  if (isPending) return <Skeleton className="h-32 w-full" />
   if (isError)
     return (
       <ErrorState

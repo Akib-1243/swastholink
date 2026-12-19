@@ -11,7 +11,7 @@ import { ParticipationCard } from "./participation-card"
 export function ParticipationList() {
   const { data: items, isPending, isError, refetch } = useParticipations()
 
-  if (isPending) return <Skeleton className="h-44 w-full rounded-xl" />
+  if (isPending) return <Skeleton className="h-44 w-full" />
   if (isError)
     return (
       <ErrorState

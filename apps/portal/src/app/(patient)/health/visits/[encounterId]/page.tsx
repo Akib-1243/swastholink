@@ -27,7 +27,7 @@ export default async function HealthVisitPage({ params }: Props) {
         key={encounterId}
         fallback={
           <div role="status" aria-label="Loading">
-            <Skeleton aria-hidden="true" className="h-64 w-full rounded-xl" />
+            <Skeleton aria-hidden="true" className="h-64 w-full" />
           </div>
         }
       >

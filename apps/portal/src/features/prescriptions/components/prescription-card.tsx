@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import { Badge } from "@swastholink/ui/components/badge"
 import {
   Card,
@@ -16,27 +17,42 @@ import {
   prescriptionStatusLabel,
 } from "../utils/prescription-display"
 
+function Fact({
+  label,
+  children,
+}: {
+  readonly label: string
+  readonly children: ReactNode
+}) {
+  return (
+    <div className="min-w-0 space-y-1 rounded-xl border border-border bg-muted/30 p-4">
+      <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+        {label}
+      </dt>
+      <dd className="font-medium break-words">{children}</dd>
+    </div>
+  )
+}
+
 export function PrescriptionCard({
   prescription,
 }: {
   readonly prescription: Prescription
 }) {
   const author = prescriptionAuthor(prescription)
+  const ArrowUpRight = icons["arrow-up-right"]
 
   return (
-    <Card
-      size="sm"
-      className="border border-border/70 bg-card/90 shadow-sm transition-shadow duration-200 hover:shadow-md motion-reduce:transition-none"
-    >
+    <Card className="ui-feedback">
       <CardHeader className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-4">
-        <span className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+        <span className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
           <icons.pill className="size-5" aria-hidden="true" />
         </span>
 
-        <div className="min-w-0 space-y-3">
+        <div className="min-w-0 space-y-2">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <CardTitle>
-              <h2 className="break-words text-lg font-semibold leading-snug">
+              <h2 className="text-lg leading-snug font-semibold break-words">
                 {prescription.medication}
               </h2>
             </CardTitle>
@@ -52,31 +68,23 @@ export function PrescriptionCard({
           {prescription.encounterId ? (
             <p className="text-sm">
               <Link
-                className="font-medium text-primary hover:underline"
+                className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
                 href={routes.health.visit(prescription.encounterId)}
               >
                 View visit
+                <ArrowUpRight className="size-4" aria-hidden="true" />
               </Link>
             </p>
           ) : null}
         </div>
       </CardHeader>
 
-      <CardContent className="border-t border-border/70 pt-4">
+      <CardContent className="pt-4">
         <dl className="grid gap-3 sm:grid-cols-2">
-          <div className="min-w-0 space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4">
-            <dt className="text-sm text-muted-foreground">Prescribed</dt>
-            <dd className="break-words font-medium">
-              {prescriptionDate(prescription.record.eventAt)}
-            </dd>
-          </div>
-
-          {author ? (
-            <div className="min-w-0 space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4">
-              <dt className="text-sm text-muted-foreground">Prescriber</dt>
-              <dd className="break-words font-medium">{author}</dd>
-            </div>
-          ) : null}
+          <Fact label="Prescribed">
+            {prescriptionDate(prescription.record.eventAt)}
+          </Fact>
+          {author ? <Fact label="Prescriber">{author}</Fact> : null}
         </dl>
       </CardContent>
     </Card>

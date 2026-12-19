@@ -27,7 +27,7 @@ export default async function HealthPrescriptionDetailPage({ params }: Props) {
         key={prescriptionId}
         fallback={
           <div role="status" aria-label="Loading" className="space-y-3">
-            <Skeleton aria-hidden="true" className="h-32 w-full rounded-xl" />
+            <Skeleton aria-hidden="true" className="h-32 w-full" />
           </div>
         }
       >

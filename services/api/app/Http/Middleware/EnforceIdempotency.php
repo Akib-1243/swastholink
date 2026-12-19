@@ -53,6 +53,8 @@ final class EnforceIdempotency
         if (! $reserved) {
             $existing = DB::table('idempotency_keys')->where($scope)->lockForUpdate()->first();
             abort_if($existing === null || ! hash_equals($existing->payload_hash, $hash), 409);
+            // A reservation whose response was never stored cannot be replayed; never decode an empty body.
+            abort_if((int) $existing->status_code === 0, 409, 'This request is still being processed. Retry shortly.');
             $body = json_decode($existing->response_body, true, flags: JSON_THROW_ON_ERROR);
             Gate::authorize('replay', [$request->route()->uri(), $body]);
 
@@ -70,6 +72,9 @@ final class EnforceIdempotency
                 'expires_at' => now()->addDay(),
                 'updated_at' => now(),
             ]);
+        } else {
+            // Nothing was stored for replay: release the key so a corrected retry may execute.
+            DB::table('idempotency_keys')->where($scope)->where('status_code', 0)->delete();
         }
 
         return $response;

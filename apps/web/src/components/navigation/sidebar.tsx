@@ -113,7 +113,7 @@ export function PublicSidebar() {
                 My account
               </ButtonLink>
               <Button
-                variant="ghost"
+                variant="destructive"
                 size="sm"
                 disabled={signOut.isPending}
                 onClick={() => signOut.mutate()}

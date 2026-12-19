@@ -3,7 +3,9 @@
 import { ApiError } from "@swastholink/api-client"
 import { Button } from "@swastholink/ui/components/button"
 import { Label } from "@swastholink/ui/components/label"
+import { StatusBanner } from "@swastholink/ui/components/status-banner"
 import { Textarea } from "@swastholink/ui/components/textarea"
+import { icons } from "@swastholink/ui/icons"
 import { useRouter } from "next/navigation"
 import { useState, type FormEvent } from "react"
 import { useReplyToSupportTicket } from "../hooks/use-reply-to-support-ticket"
@@ -47,7 +49,7 @@ export function SupportReplyForm({ ticketId }: { readonly ticketId: string }) {
 
   return (
     <form
-      className="space-y-4 rounded-2xl border border-border/70 bg-card/90 p-4 shadow-sm sm:p-5"
+      className="space-y-4 rounded-2xl border border-border bg-card p-4 sm:p-5"
       onSubmit={submit}
       aria-label="Reply to support"
     >
@@ -69,8 +71,16 @@ export function SupportReplyForm({ ticketId }: { readonly ticketId: string }) {
         </p>
       </div>
 
-      {problem && <p role="alert">{problem}</p>}
-      {sent && <p role="status">Your message was sent.</p>}
+      {problem && (
+        <p
+          role="alert"
+          className="flex items-start gap-2 rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive"
+        >
+          <icons.alert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          {problem}
+        </p>
+      )}
+      {sent && <StatusBanner tone="success" title="Your message was sent." />}
 
       <Button
         type="submit"

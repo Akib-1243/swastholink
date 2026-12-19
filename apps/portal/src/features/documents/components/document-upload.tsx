@@ -1,15 +1,23 @@
 "use client"
 
 import { useRef, useState, type FormEvent } from "react"
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+} from "@swastholink/ui/components/alert"
 import { Button } from "@swastholink/ui/components/button"
 import {
   Card,
   CardContent,
+  CardDescription,
   CardHeader,
   CardTitle,
 } from "@swastholink/ui/components/card"
 import { Input } from "@swastholink/ui/components/input"
 import { Label } from "@swastholink/ui/components/label"
+import { StatusBanner, type StatusBannerTone } from "@swastholink/ui/components/status-banner"
+import { icons } from "@swastholink/ui/icons"
 import { useDocumentUpload } from "../hooks/use-document-upload"
 import { documentUploadSchema } from "../schemas/document-upload"
 import { DocumentQueryProvider } from "./document-query-provider"
@@ -20,6 +28,13 @@ const receiptMessages = {
   clean: "Your document passed its safety check.",
   infected: "Your document failed its safety check and cannot be opened.",
   failed: "The safety check could not finish. Your document remains locked.",
+}
+
+const receiptTone: Record<keyof typeof receiptMessages, StatusBannerTone> = {
+  pending: "info",
+  clean: "success",
+  infected: "error",
+  failed: "warning",
 }
 
 function DocumentUploadForm() {
@@ -59,11 +74,14 @@ function DocumentUploadForm() {
 
   return (
     <form onSubmit={submit} onChange={resetFeedback}>
-      <Card className="border border-border/70 bg-card/90 shadow-sm">
+      <Card>
         <CardHeader>
           <CardTitle>
             <h2 className="text-lg font-semibold">Document details</h2>
           </CardTitle>
+          <CardDescription>
+            A letter, report or picture you keep privately.
+          </CardDescription>
         </CardHeader>
         <CardContent className="space-y-5">
           <fieldset disabled={upload.isPending} className="space-y-5">
@@ -98,32 +116,30 @@ function DocumentUploadForm() {
               disabled={upload.isSuccess}
               className="min-h-11 w-full sm:w-auto"
             >
+              <icons.upload aria-hidden="true" />
               {upload.isPending ? "Uploading…" : "Upload document"}
             </Button>
           </fieldset>
           {upload.isPending && (
             <p
               role="status"
-              className="rounded-xl border border-border/70 bg-muted/30 p-4 text-sm"
+              className="rounded-xl border border-border bg-muted/30 p-4 text-sm"
             >
               Uploading your document. Keep this page open.
             </p>
           )}
           {error && (
-            <p
-              role="alert"
-              className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive"
-            >
-              {error}
-            </p>
+            <Alert variant="destructive">
+              <icons.alert aria-hidden="true" />
+              <AlertTitle>Your document was not uploaded</AlertTitle>
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
           )}
           {upload.data && (
-            <p
-              role="status"
-              className="rounded-xl border border-border/70 bg-muted/30 p-4 text-sm"
-            >
-              {receiptMessages[upload.data.scan_status]}
-            </p>
+            <StatusBanner
+              tone={receiptTone[upload.data.scan_status as keyof typeof receiptTone] ?? "info"}
+              title={receiptMessages[upload.data.scan_status]}
+            />
           )}
         </CardContent>
       </Card>

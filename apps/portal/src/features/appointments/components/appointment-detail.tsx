@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import {
   Alert,
   AlertDescription,
@@ -49,6 +50,54 @@ function formatFee(
   )
 }
 
+/** One labelled fact in the appointment summary, with its value as a `dd`. */
+function Detail({
+  label,
+  children,
+  wide = false,
+}: {
+  readonly label: string
+  readonly children: ReactNode
+  readonly wide?: boolean
+}) {
+  return (
+    <div
+      className={cn(
+        "min-w-0 space-y-1 rounded-xl border border-border bg-muted/30 p-4",
+        wide && "sm:col-span-2"
+      )}
+    >
+      <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+        {label}
+      </dt>
+      <dd className="font-medium break-words">{children}</dd>
+    </div>
+  )
+}
+
+/** A titled panel in the detail column. */
+function Panel({
+  title,
+  description,
+  children,
+}: {
+  readonly title: string
+  readonly description?: string
+  readonly children: ReactNode
+}) {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>
+          <h2>{title}</h2>
+        </CardTitle>
+        {description ? <CardDescription>{description}</CardDescription> : null}
+      </CardHeader>
+      <CardContent>{children}</CardContent>
+    </Card>
+  )
+}
+
 /** One of the patient's own appointments, with the changes they may still make. */
 export async function AppointmentDetail({
   appointmentId,
@@ -91,18 +140,19 @@ export async function AppointmentDetail({
     ? await openSlots(appointment, chosenDay)
     : { status: "ok" as const, slots: [] }
   const fee = formatFee(appointment.feeMinor, appointment.currency)
+  const ArrowUpRight = icons["arrow-up-right"]
 
   return (
     <div className="space-y-6">
-      <Card className="border border-border/70 bg-card/90 shadow-sm">
+      <Card>
         <CardHeader className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-4">
-          <span className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-            <icons.calendar className="size-5" aria-hidden="true" />
+          <span className="mt-0.5 flex size-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+            <icons.calendar className="size-6" aria-hidden="true" />
           </span>
-          <div className="min-w-0 space-y-3">
+          <div className="min-w-0 space-y-2">
             <div className="flex flex-wrap items-center gap-2">
               <CardTitle>
-                <h2 className="break-words text-lg font-semibold leading-snug">
+                <h2 className="text-xl leading-snug font-semibold break-words">
                   {formatAppointmentTime(appointment.startsAt)}
                 </h2>
               </CardTitle>
@@ -110,7 +160,7 @@ export async function AppointmentDetail({
                 {appointmentStatusLabels[appointment.status]}
               </Badge>
             </div>
-            <CardDescription className="break-words">
+            <CardDescription className="text-base break-words">
               {appointment.professionalName}
               {appointment.serialNumber !== null
                 ? ` · Serial ${appointment.serialNumber}`
@@ -120,37 +170,20 @@ export async function AppointmentDetail({
         </CardHeader>
         <CardContent className="space-y-4">
           <dl className="grid gap-3 text-sm sm:grid-cols-2">
-            <div className="min-w-0 space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4">
-              <dt className="text-muted-foreground">How</dt>
-              <dd className="break-words font-medium">
-                {visitModeLabels[appointment.visitMode]}
-              </dd>
-            </div>
-            <div className="min-w-0 space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4">
-              <dt className="text-muted-foreground">Type of visit</dt>
-              <dd className="break-words font-medium">
-                {visitTypeLabels[appointment.visitType]}
-              </dd>
-            </div>
-            {fee !== null ? (
-              <div className="min-w-0 space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4">
-                <dt className="text-muted-foreground">Fee</dt>
-                <dd className="break-words font-medium">{fee}</dd>
-              </div>
-            ) : null}
-            <div className="min-w-0 space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4 sm:col-span-2">
-              <dt className="text-muted-foreground">Reason</dt>
-              <dd className="break-words font-medium">
-                {appointment.reason ?? "Not given"}
-              </dd>
-            </div>
+            <Detail label="How">
+              {visitModeLabels[appointment.visitMode]}
+            </Detail>
+            <Detail label="Type of visit">
+              {visitTypeLabels[appointment.visitType]}
+            </Detail>
+            {fee !== null ? <Detail label="Fee">{fee}</Detail> : null}
+            <Detail label="Reason" wide>
+              {appointment.reason ?? "Not given"}
+            </Detail>
             {appointment.cancelReasonCode !== null ? (
-              <div className="min-w-0 space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4 sm:col-span-2">
-                <dt className="text-muted-foreground">Note</dt>
-                <dd className="break-words font-medium">
-                  {cancelReasonText(appointment.cancelReasonCode)}
-                </dd>
-              </div>
+              <Detail label="Note" wide>
+                {cancelReasonText(appointment.cancelReasonCode)}
+              </Detail>
             ) : null}
           </dl>
           {appointment.rescheduledFromId !== null ? (
@@ -162,6 +195,7 @@ export async function AppointmentDetail({
               href={routes.appointments.detail(appointment.rescheduledFromId)}
             >
               See the time this replaced
+              <ArrowUpRight aria-hidden="true" />
             </Link>
           ) : null}
         </CardContent>
@@ -169,54 +203,32 @@ export async function AppointmentDetail({
 
       {live ? (
         <>
-          <Card className="border border-border/70 bg-card/90 shadow-sm">
-            <CardHeader>
-              <CardTitle>
-                <h2>Change the details</h2>
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <AppointmentEditForm
-                appointmentId={appointment.id}
-                version={appointment.version}
-                reason={appointment.reason}
-                visitType={appointment.visitType}
-              />
-            </CardContent>
-          </Card>
+          <Panel title="Change the details">
+            <AppointmentEditForm
+              appointmentId={appointment.id}
+              version={appointment.version}
+              reason={appointment.reason}
+              visitType={appointment.visitType}
+            />
+          </Panel>
 
-          <Card className="border border-border/70 bg-card/90 shadow-sm">
-            <CardHeader>
-              <CardTitle>
-                <h2>Move to another time</h2>
-              </CardTitle>
-              <CardDescription>
-                You can move to another free time with the same doctor until the
-                visit starts.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <RescheduleOptions
-                appointment={appointment}
-                day={chosenDay}
-                outcome={slots}
-              />
-            </CardContent>
-          </Card>
+          <Panel
+            title="Move to another time"
+            description="You can move to another free time with the same doctor until the visit starts."
+          >
+            <RescheduleOptions
+              appointment={appointment}
+              day={chosenDay}
+              outcome={slots}
+            />
+          </Panel>
 
-          <Card className="border border-border/70 bg-card/90 shadow-sm">
-            <CardHeader>
-              <CardTitle>
-                <h2>Cancel</h2>
-              </CardTitle>
-              <CardDescription>
-                The doctor is told, and the time is freed for someone else.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <AppointmentActions appointmentId={appointment.id} />
-            </CardContent>
-          </Card>
+          <Panel
+            title="Cancel"
+            description="The doctor is told, and the time is freed for someone else."
+          >
+            <AppointmentActions appointmentId={appointment.id} />
+          </Panel>
         </>
       ) : null}
     </div>

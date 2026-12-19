@@ -10,7 +10,7 @@ import { isLatestRequest } from "../utils/is-latest-request"
 export function VerificationList() {
   const { data: items, isPending, isError, refetch } = useVerificationRequests()
 
-  if (isPending) return <Skeleton className="h-44 w-full rounded-xl" />
+  if (isPending) return <Skeleton className="h-44 w-full" />
   if (isError)
     return (
       <ErrorState

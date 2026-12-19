@@ -3,17 +3,40 @@
 import { ApiError } from "@swastholink/api-client"
 import { Button } from "@swastholink/ui/components/button"
 import { Checkbox } from "@swastholink/ui/components/checkbox"
-import { Card, CardContent } from "@swastholink/ui/components/card"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@swastholink/ui/components/card"
 import { Input } from "@swastholink/ui/components/input"
 import { Label } from "@swastholink/ui/components/label"
 import {
   NativeSelect,
   NativeSelectOption,
 } from "@swastholink/ui/components/native-select"
+import { StatusBanner } from "@swastholink/ui/components/status-banner"
+import { icons } from "@swastholink/ui/icons"
 import { useRouter } from "next/navigation"
 import { useState, type FormEvent } from "react"
 import { useCreateFamilyMember } from "../hooks/use-create-family-member"
 import { familyMemberCreateSchema } from "../schemas/family-member-create"
+
+/** A field's error line under its control. */
+function FieldError({ id, message }: { readonly id: string; readonly message?: string }) {
+  if (!message) return null
+  return (
+    <p
+      id={id}
+      role="alert"
+      className="flex items-start gap-1.5 text-sm text-destructive"
+    >
+      <icons.alert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+      {message}
+    </p>
+  )
+}
 
 export function AddFamilyMemberForm() {
   const router = useRouter()
@@ -74,7 +97,15 @@ export function AddFamilyMemberForm() {
   }
 
   return (
-    <Card className="border-border/70 bg-card/90 shadow-sm">
+    <Card>
+      <CardHeader>
+        <CardTitle>
+          <h2 className="text-base font-semibold">Add a family member</h2>
+        </CardTitle>
+        <CardDescription>
+          Save the people you care for and who to reach in an emergency.
+        </CardDescription>
+      </CardHeader>
       <CardContent>
         <form
           className="space-y-5"
@@ -97,11 +128,10 @@ export function AddFamilyMemberForm() {
                     : undefined
                 }
               />
-              {fieldErrors.displayName && (
-                <p id="family-display-name-error" role="alert">
-                  {fieldErrors.displayName}
-                </p>
-              )}
+              <FieldError
+                id="family-display-name-error"
+                message={fieldErrors.displayName}
+              />
             </div>
 
             <div className="space-y-2">
@@ -110,7 +140,7 @@ export function AddFamilyMemberForm() {
                 id="family-relationship"
                 name="relationshipType"
                 defaultValue="parent"
-                className="min-h-11 w-full rounded-md border border-input bg-background px-3 text-sm sm:min-h-9"
+                className="min-h-11 w-full px-3 text-sm sm:min-h-9"
                 aria-invalid={Boolean(fieldErrors.relationshipType)}
               >
                 <NativeSelectOption value="spouse">Spouse</NativeSelectOption>
@@ -121,49 +151,50 @@ export function AddFamilyMemberForm() {
                 <NativeSelectOption value="caregiver">Caregiver</NativeSelectOption>
                 <NativeSelectOption value="other">Other</NativeSelectOption>
               </NativeSelect>
-              {fieldErrors.relationshipType && (
-                <p role="alert">{fieldErrors.relationshipType}</p>
-              )}
+              <FieldError
+                id="family-relationship-error"
+                message={fieldErrors.relationshipType}
+              />
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="family-phone">Phone</Label>
-              <Input
-                id="family-phone"
-                name="phone"
-                type="tel"
-                maxLength={32}
-                className="min-h-11 sm:min-h-9"
-                aria-invalid={Boolean(fieldErrors.phone)}
-                aria-describedby={
-                  fieldErrors.phone ? "family-phone-error" : undefined
-                }
-              />
-              {fieldErrors.phone && (
-                <p id="family-phone-error" role="alert">
-                  {fieldErrors.phone}
-                </p>
-              )}
-            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="family-phone">Phone</Label>
+                <Input
+                  id="family-phone"
+                  name="phone"
+                  type="tel"
+                  maxLength={32}
+                  className="min-h-11 sm:min-h-9"
+                  aria-invalid={Boolean(fieldErrors.phone)}
+                  aria-describedby={
+                    fieldErrors.phone ? "family-phone-error" : undefined
+                  }
+                />
+                <FieldError
+                  id="family-phone-error"
+                  message={fieldErrors.phone}
+                />
+              </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="family-email">Email</Label>
-              <Input
-                id="family-email"
-                name="email"
-                type="email"
-                maxLength={255}
-                className="min-h-11 sm:min-h-9"
-                aria-invalid={Boolean(fieldErrors.email)}
-                aria-describedby={
-                  fieldErrors.email ? "family-email-error" : undefined
-                }
-              />
-              {fieldErrors.email && (
-                <p id="family-email-error" role="alert">
-                  {fieldErrors.email}
-                </p>
-              )}
+              <div className="space-y-2">
+                <Label htmlFor="family-email">Email</Label>
+                <Input
+                  id="family-email"
+                  name="email"
+                  type="email"
+                  maxLength={255}
+                  className="min-h-11 sm:min-h-9"
+                  aria-invalid={Boolean(fieldErrors.email)}
+                  aria-describedby={
+                    fieldErrors.email ? "family-email-error" : undefined
+                  }
+                />
+                <FieldError
+                  id="family-email-error"
+                  message={fieldErrors.email}
+                />
+              </div>
             </div>
 
             <div className="space-y-2">
@@ -183,34 +214,44 @@ export function AddFamilyMemberForm() {
               </p>
             </div>
 
-            <div className="flex min-h-11 items-center gap-3 rounded-xl border border-border/70 bg-muted/30 p-3">
-              <Checkbox
-                id="family-emergency-contact"
-                checked={isEmergencyContact}
-                onCheckedChange={(checked) =>
-                  setIsEmergencyContact(checked === true)
-                }
-              />
-              <Label htmlFor="family-emergency-contact">
-                May be contacted in an emergency
-              </Label>
+            <div className="space-y-2 rounded-2xl border border-border bg-muted/20 p-1">
+              <div className="flex min-h-11 items-center gap-3 px-3 py-1">
+                <Checkbox
+                  id="family-emergency-contact"
+                  checked={isEmergencyContact}
+                  onCheckedChange={(checked) =>
+                    setIsEmergencyContact(checked === true)
+                  }
+                />
+                <Label htmlFor="family-emergency-contact">
+                  May be contacted in an emergency
+                </Label>
+              </div>
+              <div className="flex min-h-11 items-center gap-3 border-t border-border px-3 py-1">
+                <Checkbox
+                  id="family-emergency-primary"
+                  checked={isEmergencyPrimary}
+                  onCheckedChange={(checked) =>
+                    setIsEmergencyPrimary(checked === true)
+                  }
+                />
+                <Label htmlFor="family-emergency-primary">
+                  First person to contact
+                </Label>
+              </div>
             </div>
 
-            <div className="flex min-h-11 items-center gap-3 rounded-xl border border-border/70 bg-muted/30 p-3">
-              <Checkbox
-                id="family-emergency-primary"
-                checked={isEmergencyPrimary}
-                onCheckedChange={(checked) =>
-                  setIsEmergencyPrimary(checked === true)
-                }
-              />
-              <Label htmlFor="family-emergency-primary">
-                First person to contact
-              </Label>
-            </div>
-
-            {problem && <p role="alert">{problem}</p>}
-            {saved && <p role="status">Family member added.</p>}
+            {problem && (
+              <p
+                role="alert"
+                className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive"
+              >
+                {problem}
+              </p>
+            )}
+            {saved && (
+              <StatusBanner tone="success" title="Family member added." />
+            )}
 
             <Button type="submit" className="min-h-11 sm:min-h-9">
               {create.isPending ? "Saving..." : "Add family member"}

@@ -3,9 +3,23 @@
 import { useEffect, useRef, useState } from "react"
 import { ReviewedText } from "./reviewed-text"
 import type { DocumentExtraction } from "@swastholink/contracts"
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+} from "@swastholink/ui/components/alert"
 import { Button } from "@swastholink/ui/components/button"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@swastholink/ui/components/card"
 import { Label } from "@swastholink/ui/components/label"
+import { Skeleton } from "@swastholink/ui/components/skeleton"
 import { Textarea } from "@swastholink/ui/components/textarea"
+import { icons } from "@swastholink/ui/icons"
 import {
   useDocumentExtraction,
   useDocumentPreview,
@@ -29,32 +43,28 @@ function DocumentOriginal({ id }: { id: string }) {
 
   if (query.isPending) {
     return (
-      <p
-        role="status"
-        className="rounded-lg border border-border/70 bg-card/80 p-4 text-sm text-muted-foreground"
-      >
-        Loading original image…
-      </p>
+      <div role="status" aria-label="Loading" className="space-y-2">
+        <Skeleton aria-hidden="true" className="h-64 w-full" />
+        <span className="sr-only">Loading original image…</span>
+      </div>
     )
   }
   if (query.isError) {
     return (
-      <p
-        role="alert"
-        className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive"
-      >
-        The original preview could not be loaded.
-      </p>
+      <Alert variant="destructive">
+        <icons.alert aria-hidden="true" />
+        <AlertTitle>The original preview could not be loaded.</AlertTitle>
+      </Alert>
     )
   }
 
   return (
-    <div className="space-y-2 rounded-xl border border-border/70 bg-muted/30 p-4">
+    <div className="space-y-3 rounded-2xl border border-border bg-muted/20 p-4">
       <p className="text-sm font-medium">Original image</p>
       <img
         ref={image}
         alt="Original uploaded image"
-        className="max-h-96 max-w-full rounded-lg border border-border/70 bg-background object-contain"
+        className="max-h-96 max-w-full rounded-xl border border-border bg-background object-contain"
       />
     </div>
   )
@@ -75,7 +85,7 @@ function DocumentReview({
   const corrected = text.trim()
 
   return (
-    <div className="space-y-3 rounded-xl border border-border/70 bg-muted/30 p-4">
+    <div className="space-y-3 rounded-2xl border border-border bg-muted/20 p-4">
       <Label htmlFor="document-suggestion">OCR suggestion</Label>
       <Textarea
         id="document-suggestion"
@@ -119,89 +129,99 @@ export function DocumentExtractionPanel({ id }: { id: string }) {
   const output = latest.data
 
   return (
-    <section
+    <Card
       aria-labelledby="document-extraction-heading"
-      className="space-y-4 rounded-xl border border-border/70 bg-card/90 p-5 shadow-sm"
     >
-      <h3
-        id="document-extraction-heading"
-        className="text-base font-semibold leading-snug"
-      >
-        Synthetic text extraction
-      </h3>
-      {latest.isPending && (
-        <p
-          role="status"
-          className="rounded-lg border border-border/70 bg-muted/30 p-4 text-sm text-muted-foreground"
-        >
-          Checking text extraction availability…
-        </p>
-      )}
-      {latest.isError && (
-        <p className="text-sm text-muted-foreground">
-          Text extraction is currently unavailable for this document.
-        </p>
-      )}
-      {latest.isSuccess && !output && (
-        <Button
-          variant="outline"
-          disabled={start.isPending}
-          className="min-h-11"
-          onClick={() => start.mutate()}
-        >
-          {start.isPending ? "Reading original image…" : "Suggest text"}
-        </Button>
-      )}
-      {start.isError && (
-        <p
-          role="alert"
-          className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive"
-        >
-          The text suggestion could not be generated. You can still download the
-          original document.
-        </p>
-      )}
-      {review.isError && (
-        <p
-          role="alert"
-          className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive"
-        >
-          The review could not be saved. Refresh the document and try again.
-        </p>
-      )}
-      {output && output.review_status !== "rejected" && (
-        <div className="grid gap-4 md:grid-cols-2">
-          <DocumentOriginal id={id} />
-          {output.review_status === "waiting" ? (
-            <DocumentReview
-              key={output.id}
-              output={output}
-              pending={review.isPending}
-              save={(decision, corrected_text) =>
-                review.mutate({
-                  output_id: output.id,
-                  version: output.version,
-                  decision,
-                  corrected_text,
-                })
-              }
-            />
-          ) : (
-            output.review_status === "approved" &&
-            output.suggestion && (
-              <ReviewedText key={output.id} text={output.suggestion} />
-            )
-          )}
-        </div>
-      )}
-      {output?.review_status === "rejected" && (
-        <p
-          role="status"
-          className="rounded-lg border border-border/70 bg-muted/30 p-4 text-sm"
-        >
-          Text suggestion rejected.
-        </p>
-      )}
-    </section>
+      <CardHeader>
+        <CardTitle>
+          <h3
+            id="document-extraction-heading"
+            className="text-base leading-snug font-semibold"
+          >
+            Synthetic text extraction
+          </h3>
+        </CardTitle>
+        <CardDescription>
+          A suggested reading of the uploaded image that you confirm before it
+          is kept.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {latest.isPending && (
+          <div role="status" aria-label="Checking" className="space-y-2">
+            <Skeleton aria-hidden="true" className="h-12 w-full" />
+            <span className="sr-only">
+              Checking text extraction availability…
+            </span>
+          </div>
+        )}
+        {latest.isError && (
+          <p className="text-sm text-muted-foreground">
+            Text extraction is currently unavailable for this document.
+          </p>
+        )}
+        {latest.isSuccess && !output && (
+          <Button
+            variant="outline"
+            disabled={start.isPending}
+            className="min-h-11"
+            onClick={() => start.mutate()}
+          >
+            {start.isPending ? "Reading original image…" : "Suggest text"}
+          </Button>
+        )}
+        {start.isError && (
+          <Alert variant="destructive">
+            <icons.alert aria-hidden="true" />
+            <AlertTitle>The text suggestion could not be generated.</AlertTitle>
+            <AlertDescription>
+              You can still download the original document.
+            </AlertDescription>
+          </Alert>
+        )}
+        {review.isError && (
+          <Alert variant="destructive">
+            <icons.alert aria-hidden="true" />
+            <AlertTitle>The review could not be saved.</AlertTitle>
+            <AlertDescription>
+              Refresh the document and try again.
+            </AlertDescription>
+          </Alert>
+        )}
+        {output && output.review_status !== "rejected" && (
+          <div className="grid gap-4 md:grid-cols-2">
+            <DocumentOriginal id={id} />
+            {output.review_status === "waiting" ? (
+              <DocumentReview
+                key={output.id}
+                output={output}
+                pending={review.isPending}
+                save={(decision, corrected_text) =>
+                  review.mutate({
+                    output_id: output.id,
+                    version: output.version,
+                    decision,
+                    corrected_text,
+                  })
+                }
+              />
+            ) : (
+              output.review_status === "approved" &&
+              output.suggestion && (
+                <ReviewedText key={output.id} text={output.suggestion} />
+              )
+            )}
+          </div>
+        )}
+        {output?.review_status === "rejected" && (
+          <p
+            role="status"
+            className="rounded-xl border border-border bg-muted/30 p-4 text-sm"
+          >
+            Text suggestion rejected.
+          </p>
+        )}
+      </CardContent>
+    </Card>
   )
 }

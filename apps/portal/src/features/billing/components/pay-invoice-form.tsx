@@ -2,9 +2,17 @@
 
 import { ApiError } from "@swastholink/api-client"
 import { Button } from "@swastholink/ui/components/button"
-import { Card, CardContent } from "@swastholink/ui/components/card"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@swastholink/ui/components/card"
 import { Input } from "@swastholink/ui/components/input"
 import { Label } from "@swastholink/ui/components/label"
+import { StatusBanner } from "@swastholink/ui/components/status-banner"
+import { icons } from "@swastholink/ui/icons"
 import { useRouter } from "next/navigation"
 import { useRef, useState, type FormEvent } from "react"
 import { useCreatePaymentIntent } from "../hooks/use-create-payment-intent"
@@ -72,7 +80,15 @@ export function PayInvoiceForm({
   }
 
   return (
-    <Card className="border-border/70 bg-card/90 shadow-sm">
+    <Card>
+      <CardHeader>
+        <CardTitle>
+          <h3 className="text-base font-semibold">Pay this invoice</h3>
+        </CardTitle>
+        <CardDescription>
+          Pay the full amount or part of it now.
+        </CardDescription>
+      </CardHeader>
       <CardContent>
         <form className="space-y-4" onSubmit={submit} aria-label="Pay invoice">
           <div className="space-y-2">
@@ -98,8 +114,18 @@ export function PayInvoiceForm({
             </p>
           </div>
 
-          {problem && <p role="alert">{problem}</p>}
-          {paid && <p role="status">Your payment was made.</p>}
+          {problem && (
+            <p
+              role="alert"
+              className="flex items-start gap-2 rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive"
+            >
+              <icons.alert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+              {problem}
+            </p>
+          )}
+          {paid && (
+            <StatusBanner tone="success" title="Your payment was made." />
+          )}
 
           <Button
             type="submit"

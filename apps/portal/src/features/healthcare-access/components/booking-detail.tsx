@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import {
   Alert,
   AlertDescription,
@@ -23,12 +24,27 @@ import {
   formatBookingTime,
 } from "../utils/booking-display"
 
-export async function BookingDetail({
-  id,
+/** One labelled fact of the booking, as a muted tile. */
+function Fact({
+  label,
+  children,
 }: {
-  readonly id: string
+  readonly label: string
+  readonly children: ReactNode
 }) {
+  return (
+    <div className="min-w-0 space-y-1 rounded-xl border border-border bg-muted/30 p-4">
+      <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+        {label}
+      </dt>
+      <dd className="font-medium break-words">{children}</dd>
+    </div>
+  )
+}
+
+export async function BookingDetail({ id }: { readonly id: string }) {
   const booking = await getBooking(id).catch(() => null)
+  const BackIcon = icons["arrow-left"]
 
   if (booking === null) {
     return (
@@ -53,18 +69,15 @@ export async function BookingDetail({
 
   return (
     <div className="space-y-4">
-      <Card
-        size="sm"
-        className="border-border/70 bg-card/90 shadow-sm"
-      >
+      <Card>
         <CardHeader className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-4">
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-            <icons.calendar className="size-5" aria-hidden="true" />
+          <span className="mt-0.5 flex size-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+            <icons.calendar className="size-6" aria-hidden="true" />
           </span>
           <div className="min-w-0 space-y-2">
             <div className="flex flex-wrap items-center gap-2">
               <CardTitle>
-                <h2 className="break-words text-xl font-semibold">
+                <h2 className="text-xl font-semibold break-words">
                   Booking {booking.id.slice(0, 8)}
                 </h2>
               </CardTitle>
@@ -79,30 +92,23 @@ export async function BookingDetail({
         </CardHeader>
       </Card>
 
-      <Card className="border-border/70 bg-card/90 shadow-sm">
+      <Card>
+        <CardHeader>
+          <CardTitle>
+            <h2>Booking details</h2>
+          </CardTitle>
+        </CardHeader>
         <CardContent>
           <dl className="grid gap-3 text-sm sm:grid-cols-2">
-            <div className="space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4">
-              <dt className="text-muted-foreground">Provider</dt>
-              <dd className="break-words">{booking.workspaceId}</dd>
-            </div>
-            <div className="space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4">
-              <dt className="text-muted-foreground">Service offered</dt>
-              <dd className="break-words">
-                {booking.serviceOfferingId ?? "Not named"}
-              </dd>
-            </div>
-            <div className="space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4">
-              <dt className="text-muted-foreground">Appointment</dt>
-              <dd className="break-words">
-                {booking.appointmentId ?? "Not named"}
-              </dd>
-            </div>
+            <Fact label="Provider">{booking.workspaceId}</Fact>
+            <Fact label="Service offered">
+              {booking.serviceOfferingId ?? "Not named"}
+            </Fact>
+            <Fact label="Appointment">
+              {booking.appointmentId ?? "Not named"}
+            </Fact>
             {booking.patientNote ? (
-              <div className="space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4">
-                <dt className="text-muted-foreground">Your note</dt>
-                <dd className="break-words">{booking.patientNote}</dd>
-              </div>
+              <Fact label="Your note">{booking.patientNote}</Fact>
             ) : null}
           </dl>
         </CardContent>
@@ -110,11 +116,12 @@ export async function BookingDetail({
 
       <Link
         className={cn(
-          buttonVariants({ variant: "outline", size: "sm" }),
+          buttonVariants({ variant: "ghost", size: "sm" }),
           "min-h-11 sm:min-h-8"
         )}
         href={routes.bookings.index}
       >
+        <BackIcon aria-hidden="true" />
         Back to the list
       </Link>
     </div>

@@ -28,7 +28,7 @@ export function PatientConnections() {
   const connections = usePatientConnections()
 
   if (connections.isPending) {
-    return <Skeleton className="h-40 w-full rounded-xl" />
+    return <Skeleton className="h-40 w-full" />
   }
 
   if (connections.isError) {

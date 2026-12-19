@@ -4,6 +4,7 @@ import type { Consent, ConsentScope } from "@swastholink/contracts"
 import { Button } from "@swastholink/ui/components/button"
 import { Checkbox } from "@swastholink/ui/components/checkbox"
 import { Label } from "@swastholink/ui/components/label"
+import { icons } from "@swastholink/ui/icons"
 import { useRouter } from "next/navigation"
 import { useState, type FormEvent } from "react"
 import { recordKindLabels } from "@/lib/clinical/record-kind-labels"
@@ -199,7 +200,7 @@ export function EncounterWriteConsentManager({
       {formOpen && status !== "complete" && status !== "withdrawn" ? (
         <form
           onSubmit={replaceConsent}
-          className="space-y-4 rounded-md border p-4"
+          className="space-y-4 rounded-2xl border border-border bg-muted/20 p-4"
         >
           <div className="space-y-1">
             <h3 className="font-medium">
@@ -284,12 +285,19 @@ export function EncounterWriteConsentManager({
       ) : null}
 
       {error ? (
-        <p role="alert" className="text-sm text-destructive">
+        <p
+          role="alert"
+          className="flex items-start gap-2 rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive"
+        >
+          <icons.alert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           {error}
         </p>
       ) : null}
       {statusMessage ? (
-        <p role="status" className="text-sm text-muted-foreground">
+        <p
+          role="status"
+          className="rounded-lg bg-muted/40 px-3 py-2 text-sm text-muted-foreground"
+        >
           {statusMessage}
         </p>
       ) : null}

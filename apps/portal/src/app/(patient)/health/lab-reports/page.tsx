@@ -35,7 +35,7 @@ export default async function HealthLabReportsPage({
       <Suspense
         fallback={
           <div role="status" aria-label="Loading">
-            <Skeleton aria-hidden="true" className="h-40 w-full rounded-xl" />
+            <Skeleton aria-hidden="true" className="h-40 w-full" />
           </div>
         }
       >
