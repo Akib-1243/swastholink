@@ -22,5 +22,8 @@ export function createEmergencyVisitEndpoints(transport: Transport) {
     start: (id: string, version: number) => step(id, "start", version),
     /** The visit is over. */
     complete: (id: string, version: number) => step(id, "complete", version),
+    /** Records a new one; the server checks who may and where. */
+    create: <T = unknown>(body: Readonly<Record<string, unknown>>) =>
+      transport.post<T>(BASE_PATH, { body }),
   }
 }

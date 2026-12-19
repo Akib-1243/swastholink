@@ -6,49 +6,55 @@ namespace App\Modules\SupplyChain\Suppliers\Models;
 
 use App\Modules\SupplyChain\Suppliers\Enums\SupplierStatus;
 use App\Shared\Concerns\HasSteps;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Carbon;
 
 /**
- * A suppliers moving through its approved steps.
+ * One row of `suppliers`.
  *
  * @property string $id
  * @property string $workspace_id
+ * @property string|null $organization_id
+ * @property string $name
+ * @property string $supplier_code
+ * @property string|null $phone_e164
+ * @property string|null $email
+ * @property string|null $license_number
+ * @property \Illuminate\Support\Carbon|null $license_expires_on
  * @property SupplierStatus $status
  * @property int $version
- *
- * @method static Builder<Supplier> open()
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
  */
 final class Supplier extends Model
 {
-    use HasSteps;
-    use HasUuids;
+    use HasUuids, HasSteps;
 
     protected $table = 'suppliers';
 
     protected $fillable = [
-        'workspace_id', 'status', 'version',
-
-
+        'workspace_id',
+        'organization_id',
+        'name',
+        'supplier_code',
+        'phone_e164',
+        'email',
+        'license_number',
+        'license_expires_on',
+        'status',
     ];
 
-    protected $attributes = ['status' => 'pending', 'version' => 1];
+    protected $attributes = ['version' => 1, 'status' => 'pending'];
 
     /**
      * @return array<string, string>
      */
     protected function casts(): array
     {
-        return ['status' => SupplierStatus::class];
-    }
-
-    /**
-     * @param  Builder<Supplier>  $query
-     */
-    public function scopeOpen(Builder $query): void
-    {
-        $query->whereIn('status', SupplierStatus::OPEN);
+        return [
+            'license_expires_on' => 'date',
+            'version' => 'integer',
+            'status' => SupplierStatus::class,
+        ];
     }
 }

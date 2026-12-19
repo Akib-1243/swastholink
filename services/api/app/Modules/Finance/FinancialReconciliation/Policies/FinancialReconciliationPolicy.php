@@ -5,38 +5,24 @@ declare(strict_types=1);
 namespace App\Modules\Finance\FinancialReconciliation\Policies;
 
 use App\Modules\Finance\FinancialReconciliation\Models\FinancialReconciliation;
-use App\Modules\Platform\Authorization\Services\CapabilityResolver;
-use App\Modules\Platform\Identity\Models\User;
+use App\Shared\Records\RecordPolicy;
 
 /**
- * Who may change a financial reconciliations.
+ * Who may read and change a financial reconciliation.
  *
- * These are workspace records, so the managers of that workspace move them
- * through their steps. No new capability codes are introduced: the existing
- * workspace.manage capability is what gates a state change.
+ * Managers of the workspace change these records; readers may read them.
+ *
+ * @extends RecordPolicy<FinancialReconciliation>
  */
-final class FinancialReconciliationPolicy
+final class FinancialReconciliationPolicy extends RecordPolicy
 {
-    public function __construct(private CapabilityResolver $capabilities) {}
 
-    /** The actor may move this record to its next step. */
-    public function manage(User $actor, FinancialReconciliation $record): bool
-    {
-        return $this->capabilities->hasWorkspaceCapability($actor, $record->workspace_id, 'workspace.manage');
-    }
+    /** References a form may only make to rows of the actor's own workspaces. */
+    public const array REFERENCES = ['settlement_id' => 'settlements'];
 
     /**
-     * The workspaces whose records the actor may read.
-     *
-     * @return list<string>
-     */
-    public function readableWorkspaceIds(User $actor): array
-    {
-        return $this->capabilities->workspaceIdsWith($actor, 'workspace.manage');
-    }
-
-    /**
-     * The design says reviewed_by must differ from prepared_by.
+     * The design says the person who closed a reconciliation may not be the one
+     * who prepared it.
      */
     public function separatesDuties(FinancialReconciliation $record, string $actorId): bool
     {

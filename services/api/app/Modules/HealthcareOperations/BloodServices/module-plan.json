@@ -1,8 +1,9 @@
 {
   "domain": "HealthcareOperations",
   "module": "BloodServices",
-  "publicApiStatus": "partial",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
+    "Actions/CreateBloodRequest.php",
     "Actions/CreateBloodUnit.php",
     "Controllers/BloodServiceController.php",
     "Controllers/BloodUnitController.php",
@@ -17,6 +18,7 @@
     "Queries/BloodUnitQuery.php",
     "Requests/IssueBloodRequest.php",
     "Requests/MatchBloodRequest.php",
+    "Requests/StoreBloodRequestRequest.php",
     "Requests/StoreBloodUnitRequest.php",
     "Requests/TransfuseBloodRequest.php",
     "Resources/BloodCrossmatchResource.php",

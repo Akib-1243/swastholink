@@ -39,7 +39,7 @@ final class Consent extends Model
 
     protected $table = 'consent_grants';
 
-    protected $fillable = ['patient_id', 'requested_by', 'grantor_user_id', 'recipient_user_id', 'recipient_workspace_id', 'purpose', 'status', 'valid_from', 'valid_until', 'revoked_at'];
+    protected $fillable = ['patient_id', 'requested_by', 'grantor_user_id', 'recipient_user_id', 'recipient_workspace_id', 'purpose', 'status', 'valid_from', 'valid_until', 'revoked_at', 'consent_version_id', 'capture_method', 'relationship_id', 'signer_name'];
 
     protected $attributes = ['version' => 1];
 

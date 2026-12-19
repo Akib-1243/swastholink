@@ -24,7 +24,7 @@ class Workspace extends Model
 {
     use BelongsToOrganization, HasUuids;
 
-    protected $fillable = ['organization_id', 'owner_user_id', 'name', 'status'];
+    protected $fillable = ['organization_id', 'owner_user_id', 'name', 'status', 'workspace_type'];
 
     /**
      * @return BelongsTo<Organization, $this>

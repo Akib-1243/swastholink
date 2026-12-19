@@ -6,54 +6,65 @@ namespace App\Modules\Finance\FinancialReconciliation\Models;
 
 use App\Modules\Finance\FinancialReconciliation\Enums\FinancialReconciliationStatus;
 use App\Shared\Concerns\HasSteps;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Carbon;
 
 /**
- * A financial reconciliations moving through its approved steps.
+ * One row of `financial_reconciliations`.
  *
  * @property string $id
  * @property string $workspace_id
+ * @property string|null $settlement_id
+ * @property \Illuminate\Support\Carbon $period_start
+ * @property \Illuminate\Support\Carbon $period_end
+ * @property int $expected_minor
+ * @property int $actual_minor
+ * @property string $currency
+ * @property string $prepared_by
  * @property string|null $reviewed_by
- * @property Carbon|null $reviewed_at
- * @property string|null $prepared_by
- * @property string|null $reviewed_by
+ * @property \Illuminate\Support\Carbon|null $reviewed_at
+ * @property string|null $notes
  * @property FinancialReconciliationStatus $status
  * @property int $version
- *
- * @method static Builder<FinancialReconciliation> open()
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
  */
 final class FinancialReconciliation extends Model
 {
-    use HasSteps;
-    use HasUuids;
+    use HasUuids, HasSteps;
 
     protected $table = 'financial_reconciliations';
 
     protected $fillable = [
-        'workspace_id', 'status', 'version',
+        'workspace_id',
+        'settlement_id',
+        'period_start',
+        'period_end',
+        'expected_minor',
+        'actual_minor',
+        'currency',
+        'prepared_by',
         'reviewed_by',
         'reviewed_at',
-        'prepared_by', 'reviewed_by',
+        'notes',
+        'status',
     ];
 
-    protected $attributes = ['status' => 'open', 'version' => 1];
+    protected $attributes = ['version' => 1, 'status' => 'open'];
 
     /**
      * @return array<string, string>
      */
     protected function casts(): array
     {
-        return ['status' => FinancialReconciliationStatus::class];
-    }
-
-    /**
-     * @param  Builder<FinancialReconciliation>  $query
-     */
-    public function scopeOpen(Builder $query): void
-    {
-        $query->whereIn('status', FinancialReconciliationStatus::OPEN);
+        return [
+            'period_start' => 'date',
+            'period_end' => 'date',
+            'expected_minor' => 'integer',
+            'actual_minor' => 'integer',
+            'reviewed_at' => 'datetime',
+            'version' => 'integer',
+            'status' => FinancialReconciliationStatus::class,
+        ];
     }
 }

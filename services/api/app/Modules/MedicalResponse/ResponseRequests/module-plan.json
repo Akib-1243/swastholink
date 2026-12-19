@@ -1,11 +1,12 @@
 {
   "domain": "MedicalResponse",
   "module": "ResponseRequests",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CancelResponseRequest.php",
     "Actions/CreateResponseRequest.php",
     "Controllers/ResponseRequestController.php",
+    "Enums/ResponseRequestStatus.php",
     "Models/ResponseRequest.php",
     "Policies/ResponseRequestPolicy.php",
     "Queries/ResponseRequestQuery.php",

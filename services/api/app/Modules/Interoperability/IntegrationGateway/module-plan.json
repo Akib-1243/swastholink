@@ -1,7 +1,7 @@
 {
   "domain": "Interoperability",
   "module": "IntegrationGateway",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateIntegrationIngressEvent.php",
     "Controllers/IntegrationIngressEventController.php",

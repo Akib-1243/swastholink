@@ -1,7 +1,7 @@
 {
   "domain": "HealthcareOperations",
   "module": "AdmissionManagement",
-  "publicApiStatus": "partial",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateAdmissionRequest.php",
     "Controllers/AdmissionRequestController.php",

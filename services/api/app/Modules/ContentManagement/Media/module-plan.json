@@ -1,7 +1,7 @@
 {
   "domain": "ContentManagement",
   "module": "Media",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateMediaAsset.php",
     "Actions/UploadMediaDocument.php",

@@ -1,12 +1,14 @@
 {
   "domain": "MedicalResponse",
   "module": "Readiness",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
+    "Actions/CreateReadinessCheck.php",
     "Controllers/ReadinessCheckController.php",
     "Models/ReadinessCheck.php",
     "Policies/ReadinessCheckPolicy.php",
     "Queries/ReadinessCheckQuery.php",
+    "Requests/StoreReadinessCheckRequest.php",
     "Resources/ReadinessCheckResource.php"
   ],
   "requiredBeforeActivation": [

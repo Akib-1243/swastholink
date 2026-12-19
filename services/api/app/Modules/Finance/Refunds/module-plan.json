@@ -1,11 +1,12 @@
 {
   "domain": "Finance",
   "module": "Refunds",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/ApproveRefund.php",
     "Actions/CreateRefund.php",
     "Controllers/RefundController.php",
+    "Enums/RefundStatus.php",
     "Models/Refund.php",
     "Policies/RefundPolicy.php",
     "Queries/RefundQuery.php",

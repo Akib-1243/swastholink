@@ -31,7 +31,19 @@ class Professional extends Model
 
     public const array PROFESSIONS = ['physician', 'nurse', 'pharmacist', 'dentist', 'lab_specialist', 'allied_health'];
 
-    protected $fillable = ['user_id', 'profession_code', 'public_name', 'slug', 'publication_status'];
+    protected $fillable = ['user_id', 'profession_code', 'public_name', 'slug', 'publication_status', 'bio', 'qualifications_summary', 'practice_since_year', 'public_gender', 'photo_media_id', 'registration_public', 'language_codes'];
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'practice_since_year' => 'integer',
+            'registration_public' => 'boolean',
+            'language_codes' => 'array',
+        ];
+    }
 
     protected $attributes = ['publication_status' => 'draft', 'version' => 1];
 

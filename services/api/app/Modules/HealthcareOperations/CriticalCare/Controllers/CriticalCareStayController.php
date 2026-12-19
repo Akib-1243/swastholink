@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Modules\HealthcareOperations\CriticalCare\Controllers;
 
+use App\Modules\HealthcareOperations\CriticalCare\Actions\CreateCriticalCareStay;
 use App\Modules\HealthcareOperations\CriticalCare\Enums\CriticalCareStayStatus;
 use App\Modules\HealthcareOperations\CriticalCare\Models\CriticalCareStay;
 use App\Modules\HealthcareOperations\CriticalCare\Policies\CriticalCareStayPolicy;
 use App\Modules\HealthcareOperations\CriticalCare\Queries\CriticalCareStayQuery;
+use App\Modules\HealthcareOperations\CriticalCare\Requests\StoreCriticalCareStayRequest;
 use App\Modules\HealthcareOperations\CriticalCare\Resources\CriticalCareStayResource;
 use App\Modules\Platform\Audit\Services\AuditService;
 use App\Modules\Platform\Identity\Models\User;
@@ -52,6 +54,15 @@ final class CriticalCareStayController
         $this->audit->record($request, 'critical_care_stay.end', 'critical_care_stay', $stay->id);
 
         return $this->respond($request, $stay);
+    }
+
+    /** Starts critical care for an admitted patient, in a ward of the same hospital. */
+    public function store(StoreCriticalCareStayRequest $request, CreateCriticalCareStay $create): JsonResponse
+    {
+        [$record, $workspaceId] = $create->handle($request->validated(), $this->user($request));
+        $this->audit->record($request, 'critical_care_stay.create', 'critical_care_stay', $record->id, workspaceId: $workspaceId);
+
+        return $this->respond($request, $record, 201);
     }
 
     private function find(Request $request, string $id): CriticalCareStay

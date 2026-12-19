@@ -1,10 +1,11 @@
 {
   "domain": "Finance",
   "module": "Compensation",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateCompensationEntry.php",
     "Controllers/CompensationEntryController.php",
+    "Enums/CompensationEntryStatus.php",
     "Models/CompensationEntry.php",
     "Policies/CompensationEntryPolicy.php",
     "Queries/CompensationEntryQuery.php",

@@ -1,5 +1,7 @@
 import Link from "next/link"
 import { routes } from "@/config/routes"
+import { MedicationToday } from "@/features/care-records"
+import { PatientDashboard } from "@/features/dashboard"
 import { HealthOverview } from "@/features/patient-profile"
 import { requireAuth } from "@/lib/auth/require-auth"
 import { buttonVariants } from "@swastholink/ui/components/button"
@@ -10,24 +12,56 @@ import type { Metadata } from "next"
 
 export const metadata: Metadata = { title: "Dashboard" }
 
+function greeting(now = new Date()) {
+  const hour = Number(
+    new Intl.DateTimeFormat("en-GB", {
+      hour: "numeric",
+      hour12: false,
+      timeZone: "Asia/Dhaka",
+    }).format(now)
+  )
+  return hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening"
+}
+
 export default async function DashboardPage() {
-  await requireAuth(routes.dashboard)
+  const session = await requireAuth(routes.dashboard)
+  const firstName = session.identity.displayName.split(/\s+/)[0]
   return (
     <Container size="xl" padding="none" className="space-y-8">
       <PageHeader
-        title="Dashboard"
-        description="View your health summary and manage your patient profile."
+        title={firstName ? `${greeting()}, ${firstName}` : greeting()}
+        description={new Intl.DateTimeFormat("en-GB", {
+          weekday: "long",
+          day: "numeric",
+          month: "long",
+          timeZone: "Asia/Dhaka",
+        }).format(new Date())}
         actions={
-          <Link
-            href={routes.settings.profile}
-            className={buttonVariants({ variant: "outline" })}
-          >
-            <icons.user aria-hidden="true" />
-            Manage profile
+          <Link href={routes.appointments.book} className={buttonVariants()}>
+            <icons.plus aria-hidden="true" />
+            Book appointment
           </Link>
         }
       />
-      <HealthOverview />
+      <PatientDashboard />
+      <section aria-labelledby="todays-medicines" className="space-y-4">
+        <div className="flex items-center justify-between gap-3">
+          <h2 id="todays-medicines" className="text-lg font-semibold">
+            Today's medicines
+          </h2>
+          <Link href={routes.health.medications} className={buttonVariants({ variant: "ghost", size: "sm" })}>
+            All medicines
+            <icons.arrow aria-hidden="true" />
+          </Link>
+        </div>
+        <MedicationToday />
+      </section>
+      <section aria-labelledby="health-summary" className="space-y-4">
+        <h2 id="health-summary" className="text-lg font-semibold">
+          Health summary
+        </h2>
+        <HealthOverview />
+      </section>
     </Container>
   )
 }

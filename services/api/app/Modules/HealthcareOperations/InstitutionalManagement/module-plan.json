@@ -1,11 +1,12 @@
 {
   "domain": "HealthcareOperations",
   "module": "InstitutionalManagement",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateInstitutionalProfile.php",
     "Actions/UpdateInstitutionalProfile.php",
     "Controllers/InstitutionalProfileController.php",
+    "Enums/InstitutionalProfileStatus.php",
     "Models/InstitutionalProfile.php",
     "Policies/InstitutionalProfilePolicy.php",
     "Queries/InstitutionalProfileQuery.php",

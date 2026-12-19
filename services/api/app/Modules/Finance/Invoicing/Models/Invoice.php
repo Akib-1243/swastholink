@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Finance\Invoicing\Models;
 
+use App\Shared\Concerns\HasVersion;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -24,9 +25,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 final class Invoice extends Model
 {
     use HasUuids;
+    use HasVersion;
 
     protected $fillable = ['billing_account_id', 'invoice_number', 'currency', 'total_minor',
-        'amount_paid_minor', 'status', 'issued_at', 'due_at'];
+        'amount_paid_minor', 'status', 'issued_at', 'due_at', 'order_id', 'invoice_type', 'corrects_invoice_id',
+        'subtotal_minor', 'discount_minor', 'tax_minor', 'voided_at'];
 
     protected $table = 'invoices';
 
@@ -37,6 +40,10 @@ final class Invoice extends Model
         'amount_paid_minor' => 'integer',
         'issued_at' => 'immutable_datetime',
         'due_at' => 'immutable_datetime',
+        'subtotal_minor' => 'integer',
+        'discount_minor' => 'integer',
+        'tax_minor' => 'integer',
+        'voided_at' => 'immutable_datetime',
         'version' => 'integer',
     ];
 

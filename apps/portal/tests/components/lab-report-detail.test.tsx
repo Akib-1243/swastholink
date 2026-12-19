@@ -82,8 +82,8 @@ it("shows a preliminary report with its values and clearly marks it", async () =
   ).toBeTruthy()
   expect(screen.getByText("Haemoglobin")).toBeTruthy()
   expect(screen.getByText("13.5 g/dL")).toBeTruthy()
-  expect(screen.getByText("Reference range: 12-16 g/dL")).toBeTruthy()
-  expect(screen.getByText("Lab flag: N")).toBeTruthy()
+  expect(screen.getByText("Normal range: 12-16 g/dL")).toBeTruthy()
+  expect(screen.getByText("Normal")).toBeTruthy()
   expect(screen.queryByText("Some measured values are not shown")).toBeNull()
 })
 

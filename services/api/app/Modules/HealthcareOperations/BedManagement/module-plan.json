@@ -1,7 +1,7 @@
 {
   "domain": "HealthcareOperations",
   "module": "BedManagement",
-  "publicApiStatus": "partial",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateBed.php",
     "Controllers/BedController.php",

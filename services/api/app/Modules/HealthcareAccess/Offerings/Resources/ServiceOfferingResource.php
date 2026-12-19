@@ -28,7 +28,14 @@ final class ServiceOfferingResource extends JsonResource
             'workspaceId' => $offering->workspace_id,
             'status' => $offering->status,
             'name' => $offering->service?->name,
-            'description' => $offering->service?->description,
+            'description' => $offering->description ?? $offering->service?->description,
+            'facilityId' => $offering->facility_id,
+            'professionalId' => $offering->professional_id,
+            'priceMinor' => $offering->price_minor,
+            'currency' => $offering->currency,
+            'durationMinutes' => $offering->duration_minutes,
+            'delivery' => $offering->delivery,
+            'publicationStatus' => $offering->publication_status,
         ];
     }
 }

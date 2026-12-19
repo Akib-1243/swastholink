@@ -9,6 +9,8 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
+ * A financial reconciliation as the API returns it. Hashes and secrets are never returned.
+ *
  * @mixin FinancialReconciliation
  */
 final class FinancialReconciliationResource extends JsonResource
@@ -24,11 +26,20 @@ final class FinancialReconciliationResource extends JsonResource
         return [
             'id' => $record->id,
             'workspaceId' => $record->workspace_id,
-            'status' => $record->status->value,
-            'version' => $record->version,
+            'settlementId' => $record->settlement_id,
+            'periodStart' => $record->period_start?->toDateString(),
+            'periodEnd' => $record->period_end?->toDateString(),
+            'expectedMinor' => $record->expected_minor,
+            'actualMinor' => $record->actual_minor,
+            'currency' => $record->currency,
+            'preparedBy' => $record->prepared_by,
             'reviewedBy' => $record->reviewed_by,
             'reviewedAt' => $record->reviewed_at?->toIso8601ZuluString(),
-            'preparedBy' => $record->prepared_by,
+            'notes' => $record->notes,
+            'status' => $record->status->value,
+            'version' => $record->version,
+            'createdAt' => $record->created_at,
+            'updatedAt' => $record->updated_at,
         ];
     }
 }

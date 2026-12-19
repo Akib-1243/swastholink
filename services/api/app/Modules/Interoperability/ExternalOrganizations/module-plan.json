@@ -1,11 +1,12 @@
 {
   "domain": "Interoperability",
   "module": "ExternalOrganizations",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateExternalOrganization.php",
     "Actions/UpdateExternalOrganization.php",
     "Controllers/ExternalOrganizationController.php",
+    "Enums/ExternalOrganizationStatus.php",
     "Models/ExternalOrganization.php",
     "Policies/ExternalOrganizationPolicy.php",
     "Queries/ExternalOrganizationQuery.php",

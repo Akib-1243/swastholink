@@ -23,14 +23,14 @@ final class Condition extends ClinicalEntry
 {
     protected $table = 'conditions';
 
-    protected $fillable = ['code_system', 'code', 'display', 'onset_on', 'resolved_on', 'clinical_status'];
+    protected $fillable = ['code_system', 'code', 'display', 'onset_on', 'resolved_on', 'clinical_status', 'category', 'severity'];
 
     /**
      * @return array<string, string>
      */
     protected function casts(): array
     {
-        return ['onset_on' => 'date', 'resolved_on' => 'date', 'clinical_status' => ClinicalStatus::class];
+        return ['onset_on' => 'date', 'resolved_on' => 'date', 'clinical_status' => ClinicalStatus::class, 'note_encrypted' => 'encrypted'];
     }
 
     public static function kind(): ClinicalRecordKind

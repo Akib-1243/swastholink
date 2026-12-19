@@ -1,12 +1,15 @@
 {
   "domain": "Analytics",
   "module": "Reporting",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
+    "Actions/CreateAnalyticsReportRun.php",
     "Controllers/AnalyticsReportRunController.php",
+    "Enums/AnalyticsReportRunStatus.php",
     "Models/AnalyticsReportRun.php",
     "Policies/AnalyticsReportRunPolicy.php",
     "Queries/AnalyticsReportRunQuery.php",
+    "Requests/StoreAnalyticsReportRunRequest.php",
     "Resources/AnalyticsReportRunResource.php"
   ],
   "requiredBeforeActivation": [

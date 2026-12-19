@@ -1,12 +1,13 @@
 {
   "domain": "Finance",
   "module": "Claims",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateClaim.php",
     "Actions/ReviewClaim.php",
     "Actions/SubmitClaim.php",
     "Controllers/ClaimController.php",
+    "Enums/ClaimStatus.php",
     "Models/Claim.php",
     "Models/ClaimItem.php",
     "Policies/ClaimPolicy.php",

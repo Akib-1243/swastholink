@@ -50,4 +50,5 @@ Route::prefix('api/v1')->group(function (): void {
     require __DIR__.'/modules/governance.php';
     require __DIR__.'/modules/healthcare-operations.php';
     require __DIR__.'/modules/medical-response.php';
+    require __DIR__.'/modules/content-management.php';
 });

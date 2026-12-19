@@ -1,11 +1,12 @@
 {
   "domain": "HealthcareOperations",
   "module": "WorkforceManagement",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateWorkforceShift.php",
     "Actions/UpdateWorkforceShift.php",
     "Controllers/WorkforceShiftController.php",
+    "Enums/WorkforceShiftStatus.php",
     "Models/WorkforceShift.php",
     "Policies/WorkforceShiftPolicy.php",
     "Queries/WorkforceShiftQuery.php",

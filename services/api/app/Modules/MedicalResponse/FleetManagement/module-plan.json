@@ -1,11 +1,12 @@
 {
   "domain": "MedicalResponse",
   "module": "FleetManagement",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateFleetVehicle.php",
     "Actions/UpdateFleetVehicle.php",
     "Controllers/FleetVehicleController.php",
+    "Enums/FleetVehicleStatus.php",
     "Models/FleetVehicle.php",
     "Policies/FleetVehiclePolicy.php",
     "Queries/FleetVehicleQuery.php",

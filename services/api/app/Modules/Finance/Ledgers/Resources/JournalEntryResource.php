@@ -9,6 +9,8 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
+ * A journal entry as the API returns it. Hashes and secrets are never returned.
+ *
  * @mixin JournalEntry
  */
 final class JournalEntryResource extends JsonResource
@@ -24,10 +26,19 @@ final class JournalEntryResource extends JsonResource
         return [
             'id' => $record->id,
             'workspaceId' => $record->workspace_id,
-            'status' => $record->status->value,
-            'version' => $record->version,
+            'entryNumber' => $record->entry_number,
+            'currency' => $record->currency,
+            'description' => $record->description,
+            'sourceType' => $record->source_type,
+            'sourceId' => $record->source_id,
+            'entryDate' => $record->entry_date?->toDateString(),
             'postedAt' => $record->posted_at?->toIso8601ZuluString(),
             'postedBy' => $record->posted_by,
+            'reversesId' => $record->reverses_id,
+            'status' => $record->status->value,
+            'version' => $record->version,
+            'createdAt' => $record->created_at,
+            'updatedAt' => $record->updated_at,
         ];
     }
 }

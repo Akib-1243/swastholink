@@ -19,5 +19,8 @@ export function createDiagnosticsReportsEndpoints(transport: Transport) {
     getById(id: string): Promise<DiagnosticReportDetails> {
       return transport.get<DiagnosticReportDetails>(resourcePath(BASE_PATH, id))
     },
+    /** Writes a report, the same way as diagnostic results; the server checks who may and where. */
+    create: <T = unknown>(body: Readonly<Record<string, unknown>>) =>
+      transport.post<T>(BASE_PATH, { body }),
   }
 }

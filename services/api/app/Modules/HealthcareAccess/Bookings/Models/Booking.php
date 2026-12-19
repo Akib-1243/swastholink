@@ -31,7 +31,10 @@ final class Booking extends Model
     use HasVersion;
 
     protected $fillable = ['patient_id', 'workspace_id', 'service_offering_id', 'appointment_id',
-        'status', 'patient_note'];
+        'status', 'patient_note',
+        'availability_id',
+        'order_item_id',
+    ];
 
     protected $table = 'bookings';
 

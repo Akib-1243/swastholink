@@ -1,5 +1,58 @@
 # Product implementation and release status
 
+## Patient portal pages connected and restyled, 19 December 2026
+
+Every one of the 97 portal pages now renders real content; none shows a placeholder heading. All data comes from Laravel through the api-client; nothing is mocked, and a refused call shows an error instead of guessed data.
+
+- **Dashboard.** A greeting, four KPI cards from `GET /api/v1/dashboards/patient`, quick actions, the next three appointments and a six-month visits chart from the patient's own past appointments, then the existing health summary.
+- **Hubs.** Health, Healthcare and Providers list their sections as cards with an icon and a one-line description; Health is grouped into four parts.
+- **Newly connected pages (21).** Vitals with trend lines, diagnostic tests and their detail, imaging, medicine reminders and their detail, clinical documents, the specialty, service, test and package catalogues with search, telemedicine sessions, payments and their detail, provider connection requests (accept or decline), connection detail (disconnect), how to connect, access grants and their detail (withdraw), sent family invitations, and an emergency request's status with the 999 call button.
+- **Also connected.** Notification settings now switch each category on or off for in-app, email and SMS (security cannot be turned off), and the consultation session page shows the video session and a Join button.
+- **Shared pieces.** `apps/portal/src/components/common/` holds the record table (cards on phones), record details, load error, pager, status badge, confirm dialog, query scope and Dhaka date and money formatting. `packages/ui` gained `trend-chart.tsx` (bar, line or area in the design system's chart colour). Colours and components come only from `packages/ui`.
+- **Backend fixes found while connecting.** The patient dashboard counted prescriptions with status `issued`, which is never set, so it always showed 0; it now counts prescriptions that are not cancelled and still valid. Emergency response requests were readable only by platform staff, so a person could not see their own request; the requester and the patient may now read it, and changing it still needs staff access.
+- **Page-by-page layouts (second pass).** Each page now uses the layout its job needs instead of one shared pattern. Vitals: a tile per measurement with the latest value, a Normal/High/Low badge and a sparkline; choosing a tile opens its trend. Lab reports: each value shows a Normal/High/Low badge and a bar showing where it falls in the normal range. Diagnostic tests: a four-step progress (received, testing, doctor review, ready). Medications and the dashboard: today's doses by part of the day with a progress ring and a seven-day taken/missed count. Payments: balance owed with Pay now, then paid per month. Appointments: the next visit as a large card. Imaging and clinical documents: cards grouped by month with a chip per kind. Access grants: a provider card with its scopes and days left. Emergency: a call-999 card, and a request's progress as steps. Notifications (shared `MessageInbox`, so all four apps): grouped by day with category icons and unread marks.
+- **Own doses.** `MedicationSupportTaskController` lets the patient whose dose it is take, skip or miss it; anyone else still needs the patient's consent to manage their care. Today's doses show Taken and Skip buttons.
+- **Sidebar.** Grouped by what the patient wants to do: Overview, My care, My health (now listing Lab Reports, Prescriptions, Medications and Vitals), Find care, Bills (Billing and Payments), Family and privacy, Help. Emergency is a red button above the account.
+- **New `packages/ui` components.** `range-bar.tsx`, `sparkline.tsx`, `progress-ring.tsx`, `timeline.tsx`.
+- **Checks, 19 December 2026.** Portal: `tsc --noEmit` passes, `eslint .` passes, `vitest run` 275 passed and 1 todo. `packages/ui`: lint passes, 11 tests pass; typecheck fails only in `bento.tsx` (it passes `variant` to `Card`, which has no such prop), a file these changes did not touch. Account 49, provider 46 and admin 42 tests pass with the shared notification inbox. Three portal tests were updated for the new sidebar groups and the plain-words lab labels. No browser check ran. `php -l` passes on the two changed PHP files; the Laravel suite did not run.
+
+## Every registry operation served, 19 December 2026
+
+Laravel now registers all 1,058 active registry operations (1,072 in the registry, 14 replaced); `route:list` shows 1,088 `/api/v1` routes including health, auth and the payment provider webhook. All 213 modules with active operations are served. Every route resolves to a controller of the module the registry names. The owner asked for the whole backend, including the operations still marked PENDING_CONTRACT_REVIEW.
+
+- **Rules kept.** Status changes go forward only through each module's status enum and carry the `version` the caller read (stale → 409). Patient records are read and written through `ConsentEvaluationService`; amendments go through `AmendClinicalRecord` and keep history. Workspace writes use `RecordPolicy` or the module's own policy; the OperatingRoom and BloodService creates now check the workspace capability before writing.
+- **Server-owned values.** Counters and moments the server owns are not accepted from the client: a payable starts with `paid_minor = 0`, a promotion with `used_count = 0`, a journal entry gets `posted_at` only when posted, an integration ingress event gets `received_at = now()`.
+- **New behavior.** Service offerings (draft → published with price, duration and delivery), reservations (15-minute holds within capacity), reviews and review reports, telehealth join, schedule slots, clinical documents, patient-match review that never merges records, response assignment, prehospital amendments, webhook secret rotation (`whsec_`, shown once), workflow step completion, public search over published directory entries, packages, catalogue services and articles, job openings, and analytics summaries that hide any group under 10.
+- **Payments.** `POST /api/v1/finance/payments/provider-events` takes no session; it needs an `X-Signature: sha256=` HMAC over the body with `PAYMENT_WEBHOOK_SECRET`, a body under 64 KB, and the exchange rate limit.
+- **Packages.** The api-client calls every served route except the health check, the FHIR bundle exchange and the payment provider webhook, which other systems call. 69 endpoint files were added and 21 extended; `client.ts` gained `medicalResponse` and `contentManagement`, and `finance` now also holds its module clients. New calls take and return `unknown` until typed contracts are written. `RouteClientParityTest` lists the new calls, the served-operations table in the [contracts](../api/API_CONTRACTS.md#served-operations) lists 1,087 rows, and every `module-plan.json` was synced with its files and coverage.
+- **Checks.** Only `php -l` on changed PHP files and `route:list` ran. No test, lint, typecheck or browser check ran. See [open gaps](OPEN_GAPS.md#backend-completion-19-december-2026).
+
+## Appointment and booking lifecycle across the apps, 19 December 2026
+
+The owner set the rules on 19 December 2026: a patient may edit the reason and visit type and move to another open slot of the same professional before the start; nothing is deleted, cancelling keeps the record; providers get decline, check-in, complete and no-show and may move a booking to another slot without the patient's approval; platform staff only read, with the new capability `operations.read`.
+
+- **Laravel.** Patient `GET`/`PATCH /api/v1/my/appointments/{id}` and `POST .../reschedule`; `when=upcoming|past` on the patient list; provider `decline`, `check-in`, `complete` and `no-show`, slot reschedule (`slotId`) and comma-separated status filters; workspace booking reads (`workspaceId` on the bookings list and detail); read-only `GET /api/v1/platform/appointments` and `/platform/bookings`. A moved appointment becomes `cancelled` with reason `rescheduled` and the new one points back to it. The professional is told when a patient cancels or moves; the patient is told when a provider declines. Migration `2026_12_19_000013` adds `declined` to the PostgreSQL status check. Tests: `AppointmentLifecycleTest` and a new case in `BookingsAndOrdersTest`.
+- **Packages.** `@swastholink/contracts` has `AppointmentStatus`, `PatientAppointment`, `PlatformAppointment` and `PlatformBooking`; the api-client covers every new route (`slots.getMine`, `updateMine`, `rescheduleMine`, appointment `decline`, `checkIn`, `complete`, `noShow`, `careDelivery.oversight`); `operations.read` is in the permissions list.
+- **Portal.** The appointment lists now use the patient endpoints; they used the provider list before, which Laravel refuses without a workspace, so patients saw an error. `/appointments/past` and `/appointments/[appointmentId]` are built: detail, edit, reschedule and a two-step cancel. Booking asks for visit type and an optional reason and opens the new appointment. The patient no longer sees a "Confirm" button. A signed-out visitor returns to the same doctor and day after signing in.
+- **Provider.** Requests list both `pending` and `requested` (slot bookings that need approval never showed before), with Confirm and Decline; check-in, complete and no-show appear only when allowed; slot bookings move to another open slot of the same professional. `/appointments/completed`, `/bookings` and `/bookings/[bookingId]` are built.
+- **Admin.** `/operations/appointments` lists appointments and bookings across workspaces for staff with `operations.read`, status and timing only.
+- Web is unchanged: its "Book" link already goes to the portal booking page.
+
+## Sign-in, sign-out and page protection across the five apps, 19 December 2026
+
+Laravel already served every documented auth flow except MFA, and the api-client already covered each served auth route, so this slice changed only the apps and one routing test.
+
+- **Return after sign-in.** Account, provider and admin now pass the opened page to their protected layouts through `src/proxy.ts`, as the portal already did, so a signed-out visitor returns to that page after signing in. The proxy only sets `x-return-path`; it makes no access decision. The query string is not kept.
+- **Signed-in visitors.** Account's `/login` sends a signed-in visitor straight on to the safe `returnTo` page, keeping an emailed invitation or email-change link. `/register` sends a signed-in visitor to Overview. If the session service cannot be reached, both pages still show their form.
+- **Provider entry pages.** The `(provider)` layout now requires a signed-in identity, so `/settings`, `/notifications` and `/workspaces` are all protected. Workspace pages still require membership and `provider.enter`.
+- **Sign out.** Provider (entry and workspace headers) and admin (header) now have a sign-out button. It calls `POST /api/v1/auth/logout` and goes to Account sign-in. An already-ended session counts as signed out.
+- **Web.** The public header asks Laravel for the session in the browser (`GET /api/v1/auth/session`). It shows "My account" and "Sign out" when signed in, and "Log in" otherwise. `lib/access.ts` now forwards the visitor's cookie; it never did before, so it always found no session. `lib/auth/require-auth.ts` now redirects to Account sign-in instead of showing "not found". No web page is protected.
+- The owner decided on 19 December 2026 to leave provider and admin menus unfiltered by capability for now, since Laravel refuses every request the person may not make, and to keep MFA planned.
+
+Tests added: return-path tests in account, provider and admin; login-form redirect tests in account; sign-out button tests in provider and admin; account-menu tests in web. `tests/integration/native-routing.test.mjs` now allows `proxy.ts` in the four signed-in apps, never in web, and applies the "address only" checks to each.
+
+Not covered: a browser check across mounts on the local stack.
+
 ## Account frontend connections, 18 December 2026
 
 Six Account pages that had served APIs now call them instead of showing placeholder headings:
@@ -563,7 +616,7 @@ Laravel tests (`PatientRecordViewTest`) cover the patient's own list/filter/pagi
 
 `/portal/settings/profile` shows the signed-in patient's own name, date of birth and gender from `GET /api/v1/patients/{id}`. The patient ID comes from `GET /api/v1/identity/participations`, never from the URL. Laravel tests cover the owner, another patient and a signed-out visitor. A local browser check with synthetic accounts on PostgreSQL covered full and missing details, an account without a patient profile, phone width and a failed patient request.
 
-After signing in, a visitor returns to the portal page they opened. `apps/portal/src/proxy.ts` passes the address, without its query string, to the shared layout and makes no access decision. The routing test allows this file in the portal only. Editing the profile and the health overview are not built.
+After signing in, a visitor returns to the portal page they opened. `apps/portal/src/proxy.ts` passes the address, without its query string, to the shared layout and makes no access decision. Since 19 December 2026 the routing test allows this file in account, provider and admin too, never in web. Editing the profile and the health overview are not built.
 
 ## Provider workspace candidate, 16 December 2026
 

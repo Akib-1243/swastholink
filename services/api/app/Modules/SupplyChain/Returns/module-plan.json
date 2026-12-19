@@ -1,10 +1,11 @@
 {
   "domain": "SupplyChain",
   "module": "Returns",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateStockReturn.php",
     "Controllers/StockReturnController.php",
+    "Enums/StockReturnStatus.php",
     "Models/StockReturn.php",
     "Policies/StockReturnPolicy.php",
     "Queries/StockReturnQuery.php",

@@ -155,6 +155,75 @@ import { createEmergencyVisitEndpoints } from "./endpoints/healthcare-operations
 import { createCriticalCareStayEndpoints } from "./endpoints/healthcare-operations/critical-care-stays"
 import { createOperatingRoomEndpoints } from "./endpoints/healthcare-operations/operating-rooms"
 import { createBloodServiceEndpoints } from "./endpoints/healthcare-operations/blood-services"
+import { createAnalyticsBusinessAnalyticsEndpoints } from "./endpoints/analytics/business-analytics"
+import { createAnalyticsClinicalAnalyticsEndpoints } from "./endpoints/analytics/clinical-analytics"
+import { createAnalyticsOperationalAnalyticsEndpoints } from "./endpoints/analytics/operational-analytics"
+import { createAnalyticsPopulationHealthEndpoints } from "./endpoints/analytics/population-health"
+import { createAnalyticsReportingEndpoints } from "./endpoints/analytics/reporting"
+import { createClinicalClinicalDocumentsEndpoints } from "./endpoints/clinical/clinical-documents"
+import { createContentManagementAnnouncementsEndpoints } from "./endpoints/content-management/announcements"
+import { createContentManagementArticlesEndpoints } from "./endpoints/content-management/articles"
+import { createContentManagementBannersEndpoints } from "./endpoints/content-management/banners"
+import { createContentManagementFeaturedContentEndpoints } from "./endpoints/content-management/featured-content"
+import { createContentManagementMediaEndpoints } from "./endpoints/content-management/media-library"
+import { createContentManagementPagesEndpoints } from "./endpoints/content-management/pages"
+import { createContentManagementJobOpeningsEndpoints } from "./endpoints/content-management/job-openings"
+import { createContentManagementSeoEndpoints } from "./endpoints/content-management/seo"
+import { createFinanceAccountingEndpoints } from "./endpoints/finance/accounting"
+import { createFinanceChargesEndpoints } from "./endpoints/finance/charges"
+import { createFinanceClaimsEndpoints } from "./endpoints/finance/claims"
+import { createFinanceCommissionsEndpoints } from "./endpoints/finance/commissions"
+import { createFinanceCompensationEndpoints } from "./endpoints/finance/compensation"
+import { createFinanceCoverageEndpoints } from "./endpoints/finance/coverage"
+import { createFinanceEstimatesEndpoints } from "./endpoints/finance/estimates"
+import { createFinanceFinancialReconciliationEndpoints } from "./endpoints/finance/financial-reconciliation"
+import { createFinanceFinancialReportingEndpoints } from "./endpoints/finance/financial-reporting"
+import { createFinanceInsuranceEndpoints } from "./endpoints/finance/insurance"
+import { createFinanceLedgersEndpoints } from "./endpoints/finance/ledgers"
+import { createFinancePayablesEndpoints } from "./endpoints/finance/payables"
+import { createFinanceRefundsEndpoints } from "./endpoints/finance/refunds"
+import { createFinanceReimbursementsEndpoints } from "./endpoints/finance/reimbursements"
+import { createFinanceServicePricingEndpoints } from "./endpoints/finance/service-pricing"
+import { createFinanceSettlementsEndpoints } from "./endpoints/finance/settlements"
+import { createGovernanceAssuranceEndpoints } from "./endpoints/governance/assurance"
+import { createGovernanceComplianceEndpoints } from "./endpoints/governance/compliance"
+import { createHealthcareAccessAvailabilityEndpoints } from "./endpoints/healthcare-access/availability"
+import { createHealthcareAccessFulfillmentEndpoints } from "./endpoints/healthcare-access/fulfillment"
+import { createHealthcareAccessListingsEndpoints } from "./endpoints/healthcare-access/listings"
+import { createHealthcareAccessPromotionsEndpoints } from "./endpoints/healthcare-access/promotions"
+import { createHealthcareOperationsEquipmentManagementEndpoints } from "./endpoints/healthcare-operations/equipment-management"
+import { createHealthcareOperationsFacilityManagementEndpoints } from "./endpoints/healthcare-operations/facility-management"
+import { createHealthcareOperationsInstitutionalManagementEndpoints } from "./endpoints/healthcare-operations/institutional-management"
+import { createHealthcareOperationsWorkforceManagementEndpoints } from "./endpoints/healthcare-operations/workforce-management"
+import { createInteroperabilityExternalOrganizationsEndpoints } from "./endpoints/interoperability/external-organizations"
+import { createInteroperabilityIntegrationGatewayEndpoints } from "./endpoints/interoperability/integration-gateway"
+import { createInteroperabilityPatientMatchingEndpoints } from "./endpoints/interoperability/patient-matching"
+import { createInteroperabilityReconciliationEndpoints } from "./endpoints/interoperability/reconciliation"
+import { createMedicalResponseActiveResponsesEndpoints } from "./endpoints/medical-response/active-responses"
+import { createMedicalResponseCoverageEndpoints } from "./endpoints/medical-response/coverage"
+import { createMedicalResponseDispatchEndpoints } from "./endpoints/medical-response/dispatch"
+import { createMedicalResponseFleetManagementEndpoints } from "./endpoints/medical-response/fleet-management"
+import { createMedicalResponseMedicalHandoversEndpoints } from "./endpoints/medical-response/medical-handovers"
+import { createMedicalResponseMedicalTransfersEndpoints } from "./endpoints/medical-response/medical-transfers"
+import { createMedicalResponseMedicalTransportationEndpoints } from "./endpoints/medical-response/medical-transportation"
+import { createMedicalResponsePrehospitalCareEndpoints } from "./endpoints/medical-response/prehospital-care"
+import { createMedicalResponseReadinessEndpoints } from "./endpoints/medical-response/readiness"
+import { createMedicalResponseRespondersEndpoints } from "./endpoints/medical-response/responders"
+import { createMedicalResponseResponseAssignmentsEndpoints } from "./endpoints/medical-response/response-assignments"
+import { createMedicalResponseResponseIncidentsEndpoints } from "./endpoints/medical-response/response-incidents"
+import { createMedicalResponseResponseRequestsEndpoints } from "./endpoints/medical-response/response-requests"
+import { createSharedServicesSearchEndpoints } from "./endpoints/shared-services/search"
+import { createSharedServicesWebhooksEndpoints } from "./endpoints/shared-services/webhooks"
+import { createSharedServicesWorkflowEndpoints } from "./endpoints/shared-services/workflow"
+import { createSupplyChainDistributionEndpoints } from "./endpoints/supply-chain/distribution"
+import { createSupplyChainProcurementEndpoints } from "./endpoints/supply-chain/procurement"
+import { createSupplyChainPurchaseOrdersEndpoints } from "./endpoints/supply-chain/purchase-orders"
+import { createSupplyChainRecallsEndpoints } from "./endpoints/supply-chain/recalls"
+import { createSupplyChainReceivingEndpoints } from "./endpoints/supply-chain/receiving"
+import { createSupplyChainRequisitionsEndpoints } from "./endpoints/supply-chain/requisitions"
+import { createSupplyChainReturnsEndpoints } from "./endpoints/supply-chain/returns"
+import { createSupplyChainStockTransfersEndpoints } from "./endpoints/supply-chain/stock-transfers"
+import { createSupplyChainSuppliersEndpoints } from "./endpoints/supply-chain/suppliers"
 
 export { ApiError, parseApplicationOrigin }
 
@@ -255,6 +324,7 @@ export function createClient(config: ApiClientConfig) {
       carePlans: createClinicalCarePlansEndpoints(transport),
       referrals: createClinicalReferralsEndpoints(transport),
       decisionSupport: createClinicalDecisionSupportEndpoints(transport),
+      clinicalDocuments: createClinicalClinicalDocumentsEndpoints(transport),
     },
     media: createMediaEndpoints(transport),
     careDelivery: {
@@ -304,6 +374,15 @@ export function createClient(config: ApiClientConfig) {
       warehouses: createSupplyWarehousesEndpoints(transport),
       batches: createSupplyBatchesEndpoints(transport),
       inventory: createSupplyInventoryEndpoints(transport),
+      distribution: createSupplyChainDistributionEndpoints(transport),
+      procurement: createSupplyChainProcurementEndpoints(transport),
+      purchaseOrders: createSupplyChainPurchaseOrdersEndpoints(transport),
+      recalls: createSupplyChainRecallsEndpoints(transport),
+      receiving: createSupplyChainReceivingEndpoints(transport),
+      requisitions: createSupplyChainRequisitionsEndpoints(transport),
+      returns: createSupplyChainReturnsEndpoints(transport),
+      stockTransfers: createSupplyChainStockTransfersEndpoints(transport),
+      suppliers: createSupplyChainSuppliersEndpoints(transport),
     },
     healthcareAccess: {
       bookings: createHealthcareBookingsEndpoints(transport),
@@ -314,12 +393,20 @@ export function createClient(config: ApiClientConfig) {
       discovery: createHealthcareDiscoveryEndpoints(transport),
       services: createHealthcareServicesEndpoints(transport),
       packages: createHealthcarePackagesEndpoints(transport),
+      availability: createHealthcareAccessAvailabilityEndpoints(transport),
+      fulfillment: createHealthcareAccessFulfillmentEndpoints(transport),
+      listings: createHealthcareAccessListingsEndpoints(transport),
+      promotions: createHealthcareAccessPromotionsEndpoints(transport),
     },
     interoperability: {
       systems: createInteropSystemsEndpoints(transport),
       connections: createInteropConnectionsEndpoints(transport),
       exchanges: createInteropExchangesEndpoints(transport),
       synchronization: createInteropSynchronizationEndpoints(transport),
+      externalOrganizations: createInteroperabilityExternalOrganizationsEndpoints(transport),
+      integrationGateway: createInteroperabilityIntegrationGatewayEndpoints(transport),
+      patientMatching: createInteroperabilityPatientMatchingEndpoints(transport),
+      reconciliation: createInteroperabilityReconciliationEndpoints(transport),
     },
     intelligence: {
       assistant: createIntelligenceAssistantEndpoints(transport),
@@ -343,9 +430,32 @@ export function createClient(config: ApiClientConfig) {
       dataSubjectRequests: createPrivacyDataSubjectRequestEndpoints(transport),
       dataRetention: createPrivacyDataRetentionEndpoints(transport),
     },
-    finance: createFinanceEndpoints(transport),
+    finance: {
+      ...createFinanceEndpoints(transport),
+      accounting: createFinanceAccountingEndpoints(transport),
+      charges: createFinanceChargesEndpoints(transport),
+      claims: createFinanceClaimsEndpoints(transport),
+      commissions: createFinanceCommissionsEndpoints(transport),
+      compensation: createFinanceCompensationEndpoints(transport),
+      coverage: createFinanceCoverageEndpoints(transport),
+      estimates: createFinanceEstimatesEndpoints(transport),
+      financialReconciliation: createFinanceFinancialReconciliationEndpoints(transport),
+      financialReporting: createFinanceFinancialReportingEndpoints(transport),
+      insurance: createFinanceInsuranceEndpoints(transport),
+      ledgers: createFinanceLedgersEndpoints(transport),
+      payables: createFinancePayablesEndpoints(transport),
+      refunds: createFinanceRefundsEndpoints(transport),
+      reimbursements: createFinanceReimbursementsEndpoints(transport),
+      servicePricing: createFinanceServicePricingEndpoints(transport),
+      settlements: createFinanceSettlementsEndpoints(transport),
+    },
     analytics: {
       dashboards: createAnalyticsDashboardsEndpoints(transport),
+      businessAnalytics: createAnalyticsBusinessAnalyticsEndpoints(transport),
+      clinicalAnalytics: createAnalyticsClinicalAnalyticsEndpoints(transport),
+      operationalAnalytics: createAnalyticsOperationalAnalyticsEndpoints(transport),
+      populationHealth: createAnalyticsPopulationHealthEndpoints(transport),
+      reporting: createAnalyticsReportingEndpoints(transport),
     },
     sharedServices: {
       documents: createSharedDocumentsEndpoints(transport),
@@ -353,6 +463,9 @@ export function createClient(config: ApiClientConfig) {
       communication: createSharedCommunicationEndpoints(transport),
       messaging: createSharedMessagingEndpoints(transport),
       support: createSharedSupportEndpoints(transport),
+      search: createSharedServicesSearchEndpoints(transport),
+      webhooks: createSharedServicesWebhooksEndpoints(transport),
+      workflow: createSharedServicesWorkflowEndpoints(transport),
     },
     governance: {
       clinicalSafety: createGovernanceClinicalSafetyEndpoints(transport),
@@ -363,6 +476,33 @@ export function createClient(config: ApiClientConfig) {
         createGovernanceIncidentManagementEndpoints(transport),
       complaints: createGovernanceComplaintsEndpoints(transport),
       disputes: createGovernanceDisputesEndpoints(transport),
+      assurance: createGovernanceAssuranceEndpoints(transport),
+      compliance: createGovernanceComplianceEndpoints(transport),
+    },
+    contentManagement: {
+      announcements: createContentManagementAnnouncementsEndpoints(transport),
+      articles: createContentManagementArticlesEndpoints(transport),
+      banners: createContentManagementBannersEndpoints(transport),
+      featuredContent: createContentManagementFeaturedContentEndpoints(transport),
+      media: createContentManagementMediaEndpoints(transport),
+      pages: createContentManagementPagesEndpoints(transport),
+      jobOpenings: createContentManagementJobOpeningsEndpoints(transport),
+      seo: createContentManagementSeoEndpoints(transport),
+    },
+    medicalResponse: {
+      activeResponses: createMedicalResponseActiveResponsesEndpoints(transport),
+      coverage: createMedicalResponseCoverageEndpoints(transport),
+      dispatch: createMedicalResponseDispatchEndpoints(transport),
+      fleetManagement: createMedicalResponseFleetManagementEndpoints(transport),
+      medicalHandovers: createMedicalResponseMedicalHandoversEndpoints(transport),
+      medicalTransfers: createMedicalResponseMedicalTransfersEndpoints(transport),
+      medicalTransportation: createMedicalResponseMedicalTransportationEndpoints(transport),
+      prehospitalCare: createMedicalResponsePrehospitalCareEndpoints(transport),
+      readiness: createMedicalResponseReadinessEndpoints(transport),
+      responders: createMedicalResponseRespondersEndpoints(transport),
+      responseAssignments: createMedicalResponseResponseAssignmentsEndpoints(transport),
+      responseIncidents: createMedicalResponseResponseIncidentsEndpoints(transport),
+      responseRequests: createMedicalResponseResponseRequestsEndpoints(transport),
     },
     healthcareOperations: {
       outpatientVisits: createOutpatientVisitEndpoints(transport),
@@ -378,6 +518,10 @@ export function createClient(config: ApiClientConfig) {
       criticalCareStays: createCriticalCareStayEndpoints(transport),
       operatingRooms: createOperatingRoomEndpoints(transport),
       bloodServices: createBloodServiceEndpoints(transport),
+      equipmentManagement: createHealthcareOperationsEquipmentManagementEndpoints(transport),
+      facilityManagement: createHealthcareOperationsFacilityManagementEndpoints(transport),
+      institutionalManagement: createHealthcareOperationsInstitutionalManagementEndpoints(transport),
+      workforceManagement: createHealthcareOperationsWorkforceManagementEndpoints(transport),
     },
   }
 }

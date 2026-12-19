@@ -2,5 +2,21 @@
 
 declare(strict_types=1);
 
-// PLANNED: ContentManagement/Announcements/Policies/AnnouncementPolicy. No executable implementation; contract, access rules and schema require review.
-// API: SL-API-681, SL-API-682, SL-API-683, SL-API-684, SL-API-685
+namespace App\Modules\ContentManagement\Announcements\Policies;
+
+use App\Modules\ContentManagement\Announcements\Models\Announcement;
+use App\Shared\Records\RecordPolicy;
+
+/**
+ * Who may read and change a announcement.
+ *
+ * Managers of the workspace change these records; readers may read them.
+ *
+ * @extends RecordPolicy<Announcement>
+ */
+final class AnnouncementPolicy extends RecordPolicy
+{
+
+    /** References a form may only make to rows of the actor's own workspaces. */
+    public const array REFERENCES = [];
+}

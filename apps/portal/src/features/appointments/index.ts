@@ -10,3 +10,4 @@ export {
   formatAppointmentTime,
   isUpcoming,
 } from "./utils/appointment-display"
+export { NextAppointment } from "./components/next-appointment"

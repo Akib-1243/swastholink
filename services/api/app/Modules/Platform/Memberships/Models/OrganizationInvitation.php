@@ -33,7 +33,7 @@ class OrganizationInvitation extends Model
 
     protected $table = 'membership_invitations';
 
-    protected $fillable = ['workspace_id', 'invited_by', 'recipient_digest', 'token_digest', 'expires_at'];
+    protected $fillable = ['workspace_id', 'invited_by', 'recipient_digest', 'token_digest', 'expires_at', 'role_id'];
 
     protected $hidden = ['recipient_digest', 'token_digest'];
 

@@ -2,10 +2,13 @@ import { Container } from "@swastholink/ui/components/container"
 import { PageHeader } from "@swastholink/ui/components/page-header"
 import { Skeleton } from "@swastholink/ui/components/skeleton"
 import { appointmentStatuses } from "@swastholink/contracts"
+import { buttonVariants } from "@swastholink/ui/components/button"
+import { icons } from "@swastholink/ui/icons"
 import type { Metadata } from "next"
+import Link from "next/link"
 import { Suspense } from "react"
 import { routes } from "@/config/routes"
-import { AppointmentList } from "@/features/appointments"
+import { AppointmentList, NextAppointment } from "@/features/appointments"
 import { requireAuth } from "@/lib/auth/require-auth"
 
 export const metadata: Metadata = { title: "Appointments" }
@@ -40,8 +43,15 @@ export default async function AppointmentsPage({ searchParams }: Props) {
     <Container size="xl" padding="none" className="space-y-6">
       <PageHeader
         title="Appointments"
-        description="Your booked and past visits."
+        description="Your next visit first, then every booked and past visit."
+        actions={
+          <Link href={routes.appointments.book} className={buttonVariants()}>
+            <icons.plus aria-hidden="true" />
+            Book appointment
+          </Link>
+        }
       />
+      {page === 1 && !status ? <NextAppointment /> : null}
       <Suspense
         key={`${status ?? "all"}-${page}`}
         fallback={

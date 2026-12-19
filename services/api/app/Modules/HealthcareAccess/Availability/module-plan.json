@@ -1,7 +1,7 @@
 {
   "domain": "HealthcareAccess",
   "module": "Availability",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateOfferingAvailability.php",
     "Actions/UpdateOfferingAvailability.php",

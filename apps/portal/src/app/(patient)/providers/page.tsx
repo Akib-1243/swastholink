@@ -11,14 +11,14 @@ export default function ProvidersPage() {
     <Container size="xl" padding="none" className="space-y-6">
       <PageHeader
         title="Providers"
-        description="Manage your healthcare connections."
+        description="Choose which hospitals and doctors are linked to your records."
       />
       <NavList
         label="Providers"
         links={[
-          { label: "Connected providers", href: routes.providers.connected },
-          { label: "Connection requests", href: routes.providers.requests },
-          { label: "Connect to a provider", href: routes.providers.connect },
+          { label: "Connected providers", href: routes.providers.connected, icon: "link", description: "Who can see your records today" },
+          { label: "Connection requests", href: routes.providers.requests, icon: "inbox", description: "Requests waiting for your answer" },
+          { label: "Connect to a provider", href: routes.providers.connect, icon: "plus", description: "Link a hospital or doctor" },
         ]}
       />
     </Container>

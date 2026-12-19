@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\HealthCheckController;
 use App\Modules\ContentManagement\Media\Controllers\MediaAssetController;
+use App\Modules\Finance\Payments\Controllers\PaymentProviderEventController;
 use App\Modules\Intelligence\Assistance\Contracts\IntelligenceGateway;
 use Illuminate\Support\Facades\Route;
 
@@ -24,6 +25,8 @@ Route::prefix('v1')->group(function (): void {
     // session: a directory page must render its images for a signed-out visitor.
     Route::get('/media/{id}', [MediaAssetController::class, 'show'])
         ->whereUuid('id')->middleware('throttle:discovery');
+    // A payment gateway's signed callback: no session, the signature is the only way in.
+    Route::post('/finance/payments/provider-events', [PaymentProviderEventController::class, 'store'])->middleware('throttle:exchange');
     require __DIR__.'/modules/exchange-ingress.php';
     require __DIR__.'/modules/intelligence.php';
     require __DIR__.'/modules/discovery.php';

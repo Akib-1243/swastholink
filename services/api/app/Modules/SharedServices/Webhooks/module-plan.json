@@ -1,12 +1,13 @@
 {
   "domain": "SharedServices",
   "module": "Webhooks",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateWebhookSubscription.php",
     "Actions/DisableWebhookSubscription.php",
     "Actions/RotateWebhookSecret.php",
     "Controllers/WebhookSubscriptionController.php",
+    "Enums/WebhookSubscriptionStatus.php",
     "Models/WebhookDelivery.php",
     "Models/WebhookSubscription.php",
     "Policies/WebhookSubscriptionPolicy.php",

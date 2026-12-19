@@ -1,7 +1,7 @@
 {
   "domain": "HealthcareOperations",
   "module": "WardManagement",
-  "publicApiStatus": "partial",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateWard.php",
     "Controllers/WardController.php",

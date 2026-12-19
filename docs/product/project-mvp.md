@@ -350,6 +350,9 @@ Existing R2 transport rules apply: private disk, create-only, SHA-256 ledger, si
 
 ## Tables needed
 
+> For this repository, the table design with ERDs is in
+> [MVP_DATABASE_DESIGN.md](../database/MVP_DATABASE_DESIGN.md). The list below was written for the separate MVP repo.
+
 | Table | Key columns |
 |---|---|
 | `users` (extend) | `account_type`, `status`, `last_login_at` |

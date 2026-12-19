@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Modules\HealthcareOperations\OutpatientManagement\Controllers;
 
+use App\Modules\HealthcareOperations\OutpatientManagement\Actions\CreateOutpatientVisit;
 use App\Modules\HealthcareOperations\OutpatientManagement\Enums\OutpatientVisitStatus;
 use App\Modules\HealthcareOperations\OutpatientManagement\Models\OutpatientVisit;
 use App\Modules\HealthcareOperations\OutpatientManagement\Policies\OutpatientVisitPolicy;
 use App\Modules\HealthcareOperations\OutpatientManagement\Queries\OutpatientVisitQuery;
 use App\Modules\HealthcareOperations\OutpatientManagement\Requests\ChangeOutpatientVisitRequest;
+use App\Modules\HealthcareOperations\OutpatientManagement\Requests\StoreOutpatientVisitRequest;
 use App\Modules\HealthcareOperations\OutpatientManagement\Resources\OutpatientVisitResource;
 use App\Modules\Platform\Audit\Services\AuditService;
 use App\Modules\Platform\Identity\Models\User;
@@ -79,6 +81,15 @@ final class OutpatientVisitController
         $this->audit->record($request, 'outpatient_visit.cancel', 'outpatient_visit', $visit->id);
 
         return $this->respond($request, $visit);
+    }
+
+    /** Opens an outpatient visit for an encounter, in a department of the same workspace. */
+    public function store(StoreOutpatientVisitRequest $request, CreateOutpatientVisit $create): JsonResponse
+    {
+        [$record, $workspaceId] = $create->handle($request->validated(), $this->user($request));
+        $this->audit->record($request, 'outpatient_visit.create', 'outpatient_visit', $record->id, workspaceId: $workspaceId);
+
+        return $this->respond($request, $record, 201);
     }
 
     private function find(Request $request, string $id): OutpatientVisit

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\HealthcareOperations\BloodServices\Controllers;
 
+use App\Modules\HealthcareOperations\BloodServices\Actions\CreateBloodRequest;
 use App\Modules\HealthcareOperations\BloodServices\Enums\BloodCrossmatchStatus;
 use App\Modules\HealthcareOperations\BloodServices\Enums\BloodRequestStatus;
 use App\Modules\HealthcareOperations\BloodServices\Enums\BloodUnitStatus;
@@ -14,6 +15,7 @@ use App\Modules\HealthcareOperations\BloodServices\Policies\BloodServicePolicy;
 use App\Modules\HealthcareOperations\BloodServices\Queries\BloodUnitQuery;
 use App\Modules\HealthcareOperations\BloodServices\Requests\IssueBloodRequest;
 use App\Modules\HealthcareOperations\BloodServices\Requests\MatchBloodRequest;
+use App\Modules\HealthcareOperations\BloodServices\Requests\StoreBloodRequestRequest;
 use App\Modules\HealthcareOperations\BloodServices\Requests\StoreBloodUnitRequest;
 use App\Modules\HealthcareOperations\BloodServices\Requests\TransfuseBloodRequest;
 use App\Modules\HealthcareOperations\BloodServices\Resources\BloodCrossmatchResource;
@@ -26,6 +28,7 @@ use App\Shared\Http\Page;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use App\Shared\Clinical\HospitalWriteGuard;
 
 /** The units of blood, the requests for them, and the tests that join them. */
 final class BloodServiceController
@@ -52,8 +55,10 @@ final class BloodServiceController
     }
 
     /** A unit of blood is collected and put into quarantine. */
-    public function store(StoreBloodUnitRequest $request): JsonResponse
+    public function store(StoreBloodUnitRequest $request, HospitalWriteGuard $guard): JsonResponse
     {
+        // Only someone who works in the workspace may add a unit to its blood bank.
+        $guard->actsIn($this->user($request), $request->validated('workspaceId'));
         $unit = BloodUnit::query()->create([
             'workspace_id' => $request->validated('workspaceId'),
             'unit_code' => $request->validated('unitCode'),
@@ -204,6 +209,15 @@ final class BloodServiceController
         $this->audit->record($request, 'blood_crossmatch.return', 'blood_crossmatch', $crossmatch->id);
 
         return $this->respondCrossmatch($request, $crossmatch);
+    }
+
+    /** Asks the blood bank for blood for a patient. */
+    public function storeBloodRequest(StoreBloodRequestRequest $request, CreateBloodRequest $create): JsonResponse
+    {
+        [$record, $workspaceId] = $create->handle($request->validated(), $this->user($request));
+        $this->audit->record($request, 'blood_request.create', 'blood_request', $record->id, workspaceId: $workspaceId);
+
+        return $this->respondRequest($request, $record, 201);
     }
 
     private function findUnit(Request $request, string $id): BloodUnit

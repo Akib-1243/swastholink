@@ -28,7 +28,7 @@ final class Bed extends Model
     use HasSteps;
     use HasUuids;
 
-    protected $fillable = ['ward_id', 'code', 'status'];
+    protected $fillable = ['ward_id', 'code', 'bed_type', 'label', 'status'];
 
     protected $attributes = ['status' => 'available', 'version' => 1];
 

@@ -1,0 +1,29 @@
+import { getDashboard } from "../api/get-dashboard"
+import { DashboardKpis } from "./dashboard-kpis"
+import { QuickActions } from "./quick-actions"
+import { UpcomingAppointments } from "./upcoming-appointments"
+import { VisitsChart } from "./visits-chart"
+
+/** The patient's home: numbers first, then what is next, then history. */
+export async function PatientDashboard() {
+  const { summary, upcoming, past } = await getDashboard()
+
+  return (
+    <div className="space-y-6">
+      <DashboardKpis summary={summary.status === "ok" ? summary.value : null} />
+      <QuickActions />
+      <div className="grid gap-6 lg:grid-cols-5">
+        <div className="lg:col-span-3">
+          <UpcomingAppointments
+            appointments={upcoming.status === "ok" ? upcoming.value.data : null}
+          />
+        </div>
+        <div className="lg:col-span-2">
+          <VisitsChart
+            appointments={past.status === "ok" ? past.value.data : null}
+          />
+        </div>
+      </div>
+    </div>
+  )
+}

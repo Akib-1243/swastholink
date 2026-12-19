@@ -31,7 +31,7 @@ final class AccessOrder extends Model
     use HasUuids;
     use HasVersion;
 
-    protected $fillable = ['patient_id', 'workspace_id', 'ordered_at', 'currency', 'total_minor', 'status'];
+    protected $fillable = ['patient_id', 'workspace_id', 'ordered_at', 'currency', 'total_minor', 'status', 'fulfilment_mode', 'delivery_address_id', 'window_starts_at', 'window_ends_at', 'contact_phone_e164'];
 
     protected $table = 'access_orders';
 
@@ -41,6 +41,8 @@ final class AccessOrder extends Model
         'ordered_at' => 'immutable_datetime',
         'total_minor' => 'integer',
         'version' => 'integer',
+        'window_starts_at' => 'datetime',
+        'window_ends_at' => 'datetime',
     ];
 
     /** The state the order is in, as an enum. */

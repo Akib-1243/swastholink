@@ -79,7 +79,7 @@ final class DocumentedContractParityTest extends TestCase
     #[DataProvider('documentedEndpoints')]
     public function test_every_documented_endpoint_is_served(string $method, string $endpoint): void
     {
-        $route = Route::getRoutes()->match(Request::create('/api/v1'.str_replace(['{id}', '{patientId}', '{countId}', '{messageId}', '{reportId}', '{actionId}', '{roomId}', '{unitId}', '{crossmatchId}'], self::SAMPLE_ID, $endpoint), $method));
+        $route = Route::getRoutes()->match(Request::create('/api/v1'.str_replace(['{id}', '{patientId}', '{countId}', '{messageId}', '{reportId}', '{actionId}', '{roomId}', '{unitId}', '{crossmatchId}', '{stepId}'], self::SAMPLE_ID, $endpoint), $method));
 
         $this->assertContains(
             $method,

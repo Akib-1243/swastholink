@@ -1,7 +1,7 @@
 {
   "domain": "HealthcareOperations",
   "module": "CriticalCare",
-  "publicApiStatus": "partial",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateCriticalCareStay.php",
     "Controllers/CriticalCareStayController.php",

@@ -1,11 +1,12 @@
 {
   "domain": "ContentManagement",
   "module": "FeaturedContent",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateFeaturedContent.php",
     "Actions/UpdateFeaturedContent.php",
     "Controllers/FeaturedContentController.php",
+    "Enums/FeaturedContentStatus.php",
     "Models/FeaturedContent.php",
     "Policies/FeaturedContentPolicy.php",
     "Queries/FeaturedContentQuery.php",

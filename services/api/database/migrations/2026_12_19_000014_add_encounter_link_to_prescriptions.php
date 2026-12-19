@@ -10,6 +10,11 @@ return new class extends Migration
 {
     public function up(): void
     {
+        // The prescriptions create migration on work/backend already adds this column.
+        if (Schema::hasColumn('prescriptions', 'encounter_id')) {
+            return;
+        }
+
         Schema::table('prescriptions', function (Blueprint $table): void {
             $table->foreignUuid('encounter_id')->nullable()->index()->constrained('encounters')->restrictOnDelete();
         });

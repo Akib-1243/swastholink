@@ -1,7 +1,7 @@
 {
   "domain": "Finance",
   "module": "Invoicing",
-  "publicApiStatus": "partial",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateInvoice.php",
     "Controllers/InvoiceController.php",

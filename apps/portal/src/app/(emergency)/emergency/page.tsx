@@ -1,6 +1,9 @@
 import { Container } from "@swastholink/ui/components/container"
 import { PageHeader } from "@swastholink/ui/components/page-header"
 import { Skeleton } from "@swastholink/ui/components/skeleton"
+import { buttonVariants } from "@swastholink/ui/components/button"
+import { Card, CardContent } from "@swastholink/ui/components/card"
+import { icons } from "@swastholink/ui/icons"
 import type { Metadata } from "next"
 import { Suspense } from "react"
 import { routes } from "@/config/routes"
@@ -30,8 +33,26 @@ export default async function EmergencyPage({ searchParams }: Props) {
     <Container size="xl" padding="none" className="space-y-6">
       <PageHeader
         title="Emergency information"
-        description="Who a clinician may contact if they cannot reach you."
+        description="Get help fast, and keep the people we may call for you up to date."
       />
+      <Card className="border-destructive/30 bg-destructive/5">
+        <CardContent className="flex flex-col gap-4 py-5 sm:flex-row sm:items-center">
+          <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-destructive text-white">
+            <icons.emergency className="size-7" aria-hidden="true" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-lg font-semibold">Is someone's life at risk?</p>
+            <p className="text-sm text-muted-foreground">
+              Call the national emergency number now. Do not wait for a reply here.
+            </p>
+          </div>
+          <a href="tel:999" className={buttonVariants({ variant: "destructive", size: "lg" })}>
+            <icons.phone aria-hidden="true" />
+            Call 999
+          </a>
+        </CardContent>
+      </Card>
+      <h2 className="text-lg font-semibold">Emergency contacts</h2>
       <Suspense
         key={page}
         fallback={

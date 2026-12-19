@@ -1,10 +1,11 @@
 {
   "domain": "MedicalResponse",
   "module": "ActiveResponses",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateActiveResponse.php",
     "Controllers/ActiveResponseController.php",
+    "Enums/ActiveResponseStatus.php",
     "Models/ActiveResponse.php",
     "Policies/ActiveResponsePolicy.php",
     "Queries/ActiveResponseQuery.php",

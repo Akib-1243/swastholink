@@ -1,10 +1,11 @@
 {
   "domain": "SupplyChain",
   "module": "StockTransfers",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateStockTransfer.php",
     "Controllers/StockTransferController.php",
+    "Enums/StockTransferStatus.php",
     "Models/StockTransfer.php",
     "Models/StockTransferItem.php",
     "Policies/StockTransferPolicy.php",

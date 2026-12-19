@@ -8,6 +8,10 @@ Laravel is the identity authority. The current source uses the native `web` guar
 
 Keep one session authority. Preserve existing handoff and token contracts; candidate `user_sessions` and `account_tokens` schema definitions do not mandate a second active session store. Rotate sessions on login and applicable privilege changes, enforce CSRF and validate safe redirects. Complete cross-app session, token and revocation behavior must be verified. No separate identity provider or browser-local-storage access tokens.
 
+### Served today (19 December 2026)
+
+Laravel serves CSRF, register, login, session, logout, password forgot/reset/change/confirm, email verify/resend/change, sessions, devices and sign-in history in `routes/modules/platform.php`. MFA, phone verification and workspace switching are not served. All five apps resolve the same Laravel session on the server. Account hosts sign-in. Portal, provider and admin send a signed-out visitor there with a safe `returnTo`. Account, portal, provider and admin have a sign-out control, and web's header shows the signed-in state and signs out. Menus are not filtered by capability; Laravel refuses each request. See [implementation status](../verification/IMPLEMENTATION_STATUS.md) and [open gaps](../verification/OPEN_GAPS.md#authentication-across-the-five-apps).
+
 ## Flows
 
 | Flow             | Steps                                                                                                  | Failure                                               |

@@ -58,5 +58,16 @@ export function createCareSchedulingEndpoints(transport: Transport) {
         { ...options, body: payload }
       )
     },
+    /** The times of one of the professional's own schedules. */
+    listSlots<T = unknown>(
+      id: string,
+      params: { workspaceId: string; status?: string; page?: number; perPage?: number },
+      options: Omit<TransportRequestOptions<T>, "query"> = {}
+    ): Promise<T> {
+      return transport.get<T>(
+        `${BASE_PATH}/${encodeURIComponent(assertIdentifier(id))}/slots`,
+        { ...options, query: params }
+      )
+    },
   }
 }

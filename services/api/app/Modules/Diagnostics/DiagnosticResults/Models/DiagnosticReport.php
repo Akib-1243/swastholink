@@ -26,7 +26,7 @@ final class DiagnosticReport extends ClinicalEntry
 {
     protected $table = 'diagnostic_reports';
 
-    protected $fillable = ['title', 'conclusion', 'report_status', 'issued_at'];
+    protected $fillable = ['title', 'conclusion', 'report_status', 'issued_at', 'revision_note', 'document_id'];
 
     protected $with = ['items'];
 

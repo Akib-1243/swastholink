@@ -22,7 +22,7 @@ use Illuminate\Support\Carbon;
  */
 final class CaregiverAssignment extends EpisodeRecord
 {
-    protected $fillable = ['episode_id', 'caregiver_user_id', 'role_code', 'starts_on', 'ends_on', 'status'];
+    protected $fillable = ['episode_id', 'caregiver_user_id', 'role_code', 'starts_on', 'ends_on', 'status', 'relationship_id'];
 
     protected $attributes = ['status' => 'active', 'version' => 1];
 

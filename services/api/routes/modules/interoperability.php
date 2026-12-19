@@ -3,7 +3,11 @@
 use App\Modules\Interoperability\ConnectionManagement\Controllers\IntegrationConnectionController;
 use App\Modules\Interoperability\DataExchange\Controllers\ExchangeController;
 use App\Modules\Interoperability\DataTransformation\Controllers\TransformationController;
+use App\Modules\Interoperability\ExternalOrganizations\Controllers\ExternalOrganizationController;
 use App\Modules\Interoperability\ExternalSystems\Controllers\IntegrationController;
+use App\Modules\Interoperability\IntegrationGateway\Controllers\IntegrationIngressEventController;
+use App\Modules\Interoperability\PatientMatching\Controllers\PatientMatchReviewController;
+use App\Modules\Interoperability\Reconciliation\Controllers\ExchangeReconciliationController;
 use App\Modules\Interoperability\Synchronization\Controllers\SynchronizationController;
 use Illuminate\Support\Facades\Route;
 
@@ -30,3 +34,45 @@ Route::middleware(['auth:web', 'account.active', 'throttle:api'])->whereUuid('id
     Route::get('/synchronizations/{id}', [SynchronizationController::class, 'show']);
     Route::post('/synchronizations/{id}/retry', [SynchronizationController::class, 'retry'])->middleware('transactional');
 });
+
+// ExternalOrganizations: external organizations.
+Route::middleware(['auth:web', 'account.active', 'throttle:api'])
+    ->prefix('interoperability/external-organizations')
+    ->whereUuid('id')
+    ->group(function (): void {
+        Route::get('/', [ExternalOrganizationController::class, 'index']);
+        Route::get('/{id}', [ExternalOrganizationController::class, 'show']);
+        Route::post('/', [ExternalOrganizationController::class, 'store'])->middleware('transactional');
+        Route::patch('/{id}', [ExternalOrganizationController::class, 'update'])->middleware('transactional');
+    });
+
+// IntegrationGateway: integration gateway.
+Route::middleware(['auth:web', 'account.active', 'throttle:api'])
+    ->prefix('interoperability/integration-gateway')
+    ->whereUuid('id')
+    ->group(function (): void {
+        Route::get('/', [IntegrationIngressEventController::class, 'index']);
+        Route::get('/{id}', [IntegrationIngressEventController::class, 'show']);
+        Route::post('/', [IntegrationIngressEventController::class, 'store'])->middleware('transactional');
+    });
+
+// PatientMatching: patient matching.
+Route::middleware(['auth:web', 'account.active', 'throttle:api'])
+    ->prefix('interoperability/patient-matching')
+    ->whereUuid('id')
+    ->group(function (): void {
+        Route::get('/', [PatientMatchReviewController::class, 'index']);
+        Route::get('/{id}', [PatientMatchReviewController::class, 'show']);
+        Route::post('/candidates', [PatientMatchReviewController::class, 'storeCandidate'])->middleware('transactional');
+        Route::post('/{id}/review', [PatientMatchReviewController::class, 'review'])->middleware('transactional');
+    });
+
+// Reconciliation: reconciliation.
+Route::middleware(['auth:web', 'account.active', 'throttle:api'])
+    ->prefix('interoperability/reconciliation')
+    ->whereUuid('id')
+    ->group(function (): void {
+        Route::get('/', [ExchangeReconciliationController::class, 'index']);
+        Route::get('/{id}', [ExchangeReconciliationController::class, 'show']);
+        Route::post('/{id}/resolve', [ExchangeReconciliationController::class, 'resolve'])->middleware('transactional');
+    });

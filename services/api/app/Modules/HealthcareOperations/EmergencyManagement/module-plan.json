@@ -1,7 +1,7 @@
 {
   "domain": "HealthcareOperations",
   "module": "EmergencyManagement",
-  "publicApiStatus": "partial",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateEmergencyVisit.php",
     "Controllers/EmergencyVisitController.php",

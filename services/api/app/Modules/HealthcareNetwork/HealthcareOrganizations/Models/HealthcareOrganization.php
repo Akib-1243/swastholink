@@ -25,7 +25,17 @@ class HealthcareOrganization extends Model
 {
     use BelongsToOrganization, HasUuids, HasVersion;
 
-    protected $fillable = ['organization_id', 'organization_type', 'publication_status'];
+    protected $fillable = ['organization_id', 'organization_type', 'publication_status', 'summary', 'logo_media_id', 'cover_media_id', 'dghs_registration_number', 'drug_license_number', 'ambulance_available'];
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'ambulance_available' => 'boolean',
+        ];
+    }
 
     protected $attributes = ['publication_status' => 'draft', 'version' => 1];
 

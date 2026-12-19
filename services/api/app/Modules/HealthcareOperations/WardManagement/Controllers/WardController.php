@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Modules\HealthcareOperations\WardManagement\Controllers;
 
+use App\Modules\HealthcareOperations\WardManagement\Actions\CreateWard;
 use App\Modules\HealthcareOperations\WardManagement\Enums\WardStatus;
 use App\Modules\HealthcareOperations\WardManagement\Models\Ward;
 use App\Modules\HealthcareOperations\WardManagement\Policies\WardPolicy;
 use App\Modules\HealthcareOperations\WardManagement\Queries\WardQuery;
+use App\Modules\HealthcareOperations\WardManagement\Requests\StoreWardRequest;
 use App\Modules\HealthcareOperations\WardManagement\Requests\UpdateWardRequest;
 use App\Modules\HealthcareOperations\WardManagement\Resources\WardResource;
 use App\Modules\Platform\Audit\Services\AuditService;
@@ -56,6 +58,15 @@ final class WardController
         $this->audit->record($request, 'ward.update', 'ward', $ward->id);
 
         return $this->respond($request, $ward);
+    }
+
+    /** Adds a ward to a facility the actor works in. */
+    public function store(StoreWardRequest $request, CreateWard $create): JsonResponse
+    {
+        [$record, $workspaceId] = $create->handle($request->validated(), $this->user($request));
+        $this->audit->record($request, 'ward.create', 'ward', $record->id, workspaceId: $workspaceId);
+
+        return $this->respond($request, $record, 201);
     }
 
     private function find(Request $request, string $id): Ward

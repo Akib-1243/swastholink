@@ -1,10 +1,11 @@
 {
   "domain": "Finance",
   "module": "Estimates",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateEstimate.php",
     "Controllers/EstimateController.php",
+    "Enums/EstimateStatus.php",
     "Models/Estimate.php",
     "Models/EstimateItem.php",
     "Policies/EstimatePolicy.php",

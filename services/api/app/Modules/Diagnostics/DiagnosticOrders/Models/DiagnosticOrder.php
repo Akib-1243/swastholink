@@ -27,7 +27,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 final class DiagnosticOrder extends CareRecord
 {
-    protected $fillable = ['workspace_id', 'professional_id', 'patient_id', 'test_name', 'performing_workspace_id', 'priority', 'clinical_reason', 'result_id', 'status'];
+    protected $fillable = ['workspace_id', 'professional_id', 'patient_id', 'test_name', 'performing_workspace_id', 'priority', 'clinical_reason', 'result_id', 'status', 'encounter_id', 'ordered_at'];
 
     protected $attributes = ['status' => 'ordered', 'priority' => 'routine', 'version' => 1];
 
@@ -36,7 +36,7 @@ final class DiagnosticOrder extends CareRecord
      */
     protected function casts(): array
     {
-        return ['priority' => DiagnosticOrderPriority::class, 'status' => DiagnosticOrderStatus::class];
+        return ['priority' => DiagnosticOrderPriority::class, 'status' => DiagnosticOrderStatus::class, 'ordered_at' => 'datetime'];
     }
 
     /**

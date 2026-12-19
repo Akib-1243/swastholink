@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace App\Modules\HealthcareAccess\Reviews\Controllers;
 
+use App\Modules\HealthcareAccess\Reviews\Actions\CreateReview;
 use App\Modules\HealthcareAccess\Reviews\Actions\DecideReviewReport;
+use App\Modules\HealthcareAccess\Reviews\Actions\ReportReview;
 use App\Modules\HealthcareAccess\Reviews\Enums\ReviewReportStatus;
 use App\Modules\HealthcareAccess\Reviews\Models\ReviewReport;
 use App\Modules\HealthcareAccess\Reviews\Queries\ReviewQuery;
 use App\Modules\HealthcareAccess\Reviews\Requests\DecideReviewReportRequest;
+use App\Modules\HealthcareAccess\Reviews\Requests\ReportReviewRequest;
+use App\Modules\HealthcareAccess\Reviews\Requests\StoreReviewRequest;
 use App\Modules\HealthcareAccess\Reviews\Resources\ReviewResource;
 use App\Modules\Platform\Audit\Enums\AuditAction;
 use App\Modules\Platform\Audit\Services\AuditService;
@@ -46,6 +50,30 @@ final class ReviewController
     public function dismiss(DecideReviewReportRequest $request, string $reportId, DecideReviewReport $decide): JsonResponse
     {
         return $this->decide($request, $reportId, $decide, ReviewReportStatus::Dismissed);
+    }
+
+    /** The patient reviews a completed visit. It waits for moderation. */
+    public function store(StoreReviewRequest $request, CreateReview $create): JsonResponse
+    {
+        $review = $create->handle($request->validated(), $request->user());
+        $this->audit->record($request, 'review.create', 'review', $review->id);
+
+        return response()->json((new ReviewResource($review))->resolve($request), 201);
+    }
+
+    /** Anyone signed in reports a published review for the provider or the platform to decide. */
+    public function report(ReportReviewRequest $request, ReportReview $report, string $id): JsonResponse
+    {
+        $record = $report->handle($request->user(), $id, $request->validated('reasonCode'), $request->validated('details'));
+        $this->audit->record($request, 'review_report.create', 'review_report', $record->id);
+
+        return response()->json([
+            'id' => $record->id,
+            'reviewId' => $record->review_id,
+            'reasonCode' => $record->reason_code,
+            'status' => $record->status,
+            'version' => $record->version,
+        ], 201);
     }
 
     private function decide(DecideReviewReportRequest $request, string $reportId, DecideReviewReport $decide, ReviewReportStatus $status): JsonResponse

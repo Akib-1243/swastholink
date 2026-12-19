@@ -1,12 +1,15 @@
 {
   "domain": "Interoperability",
   "module": "Reconciliation",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
+    "Actions/CreateExchangeReconciliation.php",
     "Controllers/ExchangeReconciliationController.php",
+    "Enums/ExchangeReconciliationStatus.php",
     "Models/ExchangeReconciliation.php",
     "Policies/ExchangeReconciliationPolicy.php",
     "Queries/ExchangeReconciliationQuery.php",
+    "Requests/StoreExchangeReconciliationRequest.php",
     "Resources/ExchangeReconciliationResource.php"
   ],
   "requiredBeforeActivation": [

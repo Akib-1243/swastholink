@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Modules\HealthcareOperations\EmergencyManagement\Controllers;
 
+use App\Modules\HealthcareOperations\EmergencyManagement\Actions\CreateEmergencyVisit;
 use App\Modules\HealthcareOperations\EmergencyManagement\Enums\EmergencyVisitStatus;
 use App\Modules\HealthcareOperations\EmergencyManagement\Models\EmergencyVisit;
 use App\Modules\HealthcareOperations\EmergencyManagement\Policies\EmergencyVisitPolicy;
 use App\Modules\HealthcareOperations\EmergencyManagement\Queries\EmergencyVisitQuery;
+use App\Modules\HealthcareOperations\EmergencyManagement\Requests\StoreEmergencyVisitRequest;
 use App\Modules\HealthcareOperations\EmergencyManagement\Resources\EmergencyVisitResource;
 use App\Modules\Platform\Audit\Services\AuditService;
 use App\Modules\Platform\Identity\Models\User;
@@ -62,6 +64,15 @@ final class EmergencyVisitController
         $this->audit->record($request, 'emergency_visit.complete', 'emergency_visit', $visit->id);
 
         return $this->respond($request, $visit);
+    }
+
+    /** Records a patient arriving at the emergency department. Triage follows as its own step. */
+    public function store(StoreEmergencyVisitRequest $request, CreateEmergencyVisit $create): JsonResponse
+    {
+        [$record, $workspaceId] = $create->handle($request->validated(), $this->user($request));
+        $this->audit->record($request, 'emergency_visit.create', 'emergency_visit', $record->id, workspaceId: $workspaceId);
+
+        return $this->respond($request, $record, 201);
     }
 
     private function find(Request $request, string $id): EmergencyVisit

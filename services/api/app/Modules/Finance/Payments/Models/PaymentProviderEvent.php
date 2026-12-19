@@ -20,7 +20,7 @@ final class PaymentProviderEvent extends Model
 {
     use HasUuids;
 
-    protected $fillable = ['payment_id', 'event_type', 'payload', 'occurred_at'];
+    protected $fillable = ['payment_id', 'event_type', 'payload', 'occurred_at', 'gateway', 'event_ref', 'signature_valid', 'payload_digest', 'processed_outcome'];
 
     protected $table = 'payment_provider_events';
 
@@ -29,6 +29,7 @@ final class PaymentProviderEvent extends Model
     protected $casts = [
         'payload' => 'array',
         'occurred_at' => 'immutable_datetime',
+        'signature_valid' => 'boolean',
         'version' => 'integer',
     ];
 

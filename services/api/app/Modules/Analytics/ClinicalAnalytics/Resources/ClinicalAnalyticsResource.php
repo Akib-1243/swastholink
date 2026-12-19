@@ -2,5 +2,19 @@
 
 declare(strict_types=1);
 
-// PLANNED: Analytics/ClinicalAnalytics/Resources/ClinicalAnalyticsResource. No executable implementation; contract, access rules and schema require review.
-// API: SL-API-660, SL-API-661
+namespace App\Modules\Analytics\ClinicalAnalytics\Resources;
+
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+/** One workspace's clinical summary, as ClinicalAnalyticsQuery builds it. */
+final class ClinicalAnalyticsResource extends JsonResource
+{
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(Request $request): array
+    {
+        return (array) $this->resource;
+    }
+}

@@ -1,10 +1,11 @@
 {
   "domain": "SupplyChain",
   "module": "Distribution",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateDistributionOrder.php",
     "Controllers/DistributionOrderController.php",
+    "Enums/DistributionOrderStatus.php",
     "Models/DistributionItem.php",
     "Models/DistributionOrder.php",
     "Policies/DistributionOrderPolicy.php",

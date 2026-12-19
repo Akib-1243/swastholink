@@ -6,56 +6,56 @@ namespace App\Modules\SupplyChain\Requisitions\Models;
 
 use App\Modules\SupplyChain\Requisitions\Enums\RequisitionStatus;
 use App\Shared\Concerns\HasSteps;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Carbon;
 
 /**
- * A requisitions moving through its approved steps.
+ * One row of `requisitions`.
  *
  * @property string $id
+ * @property string|null $case_id
  * @property string $workspace_id
+ * @property string $warehouse_id
+ * @property string $requisition_number
+ * @property string $requested_by
+ * @property \Illuminate\Support\Carbon|null $needed_on
  * @property string|null $approved_by
- * @property Carbon|null $approved_at
- * @property string|null $approved_by
- * @property Carbon|null $approved_at
- * @property string|null $requested_by
- * @property string|null $approved_by
+ * @property \Illuminate\Support\Carbon|null $approved_at
  * @property RequisitionStatus $status
  * @property int $version
- *
- * @method static Builder<Requisition> open()
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
  */
 final class Requisition extends Model
 {
-    use HasSteps;
-    use HasUuids;
+    use HasUuids, HasSteps;
 
     protected $table = 'requisitions';
 
     protected $fillable = [
-        'workspace_id', 'status', 'version',
+        'case_id',
+        'workspace_id',
+        'warehouse_id',
+        'requisition_number',
+        'requested_by',
+        'needed_on',
         'approved_by',
         'approved_at',
-        'requested_by', 'approved_by',
+        'status',
     ];
 
-    protected $attributes = ['status' => 'draft', 'version' => 1];
+    protected $attributes = ['version' => 1, 'status' => 'draft'];
 
     /**
      * @return array<string, string>
      */
     protected function casts(): array
     {
-        return ['status' => RequisitionStatus::class];
-    }
-
-    /**
-     * @param  Builder<Requisition>  $query
-     */
-    public function scopeOpen(Builder $query): void
-    {
-        $query->whereIn('status', RequisitionStatus::OPEN);
+        return [
+            'needed_on' => 'date',
+            'approved_at' => 'datetime',
+            'version' => 'integer',
+            'status' => RequisitionStatus::class,
+        ];
     }
 }

@@ -1,11 +1,12 @@
 {
   "domain": "MedicalResponse",
   "module": "Coverage",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateCoverageArea.php",
     "Actions/UpdateCoverageArea.php",
     "Controllers/CoverageAreaController.php",
+    "Enums/CoverageAreaStatus.php",
     "Models/CoverageArea.php",
     "Policies/CoverageAreaPolicy.php",
     "Queries/CoverageAreaQuery.php",

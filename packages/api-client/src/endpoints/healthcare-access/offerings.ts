@@ -50,5 +50,13 @@ export function createHealthcareOfferingsEndpoints(transport: Transport) {
         ...(options?.validate ? { validate: options.validate } : {}),
       })
     },
+    /** A workspace manager offers a catalogue service; it starts as a draft. */
+    create: <T = unknown>(body: Readonly<Record<string, unknown>>) =>
+      transport.post<T>(BASE_PATH, { body }),
+    /** Changes or publishes an offering. */
+    update: <T = unknown>(id: string, version: number, changes: Readonly<Record<string, unknown>> = {}) =>
+      transport.patch<T>(`${BASE_PATH}/${encodeURIComponent(assertIdentifier(id))}`, {
+        body: { ...changes, version },
+      }),
   }
 }

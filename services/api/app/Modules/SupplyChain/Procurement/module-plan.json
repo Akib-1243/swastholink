@@ -1,10 +1,11 @@
 {
   "domain": "SupplyChain",
   "module": "Procurement",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateProcurementCase.php",
     "Controllers/ProcurementCaseController.php",
+    "Enums/ProcurementCaseStatus.php",
     "Models/ProcurementCase.php",
     "Policies/ProcurementCasePolicy.php",
     "Queries/ProcurementCaseQuery.php",

@@ -33,7 +33,8 @@ final class Review extends Model
     use HasVersion;
 
     protected $fillable = ['appointment_id', 'booking_id', 'author_id', 'rating', 'body',
-        'moderation_status', 'moderated_by', 'provider_reply', 'provider_replied_at'];
+        'moderation_status', 'moderated_by', 'provider_reply', 'provider_replied_at', 'display_anonymous',
+        'professional_id', 'facility_id', 'service_offering_id'];
 
     protected $table = 'reviews';
 

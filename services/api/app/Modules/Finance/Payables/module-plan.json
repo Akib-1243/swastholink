@@ -1,10 +1,11 @@
 {
   "domain": "Finance",
   "module": "Payables",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreatePayable.php",
     "Controllers/PayableController.php",
+    "Enums/PayableStatus.php",
     "Models/Payable.php",
     "Policies/PayablePolicy.php",
     "Queries/PayableQuery.php",

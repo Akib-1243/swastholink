@@ -8,3 +8,4 @@ export {
 } from "./utils/notification-display"
 
 export { NotificationsInbox } from "./components/notifications-inbox"
+export { NotificationBell } from "./components/notification-bell"

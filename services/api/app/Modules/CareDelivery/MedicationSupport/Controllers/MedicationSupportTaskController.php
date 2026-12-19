@@ -6,6 +6,8 @@ namespace App\Modules\CareDelivery\MedicationSupport\Controllers;
 
 use App\Modules\CareDelivery\CareEpisodes\Actions\ChangeCareStatus;
 use App\Modules\CareDelivery\CareEpisodes\Controllers\CareRecordController;
+use App\Modules\CareDelivery\CareEpisodes\Enums\CareStatus;
+use App\Modules\CareDelivery\CareEpisodes\Models\CareRecord;
 use App\Modules\CareDelivery\CareEpisodes\Requests\ChangeCareStatusRequest;
 use App\Modules\CareDelivery\CareEpisodes\Services\CareAccess;
 use App\Modules\CareDelivery\MedicationSupport\Actions\CreateMedicationSupportTask;
@@ -14,7 +16,9 @@ use App\Modules\CareDelivery\MedicationSupport\Models\MedicationSupportTask;
 use App\Modules\CareDelivery\MedicationSupport\Queries\MedicationSupportTaskQuery;
 use App\Modules\CareDelivery\MedicationSupport\Requests\StoreMedicationSupportTaskRequest;
 use App\Modules\CareDelivery\MedicationSupport\Resources\MedicationSupportTaskResource;
+use App\Modules\HealthcareNetwork\Patients\Models\Patient;
 use App\Modules\Platform\Audit\Services\AuditService;
+use App\Modules\Platform\Identity\Models\User;
 use Illuminate\Http\JsonResponse;
 
 final class MedicationSupportTaskController extends CareRecordController
@@ -52,6 +56,18 @@ final class MedicationSupportTaskController extends CareRecordController
     public function skip(ChangeCareStatusRequest $request, string $id): JsonResponse
     {
         return $this->move($request, $this->find($request, $id), MedicationSupportStatus::Skipped);
+    }
+
+    /**
+     * The patient records their own doses: taken, skipped or missed. Anyone
+     * else still needs the patient's agreement to manage their care.
+     */
+    protected function authorizeStep(User $user, CareRecord $record, CareStatus $next): void
+    {
+        $ownDose = Patient::query()->whereKey($record->patientId())->where('user_id', $user->id)->exists();
+        if (! $ownDose) {
+            parent::authorizeStep($user, $record, $next);
+        }
     }
 
     protected function resource(): string

@@ -10,7 +10,14 @@ import {
   CardHeader,
   CardTitle,
 } from "@swastholink/ui/components/card"
+import { Badge } from "@swastholink/ui/components/badge"
+import { RangeBar } from "@swastholink/ui/components/range-bar"
 import { icons } from "@swastholink/ui/icons"
+import {
+  parseReferenceRange,
+  resultLevel,
+  resultLevelBadge,
+} from "@/components/common/reference-range"
 import type { LabReportDetailData } from "../schemas/lab-report-detail"
 import { formatObservationValue } from "../utils/format-observation-value"
 
@@ -56,36 +63,15 @@ export function LabReportValues({
               {results.map(({ record, content }) => (
                 <li
                   key={record.id}
-                  className="grid gap-3 rounded-xl border border-border/70 bg-muted/30 p-4 sm:grid-cols-[minmax(0,1fr)_auto]"
+                  className="rounded-xl border border-border/70 bg-muted/30 p-4"
                 >
                   {content === null ? (
-                    <>
+                    <div className="flex justify-between gap-3">
                       <p className="font-medium">Measured value</p>
                       <p className="text-muted-foreground">Not available</p>
-                    </>
+                    </div>
                   ) : (
-                    <>
-                      <div className="min-w-0 space-y-1">
-                        <p className="font-medium break-words">
-                          {content.display}
-                        </p>
-                        {content.referenceRange ? (
-                          <p className="text-sm text-muted-foreground">
-                            Reference range: {content.referenceRange}
-                          </p>
-                        ) : null}
-                      </div>
-                      <div className="min-w-0 text-left sm:text-right">
-                        <p className="font-medium break-words tabular-nums">
-                          {formatObservationValue(content)}
-                        </p>
-                        {content.interpretation ? (
-                          <p className="text-sm text-muted-foreground">
-                            Lab flag: {content.interpretation}
-                          </p>
-                        ) : null}
-                      </div>
-                    </>
+                    <ResultRow content={content} />
                   )}
                 </li>
               ))}
@@ -93,6 +79,42 @@ export function LabReportValues({
           </CardContent>
         ) : null}
       </Card>
+    </div>
+  )
+}
+
+type Content = NonNullable<LabReportDetailData["results"][number]["content"]>
+
+/** One value: its name, the number, whether it is normal, and where it sits in the range. */
+function ResultRow({ content }: { readonly content: Content }) {
+  const range = parseReferenceRange(content.referenceRange)
+  const number =
+    content.valueKind === "numeric" && typeof content.value === "string"
+      ? Number(content.value)
+      : null
+  const numeric = number !== null && Number.isFinite(number) ? number : null
+  const level = resultLevel(content.interpretation, numeric, range)
+  const badge = level ? resultLevelBadge[level] : null
+
+  return (
+    <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(10rem,16rem)] sm:items-center">
+      <div className="min-w-0 space-y-1">
+        <p className="font-medium break-words">{content.display}</p>
+        <p className="flex flex-wrap items-center gap-2">
+          <span className="text-lg font-semibold tabular-nums">
+            {formatObservationValue(content)}
+          </span>
+          {badge ? <Badge variant={badge.variant}>{badge.label}</Badge> : null}
+        </p>
+        {content.referenceRange ? (
+          <p className="text-sm text-muted-foreground">
+            Normal range: {content.referenceRange}
+          </p>
+        ) : null}
+      </div>
+      {range && numeric !== null ? (
+        <RangeBar value={numeric} low={range.low} high={range.high} />
+      ) : null}
     </div>
   )
 }

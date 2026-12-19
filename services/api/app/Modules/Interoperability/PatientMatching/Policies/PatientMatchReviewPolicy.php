@@ -2,5 +2,23 @@
 
 declare(strict_types=1);
 
-// PLANNED: Interoperability/PatientMatching/Policies/PatientMatchReviewPolicy. No executable implementation; contract, access rules and schema require review.
-// API: SL-API-566, SL-API-567, SL-API-568, SL-API-569
+namespace App\Modules\Interoperability\PatientMatching\Policies;
+
+use App\Modules\Interoperability\PatientMatching\Models\PatientMatchReview;
+use App\Shared\Records\RecordPolicy;
+
+/**
+ * Who may read and change a patient match review.
+ *
+ * Managers of the workspace change these records; readers may read them. A row reaches its workspace through `external_system_id external_systems`.
+ *
+ * @extends RecordPolicy<PatientMatchReview>
+ */
+final class PatientMatchReviewPolicy extends RecordPolicy
+{
+
+    protected const array PATH = [['external_system_id', 'external_systems']];
+
+    /** References a form may only make to rows of the actor's own workspaces. */
+    public const array REFERENCES = ['external_system_id' => 'external_systems'];
+}

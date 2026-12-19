@@ -31,7 +31,7 @@ final class DataSubjectRequest extends Model
 {
     use HasUuids, HasVersion;
 
-    protected $fillable = ['user_id', 'patient_id', 'request_type', 'details', 'due_at'];
+    protected $fillable = ['user_id', 'patient_id', 'request_type', 'details', 'due_at', 'reason_code'];
 
     protected $attributes = ['status' => 'received', 'version' => 1];
 

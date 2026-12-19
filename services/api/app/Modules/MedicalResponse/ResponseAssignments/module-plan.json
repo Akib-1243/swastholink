@@ -1,10 +1,11 @@
 {
   "domain": "MedicalResponse",
   "module": "ResponseAssignments",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateResponseAssignment.php",
     "Controllers/ResponseAssignmentController.php",
+    "Enums/ResponseAssignmentStatus.php",
     "Models/ResponseAssignment.php",
     "Policies/ResponseAssignmentPolicy.php",
     "Queries/ResponseAssignmentQuery.php",

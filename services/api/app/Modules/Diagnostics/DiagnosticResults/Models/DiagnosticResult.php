@@ -21,5 +21,5 @@ final class DiagnosticResult extends Model
 
     protected $table = 'diagnostic_result_items';
 
-    protected $fillable = ['observation_id'];
+    protected $fillable = ['observation_id', 'order_item_id'];
 }

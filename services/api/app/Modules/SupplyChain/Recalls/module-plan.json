@@ -1,10 +1,11 @@
 {
   "domain": "SupplyChain",
   "module": "Recalls",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateProductRecall.php",
     "Controllers/ProductRecallController.php",
+    "Enums/ProductRecallStatus.php",
     "Models/ProductRecall.php",
     "Policies/ProductRecallPolicy.php",
     "Queries/ProductRecallQuery.php",

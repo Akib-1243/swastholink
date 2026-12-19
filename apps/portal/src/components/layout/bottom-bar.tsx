@@ -7,7 +7,12 @@ import { icons } from "@swastholink/ui/icons"
 import { isHrefNavigationActive } from "@swastholink/ui/lib/navigation"
 import { navigation, type NavigationItem } from "@/config/navigation"
 
-const mobileItems: readonly NavigationItem[] = navigation.main.slice(0, 5)
+/** The five places a patient opens most on a phone; the sidebar holds the rest. */
+const mobileTitles = ["Dashboard", "Appointments", "Medications", "Lab Reports", "Billing"]
+const allItems: readonly NavigationItem[] = [...navigation.main, ...navigation.account]
+const mobileItems: readonly NavigationItem[] = mobileTitles
+  .map((title) => allItems.find((item) => item.title === title))
+  .filter((item): item is NavigationItem => item !== undefined)
 
 export function BottomBar() {
   const pathname = usePathname()

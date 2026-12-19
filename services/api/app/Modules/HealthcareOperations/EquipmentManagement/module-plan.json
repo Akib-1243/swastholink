@@ -1,11 +1,12 @@
 {
   "domain": "HealthcareOperations",
   "module": "EquipmentManagement",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateEquipmentAsset.php",
     "Actions/UpdateEquipmentAsset.php",
     "Controllers/EquipmentAssetController.php",
+    "Enums/EquipmentAssetStatus.php",
     "Models/EquipmentAsset.php",
     "Policies/EquipmentAssetPolicy.php",
     "Queries/EquipmentAssetQuery.php",

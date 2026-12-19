@@ -50,7 +50,8 @@ final class HealthcareDirectoryQuery
         return $entry;
     }
 
-    private function entries(): QueryBuilder
+    /** Every published entry, unpaged; also read by the shared search. */
+    public function entries(): QueryBuilder
     {
         $professionals = $this->professionals->published()->toBase()
             ->selectRaw("id, 'professional' as kind, profession_code as type, public_name as name, slug, null as district");

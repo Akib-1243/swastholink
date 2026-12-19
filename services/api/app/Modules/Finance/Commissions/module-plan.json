@@ -1,10 +1,11 @@
 {
   "domain": "Finance",
   "module": "Commissions",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateCommission.php",
     "Controllers/CommissionController.php",
+    "Enums/CommissionStatus.php",
     "Models/Commission.php",
     "Policies/CommissionPolicy.php",
     "Queries/CommissionQuery.php",

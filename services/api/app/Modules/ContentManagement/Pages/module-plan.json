@@ -1,19 +1,28 @@
 {
   "domain": "ContentManagement",
   "module": "Pages",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateContentPage.php",
+    "Actions/CreateJobOpening.php",
     "Actions/PublishContentPage.php",
     "Actions/UpdateContentPage.php",
     "Controllers/ContentPageController.php",
+    "Controllers/JobOpeningController.php",
+    "Enums/ContentPagePublicationStatus.php",
+    "Enums/JobOpeningPublicationStatus.php",
     "Models/ContentPage.php",
     "Models/JobOpening.php",
     "Policies/ContentPagePolicy.php",
+    "Policies/JobOpeningPolicy.php",
     "Queries/ContentPageQuery.php",
+    "Queries/JobOpeningQuery.php",
     "Requests/StoreContentPageRequest.php",
+    "Requests/StoreJobOpeningRequest.php",
     "Requests/UpdateContentPageRequest.php",
-    "Resources/ContentPageResource.php"
+    "Requests/UpdateJobOpeningRequest.php",
+    "Resources/ContentPageResource.php",
+    "Resources/JobOpeningResource.php"
   ],
   "requiredBeforeActivation": [
     "review implementation and migrations",

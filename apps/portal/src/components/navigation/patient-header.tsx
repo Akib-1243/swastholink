@@ -13,6 +13,7 @@ import { cn } from "@swastholink/ui/lib/utils"
 import { navigation, type PortalUser } from "@/config/navigation"
 import { routes } from "@/lib/routes"
 import { siteConfig } from "@/config/site"
+import { NotificationBell } from "@/features/notifications"
 
 const searchGroups = [
   { label: "Care", items: navigation.main },
@@ -64,6 +65,14 @@ export function PatientHeader({ user }: { user?: PortalUser }) {
       }
       trailing={
         <>
+          <Link
+            href={routes.appointments.book}
+            className={cn(buttonVariants({ size: "sm" }), "mr-1 hidden min-h-9 lg:inline-flex")}
+          >
+            <icons.plus aria-hidden="true" />
+            Book appointment
+          </Link>
+          <NotificationBell />
           <ThemeToggle />
           <Link
             href={routes.support.index}

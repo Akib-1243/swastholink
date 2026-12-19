@@ -1,10 +1,11 @@
 {
   "domain": "Finance",
   "module": "Accounting",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateLedgerAccount.php",
     "Controllers/LedgerAccountController.php",
+    "Enums/LedgerAccountStatus.php",
     "Models/LedgerAccount.php",
     "Policies/LedgerAccountPolicy.php",
     "Queries/LedgerAccountQuery.php",

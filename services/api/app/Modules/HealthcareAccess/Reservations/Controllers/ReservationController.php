@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Modules\HealthcareAccess\Reservations\Controllers;
 
 use App\Modules\HealthcareAccess\Reservations\Actions\ChangeReservationStatus;
+use App\Modules\HealthcareAccess\Reservations\Actions\CreateReservation;
 use App\Modules\HealthcareAccess\Reservations\Enums\ReservationStatus;
 use App\Modules\HealthcareAccess\Reservations\Queries\ReservationQuery;
 use App\Modules\HealthcareAccess\Reservations\Requests\ChangeReservationStatusRequest;
+use App\Modules\HealthcareAccess\Reservations\Requests\StoreReservationRequest;
 use App\Modules\HealthcareAccess\Reservations\Resources\ReservationResource;
 use App\Modules\HealthcareNetwork\Professionals\Services\ProviderAccess;
 use App\Modules\Platform\Audit\Enums\AuditAction;
@@ -61,6 +63,15 @@ final class ReservationController
     public function release(ChangeReservationStatusRequest $request, string $id, ChangeReservationStatus $change): JsonResponse
     {
         return $this->transition($request, $id, $change, ReservationStatus::Released);
+    }
+
+    /** Holds places for a few minutes while the booking is made. */
+    public function store(StoreReservationRequest $request, CreateReservation $create): JsonResponse
+    {
+        $reservation = $create->handle($request->user(), $request->validated('availabilityId'), (int) ($request->validated('quantity') ?? 1));
+        $this->audit->record($request, 'reservation.create', 'reservation', $reservation->id);
+
+        return response()->json((new ReservationResource($reservation))->resolve($request), 201);
     }
 
     private function transition(ChangeReservationStatusRequest $request, string $id, ChangeReservationStatus $change, ReservationStatus $status): JsonResponse

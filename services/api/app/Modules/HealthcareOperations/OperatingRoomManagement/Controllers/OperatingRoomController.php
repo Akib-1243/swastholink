@@ -4,16 +4,18 @@ declare(strict_types=1);
 
 namespace App\Modules\HealthcareOperations\OperatingRoomManagement\Controllers;
 
-use App\Modules\HealthcareOperations\OperatingRoomManagement\Enums\OperationBookingStatus;
+use App\Modules\HealthcareOperations\OperatingRoomManagement\Actions\CreateOperationBooking;
 use App\Modules\HealthcareOperations\OperatingRoomManagement\Enums\OperatingRoomStatus;
+use App\Modules\HealthcareOperations\OperatingRoomManagement\Enums\OperationBookingStatus;
 use App\Modules\HealthcareOperations\OperatingRoomManagement\Models\OperatingRoom;
 use App\Modules\HealthcareOperations\OperatingRoomManagement\Models\OperationBooking;
 use App\Modules\HealthcareOperations\OperatingRoomManagement\Policies\OperatingRoomPolicy;
 use App\Modules\HealthcareOperations\OperatingRoomManagement\Queries\OperatingRoomQuery;
 use App\Modules\HealthcareOperations\OperatingRoomManagement\Requests\StoreOperatingRoomRequest;
+use App\Modules\HealthcareOperations\OperatingRoomManagement\Requests\StoreOperationBookingRequest;
 use App\Modules\HealthcareOperations\OperatingRoomManagement\Requests\UpdateOperatingRoomRequest;
-use App\Modules\HealthcareOperations\OperatingRoomManagement\Resources\OperationBookingResource;
 use App\Modules\HealthcareOperations\OperatingRoomManagement\Resources\OperatingRoomResource;
+use App\Modules\HealthcareOperations\OperatingRoomManagement\Resources\OperationBookingResource;
 use App\Modules\Platform\Audit\Services\AuditService;
 use App\Modules\Platform\Identity\Models\User;
 use App\Shared\Http\ChangeStatusRequest;
@@ -21,6 +23,7 @@ use App\Shared\Http\Page;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use App\Shared\Clinical\HospitalWriteGuard;
 
 /** The rooms operations are performed in, and the bookings made for them. */
 final class OperatingRoomController
@@ -47,9 +50,11 @@ final class OperatingRoomController
     }
 
     /** A room is opened for operations. */
-    public function store(StoreOperatingRoomRequest $request): JsonResponse
+    public function store(StoreOperatingRoomRequest $request, HospitalWriteGuard $guard): JsonResponse
     {
         $facilityId = $request->validated('facilityId');
+        // Only someone who works where the facility belongs may add a room to it.
+        $guard->facility($this->user($request), $facilityId);
 
         $room = OperatingRoom::query()->create([
             'facility_id' => $facilityId,
@@ -128,6 +133,15 @@ final class OperatingRoomController
         $this->audit->record($request, 'operation_booking.cancel', 'operation_booking', $booking->id);
 
         return $this->respondBooking($request, $booking);
+    }
+
+    /** Books an operating room for a patient's procedure. Two open bookings of a room never overlap. */
+    public function storeOperationBooking(StoreOperationBookingRequest $request, CreateOperationBooking $create): JsonResponse
+    {
+        [$record, $workspaceId] = $create->handle($request->validated(), $this->user($request));
+        $this->audit->record($request, 'operation_booking.create', 'operation_booking', $record->id, workspaceId: $workspaceId);
+
+        return $this->respondBooking($request, $record, 201);
     }
 
     private function findRoom(Request $request, string $id): OperatingRoom

@@ -2,5 +2,22 @@
 
 declare(strict_types=1);
 
-// PLANNED: ContentManagement/Articles/Policies/ArticlePolicy. No executable implementation; contract, access rules and schema require review.
-// API: SL-API-676, SL-API-677, SL-API-678, SL-API-679, SL-API-680
+namespace App\Modules\ContentManagement\Articles\Policies;
+
+use App\Modules\ContentManagement\Articles\Models\Article;
+use App\Shared\Records\RecordPolicy;
+
+/**
+ * Who may read and change a article.
+ *
+ * Platform staff with `catalog.manage` keep these records; they belong to no workspace.
+ *
+ * @extends RecordPolicy<Article>
+ */
+final class ArticlePolicy extends RecordPolicy
+{
+    protected const string ACCESS = 'platform';
+
+    /** References a form may only make to rows of the actor's own workspaces. */
+    public const array REFERENCES = [];
+}

@@ -1,12 +1,13 @@
 {
   "domain": "ContentManagement",
   "module": "Articles",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateArticle.php",
     "Actions/PublishArticle.php",
     "Actions/UpdateArticle.php",
     "Controllers/ArticleController.php",
+    "Enums/ArticlePublicationStatus.php",
     "Models/Article.php",
     "Policies/ArticlePolicy.php",
     "Queries/ArticleQuery.php",

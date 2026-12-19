@@ -2,5 +2,65 @@
 
 declare(strict_types=1);
 
-// PLANNED: MedicalResponse/MedicalTransportation/Actions/CreateMedicalTransportTrip. No executable implementation; contract, access rules and schema require review.
-// API: SL-API-370
+namespace App\Modules\MedicalResponse\MedicalTransportation\Actions;
+
+use App\Modules\MedicalResponse\MedicalTransportation\Models\MedicalTransportTrip;
+use App\Modules\Platform\Identity\Models\User;
+use Illuminate\Support\Carbon;
+
+/**
+ * Creates a medical transport trip. The server sets who did it, the reference number and any
+ * hash; the form never does.
+ */
+final class CreateMedicalTransportTrip
+{
+    /** Field of the body => column. */
+    private const array FIELDS = [
+        'transferId' => 'transfer_id',
+        'responseId' => 'response_id',
+        'vehicleId' => 'vehicle_id',
+        'departureAt' => 'departure_at',
+        'arrivalAt' => 'arrival_at',
+        'distanceKm' => 'distance_km',
+        'fareMinor' => 'fare_minor',
+        'currency' => 'currency',
+    ];
+
+    /** Fields that hold a moment, stored in UTC. */
+    private const array MOMENTS = ['departureAt', 'arrivalAt'];
+
+    /**
+     * The columns behind the fields the body holds. A field left out is left
+     * alone, so this also serves a partial change.
+     *
+     * @param  array<string, mixed>  $input  the validated body
+     * @return array<string, mixed>
+     */
+    public function columns(array $input): array
+    {
+        $columns = [];
+        foreach (self::FIELDS as $field => $column) {
+            if (! array_key_exists($field, $input)) {
+                continue;
+            }
+            $value = $input[$field];
+            $columns[$column] = $value !== null && in_array($field, self::MOMENTS, true) ? Carbon::parse($value)->utc() : $value;
+        }
+
+        return $columns;
+    }
+
+    /**
+     * Call inside the request's transaction.
+     *
+     * @param  array<string, mixed>  $input  the validated body
+     */
+    public function handle(array $input, User $actor): MedicalTransportTrip
+    {
+        $record = new MedicalTransportTrip($this->columns($input));
+
+        $record->save();
+
+        return $record;
+    }
+}

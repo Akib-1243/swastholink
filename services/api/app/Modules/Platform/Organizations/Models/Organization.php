@@ -21,7 +21,17 @@ class Organization extends Model
 {
     use HasUuids;
 
-    protected $fillable = ['name', 'slug', 'status'];
+    protected $fillable = ['name', 'slug', 'status', 'legal_name', 'registration_number', 'trade_license_number', 'established_year', 'phone_e164', 'email', 'website_url', 'area_id', 'address_line'];
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'established_year' => 'integer',
+        ];
+    }
 
     /**
      * @return HasMany<Workspace, $this>

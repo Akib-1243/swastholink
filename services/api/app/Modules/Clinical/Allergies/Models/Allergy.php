@@ -20,14 +20,14 @@ final class Allergy extends ClinicalEntry
 {
     protected $table = 'allergies';
 
-    protected $fillable = ['substance', 'reaction', 'criticality', 'clinical_status'];
+    protected $fillable = ['substance', 'reaction', 'criticality', 'clinical_status', 'category', 'severity', 'onset_on'];
 
     /**
      * @return array<string, string>
      */
     protected function casts(): array
     {
-        return ['clinical_status' => ClinicalStatus::class];
+        return ['clinical_status' => ClinicalStatus::class, 'onset_on' => 'date'];
     }
 
     public static function kind(): ClinicalRecordKind

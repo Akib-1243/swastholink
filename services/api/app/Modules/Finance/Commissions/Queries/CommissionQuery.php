@@ -2,5 +2,33 @@
 
 declare(strict_types=1);
 
-// PLANNED: Finance/Commissions/Queries/CommissionQuery. No executable implementation; contract, access rules and schema require review.
-// API: SL-API-487, SL-API-488
+namespace App\Modules\Finance\Commissions\Queries;
+
+use App\Modules\Finance\Commissions\Models\Commission;
+use App\Modules\Finance\Commissions\Policies\CommissionPolicy;
+use App\Shared\Records\RecordQuery;
+
+/**
+ * The commission records a user may see.
+ *
+ * @extends RecordQuery<Commission>
+ */
+final class CommissionQuery extends RecordQuery
+{
+    protected const array FILTERS = [
+        'paymentId' => 'payment_id',
+        'beneficiaryId' => 'beneficiary_id',
+    ];
+
+    protected const ?string SEARCH = null;
+
+    public function __construct(CommissionPolicy $policy)
+    {
+        parent::__construct($policy);
+    }
+
+    protected function model(): string
+    {
+        return Commission::class;
+    }
+}

@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Modules\HealthcareOperations\QueueManagement\Controllers;
 
+use App\Modules\HealthcareOperations\QueueManagement\Actions\CreateQueueTicket;
 use App\Modules\HealthcareOperations\QueueManagement\Enums\QueueTicketStatus;
 use App\Modules\HealthcareOperations\QueueManagement\Models\QueueTicket;
 use App\Modules\HealthcareOperations\QueueManagement\Policies\QueueTicketPolicy;
 use App\Modules\HealthcareOperations\QueueManagement\Queries\QueueTicketQuery;
+use App\Modules\HealthcareOperations\QueueManagement\Requests\StoreQueueTicketRequest;
 use App\Modules\HealthcareOperations\QueueManagement\Resources\QueueTicketResource;
 use App\Modules\Platform\Audit\Services\AuditService;
 use App\Modules\Platform\Identity\Models\User;
@@ -108,6 +110,15 @@ final class QueueTicketController
         $this->audit->record($request, 'queue_ticket.cancel', 'queue_ticket', $ticket->id, workspaceId: $ticket->workspace_id);
 
         return $this->respond($request, $ticket);
+    }
+
+    /** Checks a patient in and gives the next ticket number of the department for today. */
+    public function store(StoreQueueTicketRequest $request, CreateQueueTicket $create): JsonResponse
+    {
+        [$record, $workspaceId] = $create->handle($request->validated(), $this->user($request));
+        $this->audit->record($request, 'queue_ticket.create', 'queue_ticket', $record->id, workspaceId: $workspaceId);
+
+        return $this->respond($request, $record, 201);
     }
 
     private function find(Request $request, string $id): QueueTicket

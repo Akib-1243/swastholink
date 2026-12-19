@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\CareDelivery\Telehealth\Controllers;
 
 use App\Modules\CareDelivery\Consultations\Models\Consultation;
+use App\Modules\CareDelivery\Telehealth\Actions\JoinTelehealthSession;
 use App\Modules\CareDelivery\Telehealth\Enums\TelehealthSessionStatus;
 use App\Modules\CareDelivery\Telehealth\Models\TelehealthSession;
 use App\Modules\CareDelivery\Telehealth\Policies\TelehealthSessionPolicy;
@@ -16,11 +17,13 @@ use App\Modules\Platform\Audit\Enums\AuditAction;
 use App\Modules\Platform\Audit\Services\AuditService;
 use App\Modules\Platform\Identity\Models\User;
 use App\Shared\Http\ChangeStatusRequest;
+use App\Shared\Http\Page;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 /**
  * Owner-approved Telehealth session operations (SL-API-859, SL-API-860).
@@ -33,6 +36,34 @@ final class TelehealthSessionController
         private ProviderAccess $providers,
         private AuditService $audit,
     ) {}
+
+    /** The calls of the actor's workspaces, or a patient's own calls. Room references are never listed. */
+    public function index(Request $request): JsonResponse
+    {
+        $filters = $request->validate(['status' => ['sometimes', 'nullable', Rule::enum(TelehealthSessionStatus::class)]]);
+        $page = $this->sessions->readableBy($this->user($request))
+            ->when($filters['status'] ?? null, fn (Builder $query, string $status): Builder => $query->where('status', $status))
+            ->orderByDesc('starts_at')->orderBy('id')->paginate(Page::size($request));
+
+        return Page::response($request, $page, TelehealthSessionResource::class);
+    }
+
+    public function show(Request $request, string $id): JsonResponse
+    {
+        $session = $this->sessions->readableBy($this->user($request))->findOrFail($id);
+
+        return response()->json((new TelehealthSessionResource($session))->resolve($request));
+    }
+
+    /** The patient or a clinician joins; the answer carries the room reference for the call. */
+    public function join(Request $request, JoinTelehealthSession $join, string $id): JsonResponse
+    {
+        $actor = $this->user($request);
+        ['session' => $session, 'roomRef' => $roomRef] = $join->handle($actor, $this->sessions->readableBy($actor)->findOrFail($id));
+        $this->audit->record($request, 'telehealth.session.join', 'telehealth_session', $session->id, workspaceId: $session->consultation->workspaceId());
+
+        return response()->json((new TelehealthSessionResource($session))->resolve($request) + ['roomRef' => $roomRef]);
+    }
 
     public function store(StoreTelehealthSessionRequest $request): JsonResponse
     {

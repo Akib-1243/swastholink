@@ -5,33 +5,18 @@ declare(strict_types=1);
 namespace App\Modules\Finance\Accounting\Policies;
 
 use App\Modules\Finance\Accounting\Models\LedgerAccount;
-use App\Modules\Platform\Authorization\Services\CapabilityResolver;
-use App\Modules\Platform\Identity\Models\User;
+use App\Shared\Records\RecordPolicy;
 
 /**
- * Who may change a ledger accounts.
+ * Who may read and change a ledger account.
  *
- * These are workspace records, so the managers of that workspace move them
- * through their steps. No new capability codes are introduced: the existing
- * workspace.manage capability is what gates a state change.
+ * Managers of the workspace change these records; readers may read them.
+ *
+ * @extends RecordPolicy<LedgerAccount>
  */
-final class LedgerAccountPolicy
+final class LedgerAccountPolicy extends RecordPolicy
 {
-    public function __construct(private CapabilityResolver $capabilities) {}
 
-    /** The actor may move this record to its next step. */
-    public function manage(User $actor, LedgerAccount $record): bool
-    {
-        return $this->capabilities->hasWorkspaceCapability($actor, $record->workspace_id, 'workspace.manage');
-    }
-
-    /**
-     * The workspaces whose records the actor may read.
-     *
-     * @return list<string>
-     */
-    public function readableWorkspaceIds(User $actor): array
-    {
-        return $this->capabilities->workspaceIdsWith($actor, 'workspace.manage');
-    }
+    /** References a form may only make to rows of the actor's own workspaces. */
+    public const array REFERENCES = ['parent_id' => 'ledger_accounts'];
 }

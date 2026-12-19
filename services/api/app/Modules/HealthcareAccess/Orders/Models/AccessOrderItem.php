@@ -23,7 +23,7 @@ final class AccessOrderItem extends Model
 {
     use HasUuids;
 
-    protected $fillable = ['order_id', 'service_id', 'description', 'quantity', 'unit_price_minor', 'total_minor'];
+    protected $fillable = ['order_id', 'service_id', 'description', 'quantity', 'unit_price_minor', 'total_minor', 'service_offering_id', 'test_offering_id', 'unit_minor', 'discount_minor', 'product_id'];
 
     protected $table = 'access_order_items';
 
@@ -33,6 +33,8 @@ final class AccessOrderItem extends Model
         'quantity' => 'integer',
         'unit_price_minor' => 'integer',
         'total_minor' => 'integer',
+        'unit_minor' => 'integer',
+        'discount_minor' => 'integer',
     ];
 
     /**

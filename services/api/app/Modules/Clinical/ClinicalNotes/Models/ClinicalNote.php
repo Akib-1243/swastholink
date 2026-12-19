@@ -17,7 +17,7 @@ final class ClinicalNote extends ClinicalEntry
 {
     protected $table = 'clinical_notes';
 
-    protected $fillable = ['encounter_id', 'body'];
+    protected $fillable = ['encounter_id', 'body', 'note_type'];
 
     public static function kind(): ClinicalRecordKind
     {

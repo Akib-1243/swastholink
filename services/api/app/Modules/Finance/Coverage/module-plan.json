@@ -1,11 +1,12 @@
 {
   "domain": "Finance",
   "module": "Coverage",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateInsuranceCoverage.php",
     "Actions/UpdateInsuranceCoverage.php",
     "Controllers/InsuranceCoverageController.php",
+    "Enums/InsuranceCoverageStatus.php",
     "Models/InsuranceCoverage.php",
     "Policies/InsuranceCoveragePolicy.php",
     "Queries/InsuranceCoverageQuery.php",

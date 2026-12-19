@@ -41,6 +41,11 @@ class VerificationRequest extends Model
         'decision_at',
         'reason_code',
         'version',
+        'patient_relationship_id',
+        'subject_kind',
+        'professional_id',
+        'facility_id',
+        'expires_on',
     ];
 
     /**
@@ -51,6 +56,8 @@ class VerificationRequest extends Model
         return [
             'decision_at' => 'datetime',
             'version' => 'integer',
+            'expires_on' => 'date',
+            'reviewer_note_encrypted' => 'encrypted',
         ];
     }
 

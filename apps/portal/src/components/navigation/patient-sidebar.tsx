@@ -17,6 +17,7 @@ import { usePathname } from "next/navigation"
 import { icons } from "@swastholink/ui/icons"
 import { isHrefNavigationActive } from "@swastholink/ui/lib/navigation"
 import { SignOutButton } from "@/components/shared/sign-out-button"
+import { routes } from "@/config/routes"
 import {
   navigation,
   type NavigationItem,
@@ -112,8 +113,20 @@ export function PatientSidebar({ user }: { user?: PortalUser }) {
         ))}
       </SidebarContent>
 
+      <SidebarFooter className="gap-3 p-3">
+        <Link
+          href={routes.emergency.index}
+          aria-label="Emergency help"
+          className="flex items-center gap-3 rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2.5 text-destructive ui-feedback hover:bg-destructive/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
+        >
+          <icons.emergency className="size-5 shrink-0" aria-hidden="true" />
+          <span className="min-w-0 group-data-[collapsible=icon]:hidden">
+            <span className="block text-sm font-semibold">Emergency</span>
+            <span className="block text-xs text-destructive/80">Get help now</span>
+          </span>
+        </Link>
       {user ? (
-        <SidebarFooter className="p-3">
+        <>
           <div className="flex items-center gap-2.5 group-data-[collapsible=icon]:justify-center">
             <Avatar size="default">
               <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
@@ -131,8 +144,9 @@ export function PatientSidebar({ user }: { user?: PortalUser }) {
           <div className="hidden justify-center group-data-[collapsible=icon]:flex">
             <SignOutButton iconOnly />
           </div>
-        </SidebarFooter>
+        </>
       ) : null}
+      </SidebarFooter>
     </Sidebar>
   )
 }

@@ -1,7 +1,7 @@
 {
   "domain": "ContentManagement",
   "module": "SEO",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateSeoMetadata.php",
     "Actions/UpdateSeoMetadata.php",

@@ -30,7 +30,6 @@ export default function SettingsPage() {
         description="Account, privacy, notifications, and support."
       />
       <NavList label="Settings" variant="list" links={settingsLinks} />
-      {/* Future implementation (SL-PG-PORTAL-084): <SettingsContent /> */}
     </Container>
   )
 }

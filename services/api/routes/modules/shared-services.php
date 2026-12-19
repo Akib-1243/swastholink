@@ -5,11 +5,15 @@ declare(strict_types=1);
 use App\Modules\SharedServices\Communication\Controllers\CommunicationPreferenceController;
 use App\Modules\SharedServices\Messaging\Controllers\MessageThreadController;
 use App\Modules\SharedServices\Notifications\Controllers\NotificationController;
+use App\Modules\SharedServices\Search\Controllers\SearchController;
 use App\Modules\SharedServices\Support\Controllers\ContactMessageController;
 use App\Modules\SharedServices\Support\Controllers\SupportTicketController;
+use App\Modules\SharedServices\Webhooks\Controllers\WebhookSubscriptionController;
+use App\Modules\SharedServices\Workflow\Controllers\WorkflowInstanceController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth:web', 'account.active', 'throttle:api'])->prefix('shared-services')->whereUuid('id')->group(function (): void {
+    Route::get('/search', SearchController::class);
     Route::get('/notifications', [NotificationController::class, 'index']);
     Route::get('/notifications/{id}', [NotificationController::class, 'show']);
     Route::post('/notifications/{id}/read', [NotificationController::class, 'read'])->middleware('transactional');
@@ -43,3 +47,28 @@ Route::middleware(['auth:web', 'account.active', 'throttle:api', 'transactional'
     Route::post('/support/{id}/messages', [SupportTicketController::class, 'message']);
     Route::post('/support/{id}/reply', [SupportTicketController::class, 'message']);
 });
+
+// Webhooks: webhooks.
+Route::middleware(['auth:web', 'account.active', 'throttle:api'])
+    ->prefix('shared-services/webhooks')
+    ->whereUuid('id')
+    ->group(function (): void {
+        Route::get('/', [WebhookSubscriptionController::class, 'index']);
+        Route::get('/{id}', [WebhookSubscriptionController::class, 'show']);
+        Route::post('/', [WebhookSubscriptionController::class, 'store'])->middleware('transactional');
+        Route::post('/{id}/disable', [WebhookSubscriptionController::class, 'disable'])->middleware('transactional');
+        Route::post('/{id}/enable', [WebhookSubscriptionController::class, 'enable'])->middleware('transactional');
+        Route::post('/{id}/rotate-secret', [WebhookSubscriptionController::class, 'rotateSecret'])->middleware('transactional');
+    });
+
+// Workflow: workflow.
+Route::middleware(['auth:web', 'account.active', 'throttle:api'])
+    ->prefix('shared-services/workflow')
+    ->whereUuid('id')
+    ->group(function (): void {
+        Route::get('/', [WorkflowInstanceController::class, 'index']);
+        Route::get('/{id}', [WorkflowInstanceController::class, 'show']);
+        Route::post('/', [WorkflowInstanceController::class, 'store'])->middleware('transactional');
+        Route::post('/{id}/cancel', [WorkflowInstanceController::class, 'cancel'])->middleware('transactional');
+        Route::post('/{id}/steps/{stepId}/complete', [WorkflowInstanceController::class, 'completeStep'])->whereUuid('stepId')->middleware('transactional');
+    });

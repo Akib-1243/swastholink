@@ -1,7 +1,7 @@
 {
   "domain": "Analytics",
   "module": "Dashboards",
-  "publicApiStatus": "partial",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CancelReport.php",
     "Actions/RequestReport.php",
