@@ -2,18 +2,41 @@
 
 import { ApiError } from "@swastholink/api-client"
 import { Button } from "@swastholink/ui/components/button"
-import { Card, CardContent } from "@swastholink/ui/components/card"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@swastholink/ui/components/card"
 import { Input } from "@swastholink/ui/components/input"
 import { Label } from "@swastholink/ui/components/label"
 import {
   NativeSelect,
   NativeSelectOption,
 } from "@swastholink/ui/components/native-select"
+import { StatusBanner } from "@swastholink/ui/components/status-banner"
 import { Textarea } from "@swastholink/ui/components/textarea"
+import { icons } from "@swastholink/ui/icons"
 import { useRouter } from "next/navigation"
 import { useState, type FormEvent } from "react"
 import { useCreateSupportTicket } from "../hooks/use-create-support-ticket"
 import { supportTicketCreateSchema } from "../schemas/support"
+
+/** A field's error line under its control. */
+function FieldError({ id, message }: { readonly id: string; readonly message?: string }) {
+  if (!message) return null
+  return (
+    <p
+      id={id}
+      role="alert"
+      className="flex items-start gap-1.5 text-sm text-destructive"
+    >
+      <icons.alert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+      {message}
+    </p>
+  )
+}
 
 export function NewSupportTicketForm() {
   const router = useRouter()
@@ -71,7 +94,15 @@ export function NewSupportTicketForm() {
   }
 
   return (
-    <Card className="border-border/70 bg-card/90 shadow-sm">
+    <Card>
+      <CardHeader>
+        <CardTitle>
+          <h2 className="text-base font-semibold">Ask for help</h2>
+        </CardTitle>
+        <CardDescription>
+          Tell us what happened and we will reply here.
+        </CardDescription>
+      </CardHeader>
       <CardContent>
         <form
           className="space-y-5"
@@ -87,7 +118,7 @@ export function NewSupportTicketForm() {
                 id="support-category"
                 name="category"
                 defaultValue="account"
-                className="min-h-11 w-full rounded-md border border-input bg-background px-3 text-sm sm:min-h-9"
+                className="min-h-11 w-full px-3 text-sm sm:min-h-9"
                 aria-invalid={Boolean(fieldErrors.category)}
               >
                 <NativeSelectOption value="account">Account</NativeSelectOption>
@@ -98,9 +129,10 @@ export function NewSupportTicketForm() {
                 <NativeSelectOption value="privacy">Privacy</NativeSelectOption>
                 <NativeSelectOption value="other">Other</NativeSelectOption>
               </NativeSelect>
-              {fieldErrors.category && (
-                <p role="alert">{fieldErrors.category}</p>
-              )}
+              <FieldError
+                id="support-category-error"
+                message={fieldErrors.category}
+              />
             </div>
 
             <div className="space-y-2">
@@ -116,11 +148,10 @@ export function NewSupportTicketForm() {
                   fieldErrors.subject ? "support-subject-error" : undefined
                 }
               />
-              {fieldErrors.subject && (
-                <p id="support-subject-error" role="alert">
-                  {fieldErrors.subject}
-                </p>
-              )}
+              <FieldError
+                id="support-subject-error"
+                message={fieldErrors.subject}
+              />
             </div>
 
             <div className="space-y-2">
@@ -137,11 +168,8 @@ export function NewSupportTicketForm() {
                   fieldErrors.body ? "support-body-error" : "support-body-hint"
                 }
               />
-              {fieldErrors.body ? (
-                <p id="support-body-error" role="alert">
-                  {fieldErrors.body}
-                </p>
-              ) : (
+              <FieldError id="support-body-error" message={fieldErrors.body} />
+              {!fieldErrors.body ? (
                 <p
                   id="support-body-hint"
                   className="text-sm text-muted-foreground"
@@ -149,14 +177,22 @@ export function NewSupportTicketForm() {
                   Include anything that helps us understand, such as dates and
                   amounts.
                 </p>
-              )}
+              ) : null}
             </div>
 
-            {problem && <p role="alert">{problem}</p>}
-            {saved && (
-              <p role="status">
-                Your request was sent. We will reply here.
+            {problem && (
+              <p
+                role="alert"
+                className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive"
+              >
+                {problem}
               </p>
+            )}
+            {saved && (
+              <StatusBanner
+                tone="success"
+                title="Your request was sent. We will reply here."
+              />
             )}
 
             <Button type="submit" className="min-h-11 sm:min-h-9">

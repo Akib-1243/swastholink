@@ -145,8 +145,9 @@ what is built.
 The next backend slice with an approved contract is
 `POST /api/v1/finance/payments/provider-events` (SL-API-961). It is
 `OWNER_APPROVED`, its table and both its models already exist, it needs no new
-permission code and no new table, and the repository already carries a skipped
-scaffold test named `PaymentWebhookReplayTest` that names the behaviour. The
+permission code and no new table. `tests/Feature/Finance/PaymentWebhookReplayTest.php`
+now covers the signed callback: a replay changes nothing, and a wrong signature,
+an amount or currency mismatch, a stale timestamp and a missing secret are refused. The
 provider authentication rule, the replay rule and the ordering rule are
 finance decisions that need the owner, and the replay rule needs a column or a
 unique index the table does not have yet.

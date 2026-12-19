@@ -9,6 +9,7 @@ import {
   CardTitle,
 } from "@swastholink/ui/components/card"
 import { EmptyState } from "@swastholink/ui/components/empty-state"
+import { cn } from "@swastholink/ui/lib/utils"
 import type { PatientAppointment } from "@swastholink/contracts"
 import { icons } from "@swastholink/ui/icons"
 import Link from "next/link"
@@ -25,7 +26,7 @@ function initials(name: string) {
     .join("")
 }
 
-/** The next few visits, the first one large. */
+/** The next few visits, the first one raised as the next visit. */
 export function UpcomingAppointments({
   appointments,
 }: {
@@ -63,16 +64,17 @@ export function UpcomingAppointments({
             }
           />
         ) : (
-          <ul className="space-y-3">
+          <ul className="space-y-2">
             {appointments.map((appointment, index) => (
               <li key={appointment.id}>
                 <Link
                   href={routes.appointments.detail(appointment.id)}
-                  className={
+                  className={cn(
+                    "group ui-feedback flex items-center gap-4 rounded-xl outline-none focus-visible:outline-2 focus-visible:outline-ring",
                     index === 0
-                      ? "flex items-center gap-4 rounded-lg bg-primary/5 p-4 ring-1 ring-primary/20 transition-colors hover:bg-primary/10"
-                      : "flex items-center gap-4 rounded-lg p-3 transition-colors hover:bg-muted"
-                  }
+                      ? "border border-primary/25 bg-primary/5 p-4 hover:bg-primary/10"
+                      : "p-3 hover:bg-muted"
+                  )}
                 >
                   <Avatar className={index === 0 ? "size-12" : "size-10"}>
                     <AvatarFallback>
@@ -80,6 +82,11 @@ export function UpcomingAppointments({
                     </AvatarFallback>
                   </Avatar>
                   <span className="min-w-0 flex-1">
+                    {index === 0 ? (
+                      <span className="block text-xs font-medium text-primary">
+                        Next visit
+                      </span>
+                    ) : null}
                     <span className="block truncate font-medium">
                       {appointment.professionalName}
                     </span>

@@ -3,6 +3,7 @@
 import json
 import re
 from decimal import Decimal, InvalidOperation
+from time import monotonic
 
 import httpx
 from pydantic import SecretStr
@@ -29,7 +30,13 @@ ANSWER_SCHEMA = {
 
 
 class FreeOpenRouter:
-    def __init__(self, client: httpx.AsyncClient, key: SecretStr, model: str):
+    def __init__(
+        self,
+        client: httpx.AsyncClient,
+        key: SecretStr,
+        model: str,
+        catalog_ttl: float = 300.0,
+    ):
         if model not in FREE_MODELS or not re.fullmatch(
             r"sk-or-[A-Za-z0-9_-]{16,256}", key.get_secret_value()
         ):
@@ -38,9 +45,20 @@ class FreeOpenRouter:
         self._key = key
         self.model = model
         self.verified = False
+        self._catalog_ttl = catalog_ttl
+        self._catalog_checked_at: float | None = None
 
     async def check_catalog(self) -> None:
+        # A successful check is cached briefly: every source check calls this and
+        # the public catalog changes slowly.
+        if (
+            self.verified
+            and self._catalog_checked_at is not None
+            and monotonic() - self._catalog_checked_at < self._catalog_ttl
+        ):
+            return
         self.verified = False
+        self._catalog_checked_at = None
         response = await self.client.get(ROOT + "/models", follow_redirects=False)
         response.raise_for_status()
         try:
@@ -62,6 +80,7 @@ class FreeOpenRouter:
         ):
             raise ValueError("Free structured output is unavailable") from None
         self.verified = True
+        self._catalog_checked_at = monotonic()
 
     async def generate(self, request: GenerationRequest) -> str:
         if (

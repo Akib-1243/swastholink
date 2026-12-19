@@ -30,7 +30,7 @@ export async function ConsultationSession({
   const open = session.status === "scheduled" || session.status === "live"
   return (
     <Card className="overflow-hidden">
-      <div className="flex aspect-video max-h-80 items-center justify-center bg-gradient-to-br from-primary/15 via-primary/5 to-transparent">
+      <div className="flex aspect-video max-h-80 items-center justify-center bg-muted">
         <icons.video className="size-16 text-primary/60" aria-hidden="true" />
       </div>
       <CardContent className="space-y-4 pt-6">

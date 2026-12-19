@@ -118,7 +118,7 @@ export async function HealthTimelineList({
             <li key={entry.record.id}>
               <Card
                 size="sm"
-                className={cn(isError && "border border-destructive/40")}
+                className={cn(isError && "")}
               >
                 <CardHeader>
                   <div className="flex flex-wrap items-center gap-2">

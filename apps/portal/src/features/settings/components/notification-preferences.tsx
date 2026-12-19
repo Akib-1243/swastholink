@@ -40,7 +40,7 @@ function Preferences() {
   const set = useSetCommunicationPreference()
 
   if (preferences.isPending) {
-    return <Skeleton className="h-96 w-full rounded-xl" />
+    return <Skeleton className="h-96 w-full" />
   }
   if (preferences.isError) {
     return <LoadErrorText />

@@ -40,7 +40,7 @@ export function PrivacyPreferenceList() {
   const [pendingKey, setPendingKey] = useState<string | null>(null)
   const [message, setMessage] = useState<string | null>(null)
 
-  if (isPending) return <Skeleton className="h-48 w-full rounded-xl" />
+  if (isPending) return <Skeleton className="h-48 w-full" />
   if (isError)
     return (
       <ErrorState

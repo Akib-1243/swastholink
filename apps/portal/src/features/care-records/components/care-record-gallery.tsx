@@ -65,8 +65,10 @@ export async function CareRecordGallery({
   const Icon = icons[icon]
   const chip = (active: boolean) =>
     cn(
-      "inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-sm ui-feedback focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-      active ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:border-primary/40"
+      "ui-feedback inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium outline-none focus-visible:outline-2 focus-visible:outline-ring",
+      active
+        ? "border-primary bg-primary text-primary-foreground"
+        : "border-border bg-card text-foreground hover:border-primary/40 hover:bg-primary/5"
     )
 
   return (
@@ -88,15 +90,15 @@ export async function CareRecordGallery({
       </nav>
       {[...groups.entries()].map(([label, items]) => (
         <section key={label} className="space-y-3">
-          <h2 className="text-sm font-semibold text-muted-foreground">{label}</h2>
+          <h2 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{label}</h2>
           <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {items.map((row) => {
               const body = (
                 <>
-                  <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
                     <Icon className="size-5" aria-hidden="true" />
                   </span>
-                  <span className="min-w-0 flex-1 space-y-1">
+                  <span className="min-w-0 flex-1 space-y-1.5">
                     <span className="block truncate font-medium">{view.name(row)}</span>
                     <span className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                       <Badge variant="secondary">{humanize(typeOf(row))}</Badge>
@@ -105,11 +107,14 @@ export async function CareRecordGallery({
                   </span>
                 </>
               )
-              const className = "flex h-full items-start gap-3 rounded-xl border bg-card p-4 shadow-sm"
+              const className = "flex h-full items-start gap-3 rounded-2xl border border-border bg-card p-4"
               return (
-                <li key={row.id}>
+                <li key={row.id} className="h-full">
                   {detailPath ? (
-                    <Link href={detailPath(row.id)} className={cn(className, "ui-feedback hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring")}>
+                    <Link
+                      href={detailPath(row.id)}
+                      className={cn(className, "ui-feedback outline-none hover:border-primary/40 hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-ring")}
+                    >
                       {body}
                     </Link>
                   ) : (

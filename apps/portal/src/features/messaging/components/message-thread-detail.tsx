@@ -52,26 +52,34 @@ export async function MessageThreadDetail({ id }: { readonly id: string }) {
 
   return (
     <div className="space-y-6">
-      <Card className="border-border/70 bg-card/90 shadow-sm">
-        <CardHeader>
-          <div className="flex flex-wrap items-center gap-2">
-            <CardTitle>
-              <h2 className="break-words text-xl font-semibold">
-                {thread.subject}
-              </h2>
-            </CardTitle>
-            <Badge variant="secondary">{threadStatusLabel(thread.status)}</Badge>
+      <Card>
+        <CardHeader className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-4">
+          <span className="mt-0.5 flex size-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+            <icons.message className="size-6" aria-hidden="true" />
+          </span>
+          <div className="min-w-0 space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <CardTitle>
+                <h2 className="text-xl font-semibold break-words">
+                  {thread.subject}
+                </h2>
+              </CardTitle>
+              <Badge variant="secondary">{threadStatusLabel(thread.status)}</Badge>
+            </div>
+            <CardDescription>
+              {names.length > 0
+                ? `With ${names}`
+                : "No other people on this conversation yet."}
+            </CardDescription>
           </div>
-          <CardDescription>
-            {names.length > 0
-              ? `With ${names}`
-              : "No other people on this conversation yet."}
-          </CardDescription>
         </CardHeader>
       </Card>
 
       <section aria-labelledby="messages-heading" className="space-y-3">
-        <h3 id="messages-heading" className="text-lg font-semibold">
+        <h3
+          id="messages-heading"
+          className="text-lg font-semibold tracking-tight"
+        >
           Messages
         </h3>
         {messages.length === 0 ? (
@@ -85,10 +93,10 @@ export async function MessageThreadDetail({ id }: { readonly id: string }) {
             {messages.map((message) => (
               <li
                 key={message.id}
-                className="rounded-xl border border-border/70 bg-card/80 p-4 shadow-sm sm:p-5"
+                className="rounded-2xl border border-border bg-card p-4 sm:p-5"
               >
                 <p className="whitespace-pre-wrap break-words">{message.body}</p>
-                <p className="mt-3 border-t border-border/70 pt-3 text-sm text-muted-foreground">
+                <p className="mt-3 border-t border-border pt-3 text-sm text-muted-foreground">
                   {messageTime(message.sentAt)}
                 </p>
               </li>
@@ -98,7 +106,7 @@ export async function MessageThreadDetail({ id }: { readonly id: string }) {
       </section>
 
       <section aria-labelledby="reply-heading" className="space-y-3">
-        <h3 id="reply-heading" className="text-lg font-semibold">
+        <h3 id="reply-heading" className="text-lg font-semibold tracking-tight">
           Reply
         </h3>
         <MessageReplyForm threadId={thread.id} />

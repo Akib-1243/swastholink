@@ -1,3 +1,10 @@
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@swastholink/ui/components/card"
 import { icons, type IconName } from "@swastholink/ui/icons"
 import Link from "next/link"
 import { routes } from "@/config/routes"
@@ -8,40 +15,87 @@ const steps: readonly { icon: IconName; title: string; text: string }[] = [
   { icon: "shield", title: "Choose what they see", text: "A connection shares nothing by itself. You decide record access in Privacy & Consent." },
 ]
 
+const destinations: readonly {
+  icon: IconName
+  title: string
+  text: string
+  href: string
+}[] = [
+  {
+    icon: "stethoscope",
+    title: "Find a doctor",
+    text: "Browse verified professionals",
+    href: routes.healthcare.professionals,
+  },
+  {
+    icon: "hospital",
+    title: "Find a hospital or clinic",
+    text: "Browse organizations near you",
+    href: routes.healthcare.organizations,
+  },
+]
+
 /** How a patient links a provider, and where to start. */
 export function ConnectGuide() {
+  const ChevronRight = icons["chevron-right"]
+
   return (
     <div className="space-y-8">
       <ol className="grid gap-4 md:grid-cols-3">
         {steps.map((step, index) => {
           const Icon = icons[step.icon]
           return (
-            <li key={step.title} className="rounded-xl border bg-card p-5">
-              <span className="flex size-10 items-center justify-center rounded-full bg-primary/10 text-primary">
-                <Icon className="size-5" aria-hidden="true" />
-              </span>
-              <p className="mt-4 text-sm text-muted-foreground">Step {index + 1}</p>
-              <h2 className="font-semibold">{step.title}</h2>
-              <p className="mt-1 text-sm text-muted-foreground">{step.text}</p>
+            <li key={step.title} className="h-full">
+              <Card className="h-full">
+                <CardHeader className="gap-3">
+                  <div className="flex items-center justify-between">
+                    <span className="flex size-10 items-center justify-center rounded-full bg-primary/10 text-primary">
+                      <Icon className="size-5" aria-hidden="true" />
+                    </span>
+                    <span className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                      Step {index + 1}
+                    </span>
+                  </div>
+                  <CardTitle>
+                    <h2 className="text-base font-semibold">{step.title}</h2>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <CardDescription>{step.text}</CardDescription>
+                </CardContent>
+              </Card>
             </li>
           )
         })}
       </ol>
+
       <div className="grid gap-4 sm:grid-cols-2">
-        <Link href={routes.healthcare.professionals} className="group flex items-center gap-4 rounded-xl border bg-card p-5 transition-shadow hover:shadow-md">
-          <icons.stethoscope className="size-8 text-primary" aria-hidden="true" />
-          <span>
-            <span className="block font-semibold">Find a doctor</span>
-            <span className="block text-sm text-muted-foreground">Browse verified professionals</span>
-          </span>
-        </Link>
-        <Link href={routes.healthcare.organizations} className="group flex items-center gap-4 rounded-xl border bg-card p-5 transition-shadow hover:shadow-md">
-          <icons.hospital className="size-8 text-primary" aria-hidden="true" />
-          <span>
-            <span className="block font-semibold">Find a hospital or clinic</span>
-            <span className="block text-sm text-muted-foreground">Browse organizations near you</span>
-          </span>
-        </Link>
+        {destinations.map((destination) => {
+          const Icon = icons[destination.icon]
+          return (
+            <Link
+              key={destination.href}
+              href={destination.href}
+              className="group ui-feedback flex items-center gap-4 rounded-2xl border border-border bg-card p-5 outline-none hover:border-primary/40 hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-ring"
+            >
+              <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                <Icon className="size-6" aria-hidden="true" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold">
+                  {destination.title}
+                </span>
+                <span className="block text-sm text-muted-foreground">
+                  {destination.text}
+                </span>
+              </span>
+              <ChevronRight
+                className="size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
+            </Link>
+          )
+        })}
       </div>
     </div>
   )

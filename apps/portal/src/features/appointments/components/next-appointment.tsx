@@ -26,7 +26,7 @@ export async function NextAppointment() {
   const mode = visitModeLabels[next.visitMode as keyof typeof visitModeLabels] ?? null
 
   return (
-    <Card className="overflow-hidden border-primary/30 bg-gradient-to-r from-primary/10 via-card to-card">
+    <Card className="overflow-hidden">
       <CardContent className="flex flex-col gap-5 py-5 sm:flex-row sm:items-center">
         <div className="flex size-20 shrink-0 flex-col items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-sm">
           <span className="text-3xl leading-none font-semibold tabular-nums">{day.format(new Date(next.startsAt))}</span>

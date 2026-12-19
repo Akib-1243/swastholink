@@ -172,6 +172,14 @@ docker compose exec api php artisan migrate
 docker compose exec api php artisan admin:bootstrap you@example.test
 ```
 
+For a synthetic local account with platform administrator, patient, and physician access, set `LOCAL_DEMO_ACCOUNT_EMAIL` and `LOCAL_DEMO_ACCOUNT_PASSWORD` in the ignored `services/api/.env` file. The VS Code **Docker Seed** task opts into this account for that run. To seed manually, also set `LOCAL_DEMO_ACCOUNT_SEED_ENABLED=true` and run:
+
+```bash
+docker compose exec api php artisan db:seed
+```
+
+The demo account seeder runs only with `APP_ENV=local`; it leaves passwords in the local environment and does not change an existing account's password. Never enable it in a hosted environment.
+
 4. From the repository root, run `pnpm dev` and open [localhost:3000](http://localhost:3000) (Mailpit inbox at [localhost:8025](http://localhost:8025)).
 
 ## Quality checks

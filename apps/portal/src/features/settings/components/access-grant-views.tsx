@@ -67,10 +67,10 @@ export async function AccessGrantList({ page }: { readonly page: number }) {
           const name = grant.recipient.name ?? "Provider"
           const left = grant.status === "active" ? timeLeft(grant) : null
           return (
-            <li key={grant.id}>
+            <li key={grant.id} className="h-full">
               <Link
                 href={routes.settings.accessGrant(grant.id)}
-                className="block h-full space-y-3 rounded-xl border bg-card p-4 shadow-sm ui-feedback hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="ui-feedback block h-full space-y-3 rounded-2xl border border-border bg-card p-4 outline-none hover:border-primary/40 hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-ring"
               >
                 <div className="flex items-start gap-3">
                   <Avatar>
@@ -84,7 +84,7 @@ export async function AccessGrantList({ page }: { readonly page: number }) {
                 </div>
                 {scopes(grant)}
                 {left ? (
-                  <div className="space-y-1">
+                  <div className="space-y-1.5">
                     <div className="h-1.5 rounded-full bg-muted" aria-hidden="true">
                       <div className="h-full rounded-full bg-primary" style={{ width: `${(1 - left.share) * 100}%` }} />
                     </div>

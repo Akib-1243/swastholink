@@ -7,12 +7,12 @@ import { buttonVariants } from "@swastholink/ui/components/button"
 import { SidebarTrigger } from "@swastholink/ui/components/sidebar"
 import { ThemeToggle } from "@swastholink/ui/components/theme-toggle"
 import { icons } from "@swastholink/ui/icons"
+import { cn } from "@swastholink/ui/lib/utils"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { cn } from "@swastholink/ui/lib/utils"
 import { navigation, type PortalUser } from "@/config/navigation"
-import { routes } from "@/lib/routes"
 import { siteConfig } from "@/config/site"
+import { routes } from "@/lib/routes"
 import { NotificationBell } from "@/features/notifications"
 
 const searchGroups = [
@@ -30,6 +30,10 @@ function getInitials(name: string): string {
   return first.slice(0, 2).toUpperCase() || "SL"
 }
 
+/**
+ * The 64px app bar shared by every portal page: navigation trigger, brand,
+ * the destination search, and the patient's own actions on the right.
+ */
 export function PatientHeader({ user }: { user?: PortalUser }) {
   const router = useRouter()
   const HelpIcon = icons.help
@@ -37,18 +41,18 @@ export function PatientHeader({ user }: { user?: PortalUser }) {
 
   return (
     <AppBar
-      className="border-border/70 bg-background/85 shadow-sm backdrop-blur-xl supports-[backdrop-filter]:bg-background/75"
+      className="border-b-0"
       leading={
         <>
           <SidebarTrigger className="size-11" />
           <Link
             href={routes.dashboard}
-            className="flex min-w-0 items-center rounded-full px-2 outline-none focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid"
+            className="flex min-w-0 items-center rounded-full px-2 py-1 outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-ring"
           >
             <BrandLockup
               brand={siteConfig.name}
               product="Patient Portal"
-              markClassName="size-7"
+              markClassName="size-8"
               textClassName="max-md:[&>span:nth-child(2)]:hidden max-sm:hidden"
             />
           </Link>
@@ -67,7 +71,10 @@ export function PatientHeader({ user }: { user?: PortalUser }) {
         <>
           <Link
             href={routes.appointments.book}
-            className={cn(buttonVariants({ size: "sm" }), "mr-1 hidden min-h-9 lg:inline-flex")}
+            className={cn(
+              buttonVariants({ size: "sm" }),
+              "mr-1 hidden h-9 px-3.5 lg:inline-flex"
+            )}
           >
             <icons.plus aria-hidden="true" />
             Book appointment
@@ -85,13 +92,17 @@ export function PatientHeader({ user }: { user?: PortalUser }) {
           >
             <HelpIcon aria-hidden="true" />
           </Link>
+          <span
+            className="mx-1 hidden h-6 w-px bg-border sm:block"
+            aria-hidden="true"
+          />
           <Link
             href={routes.settings.profile}
             aria-label="Patient profile"
             title="Profile"
             className={cn(
               buttonVariants({ variant: "ghost", size: "sm" }),
-              "ml-1 min-h-11 min-w-11 gap-2 px-2"
+              "ml-0.5 h-11 min-w-11 gap-2 rounded-full px-1.5 sm:pr-3"
             )}
           >
             {user ? (
@@ -101,7 +112,9 @@ export function PatientHeader({ user }: { user?: PortalUser }) {
             ) : (
               <ProfileIcon className="size-5" aria-hidden="true" />
             )}
-            <span className="sr-only sm:not-sr-only">Profile</span>
+            <span className="hidden max-w-28 truncate text-sm font-medium sm:inline">
+              {user ? (user.name.split(/\s+/)[0] ?? "Profile") : "Profile"}
+            </span>
           </Link>
         </>
       }

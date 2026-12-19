@@ -9,7 +9,7 @@ import { ProfileDetailsForm } from "./profile-details-form"
 export function ProfileSettings() {
   const { data: profile, isPending, isError, refetch } = useProfile()
 
-  if (isPending) return <Skeleton className="h-56 w-full rounded-xl" />
+  if (isPending) return <Skeleton className="h-56 w-full" />
   if (isError)
     return (
       <ErrorState

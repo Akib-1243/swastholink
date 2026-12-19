@@ -39,7 +39,7 @@ export function DataSubjectRequestCard({
         </Badge>
       </CardHeader>
       {subjectRequest.details ? (
-        <CardContent className="text-sm text-muted-foreground">
+        <CardContent className="text-sm">
           {subjectRequest.details}
         </CardContent>
       ) : null}

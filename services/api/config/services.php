@@ -38,6 +38,8 @@ return [
     // The shared secret a payment gateway signs its event callbacks with. Empty turns the callback off.
     'payments' => [
         'webhook_secret' => env('PAYMENT_WEBHOOK_SECRET'),
+        // A signed callback whose occurredAt is further than this from now is refused.
+        'webhook_tolerance_seconds' => (int) env('PAYMENT_WEBHOOK_TOLERANCE_SECONDS', 300),
     ],
 
 ];

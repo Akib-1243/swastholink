@@ -6,8 +6,8 @@ export default function AccountLoading() {
       <Skeleton className="h-8 w-48" />
       <Skeleton className="h-4 w-80" />
       <div className="grid gap-4 pt-4 md:grid-cols-2">
-        <Skeleton className="h-36 w-full rounded-xl" />
-        <Skeleton className="h-36 w-full rounded-xl" />
+        <Skeleton className="h-36 w-full" />
+        <Skeleton className="h-36 w-full" />
       </div>
     </div>
   )

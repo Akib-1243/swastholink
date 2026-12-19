@@ -82,7 +82,7 @@ export function CommunicationPreferences() {
   const [notice, setNotice] = useState<Notice | null>(null)
 
   if (preferences.isPending) {
-    return <Skeleton className="h-72 w-full rounded-xl" />
+    return <Skeleton className="h-72 w-full" />
   }
 
   if (preferences.isError) {

@@ -1,3 +1,10 @@
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+} from "@swastholink/ui/components/alert"
+import { StatusBanner } from "@swastholink/ui/components/status-banner"
+import { icons } from "@swastholink/ui/icons"
 import { getOwnPatientId } from "@/lib/clinical/patient-context"
 import { getOfferings } from "../api/get-offerings"
 import { NewBookingForm } from "./new-booking-form"
@@ -14,20 +21,20 @@ export async function NewBooking() {
 
   if (patientId === null) {
     return (
-      <p className="rounded-xl border border-border/70 bg-card/80 p-4 text-sm text-muted-foreground shadow-sm">
-        You need an active patient profile before you can book a service.
-      </p>
+      <StatusBanner
+        tone="info"
+        title="You need an active patient profile before you can book a service."
+      />
     )
   }
 
   if (offerings === null) {
     return (
-      <p
-        role="alert"
-        className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive"
-      >
-        The services on offer could not be loaded. Please try again.
-      </p>
+      <Alert variant="destructive">
+        <icons.alert aria-hidden="true" />
+        <AlertTitle>The services on offer could not be loaded.</AlertTitle>
+        <AlertDescription>Please try again.</AlertDescription>
+      </Alert>
     )
   }
 

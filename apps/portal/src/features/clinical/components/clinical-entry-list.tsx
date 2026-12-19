@@ -84,6 +84,59 @@ function formatTimestamp(value: string): string {
   return `${formatted} (Dhaka)`
 }
 
+/** Previous/next page links for the offset-paged clinical entries list. */
+function EntryPager({
+  label,
+  basePath,
+  page,
+  hasPrev,
+  hasNext,
+}: {
+  readonly label: string
+  readonly basePath: string
+  readonly page: number
+  readonly hasPrev: boolean
+  readonly hasNext: boolean
+}) {
+  if (!hasPrev && !hasNext) return null
+  return (
+    <nav
+      aria-label={label}
+      className="flex items-center justify-between gap-3 rounded-xl border border-border bg-muted/20 px-4 py-3"
+    >
+      {hasPrev ? (
+        <Link
+          className={cn(
+            buttonVariants({ variant: "outline", size: "sm" }),
+            "min-h-11"
+          )}
+          href={`${basePath}?page=${page - 1}`}
+        >
+          Previous
+        </Link>
+      ) : (
+        <span />
+      )}
+      <span className="text-sm text-muted-foreground tabular-nums">
+        Page {page}
+      </span>
+      {hasNext ? (
+        <Link
+          className={cn(
+            buttonVariants({ variant: "outline", size: "sm" }),
+            "min-h-11"
+          )}
+          href={`${basePath}?page=${page + 1}`}
+        >
+          Next
+        </Link>
+      ) : (
+        <span />
+      )}
+    </nav>
+  )
+}
+
 export async function ClinicalEntryList({
   kind,
   page,
@@ -163,27 +216,25 @@ export async function ClinicalEntryList({
 
           return (
             <li key={item.id}>
-              <Card
-                size="sm"
-                className="border border-border/70 bg-card/90 shadow-sm transition-shadow duration-200 hover:shadow-md motion-reduce:transition-none"
-              >
+              <Card className="ui-feedback">
                 <CardHeader className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-4">
-                  <span className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <span className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
                     <Icon className="size-5" aria-hidden="true" />
                   </span>
-                  <div className="min-w-0 flex-1 space-y-3">
+                  <div className="min-w-0 flex-1 space-y-2">
                     <CardTitle>
                       <h2
                         className={cn(
-                          "break-words text-lg font-semibold leading-snug",
+                          "text-base leading-snug font-semibold break-words",
                           isError && "line-through"
                         )}
                       >
                         {fields.title}
                       </h2>
                     </CardTitle>
-                    <CardDescription className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <CardDescription className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       <span>{formatTimestamp(item.record.eventAt)}</span>
+                      <span aria-hidden="true">·</span>
                       <span>Source: {source}</span>
                     </CardDescription>
                     <div className="flex flex-wrap gap-2">
@@ -216,31 +267,31 @@ export async function ClinicalEntryList({
                   fields.goalText ||
                   fields.startsOn ||
                   ("note" in item && item.note)) && (
-                  <CardContent className="grid gap-3 border-t border-border/70 pt-4 sm:grid-cols-2">
+                  <CardContent className="grid gap-2 pt-4 sm:grid-cols-2">
                     {fields.onsetDate ? (
-                      <p className="text-sm text-muted-foreground">
+                      <p className="rounded-lg bg-muted/30 px-3 py-2 text-sm text-muted-foreground">
                         {`Started: ${fields.onsetDate}`}
                       </p>
                     ) : null}
                     {fields.manufacturer ? (
-                      <p className="text-sm text-muted-foreground">
+                      <p className="rounded-lg bg-muted/30 px-3 py-2 text-sm text-muted-foreground">
                         {`Manufacturer: ${fields.manufacturer}`}
                       </p>
                     ) : null}
                     {fields.goalText ? (
-                      <p className="text-sm text-muted-foreground sm:col-span-2">
+                      <p className="rounded-lg bg-muted/30 px-3 py-2 text-sm text-muted-foreground sm:col-span-2">
                         {fields.goalText}
                       </p>
                     ) : null}
                     {fields.startsOn ? (
-                      <p className="text-sm text-muted-foreground">
+                      <p className="rounded-lg bg-muted/30 px-3 py-2 text-sm text-muted-foreground">
                         {fields.endsOn
                           ? `${fields.startsOn} to ${fields.endsOn}`
                           : `From ${fields.startsOn}`}
                       </p>
                     ) : null}
                     {"note" in item && item.note ? (
-                      <p className="text-sm text-muted-foreground sm:col-span-2">
+                      <p className="rounded-lg bg-muted/30 px-3 py-2 text-sm text-muted-foreground sm:col-span-2">
                         {item.note}
                       </p>
                     ) : null}
@@ -251,32 +302,13 @@ export async function ClinicalEntryList({
           )
         })}
       </ul>
-      {(page > 1 || result.hasNext) && (
-        <nav aria-label={`${copy.title} pages`} className="flex gap-3">
-          {page > 1 && (
-            <Link
-              className={cn(
-                buttonVariants({ variant: "outline", size: "sm" }),
-                "min-h-11"
-              )}
-              href={`${basePath}?page=${page - 1}`}
-            >
-              Previous
-            </Link>
-          )}
-          {result.hasNext && (
-            <Link
-              className={cn(
-                buttonVariants({ variant: "outline", size: "sm" }),
-                "min-h-11"
-              )}
-              href={`${basePath}?page=${page + 1}`}
-            >
-              Next
-            </Link>
-          )}
-        </nav>
-      )}
+      <EntryPager
+        label={`${copy.title} pages`}
+        basePath={basePath}
+        page={page}
+        hasPrev={page > 1}
+        hasNext={result.hasNext}
+      />
     </div>
   )
 }

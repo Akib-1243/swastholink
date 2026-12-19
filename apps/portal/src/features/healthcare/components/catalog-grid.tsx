@@ -53,9 +53,9 @@ function CatalogCard<K extends CatalogKind>({
       : null
 
   return (
-    <Card className="h-full transition-shadow hover:shadow-md">
+    <Card className="ui-feedback h-full">
       <CardHeader>
-        <span className="mb-2 flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+        <span className="mb-3 flex size-11 items-center justify-center rounded-full bg-primary/10 text-primary">
           <Icon className="size-5" aria-hidden="true" />
         </span>
         <CardTitle className="text-base">{row.name}</CardTitle>
@@ -86,8 +86,8 @@ function CatalogCard<K extends CatalogKind>({
         </CardContent>
       ) : null}
       {pkg ? (
-        <CardFooter className="justify-between">
-          <span className="text-lg font-semibold">
+        <CardFooter className="mt-auto justify-between">
+          <span className="text-lg font-semibold tabular-nums">
             {packagePrice(pkg) ?? "Price on request"}
           </span>
         </CardFooter>
@@ -113,7 +113,11 @@ export async function CatalogGrid({
 
   return (
     <div className="space-y-6">
-      <form role="search" action={basePath} className="flex max-w-xl gap-2">
+      <form
+        role="search"
+        action={basePath}
+        className="flex max-w-xl items-center gap-2"
+      >
         <Input
           name="q"
           type="search"
@@ -122,7 +126,7 @@ export async function CatalogGrid({
           aria-label={`Search ${label.noun}`}
           maxLength={100}
         />
-        <Button type="submit">
+        <Button type="submit" className="shrink-0">
           <icons.search aria-hidden="true" />
           Search
         </Button>
@@ -141,7 +145,7 @@ export async function CatalogGrid({
         <>
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {outcome.result.data.map((row) => (
-              <li key={row.id}>
+              <li key={row.id} className="h-full">
                 <CatalogCard kind={kind} row={row} />
               </li>
             ))}

@@ -62,7 +62,7 @@ export async function PaymentTable({ page }: { readonly page: number }) {
   return (
     <div className="space-y-6">
       <div className="grid gap-4 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
-        <Card className="bg-gradient-to-br from-primary/10 via-card to-card">
+        <Card>
           <CardHeader>
             <CardDescription>Balance owed</CardDescription>
             <CardTitle className="text-4xl font-semibold tabular-nums">

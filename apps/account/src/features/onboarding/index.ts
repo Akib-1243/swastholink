@@ -4,3 +4,5 @@ export { OnboardingIdentityOverview } from "./components/onboarding-identity-ove
 export { OrganizationEnrollmentForm } from "./components/organization-enrollment-form"
 export { PatientEnrollmentForm } from "./components/patient-enrollment-form"
 export { ProfessionalEnrollmentForm } from "./components/professional-enrollment-form"
+export { ProviderTypeSelection } from "./components/provider-type-selection"
+export { WelcomeSteps } from "./components/welcome-steps"

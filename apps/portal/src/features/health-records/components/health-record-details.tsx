@@ -26,6 +26,53 @@ import {
   recordStatusDisplay,
 } from "../utils/record-display"
 
+/** One labelled fact: a small muted label over its value. */
+function Fact({
+  label,
+  children,
+  tone = "default",
+}: {
+  readonly label: string
+  readonly children: React.ReactNode
+  readonly tone?: "default" | "card"
+}) {
+  return (
+    <div
+      className={cn(
+        "min-w-0 space-y-1 rounded-xl border border-border/70 p-4",
+        tone === "default" ? "bg-muted/30" : "bg-card"
+      )}
+    >
+      <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+        {label}
+      </dt>
+      <dd className="font-medium break-words">{children}</dd>
+    </div>
+  )
+}
+
+function SectionCard({
+  title,
+  description,
+  children,
+}: {
+  readonly title: string
+  readonly description?: string
+  readonly children: React.ReactNode
+}) {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>
+          <h2>{title}</h2>
+        </CardTitle>
+        {description ? <CardDescription>{description}</CardDescription> : null}
+      </CardHeader>
+      <CardContent>{children}</CardContent>
+    </Card>
+  )
+}
+
 export async function HealthRecordDetails({
   recordId,
 }: {
@@ -166,11 +213,11 @@ export async function HealthRecordDetails({
         </Alert>
       ) : null}
 
-      <Card className="border border-border/70 bg-card/90 shadow-sm">
-        <CardHeader className="flex flex-wrap items-center justify-between gap-2">
+      <Card>
+        <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 space-y-1">
             <CardTitle>
-              <h2>{recordKindLabels[record.recordKind]}</h2>
+              <h2 className="text-xl">{recordKindLabels[record.recordKind]}</h2>
             </CardTitle>
             <CardDescription>
               Record summary, source and current status.
@@ -181,104 +228,77 @@ export async function HealthRecordDetails({
         <CardContent>
           <dl className="grid gap-3 sm:grid-cols-2">
             {[...details, ...sourceDetails].map(({ label, value }) => (
-              <div
-                key={label}
-                className="min-w-0 space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4"
-              >
-                <dt className="text-sm text-muted-foreground">{label}</dt>
-                <dd className="font-medium break-words">{value}</dd>
-              </div>
+              <Fact key={label} label={label}>
+                {value}
+              </Fact>
             ))}
           </dl>
         </CardContent>
       </Card>
 
-      <Card className="border border-border/70 bg-card/90 shadow-sm">
-        <CardHeader>
-          <CardTitle>
-            <h2>Corrections</h2>
-          </CardTitle>
-          <CardDescription>
-            Original records are never overwritten; each correction keeps what
-            was recorded before.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {record.amendments.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-border bg-muted/30 p-5 text-sm text-muted-foreground">
-              No corrections have been recorded for this entry.
-            </p>
-          ) : (
-            <ol className="space-y-4">
-              {record.amendments.map((amendment, index) => {
-                const previousStatus =
-                  recordStatusDisplay[amendment.previousStatus]
-                const previousFields = formatPreviousContent(
-                  amendment.previousContent
-                )
+      <SectionCard
+        title="Corrections"
+        description="Original records are never overwritten; each correction keeps what was recorded before."
+      >
+        {record.amendments.length === 0 ? (
+          <p className="rounded-xl border border-dashed border-border bg-muted/20 p-5 text-sm text-muted-foreground">
+            No corrections have been recorded for this entry.
+          </p>
+        ) : (
+          <ol className="space-y-4">
+            {record.amendments.map((amendment, index) => {
+              const previousStatus =
+                recordStatusDisplay[amendment.previousStatus]
+              const previousFields = formatPreviousContent(
+                amendment.previousContent
+              )
 
-                return (
-                  <li
-                    key={`${amendment.amendedAt}-${index}`}
-                    className="space-y-4 rounded-xl border border-border/70 bg-muted/30 p-4 sm:p-5"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="font-medium break-words">
-                        {amendmentReasonLabels[amendment.reasonCode]}
+              return (
+                <li
+                  key={`${amendment.amendedAt}-${index}`}
+                  className="space-y-4 rounded-2xl border border-border bg-muted/20 p-4 sm:p-5"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="font-medium break-words">
+                      {amendmentReasonLabels[amendment.reasonCode]}
+                    </p>
+                    <Badge variant={previousStatus.badgeVariant}>
+                      Previously {previousStatus.label}
+                    </Badge>
+                  </div>
+
+                  <dl className="grid gap-3 text-sm sm:grid-cols-2">
+                    <Fact label="Corrected on" tone="card">
+                      {formatRecordTimestamp(amendment.amendedAt)}
+                    </Fact>
+                    <Fact label="Corrected by" tone="card">
+                      {amendment.amendedBy ?? "Not available"}
+                    </Fact>
+                    <Fact label="Previous event date" tone="card">
+                      {formatRecordTimestamp(amendment.previousEventAt)}
+                    </Fact>
+                  </dl>
+
+                  {previousFields.length > 0 ? (
+                    <div className="space-y-3 border-t border-border pt-4">
+                      <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                        Previous recorded details
                       </p>
-                      <Badge variant={previousStatus.badgeVariant}>
-                        Previously {previousStatus.label}
-                      </Badge>
+                      <dl className="grid gap-3 text-sm sm:grid-cols-2">
+                        {previousFields.map(({ label, value }) => (
+                          <Fact key={label} label={label} tone="card">
+                            {value}
+                          </Fact>
+                        ))}
+                      </dl>
                     </div>
-
-                    <dl className="grid gap-3 text-sm sm:grid-cols-2">
-                      <div className="min-w-0 space-y-1 rounded-lg border border-border/70 bg-card/80 p-3">
-                        <dt className="text-muted-foreground">Corrected on</dt>
-                        <dd className="break-words">
-                          {formatRecordTimestamp(amendment.amendedAt)}
-                        </dd>
-                      </div>
-                      <div className="min-w-0 space-y-1 rounded-lg border border-border/70 bg-card/80 p-3">
-                        <dt className="text-muted-foreground">Corrected by</dt>
-                        <dd className="break-words">
-                          {amendment.amendedBy ?? "Not available"}
-                        </dd>
-                      </div>
-                      <div className="min-w-0 space-y-1 rounded-lg border border-border/70 bg-card/80 p-3">
-                        <dt className="text-muted-foreground">
-                          Previous event date
-                        </dt>
-                        <dd className="break-words">
-                          {formatRecordTimestamp(amendment.previousEventAt)}
-                        </dd>
-                      </div>
-                    </dl>
-
-                    {previousFields.length > 0 ? (
-                      <div className="space-y-3 border-t border-border pt-4">
-                        <p className="text-xs font-medium text-muted-foreground">
-                          Previous recorded details
-                        </p>
-                        <dl className="grid gap-3 text-sm sm:grid-cols-2">
-                          {previousFields.map(({ label, value }) => (
-                            <div
-                              key={label}
-                              className="min-w-0 space-y-1 rounded-lg border border-border/70 bg-card/80 p-3"
-                            >
-                              <dt className="text-muted-foreground">{label}</dt>
-                              <dd className="break-words">{value}</dd>
-                            </div>
-                          ))}
-                        </dl>
-                      </div>
-                    ) : null}
-                  </li>
-                )
-              })}
-            </ol>
-          )}
-        </CardContent>
-      </Card>
+                  ) : null}
+                </li>
+              )
+            })}
+          </ol>
+        )}
+      </SectionCard>
     </div>
   )
 }

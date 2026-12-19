@@ -1,7 +1,14 @@
 "use client"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { useState } from "react"
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+} from "@swastholink/ui/components/alert"
 import { ExampleExplorer } from "@swastholink/ui/components/example-explorer"
+import { Skeleton } from "@swastholink/ui/components/skeleton"
+import { icons } from "@swastholink/ui/icons"
 import {
   feedbackChoices,
   fixtures,
@@ -24,21 +31,20 @@ function Examples({ workspace, initialId, initial = "conversation" }: Props) {
   )
   if (history.isPending)
     return (
-      <p
-        role="status"
-        className="rounded-xl border border-border/70 bg-muted/40 p-4 text-sm text-muted-foreground"
-      >
-        Checking access...
-      </p>
+      <div role="status" aria-label="Checking access" className="space-y-2">
+        <Skeleton aria-hidden="true" className="h-24 w-full" />
+        <span className="sr-only">Checking access...</span>
+      </div>
     )
   if (history.isError)
     return (
-      <p
-        role="alert"
-        className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive"
-      >
-        The fictional assistant is unavailable for this account.
-      </p>
+      <Alert variant="destructive">
+        <icons.alert aria-hidden="true" />
+        <AlertTitle>The fictional assistant is unavailable for this account.</AlertTitle>
+        <AlertDescription>
+          Access may be restricted or the service may be unavailable.
+        </AlertDescription>
+      </Alert>
     )
   const result = detail.data
   const reset = () => {

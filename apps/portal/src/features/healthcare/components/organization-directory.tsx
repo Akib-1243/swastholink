@@ -61,17 +61,14 @@ export async function OrganizationDirectory({
     <ul className="space-y-3">
       {organizations.data.map((organization) => (
         <li key={organization.id}>
-          <Card
-            size="sm"
-            className="border-border/70 bg-card/90 shadow-sm transition-shadow duration-200 hover:shadow-md motion-reduce:transition-none"
-          >
+          <Card className="ui-feedback">
             <CardHeader className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-4">
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
                 <icons.building className="size-5" aria-hidden="true" />
               </span>
-              <div className="min-w-0 space-y-2">
+              <div className="min-w-0 space-y-1.5">
                 <CardTitle>
-                  <h2 className="break-words text-lg font-semibold leading-snug">
+                  <h2 className="text-base leading-snug font-semibold break-words">
                     {organization.name}
                   </h2>
                 </CardTitle>

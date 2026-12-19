@@ -11,7 +11,7 @@ import { AccessGrantCard } from "./access-grant-card"
 export function AccessGrantList() {
   const { data, isPending, isError, refetch } = useAccessGrants()
 
-  if (isPending) return <Skeleton className="h-40 w-full rounded-xl" />
+  if (isPending) return <Skeleton className="h-40 w-full" />
   if (isError)
     return (
       <ErrorState

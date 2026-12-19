@@ -72,17 +72,14 @@ export async function EmergencyContactList({
     <ul className="space-y-3">
       {data.map((contact) => (
         <li key={contact.id}>
-          <Card
-            size="sm"
-            className="border-border/70 bg-card/90 shadow-sm"
-          >
+          <Card>
             <CardHeader className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-4">
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-destructive/10 text-destructive">
                 <icons.emergency className="size-5" aria-hidden="true" />
               </span>
-              <div className="min-w-0 space-y-3">
+              <div className="min-w-0 space-y-1.5">
                 <CardTitle>
-                  <h2 className="break-words text-lg font-semibold leading-snug">
+                  <h2 className="text-base leading-snug font-semibold break-words">
                     {contact.displayName}
                   </h2>
                 </CardTitle>
@@ -96,7 +93,7 @@ export async function EmergencyContactList({
                     .join(" · ") || "No contact details saved."}
                 </CardDescription>
                 {contact.isEmergencyPrimary ? (
-                  <p className="inline-flex rounded-lg bg-primary/10 px-3 py-2 text-sm text-primary">
+                  <p className="inline-flex rounded-full bg-primary/10 px-3 py-1 text-sm font-medium text-primary">
                     First person to contact.
                   </p>
                 ) : null}

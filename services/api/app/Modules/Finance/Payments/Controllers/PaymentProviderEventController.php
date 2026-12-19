@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Finance\Payments\Controllers;
 
 use App\Modules\Finance\Payments\Services\PaymentProviderEvents;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -38,7 +39,14 @@ final class PaymentProviderEventController
             'eventType' => ['required', 'string', 'max:64'],
             'paymentReference' => ['required', 'string', 'max:190'],
             'occurredAt' => ['required', 'date'],
+            'amountMinor' => ['sometimes', 'integer', 'min:0', 'max:1000000000000'],
+            'currency' => ['sometimes', 'string', 'size:3', 'alpha'],
         ])->validate();
+
+        // occurredAt is inside the signed body, so an old event is a replay and a future one is forged.
+        $tolerance = max(0, (int) config('services.payments.webhook_tolerance_seconds', 300));
+        $skew = abs(now()->getTimestamp() - CarbonImmutable::parse($event['occurredAt'])->getTimestamp());
+        abort_if($tolerance > 0 && $skew > $tolerance, 422, 'The event timestamp is outside the accepted window.');
 
         $record = DB::transaction(fn () => $events->receive($event, $payload, hash('sha256', $content)));
 

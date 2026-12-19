@@ -9,7 +9,7 @@ import { MembershipCard } from "./membership-card"
 export function MembershipList() {
   const { data: items, isPending, isError, refetch } = useMemberships()
 
-  if (isPending) return <Skeleton className="h-44 w-full rounded-xl" />
+  if (isPending) return <Skeleton className="h-44 w-full" />
   if (isError)
     return (
       <ErrorState

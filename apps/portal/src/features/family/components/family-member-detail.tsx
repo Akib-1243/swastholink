@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import { Alert, AlertDescription, AlertTitle } from "@swastholink/ui/components/alert"
 import { Badge } from "@swastholink/ui/components/badge"
 import { buttonVariants } from "@swastholink/ui/components/button"
@@ -24,6 +25,23 @@ function memberDate(value: string | null): string {
     dateStyle: "medium",
     timeZone: "Asia/Dhaka",
   }).format(date)
+}
+
+function Fact({
+  label,
+  children,
+}: {
+  readonly label: string
+  readonly children: ReactNode
+}) {
+  return (
+    <div className="min-w-0 space-y-1 rounded-xl border border-border bg-muted/30 p-4">
+      <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+        {label}
+      </dt>
+      <dd className="font-medium break-words">{children}</dd>
+    </div>
+  )
 }
 
 export async function FamilyMemberDetail({
@@ -76,32 +94,35 @@ export async function FamilyMemberDetail({
   }
 
   const member = outcome.result
+  const BackIcon = icons["arrow-left"]
 
   return (
     <div className="space-y-6">
-      <Card
-        size="sm"
-        className="border-border/70 bg-card/90 shadow-sm"
-      >
-        <CardHeader className="border-b border-border/70">
-          <div className="flex flex-wrap items-center gap-2">
-            <CardTitle>
-              <h2 className="break-words text-xl">{member.displayName}</h2>
-            </CardTitle>
-            <Badge variant="secondary">{member.relationshipLabel}</Badge>
-            {member.isEmergencyPrimary ? (
-              <Badge>Emergency contact</Badge>
-            ) : member.isEmergencyContact ? (
-              <Badge variant="outline">Emergency contact</Badge>
-            ) : null}
+      <Card>
+        <CardHeader className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-4">
+          <span className="mt-0.5 flex size-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+            <icons.users className="size-6" aria-hidden="true" />
+          </span>
+          <div className="min-w-0 space-y-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <CardTitle>
+                <h2 className="text-xl break-words">{member.displayName}</h2>
+              </CardTitle>
+              <Badge variant="secondary">{member.relationshipLabel}</Badge>
+              {member.isEmergencyPrimary ? (
+                <Badge>Emergency contact</Badge>
+              ) : member.isEmergencyContact ? (
+                <Badge variant="outline">Emergency contact</Badge>
+              ) : null}
+            </div>
+            <CardDescription>
+              {member.phone ?? member.email ?? "No contact details saved."}
+            </CardDescription>
           </div>
-          <CardDescription>
-            {member.phone ?? member.email ?? "No contact details saved."}
-          </CardDescription>
         </CardHeader>
       </Card>
 
-      <Card className="border-border/70 bg-card/90 shadow-sm">
+      <Card>
         <CardHeader>
           <CardTitle>
             <h3 className="text-lg font-semibold">Saved details</h3>
@@ -109,26 +130,11 @@ export async function FamilyMemberDetail({
         </CardHeader>
         <CardContent>
           <dl className="grid gap-3 sm:grid-cols-2">
-            <div className="space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4">
-              <dt className="text-sm text-muted-foreground">Relationship</dt>
-              <dd>{member.relationshipLabel}</dd>
-            </div>
-            <div className="space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4">
-              <dt className="text-sm text-muted-foreground">Phone</dt>
-              <dd className="break-words">{member.phone ?? "Not saved"}</dd>
-            </div>
-            <div className="space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4">
-              <dt className="text-sm text-muted-foreground">Email</dt>
-              <dd className="break-words">{member.email ?? "Not saved"}</dd>
-            </div>
-            <div className="space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4">
-              <dt className="text-sm text-muted-foreground">Notes</dt>
-              <dd className="break-words">{member.notes ?? "None"}</dd>
-            </div>
-            <div className="space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4">
-              <dt className="text-sm text-muted-foreground">Added</dt>
-              <dd>{memberDate(member.createdAt)}</dd>
-            </div>
+            <Fact label="Relationship">{member.relationshipLabel}</Fact>
+            <Fact label="Phone">{member.phone ?? "Not saved"}</Fact>
+            <Fact label="Email">{member.email ?? "Not saved"}</Fact>
+            <Fact label="Notes">{member.notes ?? "None"}</Fact>
+            <Fact label="Added">{memberDate(member.createdAt)}</Fact>
           </dl>
         </CardContent>
       </Card>
@@ -140,11 +146,12 @@ export async function FamilyMemberDetail({
       <div>
         <Link
           className={cn(
-            buttonVariants({ variant: "outline", size: "sm" }),
+            buttonVariants({ variant: "ghost", size: "sm" }),
             "min-h-11 sm:min-h-8"
           )}
           href={routes.family.members}
         >
+          <BackIcon aria-hidden="true" />
           Back to family members
         </Link>
       </div>

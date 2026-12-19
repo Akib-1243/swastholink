@@ -51,7 +51,7 @@ export function ActivityEventList({
       </CardHeader>
       <CardContent className="space-y-3">
         {loading ? (
-          <Skeleton className="h-40 w-full rounded-xl" />
+          <Skeleton className="h-40 w-full" />
         ) : failed ? (
           <ErrorState
             description={`Could not load ${title.toLowerCase()}.`}

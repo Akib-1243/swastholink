@@ -11,7 +11,7 @@ import { OrganizationCard } from "./organization-card"
 export function OrganizationList() {
   const { data: items, isPending, isError, refetch } = useOrganizations()
 
-  if (isPending) return <Skeleton className="h-44 w-full rounded-xl" />
+  if (isPending) return <Skeleton className="h-44 w-full" />
   if (isError)
     return (
       <ErrorState

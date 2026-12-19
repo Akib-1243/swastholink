@@ -64,7 +64,7 @@ final class AuthController
     {
         $validated = $request->validated();
         $normalizedEmail = Str::lower(trim((string) $validated['email']));
-        $user = User::query()->whereRaw('LOWER(email) = ?', [$normalizedEmail])->lockForUpdate()->first();
+        $user = User::query()->whereRaw('LOWER(email) = ?', [$normalizedEmail])->first();
 
         // Unknown addresses must cost one hash too, or response time reveals which accounts exist.
         if (! $user instanceof User) {
@@ -107,6 +107,8 @@ final class AuthController
         $request->session()->flush();
         Auth::guard('web')->login($user);
         $now = now()->timestamp;
+        // Signing in counts as a recent password confirmation for the `fresh` middleware.
+        // Revoking other sessions still requires POST /auth/confirm-password after acting-as.
         $request->session()->put([
             'session_epoch' => $user->session_epoch,
             'authenticated_at' => $now,

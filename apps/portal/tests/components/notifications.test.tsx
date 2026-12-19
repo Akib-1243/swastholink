@@ -7,7 +7,8 @@ import {
   waitFor,
 } from "@testing-library/react"
 import { afterEach, expect, it, vi } from "vitest"
-import { NotificationList, NotificationsInbox } from "@/features/notifications"
+import { NotificationsInbox } from "@/features/notifications"
+import { NotificationList } from "@/features/notifications/server"
 
 const api = vi.hoisted(() => ({
   list: vi.fn(),

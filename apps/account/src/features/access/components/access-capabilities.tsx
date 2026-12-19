@@ -17,7 +17,7 @@ import { useCapabilities } from "../hooks/use-capabilities"
 export function AccessCapabilities() {
   const { data, isPending, isError, refetch } = useCapabilities()
 
-  if (isPending) return <Skeleton className="h-56 w-full rounded-xl" />
+  if (isPending) return <Skeleton className="h-56 w-full" />
   if (isError) {
     return (
       <ErrorState

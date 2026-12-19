@@ -13,7 +13,8 @@ from app.api.v1.scenarios import router as scenarios
 from app.core.config import Settings, settings
 from app.core.exceptions import problem
 from app.core.lifecycle import lifespan
-from app.core.logging import log_request
+from app.core.logging import log_request, log_unhandled
+from app.core.rate_limiting import RateLimiter, caller_key
 from app.core.request_context import request_id
 from app.core.security import authenticated
 
@@ -46,12 +47,23 @@ async def security_headers(
     request.state.request_id = request_id(
         request.headers.get("x-request-id") if trusted else None
     )
+    limiter: RateLimiter | None = getattr(request.app.state, "rate_limiter", None)
+    if limiter is not None:
+        peer = request.client.host if request.client else None
+        # A valid credential is its own bucket; anything else shares its peer-address bucket.
+        if not limiter.allow(caller_key(credentials[0] if trusted else None, peer)):
+            response = problem(request, 429)
+            response.headers["Retry-After"] = "1"
+            log_request(request, 429, started)
+            return response
     try:
         response = await call_next(request)
         # Starlette can emit a plain-text 413 before the exception handler.
         if response.status_code == 413:
             response = problem(request, 413)
-    except Exception:  # noqa: BLE001 - keep all unexpected failures inside the safe API boundary
+    except Exception as exc:  # noqa: BLE001 - keep all unexpected failures inside the safe API boundary
+        # Only the exception type is logged; its message may echo supplied content.
+        log_unhandled(request, type(exc).__name__)
         response = problem(request, 500)
     response.headers["X-Request-ID"] = request.state.request_id
     response.headers["X-Content-Type-Options"] = "nosniff"
@@ -78,6 +90,7 @@ def create_app(config: Settings) -> FastAPI:
         },
     )
     instance.state.settings = config
+    instance.state.rate_limiter = RateLimiter(config.rate_limit_per_minute)
     instance.include_router(router)
     if config.mode == "synthetic" and config.environment in {"local", "testing"}:
         instance.include_router(evaluations, prefix="/v1")

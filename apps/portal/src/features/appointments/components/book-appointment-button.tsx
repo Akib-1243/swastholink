@@ -66,7 +66,7 @@ export function BookAppointmentButton({
 
   return (
     <div className="space-y-3">
-      <div className="grid gap-4 rounded-xl border border-border/70 bg-muted/30 p-4 sm:grid-cols-2">
+      <div className="grid gap-4 rounded-2xl border border-border bg-muted/20 p-4 sm:grid-cols-2">
         <div className="space-y-1">
           <Label htmlFor={`visit-type-${slot.id}`}>Type of visit</Label>
           <NativeSelect
@@ -96,7 +96,7 @@ export function BookAppointmentButton({
           />
         </div>
       </div>
-      <div className="flex items-start gap-3 rounded-xl border border-border/70 bg-primary/5 p-4">
+      <div className="flex items-start gap-3 rounded-2xl border border-primary/25 bg-primary/5 p-4">
         <Checkbox
           id={shareId}
           checked={shareRecord}
@@ -134,8 +134,8 @@ export function BookAppointmentButton({
           role="status"
           className={
             failed
-              ? "text-sm text-destructive"
-              : "text-sm text-muted-foreground"
+              ? "rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive"
+              : "rounded-lg bg-muted/40 px-3 py-2 text-sm text-muted-foreground"
           }
         >
           {message}

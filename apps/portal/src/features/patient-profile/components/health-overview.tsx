@@ -53,6 +53,7 @@ export async function HealthOverview() {
   if (!overview) {
     return (
       <Alert variant="destructive">
+        <icons.alert aria-hidden="true" />
         <AlertTitle>Your health overview could not be loaded</AlertTitle>
         <AlertDescription>
           <Link className="underline" href={routes.health.overview}>
@@ -93,7 +94,7 @@ export async function HealthOverview() {
           const summary = overview.sections[card.key]
           const Icon = icons[card.icon]
           return (
-            <Card key={card.key} className="h-full shadow-sm">
+            <Card key={card.key} className="ui-feedback h-full">
               <CardHeader className="flex-row items-start justify-between gap-4">
                 <div className="min-w-0 space-y-1">
                   <CardTitle>
@@ -103,7 +104,7 @@ export async function HealthOverview() {
                     {summary.complete ? "Records on file" : "Visible records"}
                   </CardDescription>
                 </div>
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
                   <Icon className="size-5" aria-hidden="true" />
                 </span>
               </CardHeader>

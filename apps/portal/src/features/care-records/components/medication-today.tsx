@@ -67,11 +67,11 @@ export async function MedicationToday() {
             <span className="text-xs text-muted-foreground">taken</span>
           </ProgressRing>
           <dl className="grid w-full grid-cols-2 gap-3 text-center">
-            <div className="rounded-lg bg-muted/50 p-3">
+            <div className="rounded-xl border border-border bg-muted/30 p-3">
               <dt className="text-xs text-muted-foreground">Taken, 7 days</dt>
               <dd className="text-lg font-semibold tabular-nums">{weekTaken}</dd>
             </div>
-            <div className="rounded-lg bg-muted/50 p-3">
+            <div className="rounded-xl border border-border bg-muted/30 p-3">
               <dt className="text-xs text-muted-foreground">Missed, 7 days</dt>
               <dd className="text-lg font-semibold tabular-nums">{weekMissed}</dd>
             </div>
@@ -112,7 +112,7 @@ export async function MedicationToday() {
                 })
                 return (
                   <section key={part.label} className="space-y-3">
-                    <h3 className="text-sm font-semibold text-muted-foreground">{part.label}</h3>
+                    <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{part.label}</h3>
                     <Timeline label={`${part.label} doses`} items={items} />
                   </section>
                 )

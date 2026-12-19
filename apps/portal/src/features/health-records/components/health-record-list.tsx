@@ -118,29 +118,27 @@ export async function HealthRecordList({
 
           return (
             <li key={item.id}>
-              <Card
-                size="sm"
-                className="border border-border/70 bg-card/90 shadow-sm transition-shadow duration-200 hover:shadow-md motion-reduce:transition-none"
-              >
+              <Card className="ui-feedback">
                 <CardHeader className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-4">
-                  <span className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <span className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
                     <Icon className="size-5" aria-hidden="true" />
                   </span>
-                  <div className="min-w-0 flex-1 space-y-3">
+                  <div className="min-w-0 flex-1 space-y-2">
                     <CardTitle>
                       <h2
                         className={cn(
-                          "break-words text-lg font-semibold leading-snug",
+                          "text-base leading-snug font-semibold break-words",
                           isError && "line-through"
                         )}
                       >
                         {title}
                       </h2>
                     </CardTitle>
-                    <CardDescription className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <CardDescription className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       <span>
                         {formatRecordTimestamp(item.record.eventAt)}
                       </span>
+                      <span aria-hidden="true">·</span>
                       <span>Source: {source}</span>
                     </CardDescription>
                     <div className="flex flex-wrap gap-2">
@@ -176,9 +174,9 @@ export async function HealthRecordList({
       {(page > 1 || result.hasNext) && (
         <nav
           aria-label={`${kind === "diagnosis" ? "Diagnosis" : "Allergy"} pages`}
-          className="flex gap-3"
+          className="flex items-center justify-between gap-3 rounded-xl border border-border bg-muted/20 px-4 py-3"
         >
-          {page > 1 && (
+          {page > 1 ? (
             <Link
               className={cn(
                 buttonVariants({ variant: "outline", size: "sm" }),
@@ -188,8 +186,13 @@ export async function HealthRecordList({
             >
               Previous
             </Link>
+          ) : (
+            <span />
           )}
-          {result.hasNext && (
+          <span className="text-sm text-muted-foreground tabular-nums">
+            Page {page}
+          </span>
+          {result.hasNext ? (
             <Link
               className={cn(
                 buttonVariants({ variant: "outline", size: "sm" }),
@@ -199,6 +202,8 @@ export async function HealthRecordList({
             >
               Next
             </Link>
+          ) : (
+            <span />
           )}
         </nav>
       )}

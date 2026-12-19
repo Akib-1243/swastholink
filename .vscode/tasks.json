@@ -86,13 +86,63 @@
 			"problemMatcher": []
 		},
 		{
+			"label": "API Tests",
+			"type": "shell",
+			"command": "php",
+			"args": [
+				"artisan",
+				"test",
+				"--compact",
+				"tests/Feature/AccessControl/LocalDemoAccountSeederTest.php"
+			],
+			"options": {
+				"cwd": "${workspaceFolder}/services/api"
+			},
+			"problemMatcher": []
+		},
+		{
+			"label": "API Pint",
+			"type": "shell",
+			"command": "vendor/bin/pint",
+			"args": [
+				"--dirty",
+				"--format",
+				"agent"
+			],
+			"options": {
+				"cwd": "${workspaceFolder}/services/api"
+			},
+			"problemMatcher": []
+		},
+		{
+			"label": "Docker Seed",
+			"type": "shell",
+			"command": "docker",
+			"args": [
+				"compose",
+				"run",
+				"--rm",
+				"-e",
+				"LOCAL_DEMO_ACCOUNT_SEED_ENABLED=true",
+				"api",
+				"sh",
+				"-lc",
+				"test \"$APP_ENV\" = local || { echo APP_ENV_must_be_local >&2; exit 1; }; php artisan config:clear && php artisan migrate --force && php artisan db:seed"
+			],
+			"options": {
+				"cwd": "${workspaceFolder}"
+			},
+			"problemMatcher": []
+		},
+		{
 			"label": "Docker Up",
 			"type": "shell",
 			"command": "docker",
 			"args": [
 				"compose",
 				"up",
-				"-d"
+				"-d",
+				"--build"
 			],
 			"options": {
 				"cwd": "${workspaceFolder}"

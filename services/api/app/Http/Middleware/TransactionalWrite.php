@@ -18,8 +18,7 @@ final class TransactionalWrite
         $level = DB::transactionLevel();
         DB::beginTransaction();
         try {
-            AuthorityLock::acquire($request->is('api/v1/memberships*', 'api/v1/authorization/*', 'api/v1/platform/*',
-                'api/v1/workspaces*', 'api/v1/verification-requests/*', 'api/v1/identity/accounts/*', 'api/v1/identity/people/*'));
+            $this->lockAuthority($request);
             if (! $request->is('api/v1/auth/register', 'api/v1/auth/login', 'api/v1/auth/password/*')) {
                 AuthorityLock::revalidate($request);
             }
@@ -35,5 +34,27 @@ final class TransactionalWrite
                 DB::rollBack($level);
             }
         }
+    }
+
+    /**
+     * Authority changes made by an administrator take the global exclusive lock.
+     * A signed-in person's own authority writes serialise per actor while still holding
+     * the shared global lock, so a role or permission change waits for them to finish.
+     */
+    private function lockAuthority(Request $request): void
+    {
+        if ($request->is('api/v1/authorization/*', 'api/v1/platform/*')) {
+            AuthorityLock::acquire(true);
+
+            return;
+        }
+        $actor = $request->user();
+        if ($actor !== null && $request->is('api/v1/memberships*', 'api/v1/workspaces*', 'api/v1/verification-requests/*',
+            'api/v1/identity/accounts/*', 'api/v1/identity/people/*')) {
+            AuthorityLock::acquireForActor((string) $actor->getAuthIdentifier());
+
+            return;
+        }
+        AuthorityLock::acquire(false);
     }
 }

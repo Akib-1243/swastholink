@@ -3,9 +3,8 @@ import {
   AlertDescription,
   AlertTitle,
 } from "@swastholink/ui/components/alert"
-import { buttonVariants } from "@swastholink/ui/components/button"
-import { EmptyState } from "@swastholink/ui/components/empty-state"
 import { Badge } from "@swastholink/ui/components/badge"
+import { buttonVariants } from "@swastholink/ui/components/button"
 import {
   Card,
   CardContent,
@@ -13,6 +12,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@swastholink/ui/components/card"
+import { EmptyState } from "@swastholink/ui/components/empty-state"
+import { StatusBanner } from "@swastholink/ui/components/status-banner"
 import { icons } from "@swastholink/ui/icons"
 import { cn } from "@swastholink/ui/lib/utils"
 import Link from "next/link"
@@ -50,77 +51,88 @@ export async function InvoiceDetail({ id }: { readonly id: string }) {
 
   return (
     <div className="space-y-6">
-      <Card className="border-border/70 bg-card/90 shadow-sm">
-        <CardHeader>
-          <div className="flex flex-wrap items-center gap-2">
-            <CardTitle>
-              <h2 className="break-words text-xl font-semibold">
-                {invoice.invoiceNumber}
-              </h2>
-            </CardTitle>
-            <Badge variant="secondary">
-              {invoiceStatusLabel(invoice.status)}
-            </Badge>
+      <Card>
+        <CardHeader className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-4">
+          <span className="mt-0.5 flex size-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+            <icons.wallet className="size-6" aria-hidden="true" />
+          </span>
+          <div className="min-w-0 space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <CardTitle>
+                <h2 className="text-xl font-semibold break-words">
+                  {invoice.invoiceNumber}
+                </h2>
+              </CardTitle>
+              <Badge variant="secondary">
+                {invoiceStatusLabel(invoice.status)}
+              </Badge>
+            </div>
+            <CardDescription>
+              Issued {invoiceDate(invoice.issuedAt)}
+              {invoice.dueAt ? `, due ${invoiceDate(invoice.dueAt)}` : ""}
+            </CardDescription>
           </div>
-          <CardDescription>
-            Issued {invoiceDate(invoice.issuedAt)}
-            {invoice.dueAt ? `, due ${invoiceDate(invoice.dueAt)}` : ""}
-          </CardDescription>
         </CardHeader>
       </Card>
 
-      <section aria-labelledby="items-heading" className="space-y-3">
-        <h3 id="items-heading" className="text-lg font-semibold">
-          What this bill is for
-        </h3>
-        {invoice.items.length === 0 ? (
-          <EmptyState
-            icon="wallet"
-            title="No items listed"
-            description="This invoice has no itemised charges."
-          />
-        ) : (
-          <ul className="space-y-2">
-            {invoice.items.map((item) => (
-              <li
-                key={item.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border/70 bg-card/80 px-4 py-4 shadow-sm"
-              >
-                <span>
-                  {item.description}
-                  {item.quantity > 1 ? ` × ${item.quantity}` : ""}
-                </span>
-                <span className="font-medium">
-                  {formatMoney(item.totalMinor, invoice.currency)}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      <Card>
+        <CardHeader>
+          <CardTitle>
+            <h3 id="items-heading" className="text-lg font-semibold">
+              What this bill is for
+            </h3>
+          </CardTitle>
+        </CardHeader>
+        <CardContent aria-labelledby="items-heading">
+          {invoice.items.length === 0 ? (
+            <EmptyState
+              icon="wallet"
+              title="No items listed"
+              description="This invoice has no itemised charges."
+            />
+          ) : (
+            <ul className="divide-y divide-border rounded-xl border border-border">
+              {invoice.items.map((item) => (
+                <li
+                  key={item.id}
+                  className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 text-sm"
+                >
+                  <span className="break-words">
+                    {item.description}
+                    {item.quantity > 1 ? ` × ${item.quantity}` : ""}
+                  </span>
+                  <span className="font-medium tabular-nums">
+                    {formatMoney(item.totalMinor, invoice.currency)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
 
-      <Card className="border-border/70 bg-card/90 shadow-sm">
+      <Card>
         <CardHeader>
           <CardTitle>
             <h3 className="text-lg font-semibold">Summary</h3>
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <dl className="space-y-3">
-            <div className="flex items-center justify-between gap-3 rounded-lg bg-muted/40 px-4 py-3">
+          <dl className="space-y-2">
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-muted/30 px-4 py-3">
               <dt>Total</dt>
               <dd className="font-medium tabular-nums">
                 {formatMoney(invoice.totalMinor, invoice.currency)}
               </dd>
             </div>
-            <div className="flex items-center justify-between gap-3 rounded-lg bg-muted/40 px-4 py-3">
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-muted/30 px-4 py-3">
               <dt>Paid</dt>
               <dd className="font-medium tabular-nums">
                 {formatMoney(invoice.amountPaidMinor, invoice.currency)}
               </dd>
             </div>
-            <div className="flex items-center justify-between gap-3 rounded-lg border border-primary/20 bg-primary/5 px-4 py-3">
-              <dt>Outstanding</dt>
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-primary/30 bg-primary/5 px-4 py-3">
+              <dt className="font-medium">Outstanding</dt>
               <dd className="font-semibold tabular-nums">
                 {formatMoney(outstanding, invoice.currency)}
               </dd>
@@ -141,7 +153,7 @@ export async function InvoiceDetail({ id }: { readonly id: string }) {
           />
         </section>
       ) : (
-        <p role="status">This invoice is fully paid.</p>
+        <StatusBanner tone="success" title="This invoice is fully paid." />
       )}
     </div>
   )

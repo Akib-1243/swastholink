@@ -35,9 +35,9 @@ export default async function EmergencyPage({ searchParams }: Props) {
         title="Emergency information"
         description="Get help fast, and keep the people we may call for you up to date."
       />
-      <Card className="border-destructive/30 bg-destructive/5">
-        <CardContent className="flex flex-col gap-4 py-5 sm:flex-row sm:items-center">
-          <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-destructive text-white">
+      <Card>
+        <CardContent className="flex flex-col gap-4 sm:flex-row sm:items-center">
+          <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-destructive text-destructive-foreground">
             <icons.emergency className="size-7" aria-hidden="true" />
           </span>
           <div className="min-w-0 flex-1">
@@ -46,18 +46,21 @@ export default async function EmergencyPage({ searchParams }: Props) {
               Call the national emergency number now. Do not wait for a reply here.
             </p>
           </div>
-          <a href="tel:999" className={buttonVariants({ variant: "destructive", size: "lg" })}>
+          <a
+            href="tel:999"
+            className={buttonVariants({ variant: "destructive", size: "lg" })}
+          >
             <icons.phone aria-hidden="true" />
             Call 999
           </a>
         </CardContent>
       </Card>
-      <h2 className="text-lg font-semibold">Emergency contacts</h2>
+      <h2 className="text-lg font-semibold tracking-tight">Emergency contacts</h2>
       <Suspense
         key={page}
         fallback={
           <div role="status" aria-label="Loading" className="space-y-3">
-            <Skeleton aria-hidden="true" className="h-28 w-full rounded-xl" />
+            <Skeleton aria-hidden="true" className="h-28 w-full" />
           </div>
         }
       >

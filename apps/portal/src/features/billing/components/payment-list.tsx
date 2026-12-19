@@ -92,35 +92,37 @@ export async function PaymentList({ page }: { readonly page: number }) {
       <ul className="space-y-3">
         {data.map((payment) => (
           <li key={payment.id}>
-            <Card
-              size="sm"
-              className="border-border/70 bg-card/90 shadow-sm"
+            <Link
+              href={routes.payments.detail(payment.id)}
+              className="block rounded-2xl outline-none focus-visible:outline-2 focus-visible:outline-ring"
             >
-              <CardHeader className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-4">
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                  <CreditCardIcon className="size-5" aria-hidden="true" />
-                </span>
-                <div className="min-w-0 space-y-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <CardTitle>
-                      <h2 className="font-semibold tabular-nums">
-                        {formatMoney(payment.amountMinor, payment.currency)}
-                      </h2>
-                    </CardTitle>
-                    <Badge variant="secondary">
-                      {paymentStatusLabel(payment.status)}
-                    </Badge>
+              <Card className="ui-feedback">
+                <CardHeader className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-4">
+                  <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                    <CreditCardIcon className="size-5" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0 space-y-1.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <CardTitle>
+                        <h2 className="text-base font-semibold tabular-nums">
+                          {formatMoney(payment.amountMinor, payment.currency)}
+                        </h2>
+                      </CardTitle>
+                      <Badge variant="secondary">
+                        {paymentStatusLabel(payment.status)}
+                      </Badge>
+                    </div>
+                    <CardDescription>{invoiceDate(payment.createdAt)}</CardDescription>
                   </div>
-                  <CardDescription>{invoiceDate(payment.createdAt)}</CardDescription>
-                </div>
-              </CardHeader>
-            </Card>
+                </CardHeader>
+              </Card>
+            </Link>
           </li>
         ))}
       </ul>
 
       {totalPages > 1 ? (
-        <Pagination>
+        <Pagination className="py-2">
           <PaginationContent>
             {meta.page > 1 ? (
               <PaginationItem>
@@ -139,7 +141,7 @@ export async function PaymentList({ page }: { readonly page: number }) {
             ) : null}
 
             <PaginationItem>
-              <span className="px-3 text-sm text-muted-foreground">
+              <span className="px-3 text-sm text-muted-foreground tabular-nums">
                 Page {meta.page} of {totalPages}
               </span>
             </PaginationItem>

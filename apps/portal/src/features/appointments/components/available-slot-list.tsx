@@ -90,17 +90,14 @@ export async function AvailableSlotList({
     <ul className="space-y-3">
       {data.map((slot) => (
         <li key={slot.id}>
-          <Card
-            size="sm"
-            className="border border-border/70 bg-card/90 shadow-sm"
-          >
+          <Card>
             <CardHeader className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-4">
-              <span className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <span className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
                 <icons.calendar className="size-5" aria-hidden="true" />
               </span>
-              <div className="min-w-0 space-y-2">
+              <div className="min-w-0 space-y-1.5">
                 <CardTitle>
-                  <h2 className="break-words text-lg font-semibold leading-snug">
+                  <h2 className="text-base leading-snug font-semibold break-words">
                     {formatAppointmentTime(slot.startsAt)}
                   </h2>
                 </CardTitle>
@@ -112,7 +109,7 @@ export async function AvailableSlotList({
               </div>
             </CardHeader>
             {patientId !== null && slot.available > 0 ? (
-              <CardContent className="border-t border-border/70 pt-4">
+              <CardContent className="pt-4">
                 <BookAppointmentButton slot={slot} />
               </CardContent>
             ) : null}

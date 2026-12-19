@@ -45,11 +45,22 @@ export default async function DashboardPage() {
       />
       <PatientDashboard />
       <section aria-labelledby="todays-medicines" className="space-y-4">
-        <div className="flex items-center justify-between gap-3">
-          <h2 id="todays-medicines" className="text-lg font-semibold">
-            Today's medicines
-          </h2>
-          <Link href={routes.health.medications} className={buttonVariants({ variant: "ghost", size: "sm" })}>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="space-y-1">
+            <h2
+              id="todays-medicines"
+              className="text-lg font-semibold tracking-tight"
+            >
+              Today's medicines
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              Doses scheduled for today, in the order they come.
+            </p>
+          </div>
+          <Link
+            href={routes.health.medications}
+            className={buttonVariants({ variant: "ghost", size: "sm" })}
+          >
             All medicines
             <icons.arrow aria-hidden="true" />
           </Link>
@@ -57,9 +68,17 @@ export default async function DashboardPage() {
         <MedicationToday />
       </section>
       <section aria-labelledby="health-summary" className="space-y-4">
-        <h2 id="health-summary" className="text-lg font-semibold">
-          Health summary
-        </h2>
+        <div className="space-y-1">
+          <h2
+            id="health-summary"
+            className="text-lg font-semibold tracking-tight"
+          >
+            Health summary
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            Records your care team has shared with you.
+          </p>
+        </div>
         <HealthOverview />
       </section>
     </Container>

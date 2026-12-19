@@ -3,6 +3,12 @@
 import { useState } from "react"
 import Link from "next/link"
 import {
+  Alert,
+  AlertAction,
+  AlertDescription,
+  AlertTitle,
+} from "@swastholink/ui/components/alert"
+import {
   AlertDialog,
   AlertDialogAction,
   AlertDialogCancel,
@@ -13,6 +19,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@swastholink/ui/components/alert-dialog"
+import { Badge } from "@swastholink/ui/components/badge"
 import { Button, buttonVariants } from "@swastholink/ui/components/button"
 import {
   Card,
@@ -21,7 +28,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@swastholink/ui/components/card"
-import { Badge } from "@swastholink/ui/components/badge"
+import { Skeleton } from "@swastholink/ui/components/skeleton"
+import { StatusBanner } from "@swastholink/ui/components/status-banner"
 import { icons } from "@swastholink/ui/icons"
 import { cn } from "@swastholink/ui/lib/utils"
 import {
@@ -38,6 +46,23 @@ import { DocumentExtractionPanel } from "./document-extraction"
 
 const FileIcon = icons["file-text"]
 
+function Detail({
+  label,
+  children,
+}: {
+  readonly label: string
+  readonly children: React.ReactNode
+}) {
+  return (
+    <div className="min-w-0 space-y-1 rounded-xl border border-border/70 bg-muted/30 p-4">
+      <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+        {label}
+      </dt>
+      <dd className="font-medium break-words">{children}</dd>
+    </div>
+  )
+}
+
 function DocumentDetail({ id }: { id: string }) {
   const query = usePatientDocument(id)
   const archive = useArchiveDocument(id)
@@ -45,28 +70,29 @@ function DocumentDetail({ id }: { id: string }) {
 
   if (query.isPending) {
     return (
-      <p
-        role="status"
-        className="rounded-xl border border-border/70 bg-card/80 p-4 text-sm text-muted-foreground"
-      >
-        Loading document…
-      </p>
+      <div role="status" aria-label="Loading" className="space-y-3">
+        <Skeleton aria-hidden="true" className="h-56 w-full" />
+        <span className="sr-only">Loading document…</span>
+      </div>
     )
   }
   if (query.isError) {
     return (
-      <div className="space-y-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4">
-        <p role="alert" className="text-sm text-destructive">
-          {query.error.message}
-        </p>
-        <Button
-          variant="outline"
-          onClick={() => void query.refetch()}
-          className="min-h-11"
-        >
-          Try again
-        </Button>
-      </div>
+      <Alert variant="destructive">
+        <icons.alert aria-hidden="true" />
+        <AlertTitle>This document could not be loaded</AlertTitle>
+        <AlertDescription>{query.error.message}</AlertDescription>
+        <AlertAction>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => void query.refetch()}
+            className="min-h-11"
+          >
+            Try again
+          </Button>
+        </AlertAction>
+      </Alert>
     )
   }
 
@@ -74,14 +100,14 @@ function DocumentDetail({ id }: { id: string }) {
 
   return (
     <section className="space-y-5">
-      <Card className="border border-border/70 bg-card/90 shadow-sm">
+      <Card>
         <CardHeader className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-4">
-          <span className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-            <FileIcon className="size-5" aria-hidden="true" />
+          <span className="mt-0.5 flex size-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+            <FileIcon className="size-6" aria-hidden="true" />
           </span>
-          <div className="min-w-0 space-y-2">
+          <div className="min-w-0 space-y-1">
             <CardTitle>
-              <h2 className="break-words text-xl font-semibold leading-snug">
+              <h2 className="text-xl leading-snug font-semibold break-words">
                 {document.title}
               </h2>
             </CardTitle>
@@ -90,36 +116,20 @@ function DocumentDetail({ id }: { id: string }) {
         </CardHeader>
         <CardContent className="space-y-5">
           <dl className="grid gap-3 sm:grid-cols-2">
-            <div className="min-w-0 space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4">
-              <dt className="text-sm text-muted-foreground">Type</dt>
-              <dd className="break-words font-medium">
-                {documentTypeNames[document.content_type]}
-              </dd>
-            </div>
-            <div className="min-w-0 space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4">
-              <dt className="text-sm text-muted-foreground">Uploaded</dt>
-              <dd className="break-words font-medium">
-                {documentDate(document)}
-              </dd>
-            </div>
-            <div className="min-w-0 space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4">
-              <dt className="text-sm text-muted-foreground">Status</dt>
-              <dd>
-                <Badge
-                  variant={
-                    document.status === "archived" ? "outline" : "default"
-                  }
-                >
-                  {document.status === "archived" ? "Archived" : "Active"}
-                </Badge>
-              </dd>
-            </div>
-            <div className="min-w-0 space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4">
-              <dt className="text-sm text-muted-foreground">Safety check</dt>
-              <dd className="break-words font-medium">
-                {documentScanMessages[document.scan_status]}
-              </dd>
-            </div>
+            <Detail label="Type">
+              {documentTypeNames[document.content_type]}
+            </Detail>
+            <Detail label="Uploaded">{documentDate(document)}</Detail>
+            <Detail label="Status">
+              <Badge
+                variant={document.status === "archived" ? "outline" : "default"}
+              >
+                {document.status === "archived" ? "Archived" : "Active"}
+              </Badge>
+            </Detail>
+            <Detail label="Safety check">
+              {documentScanMessages[document.scan_status]}
+            </Detail>
           </dl>
           <div className="flex flex-wrap gap-2">
             {document.scan_status === "clean" && (
@@ -127,6 +137,7 @@ function DocumentDetail({ id }: { id: string }) {
                 href={"/api/v1/documents/" + document.id + "/download"}
                 className={cn(buttonVariants(), "min-h-11")}
               >
+                <icons.download aria-hidden="true" />
                 Download document
               </a>
             )}
@@ -171,21 +182,16 @@ function DocumentDetail({ id }: { id: string }) {
             )}
             <Link
               href="/documents"
-              className={cn(
-                buttonVariants({ variant: "ghost" }),
-                "min-h-11"
-              )}
+              className={cn(buttonVariants({ variant: "ghost" }), "min-h-11")}
             >
               Back to documents
             </Link>
           </div>
           {archive.isSuccess && (
-            <p
-              role="status"
-              className="rounded-xl border border-border/70 bg-muted/30 p-4 text-sm"
-            >
-              Document archived.
-            </p>
+            <StatusBanner
+              tone="success"
+              title="Document archived."
+            />
           )}
         </CardContent>
       </Card>
