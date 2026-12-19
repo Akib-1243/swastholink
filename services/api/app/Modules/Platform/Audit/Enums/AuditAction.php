@@ -92,6 +92,10 @@ enum AuditAction: string
     case PatientPhotoRead = 'patient.photo.read';
     case PatientPhotoUpdate = 'patient.photo.update';
     case PatientPhotoRemove = 'patient.photo.remove';
+    case MediaAssetCreate = 'media_asset.create';
+    case MediaAssetPublish = 'media_asset.publish';
+    case MediaAssetArchive = 'media_asset.archive';
+    case MediaAssetAttach = 'media_asset.attach';
     case ConnectionRequest = 'connection.request';
     case ConnectionAccept = 'connection.accept';
     case ConnectionReject = 'connection.reject';
@@ -340,6 +344,7 @@ enum AuditAction: string
             self::AiFeedback, self::AiWorkflow => 'ai_workflow',
             self::AiReview => 'ai_governance_review',
             self::AiSettings => 'ai_setting',
+            self::MediaAssetCreate, self::MediaAssetPublish, self::MediaAssetArchive, self::MediaAssetAttach => 'media_asset',
             self::DocumentUpload, self::DocumentArchive, self::DocumentDownload, self::DocumentExtractionCreate, self::DocumentExtractionReview => 'document',
             self::RecordShareCreate, self::RecordShareRevoke, self::RecordShareOpen => 'record_share',
             self::FamilyMemberCreate, self::FamilyMemberRevoke => 'family_member',

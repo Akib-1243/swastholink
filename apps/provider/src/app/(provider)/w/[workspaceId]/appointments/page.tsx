@@ -33,8 +33,16 @@ export default async function AppointmentsPage({
             href: routes.workspaceScoped.appointments.requests(workspaceId),
           },
           {
+            label: "Completed",
+            href: routes.workspaceScoped.appointments.completed(workspaceId),
+          },
+          {
             label: "Availability",
             href: routes.workspaceScoped.appointments.availability(workspaceId),
+          },
+          {
+            label: "Service bookings",
+            href: routes.workspaceScoped.bookings.index(workspaceId),
           },
         ]}
       />

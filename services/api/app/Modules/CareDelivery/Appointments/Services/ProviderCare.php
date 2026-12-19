@@ -19,6 +19,13 @@ use Illuminate\Support\Str;
 /** Per-request provider scope. Never take the acting professional from a form. */
 final class ProviderCare
 {
+    /**
+     * The time an appointment really starts: its own slot time, or the schedule's
+     * for rows booked before slots existed. Used wherever a query filters or sorts,
+     * because those rows have no `appointments.starts_at`.
+     */
+    public const EFFECTIVE_STARTS_AT = 'coalesce(appointments.starts_at, schedules.starts_at)';
+
     public readonly string $workspace;
 
     public readonly ?string $professional;
@@ -45,8 +52,10 @@ final class ProviderCare
 
     public function appointments(): Builder
     {
+        // Qualified throughout: `appointments` now carries its own starts_at, so an
+        // unqualified reference would be ambiguous against the joined `schedules`.
         return $this->owned('appointments')->join('schedules', 'schedules.id', '=', 'appointments.schedule_id')
-            ->select('appointments.*', 'schedules.starts_at')
+            ->select('appointments.*', 'schedules.starts_at as schedule_starts_at')
             ->whereIn('appointments.patient_id', $this->patients->visibleTo($this->request->user(), $this->workspace)->select('patients.id'));
     }
 
@@ -106,12 +115,23 @@ final class ProviderCare
     {
         $this->log($row->id);
 
+        // An appointment booked against a slot carries its own time. One booked
+        // through the older schedule path still takes the time from the schedule.
+        $startsAt = $row->starts_at ?? $row->schedule_starts_at ?? null;
+
         return array_filter([
             'id' => $row->id, 'version' => $row->version, 'patientId' => $row->patient_id ?? null,
             'status' => $row->status ?? null,
-            'startsAt' => isset($row->starts_at) ? str_replace(' ', 'T', $row->starts_at).'Z' : null,
+            'startsAt' => $startsAt !== null ? str_replace(' ', 'T', $startsAt).'Z' : null,
             'available' => isset($row->available) ? (bool) $row->available : null,
             'booked' => isset($row->booked) ? (bool) $row->booked : null,
+            // Slot-booked appointments: what the provider needs to move them to another slot.
+            'slotId' => $row->slot_id ?? null,
+            'professionalId' => $row->professional_id ?? null,
+            'visitMode' => $row->visit_mode ?? null,
+            'visitType' => $row->visit_type ?? null,
+            'serialNumber' => $row->serial_number ?? null,
+            'reason' => $row->reason ?? null,
         ], fn ($v) => $v !== null);
     }
 }

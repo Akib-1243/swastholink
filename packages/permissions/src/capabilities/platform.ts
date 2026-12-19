@@ -11,6 +11,7 @@ export const platformCapabilities = [
   "verification.review",
   "verification.read.scoped",
   "audit.read.scoped",
+  "operations.read",
   "provider.enter",
   "audit.read.workspace",
   "workspace.read",

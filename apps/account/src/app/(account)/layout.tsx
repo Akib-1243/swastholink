@@ -1,6 +1,7 @@
 import type { ReactNode } from "react"
 import { AccountShell } from "@/components/layout/account-shell"
 import { requireAuth } from "@/lib/auth/require-auth"
+import { getReturnPath } from "@/lib/auth/return-path"
 import { routes } from "@/lib/routes"
 
 export const dynamic = "force-dynamic"
@@ -10,7 +11,9 @@ export default async function AccountLayout({
 }: {
   readonly children: ReactNode
 }) {
-  const session = await requireAuth(routes.account.overview)
+  const session = await requireAuth(
+    await getReturnPath(routes.account.overview)
+  )
   const primaryRole =
     session.identity.participations[0]?.type ?? "account_holder"
 

@@ -16,7 +16,7 @@ final class Document extends Model
     protected $keyType = 'string';
 
     protected $fillable = [
-        'id', 'patient_id', 'uploaded_by', 'title', 'storage_disk',
+        'id', 'patient_id', 'workspace_id', 'uploaded_by', 'title', 'storage_disk',
         'storage_key', 'content_type', 'size_bytes', 'sha256',
     ];
 

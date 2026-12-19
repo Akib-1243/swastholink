@@ -36,6 +36,19 @@ final class PublicProfessionalResource extends JsonResource
             'nextAvailableAt' => $professional->next_available_at === null
                 ? null
                 : Carbon::parse((string) $professional->next_available_at)->utc()->toIso8601ZuluString(),
+            // Everything below is optional: a professional who has not filled in a
+            // profile still appears in search, just without these.
+            'bio' => $professional->bio,
+            'qualificationsSummary' => $professional->qualifications_summary,
+            'practiceSinceYear' => $professional->practice_since_year,
+            // Empty unless the professional chose to publish it, so a visitor cannot
+            // infer gender from a blank field being absent.
+            'publicGender' => $professional->public_gender,
+            // Selected by the discovery query, so a list of professionals costs no
+            // extra query per row.
+            'photoUrl' => $professional->photo_version === null
+                ? null
+                : '/api/v1/media/'.$professional->photo_media_id.'?v='.$professional->photo_version,
         ];
     }
 }

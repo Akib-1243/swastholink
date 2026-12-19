@@ -17,12 +17,14 @@ final class WorkspaceDashboardController
         $user = $request->user();
         $records = $care->consents->readable($user, $care->workspace)->current()->select('patient_records.id');
         $care->log($care->workspace);
+        // Both joined tables have starts_at, so the effective time is spelled out.
+        $at = ProviderCare::EFFECTIVE_STARTS_AT;
 
         return response()->json([
             'patients' => $care->patients->visibleTo($user, $care->workspace)->count(),
-            'today' => $care->professional === null ? null : $care->appointments()->where('starts_at', '>=', $day)
-                ->where('starts_at', '<', $day->copy()->addDay())->where('appointments.status', '!=', 'cancelled')->count(),
-            'pending' => $care->professional === null ? null : $care->appointments()->where('appointments.status', 'pending')->where('starts_at', '>=', now())->count(),
+            'today' => $care->professional === null ? null : $care->appointments()->whereRaw("$at >= ?", [$day])
+                ->whereRaw("$at < ?", [$day->copy()->addDay()])->where('appointments.status', '!=', 'cancelled')->count(),
+            'pending' => $care->professional === null ? null : $care->appointments()->whereIn('appointments.status', ['pending', 'requested'])->whereRaw("$at >= ?", [now()])->count(),
             'completed' => Encounter::query()->whereIn('record_id', $records)->whereNotNull('ended_at')->count(),
         ]);
     }

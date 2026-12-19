@@ -1,7 +1,13 @@
 import type { ProfessionCode, PublicProfessional } from "@swastholink/contracts"
 import { Badge } from "@swastholink/ui/components/badge"
 import { ButtonLink } from "@swastholink/ui/components/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@swastholink/ui/components/card"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@swastholink/ui/components/card"
 import { CalendarClockIcon } from "lucide-react"
 import Link from "next/link"
 import { notFound } from "next/navigation"
@@ -17,8 +23,12 @@ import {
 } from "@/features/public-directory"
 import { professionalData } from "@/lib/seo/structured-data"
 import { getProfessional, getProfessionals } from "../api/get-professionals"
-import { formatFreeTime, groupFreeTimes } from "../utils/free-time"
-import { portalBookingUrl, ProfessionalCard } from "./professional-card"
+import {
+  bangladeshDay,
+  formatFreeTime,
+  groupFreeTimes,
+} from "../utils/free-time"
+import { portalBookingHref, ProfessionalCard } from "./professional-card"
 
 /**
  * A professional's public profile: who they are, their specialties, their
@@ -43,8 +53,14 @@ export async function ProfessionalDetails({
         const item = await getProfessional(code, slug)
         const first = item.specialties[0]
         const related = first
-          ? await getProfessionals({ specialty: first.slug, perPage: 4, sort: "name" })
-              .then((page) => page.data.filter((other) => other.id !== item.id).slice(0, 3))
+          ? await getProfessionals({
+              specialty: first.slug,
+              perPage: 4,
+              sort: "name",
+            })
+              .then((page) =>
+                page.data.filter((other) => other.id !== item.id).slice(0, 3)
+              )
               .catch(() => [] as PublicProfessional[])
           : []
         return { item, related, firstSpecialty: first }
@@ -60,10 +76,17 @@ export async function ProfessionalDetails({
         const nextFreeTime = item.availableTimes?.[0]
         return {
           title: item.name,
-          description: [professionLabel(item.professionCode), ...item.specialties.map(({ name }) => name)].join(" · "),
-          eyebrow: <Badge variant="outline">{professionLabel(item.professionCode)}</Badge>,
+          description: [
+            professionLabel(item.professionCode),
+            ...item.specialties.map(({ name }) => name),
+          ].join(" · "),
+          eyebrow: (
+            <Badge variant="outline">
+              {professionLabel(item.professionCode)}
+            </Badge>
+          ),
           actions: nextFreeTime ? (
-            <ButtonLink size="lg" href={portalBookingUrl}>
+            <ButtonLink size="lg" href={portalBookingHref(item.id)}>
               Book a visit
             </ButtonLink>
           ) : null,
@@ -81,7 +104,10 @@ export async function ProfessionalDetails({
                   <CardHeader>
                     <CardTitle>
                       <h2 className="flex items-center gap-2 text-base font-medium">
-                        <CalendarClockIcon aria-hidden="true" className="size-4 text-muted-foreground" />
+                        <CalendarClockIcon
+                          aria-hidden="true"
+                          className="size-4 text-muted-foreground"
+                        />
                         Free times
                       </h2>
                     </CardTitle>
@@ -95,16 +121,23 @@ export async function ProfessionalDetails({
                     <CardContent className="space-y-4">
                       {days.map((day) => (
                         <div key={day.label} className="space-y-2">
-                          <h3 className="text-sm font-medium text-foreground">{day.label}</h3>
+                          <h3 className="text-sm font-medium text-foreground">
+                            {day.label}
+                          </h3>
                           <ul className="flex flex-wrap gap-2">
                             {day.times.map((slot) => (
                               <li key={slot.iso}>
                                 <a
-                                  href={portalBookingUrl}
+                                  href={portalBookingHref(
+                                    item.id,
+                                    bangladeshDay(slot.iso)
+                                  )}
                                   className="inline-flex h-9 items-center rounded-md border border-border px-3 text-sm hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
                                 >
                                   <time dateTime={slot.iso}>{slot.time}</time>
-                                  <span className="sr-only">, book in the patient portal</span>
+                                  <span className="sr-only">
+                                    , book in the patient portal
+                                  </span>
                                 </a>
                               </li>
                             ))}
@@ -112,7 +145,8 @@ export async function ProfessionalDetails({
                         </div>
                       ))}
                       <p className="text-xs text-muted-foreground">
-                        Choosing a time opens the patient portal, where you sign in and confirm it.
+                        Choosing a time opens the patient portal, where you sign
+                        in and confirm it.
                       </p>
                     </CardContent>
                   ) : null}
@@ -125,7 +159,9 @@ export async function ProfessionalDetails({
                   </CardHeader>
                   <CardContent>
                     {item.specialties.length === 0 ? (
-                      <p className="text-sm text-muted-foreground">No specialties are listed yet.</p>
+                      <p className="text-sm text-muted-foreground">
+                        No specialties are listed yet.
+                      </p>
                     ) : (
                       <ul className="flex flex-wrap gap-2">
                         {item.specialties.map((specialty) => (
@@ -144,15 +180,23 @@ export async function ProfessionalDetails({
                 </Card>
               </div>
               {related.length > 0 && firstSpecialty ? (
-                <section aria-labelledby="related-professionals" className="space-y-4">
+                <section
+                  aria-labelledby="related-professionals"
+                  className="space-y-4"
+                >
                   <div className="flex flex-wrap items-end justify-between gap-3">
-                    <h2 id="related-professionals" className="text-xl font-medium text-foreground">
+                    <h2
+                      id="related-professionals"
+                      className="text-xl font-medium text-foreground"
+                    >
                       Others in {firstSpecialty.name}
                     </h2>
                     <ButtonLink
                       variant="outline"
                       size="sm"
-                      href={directoryHref(routes.discovery.professionals, { specialty: firstSpecialty.slug })}
+                      href={directoryHref(routes.discovery.professionals, {
+                        specialty: firstSpecialty.slug,
+                      })}
                     >
                       See all
                     </ButtonLink>
@@ -177,5 +221,9 @@ export async function ProfessionalDetails({
 /** Title and description for the page, from the same read. */
 export async function professionalMetadata(profession: string, slug: string) {
   if (!isProfession(profession)) return { title: "Not found" }
-  return itemMetadata(() => getProfessional(profession, slug), slugRoute.profession(profession, slug), "A healthcare professional listed publicly on SwasthoLink.")
+  return itemMetadata(
+    () => getProfessional(profession, slug),
+    slugRoute.profession(profession, slug),
+    "A healthcare professional listed publicly on SwasthoLink."
+  )
 }

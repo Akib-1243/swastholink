@@ -3,6 +3,7 @@ import { ButtonLink } from "@swastholink/ui/components/button"
 import { Container } from "@swastholink/ui/components/container"
 import { ThemeToggle } from "@swastholink/ui/components/theme-toggle"
 import type { ReactNode } from "react"
+import { SignOutButton } from "@/components/shared/sign-out-button"
 import { siteConfig } from "@/config/site"
 
 export function ProviderEntryShell({ children }: { children: ReactNode }) {
@@ -33,6 +34,7 @@ export function ProviderEntryShell({ children }: { children: ReactNode }) {
             >
               Public site
             </ButtonLink>
+            <SignOutButton iconOnly />
           </div>
         </Container>
       </header>

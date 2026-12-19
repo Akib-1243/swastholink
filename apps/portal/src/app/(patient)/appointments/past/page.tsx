@@ -1,14 +1,48 @@
 import { Container } from "@swastholink/ui/components/container"
 import { PageHeader } from "@swastholink/ui/components/page-header"
+import { Skeleton } from "@swastholink/ui/components/skeleton"
 import type { Metadata } from "next"
+import { Suspense } from "react"
+import { routes } from "@/config/routes"
+import { AppointmentList } from "@/features/appointments"
+import { requireAuth } from "@/lib/auth/require-auth"
 
-export const metadata: Metadata = { title: "Past" }
+export const metadata: Metadata = { title: "Past appointments" }
 
-export default function AppointmentsPastPage() {
+interface Props {
+  readonly searchParams: Promise<{ page?: string | string[] }>
+}
+
+function parsePage(raw: string | string[] | undefined): number {
+  const value = Array.isArray(raw) ? raw[0] : raw
+  if (!value || !/^[1-9]\d*$/.test(value)) {
+    return 1
+  }
+  const parsed = Number.parseInt(value, 10)
+  return Number.isSafeInteger(parsed) && parsed >= 1 ? parsed : 1
+}
+
+export default async function AppointmentsPastPage({ searchParams }: Props) {
+  await requireAuth(routes.appointments.past)
+  const page = parsePage((await searchParams).page)
+
   return (
     <Container size="xl" padding="none" className="space-y-6">
-      <PageHeader title="Past" description="Appointments — Past." />
-      {/* Future implementation (SL-PG-PORTAL-005): <AppointmentsPastContent /> */}
+      <PageHeader
+        title="Past appointments"
+        description="Visits that have taken place, been cancelled or been moved, latest first."
+      />
+      <Suspense
+        key={`past-${page}`}
+        fallback={
+          <div role="status" aria-label="Loading" className="space-y-3">
+            <Skeleton aria-hidden="true" className="h-28 w-full rounded-xl" />
+            <Skeleton aria-hidden="true" className="h-28 w-full rounded-xl" />
+          </div>
+        }
+      >
+        <AppointmentList page={page} past basePath={routes.appointments.past} />
+      </Suspense>
     </Container>
   )
 }

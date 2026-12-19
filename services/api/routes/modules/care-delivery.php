@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Modules\CareDelivery\Appointments\Controllers\AppointmentController;
+use App\Modules\CareDelivery\Appointments\Controllers\AppointmentOversightController;
 use App\Modules\CareDelivery\CareCoordination\Controllers\CareCoordinationCaseController;
 use App\Modules\CareDelivery\CareEnrollment\Controllers\CareEnrollmentController;
 use App\Modules\CareDelivery\CareEpisodes\Controllers\CareEpisodeController;
@@ -19,6 +20,8 @@ use App\Modules\CareDelivery\MedicationSupport\Controllers\MedicationSupportTask
 use App\Modules\CareDelivery\PatientEngagement\Controllers\PatientEngagementEventController;
 use App\Modules\CareDelivery\Rehabilitation\Controllers\RehabilitationSessionController;
 use App\Modules\CareDelivery\Scheduling\Controllers\ScheduleController;
+use App\Modules\CareDelivery\Scheduling\Controllers\SchedulePlanController;
+use App\Modules\CareDelivery\Scheduling\Controllers\SlotController;
 use App\Modules\CareDelivery\Telehealth\Controllers\TelehealthSessionController;
 use Illuminate\Support\Facades\Route;
 
@@ -27,12 +30,29 @@ Route::middleware(['auth:web', 'account.active', 'throttle:api', 'transactional'
     Route::get('/schedules/{id}', [ScheduleController::class, 'index']);
     Route::post('/schedules', [ScheduleController::class, 'store']);
     Route::patch('/schedules/{id}', [ScheduleController::class, 'update']);
+    // The weekly plan behind the generated slots.
+    Route::get('/schedule-plans', [SchedulePlanController::class, 'index']);
+    Route::post('/schedule-plans', [SchedulePlanController::class, 'store']);
+    Route::post('/schedule-plans/{id}/rules', [SchedulePlanController::class, 'storeRule']);
+    Route::post('/schedule-plans/{id}/exceptions', [SchedulePlanController::class, 'storeException']);
+    Route::post('/schedule-plans/{id}/generate', [SchedulePlanController::class, 'generate']);
     Route::get('/appointments', [AppointmentController::class, 'index']);
     Route::get('/appointments/{id}', [AppointmentController::class, 'index']);
     Route::post('/appointments', [AppointmentController::class, 'store']);
     Route::post('/appointments/{id}/confirm', [AppointmentController::class, 'transition'])->defaults('action', 'confirm');
     Route::post('/appointments/{id}/reschedule', [AppointmentController::class, 'transition'])->defaults('action', 'reschedule');
     Route::post('/appointments/{id}/cancel', [AppointmentController::class, 'transition'])->defaults('action', 'cancel');
+    Route::post('/appointments/{id}/decline', [AppointmentController::class, 'transition'])->defaults('action', 'decline');
+    Route::post('/appointments/{id}/check-in', [AppointmentController::class, 'transition'])->defaults('action', 'check-in');
+    Route::post('/appointments/{id}/complete', [AppointmentController::class, 'transition'])->defaults('action', 'complete');
+    Route::post('/appointments/{id}/no-show', [AppointmentController::class, 'transition'])->defaults('action', 'no-show');
+    // The patient's own side of booking: take a slot, and let go of an appointment.
+    Route::post('/slots/{id}/book', [SlotController::class, 'book']);
+    Route::get('/my/appointments', [SlotController::class, 'mine']);
+    Route::post('/my/appointments/{id}/cancel', [SlotController::class, 'cancel']);
+    Route::get('/my/appointments/{id}', [SlotController::class, 'show']);
+    Route::patch('/my/appointments/{id}', [SlotController::class, 'update']);
+    Route::post('/my/appointments/{id}/reschedule', [SlotController::class, 'reschedule']);
     Route::get('/consultations', [ConsultationController::class, 'index']);
     Route::get('/consultations/{id}', [ConsultationController::class, 'show']);
     Route::post('/consultations', [ConsultationController::class, 'store']);
@@ -118,4 +138,10 @@ Route::middleware(['auth:web', 'account.active', 'throttle:api', 'transactional'
         Route::post('/telehealth', [TelehealthSessionController::class, 'store']);
         Route::post('/telehealth/{id}/end', [TelehealthSessionController::class, 'end']);
     });
+});
+
+// Platform staff read appointments and bookings across workspaces. They never change them.
+Route::middleware(['auth:web', 'account.active', 'throttle:api', 'fresh', 'transactional'])->group(function (): void {
+    Route::get('/platform/appointments', [AppointmentOversightController::class, 'appointments']);
+    Route::get('/platform/bookings', [AppointmentOversightController::class, 'bookings']);
 });

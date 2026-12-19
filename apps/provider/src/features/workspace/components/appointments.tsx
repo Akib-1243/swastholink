@@ -35,6 +35,26 @@ type Visit = {
   startsAt: string
   version: number
   status: string
+  slotId?: string
+  professionalId?: string
+  serialNumber?: number
+  reason?: string
+}
+type OpenSlot = { id: string; startsAt: string; available: number }
+
+const statusLabels: Record<string, string> = {
+  pending: "Awaiting confirmation",
+  requested: "Requested by patient",
+  confirmed: "Confirmed",
+  checked_in: "Checked in",
+  completed: "Completed",
+  cancelled: "Cancelled",
+  no_show: "No-show",
+  declined: "Declined",
+}
+
+function dhakaDay(value: string | number) {
+  return new Date(value).toLocaleDateString("en-CA", { timeZone: "Asia/Dhaka" })
 }
 export function Availability() {
   const { workspaceId } = useScope()
@@ -154,12 +174,66 @@ function Slots({ day }: { day?: string }) {
     </Read>
   )
 }
+/** Another open time of the same professional, for an appointment booked on a slot. */
+function SlotChoices({
+  professionalId,
+  startsAt,
+}: {
+  professionalId: string
+  startsAt: string
+}) {
+  const [day, setDay] = useState(() => dhakaDay(startsAt))
+  return (
+    <div>
+      <label>
+        Day
+        <Input
+          className={input}
+          type="date"
+          value={day}
+          onChange={(event) => setDay(event.target.value)}
+        />
+      </label>
+      <Read<Page<OpenSlot>>
+        path="discovery/slots"
+        query={{ professionalId, date: day, perPage: 50 }}
+      >
+        {({ data }) => {
+          const open = data.filter(
+            (slot) => slot.available > 0 && slot.startsAt !== startsAt
+          )
+          return open.length === 0 ? (
+            <p>No other open times on this day.</p>
+          ) : (
+            <label>
+              New time
+              <NativeSelect
+                name="slotId"
+                className={input}
+                required
+                defaultValue=""
+              >
+                <option value="">Select…</option>
+                {open.map((slot) => (
+                  <option key={slot.id} value={slot.id}>
+                    {moment(slot.startsAt)}
+                  </option>
+                ))}
+              </NativeSelect>
+            </label>
+          )
+        }}
+      </Read>
+    </div>
+  )
+}
+
 export function Appointments({
   view,
   date,
 }: {
   date?: string
-  view: "calendar" | "requests" | "upcoming" | "detail"
+  view: "calendar" | "requests" | "upcoming" | "completed" | "detail"
 }) {
   const { workspaceId, base } = useScope()
   const { appointmentId } = useParams<{ appointmentId?: string }>()
@@ -171,6 +245,7 @@ export function Appointments({
     calendar: "Visits",
     requests: "Appointment requests",
     upcoming: "Upcoming appointments",
+    completed: "Completed appointments",
     detail: "Appointment details",
   }[view]
   return (
@@ -184,10 +259,16 @@ export function Appointments({
             onChange={(event) => setStatus(event.target.value)}
           >
             <option value="">All visits</option>
-            <option value="pending">Pending</option>
+            <option value="pending,requested">Awaiting confirmation</option>
             <option value="confirmed">Confirmed</option>
+            <option value="checked_in">Checked in</option>
             {view === "calendar" && (
-              <option value="cancelled">Cancelled</option>
+              <>
+                <option value="completed">Completed</option>
+                <option value="no_show">No-show</option>
+                <option value="cancelled">Cancelled</option>
+                <option value="declined">Declined</option>
+              </>
             )}
           </NativeSelect>
         </label>
@@ -203,7 +284,13 @@ export function Appointments({
         query={{
           workspaceId,
           day: day || undefined,
-          status: view === "requests" ? "pending" : status || undefined,
+          // Slot bookings that need approval arrive as `requested`; clinic-made ones as `pending`.
+          status:
+            view === "requests"
+              ? "pending,requested"
+              : view === "completed"
+                ? "completed,no_show"
+                : status || undefined,
           upcoming: view === "upcoming" || view === "requests" ? 1 : undefined,
         }}
         tools={
@@ -227,46 +314,93 @@ export function Appointments({
         {(a, refresh) => {
           const path = "appointments/" + a.id
           const body = { workspaceId, version: a.version }
+          const starts = Date.parse(a.startsAt)
+          const ahead = starts > openedAt
+          const request = a.status === "pending" || a.status === "requested"
+          const today = dhakaDay(starts) === dhakaDay(openedAt)
           return (
             <>
               <Link className={link} href={base + "/" + path}>
-                {moment(a.startsAt)} · {a.status}
+                {moment(a.startsAt)} · {statusLabels[a.status] ?? a.status}
+                {a.serialNumber ? ` · Serial ${a.serialNumber}` : ""}
               </Link>
               <p>
                 <PatientLink id={a.patientId} />
               </p>
-              {a.status !== "cancelled" &&
-                Date.parse(a.startsAt) > openedAt && (
+              {appointmentId && a.reason ? <p>Reason: {a.reason}</p> : null}
+              <div className="flex flex-wrap gap-3">
+                {request && ahead && (
                   <>
-                    <div className="flex flex-wrap gap-3">
-                      {a.status === "pending" && (
-                        <Save
-                          label="Confirm appointment"
-                          path={path + "/confirm"}
-                          body={body}
-                          refresh={refresh}
-                        />
-                      )}
-                      <Save
-                        label="Cancel appointment"
-                        path={path + "/cancel"}
-                        body={body}
-                        refresh={refresh}
-                        confirm="Cancel this appointment?"
-                      />
-                    </div>
-                    <Expand label="Change time">
-                      <Save
-                        label="Reschedule"
-                        path={path + "/reschedule"}
-                        body={body}
-                        refresh={refresh}
-                      >
-                        <Slots />
-                      </Save>
-                    </Expand>
+                    <Save
+                      label="Confirm appointment"
+                      path={path + "/confirm"}
+                      body={body}
+                      refresh={refresh}
+                    />
+                    <Save
+                      label="Decline request"
+                      path={path + "/decline"}
+                      body={body}
+                      refresh={refresh}
+                      confirm="Decline this request? The patient is told and the time is freed."
+                    />
                   </>
                 )}
+                {a.status === "confirmed" && today && (
+                  <Save
+                    label="Check in"
+                    path={path + "/check-in"}
+                    body={body}
+                    refresh={refresh}
+                  />
+                )}
+                {(a.status === "confirmed" || a.status === "checked_in") &&
+                  !ahead && (
+                    <Save
+                      label="Mark completed"
+                      path={path + "/complete"}
+                      body={body}
+                      refresh={refresh}
+                    />
+                  )}
+                {a.status === "confirmed" && !ahead && (
+                  <Save
+                    label="Mark no-show"
+                    path={path + "/no-show"}
+                    body={body}
+                    refresh={refresh}
+                    confirm="Mark this patient as not having come?"
+                  />
+                )}
+                {(request || a.status === "confirmed") && ahead && (
+                  <Save
+                    label="Cancel appointment"
+                    path={path + "/cancel"}
+                    body={body}
+                    refresh={refresh}
+                    confirm="Cancel this appointment? The patient is told."
+                  />
+                )}
+              </div>
+              {(request || a.status === "confirmed") && ahead && (
+                <Expand label="Change time">
+                  <Save
+                    label="Reschedule"
+                    path={path + "/reschedule"}
+                    body={body}
+                    refresh={refresh}
+                  >
+                    {a.slotId && a.professionalId ? (
+                      <SlotChoices
+                        professionalId={a.professionalId}
+                        startsAt={a.startsAt}
+                      />
+                    ) : (
+                      <Slots />
+                    )}
+                  </Save>
+                </Expand>
+              )}
             </>
           )
         }}

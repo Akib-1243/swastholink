@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\CareDelivery\Scheduling\Controllers\SlotController;
 use App\Modules\HealthcareAccess\Discovery\Controllers\DiscoveryController;
 use App\Modules\HealthcareAccess\Discovery\Controllers\ServiceDiscoveryController;
 use Illuminate\Support\Facades\Route;
@@ -19,4 +20,8 @@ Route::middleware('throttle:discovery')->prefix('discovery')->group(function ():
     Route::get('/tests/{slug}', [ServiceDiscoveryController::class, 'test']);
     Route::get('/packages', [ServiceDiscoveryController::class, 'packages']);
     Route::get('/packages/{slug}', [ServiceDiscoveryController::class, 'package']);
+    // A visitor picks a time before signing in, so the open times of one professional are public.
+    // The path is `/slots` rather than `/professionals/{id}/slots` because that shape is
+    // already taken by `/professionals/{profession}/{slug}`, which would match it first.
+    Route::get('/slots', [SlotController::class, 'index']);
 });

@@ -7,6 +7,18 @@ import { initialsOf } from "../utils/free-time"
 /** Booking happens in the patient portal after sign-in. */
 export const portalBookingUrl = `${siteConfig.portalUrl}/appointments/book`
 
+/** The portal booking page for one professional, opened on the day of a chosen time when given. */
+export function portalBookingHref(
+  professionalId: string,
+  day?: string
+): string {
+  const query = new URLSearchParams({ professionalId })
+  if (day) {
+    query.set("day", day)
+  }
+  return `${portalBookingUrl}?${query.toString()}`
+}
+
 export function ProfessionalCard({
   professional,
   view = "grid",
@@ -16,7 +28,10 @@ export function ProfessionalCard({
 }) {
   return (
     <DirectoryCard
-      href={slugRoute.profession(professional.professionCode, professional.slug)}
+      href={slugRoute.profession(
+        professional.professionCode,
+        professional.slug
+      )}
       title={professional.name}
       icon="stethoscope"
       initials={initialsOf(professional.name) || undefined}

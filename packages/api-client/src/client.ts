@@ -49,6 +49,9 @@ import { createClinicalCarePlansEndpoints } from "./endpoints/clinical/care-plan
 import { createClinicalReferralsEndpoints } from "./endpoints/clinical/referrals"
 import { createCareAppointmentsEndpoints } from "./endpoints/care-delivery/appointments"
 import { createCareSchedulingEndpoints } from "./endpoints/care-delivery/scheduling"
+import { createCareSlotsEndpoints } from "./endpoints/care-delivery/slots"
+import { createCareOversightEndpoints } from "./endpoints/care-delivery/oversight"
+import { createMediaEndpoints } from "./endpoints/content-management/media"
 import { createCareConsultationsEndpoints } from "./endpoints/care-delivery/consultations"
 import { createCareCoordinationEndpoints } from "./endpoints/care-delivery/care-coordination"
 import { createCareProgramsEndpoints } from "./endpoints/care-delivery/care-programs"
@@ -253,9 +256,12 @@ export function createClient(config: ApiClientConfig) {
       referrals: createClinicalReferralsEndpoints(transport),
       decisionSupport: createClinicalDecisionSupportEndpoints(transport),
     },
+    media: createMediaEndpoints(transport),
     careDelivery: {
       appointments: createCareAppointmentsEndpoints(transport),
       scheduling: createCareSchedulingEndpoints(transport),
+      slots: createCareSlotsEndpoints(transport),
+      oversight: createCareOversightEndpoints(transport),
       consultations: createCareConsultationsEndpoints(transport),
       telehealth: createCareTelehealthEndpoints(transport),
       medicationSupport: createCareMedicationSupportEndpoints(transport),
@@ -323,7 +329,8 @@ export function createClient(config: ApiClientConfig) {
       clinicalSummary: createIntelligenceClinicalSummaryEndpoints(transport),
       conversations: createIntelligenceConversationsEndpoints(transport),
       assistedTasks: createIntelligenceAssistedTasksEndpoints(transport),
-      assistedWorkflows: createIntelligenceAssistedWorkflowsEndpoints(transport),
+      assistedWorkflows:
+        createIntelligenceAssistedWorkflowsEndpoints(transport),
       knowledgeAccess: createIntelligenceKnowledgeAccessEndpoints(transport),
     },
     privacy: {
@@ -352,7 +359,8 @@ export function createClient(config: ApiClientConfig) {
       policies: createGovernancePoliciesEndpoints(transport),
       qualityManagement: createGovernanceQualityManagementEndpoints(transport),
       riskManagement: createGovernanceRiskManagementEndpoints(transport),
-      incidentManagement: createGovernanceIncidentManagementEndpoints(transport),
+      incidentManagement:
+        createGovernanceIncidentManagementEndpoints(transport),
       complaints: createGovernanceComplaintsEndpoints(transport),
       disputes: createGovernanceDisputesEndpoints(transport),
     },

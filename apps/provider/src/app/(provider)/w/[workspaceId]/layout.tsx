@@ -3,6 +3,7 @@ import { notFound } from "next/navigation"
 import type { ReactNode } from "react"
 import { ProviderWorkspaceShell } from "@/components/layout/provider-workspace-shell"
 import { requireAuth } from "@/lib/auth/require-auth"
+import { getReturnPath } from "@/lib/auth/return-path"
 
 export const dynamic = "force-dynamic"
 
@@ -22,7 +23,7 @@ export default async function Layout({
     notFound()
   }
 
-  const session = await requireAuth(`/w/${workspaceId}`)
+  const session = await requireAuth(await getReturnPath(`/w/${workspaceId}`))
 
   if (
     !canAccessWorkspace(session, workspaceId) ||

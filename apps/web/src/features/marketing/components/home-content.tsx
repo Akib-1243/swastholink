@@ -1,4 +1,4 @@
-import { accountRegisterUrl } from "@/components/marketing/account-cta"
+import { accountRegisterUrl, portalDashboardUrl } from "@/components/marketing/account-links"
 import { JsonLd } from "@/components/seo/json-ld"
 import { routes } from "@/config/routes"
 import { FeaturedOrganizationList } from "@/features/organizations"
@@ -7,9 +7,9 @@ import { FeaturedSpecialtyList } from "@/features/specialties"
 import { websiteData } from "@/lib/seo/structured-data"
 import { homeFaqEntries } from "../utils/faq-entries"
 import { audienceGateways, directoryCategories, interoperability, patientCapabilities, trustPrinciples } from "../utils/home-copy"
+import { AccountCtaBand } from "./account-cta-band"
 import { AudienceCards } from "./audience-cards"
 import { CategoryGrid } from "./category-grid"
-import { CtaBand } from "./cta-band"
 import { FaqAccordion } from "./faq-accordion"
 import { FeatureGrid } from "./feature-grid"
 import { HomeHero } from "./home-hero"
@@ -53,11 +53,19 @@ export function HomeContent() {
           </a>
         </div>
       </MarketingSection>
-      <CtaBand
-        title="Ready when you are"
-        description="Create a free account to book care and keep your records in one place."
-        primary={{ label: "Create an account", href: accountRegisterUrl }}
-        secondary={{ label: "Find care", href: routes.discovery.search }}
+      <AccountCtaBand
+        visitor={{
+          title: "Ready when you are",
+          description: "Create a free account to book care and keep your records in one place.",
+          primary: { label: "Create an account", href: accountRegisterUrl },
+          secondary: { label: "Find care", href: routes.discovery.search },
+        }}
+        signedIn={{
+          title: "Welcome back",
+          description: "Your records, bookings and consent are in your patient portal.",
+          primary: { label: "Open my portal", href: portalDashboardUrl },
+          secondary: { label: "Find care", href: routes.discovery.search },
+        }}
       />
     </>
   )

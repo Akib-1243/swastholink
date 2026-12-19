@@ -1,8 +1,20 @@
 import "server-only"
-import { notFound } from "next/navigation"
+import { buildLoginRedirectUrl } from "@swastholink/auth"
+import type { AuthSession } from "@swastholink/contracts"
+import { redirect } from "next/navigation"
+import { siteConfig } from "@/config/site"
 import { getSession } from "./session"
-export async function requireAuth() {
+
+export async function requireAuth(returnPath = "/"): Promise<AuthSession> {
   const session = await getSession()
-  if (!session) notFound()
+  if (!session) {
+    redirect(
+      buildLoginRedirectUrl({
+        accountOrigin: siteConfig.accountUrl,
+        allowedReturnOrigins: [siteConfig.webUrl],
+        returnTo: `${siteConfig.webUrl}${returnPath}`,
+      })
+    )
+  }
   return session
 }

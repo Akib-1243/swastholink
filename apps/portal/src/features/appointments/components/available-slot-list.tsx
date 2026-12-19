@@ -15,18 +15,42 @@ import { icons } from "@swastholink/ui/icons"
 import { cn } from "@swastholink/ui/lib/utils"
 import Link from "next/link"
 import { routes } from "@/config/routes"
+import { siteConfig } from "@/config/site"
 import { getAvailableSlots } from "../api/get-available-slots"
 import { formatAppointmentTime } from "../utils/appointment-display"
 import { BookAppointmentButton } from "./book-appointment-button"
 
 export async function AvailableSlotList({
   patientId,
+  professionalId,
   day,
 }: {
   readonly patientId: string | null
+  readonly professionalId: string | null
   readonly day?: string
 }) {
-  const outcome = await getAvailableSlots({ day })
+  if (professionalId === null) {
+    return (
+      <EmptyState
+        icon="calendar"
+        title="Choose a doctor first"
+        description="Find a doctor in the public directory and press Book a visit. Their free times will show here."
+        action={
+          <a
+            className={cn(
+              buttonVariants({ size: "sm" }),
+              "min-h-11 sm:min-h-8"
+            )}
+            href={`${siteConfig.webUrl}/professionals`}
+          >
+            Find a doctor
+          </a>
+        }
+      />
+    )
+  }
+
+  const outcome = await getAvailableSlots({ professionalId, day })
 
   if (outcome.status === "error") {
     return (
@@ -56,7 +80,7 @@ export async function AvailableSlotList({
       <EmptyState
         icon="calendar"
         title="No times available"
-        description="There are no free appointment times yet. Please check again later."
+        description="This doctor has no free times on this day. Try another day from their profile."
       />
     )
   }
@@ -73,12 +97,12 @@ export async function AvailableSlotList({
                 </h2>
               </CardTitle>
               <CardDescription>
-                {slot.booked
+                {slot.available === 0
                   ? "This time is already taken."
                   : "Free to book."}
               </CardDescription>
-              {patientId !== null && !slot.booked ? (
-                <BookAppointmentButton patientId={patientId} slot={slot} />
+              {patientId !== null && slot.available > 0 ? (
+                <BookAppointmentButton slot={slot} />
               ) : null}
             </CardHeader>
           </Card>

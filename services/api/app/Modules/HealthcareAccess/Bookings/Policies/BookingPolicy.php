@@ -62,11 +62,17 @@ final class BookingPolicy
      */
     private function serves(User $actor, Booking $booking): bool
     {
-        if (in_array($booking->workspace_id, $this->providers->workspaceIds($actor), true)) {
+        return $this->servesWorkspace($actor, $booking->workspace_id);
+    }
+
+    /** The actor works in this workspace, so may list and read the bookings it serves. */
+    public function servesWorkspace(User $actor, string $workspaceId): bool
+    {
+        if (in_array($workspaceId, $this->providers->workspaceIds($actor), true)) {
             return true;
         }
 
-        return $this->capabilities->hasWorkspaceCapability($actor, $booking->workspace_id, 'workspace.manage');
+        return $this->capabilities->hasWorkspaceCapability($actor, $workspaceId, 'workspace.manage');
     }
 
     /** The signed-in patient's own profile, if they have one. */

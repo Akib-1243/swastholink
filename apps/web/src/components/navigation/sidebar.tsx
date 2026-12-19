@@ -1,9 +1,5 @@
 "use client"
 
-import {
-  ACCOUNT_LOGIN_PATH,
-  ACCOUNT_REGISTER_PATH,
-} from "@swastholink/api-client"
 import { BrandLockup } from "@swastholink/ui/components/brand"
 import { Button, ButtonLink } from "@swastholink/ui/components/button"
 import {
@@ -19,7 +15,13 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useState } from "react"
 import { icons } from "@swastholink/ui/icons"
+import {
+  accountLoginUrl,
+  accountOverviewUrl,
+  accountRegisterUrl,
+} from "@/components/marketing/account-links"
 import { navigation } from "@/config/navigation"
+import { useCurrentAccount, useSignOut } from "@/hooks/use-current-account"
 import { routes } from "@/lib/routes"
 import { siteConfig } from "@/config/site"
 
@@ -28,6 +30,8 @@ export function PublicSidebar() {
   const pathname = usePathname()
   const activeItem = findActiveHrefNavigationItem(pathname, navigation.public)
   const MenuIcon = icons.menu
+  const { data: account } = useCurrentAccount()
+  const signOut = useSignOut()
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -98,23 +102,51 @@ export function PublicSidebar() {
           })}
         </nav>
         <div className="mt-4 grid gap-2 border-t px-4 pt-4">
-          <ButtonLink
-            variant="outline"
-            size="sm"
-            href={`${siteConfig.accountUrl}${ACCOUNT_LOGIN_PATH}`}
-            rel="noopener noreferrer"
-            onClick={() => setOpen(false)}
-          >
-            Log in
-          </ButtonLink>
-          <ButtonLink
-            size="sm"
-            href={`${siteConfig.accountUrl}${ACCOUNT_REGISTER_PATH}`}
-            rel="noopener noreferrer"
-            onClick={() => setOpen(false)}
-          >
-            Get started
-          </ButtonLink>
+          {account ? (
+            <>
+              <ButtonLink
+                variant="outline"
+                size="sm"
+                href={accountOverviewUrl}
+                onClick={() => setOpen(false)}
+              >
+                My account
+              </ButtonLink>
+              <Button
+                variant="ghost"
+                size="sm"
+                disabled={signOut.isPending}
+                onClick={() => signOut.mutate()}
+              >
+                {signOut.isPending ? "Signing out..." : "Sign out"}
+              </Button>
+              {signOut.isError ? (
+                <p role="alert" className="text-xs text-destructive">
+                  Sign-out failed. Retry.
+                </p>
+              ) : null}
+            </>
+          ) : (
+            <>
+              <ButtonLink
+                variant="outline"
+                size="sm"
+                href={accountLoginUrl}
+                rel="noopener noreferrer"
+                onClick={() => setOpen(false)}
+              >
+                Log in
+              </ButtonLink>
+              <ButtonLink
+                size="sm"
+                href={accountRegisterUrl}
+                rel="noopener noreferrer"
+                onClick={() => setOpen(false)}
+              >
+                Get started
+              </ButtonLink>
+            </>
+          )}
         </div>
         <div className="mt-auto flex items-center justify-between border-t px-5 py-4">
           <span className="text-sm text-muted-foreground">Appearance</span>

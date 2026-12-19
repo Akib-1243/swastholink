@@ -15,7 +15,8 @@ function path(id: string): string {
 }
 
 /**
- * A patient's own bookings.
+ * Bookings. Without `workspaceId` the signed-in patient's own; with it, the
+ * bookings that workspace serves, for someone who works there.
  *
  * The provider confirms, completes and records a no-show; the patient cancels.
  * Every change names the version the caller read, so two people acting at once
@@ -26,12 +27,14 @@ export function createHealthcareBookingsEndpoints(transport: Transport) {
     id: string,
     step: "confirm" | "complete" | "cancel" | "no-show",
     version: number
-  ) =>
-    transport.post<Booking>(`${path(id)}/${step}`, { body: { version } })
+  ) => transport.post<Booking>(`${path(id)}/${step}`, { body: { version } })
 
   return {
     list<TResult = OffsetPage<Booking>>(
-      params?: PagePaginationParams & { status?: BookingStatus },
+      params?: PagePaginationParams & {
+        status?: BookingStatus
+        workspaceId?: string
+      },
       options?: { readonly validate?: ResponseValidator<TResult> }
     ): Promise<TResult> {
       return transport.get<TResult>(BASE_PATH, {
@@ -42,9 +45,15 @@ export function createHealthcareBookingsEndpoints(transport: Transport) {
 
     getById<TResult = Booking>(
       id: string,
-      options?: { readonly validate?: ResponseValidator<TResult> }
+      options?: {
+        readonly validate?: ResponseValidator<TResult>
+        readonly workspaceId?: string
+      }
     ): Promise<TResult> {
       return transport.get<TResult>(path(id), {
+        ...(options?.workspaceId
+          ? { query: { workspaceId: assertIdentifier(options.workspaceId) } }
+          : {}),
         ...(options?.validate ? { validate: options.validate } : {}),
       })
     },

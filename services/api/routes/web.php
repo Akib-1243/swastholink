@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\ContentManagement\Media\Controllers\MediaAssetController;
 use App\Modules\SharedServices\DocumentManagement\Controllers\DocumentController;
 use App\Modules\SharedServices\DocumentManagement\Controllers\DocumentDownloadController;
 use App\Modules\SharedServices\DocumentManagement\Controllers\DocumentUploadController;
@@ -19,6 +20,15 @@ Route::prefix('api/v1')->group(function (): void {
         Route::get('/{id}', [DocumentController::class, 'show']);
         Route::get('/{id}/download', DocumentDownloadController::class);
         Route::post('/{id}/archive', [DocumentController::class, 'archive']);
+    });
+    // Turning an uploaded, scanned picture into a publishable media asset.
+    Route::middleware(['auth:web', 'account.active', 'throttle:api'])->prefix('media-assets')->whereUuid('id')->group(function (): void {
+        Route::get('/', [MediaAssetController::class, 'index']);
+        Route::post('/uploads', [MediaAssetController::class, 'upload']);
+        Route::post('/', [MediaAssetController::class, 'store']);
+        Route::post('/{id}/publish', [MediaAssetController::class, 'publish']);
+        Route::post('/{id}/archive', [MediaAssetController::class, 'archive']);
+        Route::post('/{id}/attach', [MediaAssetController::class, 'attach']);
     });
     require __DIR__.'/modules/analytics.php';
     require __DIR__.'/modules/medication-management.php';

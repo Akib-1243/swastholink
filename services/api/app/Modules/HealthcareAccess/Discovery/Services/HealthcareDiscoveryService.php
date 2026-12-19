@@ -64,9 +64,15 @@ final class HealthcareDiscoveryService
      */
     public function professionals(): EloquentBuilder
     {
+        // The earliest bookable time is the sooner of an open one-off time and an open slot.
+        $oneOff = $this->freeTimes()->whereColumn('schedules.professional_id', 'professionals.id')->selectRaw('min(schedules.starts_at)');
+        $slot = $this->openSlots()->whereColumn('schedule_slots.professional_id', 'professionals.id')->selectRaw('min(schedule_slots.starts_at)');
+
         return $this->professionals->published()->with('specialties')
             ->select('professionals.*')
-            ->addSelect(['next_available_at' => $this->freeTimes()->whereColumn('schedules.professional_id', 'professionals.id')->selectRaw('min(schedules.starts_at)')]);
+            ->selectRaw($this->earliestOf($oneOff, $slot).' as next_available_at', $this->earliestBindings($oneOff, $slot))
+            // Only a published asset has a public URL, so the version is null otherwise.
+            ->addSelect(['photo_version' => $this->publishedVersion('professionals.photo_media_id')]);
     }
 
     /**
@@ -77,10 +83,55 @@ final class HealthcareDiscoveryService
     {
         return DB::table('schedules')
             ->where('schedules.available', true)
+            ->where('schedules.is_plan', false)
             ->where('schedules.starts_at', '>', now())
             ->whereNotExists(fn (Builder $taken) => $taken->selectRaw('1')->from('appointments')
                 ->whereColumn('appointments.schedule_id', 'schedules.id')
                 ->where('appointments.status', '!=', 'cancelled'));
+    }
+
+    /**
+     * Future generated slots a patient could still book: an active plan, an open slot, and room left.
+     */
+    public function openSlots(): Builder
+    {
+        return DB::table('schedule_slots')
+            ->join('schedules as slot_plans', 'slot_plans.id', '=', 'schedule_slots.schedule_id')
+            ->where('slot_plans.plan_status', 'active')
+            ->where('schedule_slots.status', 'open')
+            ->whereColumn('schedule_slots.booked_count', '<', 'schedule_slots.capacity')
+            ->where('schedule_slots.starts_at', '>', now());
+    }
+
+    /** The version of the published media asset a column points at, or null. */
+    private function publishedVersion(string $column): Builder
+    {
+        return DB::table('media_assets')->whereColumn('media_assets.id', $column)
+            ->where('media_assets.publication_status', 'published')
+            ->selectRaw('media_assets.version')->limit(1);
+    }
+
+    /**
+     * The sooner of two nullable scalar subqueries, written so SQLite and Postgres agree.
+     * Pass earliestBindings() with it: the first subquery appears three times, the second twice.
+     */
+    private function earliestOf(Builder $first, Builder $second): string
+    {
+        [$a, $b] = ['('.$first->toSql().')', '('.$second->toSql().')'];
+
+        return "case when $a is null or $b < $a then $b else $a end";
+    }
+
+    /**
+     * The bindings for earliestOf(), in the order its expression uses them.
+     *
+     * @return list<mixed>
+     */
+    private function earliestBindings(Builder $first, Builder $second): array
+    {
+        [$a, $b] = [$first->getBindings(), $second->getBindings()];
+
+        return [...$a, ...$b, ...$a, ...$b, ...$a];
     }
 
     /**
@@ -93,9 +144,13 @@ final class HealthcareDiscoveryService
     {
         $until = $window === 'today' ? now('Asia/Dhaka')->endOfDay()->utc() : now()->addDays(7);
 
-        return $query->whereExists($this->freeTimes()->selectRaw('1')
-            ->whereColumn('schedules.professional_id', 'professionals.id')
-            ->where('schedules.starts_at', '<=', $until));
+        return $query->where(fn (EloquentBuilder $free) => $free
+            ->whereExists($this->freeTimes()->selectRaw('1')
+                ->whereColumn('schedules.professional_id', 'professionals.id')
+                ->where('schedules.starts_at', '<=', $until))
+            ->orWhereExists($this->openSlots()->selectRaw('1')
+                ->whereColumn('schedule_slots.professional_id', 'professionals.id')
+                ->where('schedule_slots.starts_at', '<=', $until)));
     }
 
     /**
@@ -105,15 +160,15 @@ final class HealthcareDiscoveryService
      */
     public function upcomingFreeTimes(string $professionalId, int $limit = 12): array
     {
-        return $this->freeTimes()
-            ->where('schedules.professional_id', $professionalId)
-            ->where('schedules.starts_at', '<', now()->addDays(14))
-            ->orderBy('schedules.starts_at')
-            ->limit($limit)
-            ->pluck('schedules.starts_at')
+        $until = now()->addDays(14);
+        $oneOff = $this->freeTimes()->where('schedules.professional_id', $professionalId)
+            ->where('schedules.starts_at', '<', $until)->orderBy('schedules.starts_at')->limit($limit)->pluck('schedules.starts_at');
+        $slots = $this->openSlots()->where('schedule_slots.professional_id', $professionalId)
+            ->where('schedule_slots.starts_at', '<', $until)->orderBy('schedule_slots.starts_at')->limit($limit)->pluck('schedule_slots.starts_at');
+
+        return $oneOff->merge($slots)
             ->map(fn (mixed $startsAt): string => Carbon::parse((string) $startsAt)->utc()->toIso8601ZuluString())
-            ->values()
-            ->all();
+            ->unique()->sort()->take($limit)->values()->all();
     }
 
     /**
@@ -123,6 +178,9 @@ final class HealthcareDiscoveryService
     {
         return $this->organizations->published()->select('healthcare_organizations.*')
             ->join('organizations', 'organizations.id', '=', 'healthcare_organizations.organization_id')
+            // Only a published picture has a public URL, so the version is null otherwise.
+            ->addSelect(['logo_version' => $this->publishedVersion('healthcare_organizations.logo_media_id')])
+            ->addSelect(['cover_version' => $this->publishedVersion('healthcare_organizations.cover_media_id')])
             ->with(['organization', 'facilities' => fn ($q) => $q->where('status', 'active')->orderBy('name')]);
     }
 

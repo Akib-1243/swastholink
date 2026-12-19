@@ -9,21 +9,16 @@ export type ScheduleListResult =
   | { readonly status: "ok"; readonly result: OffsetPage<ScheduleSlot> }
   | { readonly status: "error" }
 
-/** The available slots a patient may book, nearest first. */
+/** One professional's open times on one day (Bangladesh time), nearest first. */
 export async function getAvailableSlots(params: {
+  professionalId: string
   day?: string
-  workspaceId?: string
 }): Promise<ScheduleListResult> {
   try {
     const client = await createServerApiClient()
-    const result = await client.careDelivery.scheduling.list<
+    const result = await client.careDelivery.slots.listForProfessional<
       OffsetPage<ScheduleSlot>
-    >({
-      available: true,
-      day: params.day,
-      workspaceId: params.workspaceId,
-      perPage: 50,
-    })
+    >(params.professionalId, { date: params.day, perPage: 50 })
     return { status: "ok", result }
   } catch {
     return { status: "error" }
