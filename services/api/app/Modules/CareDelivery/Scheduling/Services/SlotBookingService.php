@@ -6,6 +6,8 @@ namespace App\Modules\CareDelivery\Scheduling\Services;
 
 use App\Modules\CareDelivery\Scheduling\Enums\BookingMode;
 use App\Modules\CareDelivery\Scheduling\Enums\SlotStatus;
+use App\Modules\HealthcareNetwork\PatientConnections\Enums\ConnectionStatus;
+use App\Modules\HealthcareNetwork\PatientConnections\Models\Connection;
 use App\Modules\HealthcareNetwork\Patients\Models\Patient;
 use App\Modules\HealthcareNetwork\Professionals\Queries\VerifiedProfessionalQuery;
 use App\Modules\Platform\Audit\Services\AuditService;
@@ -91,6 +93,7 @@ final class SlotBookingService
             ]);
 
             $this->audit->record($request, 'clinical.care.write', 'care_operation', $id, workspaceId: $slot->workspace_id);
+            $this->connect($request, $patient, $slot->workspace_id);
             // The patient made this booking, so the person to tell is the professional.
             $professionalUserId = DB::table('professionals')->where('id', $slot->professional_id)->value('user_id');
             if ($professionalUserId !== null) {
@@ -136,6 +139,43 @@ final class SlotBookingService
 
             return $appointmentId;
         });
+    }
+
+    /**
+     * Makes sure the patient and the booked workspace are connected.
+     *
+     * The provider side only lists patients connected to the workspace, so without
+     * this a first booking would never reach the doctor. Booking is the patient's
+     * own choice of this provider, so it counts as their side of the connection:
+     * an open request is accepted, and with none a connection is made already
+     * accepted. A connection shares the patient's name with the provider and
+     * nothing else; reading the health record still needs the patient's consent.
+     */
+    private function connect(Request $request, Patient $patient, string $workspaceId): void
+    {
+        $open = Connection::query()->where('patient_id', $patient->id)->where('workspace_id', $workspaceId)
+            ->whereIn('status', [ConnectionStatus::Requested, ConnectionStatus::Accepted])->lockForUpdate()->first();
+
+        if ($open?->status === ConnectionStatus::Accepted) {
+            return;
+        }
+
+        if ($open !== null) {
+            $open->changeStatus(ConnectionStatus::Accepted);
+            $this->audit->record($request, 'connection.accept', 'patient_connection', $open->id, workspaceId: $workspaceId);
+
+            return;
+        }
+
+        $connection = Connection::query()->create([
+            'patient_id' => $patient->id,
+            'workspace_id' => $workspaceId,
+            'requested_by' => $request->user()->getKey(),
+            'status' => ConnectionStatus::Accepted,
+            'responded_at' => now(),
+        ]);
+        $this->audit->record($request, 'connection.request', 'patient_connection', $connection->id, workspaceId: $workspaceId);
+        $this->audit->record($request, 'connection.accept', 'patient_connection', $connection->id, workspaceId: $workspaceId);
     }
 
     /**
