@@ -65,7 +65,7 @@ function Fact({
   return (
     <div
       className={cn(
-        "min-w-0 space-y-1 rounded-xl border border-border/70 bg-muted/30 p-4",
+        "min-w-0 space-y-1 rounded-2xl bg-muted/30 p-4",
         wide && "sm:col-span-2"
       )}
     >

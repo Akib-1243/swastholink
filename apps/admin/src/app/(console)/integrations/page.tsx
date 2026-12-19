@@ -11,7 +11,7 @@ export default function IntegrationsPage() {
     <Container size="full" padding="none" className="space-y-6">
       <PageHeader
         title="Integrations"
-        description="Interoperability — Integrations."
+        description="External systems, exchanges and synchronization with partner networks."
       />
       <NavList
         label="Integrations"
@@ -23,7 +23,6 @@ export default function IntegrationsPage() {
             icon: item.icon,
           }))}
       />
-      {/* Future implementation (SL-PG-ADMIN-032): <IntegrationsContent /> */}
     </Container>
   )
 }

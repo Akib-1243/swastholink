@@ -122,7 +122,7 @@ export async function BookingList({ page }: { readonly page: number }) {
                       Requested {formatBookingTime(booking.createdAt)}
                     </CardDescription>
                     {booking.patientNote ? (
-                      <p className="rounded-lg bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
+                      <p className="rounded-xl bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
                         {booking.patientNote}
                       </p>
                     ) : null}
@@ -136,7 +136,7 @@ export async function BookingList({ page }: { readonly page: number }) {
       {(page > 1 || result.hasNext) && (
         <nav
           aria-label="Bookings pages"
-          className="flex items-center justify-between gap-3 rounded-xl border border-border bg-muted/20 px-4 py-3"
+          className="flex items-center justify-between gap-3 rounded-xl bg-muted/20 px-4 py-3 bg-muted/40"
         >
           {page > 1 ? (
             <Link

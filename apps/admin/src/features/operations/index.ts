@@ -1,1 +1,7 @@
 export { OperationsOversight } from "./components/operations-oversight"
+export { OperationsCareView } from "./components/care-view"
+export { OperationsDiagnosticsView } from "./components/diagnostics-view"
+export { OperationsIncidentsView } from "./components/incidents-view"
+export { OperationsMarketplaceView } from "./components/marketplace-view"
+export { OperationsResponseView } from "./components/response-view"
+export { OperationsTelemedicineView } from "./components/telemedicine-view"

@@ -30,7 +30,7 @@ export function RangeBar({
         />
         <div
           className={cn(
-            "absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-background shadow-sm",
+            "absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-background shadow-md shadow-primary/30",
             outside ? "bg-destructive" : "bg-primary"
           )}
           style={{ left: `${at(value)}%` }}

@@ -1,5 +1,8 @@
+"use client"
+
 import Link from "next/link"
 import { Card } from "@swastholink/ui/components/card"
+import { MotionItem, MotionList } from "@swastholink/ui/components/motion-list"
 import { icons, type IconName } from "@swastholink/ui/icons"
 import { cn } from "@swastholink/ui/lib/utils"
 
@@ -12,8 +15,8 @@ export interface NavListItem {
 }
 
 /**
- * Hub navigation for portal pages. Built from the UI package card and icon
- * primitives so it uses the portal's own theme tokens.
+ * Hub navigation for portal pages: borderless elevated cards (or one tonal
+ * list) whose children fade and rise in sequence on mount.
  */
 export function NavList({
   label,
@@ -31,23 +34,23 @@ export function NavList({
   if (variant === "list") {
     return (
       <nav aria-label={label} className={className}>
-        <Card className="gap-0 border border-border py-0">
-          <ul className="divide-y divide-border">
+        <Card className="gap-0 overflow-hidden rounded-3xl bg-card py-0">
+          <MotionList as="ul" className="divide-y divide-border/60">
             {links.map((link) => {
               const Icon = link.icon ? icons[link.icon] : null
               return (
-                <li key={link.href}>
+                <MotionItem key={link.href}>
                   <Link
                     href={link.href}
-                    className="ui-feedback group flex min-h-16 items-center gap-4 px-4 py-3 outline-none hover:bg-muted/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring"
+                    className="ui-feedback group flex min-h-16 items-center gap-4 px-5 py-3.5 outline-none hover:bg-primary/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring"
                   >
                     {Icon ? (
-                      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                      <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-primary/20 to-primary/5 text-primary transition-shadow group-hover:shadow-sm group-hover:shadow-primary/20">
                         <Icon className="size-5" aria-hidden="true" />
                       </span>
                     ) : null}
                     <span className="min-w-0 flex-1">
-                      <span className="block text-base leading-6 text-foreground">
+                      <span className="block text-base leading-6 font-medium text-foreground">
                         {link.label}
                       </span>
                       {link.description ? (
@@ -62,14 +65,14 @@ export function NavList({
                       </span>
                     ) : null}
                     <ChevronRight
-                      className="size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5"
+                      className="size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
                       aria-hidden="true"
                     />
                   </Link>
-                </li>
+                </MotionItem>
               )
             })}
-          </ul>
+          </MotionList>
         </Card>
       </nav>
     )
@@ -77,25 +80,26 @@ export function NavList({
 
   return (
     <nav aria-label={label} className={className}>
-      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <MotionList className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {links.map((link) => {
           const Icon = link.icon ? icons[link.icon] : null
           return (
-            <li key={link.href} className="h-full">
+            <MotionItem key={link.href} className="h-full">
               <Link
                 href={link.href}
                 className={cn(
-                  "ui-feedback group flex h-full items-start gap-3 rounded-xl border border-border bg-card p-4 outline-none",
-                  "hover:border-primary/40 hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-ring"
+                  "ui-feedback group flex h-full items-start gap-4 rounded-3xl bg-card p-5 shadow-sm shadow-foreground/5 outline-none",
+                  "transition duration-300 motion-reduce:transition-none hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary/10",
+                  "focus-visible:outline-2 focus-visible:outline-ring"
                 )}
               >
                 {Icon ? (
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                  <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-primary/20 to-primary/5 text-primary">
                     <Icon className="size-5" aria-hidden="true" />
                   </span>
                 ) : null}
                 <span className="min-w-0 flex-1">
-                  <span className="block text-sm leading-5 font-medium text-foreground">
+                  <span className="block text-sm leading-5 font-semibold text-foreground">
                     {link.label}
                   </span>
                   {link.description ? (
@@ -114,10 +118,10 @@ export function NavList({
                   aria-hidden="true"
                 />
               </Link>
-            </li>
+            </MotionItem>
           )
         })}
-      </ul>
+      </MotionList>
     </nav>
   )
 }

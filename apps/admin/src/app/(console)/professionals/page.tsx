@@ -11,7 +11,7 @@ export default function ProfessionalsPage() {
     <Container size="full" padding="none" className="space-y-6">
       <PageHeader
         title="Professionals"
-        description="Navigate professional governance."
+        description="Verification queue and credentials for healthcare professionals."
       />
       <NavList
         label="Professionals"

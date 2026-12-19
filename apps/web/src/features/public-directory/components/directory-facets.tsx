@@ -42,7 +42,7 @@ export function DirectoryFacets({
                   <li key={option.value}>
                     <label
                       htmlFor={optionId}
-                      className="flex min-h-9 cursor-pointer items-center gap-3 rounded-md px-2 text-sm text-muted-foreground hover:bg-muted has-checked:font-medium has-checked:text-foreground"
+                      className="flex min-h-9 cursor-pointer items-center gap-3 rounded-xl px-2 text-sm text-muted-foreground transition-colors hover:bg-muted has-checked:bg-secondary/60 has-checked:font-medium has-checked:text-foreground"
                     >
                       <Input
                         id={optionId}
@@ -69,7 +69,7 @@ export function DirectoryFacets({
           )}
         </fieldset>
       ))}
-      <div className={cn("flex items-center gap-2", !instant && "sticky bottom-0 -mx-4 border-t bg-popover px-4 py-3")}>
+      <div className={cn("flex items-center gap-2", !instant && "sticky bottom-0 -mx-4 bg-popover px-4 py-3")}>
         <Button type="submit" className={cn(instant ? "sr-only focus:not-sr-only" : "w-full")}>
           Apply filters
         </Button>

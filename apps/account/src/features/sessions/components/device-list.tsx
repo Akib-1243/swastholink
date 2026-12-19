@@ -26,7 +26,7 @@ export function DeviceList({
   readonly onRemove: (id: string) => void
 }) {
   return (
-    <Card>
+    <Card className="ui-feedback rounded-3xl transition duration-300 motion-reduce:transition-none hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/10">
       <CardHeader>
         <CardTitle className="text-base">Your devices</CardTitle>
         <CardDescription>
@@ -43,7 +43,7 @@ export function DeviceList({
           devices.map((device) => (
             <div
               key={device.id}
-              className="flex flex-col gap-3 rounded-lg border px-3 py-3 text-sm sm:flex-row sm:items-center sm:justify-between"
+              className="flex flex-col gap-3 rounded-2xl bg-muted/50 px-3.5 py-3 text-sm shadow-sm shadow-foreground/5 sm:flex-row sm:items-center sm:justify-between"
             >
               <div className="min-w-0 space-y-1">
                 <div className="flex flex-wrap items-center gap-2">

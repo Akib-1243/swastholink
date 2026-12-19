@@ -144,7 +144,7 @@ export function CommunicationPreferences() {
             description={notice.description}
           />
         ) : null}
-        <ul className="divide-y rounded-xl border">
+        <ul className="divide-y rounded-2xl bg-card shadow-sm shadow-foreground/5">
           {CATEGORIES.map((category) => (
             <li
               key={category.key}

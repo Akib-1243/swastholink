@@ -1,3 +1,6 @@
 export { RoleManager } from "./components/role-manager"
 export { UserDetails } from "./components/user-details"
 export { UserDirectory } from "./components/user-directory"
+export { UsersIdentitiesView } from "./components/identities-view"
+export { UsersParticipationView } from "./components/participation-view"
+export { UsersVerificationView } from "./components/verification-view"

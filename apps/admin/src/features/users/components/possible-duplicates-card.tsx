@@ -37,7 +37,7 @@ export function PossibleDuplicatesCard({
   }
 
   return (
-    <Card>
+    <Card className="rounded-3xl">
       <CardHeader>
         <CardTitle>
           <h2>Possible duplicates</h2>

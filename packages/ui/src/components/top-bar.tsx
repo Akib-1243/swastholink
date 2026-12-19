@@ -8,7 +8,7 @@ import {
 } from "@swastholink/ui/components/app-bar"
 
 /**
- * Brand lockup for `TopBar`: square mark slot, "SwasthoLink" in `title-lg`, and optional muted app name.
+ * Brand lockup for `TopBar`: gradient squircle mark, semibold wordmark and an optional muted app name.
  */
 function TopBarBrand({
   mark,
@@ -23,17 +23,19 @@ function TopBarBrand({
     <span
       data-slot="top-bar-brand"
       className={cn(
-        "title-lg inline-flex items-center gap-2 whitespace-nowrap text-ink",
+        "inline-flex items-center gap-2 text-base font-semibold tracking-tight whitespace-nowrap text-foreground",
         className
       )}
     >
       {mark ? (
-        <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-sm bg-primary text-on-primary [&_svg]:size-5">
+        <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-primary/80 text-primary-foreground shadow-md shadow-primary/30 [&_svg]:size-5">
           {mark}
         </span>
       ) : null}
       <span>SwasthoLink</span>
-      {appName ? <span className="text-ink-muted">{appName}</span> : null}
+      {appName ? (
+        <span className="font-normal text-muted-foreground">{appName}</span>
+      ) : null}
     </span>
   )
 }

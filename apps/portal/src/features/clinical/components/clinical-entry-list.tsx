@@ -102,7 +102,7 @@ function EntryPager({
   return (
     <nav
       aria-label={label}
-      className="flex items-center justify-between gap-3 rounded-xl border border-border bg-muted/20 px-4 py-3"
+      className="flex items-center justify-between gap-3 rounded-xl bg-muted/20 px-4 py-3 bg-muted/40"
     >
       {hasPrev ? (
         <Link
@@ -269,29 +269,29 @@ export async function ClinicalEntryList({
                   ("note" in item && item.note)) && (
                   <CardContent className="grid gap-2 pt-4 sm:grid-cols-2">
                     {fields.onsetDate ? (
-                      <p className="rounded-lg bg-muted/30 px-3 py-2 text-sm text-muted-foreground">
+                      <p className="rounded-xl bg-muted/30 px-3 py-2 text-sm text-muted-foreground">
                         {`Started: ${fields.onsetDate}`}
                       </p>
                     ) : null}
                     {fields.manufacturer ? (
-                      <p className="rounded-lg bg-muted/30 px-3 py-2 text-sm text-muted-foreground">
+                      <p className="rounded-xl bg-muted/30 px-3 py-2 text-sm text-muted-foreground">
                         {`Manufacturer: ${fields.manufacturer}`}
                       </p>
                     ) : null}
                     {fields.goalText ? (
-                      <p className="rounded-lg bg-muted/30 px-3 py-2 text-sm text-muted-foreground sm:col-span-2">
+                      <p className="rounded-xl bg-muted/30 px-3 py-2 text-sm text-muted-foreground sm:col-span-2">
                         {fields.goalText}
                       </p>
                     ) : null}
                     {fields.startsOn ? (
-                      <p className="rounded-lg bg-muted/30 px-3 py-2 text-sm text-muted-foreground">
+                      <p className="rounded-xl bg-muted/30 px-3 py-2 text-sm text-muted-foreground">
                         {fields.endsOn
                           ? `${fields.startsOn} to ${fields.endsOn}`
                           : `From ${fields.startsOn}`}
                       </p>
                     ) : null}
                     {"note" in item && item.note ? (
-                      <p className="rounded-lg bg-muted/30 px-3 py-2 text-sm text-muted-foreground sm:col-span-2">
+                      <p className="rounded-xl bg-muted/30 px-3 py-2 text-sm text-muted-foreground sm:col-span-2">
                         {item.note}
                       </p>
                     ) : null}

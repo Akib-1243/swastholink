@@ -1,14 +1,14 @@
-import { Container } from "@swastholink/ui/components/container"
 import { PageHeader } from "@swastholink/ui/components/page-header"
 import type { Metadata } from "next"
+import { ClinicalCollaborationView } from "@/features/clinical-records"
 
 export const metadata: Metadata = { title: "Collaboration" }
 
 export default function ClinicalCollaborationPage() {
   return (
-    <Container size="full" padding="none" className="space-y-6">
-      <PageHeader title="Collaboration" description="Care — Collaboration." />
-      {/* Future implementation (SL-PG-PROVIDER-049): <ClinicalCollaborationContent /> */}
-    </Container>
+    <>
+      <PageHeader title={"Collaboration"} description={"Coordination between the clinicians on a case."} />
+      <ClinicalCollaborationView />
+    </>
   )
 }

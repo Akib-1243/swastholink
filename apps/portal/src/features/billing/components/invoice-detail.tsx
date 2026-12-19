@@ -91,7 +91,7 @@ export async function InvoiceDetail({ id }: { readonly id: string }) {
               description="This invoice has no itemised charges."
             />
           ) : (
-            <ul className="divide-y divide-border rounded-xl border border-border">
+            <ul className="divide-y divide-border rounded-xl">
               {invoice.items.map((item) => (
                 <li
                   key={item.id}
@@ -119,13 +119,13 @@ export async function InvoiceDetail({ id }: { readonly id: string }) {
         </CardHeader>
         <CardContent>
           <dl className="space-y-2">
-            <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-muted/30 px-4 py-3">
+            <div className="flex items-center justify-between gap-3 rounded-xl bg-muted/30 px-4 py-3 bg-muted/40">
               <dt>Total</dt>
               <dd className="font-medium tabular-nums">
                 {formatMoney(invoice.totalMinor, invoice.currency)}
               </dd>
             </div>
-            <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-muted/30 px-4 py-3">
+            <div className="flex items-center justify-between gap-3 rounded-xl bg-muted/30 px-4 py-3 bg-muted/40">
               <dt>Paid</dt>
               <dd className="font-medium tabular-nums">
                 {formatMoney(invoice.amountPaidMinor, invoice.currency)}

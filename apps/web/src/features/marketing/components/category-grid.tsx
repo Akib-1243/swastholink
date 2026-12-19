@@ -1,26 +1,32 @@
+import { MotionItem, MotionList } from "@swastholink/ui/components/motion-list"
 import { icons } from "@swastholink/ui/icons"
 import Link from "next/link"
 import type { LinkCard } from "../types/content"
 
-/** Six directory entry points. Each tile is one link. */
+/** Six directory entry points. Each tile is one link, rising in one after another. */
 export function CategoryGrid({ items }: { readonly items: readonly LinkCard[] }) {
   return (
-    <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
+    <MotionList as="ul" className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
       {items.map((item) => {
         const Icon = icons[item.icon]
         return (
-          <li key={item.href}>
+          <MotionItem key={item.href} as="li" className="h-full">
             <Link
               href={item.href}
-              className="flex h-full flex-col gap-3 rounded-xl bg-card p-4 text-card-foreground outline-none transition-shadow hover:shadow-md focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="flex h-full flex-col gap-3 rounded-2xl bg-card p-4 text-card-foreground shadow-sm shadow-foreground/5 outline-none transition duration-300 motion-reduce:transition-none hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary/10 focus-visible:ring-3 focus-visible:ring-ring/50"
             >
-              <Icon className="size-6 text-primary" aria-hidden="true" />
+              <span
+                className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary"
+                aria-hidden="true"
+              >
+                <Icon className="size-5" />
+              </span>
               <span className="font-medium">{item.title}</span>
               <span className="text-sm text-muted-foreground">{item.description}</span>
             </Link>
-          </li>
+          </MotionItem>
         )
       })}
-    </ul>
+    </MotionList>
   )
 }

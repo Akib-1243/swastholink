@@ -56,7 +56,7 @@ export async function DirectoryDetails<T>({
   const { title, description, eyebrow, actions, body } = render(item)
   return (
     <div className="space-y-8">
-      <div className="rounded-3xl border border-primary/10 bg-secondary/30 p-5 sm:p-8">
+      <div className="rounded-3xl bg-secondary/40 p-5 sm:p-8">
         <PageIntro
           title={title}
           description={description}

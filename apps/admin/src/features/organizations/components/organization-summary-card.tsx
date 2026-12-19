@@ -23,7 +23,7 @@ export function OrganizationSummaryCard({
   const { organizationType, verificationStatus } = organization
 
   return (
-    <Card>
+    <Card className="rounded-3xl">
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3">
         <div>
           <CardTitle>

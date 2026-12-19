@@ -1,5 +1,6 @@
 import { ButtonLink } from "@swastholink/ui/components/button"
 import { Container } from "@swastholink/ui/components/container"
+import { MotionItem, MotionList } from "@swastholink/ui/components/motion-list"
 import { Section } from "@swastholink/ui/components/section"
 import type { ReactNode } from "react"
 
@@ -39,17 +40,17 @@ export async function FeaturedDirectoryList<T>({
             </h2>
             <p className="text-sm text-muted-foreground">{description}</p>
           </div>
-          <ButtonLink variant="outline" href={href}>
+          <ButtonLink variant="outline" className="rounded-full" href={href}>
             {linkLabel}
           </ButtonLink>
         </div>
-        <ul className={columns === 4 ? "grid gap-4 sm:grid-cols-2 lg:grid-cols-4" : "grid gap-4 sm:grid-cols-2 lg:grid-cols-3"}>
+        <MotionList as="ul" className={columns === 4 ? "grid gap-4 sm:grid-cols-2 lg:grid-cols-4" : "grid gap-4 sm:grid-cols-2 lg:grid-cols-3"}>
           {items.map((item) => (
-            <li key={itemKey(item)} className="min-w-0">
+            <MotionItem key={itemKey(item)} as="li" className="h-full">
               {renderItem(item)}
-            </li>
+            </MotionItem>
           ))}
-        </ul>
+        </MotionList>
       </Container>
     </Section>
   )

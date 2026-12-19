@@ -23,7 +23,7 @@ export function UserRoles({
   const { record, changeRole } = useUserRoles(user)
 
   return (
-    <Card>
+    <Card className="rounded-3xl">
       <CardHeader>
         <CardTitle>
           <h2>Roles</h2>

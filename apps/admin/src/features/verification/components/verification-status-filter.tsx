@@ -17,6 +17,7 @@ export function VerificationStatusFilter({
       Status
       <NativeSelect
         size="sm"
+        className="rounded-full bg-muted/60 shadow-sm shadow-foreground/5"
         value={value ?? ""}
         onChange={(event) =>
           onChange(

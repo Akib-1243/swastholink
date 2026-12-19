@@ -63,7 +63,7 @@ export function LabReportValues({
               {results.map(({ record, content }) => (
                 <li
                   key={record.id}
-                  className="rounded-xl border border-border bg-muted/30 p-4"
+                  className="rounded-xl bg-muted/30 p-4 bg-muted/40"
                 >
                   {content === null ? (
                     <div className="flex justify-between gap-3">

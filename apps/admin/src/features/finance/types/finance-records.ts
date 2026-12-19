@@ -1,0 +1,33 @@
+export interface FinanceRow extends Record<string, unknown> {
+  readonly id: string
+}
+
+export interface FinancePage {
+  readonly data: readonly FinanceRow[]
+  readonly meta?: { readonly total: number; readonly page: number; readonly perPage: number }
+}
+
+/** One action offered on a record: the verb is appended to the record's URL. */
+export interface FinanceAction {
+  readonly label: string
+  readonly verb: string
+  readonly method?: "POST" | "PATCH" | "DELETE"
+  readonly confirm?: string
+  readonly tone?: "destructive"
+  readonly when?: readonly string[]
+  readonly versioned?: boolean
+  readonly body?: Readonly<Record<string, unknown>>
+}
+
+/** Everything a finance register needs to render one resource. */
+export interface FinanceBoardConfig {
+  readonly resource: string
+  readonly title: string
+  readonly singular: string
+  readonly titleField?: string
+  readonly statusField?: string
+  readonly statusOptions?: readonly string[]
+  readonly query?: Readonly<Record<string, string | number | undefined>>
+  readonly actions?: readonly FinanceAction[]
+  readonly searchable?: boolean
+}

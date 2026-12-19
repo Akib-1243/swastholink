@@ -67,7 +67,7 @@ export async function WorkspaceClinicalRecords({
         <ul className="grid gap-3 md:grid-cols-2">
           {rows.map(({ record, title, status }) => (
             <li key={record.id}>
-              <Card>
+              <Card className="rounded-3xl">
                 <CardHeader>
                   <CardTitle>
                     <h2>{title}</h2>

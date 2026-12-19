@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Operations" }
 export default function OperationsPage() {
   return (
     <Container size="full" padding="none" className="space-y-6">
-      <PageHeader title="Operations" description="Manage operations." />
+      <PageHeader title="Operations" description="Oversight across care delivery, diagnostics, telemedicine and response." />
       <NavList
         label="Operations"
         links={(navigation.operations as readonly NavigationItem[])
@@ -20,7 +20,6 @@ export default function OperationsPage() {
             icon: item.icon,
           }))}
       />
-      {/* Future implementation (SL-PG-ADMIN-047): <OperationsContent /> */}
     </Container>
   )
 }

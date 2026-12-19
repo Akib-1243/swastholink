@@ -21,7 +21,7 @@ export function SharedRecordShell({ children }: { children: ReactNode }) {
               markClassName="size-8"
             />
           </a>
-          <span className="hidden rounded-full border border-border bg-muted/40 px-3 py-1 text-xs font-medium text-muted-foreground sm:inline">
+          <span className="hidden rounded-full bg-muted/40 px-3 py-1 text-xs font-medium text-muted-foreground sm:inline bg-muted/40">
             Shared with you
           </span>
         </Container>

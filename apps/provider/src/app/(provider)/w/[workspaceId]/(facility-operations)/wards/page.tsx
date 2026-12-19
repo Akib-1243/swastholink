@@ -1,14 +1,14 @@
-import { Container } from "@swastholink/ui/components/container"
 import { PageHeader } from "@swastholink/ui/components/page-header"
 import type { Metadata } from "next"
+import { WardsView } from "@/features/facility-operations"
 
 export const metadata: Metadata = { title: "Wards" }
 
 export default function WardsPage() {
   return (
-    <Container size="full" padding="none" className="space-y-6">
-      <PageHeader title="Wards" description="Provider — Wards." />
-      {/* Future implementation (SL-PG-PROVIDER-187): <WardsContent /> */}
-    </Container>
+    <>
+      <PageHeader title={"Wards"} description={"Wards in this workspace."} />
+      <WardsView />
+    </>
   )
 }

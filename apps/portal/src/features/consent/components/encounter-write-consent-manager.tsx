@@ -200,7 +200,7 @@ export function EncounterWriteConsentManager({
       {formOpen && status !== "complete" && status !== "withdrawn" ? (
         <form
           onSubmit={replaceConsent}
-          className="space-y-4 rounded-2xl border border-border bg-muted/20 p-4"
+          className="space-y-4 rounded-2xl bg-muted/20 p-4 bg-muted/40"
         >
           <div className="space-y-1">
             <h3 className="font-medium">
@@ -296,7 +296,7 @@ export function EncounterWriteConsentManager({
       {statusMessage ? (
         <p
           role="status"
-          className="rounded-lg bg-muted/40 px-3 py-2 text-sm text-muted-foreground"
+          className="rounded-xl bg-muted/40 px-3 py-2 text-sm text-muted-foreground"
         >
           {statusMessage}
         </p>

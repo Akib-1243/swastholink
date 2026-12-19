@@ -5,25 +5,21 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 
 const iconButtonVisualVariants = cva(
-  "sl-state inline-flex size-10 items-center justify-center rounded-full transition-[background-color,color,box-shadow] duration-(--dur-fast) ease-(--ease-standard) [&_svg]:size-6 [&_svg]:shrink-0",
+  "ui-feedback inline-flex size-10 items-center justify-center rounded-full transition-all active:scale-95 [&_svg]:size-5 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        standard: "bg-transparent text-ink-muted",
-        filled: "bg-primary text-on-primary",
-        tonal: "bg-secondary-container text-on-secondary-container",
-        outlined: "border border-outline bg-transparent text-ink-muted",
+        standard: "bg-transparent text-muted-foreground hover:bg-primary/10 hover:text-primary",
+        filled: "bg-primary text-primary-foreground shadow-sm shadow-primary/25 hover:bg-primary/90",
+        tonal: "bg-primary/10 text-primary hover:bg-primary/15",
+        outlined: "bg-card text-foreground shadow-sm shadow-foreground/10 hover:bg-muted",
       },
     },
-    defaultVariants: {
-      variant: "standard",
-    },
+    defaultVariants: { variant: "standard" },
   }
 )
 
-/**
- * 40px Material 3 round icon button wrapped in a 44x44px accessible tap target.
- */
+/** 40px round icon button wrapped in a 44x44px accessible tap target. */
 function IconButton({
   variant = "standard",
   className,
@@ -32,9 +28,7 @@ function IconButton({
   type = "button",
   ...props
 }: Omit<React.ComponentProps<"button">, "aria-label"> &
-  VariantProps<typeof iconButtonVisualVariants> & {
-    "aria-label": string
-  }) {
+  VariantProps<typeof iconButtonVisualVariants> & { "aria-label": string }) {
   return (
     <button
       type={type}
@@ -49,8 +43,7 @@ function IconButton({
       <span
         className={cn(
           iconButtonVisualVariants({ variant }),
-          disabled &&
-            "border-transparent bg-foreground/12 text-foreground/38 shadow-none"
+          disabled && "bg-foreground/10 text-foreground/40 shadow-none"
         )}
       >
         {children}
@@ -59,9 +52,7 @@ function IconButton({
   )
 }
 
-/**
- * Material 3 Floating Action Button (56px, `radius-lg`, `primary-container`, `shadow-2`).
- */
+/** Floating Action Button (56px, rounded, primary fill, soft glow). */
 function Fab({
   icon,
   label,
@@ -81,7 +72,7 @@ function Fab({
       disabled={disabled}
       data-slot="fab"
       className={cn(
-        "sl-state inline-flex h-14 min-w-14 shrink-0 items-center justify-center gap-3 rounded-lg bg-primary-container px-4 text-sm leading-5 font-medium text-on-primary-container shadow-2 outline-none select-none transition-[box-shadow,background-color] duration-(--dur-short) ease-(--ease-standard) hover:shadow-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid disabled:pointer-events-none disabled:bg-foreground/12 disabled:text-foreground/38 disabled:shadow-none dark:shadow-none dark:hover:shadow-none [&_svg]:size-6 [&_svg]:shrink-0",
+        "ui-feedback inline-flex h-14 min-w-14 shrink-0 items-center justify-center gap-3 rounded-2xl bg-gradient-to-br from-primary to-primary/85 px-4 text-sm leading-5 font-semibold text-primary-foreground shadow-lg shadow-primary/30 outline-none select-none active:scale-95 hover:shadow-xl hover:shadow-primary/35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid disabled:pointer-events-none disabled:bg-none disabled:bg-foreground/10 disabled:text-foreground/40 disabled:shadow-none [&_svg]:size-5 [&_svg]:shrink-0",
         extended && label && "pr-5 pl-4",
         className
       )}

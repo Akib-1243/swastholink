@@ -123,7 +123,7 @@ function DocumentUploadForm() {
           {upload.isPending && (
             <p
               role="status"
-              className="rounded-xl border border-border bg-muted/30 p-4 text-sm"
+              className="rounded-xl bg-muted/30 p-4 text-sm bg-muted/40"
             >
               Uploading your document. Keep this page open.
             </p>

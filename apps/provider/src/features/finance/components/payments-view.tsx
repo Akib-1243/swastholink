@@ -1,0 +1,16 @@
+"use client"
+
+import { FinanceBoard } from "./finance-board"
+import type { FinanceBoardConfig } from "../types/records"
+
+const CONFIG: FinanceBoardConfig = {
+  resource: "finance/payments",
+  title: "Payments",
+  singular: "payment",
+  statusField: "status",
+  statusOptions: ["pending", "requires_action", "paid", "failed", "cancelled", "refunded"],
+}
+
+export function FinancePaymentsView() {
+  return <FinanceBoard config={CONFIG} />
+}

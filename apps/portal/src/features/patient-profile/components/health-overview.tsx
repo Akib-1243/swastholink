@@ -15,6 +15,7 @@ import { buttonVariants } from "@swastholink/ui/components/button"
 import type { HealthSectionName } from "@swastholink/contracts"
 import { icons, type IconName } from "@swastholink/ui/icons"
 import { routes } from "@/config/routes"
+import { MotionItem, MotionList } from "@swastholink/ui/components/motion-list"
 import { cn } from "@swastholink/ui/lib/utils"
 import { getHealthOverview } from "../api/get-health-overview"
 
@@ -89,12 +90,13 @@ export async function HealthOverview() {
           <ArrowUpRight aria-hidden="true" />
         </Link>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <MotionList as="div" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {cards.map((card) => {
           const summary = overview.sections[card.key]
           const Icon = icons[card.icon]
           return (
-            <Card key={card.key} className="ui-feedback h-full">
+            <MotionItem key={card.key} as="div" className="h-full">
+            <Card className="ui-feedback h-full rounded-3xl transition duration-300 motion-reduce:transition-none hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/10">
               <CardHeader className="flex-row items-start justify-between gap-4">
                 <div className="min-w-0 space-y-1">
                   <CardTitle>
@@ -104,7 +106,7 @@ export async function HealthOverview() {
                     {summary.complete ? "Records on file" : "Visible records"}
                   </CardDescription>
                 </div>
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-primary/20 to-primary/5 text-primary">
                   <Icon className="size-5" aria-hidden="true" />
                 </span>
               </CardHeader>
@@ -134,9 +136,10 @@ export async function HealthOverview() {
                 )}
               </CardContent>
             </Card>
+            </MotionItem>
           )
         })}
-      </div>
+      </MotionList>
     </section>
   )
 }

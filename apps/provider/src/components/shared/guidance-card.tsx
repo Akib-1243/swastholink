@@ -17,7 +17,7 @@ export function GuidanceCard({
   }[]
 }) {
   return (
-    <Card>
+    <Card className="ui-feedback transition duration-300 motion-reduce:transition-none hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/10 rounded-3xl">
       <CardHeader>
         <CardTitle>
           <h2>{title}</h2>

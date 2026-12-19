@@ -67,7 +67,7 @@ function CapabilityGroup({
   return (
     <section className="space-y-3" aria-label={`${title} permissions`}>
       <h2 className="text-sm font-semibold">{title} permissions</h2>
-      <ul className="divide-y rounded-xl border">
+      <ul className="divide-y rounded-2xl bg-card shadow-sm shadow-foreground/5">
         {capabilities.map((capability) => (
           <li
             key={`${capability.scope}-${capability.workspaceId ?? "platform"}-${capability.code}`}

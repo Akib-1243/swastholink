@@ -2,6 +2,7 @@
 
 import { Badge } from "@swastholink/ui/components/badge"
 import { ButtonLink } from "@swastholink/ui/components/button"
+import { MotionItem, MotionList } from "@swastholink/ui/components/motion-list"
 import { accountPath, routes } from "@/lib/routes"
 import { accountTypes } from "../utils/enrollment-options"
 import { AccountTypeCard } from "./account-type-card"
@@ -19,11 +20,13 @@ export function AccountTypeSelection() {
           from your Account console.
         </p>
       </div>
-      <div className="grid gap-4 md:grid-cols-3">
+      <MotionList as="div" className="grid gap-4 md:grid-cols-3">
         {accountTypes.map((accountType) => (
-          <AccountTypeCard key={accountType.href} accountType={accountType} />
+          <MotionItem key={accountType.href} as="div" className="h-full">
+            <AccountTypeCard accountType={accountType} />
+          </MotionItem>
         ))}
-      </div>
+      </MotionList>
       <div className="flex flex-wrap items-center justify-center gap-2">
         <ButtonLink
           href={accountPath(routes.onboarding.identity)}

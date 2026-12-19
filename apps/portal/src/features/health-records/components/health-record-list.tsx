@@ -174,7 +174,7 @@ export async function HealthRecordList({
       {(page > 1 || result.hasNext) && (
         <nav
           aria-label={`${kind === "diagnosis" ? "Diagnosis" : "Allergy"} pages`}
-          className="flex items-center justify-between gap-3 rounded-xl border border-border bg-muted/20 px-4 py-3"
+          className="flex items-center justify-between gap-3 rounded-xl bg-muted/20 px-4 py-3 bg-muted/40"
         >
           {page > 1 ? (
             <Link

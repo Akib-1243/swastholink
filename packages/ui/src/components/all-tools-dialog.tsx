@@ -25,9 +25,7 @@ export type AllToolsLinkElement = React.ElementType<{
   children: React.ReactNode
 }>
 
-/**
- * Categorized directory dialog triggered from the sidebar footer.
- */
+/** Categorized directory dialog triggered from the sidebar footer. */
 function AllToolsDialog({
   title,
   description,
@@ -67,14 +65,16 @@ function AllToolsDialog({
         >
           {groups.map((group) => (
             <div key={group.label} className="space-y-2">
-              <h3 className="title-small text-ink">{group.label}</h3>
+              <h3 className="text-sm font-semibold text-foreground">
+                {group.label}
+              </h3>
               <ul className="space-y-1">
                 {group.items.map((item) => (
                   <li key={item.href}>
                     <LinkComponent
                       href={item.href}
                       onClick={() => setOpen(false)}
-                      className="block rounded-sm px-2 py-1 text-sm text-ink-muted transition-colors hover:bg-surface-container-high hover:text-ink"
+                      className="ui-feedback block rounded-xl px-3 py-1.5 text-sm text-muted-foreground hover:bg-primary/10 hover:text-primary"
                     >
                       {item.title}
                     </LinkComponent>

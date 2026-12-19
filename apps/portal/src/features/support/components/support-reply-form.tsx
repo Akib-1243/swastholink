@@ -49,7 +49,7 @@ export function SupportReplyForm({ ticketId }: { readonly ticketId: string }) {
 
   return (
     <form
-      className="space-y-4 rounded-2xl border border-border bg-card p-4 sm:p-5"
+      className="space-y-4 rounded-2xl bg-card p-4 sm:p-5 shadow-sm shadow-foreground/5"
       onSubmit={submit}
       aria-label="Reply to support"
     >

@@ -1,9 +1,9 @@
 import { Alert, AlertDescription, AlertTitle } from "@swastholink/ui/components/alert"
-import { buttonVariants } from "@swastholink/ui/components/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@swastholink/ui/components/card"
-import Link from "next/link"
+import { ButtonLink } from "@swastholink/ui/components/button"
+import { MotionItem, MotionList } from "@swastholink/ui/components/motion-list"
+import { StatCard } from "@swastholink/ui/components/stat-card"
 import { routes } from "@/config/routes"
-import type { getVerificationSummary } from "../api/get-verification-summary"
+import type { getVerificationSummary } from "@/lib/server/verification-summary"
 
 type Summary = Awaited<ReturnType<typeof getVerificationSummary>>
 
@@ -18,30 +18,46 @@ export function DashboardSummary({ summary }: { readonly summary: Summary }) {
   }
 
   return (
-    <section aria-label="Verification queue counts" className="grid gap-4 md:grid-cols-2">
-      <Card>
-        <CardHeader>
-          <CardTitle>Professional reviews pending</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          <p className="text-3xl font-semibold">{summary.pendingProfessionals}</p>
-          <Link className={buttonVariants({ variant: "outline", size: "sm" })} href={routes.professionals.pending}>
-            Open professional queue
-          </Link>
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader>
-          <CardTitle>Organization reviews pending</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          <p className="text-3xl font-semibold">{summary.pendingOrganizations}</p>
-          <Link className={buttonVariants({ variant: "outline", size: "sm" })} href={routes.organizations.pending}>
-            Open organization queue
-          </Link>
-        </CardContent>
-      </Card>
-      <p className="text-sm text-muted-foreground md:col-span-2">
+    <section aria-label="Verification queue counts" className="space-y-4">
+      <MotionList as="div" className="grid gap-4 md:grid-cols-2">
+        <MotionItem as="div" className="h-full">
+          <StatCard
+            className="h-full"
+            icon="stethoscope"
+            label="Professional reviews pending"
+            value={summary.pendingProfessionals}
+            note="Open professional queue"
+          />
+        </MotionItem>
+        <MotionItem as="div" className="h-full">
+          <StatCard
+            className="h-full"
+            icon="building"
+            label="Organization reviews pending"
+            value={summary.pendingOrganizations}
+            note="Open organisation queue"
+          />
+        </MotionItem>
+      </MotionList>
+      <div className="flex flex-wrap gap-2">
+        <ButtonLink
+          variant="outline"
+          size="sm"
+          className="rounded-full"
+          href={routes.professionals.pending}
+        >
+          Open professional queue
+        </ButtonLink>
+        <ButtonLink
+          variant="outline"
+          size="sm"
+          className="rounded-full"
+          href={routes.organizations.pending}
+        >
+          Open organization queue
+        </ButtonLink>
+      </div>
+      <p className="text-sm text-muted-foreground">
         Counts reflect submitted verification requests visible through the
         verification API, not total platform accounts.
       </p>

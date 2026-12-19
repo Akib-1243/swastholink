@@ -5,7 +5,7 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { routes } from "@/config/routes"
 import { ProfessionalDetail } from "@/features/verification"
-import { getProfessionalReview } from "@/features/verification/api/get-professional-review"
+import { getProfessionalReview } from "@/lib/server/professional-review"
 import { requireAdminAccess } from "@/lib/auth/require-auth"
 
 export const metadata: Metadata = { title: "Professionals detail" }

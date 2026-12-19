@@ -17,7 +17,8 @@ import { useSignedInSessions } from "../hooks/use-signed-in-sessions"
 
 /**
  * How ready the account is, from what the server knows, with the next thing to
- * do one click away, and how many places it is signed in.
+ * do one click away, and how many places it is signed in. Borderless surfaces:
+ * done steps glow green, to-do steps are tonal.
  */
 export function AccountChecklist({ session }: { readonly session: AccountSessionResponse }) {
   const signedIn = useSignedInSessions()
@@ -40,7 +41,7 @@ export function AccountChecklist({ session }: { readonly session: AccountSession
 
   return (
     <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_16rem]">
-      <Card>
+      <Card className="rounded-3xl">
         <CardHeader>
           <CardTitle>Account setup</CardTitle>
           <CardDescription>{done === checks.length ? "Everything is set up." : "Finish these to use every part of SwasthoLink."}</CardDescription>
@@ -57,11 +58,21 @@ export function AccountChecklist({ session }: { readonly session: AccountSession
                   <Link
                     href={check.href}
                     className={cn(
-                      "flex items-center gap-2 rounded-lg border px-3 py-2 text-sm ui-feedback hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                      check.done && "border-success/30 bg-success/5"
+                      "ui-feedback flex items-center gap-2.5 rounded-2xl px-3.5 py-2.5 text-sm font-medium outline-none transition duration-300 motion-reduce:transition-none hover:-translate-y-0.5 hover:shadow-md motion-safe:transition-all focus-visible:outline-2 focus-visible:outline-ring",
+                      check.done
+                        ? "bg-success/10 text-foreground shadow-sm shadow-success/10 hover:shadow-success/20"
+                        : "bg-muted/50 text-muted-foreground hover:bg-primary/5 hover:text-foreground"
                     )}
                   >
-                    <Icon className={cn("size-4 shrink-0", check.done ? "text-success" : "text-muted-foreground")} aria-hidden="true" />
+                    <span
+                      className={cn(
+                        "flex size-7 shrink-0 items-center justify-center rounded-full",
+                        check.done ? "bg-success/15 text-success" : "bg-card text-muted-foreground shadow-sm shadow-foreground/10"
+                      )}
+                      aria-hidden="true"
+                    >
+                      <Icon className="size-4 shrink-0" />
+                    </span>
                     {check.label}
                     <span className="sr-only">{check.done ? " (done)" : " (to do)"}</span>
                   </Link>
@@ -73,10 +84,12 @@ export function AccountChecklist({ session }: { readonly session: AccountSession
       </Card>
       <Link
         href={routes.security.sessions}
-        className="flex flex-col justify-between rounded-xl border bg-card p-5 shadow-sm ui-feedback hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="ui-feedback flex flex-col justify-between rounded-3xl bg-gradient-to-br from-primary/10 via-card to-card p-5 shadow-sm shadow-foreground/5 outline-none transition duration-300 motion-reduce:transition-none hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary/15 focus-visible:outline-2 focus-visible:outline-ring"
       >
         <span className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-          <icons.monitor aria-hidden="true" className="size-4" />
+          <span className="flex size-9 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+            <icons.monitor aria-hidden="true" className="size-4" />
+          </span>
           Signed in on
         </span>
         <span className="text-4xl font-semibold tabular-nums">{devices ?? "—"}</span>

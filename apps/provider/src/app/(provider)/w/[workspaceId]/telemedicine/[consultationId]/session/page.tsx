@@ -1,14 +1,17 @@
-import { Container } from "@swastholink/ui/components/container"
 import { PageHeader } from "@swastholink/ui/components/page-header"
 import type { Metadata } from "next"
+import { TelemedicineDetailView } from "@/features/telemedicine"
 
 export const metadata: Metadata = { title: "Session" }
 
-export default function TelemedicineDetailSessionPage() {
+export default function TelemedicineSessionPage() {
   return (
-    <Container size="full" padding="none" className="space-y-6">
-      <PageHeader title="Session" description="Care — Session." />
-      {/* Future implementation (SL-PG-PROVIDER-184): <TelemedicineDetailSessionContent /> */}
-    </Container>
+    <>
+      <PageHeader
+        title="Session"
+        description="The live telehealth session for this consultation."
+      />
+      <TelemedicineDetailView />
+    </>
   )
 }

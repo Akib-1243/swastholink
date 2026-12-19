@@ -15,7 +15,7 @@ export function AppointmentCalendar() {
 
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[auto_1fr]">
-      <Card>
+      <Card className="rounded-3xl">
         <CardContent className="items-center">
           <Calendar
             mode="single"

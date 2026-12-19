@@ -72,7 +72,7 @@ export function UpcomingAppointments({
                   className={cn(
                     "group ui-feedback flex items-center gap-4 rounded-xl outline-none focus-visible:outline-2 focus-visible:outline-ring",
                     index === 0
-                      ? "border border-primary/25 bg-primary/5 p-4 hover:bg-primary/10"
+                      ? "bg-primary/5 p-4 shadow-sm shadow-primary/10 hover:bg-primary/10"
                       : "p-3 hover:bg-muted"
                   )}
                 >

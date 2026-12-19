@@ -11,6 +11,7 @@ import {
   CardTitle,
 } from "@swastholink/ui/components/card"
 import { EmptyCard } from "@swastholink/ui/components/empty-card"
+import { MotionItem, MotionList } from "@swastholink/ui/components/motion-list"
 import { ErrorState } from "@swastholink/ui/components/error-state"
 import { Skeleton } from "@swastholink/ui/components/skeleton"
 import { StatusBanner } from "@swastholink/ui/components/status-banner"
@@ -63,9 +64,10 @@ export function InvitationList() {
       {invitations.length === 0 ? (
         <EmptyCard message="You have no workspace invitations." />
       ) : (
-        <div className="space-y-3">
+        <MotionList as="div" className="space-y-3">
           {invitations.map((invitation) => (
-            <Card key={invitation.id}>
+            <MotionItem key={invitation.id} as="div">
+              <Card>
               <CardHeader className="flex flex-row items-start justify-between gap-2">
                 <div>
                   <CardTitle className="text-base">
@@ -111,8 +113,10 @@ export function InvitationList() {
                 ) : null}
               </CardContent>
             </Card>
+            </MotionItem>
+          
           ))}
-        </div>
+        </MotionList>
       )}
       {totalPages > 1 ? (
         <div className="flex items-center justify-between gap-3">

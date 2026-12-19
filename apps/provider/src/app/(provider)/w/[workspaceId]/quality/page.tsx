@@ -1,14 +1,14 @@
-import { Container } from "@swastholink/ui/components/container"
 import { PageHeader } from "@swastholink/ui/components/page-header"
 import type { Metadata } from "next"
+import { QualityView } from "@/features/governance"
 
 export const metadata: Metadata = { title: "Quality" }
 
 export default function QualityPage() {
   return (
-    <Container size="xl" padding="none" className="space-y-6">
-      <PageHeader title="Quality" description="Provider — Quality." />
-      {/* Future implementation (SL-PG-PROVIDER-145): <QualityContent /> */}
-    </Container>
+    <>
+      <PageHeader title={"Quality"} description={"Quality records and their review."} />
+      <QualityView />
+    </>
   )
 }

@@ -1,4 +1,5 @@
 import type * as React from "react"
+import { cn } from "cn"
 import { icons, type IconName } from "../icons"
 import { Card, CardContent } from "./card"
 
@@ -21,11 +22,11 @@ export function StatCard({
   const Icon = icon ? icons[icon] : null
 
   return (
-    <Card size="sm" className={className}>
+    <Card size="sm" className={cn("ui-feedback rounded-3xl shadow-sm shadow-foreground/5 transition duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/10 motion-reduce:transition-none", className)}>
       <CardContent className="flex-row items-start justify-between">
         <dl className="min-w-0 space-y-1">
           <dt className="text-sm text-muted-foreground">{label}</dt>
-          <dd className="text-2xl font-semibold tracking-tight tabular-nums">
+          <dd className="text-3xl font-semibold tracking-tight text-foreground tabular-nums">
             {value ?? (
               <>
                 <span aria-hidden="true">—</span>
@@ -38,10 +39,7 @@ export function StatCard({
           ) : null}
         </dl>
         {Icon ? (
-          <Icon
-            className="size-5 shrink-0 text-muted-foreground"
-            aria-hidden="true"
-          />
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-primary/20 to-primary/5 text-primary" aria-hidden="true"><Icon className="size-5" /></span>
         ) : null}
       </CardContent>
     </Card>

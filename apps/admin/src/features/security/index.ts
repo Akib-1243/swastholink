@@ -1,3 +1,7 @@
 export { AccountActivityList } from "./components/account-activity-list"
 export { AuditEventList } from "./components/audit-event-list"
 export { PermissionList } from "./components/permission-list"
+export { SecurityAdminUsersView } from "./components/admin-users-view"
+export { SecurityComplianceView } from "./components/compliance-view"
+export { SecurityDataAccessView } from "./components/data-access-view"
+export { SecurityLoginActivityView } from "./components/login-activity-view"

@@ -20,7 +20,7 @@ export function PublicHeader() {
   const SearchIcon = icons.search
 
   return (
-    <header className="sticky top-0 z-30 bg-background">
+    <header className="sticky top-0 z-30 bg-background/85 backdrop-blur-md">
       <Container
         size="xl"
         className="flex min-h-16 items-center justify-between gap-2 py-2 lg:gap-6"
@@ -51,8 +51,8 @@ export function PublicHeader() {
                   aria-current={isActive ? "page" : undefined}
                   className={
                     isActive
-                      ? "bg-secondary-container text-on-secondary-container rounded-full px-3 py-2 text-sm font-medium transition-colors"
-                      : "hover:bg-surface-container-high hover:text-ink rounded-full px-3 py-2 text-sm font-medium text-muted-foreground transition-colors"
+                      ? "rounded-full bg-secondary px-3 py-2 text-sm font-medium text-secondary-foreground transition-colors"
+                      : "rounded-full px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                   }
                 >
                   {item.title}

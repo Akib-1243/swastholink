@@ -85,7 +85,7 @@ export function PrivacyPreferenceList() {
         </p>
       ) : null}
 
-      <ul className="divide-y rounded-xl border">
+      <ul className="divide-y rounded-2xl bg-card shadow-sm shadow-foreground/5">
         {CHOICES.map((choice) => {
           const preference = saved.get(choice.key)
           const enabled = preference?.enabled ?? false

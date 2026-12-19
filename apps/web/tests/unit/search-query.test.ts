@@ -1,7 +1,7 @@
 import type { DiscoveryItem } from "@swastholink/contracts"
 import { describe, expect, it } from "vitest"
 import { parseSearchQuery } from "@/features/search/schemas/search-query"
-import { resultHref } from "@/features/search/utils/search-categories"
+import { resultHref, searchHref } from "@/features/search/utils/search-categories"
 
 const item = (overrides: Partial<DiscoveryItem>): DiscoveryItem => ({
   id: "1",
@@ -24,5 +24,13 @@ describe("search", () => {
     expect(resultHref(item({ category: "organizations", type: "hospital", slug: "city" }))).toBe("/organizations/hospital/city")
     expect(resultHref(item({ category: "organizations", type: null }))).toBe("/organizations")
     expect(resultHref(item({ category: "packages", slug: "basic" }))).toBe("/packages/basic")
+  })
+
+  it("builds search addresses without defaults", () => {
+    expect(searchHref({ q: "heart", category: "professionals", sort: "-name", page: 2 })).toBe(
+      "/search?q=heart&category=professionals&sort=-name&page=2"
+    )
+    expect(searchHref({ q: "lab", sort: "name", page: 1 })).toBe("/search?q=lab")
+    expect(searchHref({})).toBe("/search")
   })
 })

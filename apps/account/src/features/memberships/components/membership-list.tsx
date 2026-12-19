@@ -1,6 +1,7 @@
 "use client"
 
 import { EmptyCard } from "@swastholink/ui/components/empty-card"
+import { MotionItem, MotionList } from "@swastholink/ui/components/motion-list"
 import { ErrorState } from "@swastholink/ui/components/error-state"
 import { Skeleton } from "@swastholink/ui/components/skeleton"
 import { useMemberships } from "../hooks/use-memberships"
@@ -21,10 +22,12 @@ export function MembershipList() {
     return <EmptyCard message="No workspace memberships found." />
 
   return (
-    <div className="space-y-3">
+    <MotionList as="div" className="space-y-3">
       {items.map((item) => (
-        <MembershipCard key={item.id} membership={item} />
+        <MotionItem key={item.id} as="div">
+          <MembershipCard membership={item} />
+        </MotionItem>
       ))}
-    </div>
+    </MotionList>
   )
 }

@@ -93,7 +93,7 @@ export function PatientHeader({ user }: { user?: PortalUser }) {
             <HelpIcon aria-hidden="true" />
           </Link>
           <span
-            className="mx-1 hidden h-6 w-px bg-border sm:block"
+            className="mx-1 hidden h-6 w-px bg-border/60 sm:block"
             aria-hidden="true"
           />
           <Link

@@ -1,0 +1,5 @@
+export { PlatformApplicationsView } from "./components/applications-view"
+export { PlatformConfigurationView } from "./components/configuration-view"
+export { PlatformFeaturesView } from "./components/features-view"
+export { PlatformMaintenanceView } from "./components/maintenance-view"
+export { SystemHealthView } from "./components/system-health-view"
