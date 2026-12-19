@@ -1,9 +1,10 @@
 import "server-only"
-import { getSession } from "@swastholink/auth/server"
 import { can } from "@swastholink/permissions"
+import { getSession } from "@/lib/auth/session"
 
 export { getSession }
 
+/** Hides or shows controls only; Laravel still decides each request. */
 export async function canAccessWorkspace(
   workspaceId: string,
   capability: string

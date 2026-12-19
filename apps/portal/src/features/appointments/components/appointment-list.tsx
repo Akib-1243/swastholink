@@ -25,8 +25,10 @@ import { getAppointments } from "../api/get-appointments"
 import {
   appointmentStatusBadge,
   appointmentStatusLabels,
+  cancelReasonText,
   formatAppointmentTime,
   isUpcoming,
+  visitModeLabels,
 } from "../utils/appointment-display"
 import { AppointmentActions } from "./appointment-actions"
 
@@ -34,14 +36,17 @@ export async function AppointmentList({
   page,
   status,
   upcoming,
+  past,
   basePath = routes.appointments.index,
 }: {
   readonly page: number
   readonly status?: string
   readonly upcoming?: boolean
+  readonly past?: boolean
   readonly basePath?: string
 }) {
-  const outcome = await getAppointments({ page, status, upcoming })
+  const when = upcoming ? "upcoming" : past ? "past" : undefined
+  const outcome = await getAppointments({ page, status, when })
 
   if (outcome.status === "error") {
     return (
@@ -84,6 +89,16 @@ export async function AppointmentList({
               Return to first page
             </Link>
           }
+        />
+      )
+    }
+
+    if (past) {
+      return (
+        <EmptyState
+          icon="calendar"
+          title="No past appointments"
+          description="Visits that have taken place, been cancelled or been moved will appear here."
         />
       )
     }
@@ -154,19 +169,26 @@ export async function AppointmentList({
                     </Badge>
                   </div>
                   <CardDescription>
+                    {appointment.professionalName} ·{" "}
+                    {visitModeLabels[appointment.visitMode]}
                     {live
-                      ? "Your visit is still ahead."
-                      : appointment.status === "cancelled"
-                        ? "This visit was cancelled."
-                        : "This visit has passed."}
+                      ? null
+                      : ` · ${cancelReasonText(appointment.cancelReasonCode) ?? "This visit has passed."}`}
                   </CardDescription>
-                  {live ? (
-                    <AppointmentActions
-                      appointmentId={appointment.id}
-                      version={appointment.version}
-                      status={appointment.status}
-                    />
-                  ) : null}
+                  <div className="flex flex-wrap items-start gap-2">
+                    <Link
+                      className={cn(
+                        buttonVariants({ variant: "outline", size: "sm" }),
+                        "min-h-11 sm:min-h-8"
+                      )}
+                      href={routes.appointments.detail(appointment.id)}
+                    >
+                      {live ? "View or change" : "View details"}
+                    </Link>
+                    {live ? (
+                      <AppointmentActions appointmentId={appointment.id} />
+                    ) : null}
+                  </div>
                 </CardHeader>
               </Card>
             </li>

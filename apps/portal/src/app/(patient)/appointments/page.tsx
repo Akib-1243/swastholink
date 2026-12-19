@@ -1,6 +1,7 @@
 import { Container } from "@swastholink/ui/components/container"
 import { PageHeader } from "@swastholink/ui/components/page-header"
 import { Skeleton } from "@swastholink/ui/components/skeleton"
+import { appointmentStatuses } from "@swastholink/contracts"
 import type { Metadata } from "next"
 import { Suspense } from "react"
 import { routes } from "@/config/routes"
@@ -29,9 +30,11 @@ export default async function AppointmentsPage({ searchParams }: Props) {
   await requireAuth(routes.appointments.index)
   const resolved = await searchParams
   const page = parsePage(resolved.page)
-  const status = Array.isArray(resolved.status)
+  const rawStatus = Array.isArray(resolved.status)
     ? resolved.status[0]
     : resolved.status
+  // Only a known status reaches the API; anything else lists every appointment.
+  const status = appointmentStatuses.find((known) => known === rawStatus)
 
   return (
     <Container size="xl" padding="none" className="space-y-6">

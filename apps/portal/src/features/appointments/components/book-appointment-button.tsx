@@ -1,52 +1,133 @@
 "use client"
 
 import { Button } from "@swastholink/ui/components/button"
+import { Checkbox } from "@swastholink/ui/components/checkbox"
+import { Label } from "@swastholink/ui/components/label"
+import {
+  NativeSelect,
+  NativeSelectOption,
+} from "@swastholink/ui/components/native-select"
+import { Textarea } from "@swastholink/ui/components/textarea"
+import { appointmentVisitTypes } from "@swastholink/contracts"
+import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
+import { routes } from "@/config/routes"
+import type { AppointmentVisitType } from "../types/patient-appointment"
 import type { ScheduleSlot } from "../types/schedule-slot"
 import { useBookAppointment } from "../hooks/use-book-appointment"
-import { formatAppointmentTime } from "../utils/appointment-display"
+import {
+  formatAppointmentTime,
+  visitTypeLabels,
+} from "../utils/appointment-display"
 
+/**
+ * Books one time. The "share my health record" box starts unticked; only the
+ * patient's own tick lets the clinic read their record, and they can revoke it
+ * later on the consent page.
+ */
 export function BookAppointmentButton({
-  patientId,
   slot,
 }: {
-  readonly patientId: string
   readonly slot: ScheduleSlot
 }) {
   const router = useRouter()
-  const [pending, setPending] = useState(false)
+  const [shareRecord, setShareRecord] = useState(false)
+  const [reason, setReason] = useState("")
+  const [visitType, setVisitType] = useState<AppointmentVisitType>("first")
   const [message, setMessage] = useState<string | null>(null)
   const [failed, setFailed] = useState(false)
   const book = useBookAppointment()
+  const shareId = `share-record-${slot.id}`
 
   async function onClick() {
-    setPending(true)
     setMessage(null)
     setFailed(false)
     try {
-      await book.mutateAsync({ patientId, slotId: slot.id })
-      setMessage("Your appointment is booked.")
-      router.refresh()
+      const booked = await book.mutateAsync({
+        slotId: slot.id,
+        shareRecord,
+        visitType,
+        ...(reason.trim() === "" ? {} : { reason: reason.trim() }),
+      })
+      setMessage(
+        shareRecord
+          ? "Your appointment is booked, and the clinic can now read your health record."
+          : "Your appointment is booked."
+      )
+      router.push(routes.appointments.detail(booked.id))
     } catch {
       setFailed(true)
       setMessage(
         "That time could not be booked. It may have just been taken. Please choose another."
       )
-    } finally {
-      setPending(false)
     }
   }
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-3">
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="space-y-1">
+          <Label htmlFor={`visit-type-${slot.id}`}>Type of visit</Label>
+          <NativeSelect
+            id={`visit-type-${slot.id}`}
+            value={visitType}
+            onChange={(event) =>
+              setVisitType(event.target.value as AppointmentVisitType)
+            }
+            className="w-full"
+          >
+            {appointmentVisitTypes.map((type) => (
+              <NativeSelectOption key={type} value={type}>
+                {visitTypeLabels[type]}
+              </NativeSelectOption>
+            ))}
+          </NativeSelect>
+        </div>
+        <div className="space-y-1 sm:col-span-2">
+          <Label htmlFor={`reason-${slot.id}`}>
+            Reason for the visit (optional)
+          </Label>
+          <Textarea
+            id={`reason-${slot.id}`}
+            value={reason}
+            maxLength={1000}
+            onChange={(event) => setReason(event.target.value)}
+          />
+        </div>
+      </div>
+      <div className="flex items-start gap-2">
+        <Checkbox
+          id={shareId}
+          checked={shareRecord}
+          onCheckedChange={(checked) => setShareRecord(checked === true)}
+          aria-describedby={`${shareId}-hint`}
+          className="mt-0.5"
+        />
+        <div className="space-y-1">
+          <Label htmlFor={shareId}>
+            Share my health record with this clinic
+          </Label>
+          <p id={`${shareId}-hint`} className="text-sm text-muted-foreground">
+            The clinic can read your prescriptions, allergies, reports and other
+            records until 90 days after the visit. You can stop sharing any time
+            in{" "}
+            <Link className="underline" href={routes.settings.consent}>
+              consent settings
+            </Link>
+            .
+          </p>
+        </div>
+      </div>
       <Button
         type="button"
         onClick={onClick}
-        disabled={pending}
+        disabled={book.isPending}
         className="min-h-11 w-full sm:min-h-8 sm:w-auto"
       >
-        {pending ? "Booking..." : `Book ${formatAppointmentTime(slot.startsAt)}`}
+        {book.isPending
+          ? "Booking..."
+          : `Book ${formatAppointmentTime(slot.startsAt)}`}
       </Button>
       {message ? (
         <p

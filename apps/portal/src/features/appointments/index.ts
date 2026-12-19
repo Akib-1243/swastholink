@@ -1,5 +1,6 @@
 export { AppointmentList } from "./components/appointment-list"
 export { AppointmentActions } from "./components/appointment-actions"
+export { AppointmentDetail } from "./components/appointment-detail"
 export { AvailableSlotList } from "./components/available-slot-list"
 export { BookAppointmentButton } from "./components/book-appointment-button"
 export {

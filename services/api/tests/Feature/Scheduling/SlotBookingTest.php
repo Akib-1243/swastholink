@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Scheduling;
 
+use App\Modules\Clinical\PatientRecords\Enums\ClinicalRecordKind;
 use App\Modules\Platform\Identity\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
@@ -176,6 +177,77 @@ final class SlotBookingTest extends TestCase
         $this->createCareScenario();
         DB::table('professionals')->where('id', $this->doctorId)->update(['publication_status' => 'draft']);
         $this->getJson(self::PATH."/discovery/slots?professionalId={$this->doctorId}")->assertNotFound();
+    }
+
+    public function test_a_first_booking_reaches_the_doctor_without_sharing_the_record(): void
+    {
+        $this->createCareScenario();
+        // No connection beforehand: this patient has never dealt with the clinic.
+        [, $slot] = $this->planWithSlot();
+        $id = $this->as($this->patientUser)->postJson(self::PATH."/slots/{$slot}/book", [])->assertCreated()->json('id');
+
+        $this->as($this->doctor)->getJson(self::PATH.'/appointments?workspaceId='.$this->workspace)
+            ->assertOk()->assertJsonPath('meta.total', 1)->assertJsonPath('data.0.id', $id);
+        $this->assertDatabaseHas('patient_connections', [
+            'patient_id' => $this->patient, 'workspace_id' => $this->workspace, 'status' => 'accepted',
+        ]);
+        $this->assertDatabaseHas('audit_events', ['action' => 'connection.accept']);
+        // The connection shares the name only; the health record still needs consent.
+        $this->assertDatabaseEmpty('consent_grants');
+
+        // A second booking reuses the same connection.
+        $second = DB::table('schedule_slots')->where('id', '!=', $slot)->value('id');
+        $this->as($this->patientUser)->postJson(self::PATH."/slots/{$second}/book", [])->assertCreated();
+        $this->assertSame(1, DB::table('patient_connections')->where('patient_id', $this->patient)->count());
+    }
+
+    public function test_ticking_share_my_record_grants_the_clinic_read_consent(): void
+    {
+        $this->createCareScenario();
+        [, $slot] = $this->planWithSlot();
+        $this->as($this->patientUser)->postJson(self::PATH."/slots/{$slot}/book", ['shareRecord' => true])->assertCreated();
+
+        $consent = DB::table('consent_grants')->sole();
+        $this->assertSame($this->patient, $consent->patient_id);
+        $this->assertSame($this->workspace, $consent->recipient_workspace_id);
+        $this->assertSame('treatment', $consent->purpose);
+        $this->assertSame('active', $consent->status);
+        // Read only, every kind of record, ending 90 days after the visit.
+        $this->assertSame(['read'], DB::table('consent_scopes')->where('consent_id', $consent->id)->distinct()->pluck('action')->all());
+        $this->assertSame(count(ClinicalRecordKind::cases()),
+            DB::table('consent_scopes')->where('consent_id', $consent->id)->count());
+        $visit = Carbon::parse(DB::table('schedule_slots')->where('id', $slot)->value('starts_at'));
+        $this->assertSame($visit->addDays(90)->toDateString(), Carbon::parse($consent->valid_until)->toDateString());
+        $this->assertDatabaseHas('audit_events', ['action' => 'consent.grant', 'target_id' => $consent->id]);
+
+        // The patient sees it on their consent list and can revoke it like any other.
+        $this->as($this->patientUser)->postJson(self::PATH."/consents/{$consent->id}/revoke", ['reasonCode' => 'user_request'])->assertOk();
+
+        // Booking again with the box ticked makes a fresh share; a live one is never duplicated.
+        $second = DB::table('schedule_slots')->where('id', '!=', $slot)->value('id');
+        $this->as($this->patientUser)->postJson(self::PATH."/slots/{$second}/book", ['shareRecord' => true])->assertCreated();
+        $this->assertSame(1, DB::table('consent_grants')->where('status', 'active')->count());
+    }
+
+    public function test_an_unticked_box_shares_nothing(): void
+    {
+        $this->createCareScenario();
+        [, $slot] = $this->planWithSlot();
+        $this->as($this->patientUser)->postJson(self::PATH."/slots/{$slot}/book", ['shareRecord' => false])->assertCreated();
+        $this->assertDatabaseEmpty('consent_grants');
+        $this->as($this->patientUser)->postJson(self::PATH."/slots/{$slot}/book", ['shareRecord' => 'yes please'])->assertUnprocessable();
+    }
+
+    public function test_booking_accepts_a_waiting_connection_request(): void
+    {
+        $this->createCareScenario();
+        $request = $this->as($this->patientUser)->postJson(self::PATH.'/patient-connections',
+            ['patientId' => $this->patient, 'workspaceId' => $this->workspace])->assertCreated()->json('id');
+        [, $slot] = $this->planWithSlot();
+        $this->as($this->patientUser)->postJson(self::PATH."/slots/{$slot}/book", [])->assertCreated();
+
+        $this->assertDatabaseHas('patient_connections', ['id' => $request, 'status' => 'accepted']);
+        $this->assertSame(1, DB::table('patient_connections')->where('patient_id', $this->patient)->count());
     }
 
     public function test_the_provider_confirms_a_booking_that_needed_approval(): void

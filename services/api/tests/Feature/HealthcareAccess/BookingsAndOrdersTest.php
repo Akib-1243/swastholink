@@ -57,6 +57,22 @@ final class BookingsAndOrdersTest extends TestCase
             ->assertOk()->assertJsonPath('status', 'requested');
     }
 
+    public function test_a_provider_lists_only_the_bookings_its_workspace_serves(): void
+    {
+        $booking = $this->as($this->patientUser)->postJson('/api/v1/healthcare-access/bookings', [
+            'patientId' => $this->patient, 'serviceOfferingId' => $this->offering,
+        ])->assertCreated()->json('id');
+
+        $this->as($this->doctor)->getJson('/api/v1/healthcare-access/bookings?workspaceId='.$this->workspace)
+            ->assertOk()->assertJsonPath('meta.total', 1)->assertJsonPath('data.0.id', $booking);
+        $this->as($this->doctor)->getJson("/api/v1/healthcare-access/bookings/{$booking}?workspaceId={$this->workspace}")
+            ->assertOk()->assertJsonPath('status', 'requested');
+
+        // Someone who works elsewhere cannot read this workspace's bookings, or reach one through their own.
+        $this->as($this->rival)->getJson('/api/v1/healthcare-access/bookings?workspaceId='.$this->workspace)->assertForbidden();
+        $this->as($this->rival)->getJson("/api/v1/healthcare-access/bookings/{$booking}?workspaceId={$this->rivalWorkspace}")->assertNotFound();
+    }
+
     public function test_a_signed_out_visitor_is_refused(): void
     {
         $this->getJson('/api/v1/healthcare-access/bookings')->assertForbidden();

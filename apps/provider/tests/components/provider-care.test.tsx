@@ -6,7 +6,7 @@ import {
   waitFor,
 } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { Appointments } from "@/features/workspace"
+import { Appointments, Bookings } from "@/features/workspace"
 import { Directory } from "@/features/workspace"
 import { Orders, Records } from "@/features/workspace"
 import { OrganizationPage } from "@/features/workspace"
@@ -41,9 +41,7 @@ describe("provider API integration", () => {
     await WorkspaceOverview({
       params: Promise.resolve({ workspaceId }),
     })
-    expect(redirect).toHaveBeenCalledWith(
-      `/w/${workspaceId}/dashboard`
-    )
+    expect(redirect).toHaveBeenCalledWith(`/w/${workspaceId}/dashboard`)
   })
 
   it("sends the selected workspace and retries a denied patient list", async () => {
@@ -91,6 +89,108 @@ describe("provider API integration", () => {
     expect(String(url)).toContain("/api/v1/appointments/visit/confirm")
     expect(new Headers(init?.headers).get("X-CSRF-TOKEN")).toBe("fixture")
     expect(JSON.parse(String(init?.body))).toEqual({ workspaceId, version: 4 })
+  })
+  it("lists slot requests from patients and declines one", async () => {
+    vi.stubGlobal("confirm", () => true)
+    let declined = false
+    fetcher.mockImplementation(async (input, init) => {
+      const url = new URL(String(input))
+      if (url.pathname === "/api/v1/auth/csrf") {
+        return Response.json({ token: "fixture" })
+      }
+      if (init?.method === "POST") {
+        declined = true
+        return Response.json({ status: "declined" })
+      }
+      return declined
+        ? page()
+        : page([
+            {
+              id: "visit",
+              patientId: "patient",
+              startsAt: "2099-01-02T09:00:00Z",
+              status: "requested",
+              version: 1,
+              slotId: "slot",
+              professionalId: "doctor",
+            },
+          ])
+    })
+    render(<Appointments view="requests" />)
+    expect(await screen.findByText("Confirm appointment")).toBeTruthy()
+    const [listUrl] = fetcher.mock.calls[0]!
+    expect(new URL(String(listUrl)).searchParams.get("status")).toBe(
+      "pending,requested"
+    )
+    fireEvent.click(screen.getByText("Decline request"))
+    await screen.findByText("No matching records.")
+    const post = fetcher.mock.calls.find(([, init]) => init?.method === "POST")!
+    expect(String(post[0])).toContain("/api/v1/appointments/visit/decline")
+    expect(JSON.parse(String(post[1]?.body))).toEqual({
+      workspaceId,
+      version: 1,
+    })
+    vi.unstubAllGlobals()
+  })
+  it("offers to close a visit once it has started, and no longer to cancel it", async () => {
+    fetcher.mockResolvedValueOnce(
+      page([
+        {
+          id: "visit",
+          patientId: "patient",
+          startsAt: "2020-01-02T09:00:00Z",
+          status: "confirmed",
+          version: 2,
+        },
+      ])
+    )
+    render(<Appointments view="calendar" />)
+    expect(await screen.findByText("Mark completed")).toBeTruthy()
+    expect(screen.getByText("Mark no-show")).toBeTruthy()
+    expect(screen.queryByText("Cancel appointment")).toBeNull()
+    expect(screen.queryByText("Change time")).toBeNull()
+  })
+  it("lists the workspace's service bookings and confirms one", async () => {
+    let confirmed = false
+    fetcher.mockImplementation(async (input, init) => {
+      const url = new URL(String(input))
+      if (url.pathname === "/api/v1/auth/csrf") {
+        return Response.json({ token: "fixture" })
+      }
+      if (init?.method === "POST") {
+        confirmed = true
+        return Response.json({ status: "confirmed" })
+      }
+      return confirmed
+        ? page()
+        : page([
+            {
+              id: "booking",
+              version: 1,
+              patientId: "patient",
+              serviceOfferingId: "offering",
+              appointmentId: null,
+              status: "requested",
+              patientNote: null,
+              createdAt: "2026-12-19T09:00:00Z",
+            },
+          ])
+    })
+    render(<Bookings />)
+    fireEvent.click(await screen.findByText("Confirm booking"))
+    await screen.findByText("No bookings yet.")
+    const [listUrl] = fetcher.mock.calls[0]!
+    expect(new URL(String(listUrl)).pathname).toBe(
+      "/api/v1/healthcare-access/bookings"
+    )
+    expect(new URL(String(listUrl)).searchParams.get("workspaceId")).toBe(
+      workspaceId
+    )
+    const post = fetcher.mock.calls.find(([, init]) => init?.method === "POST")!
+    expect(String(post[0])).toContain(
+      "/api/v1/healthcare-access/bookings/booking/confirm"
+    )
+    expect(JSON.parse(String(post[1]?.body))).toEqual({ version: 1 })
   })
   it("loads totals and activity from the workspace", async () => {
     fetcher.mockImplementation(async (url) =>

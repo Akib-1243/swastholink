@@ -8,6 +8,7 @@ import { ThemeToggle } from "@swastholink/ui/components/theme-toggle"
 import { icons } from "@swastholink/ui/icons"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
+import { SignOutButton } from "@/components/shared/sign-out-button"
 import { navigation } from "@/config/navigation"
 import { routes } from "@/lib/routes"
 import { siteConfig } from "@/config/site"
@@ -69,6 +70,7 @@ export function AdminHeader() {
           >
             <HelpIcon aria-hidden="true" />
           </ButtonLink>
+          <SignOutButton iconOnly />
         </>
       }
     />

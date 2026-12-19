@@ -80,5 +80,49 @@ export function createCareAppointmentsEndpoints(transport: Transport) {
         { ...options, body: payload }
       )
     },
+    /** The provider turns a request down; the time is freed. */
+    decline<TResponse = unknown, TInput = Readonly<Record<string, unknown>>>(
+      id: string,
+      payload: TInput,
+      options: Omit<TransportRequestOptions<TResponse>, "body"> = {}
+    ): Promise<TResponse> {
+      return transport.post<TResponse>(
+        `${BASE_PATH}/${encodeURIComponent(assertIdentifier(id))}/decline`,
+        { ...options, body: payload }
+      )
+    },
+    /** The patient has arrived, on the day of the visit. */
+    checkIn<TResponse = unknown, TInput = Readonly<Record<string, unknown>>>(
+      id: string,
+      payload: TInput,
+      options: Omit<TransportRequestOptions<TResponse>, "body"> = {}
+    ): Promise<TResponse> {
+      return transport.post<TResponse>(
+        `${BASE_PATH}/${encodeURIComponent(assertIdentifier(id))}/check-in`,
+        { ...options, body: payload }
+      )
+    },
+    /** The visit took place. Only once it has started. */
+    complete<TResponse = unknown, TInput = Readonly<Record<string, unknown>>>(
+      id: string,
+      payload: TInput,
+      options: Omit<TransportRequestOptions<TResponse>, "body"> = {}
+    ): Promise<TResponse> {
+      return transport.post<TResponse>(
+        `${BASE_PATH}/${encodeURIComponent(assertIdentifier(id))}/complete`,
+        { ...options, body: payload }
+      )
+    },
+    /** The patient did not come. Only once it has started. */
+    noShow<TResponse = unknown, TInput = Readonly<Record<string, unknown>>>(
+      id: string,
+      payload: TInput,
+      options: Omit<TransportRequestOptions<TResponse>, "body"> = {}
+    ): Promise<TResponse> {
+      return transport.post<TResponse>(
+        `${BASE_PATH}/${encodeURIComponent(assertIdentifier(id))}/no-show`,
+        { ...options, body: payload }
+      )
+    },
   }
 }

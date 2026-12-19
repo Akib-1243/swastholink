@@ -221,19 +221,21 @@ test("native candidate has no legacy origin credentials and retains application 
     assert.doesNotMatch(read(path), forbidden, path)
   }
   for (const app of ["web", "account", "portal", "provider", "admin"]) {
-    if (app !== "portal")
+    if (app === "web")
       assert.equal(existsSync(new URL(`apps/${app}/src/proxy.ts`, root)), false)
     for (const file of [".env.example", "src/lib/api/server.ts"])
       assert.doesNotMatch(read(`apps/${app}/${file}`), forbidden)
   }
-  // The portal's proxy only passes the page address on; it never decides access.
-  const portalProxy = read("apps/portal/src/proxy.ts")
-  assert.match(portalProxy, /headers\.set\(RETURN_PATH_HEADER,/)
-  assert.doesNotMatch(portalProxy, forbidden)
-  assert.doesNotMatch(
-    portalProxy,
-    /redirect|rewrite|fetch\(|cookie|authorization|process\.env/i
-  )
+  // A signed-in app's proxy only passes the page address on; it never decides access.
+  for (const app of ["account", "portal", "provider", "admin"]) {
+    const proxy = read(`apps/${app}/src/proxy.ts`)
+    assert.match(proxy, /headers\.set\(RETURN_PATH_HEADER,/)
+    assert.doesNotMatch(proxy, forbidden)
+    assert.doesNotMatch(
+      proxy,
+      /redirect|rewrite|fetch\(|cookie|authorization|process\.env/i
+    )
+  }
   assert.match(read("services/api/bootstrap/app.php"), /ValidateOrigin::class/)
   assert.match(
     read("services/api/bootstrap/app.php"),

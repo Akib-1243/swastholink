@@ -1,9 +1,5 @@
 "use client"
 
-import {
-  ACCOUNT_LOGIN_PATH,
-  ACCOUNT_REGISTER_PATH,
-} from "@swastholink/api-client"
 import { BrandLockup } from "@swastholink/ui/components/brand"
 import { ButtonLink } from "@swastholink/ui/components/button"
 import { Container } from "@swastholink/ui/components/container"
@@ -12,6 +8,7 @@ import { findActiveHrefNavigationItem } from "@swastholink/ui/lib/navigation"
 import { icons } from "@swastholink/ui/icons"
 import { usePathname } from "next/navigation"
 import Link from "next/link"
+import { AccountMenu } from "@/components/navigation/account-menu"
 import { PublicSidebar } from "@/components/navigation/sidebar"
 import { navigation } from "@/config/navigation"
 import { routes } from "@/lib/routes"
@@ -54,8 +51,8 @@ export function PublicHeader() {
                   aria-current={isActive ? "page" : undefined}
                   className={
                     isActive
-                      ? "rounded-full bg-secondary-container px-3 py-2 text-sm font-medium text-on-secondary-container transition-colors"
-                      : "rounded-full px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-surface-container-high hover:text-ink"
+                      ? "bg-secondary-container text-on-secondary-container rounded-full px-3 py-2 text-sm font-medium transition-colors"
+                      : "hover:bg-surface-container-high hover:text-ink rounded-full px-3 py-2 text-sm font-medium text-muted-foreground transition-colors"
                   }
                 >
                   {item.title}
@@ -79,22 +76,7 @@ export function PublicHeader() {
           <span className="hidden lg:inline-flex">
             <ThemeToggle />
           </span>
-          <ButtonLink
-            variant="outline"
-            size="sm"
-            href={`${siteConfig.accountUrl}${ACCOUNT_LOGIN_PATH}`}
-            rel="noopener noreferrer"
-          >
-            Log in
-          </ButtonLink>
-          <ButtonLink
-            size="sm"
-            href={`${siteConfig.accountUrl}${ACCOUNT_REGISTER_PATH}`}
-            rel="noopener noreferrer"
-            className="hidden xl:inline-flex"
-          >
-            Get started
-          </ButtonLink>
+          <AccountMenu />
         </div>
       </Container>
     </header>

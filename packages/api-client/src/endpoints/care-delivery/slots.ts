@@ -34,7 +34,12 @@ export function createCareSlotsEndpoints(transport: Transport) {
       }
       return transport.get<T>(DISCOVERY_SLOTS_PATH, {
         ...options,
-        query: { ...params, professionalId: assertIdentifier(professionalId), page, perPage },
+        query: {
+          ...params,
+          professionalId: assertIdentifier(professionalId),
+          page,
+          perPage,
+        },
       })
     },
 
@@ -54,6 +59,8 @@ export function createCareSlotsEndpoints(transport: Transport) {
     mine<T = unknown>(
       params: {
         readonly status?: string
+        /** upcoming: not yet started and still open; past: started or closed. */
+        readonly when?: "upcoming" | "past"
         readonly page?: number
         readonly perPage?: number
       } = {},
@@ -90,6 +97,46 @@ export function createCareSlotsEndpoints(transport: Transport) {
       )
     },
 
+    /** One of the signed-in patient's own appointments. */
+    getMine<T = unknown>(
+      appointmentId: string,
+      options: TransportRequestOptions<T> = {}
+    ): Promise<T> {
+      return transport.get<T>(
+        `${MY_APPOINTMENTS_PATH}/${encodeURIComponent(assertIdentifier(appointmentId))}`,
+        options
+      )
+    },
+
+    /** Changes the reason or visit type of the patient's own open appointment. */
+    updateMine<TResponse = unknown, TInput = Readonly<Record<string, unknown>>>(
+      appointmentId: string,
+      payload: TInput,
+      options: Omit<TransportRequestOptions<TResponse>, "body"> = {}
+    ): Promise<TResponse> {
+      return transport.patch<TResponse>(
+        `${MY_APPOINTMENTS_PATH}/${encodeURIComponent(assertIdentifier(appointmentId))}`,
+        { ...options, body: payload }
+      )
+    },
+
+    /** Moves the patient's own appointment to another open time of the same professional. */
+    rescheduleMine<
+      TResponse = unknown,
+      TInput = Readonly<Record<string, unknown>>,
+    >(
+      appointmentId: string,
+      payload: TInput,
+      options: Omit<TransportRequestOptions<TResponse>, "body"> = {}
+    ): Promise<TResponse> {
+      return transport.post<TResponse>(
+        `${MY_APPOINTMENTS_PATH}/${encodeURIComponent(
+          assertIdentifier(appointmentId)
+        )}/reschedule`,
+        { ...options, body: payload }
+      )
+    },
+
     // ---- The provider side: the weekly plan behind the slots ----
 
     /** The provider's own plans, each with its rules and exceptions. */
@@ -104,7 +151,10 @@ export function createCareSlotsEndpoints(transport: Transport) {
       payload: TInput,
       options: Omit<TransportRequestOptions<TResponse>, "body"> = {}
     ): Promise<TResponse> {
-      return transport.post<TResponse>(PLANS_PATH, { ...options, body: payload })
+      return transport.post<TResponse>(PLANS_PATH, {
+        ...options,
+        body: payload,
+      })
     },
 
     /** Adds one weekly rule to a plan. */

@@ -5,7 +5,7 @@ import { Input } from "@swastholink/ui/components/input"
 import { PasswordInput } from "@swastholink/ui/components/password-input"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
-import { useState, type FormEvent } from "react"
+import { useEffect, useState, type FormEvent } from "react"
 import { FormField } from "@/components/shared"
 import { safeLocalRedirect } from "@/lib/auth/redirects"
 import { accountPath, routes } from "@/lib/routes"
@@ -13,12 +13,22 @@ import { useLogin } from "../hooks/use-account-access"
 import { loginDestination } from "../utils/login-destination"
 import { AuthFormCard } from "./auth-form-card"
 
-export function LoginForm() {
+export interface LoginFormProps {
+  /** Already signed in: go straight on to where sign-in would have led. */
+  readonly signedIn?: boolean
+}
+
+export function LoginForm({ signedIn = false }: LoginFormProps) {
   const searchParams = useSearchParams()
   const returnTo = safeLocalRedirect(
     searchParams.get("returnTo"),
     accountPath(routes.account.overview)
   )
+  useEffect(() => {
+    if (signedIn) {
+      window.location.replace(loginDestination(window.location.hash, returnTo))
+    }
+  }, [signedIn, returnTo])
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const { pending, error, fieldErrors, submit } = useLogin()

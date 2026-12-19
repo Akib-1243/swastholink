@@ -125,6 +125,13 @@ final class ProviderCare
             'startsAt' => $startsAt !== null ? str_replace(' ', 'T', $startsAt).'Z' : null,
             'available' => isset($row->available) ? (bool) $row->available : null,
             'booked' => isset($row->booked) ? (bool) $row->booked : null,
+            // Slot-booked appointments: what the provider needs to move them to another slot.
+            'slotId' => $row->slot_id ?? null,
+            'professionalId' => $row->professional_id ?? null,
+            'visitMode' => $row->visit_mode ?? null,
+            'visitType' => $row->visit_type ?? null,
+            'serialNumber' => $row->serial_number ?? null,
+            'reason' => $row->reason ?? null,
         ], fn ($v) => $v !== null);
     }
 }

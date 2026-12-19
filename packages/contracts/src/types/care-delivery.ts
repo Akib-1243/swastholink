@@ -303,3 +303,73 @@ export interface CreateTelehealthSessionInput {
 export interface EndTelehealthSessionInput {
   readonly version: number
 }
+
+// ---- Appointments (CareDelivery/Appointments and Scheduling) ----
+
+export const appointmentStatuses = [
+  "pending",
+  "requested",
+  "confirmed",
+  "checked_in",
+  "completed",
+  "cancelled",
+  "no_show",
+  "declined",
+] as const
+export type AppointmentStatus = (typeof appointmentStatuses)[number]
+
+export const appointmentVisitTypes = [
+  "first",
+  "follow_up",
+  "report_review",
+] as const
+export type AppointmentVisitType = (typeof appointmentVisitTypes)[number]
+
+export type AppointmentVisitMode = "in_person" | "video" | "home"
+
+/** One of the signed-in patient's own appointments, from `/api/v1/my/appointments`. */
+export interface PatientAppointment {
+  readonly id: string
+  readonly version: number
+  readonly status: AppointmentStatus
+  readonly startsAt: string | null
+  readonly endsAt: string | null
+  readonly visitMode: AppointmentVisitMode
+  readonly visitType: AppointmentVisitType
+  readonly serialNumber: number | null
+  readonly reason: string | null
+  readonly feeMinor: number | null
+  readonly currency: string | null
+  readonly cancelReasonCode: string | null
+  readonly cancelledAt: string | null
+  readonly rescheduledFromId: string | null
+  readonly professionalId: string
+  readonly professionalName: string
+  readonly professionalSlug: string | null
+}
+
+/** A row of the platform staff view. Status and timing only: no patient or reason. */
+export interface PlatformAppointment {
+  readonly id: string
+  readonly status: AppointmentStatus
+  readonly startsAt: string | null
+  readonly visitMode: AppointmentVisitMode
+  readonly cancelReasonCode: string | null
+  readonly workspaceId: string
+  readonly workspaceName: string
+  readonly professionalName: string
+  readonly createdAt: string | null
+  readonly updatedAt: string | null
+}
+
+/** A booking row of the platform staff view. */
+export interface PlatformBooking {
+  readonly id: string
+  readonly status: string
+  readonly workspaceId: string
+  readonly workspaceName: string
+  readonly serviceOfferingId: string | null
+  readonly appointmentId: string | null
+  readonly createdAt: string | null
+  readonly updatedAt: string | null
+}

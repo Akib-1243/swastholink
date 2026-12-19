@@ -7,6 +7,7 @@ namespace App\Modules\HealthcareAccess\Bookings\Controllers;
 use App\Modules\HealthcareAccess\Bookings\Actions\ChangeBookingStatus;
 use App\Modules\HealthcareAccess\Bookings\Enums\BookingStatus;
 use App\Modules\HealthcareAccess\Bookings\Models\Booking;
+use App\Modules\HealthcareAccess\Bookings\Policies\BookingPolicy;
 use App\Modules\HealthcareAccess\Bookings\Requests\ChangeBookingStatusRequest;
 use App\Modules\HealthcareAccess\Bookings\Requests\StoreBookingRequest;
 use App\Modules\HealthcareAccess\Bookings\Resources\BookingResource;
@@ -17,24 +18,49 @@ use App\Shared\Http\Page;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-/** The signed-in patient's own bookings. */
+/**
+ * Bookings. Without `workspaceId` these are the signed-in patient's own; with it,
+ * the bookings that workspace serves, for someone who works there.
+ */
 final class BookingController
 {
-    public function __construct(private BookingService $bookings, private AuditService $audit) {}
+    public function __construct(private BookingService $bookings, private AuditService $audit, private BookingPolicy $policy) {}
 
     public function index(Request $request): JsonResponse
     {
-        $filters = $request->validate(['status' => ['sometimes', 'nullable', 'in:requested,pending,confirmed,completed,cancelled,no_show']]);
-        $page = $this->bookings->paginate($request->user(), Page::size($request), $filters['status'] ?? null);
+        $filters = $request->validate([
+            'status' => ['sometimes', 'nullable', 'in:requested,pending,confirmed,completed,cancelled,no_show'],
+            'workspaceId' => ['sometimes', 'uuid'],
+        ]);
+        $workspaceId = $this->servedWorkspace($request, $filters['workspaceId'] ?? null);
+        $page = $workspaceId !== null
+            ? $this->bookings->paginateForWorkspace($workspaceId, Page::size($request), $filters['status'] ?? null)
+            : $this->bookings->paginate($request->user(), Page::size($request), $filters['status'] ?? null);
 
         return Page::response($request, $page, BookingResource::class);
     }
 
     public function show(Request $request, string $id): JsonResponse
     {
-        $booking = $this->bookings->find($request->user(), $id);
+        $workspaceId = $this->servedWorkspace($request, $request->validate(['workspaceId' => ['sometimes', 'uuid']])['workspaceId'] ?? null);
+        $booking = $workspaceId !== null
+            ? $this->bookings->findForWorkspace($workspaceId, $id)
+            : $this->bookings->find($request->user(), $id);
 
         return response()->json((new BookingResource($booking))->resolve($request));
+    }
+
+    /** The workspace asked for, once Laravel has checked the actor works there. */
+    private function servedWorkspace(Request $request, ?string $workspaceId): ?string
+    {
+        if ($workspaceId === null) {
+            return null;
+        }
+        abort_unless($this->policy->servesWorkspace($request->user(), $workspaceId), 403);
+        // A provider reading patients' bookings is recorded, as provider reads of appointments are.
+        $this->audit->record($request, 'clinical.care.read', 'care_operation', $request->route('id'), workspaceId: $workspaceId);
+
+        return $workspaceId;
     }
 
     public function store(StoreBookingRequest $request): JsonResponse

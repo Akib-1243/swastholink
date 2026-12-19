@@ -10,9 +10,11 @@ use App\Modules\HealthcareNetwork\Patients\Models\Patient;
 use App\Modules\Platform\Identity\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 
 /**
- * A patient's own bookings. Only the patient who made them may read them.
+ * A patient's own bookings, and the bookings a provider's workspace serves.
+ * The patient reads only their own; a provider reads only their workspace's.
  */
 final class BookingService
 {
@@ -25,6 +27,25 @@ final class BookingService
             ->when($status !== null && $status !== '', fn (Builder $query) => $query->where('status', $status))
             ->orderByDesc('created_at')->orderBy('id')
             ->paginate($perPage);
+    }
+
+    /**
+     * The bookings one workspace serves. The caller has checked that the actor works there.
+     *
+     * @return LengthAwarePaginator<int, Booking>
+     */
+    public function paginateForWorkspace(string $workspaceId, int $perPage, ?string $status = null): LengthAwarePaginator
+    {
+        return Booking::query()->where('workspace_id', $workspaceId)
+            ->when($status !== null && $status !== '', fn (Builder $query) => $query->where('status', $status))
+            ->orderByDesc('created_at')->orderBy('id')
+            ->paginate($perPage);
+    }
+
+    /** One booking the workspace serves; one served elsewhere is not found. */
+    public function findForWorkspace(string $workspaceId, string $id): Booking
+    {
+        return Booking::query()->where('workspace_id', $workspaceId)->findOrFail($id);
     }
 
     /** One booking of the signed-in patient. */
@@ -85,7 +106,7 @@ final class BookingService
     {
         abort_if($appointmentId === null, 422, 'Name the service or the appointment you are booking.');
 
-        $appointment = \Illuminate\Support\Facades\DB::table('appointments')
+        $appointment = DB::table('appointments')
             ->where('id', $appointmentId)->where('patient_id', $patientId)->first();
 
         abort_if($appointment === null, 404, 'That appointment is not yours.');

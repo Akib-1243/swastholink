@@ -280,10 +280,64 @@
         "type": "varchar(32)",
         "nullable": "No",
         "rule": "Allowed: `active`, `inactive`, `suspended`, `revoked`; Default `active`"
+      },
+      {
+        "column": "legal_name",
+        "type": "varchar(200)",
+        "nullable": "Yes",
+        "rule": "New column"
+      },
+      {
+        "column": "registration_number",
+        "type": "varchar(100)",
+        "nullable": "Yes",
+        "rule": "Company or NGO registration; New column"
+      },
+      {
+        "column": "trade_license_number",
+        "type": "varchar(100)",
+        "nullable": "Yes",
+        "rule": "New column"
+      },
+      {
+        "column": "established_year",
+        "type": "smallint",
+        "nullable": "Yes",
+        "rule": "New column"
+      },
+      {
+        "column": "phone_e164",
+        "type": "varchar(16)",
+        "nullable": "Yes",
+        "rule": "New column"
+      },
+      {
+        "column": "email",
+        "type": "varchar(254)",
+        "nullable": "Yes",
+        "rule": "New column"
+      },
+      {
+        "column": "website_url",
+        "type": "varchar(500)",
+        "nullable": "Yes",
+        "rule": "https only; New column"
+      },
+      {
+        "column": "area_id",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `administrative_areas.id`; New column"
+      },
+      {
+        "column": "address_line",
+        "type": "varchar(300)",
+        "nullable": "Yes",
+        "rule": "New column"
       }
     ],
     "common_columns": ["id", "created_at", "updated_at"],
-    "constraints": "Unique (slug)",
+    "constraints": "Unique (slug); Index: (area_id)",
     "notes": "The one identity of an organization. Its public health profile is `healthcare_organizations`.",
     "status": "IMPLEMENTED"
   },
@@ -462,20 +516,56 @@
         "rule": "—"
       },
       {
-        "column": "version",
-        "type": "integer",
-        "nullable": "No",
-        "rule": "Goes up by one on every change; an old value is refused"
-      },
-      {
         "column": "patient_relationship_id",
         "type": "uuid",
         "nullable": "Yes",
         "rule": "FK → `patient_relationships.id`; New column"
+      },
+      {
+        "column": "subject_kind",
+        "type": "varchar(32)",
+        "nullable": "No",
+        "rule": "Allowed: `identity`, `professional`, `organization`, `facility`, `patient_relationship`; New column"
+      },
+      {
+        "column": "professional_id",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `professionals.id`; New column"
+      },
+      {
+        "column": "facility_id",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `healthcare_facilities.id`; New column"
+      },
+      {
+        "column": "submitted_at",
+        "type": "timestamptz",
+        "nullable": "Yes",
+        "rule": "New column"
+      },
+      {
+        "column": "expires_on",
+        "type": "date",
+        "nullable": "Yes",
+        "rule": "The earliest licence expiry; verification must be renewed by then; New column"
+      },
+      {
+        "column": "reviewer_note_encrypted",
+        "type": "text",
+        "nullable": "Yes",
+        "rule": "New column"
+      },
+      {
+        "column": "version",
+        "type": "integer",
+        "nullable": "No",
+        "rule": "Goes up by one on every change; an old value is refused"
       }
     ],
     "common_columns": ["id", "created_at", "updated_at"],
-    "constraints": "Check: (reviewer_id IS NULL) OR (reviewer_id <> requested_by); Check: num_nonnulls(subject_user_id, organization_id, patient_relationship_id) = 1; Index: (organization_id, status), (status, created_at), (subject_user_id, status)",
+    "constraints": "Check: (reviewer_id IS NULL) OR (reviewer_id <> requested_by); Check: num_nonnulls(subject_user_id, organization_id, patient_relationship_id) = 1; Index: (organization_id, status), (status, created_at), (subject_user_id, status); Index: (subject_kind, status); Index: (expires_on) where status = 'approved'",
     "notes": "Exactly one subject. The reviewer cannot be the person who asked.",
     "status": "IMPLEMENTED_CHANGE_DESIGNED"
   },
@@ -678,6 +768,12 @@
         "rule": "Allowed: `active`, `inactive`"
       },
       {
+        "column": "geo",
+        "type": "geography(Point,4326)",
+        "nullable": "Yes",
+        "rule": "Generated from `latitude` and `longitude`; New column"
+      },
+      {
         "column": "version",
         "type": "integer",
         "nullable": "No",
@@ -685,7 +781,7 @@
       }
     ],
     "common_columns": ["id", "created_at", "updated_at"],
-    "constraints": "Check: (latitude is null) = (longitude is null); Index: (area_id), (facility_id), (organization_id)",
+    "constraints": "Check: (latitude is null) = (longitude is null); Index: (area_id), (facility_id), (organization_id); Index: GiST on geo",
     "notes": "",
     "status": "IMPLEMENTED"
   },
@@ -1066,6 +1162,18 @@
         "type": "timestamptz",
         "nullable": "Yes",
         "rule": "—"
+      },
+      {
+        "column": "platform",
+        "type": "varchar(16)",
+        "nullable": "Yes",
+        "rule": "Allowed: `web`, `android`, `ios`; New column"
+      },
+      {
+        "column": "push_token_encrypted",
+        "type": "text",
+        "nullable": "Yes",
+        "rule": "New column"
       }
     ],
     "common_columns": ["id", "created_at", "updated_at"],
@@ -1288,6 +1396,12 @@
         "type": "timestamptz",
         "nullable": "Yes",
         "rule": "—"
+      },
+      {
+        "column": "role_id",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `roles.id`; the role given on acceptance; New column"
       }
     ],
     "common_columns": ["id", "created_at", "updated_at"],
@@ -1384,10 +1498,34 @@
         "type": "uuid",
         "nullable": "Yes",
         "rule": "FK → `healthcare_facilities.id`; New column"
+      },
+      {
+        "column": "specialty_id",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `specialties.id`; lets search find hospitals by specialty; New column"
+      },
+      {
+        "column": "description",
+        "type": "text",
+        "nullable": "Yes",
+        "rule": "New column"
+      },
+      {
+        "column": "phone_e164",
+        "type": "varchar(16)",
+        "nullable": "Yes",
+        "rule": "New column"
+      },
+      {
+        "column": "location_label",
+        "type": "varchar(100)",
+        "nullable": "Yes",
+        "rule": "For example `Level 3, Block B`; New column"
       }
     ],
     "common_columns": ["id", "created_at", "updated_at"],
-    "constraints": "Unique (organization_id, code); Index: (facility_id)",
+    "constraints": "Unique (organization_id, code); Index: (facility_id); Index: (specialty_id)",
     "notes": "Belongs to an organization and, when known, one facility.",
     "status": "IMPLEMENTED_CHANGE_DESIGNED"
   },
@@ -1428,12 +1566,6 @@
         "rule": "Allowed: `active`, `inactive`, `suspended`, `revoked`; Default `active`"
       },
       {
-        "column": "version",
-        "type": "integer",
-        "nullable": "No",
-        "rule": "Goes up by one on every change; an old value is refused"
-      },
-      {
         "column": "name_en",
         "type": "varchar(150)",
         "nullable": "Yes",
@@ -1462,6 +1594,24 @@
         "type": "uuid",
         "nullable": "Yes",
         "rule": "FK → `patients.id`; New column"
+      },
+      {
+        "column": "marital_status",
+        "type": "varchar(16)",
+        "nullable": "Yes",
+        "rule": "Allowed: `single`, `married`, `widowed`, `divorced`, `unknown`; New column"
+      },
+      {
+        "column": "occupation",
+        "type": "varchar(100)",
+        "nullable": "Yes",
+        "rule": "New column"
+      },
+      {
+        "column": "version",
+        "type": "integer",
+        "nullable": "No",
+        "rule": "Goes up by one on every change; an old value is refused"
       }
     ],
     "common_columns": ["id", "created_at", "updated_at"],
@@ -1614,6 +1764,48 @@
         "rule": "—"
       },
       {
+        "column": "bio",
+        "type": "text",
+        "nullable": "Yes",
+        "rule": "New column"
+      },
+      {
+        "column": "qualifications_summary",
+        "type": "varchar(300)",
+        "nullable": "Yes",
+        "rule": "Short line, for example `MBBS, FCPS (Medicine)`; New column"
+      },
+      {
+        "column": "practice_since_year",
+        "type": "smallint",
+        "nullable": "Yes",
+        "rule": "Experience is shown as years since this; New column"
+      },
+      {
+        "column": "language_codes",
+        "type": "varchar(8)[]",
+        "nullable": "Yes",
+        "rule": "For example `{bn,en}`; New column"
+      },
+      {
+        "column": "photo_media_id",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `media_assets.id`; New column"
+      },
+      {
+        "column": "public_gender",
+        "type": "varchar(16)",
+        "nullable": "Yes",
+        "rule": "Allowed: `female`, `male`, `other`; shown and filterable only when the professional chooses; New column"
+      },
+      {
+        "column": "registration_public",
+        "type": "boolean",
+        "nullable": "No",
+        "rule": "Default `false`; shows the regulator number on the profile; New column"
+      },
+      {
         "column": "version",
         "type": "integer",
         "nullable": "No",
@@ -1621,7 +1813,7 @@
       }
     ],
     "common_columns": ["id", "created_at", "updated_at"],
-    "constraints": "Unique (slug); Unique (user_id)",
+    "constraints": "Unique (slug); Unique (user_id); Index: (public_gender) where public_gender is not null; Index: trigram on public_name",
     "notes": "Only verified, approved fields are public.",
     "status": "IMPLEMENTED_CHANGE_DESIGNED"
   },
@@ -1668,7 +1860,7 @@
         "rule": "—"
       },
       {
-        "column": "evidence_document_id",
+        "column": "document_id",
         "type": "uuid",
         "nullable": "Yes",
         "rule": "FK → `documents.id`; New column"
@@ -1678,10 +1870,28 @@
         "type": "timestamptz",
         "nullable": "Yes",
         "rule": "New column"
+      },
+      {
+        "column": "issuing_country",
+        "type": "char(2)",
+        "nullable": "No",
+        "rule": "Default `BD`; New column"
+      },
+      {
+        "column": "issued_on",
+        "type": "date",
+        "nullable": "Yes",
+        "rule": "New column"
+      },
+      {
+        "column": "verified_by",
+        "type": "bigint",
+        "nullable": "Yes",
+        "rule": "FK → `users.id`; New column"
       }
     ],
     "common_columns": ["id", "created_at", "updated_at"],
-    "constraints": "Unique (lower(issuer), credential_type, lower(identifier)) when status = 'verified'; Index: (evidence_document_id), (professional_id)",
+    "constraints": "Unique (lower(issuer), credential_type, lower(identifier)) when status = 'verified'; Index: (document_id), (professional_id); Check: (verified_at IS NULL) = (verified_by IS NULL)",
     "notes": "Evidence files stay private.",
     "status": "IMPLEMENTED_CHANGE_DESIGNED"
   },
@@ -1708,6 +1918,42 @@
         "type": "varchar(32)",
         "nullable": "No",
         "rule": "Allowed: `draft`, `published`, `suspended`; Default `draft`"
+      },
+      {
+        "column": "dghs_registration_number",
+        "type": "varchar(100)",
+        "nullable": "Yes",
+        "rule": "New column"
+      },
+      {
+        "column": "drug_license_number",
+        "type": "varchar(100)",
+        "nullable": "Yes",
+        "rule": "Pharmacies only; New column"
+      },
+      {
+        "column": "ambulance_available",
+        "type": "boolean",
+        "nullable": "No",
+        "rule": "Default `false`; New column"
+      },
+      {
+        "column": "summary",
+        "type": "varchar(500)",
+        "nullable": "Yes",
+        "rule": "New column"
+      },
+      {
+        "column": "logo_media_id",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `media_assets.id`; MVP column; moves to `provider_profiles` later"
+      },
+      {
+        "column": "cover_media_id",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `media_assets.id`; MVP column; moves to `provider_profiles` later"
       },
       {
         "column": "version",
@@ -1770,12 +2016,6 @@
         "rule": "—"
       },
       {
-        "column": "version",
-        "type": "integer",
-        "nullable": "No",
-        "rule": "Goes up by one on every change; an old value is refused"
-      },
-      {
         "column": "area_id",
         "type": "uuid",
         "nullable": "Yes",
@@ -1794,8 +2034,8 @@
         "rule": "New column"
       },
       {
-        "column": "phone_e164",
-        "type": "varchar(16)",
+        "column": "phone",
+        "type": "varchar(32)",
         "nullable": "Yes",
         "rule": "International form, +8801…; New column"
       },
@@ -1816,10 +2056,46 @@
         "type": "date",
         "nullable": "Yes",
         "rule": "New column"
+      },
+      {
+        "column": "open_24_hours",
+        "type": "boolean",
+        "nullable": "No",
+        "rule": "Default `false`; New column"
+      },
+      {
+        "column": "email",
+        "type": "varchar(254)",
+        "nullable": "Yes",
+        "rule": "New column"
+      },
+      {
+        "column": "website_url",
+        "type": "varchar(500)",
+        "nullable": "Yes",
+        "rule": "https only; New column"
+      },
+      {
+        "column": "geo",
+        "type": "geography(Point,4326)",
+        "nullable": "Yes",
+        "rule": "Generated from `latitude` and `longitude`; New column"
+      },
+      {
+        "column": "opening_hours",
+        "type": "jsonb",
+        "nullable": "Yes",
+        "rule": "MVP column; weekday → open and close; `facility_hours` replaces it later. Empty when `open_24_hours`"
+      },
+      {
+        "column": "version",
+        "type": "integer",
+        "nullable": "No",
+        "rule": "Goes up by one on every change; an old value is refused"
       }
     ],
     "common_columns": ["id", "created_at", "updated_at"],
-    "constraints": "Unique (healthcare_organization_id, slug); Unique (dghs_facility_code) when dghs_facility_code IS NOT NULL; Check: (latitude IS NULL) = (longitude IS NULL); Check: ((latitude >= ('-90'::integer)::numeric) AND (latitude <= 90::numeric)) AND ((longitude >= ('-180'::integer)::numeric) AND (longitude <= 180::numeric)); Check: phone_e164 ~ '^\\+[1-9][0-9]{7,14}$'; Index: (area_id), (district), (healthcare_organization_id)",
+    "constraints": "Unique (healthcare_organization_id, slug); Unique (dghs_facility_code) when dghs_facility_code IS NOT NULL; Check: (latitude IS NULL) = (longitude IS NULL); Check: ((latitude >= ('-90'::integer)::numeric) AND (latitude <= 90::numeric)) AND ((longitude >= ('-180'::integer)::numeric) AND (longitude <= 180::numeric)); Check: phone ~ '^\\+[1-9][0-9]{7,14}$'; Index: (area_id), (district), (healthcare_organization_id); Index: GiST on geo for nearby search; Index: trigram on name; Check: open_24_hours = false or opening_hours is null",
     "notes": "A branch or building.",
     "status": "IMPLEMENTED_CHANGE_DESIGNED"
   },
@@ -1854,6 +2130,36 @@
         "rule": "Allowed: `active`, `inactive`; Default `active`"
       },
       {
+        "column": "description",
+        "type": "text",
+        "nullable": "Yes",
+        "rule": "New column"
+      },
+      {
+        "column": "icon_key",
+        "type": "varchar(40)",
+        "nullable": "Yes",
+        "rule": "Name of a built-in icon, not an upload; New column"
+      },
+      {
+        "column": "parent_id",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `specialties.id`; for sub-specialties; New column"
+      },
+      {
+        "column": "position",
+        "type": "smallint",
+        "nullable": "Yes",
+        "rule": "New column"
+      },
+      {
+        "column": "search_terms",
+        "type": "text",
+        "nullable": "Yes",
+        "rule": "MVP column; plain words such as \"heart, chest pain\"; `search_synonyms` replaces it later"
+      },
+      {
         "column": "version",
         "type": "integer",
         "nullable": "No",
@@ -1861,7 +2167,7 @@
       }
     ],
     "common_columns": ["id", "created_at", "updated_at"],
-    "constraints": "Unique (code); Unique (slug)",
+    "constraints": "Unique (code); Unique (slug); Index: (parent_id); Index: trigram on name",
     "notes": "The shared specialty list.",
     "status": "IMPLEMENTED"
   },
@@ -1882,10 +2188,16 @@
         "type": "uuid",
         "nullable": "No",
         "rule": "FK → `specialties.id`"
+      },
+      {
+        "column": "is_primary",
+        "type": "boolean",
+        "nullable": "No",
+        "rule": "Default `false`; at most one per professional"
       }
     ],
     "common_columns": [],
-    "constraints": "Primary key (professional_id, specialty_id); Index: (specialty_id)",
+    "constraints": "Primary key (professional_id, specialty_id); Index: (specialty_id); Unique (professional_id) when is_primary",
     "notes": "Links a professional to a specialty.",
     "status": "IMPLEMENTED"
   },
@@ -2158,6 +2470,18 @@
         "type": "varchar(16)",
         "nullable": "No",
         "rule": "Allowed: `draft`, `published`, `suspended`"
+      },
+      {
+        "column": "logo_media_id",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `media_assets.id`; replaces `logo_document_id`; New column"
+      },
+      {
+        "column": "cover_media_id",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `media_assets.id`; replaces `cover_document_id`; New column"
       },
       {
         "column": "version",
@@ -2818,6 +3142,12 @@
         "type": "varchar(120)",
         "nullable": "Yes",
         "rule": "—"
+      },
+      {
+        "column": "source_id",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `health_data_sources.id`; set when `source` is `device`; New column"
       }
     ],
     "common_columns": ["id", "created_at", "updated_at"],
@@ -2944,6 +3274,30 @@
         "type": "uuid",
         "nullable": "Yes",
         "rule": "FK → `departments.id`; New column"
+      },
+      {
+        "column": "status",
+        "type": "varchar(16)",
+        "nullable": "No",
+        "rule": "Allowed: `planned`, `in_progress`, `finished`, `cancelled`; Default `in_progress`; New column"
+      },
+      {
+        "column": "started_at",
+        "type": "timestamptz",
+        "nullable": "Yes",
+        "rule": "New column"
+      },
+      {
+        "column": "reason_text_encrypted",
+        "type": "text",
+        "nullable": "Yes",
+        "rule": "Chief complaint; New column"
+      },
+      {
+        "column": "version",
+        "type": "integer",
+        "nullable": "No",
+        "rule": "Goes up by one on every change; an old value is refused; New column"
       }
     ],
     "common_columns": ["id", "created_at", "updated_at"],
@@ -2974,10 +3328,46 @@
         "type": "text",
         "nullable": "No",
         "rule": "—"
+      },
+      {
+        "column": "note_type",
+        "type": "varchar(32)",
+        "nullable": "No",
+        "rule": "Allowed: `progress`, `history`, `examination`, `assessment`, `plan`, `advice`, `discharge`, `nursing`; New column"
+      },
+      {
+        "column": "author_id",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `users.id`; New column"
+      },
+      {
+        "column": "status",
+        "type": "varchar(16)",
+        "nullable": "No",
+        "rule": "Allowed: `draft`, `signed`, `amended`, `entered_in_error`; Default `draft`; New column"
+      },
+      {
+        "column": "signed_at",
+        "type": "timestamptz",
+        "nullable": "Yes",
+        "rule": "New column"
+      },
+      {
+        "column": "amends_id",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `clinical_notes.id`; New column"
+      },
+      {
+        "column": "version",
+        "type": "integer",
+        "nullable": "No",
+        "rule": "Goes up by one on every change; an old value is refused; New column"
       }
     ],
     "common_columns": ["id", "created_at", "updated_at"],
-    "constraints": "Unique (record_id); Index: (encounter_id)",
+    "constraints": "Unique (record_id); Index: (encounter_id); Check: status = 'draft' or signed_at is not null; Index: (encounter_id, note_type)",
     "notes": "Final text does not change; corrections keep the earlier content.",
     "status": "IMPLEMENTED"
   },
@@ -3064,6 +3454,42 @@
         "type": "varchar(32)",
         "nullable": "No",
         "rule": "Allowed: `active`, `inactive`, `resolved`"
+      },
+      {
+        "column": "category",
+        "type": "varchar(16)",
+        "nullable": "No",
+        "rule": "Allowed: `medication`, `food`, `environment`, `other`; New column"
+      },
+      {
+        "column": "severity",
+        "type": "varchar(16)",
+        "nullable": "Yes",
+        "rule": "Allowed: `mild`, `moderate`, `severe`; New column"
+      },
+      {
+        "column": "onset_on",
+        "type": "date",
+        "nullable": "Yes",
+        "rule": "New column"
+      },
+      {
+        "column": "verification_status",
+        "type": "varchar(16)",
+        "nullable": "No",
+        "rule": "Allowed: `unconfirmed`, `confirmed`, `refuted`; Default `unconfirmed`; New column"
+      },
+      {
+        "column": "recorded_by",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `users.id`; New column"
+      },
+      {
+        "column": "version",
+        "type": "integer",
+        "nullable": "No",
+        "rule": "Goes up by one on every change; an old value is refused; New column"
       }
     ],
     "common_columns": ["id", "created_at", "updated_at"],
@@ -3226,6 +3652,42 @@
         "type": "varchar(16)",
         "nullable": "No",
         "rule": "Allowed: `active`, `inactive`, `resolved`"
+      },
+      {
+        "column": "category",
+        "type": "varchar(16)",
+        "nullable": "No",
+        "rule": "Allowed: `problem_list`, `encounter_diagnosis`, `health_concern`; New column"
+      },
+      {
+        "column": "severity",
+        "type": "varchar(16)",
+        "nullable": "Yes",
+        "rule": "Allowed: `mild`, `moderate`, `severe`; New column"
+      },
+      {
+        "column": "verification_status",
+        "type": "varchar(16)",
+        "nullable": "No",
+        "rule": "Allowed: `provisional`, `confirmed`, `refuted`; Default `provisional`; New column"
+      },
+      {
+        "column": "recorded_by",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `users.id`; New column"
+      },
+      {
+        "column": "note_encrypted",
+        "type": "text",
+        "nullable": "Yes",
+        "rule": "New column"
+      },
+      {
+        "column": "version",
+        "type": "integer",
+        "nullable": "No",
+        "rule": "Goes up by one on every change; an old value is refused; New column"
       }
     ],
     "common_columns": ["id", "created_at", "updated_at"],
@@ -3696,10 +4158,40 @@
         "rule": "Allowed: `automatic`, `approval`"
       },
       {
-        "column": "status",
+        "column": "plan_status",
         "type": "varchar(16)",
         "nullable": "No",
-        "rule": "Allowed: `draft`, `active`, `paused`, `ended`"
+        "rule": "Allowed: `draft`, `active`, `paused`, `ended`; Default `active`. Named `plan_status` so joins with `appointments.status` stay unambiguous"
+      },
+      {
+        "column": "fee_minor",
+        "type": "bigint",
+        "nullable": "Yes",
+        "rule": "MVP column; the fee for this chamber and visit mode; `consultation_fees` replaces it later"
+      },
+      {
+        "column": "currency",
+        "type": "char(3)",
+        "nullable": "No",
+        "rule": "Default `BDT`"
+      },
+      {
+        "column": "starts_at",
+        "type": "timestamptz",
+        "nullable": "No",
+        "rule": "Legacy one-off time; a placeholder on a plan row. Dropped by the reshape migration"
+      },
+      {
+        "column": "available",
+        "type": "boolean",
+        "nullable": "No",
+        "rule": "Legacy one-off flag; Default `true`. Dropped by the reshape migration"
+      },
+      {
+        "column": "is_plan",
+        "type": "boolean",
+        "nullable": "No",
+        "rule": "Default `false`; `true` on a weekly plan row. Dropped by the reshape migration"
       },
       {
         "column": "version",
@@ -3709,9 +4201,9 @@
       }
     ],
     "common_columns": ["id", "created_at", "updated_at"],
-    "constraints": "Unique (id, workspace_id, professional_id); Unique (workspace_id, professional_id, facility_id, visit_mode) when status <> 'ended', empty values count as equal; Check: slot_minutes between 5 and 480; Index: (department_id), (facility_id), (professional_id), (workspace_id)",
+    "constraints": "Unique (id, workspace_id, professional_id); Unique (professional_id, starts_at) when is_plan = false (one-off times only); Unique (workspace_id, professional_id, facility_id, visit_mode) when plan_status <> 'ended', empty values count as equal, added by the reshape migration; Check: slot_minutes between 5 and 480; Check: fee_minor is null or >= 0; Index: (department_id), (facility_id), (professional_id, plan_status), (workspace_id)",
     "notes": "",
-    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+    "status": "IMPLEMENTED_CHANGE_DESIGNED"
   },
   {
     "id": "SL-DB-052",
@@ -3777,7 +4269,7 @@
     "common_columns": ["id", "created_at", "updated_at"],
     "constraints": "Unique (id, workspace_id, professional_id); Must match together: (schedule_id, workspace_id, professional_id) → schedules (id, workspace_id, professional_id); No overlapping times (starts_at, ends_at) for the same schedule_id; Check: ends_at > starts_at and capacity > 0 and booked_count between 0 and capacity; Index: (professional_id), (schedule_id), (workspace_id)",
     "notes": "`booked_count` changes under a row lock in the booking transaction, so the last place cannot be sold twice.",
-    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+    "status": "IMPLEMENTED"
   },
   {
     "id": "SL-DB-053",
@@ -3882,6 +4374,36 @@
         "rule": "FK → `appointments.id`"
       },
       {
+        "column": "serial_number",
+        "type": "integer",
+        "nullable": "Yes",
+        "rule": "Chamber serial, set at booking for every appointment and shown beside the time; New column"
+      },
+      {
+        "column": "consultation_fee_id",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `consultation_fees.id`; the fee row used; New column"
+      },
+      {
+        "column": "fee_minor",
+        "type": "bigint",
+        "nullable": "Yes",
+        "rule": "Fee shown at booking, kept even if the fee changes; New column"
+      },
+      {
+        "column": "currency",
+        "type": "char(3)",
+        "nullable": "Yes",
+        "rule": "New column"
+      },
+      {
+        "column": "schedule_id",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `schedules.id`; legacy, still filled for every booking. Dropped by the reshape migration"
+      },
+      {
         "column": "version",
         "type": "integer",
         "nullable": "No",
@@ -3889,9 +4411,9 @@
       }
     ],
     "common_columns": ["id", "created_at", "updated_at"],
-    "constraints": "Unique (patient_id, slot_id) when (status in ('requested', 'confirmed', 'checked_in')) AND (slot_id IS NOT NULL); Unique (rescheduled_from_id) when rescheduled_from_id IS NOT NULL; Must match together: (slot_id, workspace_id, professional_id) → schedule_slots (id, workspace_id, professional_id); Check: ends_at > starts_at and (status = 'cancelled') = (cancelled_at is not null); Index: (booked_by), (cancelled_by), (facility_id), (patient_id), (professional_id, starts_at), (slot_id), (workspace_id, starts_at)",
+    "constraints": "Unique (patient_id, slot_id) when (status in ('requested', 'confirmed', 'checked_in')) AND (slot_id IS NOT NULL); Unique (rescheduled_from_id) when rescheduled_from_id IS NOT NULL; Must match together: (slot_id, workspace_id, professional_id) → schedule_slots (id, workspace_id, professional_id); Check: ends_at > starts_at and (status = 'cancelled') = (cancelled_at is not null); Index: (booked_by), (cancelled_by), (facility_id), (patient_id), (professional_id, starts_at), (slot_id), (workspace_id, starts_at); Unique (slot_id, serial_number); Index: (professional_id, starts_at)",
     "notes": "`reason` is encrypted. Visits only; buying a service or package uses `bookings`.",
-    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+    "status": "IMPLEMENTED_CHANGE_DESIGNED"
   },
   {
     "id": "SL-DB-054",
@@ -3922,6 +4444,24 @@
         "type": "varchar(16)",
         "nullable": "No",
         "rule": "Allowed: `in_progress`, `completed`, `cancelled`"
+      },
+      {
+        "column": "started_at",
+        "type": "timestamptz",
+        "nullable": "Yes",
+        "rule": "New column"
+      },
+      {
+        "column": "ended_at",
+        "type": "timestamptz",
+        "nullable": "Yes",
+        "rule": "New column"
+      },
+      {
+        "column": "follow_up_on",
+        "type": "date",
+        "nullable": "Yes",
+        "rule": "New column"
       },
       {
         "column": "version",
@@ -4887,7 +5427,7 @@
     "common_columns": ["id", "created_at", "updated_at"],
     "constraints": "Check: weekday between 0 and 6 and ends_at > starts_at and capacity > 0; Check: valid_until >= valid_from; Index: (schedule_id)",
     "notes": "The doctor's normal week. Slots are made from these rows for the coming weeks.",
-    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+    "status": "IMPLEMENTED"
   },
   {
     "id": "SL-DB-262",
@@ -4935,7 +5475,7 @@
     "common_columns": ["id", "created_at", "updated_at"],
     "constraints": "Check: ends_at > starts_at; Index: (created_by), (schedule_id)",
     "notes": "",
-    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+    "status": "IMPLEMENTED"
   },
   {
     "id": "SL-DB-070",
@@ -4968,12 +5508,6 @@
         "rule": "Allowed: `active`, `inactive`; Default `active`"
       },
       {
-        "column": "version",
-        "type": "integer",
-        "nullable": "No",
-        "rule": "Goes up by one on every change; an old value is refused"
-      },
-      {
         "column": "specimen_type",
         "type": "varchar(100)",
         "nullable": "Yes",
@@ -4990,10 +5524,22 @@
         "type": "boolean",
         "nullable": "No",
         "rule": "Default `false`; New column"
+      },
+      {
+        "column": "preparation_text",
+        "type": "text",
+        "nullable": "Yes",
+        "rule": "General preparation, for example fasting; New column"
+      },
+      {
+        "column": "version",
+        "type": "integer",
+        "nullable": "No",
+        "rule": "Goes up by one on every change; an old value is refused"
       }
     ],
     "common_columns": ["id", "created_at", "updated_at"],
-    "constraints": "Unique (code); Unique (slug)",
+    "constraints": "Unique (code); Unique (slug); Index: trigram on name",
     "notes": "The shared test list. `loinc_code` is used for exchange.",
     "status": "IMPLEMENTED_CHANGE_DESIGNED"
   },
@@ -5146,10 +5692,34 @@
         "type": "text",
         "nullable": "Yes",
         "rule": "New column"
+      },
+      {
+        "column": "performed_by",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `users.id`; New column"
+      },
+      {
+        "column": "verified_by",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `users.id`; the pathologist or radiologist; New column"
+      },
+      {
+        "column": "verified_at",
+        "type": "timestamptz",
+        "nullable": "Yes",
+        "rule": "New column"
+      },
+      {
+        "column": "document_id",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `documents.id`; the signed PDF; New column"
       }
     ],
     "common_columns": ["id", "created_at", "updated_at"],
-    "constraints": "Unique (record_id); Index: (order_id)",
+    "constraints": "Unique (record_id); Index: (order_id); Check: report_status <> 'final' or verified_at is not null",
     "notes": "A final report does not change; a correction adds a revision.",
     "status": "IMPLEMENTED_CHANGE_DESIGNED"
   },
@@ -6846,6 +7416,18 @@
         "rule": "Allowed: `available`, `cleaning`, `maintenance`, `closed`"
       },
       {
+        "column": "bed_type",
+        "type": "varchar(16)",
+        "nullable": "No",
+        "rule": "Allowed: `general`, `cabin`, `icu`, `hdu`, `ccu`, `nicu`, `picu`, `isolation`; Default `general`; New column"
+      },
+      {
+        "column": "label",
+        "type": "varchar(64)",
+        "nullable": "Yes",
+        "rule": "New column"
+      },
+      {
         "column": "version",
         "type": "integer",
         "nullable": "No",
@@ -6853,7 +7435,7 @@
       }
     ],
     "common_columns": ["id", "created_at", "updated_at"],
-    "constraints": "Unique (ward_id, code)",
+    "constraints": "Unique (ward_id, code); Index: (bed_type, status)",
     "notes": "\"Occupied\" is not stored. It comes from an open bed assignment, so the two can never disagree.",
     "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
   },
@@ -8526,20 +9108,26 @@
         "rule": "Allowed: `active`, `inactive`; Default `active`"
       },
       {
-        "column": "version",
-        "type": "integer",
-        "nullable": "No",
-        "rule": "Goes up by one on every change; an old value is refused"
-      },
-      {
         "column": "description",
         "type": "text",
         "nullable": "Yes",
         "rule": "—"
+      },
+      {
+        "column": "icon_key",
+        "type": "varchar(40)",
+        "nullable": "Yes",
+        "rule": "New column"
+      },
+      {
+        "column": "version",
+        "type": "integer",
+        "nullable": "No",
+        "rule": "Goes up by one on every change; an old value is refused"
       }
     ],
     "common_columns": ["id", "created_at", "updated_at"],
-    "constraints": "Unique (code); Unique (slug)",
+    "constraints": "Unique (code); Unique (slug); Index: trigram on name",
     "notes": "The shared service list.",
     "status": "IMPLEMENTED"
   },
@@ -8598,6 +9186,24 @@
         "rule": "Allowed: `draft`, `published`, `suspended`"
       },
       {
+        "column": "status",
+        "type": "varchar(32)",
+        "nullable": "No",
+        "rule": "In the code today; replaced by `publication_status` later"
+      },
+      {
+        "column": "price_minor",
+        "type": "bigint",
+        "nullable": "Yes",
+        "rule": "MVP column; one price per organization; `service_prices` replaces it later"
+      },
+      {
+        "column": "currency",
+        "type": "char(3)",
+        "nullable": "Yes",
+        "rule": "Set exactly when `price_minor` is set"
+      },
+      {
         "column": "version",
         "type": "integer",
         "nullable": "No",
@@ -8607,7 +9213,7 @@
     "common_columns": ["id", "created_at", "updated_at"],
     "constraints": "Unique (workspace_id, service_id, facility_id, professional_id, delivery), empty values count as equal; Check: duration_minutes > 0; Index: (facility_id), (professional_id), (service_id)",
     "notes": "",
-    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+    "status": "IMPLEMENTED_CHANGE_DESIGNED"
   },
   {
     "id": "SL-DB-124",
@@ -8650,6 +9256,60 @@
         "type": "char(3)",
         "nullable": "Yes",
         "rule": "—"
+      },
+      {
+        "column": "summary",
+        "type": "varchar(300)",
+        "nullable": "Yes",
+        "rule": "New column"
+      },
+      {
+        "column": "description",
+        "type": "text",
+        "nullable": "Yes",
+        "rule": "New column"
+      },
+      {
+        "column": "cover_media_id",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `media_assets.id`; New column"
+      },
+      {
+        "column": "compare_at_minor",
+        "type": "bigint",
+        "nullable": "Yes",
+        "rule": "Price of the items bought one by one; New column"
+      },
+      {
+        "column": "gender_rule",
+        "type": "varchar(16)",
+        "nullable": "No",
+        "rule": "Allowed: `any`, `female`, `male`; Default `any`; New column"
+      },
+      {
+        "column": "age_min_years",
+        "type": "smallint",
+        "nullable": "Yes",
+        "rule": "New column"
+      },
+      {
+        "column": "age_max_years",
+        "type": "smallint",
+        "nullable": "Yes",
+        "rule": "New column"
+      },
+      {
+        "column": "validity_days",
+        "type": "smallint",
+        "nullable": "Yes",
+        "rule": "Days to use the package after buying; New column"
+      },
+      {
+        "column": "home_collection",
+        "type": "boolean",
+        "nullable": "No",
+        "rule": "Default `false`; New column"
       },
       {
         "column": "version",
@@ -9000,6 +9660,36 @@
         "rule": "—"
       },
       {
+        "column": "fulfilment_mode",
+        "type": "varchar(16)",
+        "nullable": "No",
+        "rule": "Allowed: `on_site`, `pickup`, `home_delivery`, `home_collection`; Default `on_site`; New column"
+      },
+      {
+        "column": "delivery_address_id",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `patient_addresses.id`; New column"
+      },
+      {
+        "column": "window_starts_at",
+        "type": "timestamptz",
+        "nullable": "Yes",
+        "rule": "Delivery or sample-collection window; New column"
+      },
+      {
+        "column": "window_ends_at",
+        "type": "timestamptz",
+        "nullable": "Yes",
+        "rule": "New column"
+      },
+      {
+        "column": "contact_phone_e164",
+        "type": "varchar(16)",
+        "nullable": "Yes",
+        "rule": "New column"
+      },
+      {
         "column": "version",
         "type": "integer",
         "nullable": "No",
@@ -9007,7 +9697,7 @@
       }
     ],
     "common_columns": ["id", "created_at", "updated_at"],
-    "constraints": "Unique (id, currency); Unique (order_number); Check: status in ('draft','cancelled') or ordered_at is not null; Index: (ordered_by), (patient_id), (workspace_id)",
+    "constraints": "Unique (id, currency); Unique (order_number); Check: status in ('draft','cancelled') or ordered_at is not null; Index: (ordered_by), (patient_id), (workspace_id); Check: fulfilment_mode in ('home_delivery','home_collection') = (delivery_address_id is not null)",
     "notes": "",
     "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
   },
@@ -9064,6 +9754,12 @@
         "type": "bigint",
         "nullable": "No",
         "rule": "Smallest money unit (poisha); not below 0"
+      },
+      {
+        "column": "product_id",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `products.id`; New column"
       }
     ],
     "common_columns": ["id", "created_at", "updated_at"],
@@ -9264,6 +9960,30 @@
         "rule": "—"
       },
       {
+        "column": "display_anonymous",
+        "type": "boolean",
+        "nullable": "No",
+        "rule": "Default `false`; hides the author's name; New column"
+      },
+      {
+        "column": "professional_id",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `professionals.id`; copied from the visit for search; New column"
+      },
+      {
+        "column": "facility_id",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `healthcare_facilities.id`; New column"
+      },
+      {
+        "column": "service_offering_id",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `service_offerings.id`; New column"
+      },
+      {
         "column": "version",
         "type": "integer",
         "nullable": "No",
@@ -9271,7 +9991,7 @@
       }
     ],
     "common_columns": ["id", "created_at", "updated_at"],
-    "constraints": "Unique (appointment_id, author_id) when appointment_id IS NOT NULL; Unique (booking_id, author_id) when booking_id IS NOT NULL; Check: num_nonnulls(appointment_id,booking_id) = 1 and rating between 1 and 5; Index: (author_id), (moderated_by)",
+    "constraints": "Unique (appointment_id, author_id) when appointment_id IS NOT NULL; Unique (booking_id, author_id) when booking_id IS NOT NULL; Check: num_nonnulls(appointment_id,booking_id) = 1 and rating between 1 and 5; Index: (author_id), (moderated_by); Index: (professional_id, moderation_status), (facility_id, moderation_status)",
     "notes": "Only after a completed visit or booking.",
     "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
   },
@@ -9388,10 +10108,16 @@
         "type": "uuid",
         "nullable": "No",
         "rule": "FK → `users.id`"
+      },
+      {
+        "column": "product_id",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `products.id`; medicines and shop items; New column"
       }
     ],
     "common_columns": ["id", "created_at", "updated_at"],
-    "constraints": "No overlapping times (effective_from, effective_until) for the same COALESCE(service_offering_id, test_offering_id, package_id); Check: num_nonnulls(service_offering_id,test_offering_id,package_id) = 1; Check: effective_until > effective_from; Index: (created_by), (package_id), (service_offering_id), (test_offering_id)",
+    "constraints": "No overlapping times (effective_from, effective_until) for the same COALESCE(service_offering_id, test_offering_id, package_id); Check: num_nonnulls(service_offering_id,test_offering_id,package_id) = 1; Check: effective_until > effective_from; Index: (created_by), (package_id), (service_offering_id), (test_offering_id); Check: exactly one of service_offering_id, test_offering_id, package_id, product_id",
     "notes": "The only place for prices. A new price closes the old one, so old invoices can always be explained. `healthcare_packages.price_minor` is copied here and then retired.",
     "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
   },
@@ -10030,6 +10756,24 @@
         "type": "varchar(16)",
         "nullable": "No",
         "rule": "Allowed: `active`, `inactive`"
+      },
+      {
+        "column": "claims_phone_e164",
+        "type": "varchar(16)",
+        "nullable": "Yes",
+        "rule": "New column"
+      },
+      {
+        "column": "website_url",
+        "type": "varchar(500)",
+        "nullable": "Yes",
+        "rule": "New column"
+      },
+      {
+        "column": "cashless_supported",
+        "type": "boolean",
+        "nullable": "No",
+        "rule": "Default `false`; New column"
       },
       {
         "column": "version",
@@ -15132,6 +15876,18 @@
         "rule": "—"
       },
       {
+        "column": "specialty_id",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `specialties.id`; New column"
+      },
+      {
+        "column": "cover_media_id",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `media_assets.id`; New column"
+      },
+      {
         "column": "version",
         "type": "integer",
         "nullable": "No",
@@ -15139,7 +15895,7 @@
       }
     ],
     "common_columns": ["id", "created_at", "updated_at"],
-    "constraints": "Unique (slug, language); Check: publication_status <> 'published' or published_at is not null; Check: category <> 'health' or publication_status <> 'published' or medical_reviewer_id is not null; Index: (author_id), (medical_reviewer_id)",
+    "constraints": "Unique (slug, language); Check: publication_status <> 'published' or published_at is not null; Check: category <> 'health' or publication_status <> 'published' or medical_reviewer_id is not null; Index: (author_id), (medical_reviewer_id); Index: (specialty_id, publication_status)",
     "notes": "A health article needs a named medical reviewer before it is published.",
     "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
   },
@@ -15366,6 +16122,24 @@
         "rule": "Allowed: `draft`, `published`, `archived`"
       },
       {
+        "column": "purpose",
+        "type": "varchar(16)",
+        "nullable": "No",
+        "rule": "Allowed: `photo`, `logo`, `cover`, `gallery`, `article`, `banner`; New column"
+      },
+      {
+        "column": "width_px",
+        "type": "integer",
+        "nullable": "Yes",
+        "rule": "New column"
+      },
+      {
+        "column": "height_px",
+        "type": "integer",
+        "nullable": "Yes",
+        "rule": "New column"
+      },
+      {
         "column": "version",
         "type": "integer",
         "nullable": "No",
@@ -15375,7 +16149,7 @@
     "common_columns": ["id", "created_at", "updated_at"],
     "constraints": "Unique (document_id)",
     "notes": "",
-    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+    "status": "IMPLEMENTED"
   },
   {
     "id": "SL-DB-227",
@@ -15585,7 +16359,7 @@
     "common_columns": ["id", "created_at", "updated_at"],
     "constraints": "Unique (storage_key); Check: size_bytes > 0 and num_nonnulls(patient_id,workspace_id) > 0; Index: (patient_id), (uploaded_by), (workspace_id)",
     "notes": "Private storage. A file opens only after a clean scan and an access check.",
-    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+    "status": "IMPLEMENTED"
   },
   {
     "id": "SL-DB-229",
@@ -16432,5 +17206,2885 @@
     "constraints": "One row per patient",
     "notes": "Original upload is discarded.",
     "status": "IMPLEMENTED"
+  },
+  {
+    "id": "SL-DB-285",
+    "domain": "HealthcareNetwork",
+    "table": "professional_qualifications",
+    "module": "ProfessionalCredentials",
+    "columns": [
+      {
+        "column": "professional_id",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `professionals.id`"
+      },
+      {
+        "column": "degree_code",
+        "type": "varchar(64)",
+        "nullable": "No",
+        "rule": "Master data `degree`, for example `mbbs`, `fcps`"
+      },
+      {
+        "column": "degree_name",
+        "type": "varchar(150)",
+        "nullable": "No",
+        "rule": "—"
+      },
+      {
+        "column": "field",
+        "type": "varchar(150)",
+        "nullable": "Yes",
+        "rule": "For example `Medicine`"
+      },
+      {
+        "column": "institution",
+        "type": "varchar(200)",
+        "nullable": "No",
+        "rule": "—"
+      },
+      {
+        "column": "country",
+        "type": "char(2)",
+        "nullable": "No",
+        "rule": "ISO 3166-1, for example `BD`"
+      },
+      {
+        "column": "completed_year",
+        "type": "smallint",
+        "nullable": "Yes",
+        "rule": "—"
+      },
+      {
+        "column": "evidence_document_id",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `documents.id`; private, seen by admins only"
+      },
+      {
+        "column": "verification_status",
+        "type": "varchar(16)",
+        "nullable": "No",
+        "rule": "Allowed: `unverified`, `verified`, `rejected`; Default `unverified`"
+      },
+      {
+        "column": "position",
+        "type": "smallint",
+        "nullable": "No",
+        "rule": "Display order"
+      },
+      {
+        "column": "version",
+        "type": "integer",
+        "nullable": "No",
+        "rule": "Goes up by one on every change; an old value is refused"
+      }
+    ],
+    "common_columns": ["id", "created_at", "updated_at"],
+    "constraints": "Index: (professional_id, position); Check: completed_year between 1900 and 2100",
+    "notes": "Degrees shown on the public profile, verified by an admin from the evidence.",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "SL-DB-286",
+    "domain": "HealthcareNetwork",
+    "table": "professional_achievements",
+    "module": "Professionals",
+    "columns": [
+      {
+        "column": "professional_id",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `professionals.id`"
+      },
+      {
+        "column": "kind",
+        "type": "varchar(16)",
+        "nullable": "No",
+        "rule": "Allowed: `award`, `membership`, `fellowship`, `publication`, `training`"
+      },
+      {
+        "column": "title",
+        "type": "varchar(200)",
+        "nullable": "No",
+        "rule": "—"
+      },
+      {
+        "column": "issuer",
+        "type": "varchar(200)",
+        "nullable": "Yes",
+        "rule": "—"
+      },
+      {
+        "column": "year",
+        "type": "smallint",
+        "nullable": "Yes",
+        "rule": "—"
+      },
+      {
+        "column": "url",
+        "type": "varchar(500)",
+        "nullable": "Yes",
+        "rule": "https only"
+      },
+      {
+        "column": "position",
+        "type": "smallint",
+        "nullable": "No",
+        "rule": "Display order"
+      },
+      {
+        "column": "version",
+        "type": "integer",
+        "nullable": "No",
+        "rule": "Goes up by one on every change; an old value is refused"
+      }
+    ],
+    "common_columns": ["id", "created_at", "updated_at"],
+    "constraints": "Index: (professional_id, kind, position)",
+    "notes": "Self-reported; the profile labels them as such.",
+    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+  },
+  {
+    "id": "SL-DB-287",
+    "domain": "HealthcareNetwork",
+    "table": "facility_hours",
+    "module": "HealthcareFacilities",
+    "columns": [
+      {
+        "column": "facility_id",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `healthcare_facilities.id`"
+      },
+      {
+        "column": "service_scope",
+        "type": "varchar(16)",
+        "nullable": "No",
+        "rule": "Allowed: `general`, `outpatient`, `emergency`, `pharmacy`, `laboratory`; Default `general`"
+      },
+      {
+        "column": "weekday",
+        "type": "smallint",
+        "nullable": "No",
+        "rule": "0 = Sunday … 6 = Saturday"
+      },
+      {
+        "column": "opens_at",
+        "type": "time",
+        "nullable": "No",
+        "rule": "Local time of the facility"
+      },
+      {
+        "column": "closes_at",
+        "type": "time",
+        "nullable": "No",
+        "rule": "Earlier than `opens_at` means it closes after midnight"
+      },
+      {
+        "column": "version",
+        "type": "integer",
+        "nullable": "No",
+        "rule": "Goes up by one on every change; an old value is refused"
+      }
+    ],
+    "common_columns": ["id", "created_at", "updated_at"],
+    "constraints": "Unique (facility_id, service_scope, weekday, opens_at); Check: weekday between 0 and 6",
+    "notes": "Feeds \"open now\" and the opening-hours block. `open_24_hours` on the facility overrides it.",
+    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+  },
+  {
+    "id": "SL-DB-288",
+    "domain": "HealthcareNetwork",
+    "table": "facility_amenities",
+    "module": "HealthcareFacilities",
+    "columns": [
+      {
+        "column": "facility_id",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `healthcare_facilities.id`"
+      },
+      {
+        "column": "amenity_code",
+        "type": "varchar(64)",
+        "nullable": "No",
+        "rule": "Master data `facility_amenity`, for example `parking`, `wheelchair_access`, `icu`, `pharmacy`, `ambulance`"
+      },
+      {
+        "column": "note",
+        "type": "varchar(200)",
+        "nullable": "Yes",
+        "rule": "—"
+      }
+    ],
+    "common_columns": ["created_at"],
+    "constraints": "Primary key (facility_id, amenity_code); Index: (amenity_code)",
+    "notes": "Facets for facility search.",
+    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+  },
+  {
+    "id": "SL-DB-289",
+    "domain": "HealthcareNetwork",
+    "table": "facility_media",
+    "module": "HealthcareFacilities",
+    "columns": [
+      {
+        "column": "facility_id",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `healthcare_facilities.id`"
+      },
+      {
+        "column": "media_id",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `media_assets.id`; must be published"
+      },
+      {
+        "column": "position",
+        "type": "smallint",
+        "nullable": "No",
+        "rule": "—"
+      },
+      {
+        "column": "caption",
+        "type": "varchar(200)",
+        "nullable": "Yes",
+        "rule": "—"
+      }
+    ],
+    "common_columns": ["id", "created_at"],
+    "constraints": "Unique (facility_id, media_id); Index: (facility_id, position)",
+    "notes": "Photo gallery of a facility. Never clinical images.",
+    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+  },
+  {
+    "id": "SL-DB-290",
+    "domain": "HealthcareAccess",
+    "table": "saved_providers",
+    "module": "Discovery",
+    "columns": [
+      {
+        "column": "user_id",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `users.id`"
+      },
+      {
+        "column": "professional_id",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `professionals.id`"
+      },
+      {
+        "column": "facility_id",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `healthcare_facilities.id`"
+      },
+      {
+        "column": "service_offering_id",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `service_offerings.id`"
+      }
+    ],
+    "common_columns": ["id", "created_at"],
+    "constraints": "Check: exactly one of professional_id, facility_id, service_offering_id; Unique (user_id, professional_id), (user_id, facility_id), (user_id, service_offering_id)",
+    "notes": "A person's saved doctors, places and services. Private to that person.",
+    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+  },
+  {
+    "id": "SL-DB-291",
+    "domain": "HealthcareAccess",
+    "table": "review_aspects",
+    "module": "Reviews",
+    "columns": [
+      {
+        "column": "review_id",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `reviews.id`"
+      },
+      {
+        "column": "aspect_code",
+        "type": "varchar(32)",
+        "nullable": "No",
+        "rule": "Allowed: `wait_time`, `explanation`, `friendliness`, `value_for_money`, `cleanliness`, `staff`"
+      },
+      {
+        "column": "rating",
+        "type": "smallint",
+        "nullable": "No",
+        "rule": "1 to 5"
+      }
+    ],
+    "common_columns": [],
+    "constraints": "Primary key (review_id, aspect_code); Check: rating between 1 and 5",
+    "notes": "Ratings by topic beside the overall rating.",
+    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+  },
+  {
+    "id": "SL-DB-292",
+    "domain": "HealthcareAccess",
+    "table": "promotion_redemptions",
+    "module": "Promotions",
+    "columns": [
+      {
+        "column": "promotion_id",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `promotions.id`"
+      },
+      {
+        "column": "user_id",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `users.id`"
+      },
+      {
+        "column": "order_id",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `access_orders.id`"
+      },
+      {
+        "column": "booking_id",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `bookings.id`"
+      },
+      {
+        "column": "discount_minor",
+        "type": "bigint",
+        "nullable": "No",
+        "rule": "Smallest money unit (poisha); not below 0"
+      },
+      {
+        "column": "currency",
+        "type": "char(3)",
+        "nullable": "No",
+        "rule": "—"
+      },
+      {
+        "column": "redeemed_at",
+        "type": "timestamptz",
+        "nullable": "No",
+        "rule": "—"
+      },
+      {
+        "column": "reversed_at",
+        "type": "timestamptz",
+        "nullable": "Yes",
+        "rule": "Set when the order is cancelled"
+      }
+    ],
+    "common_columns": ["id", "created_at"],
+    "constraints": "Check: exactly one of order_id, booking_id; Unique (promotion_id, order_id), (promotion_id, booking_id); Index: (promotion_id, user_id)",
+    "notes": "Append only. `promotions.used_count` is checked against this table under a row lock.",
+    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+  },
+  {
+    "id": "SL-DB-293",
+    "domain": "HealthcareAccess",
+    "table": "order_prescriptions",
+    "module": "Orders",
+    "columns": [
+      {
+        "column": "order_id",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `access_orders.id`"
+      },
+      {
+        "column": "prescription_id",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `prescriptions.id`; a SwasthoLink prescription"
+      },
+      {
+        "column": "document_id",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `documents.id`; an uploaded paper prescription"
+      },
+      {
+        "column": "status",
+        "type": "varchar(16)",
+        "nullable": "No",
+        "rule": "Allowed: `pending`, `accepted`, `rejected`; Default `pending`"
+      },
+      {
+        "column": "checked_by",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `users.id`; the pharmacist"
+      },
+      {
+        "column": "checked_at",
+        "type": "timestamptz",
+        "nullable": "Yes",
+        "rule": "—"
+      },
+      {
+        "column": "reject_reason_code",
+        "type": "varchar(64)",
+        "nullable": "Yes",
+        "rule": "—"
+      },
+      {
+        "column": "version",
+        "type": "integer",
+        "nullable": "No",
+        "rule": "Goes up by one on every change; an old value is refused"
+      }
+    ],
+    "common_columns": ["id", "created_at", "updated_at"],
+    "constraints": "Check: exactly one of prescription_id, document_id; Index: (order_id), (status, created_at)",
+    "notes": "Medicines that need a prescription are released only after a pharmacist accepts one.",
+    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+  },
+  {
+    "id": "SL-DB-294",
+    "domain": "CareDelivery",
+    "table": "consultation_fees",
+    "module": "Scheduling",
+    "columns": [
+      {
+        "column": "schedule_id",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `schedules.id`"
+      },
+      {
+        "column": "visit_type",
+        "type": "varchar(16)",
+        "nullable": "No",
+        "rule": "Allowed: `first`, `follow_up`, `report_review`"
+      },
+      {
+        "column": "amount_minor",
+        "type": "bigint",
+        "nullable": "No",
+        "rule": "Smallest money unit (poisha); not below 0"
+      },
+      {
+        "column": "currency",
+        "type": "char(3)",
+        "nullable": "No",
+        "rule": "Default `BDT`"
+      },
+      {
+        "column": "follow_up_valid_days",
+        "type": "smallint",
+        "nullable": "Yes",
+        "rule": "A follow-up within this many days of the first visit uses the follow-up fee"
+      },
+      {
+        "column": "effective_from",
+        "type": "timestamptz",
+        "nullable": "No",
+        "rule": "—"
+      },
+      {
+        "column": "effective_until",
+        "type": "timestamptz",
+        "nullable": "Yes",
+        "rule": "—"
+      },
+      {
+        "column": "created_by",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `users.id`"
+      }
+    ],
+    "common_columns": ["id", "created_at"],
+    "constraints": "Exclusion: no overlapping (schedule_id, visit_type) periods; Index: (schedule_id, visit_type, effective_from)",
+    "notes": "A doctor's fee for each chamber, visit mode and visit type. Append only: a change adds a row with a new `effective_from`.",
+    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+  },
+  {
+    "id": "SL-DB-295",
+    "domain": "CareDelivery",
+    "table": "waitlist_entries",
+    "module": "Appointments",
+    "columns": [
+      {
+        "column": "patient_id",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `patients.id`"
+      },
+      {
+        "column": "workspace_id",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `workspaces.id`"
+      },
+      {
+        "column": "professional_id",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `professionals.id`"
+      },
+      {
+        "column": "schedule_id",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `schedules.id`"
+      },
+      {
+        "column": "earliest_on",
+        "type": "date",
+        "nullable": "No",
+        "rule": "—"
+      },
+      {
+        "column": "latest_on",
+        "type": "date",
+        "nullable": "No",
+        "rule": "—"
+      },
+      {
+        "column": "visit_mode",
+        "type": "varchar(16)",
+        "nullable": "No",
+        "rule": "Allowed: `in_person`, `video`, `home`"
+      },
+      {
+        "column": "status",
+        "type": "varchar(16)",
+        "nullable": "No",
+        "rule": "Allowed: `waiting`, `offered`, `booked`, `expired`, `cancelled`; Default `waiting`"
+      },
+      {
+        "column": "offered_slot_id",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `schedule_slots.id`"
+      },
+      {
+        "column": "offer_expires_at",
+        "type": "timestamptz",
+        "nullable": "Yes",
+        "rule": "—"
+      },
+      {
+        "column": "version",
+        "type": "integer",
+        "nullable": "No",
+        "rule": "Goes up by one on every change; an old value is refused"
+      }
+    ],
+    "common_columns": ["id", "created_at", "updated_at"],
+    "constraints": "Check: latest_on >= earliest_on; Index: (professional_id, status, earliest_on), (patient_id, status)",
+    "notes": "When a slot is freed, the first waiting patient gets an offer that expires.",
+    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+  },
+  {
+    "id": "SL-DB-296",
+    "domain": "CareDelivery",
+    "table": "questionnaires",
+    "module": "PatientEngagement",
+    "columns": [
+      {
+        "column": "workspace_id",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `workspaces.id`; empty = a platform form"
+      },
+      {
+        "column": "code",
+        "type": "varchar(64)",
+        "nullable": "No",
+        "rule": "—"
+      },
+      {
+        "column": "title",
+        "type": "varchar(200)",
+        "nullable": "No",
+        "rule": "—"
+      },
+      {
+        "column": "purpose",
+        "type": "varchar(16)",
+        "nullable": "No",
+        "rule": "Allowed: `intake`, `screening`, `outcome`, `satisfaction`, `follow_up`"
+      },
+      {
+        "column": "language",
+        "type": "varchar(16)",
+        "nullable": "No",
+        "rule": "Allowed: `en`, `bn`; Default `en`"
+      },
+      {
+        "column": "release",
+        "type": "varchar(32)",
+        "nullable": "No",
+        "rule": "Form version shown to people"
+      },
+      {
+        "column": "status",
+        "type": "varchar(16)",
+        "nullable": "No",
+        "rule": "Allowed: `draft`, `active`, `retired`; Default `draft`"
+      },
+      {
+        "column": "version",
+        "type": "integer",
+        "nullable": "No",
+        "rule": "Goes up by one on every change; an old value is refused"
+      }
+    ],
+    "common_columns": ["id", "created_at", "updated_at"],
+    "constraints": "Unique (workspace_id, code, release)",
+    "notes": "Pre-visit intake, screening (for example PHQ-9), outcome and satisfaction forms. An active release is never edited; a change makes a new release.",
+    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+  },
+  {
+    "id": "SL-DB-297",
+    "domain": "CareDelivery",
+    "table": "questionnaire_items",
+    "module": "PatientEngagement",
+    "columns": [
+      {
+        "column": "questionnaire_id",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `questionnaires.id`"
+      },
+      {
+        "column": "link_id",
+        "type": "varchar(64)",
+        "nullable": "No",
+        "rule": "Stable key of the question"
+      },
+      {
+        "column": "position",
+        "type": "smallint",
+        "nullable": "No",
+        "rule": "—"
+      },
+      {
+        "column": "text",
+        "type": "varchar(500)",
+        "nullable": "No",
+        "rule": "—"
+      },
+      {
+        "column": "answer_type",
+        "type": "varchar(16)",
+        "nullable": "No",
+        "rule": "Allowed: `text`, `number`, `boolean`, `choice`, `multi_choice`, `date`"
+      },
+      {
+        "column": "options",
+        "type": "jsonb",
+        "nullable": "Yes",
+        "rule": "Choice list and limits; parameters only"
+      },
+      {
+        "column": "required",
+        "type": "boolean",
+        "nullable": "No",
+        "rule": "Default `false`"
+      },
+      {
+        "column": "unit_code",
+        "type": "varchar(32)",
+        "nullable": "Yes",
+        "rule": "—"
+      }
+    ],
+    "common_columns": ["id"],
+    "constraints": "Unique (questionnaire_id, link_id); Unique (questionnaire_id, position)",
+    "notes": "",
+    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+  },
+  {
+    "id": "SL-DB-298",
+    "domain": "CareDelivery",
+    "table": "questionnaire_responses",
+    "module": "PatientEngagement",
+    "columns": [
+      {
+        "column": "questionnaire_id",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `questionnaires.id`"
+      },
+      {
+        "column": "patient_id",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `patients.id`"
+      },
+      {
+        "column": "workspace_id",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `workspaces.id`"
+      },
+      {
+        "column": "appointment_id",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `appointments.id`"
+      },
+      {
+        "column": "booking_id",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `bookings.id`"
+      },
+      {
+        "column": "encounter_id",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `encounters.id`"
+      },
+      {
+        "column": "submitted_by",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `users.id`; the patient or a delegate"
+      },
+      {
+        "column": "status",
+        "type": "varchar(16)",
+        "nullable": "No",
+        "rule": "Allowed: `in_progress`, `completed`, `amended`; Default `in_progress`"
+      },
+      {
+        "column": "submitted_at",
+        "type": "timestamptz",
+        "nullable": "Yes",
+        "rule": "—"
+      },
+      {
+        "column": "score",
+        "type": "numeric(18,6)",
+        "nullable": "Yes",
+        "rule": "For scored forms"
+      },
+      {
+        "column": "version",
+        "type": "integer",
+        "nullable": "No",
+        "rule": "Goes up by one on every change; an old value is refused"
+      }
+    ],
+    "common_columns": ["id", "created_at", "updated_at"],
+    "constraints": "Index: (patient_id, submitted_at), (appointment_id), (questionnaire_id, status)",
+    "notes": "Health information: read only with consent, like the record.",
+    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+  },
+  {
+    "id": "SL-DB-299",
+    "domain": "CareDelivery",
+    "table": "questionnaire_answers",
+    "module": "PatientEngagement",
+    "columns": [
+      {
+        "column": "response_id",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `questionnaire_responses.id`"
+      },
+      {
+        "column": "item_id",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `questionnaire_items.id`"
+      },
+      {
+        "column": "value_text_encrypted",
+        "type": "text",
+        "nullable": "Yes",
+        "rule": "—"
+      },
+      {
+        "column": "value_numeric",
+        "type": "numeric(18,6)",
+        "nullable": "Yes",
+        "rule": "—"
+      },
+      {
+        "column": "value_boolean",
+        "type": "boolean",
+        "nullable": "Yes",
+        "rule": "—"
+      },
+      {
+        "column": "value_date",
+        "type": "date",
+        "nullable": "Yes",
+        "rule": "—"
+      },
+      {
+        "column": "value_codes",
+        "type": "varchar(500)",
+        "nullable": "Yes",
+        "rule": "Chosen option codes, comma separated"
+      }
+    ],
+    "common_columns": ["id", "created_at", "updated_at"],
+    "constraints": "Unique (response_id, item_id); Check: at least one value is set",
+    "notes": "",
+    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+  },
+  {
+    "id": "SL-DB-300",
+    "domain": "PersonalHealth",
+    "table": "health_profiles",
+    "module": "HealthProfiles",
+    "columns": [
+      {
+        "column": "patient_id",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `patients.id`; one row per patient"
+      },
+      {
+        "column": "blood_group",
+        "type": "varchar(8)",
+        "nullable": "No",
+        "rule": "Allowed: `A`, `B`, `AB`, `O`, `unknown`; Default `unknown`"
+      },
+      {
+        "column": "rh_factor",
+        "type": "varchar(8)",
+        "nullable": "No",
+        "rule": "Allowed: `positive`, `negative`, `unknown`; Default `unknown`"
+      },
+      {
+        "column": "height_cm",
+        "type": "numeric(5,1)",
+        "nullable": "Yes",
+        "rule": "—"
+      },
+      {
+        "column": "smoking_status",
+        "type": "varchar(16)",
+        "nullable": "No",
+        "rule": "Allowed: `never`, `former`, `current`, `unknown`; Default `unknown`"
+      },
+      {
+        "column": "alcohol_use",
+        "type": "varchar(16)",
+        "nullable": "No",
+        "rule": "Allowed: `none`, `occasional`, `regular`, `unknown`; Default `unknown`"
+      },
+      {
+        "column": "physical_activity",
+        "type": "varchar(16)",
+        "nullable": "No",
+        "rule": "Allowed: `low`, `moderate`, `high`, `unknown`; Default `unknown`"
+      },
+      {
+        "column": "disabilities_encrypted",
+        "type": "text",
+        "nullable": "Yes",
+        "rule": "—"
+      },
+      {
+        "column": "organ_donor",
+        "type": "boolean",
+        "nullable": "Yes",
+        "rule": "—"
+      },
+      {
+        "column": "updated_by",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `users.id`"
+      },
+      {
+        "column": "version",
+        "type": "integer",
+        "nullable": "No",
+        "rule": "Goes up by one on every change; an old value is refused"
+      }
+    ],
+    "common_columns": ["id", "created_at", "updated_at"],
+    "constraints": "Unique (patient_id)",
+    "notes": "The patient's own summary: blood group, lifestyle and body facts that are not a clinical observation. Weight and vitals stay in `health_measurements`.",
+    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+  },
+  {
+    "id": "SL-DB-301",
+    "domain": "PersonalHealth",
+    "table": "family_health_histories",
+    "module": "FamilyHealth",
+    "columns": [
+      {
+        "column": "patient_id",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `patients.id`"
+      },
+      {
+        "column": "relation",
+        "type": "varchar(16)",
+        "nullable": "No",
+        "rule": "Allowed: `mother`, `father`, `sibling`, `child`, `grandparent`, `aunt_uncle`, `other`"
+      },
+      {
+        "column": "condition_code_system",
+        "type": "varchar(32)",
+        "nullable": "Yes",
+        "rule": "For example `icd-10`"
+      },
+      {
+        "column": "condition_code",
+        "type": "varchar(32)",
+        "nullable": "Yes",
+        "rule": "—"
+      },
+      {
+        "column": "condition_display",
+        "type": "varchar(200)",
+        "nullable": "No",
+        "rule": "—"
+      },
+      {
+        "column": "onset_age",
+        "type": "smallint",
+        "nullable": "Yes",
+        "rule": "—"
+      },
+      {
+        "column": "deceased_from_condition",
+        "type": "boolean",
+        "nullable": "Yes",
+        "rule": "—"
+      },
+      {
+        "column": "note_encrypted",
+        "type": "text",
+        "nullable": "Yes",
+        "rule": "—"
+      },
+      {
+        "column": "recorded_by",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `users.id`"
+      },
+      {
+        "column": "version",
+        "type": "integer",
+        "nullable": "No",
+        "rule": "Goes up by one on every change; an old value is refused"
+      }
+    ],
+    "common_columns": ["id", "created_at", "updated_at"],
+    "constraints": "Index: (patient_id, relation)",
+    "notes": "Diseases in the family, for example diabetes in a parent. Health information under consent.",
+    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+  },
+  {
+    "id": "SL-DB-302",
+    "domain": "PersonalHealth",
+    "table": "health_goals",
+    "module": "HealthMonitoring",
+    "columns": [
+      {
+        "column": "patient_id",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `patients.id`"
+      },
+      {
+        "column": "plan_id",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `health_monitoring_plans.id`"
+      },
+      {
+        "column": "metric_code",
+        "type": "varchar(64)",
+        "nullable": "No",
+        "rule": "Same codes as `health_measurements`"
+      },
+      {
+        "column": "target_low",
+        "type": "numeric(18,6)",
+        "nullable": "Yes",
+        "rule": "—"
+      },
+      {
+        "column": "target_high",
+        "type": "numeric(18,6)",
+        "nullable": "Yes",
+        "rule": "—"
+      },
+      {
+        "column": "unit_code",
+        "type": "varchar(32)",
+        "nullable": "No",
+        "rule": "—"
+      },
+      {
+        "column": "due_on",
+        "type": "date",
+        "nullable": "Yes",
+        "rule": "—"
+      },
+      {
+        "column": "status",
+        "type": "varchar(16)",
+        "nullable": "No",
+        "rule": "Allowed: `active`, `achieved`, `cancelled`; Default `active`"
+      },
+      {
+        "column": "set_by",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `users.id`"
+      },
+      {
+        "column": "version",
+        "type": "integer",
+        "nullable": "No",
+        "rule": "Goes up by one on every change; an old value is refused"
+      }
+    ],
+    "common_columns": ["id", "created_at", "updated_at"],
+    "constraints": "Check: target_low is not null or target_high is not null; Index: (patient_id, status)",
+    "notes": "For example \"blood pressure below 130/80\" or \"8,000 steps a day\".",
+    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+  },
+  {
+    "id": "SL-DB-303",
+    "domain": "PersonalHealth",
+    "table": "health_data_sources",
+    "module": "HealthMonitoring",
+    "columns": [
+      {
+        "column": "patient_id",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `patients.id`"
+      },
+      {
+        "column": "source_kind",
+        "type": "varchar(16)",
+        "nullable": "No",
+        "rule": "Allowed: `device`, `app`"
+      },
+      {
+        "column": "vendor_code",
+        "type": "varchar(64)",
+        "nullable": "No",
+        "rule": "For example `omron`, `google_fit`"
+      },
+      {
+        "column": "device_label",
+        "type": "varchar(120)",
+        "nullable": "Yes",
+        "rule": "—"
+      },
+      {
+        "column": "external_ref_digest",
+        "type": "char(64)",
+        "nullable": "Yes",
+        "rule": "—"
+      },
+      {
+        "column": "status",
+        "type": "varchar(16)",
+        "nullable": "No",
+        "rule": "Allowed: `connected`, `paused`, `revoked`; Default `connected`"
+      },
+      {
+        "column": "connected_at",
+        "type": "timestamptz",
+        "nullable": "No",
+        "rule": "—"
+      },
+      {
+        "column": "revoked_at",
+        "type": "timestamptz",
+        "nullable": "Yes",
+        "rule": "—"
+      },
+      {
+        "column": "version",
+        "type": "integer",
+        "nullable": "No",
+        "rule": "Goes up by one on every change; an old value is refused"
+      }
+    ],
+    "common_columns": ["id", "created_at", "updated_at"],
+    "constraints": "Index: (patient_id, status)",
+    "notes": "A connected device or app. Tokens live in the vault, never here.",
+    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+  },
+  {
+    "id": "SL-DB-304",
+    "domain": "PersonalHealth",
+    "table": "medication_reminders",
+    "module": "HealthMonitoring",
+    "columns": [
+      {
+        "column": "patient_id",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `patients.id`"
+      },
+      {
+        "column": "prescription_item_id",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `prescription_items.id`"
+      },
+      {
+        "column": "medication_statement_id",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `medication_statements.id`"
+      },
+      {
+        "column": "label",
+        "type": "varchar(150)",
+        "nullable": "No",
+        "rule": "What the reminder shows, for example \"Metformin 500 mg\""
+      },
+      {
+        "column": "times_of_day",
+        "type": "time[]",
+        "nullable": "No",
+        "rule": "Local times"
+      },
+      {
+        "column": "timezone",
+        "type": "varchar(64)",
+        "nullable": "No",
+        "rule": "Default `Asia/Dhaka`"
+      },
+      {
+        "column": "starts_on",
+        "type": "date",
+        "nullable": "No",
+        "rule": "—"
+      },
+      {
+        "column": "ends_on",
+        "type": "date",
+        "nullable": "Yes",
+        "rule": "—"
+      },
+      {
+        "column": "status",
+        "type": "varchar(16)",
+        "nullable": "No",
+        "rule": "Allowed: `active`, `paused`, `ended`; Default `active`"
+      },
+      {
+        "column": "version",
+        "type": "integer",
+        "nullable": "No",
+        "rule": "Goes up by one on every change; an old value is refused"
+      }
+    ],
+    "common_columns": ["id", "created_at", "updated_at"],
+    "constraints": "Check: at most one of prescription_item_id, medication_statement_id; Index: (patient_id, status)",
+    "notes": "",
+    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+  },
+  {
+    "id": "SL-DB-305",
+    "domain": "PersonalHealth",
+    "table": "medication_intake_logs",
+    "module": "HealthMonitoring",
+    "columns": [
+      {
+        "column": "reminder_id",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `medication_reminders.id`"
+      },
+      {
+        "column": "scheduled_for",
+        "type": "timestamptz",
+        "nullable": "No",
+        "rule": "—"
+      },
+      {
+        "column": "status",
+        "type": "varchar(16)",
+        "nullable": "No",
+        "rule": "Allowed: `taken`, `skipped`, `missed`"
+      },
+      {
+        "column": "recorded_at",
+        "type": "timestamptz",
+        "nullable": "No",
+        "rule": "—"
+      },
+      {
+        "column": "recorded_by",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `users.id`; empty when marked missed by the system"
+      }
+    ],
+    "common_columns": ["id", "created_at"],
+    "constraints": "Unique (reminder_id, scheduled_for)",
+    "notes": "Append only. Adherence view for the patient and consented carers.",
+    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+  },
+  {
+    "id": "SL-DB-306",
+    "domain": "MedicationManagement",
+    "table": "medication_statements",
+    "module": "MedicationReconciliation",
+    "columns": [
+      {
+        "column": "patient_id",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `patients.id`"
+      },
+      {
+        "column": "medication_id",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `medication_catalog.id`"
+      },
+      {
+        "column": "medication_name",
+        "type": "varchar(200)",
+        "nullable": "No",
+        "rule": "What the patient calls it"
+      },
+      {
+        "column": "dose_text",
+        "type": "varchar(120)",
+        "nullable": "Yes",
+        "rule": "—"
+      },
+      {
+        "column": "frequency_text",
+        "type": "varchar(120)",
+        "nullable": "Yes",
+        "rule": "—"
+      },
+      {
+        "column": "started_on",
+        "type": "date",
+        "nullable": "Yes",
+        "rule": "—"
+      },
+      {
+        "column": "stopped_on",
+        "type": "date",
+        "nullable": "Yes",
+        "rule": "—"
+      },
+      {
+        "column": "source",
+        "type": "varchar(16)",
+        "nullable": "No",
+        "rule": "Allowed: `patient`, `clinician`, `import`"
+      },
+      {
+        "column": "status",
+        "type": "varchar(16)",
+        "nullable": "No",
+        "rule": "Allowed: `active`, `stopped`, `unknown`; Default `active`"
+      },
+      {
+        "column": "recorded_by",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `users.id`"
+      },
+      {
+        "column": "version",
+        "type": "integer",
+        "nullable": "No",
+        "rule": "Goes up by one on every change; an old value is refused"
+      }
+    ],
+    "common_columns": ["id", "created_at", "updated_at"],
+    "constraints": "Index: (patient_id, status)",
+    "notes": "Medicines the patient takes that were not prescribed here, including over-the-counter. Reconciliation reads it.",
+    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+  },
+  {
+    "id": "SL-DB-307",
+    "domain": "Clinical",
+    "table": "immunization_recommendations",
+    "module": "Immunizations",
+    "columns": [
+      {
+        "column": "patient_id",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `patients.id`"
+      },
+      {
+        "column": "schedule_code",
+        "type": "varchar(32)",
+        "nullable": "No",
+        "rule": "For example `bd_epi`"
+      },
+      {
+        "column": "vaccine_code",
+        "type": "varchar(32)",
+        "nullable": "No",
+        "rule": "—"
+      },
+      {
+        "column": "dose_number",
+        "type": "smallint",
+        "nullable": "No",
+        "rule": "—"
+      },
+      {
+        "column": "due_on",
+        "type": "date",
+        "nullable": "No",
+        "rule": "—"
+      },
+      {
+        "column": "status",
+        "type": "varchar(16)",
+        "nullable": "No",
+        "rule": "Allowed: `due`, `overdue`, `completed`, `not_applicable`; Default `due`"
+      },
+      {
+        "column": "immunization_id",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `immunizations.id`; set when given"
+      }
+    ],
+    "common_columns": ["id", "created_at", "updated_at"],
+    "constraints": "Unique (patient_id, schedule_code, vaccine_code, dose_number); Index: (patient_id, due_on)",
+    "notes": "Calculated from the birth date and the national schedule; a reminder, not a clinical order.",
+    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+  },
+  {
+    "id": "SL-DB-308",
+    "domain": "Clinical",
+    "table": "patient_alerts",
+    "module": "PatientRecords",
+    "columns": [
+      {
+        "column": "record_id",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `patient_records.id`"
+      },
+      {
+        "column": "category",
+        "type": "varchar(16)",
+        "nullable": "No",
+        "rule": "Allowed: `clinical`, `safety`, `administrative`"
+      },
+      {
+        "column": "code",
+        "type": "varchar(64)",
+        "nullable": "No",
+        "rule": "For example `fall_risk`, `infection_control`"
+      },
+      {
+        "column": "display",
+        "type": "varchar(200)",
+        "nullable": "No",
+        "rule": "—"
+      },
+      {
+        "column": "severity",
+        "type": "varchar(16)",
+        "nullable": "No",
+        "rule": "Allowed: `info`, `warning`, `critical`"
+      },
+      {
+        "column": "active_from",
+        "type": "timestamptz",
+        "nullable": "No",
+        "rule": "—"
+      },
+      {
+        "column": "active_until",
+        "type": "timestamptz",
+        "nullable": "Yes",
+        "rule": "—"
+      },
+      {
+        "column": "created_by",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `users.id`"
+      }
+    ],
+    "common_columns": ["id", "created_at", "updated_at"],
+    "constraints": "Unique (record_id)",
+    "notes": "A banner clinicians must see when they open the record (FHIR Flag).",
+    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+  },
+  {
+    "id": "SL-DB-309",
+    "domain": "HealthcareOperations",
+    "table": "blood_donors",
+    "module": "BloodServices",
+    "columns": [
+      {
+        "column": "user_id",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `users.id`"
+      },
+      {
+        "column": "blood_group",
+        "type": "varchar(8)",
+        "nullable": "No",
+        "rule": "Allowed: `A`, `B`, `AB`, `O`"
+      },
+      {
+        "column": "rh_factor",
+        "type": "varchar(8)",
+        "nullable": "No",
+        "rule": "Allowed: `positive`, `negative`"
+      },
+      {
+        "column": "area_id",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `administrative_areas.id`"
+      },
+      {
+        "column": "available",
+        "type": "boolean",
+        "nullable": "No",
+        "rule": "Default `true`"
+      },
+      {
+        "column": "last_donated_on",
+        "type": "date",
+        "nullable": "Yes",
+        "rule": "—"
+      },
+      {
+        "column": "contact_shareable",
+        "type": "boolean",
+        "nullable": "No",
+        "rule": "Default `false`; contact goes to a blood bank only when true"
+      },
+      {
+        "column": "status",
+        "type": "varchar(16)",
+        "nullable": "No",
+        "rule": "Allowed: `active`, `paused`, `withdrawn`; Default `active`"
+      },
+      {
+        "column": "version",
+        "type": "integer",
+        "nullable": "No",
+        "rule": "Goes up by one on every change; an old value is refused"
+      }
+    ],
+    "common_columns": ["id", "created_at", "updated_at"],
+    "constraints": "Unique (user_id); Index: (blood_group, rh_factor, area_id, available)",
+    "notes": "Volunteer donor register for blood requests. The donor is never shown publicly.",
+    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+  },
+  {
+    "id": "SL-DB-310",
+    "domain": "Platform",
+    "table": "policy_acceptances",
+    "module": "Identity",
+    "columns": [
+      {
+        "column": "user_id",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `users.id`"
+      },
+      {
+        "column": "document_kind",
+        "type": "varchar(16)",
+        "nullable": "No",
+        "rule": "Allowed: `terms`, `privacy`, `cookies`, `telehealth`"
+      },
+      {
+        "column": "document_release",
+        "type": "varchar(32)",
+        "nullable": "No",
+        "rule": "—"
+      },
+      {
+        "column": "document_sha256",
+        "type": "char(64)",
+        "nullable": "No",
+        "rule": "—"
+      },
+      {
+        "column": "accepted_at",
+        "type": "timestamptz",
+        "nullable": "No",
+        "rule": "—"
+      },
+      {
+        "column": "ip_digest",
+        "type": "char(64)",
+        "nullable": "Yes",
+        "rule": "—"
+      }
+    ],
+    "common_columns": ["id", "created_at"],
+    "constraints": "Unique (user_id, document_kind, document_release); Index: (document_kind, document_release)",
+    "notes": "Append only. Proof of which terms a person accepted. Health-record consent stays in `consent_grants`.",
+    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+  },
+  {
+    "id": "SL-DB-311",
+    "domain": "SharedServices",
+    "table": "notification_templates",
+    "module": "Notifications",
+    "columns": [
+      {
+        "column": "template_key",
+        "type": "varchar(100)",
+        "nullable": "No",
+        "rule": "Matches `notifications.template_key`"
+      },
+      {
+        "column": "channel",
+        "type": "varchar(16)",
+        "nullable": "No",
+        "rule": "Allowed: `in_app`, `email`, `sms`, `push`"
+      },
+      {
+        "column": "language",
+        "type": "varchar(16)",
+        "nullable": "No",
+        "rule": "Allowed: `en`, `bn`; Default `en`"
+      },
+      {
+        "column": "subject",
+        "type": "varchar(200)",
+        "nullable": "Yes",
+        "rule": "—"
+      },
+      {
+        "column": "body",
+        "type": "text",
+        "nullable": "No",
+        "rule": "No health details; links to the app instead"
+      },
+      {
+        "column": "variables",
+        "type": "jsonb",
+        "nullable": "Yes",
+        "rule": "Allowed placeholder names"
+      },
+      {
+        "column": "status",
+        "type": "varchar(16)",
+        "nullable": "No",
+        "rule": "Allowed: `draft`, `active`, `retired`; Default `draft`"
+      },
+      {
+        "column": "version",
+        "type": "integer",
+        "nullable": "No",
+        "rule": "Goes up by one on every change; an old value is refused"
+      }
+    ],
+    "common_columns": ["id", "created_at", "updated_at"],
+    "constraints": "Unique (template_key, channel, language)",
+    "notes": "",
+    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+  },
+  {
+    "id": "SL-DB-312",
+    "domain": "SharedServices",
+    "table": "search_synonyms",
+    "module": "Search",
+    "columns": [
+      {
+        "column": "term",
+        "type": "varchar(120)",
+        "nullable": "No",
+        "rule": "Plain word people type, for example `heart`"
+      },
+      {
+        "column": "specialty_id",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `specialties.id`"
+      },
+      {
+        "column": "service_id",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `service_catalog.id`"
+      },
+      {
+        "column": "test_id",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `test_catalog.id`"
+      },
+      {
+        "column": "language",
+        "type": "varchar(16)",
+        "nullable": "No",
+        "rule": "Allowed: `en`, `bn`; Default `en`"
+      },
+      {
+        "column": "status",
+        "type": "varchar(16)",
+        "nullable": "No",
+        "rule": "Allowed: `active`, `retired`; Default `active`"
+      },
+      {
+        "column": "version",
+        "type": "integer",
+        "nullable": "No",
+        "rule": "Goes up by one on every change; an old value is refused"
+      }
+    ],
+    "common_columns": ["id", "created_at", "updated_at"],
+    "constraints": "Check: exactly one of specialty_id, service_id, test_id; Unique (term, language, specialty_id, service_id, test_id); Index: trigram on term",
+    "notes": "Maps everyday words to a specialty, service or test, so \"heart\" finds Cardiology.",
+    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+  },
+  {
+    "id": "SL-DB-313",
+    "domain": "Finance",
+    "table": "provider_insurance_acceptances",
+    "module": "Insurance",
+    "columns": [
+      {
+        "column": "insurer_id",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `insurers.id`"
+      },
+      {
+        "column": "workspace_id",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `workspaces.id`"
+      },
+      {
+        "column": "facility_id",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `healthcare_facilities.id`"
+      },
+      {
+        "column": "plan_name",
+        "type": "varchar(150)",
+        "nullable": "Yes",
+        "rule": "Empty = all plans of the insurer"
+      },
+      {
+        "column": "cashless",
+        "type": "boolean",
+        "nullable": "No",
+        "rule": "Default `false`"
+      },
+      {
+        "column": "valid_from",
+        "type": "date",
+        "nullable": "No",
+        "rule": "—"
+      },
+      {
+        "column": "valid_until",
+        "type": "date",
+        "nullable": "Yes",
+        "rule": "—"
+      },
+      {
+        "column": "status",
+        "type": "varchar(16)",
+        "nullable": "No",
+        "rule": "Allowed: `active`, `ended`; Default `active`"
+      },
+      {
+        "column": "version",
+        "type": "integer",
+        "nullable": "No",
+        "rule": "Goes up by one on every change; an old value is refused"
+      }
+    ],
+    "common_columns": ["id", "created_at", "updated_at"],
+    "constraints": "Index: (insurer_id, status), (workspace_id, facility_id)",
+    "notes": "Which insurers a provider accepts; feeds the insurance filter.",
+    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+  },
+  {
+    "id": "SL-DB-314",
+    "domain": "Finance",
+    "table": "subscription_plans",
+    "module": "Billing",
+    "columns": [
+      {
+        "column": "workspace_id",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `workspaces.id`; empty = a platform plan"
+      },
+      {
+        "column": "code",
+        "type": "varchar(64)",
+        "nullable": "No",
+        "rule": "—"
+      },
+      {
+        "column": "name",
+        "type": "varchar(150)",
+        "nullable": "No",
+        "rule": "—"
+      },
+      {
+        "column": "description",
+        "type": "text",
+        "nullable": "Yes",
+        "rule": "—"
+      },
+      {
+        "column": "price_minor",
+        "type": "bigint",
+        "nullable": "No",
+        "rule": "Smallest money unit (poisha); not below 0"
+      },
+      {
+        "column": "currency",
+        "type": "char(3)",
+        "nullable": "No",
+        "rule": "—"
+      },
+      {
+        "column": "billing_period",
+        "type": "varchar(16)",
+        "nullable": "No",
+        "rule": "Allowed: `month`, `quarter`, `year`"
+      },
+      {
+        "column": "max_members",
+        "type": "smallint",
+        "nullable": "No",
+        "rule": "Default `1`; more for family plans"
+      },
+      {
+        "column": "benefits",
+        "type": "jsonb",
+        "nullable": "Yes",
+        "rule": "Benefit parameters, for example free consultations per period"
+      },
+      {
+        "column": "status",
+        "type": "varchar(16)",
+        "nullable": "No",
+        "rule": "Allowed: `draft`, `active`, `retired`; Default `draft`"
+      },
+      {
+        "column": "version",
+        "type": "integer",
+        "nullable": "No",
+        "rule": "Goes up by one on every change; an old value is refused"
+      }
+    ],
+    "common_columns": ["id", "created_at", "updated_at"],
+    "constraints": "Unique (workspace_id, code)",
+    "notes": "Health membership plans: family plans, yearly check-up plans, corporate plans.",
+    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+  },
+  {
+    "id": "SL-DB-315",
+    "domain": "Finance",
+    "table": "subscriptions",
+    "module": "Billing",
+    "columns": [
+      {
+        "column": "plan_id",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `subscription_plans.id`"
+      },
+      {
+        "column": "payer_user_id",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `users.id`"
+      },
+      {
+        "column": "billing_account_id",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `billing_accounts.id`; for a company payer"
+      },
+      {
+        "column": "starts_on",
+        "type": "date",
+        "nullable": "No",
+        "rule": "—"
+      },
+      {
+        "column": "ends_on",
+        "type": "date",
+        "nullable": "No",
+        "rule": "—"
+      },
+      {
+        "column": "auto_renew",
+        "type": "boolean",
+        "nullable": "No",
+        "rule": "Default `false`"
+      },
+      {
+        "column": "status",
+        "type": "varchar(16)",
+        "nullable": "No",
+        "rule": "Allowed: `pending`, `active`, `past_due`, `cancelled`, `expired`; Default `pending`"
+      },
+      {
+        "column": "cancelled_at",
+        "type": "timestamptz",
+        "nullable": "Yes",
+        "rule": "—"
+      },
+      {
+        "column": "version",
+        "type": "integer",
+        "nullable": "No",
+        "rule": "Goes up by one on every change; an old value is refused"
+      }
+    ],
+    "common_columns": ["id", "created_at", "updated_at"],
+    "constraints": "Check: ends_on > starts_on; Index: (payer_user_id, status), (plan_id, status)",
+    "notes": "",
+    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+  },
+  {
+    "id": "SL-DB-316",
+    "domain": "Finance",
+    "table": "subscription_members",
+    "module": "Billing",
+    "columns": [
+      {
+        "column": "subscription_id",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `subscriptions.id`"
+      },
+      {
+        "column": "patient_id",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `patients.id`"
+      },
+      {
+        "column": "added_at",
+        "type": "timestamptz",
+        "nullable": "No",
+        "rule": "—"
+      },
+      {
+        "column": "removed_at",
+        "type": "timestamptz",
+        "nullable": "Yes",
+        "rule": "—"
+      }
+    ],
+    "common_columns": ["id", "created_at"],
+    "constraints": "Unique (subscription_id, patient_id); Index: (patient_id)",
+    "notes": "Who a plan covers. Never more active rows than `subscription_plans.max_members`.",
+    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+  },
+  {
+    "id": "SL-DB-317",
+    "domain": "Finance",
+    "table": "wallet_accounts",
+    "module": "Payments",
+    "columns": [
+      {
+        "column": "user_id",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `users.id`"
+      },
+      {
+        "column": "currency",
+        "type": "char(3)",
+        "nullable": "No",
+        "rule": "Default `BDT`"
+      },
+      {
+        "column": "status",
+        "type": "varchar(16)",
+        "nullable": "No",
+        "rule": "Allowed: `active`, `frozen`, `closed`; Default `active`"
+      },
+      {
+        "column": "version",
+        "type": "integer",
+        "nullable": "No",
+        "rule": "Goes up by one on every change; an old value is refused"
+      }
+    ],
+    "common_columns": ["id", "created_at", "updated_at"],
+    "constraints": "Unique (user_id, currency)",
+    "notes": "Non-cash credit only (refunds, rewards); it cannot be topped up or cashed out, so it is not stored e-money. The balance is the sum of its entries.",
+    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+  },
+  {
+    "id": "SL-DB-318",
+    "domain": "Finance",
+    "table": "wallet_entries",
+    "module": "Payments",
+    "columns": [
+      {
+        "column": "wallet_id",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `wallet_accounts.id`"
+      },
+      {
+        "column": "amount_minor",
+        "type": "bigint",
+        "nullable": "No",
+        "rule": "Signed: credit above 0, spend below 0"
+      },
+      {
+        "column": "currency",
+        "type": "char(3)",
+        "nullable": "No",
+        "rule": "—"
+      },
+      {
+        "column": "reason",
+        "type": "varchar(16)",
+        "nullable": "No",
+        "rule": "Allowed: `refund`, `reward`, `spend`, `expiry`, `adjustment`"
+      },
+      {
+        "column": "refund_id",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `refunds.id`"
+      },
+      {
+        "column": "payment_id",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `payments.id`"
+      },
+      {
+        "column": "expires_at",
+        "type": "timestamptz",
+        "nullable": "Yes",
+        "rule": "—"
+      },
+      {
+        "column": "idempotency_key",
+        "type": "varchar(100)",
+        "nullable": "No",
+        "rule": "—"
+      },
+      {
+        "column": "created_by",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `users.id`"
+      }
+    ],
+    "common_columns": ["id", "created_at"],
+    "constraints": "Unique (wallet_id, idempotency_key); Check: amount_minor <> 0; Index: (wallet_id, created_at)",
+    "notes": "Append only. A spend never makes the balance negative (checked under a row lock).",
+    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+  },
+  {
+    "id": "SL-DB-319",
+    "domain": "Finance",
+    "table": "referral_codes",
+    "module": "Payments",
+    "columns": [
+      {
+        "column": "user_id",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `users.id`"
+      },
+      {
+        "column": "code",
+        "type": "varchar(32)",
+        "nullable": "No",
+        "rule": "—"
+      },
+      {
+        "column": "status",
+        "type": "varchar(16)",
+        "nullable": "No",
+        "rule": "Allowed: `active`, `disabled`; Default `active`"
+      }
+    ],
+    "common_columns": ["id", "created_at", "updated_at"],
+    "constraints": "Unique (code); Unique (user_id)",
+    "notes": "",
+    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+  },
+  {
+    "id": "SL-DB-320",
+    "domain": "Finance",
+    "table": "referral_redemptions",
+    "module": "Payments",
+    "columns": [
+      {
+        "column": "referral_code_id",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `referral_codes.id`"
+      },
+      {
+        "column": "referred_user_id",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `users.id`"
+      },
+      {
+        "column": "qualified_at",
+        "type": "timestamptz",
+        "nullable": "Yes",
+        "rule": "When the new user completed the qualifying step"
+      },
+      {
+        "column": "reward_entry_id",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `wallet_entries.id`"
+      }
+    ],
+    "common_columns": ["id", "created_at"],
+    "constraints": "Unique (referred_user_id); Index: (referral_code_id)",
+    "notes": "Append only. A person cannot use their own code.",
+    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+  },
+  {
+    "id": "SL-DB-321",
+    "domain": "ContentManagement",
+    "table": "health_questions",
+    "module": "Articles",
+    "columns": [
+      {
+        "column": "asked_by",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `users.id`; never shown publicly"
+      },
+      {
+        "column": "specialty_id",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `specialties.id`"
+      },
+      {
+        "column": "title",
+        "type": "varchar(200)",
+        "nullable": "No",
+        "rule": "—"
+      },
+      {
+        "column": "body",
+        "type": "text",
+        "nullable": "No",
+        "rule": "Public once published; the form warns against personal details"
+      },
+      {
+        "column": "moderation_status",
+        "type": "varchar(16)",
+        "nullable": "No",
+        "rule": "Allowed: `pending`, `published`, `rejected`; Default `pending`"
+      },
+      {
+        "column": "moderated_by",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `users.id`"
+      },
+      {
+        "column": "published_at",
+        "type": "timestamptz",
+        "nullable": "Yes",
+        "rule": "—"
+      },
+      {
+        "column": "version",
+        "type": "integer",
+        "nullable": "No",
+        "rule": "Goes up by one on every change; an old value is refused"
+      }
+    ],
+    "common_columns": ["id", "created_at", "updated_at"],
+    "constraints": "Index: (specialty_id, moderation_status, published_at)",
+    "notes": "Public health questions answered by verified professionals. Not for emergencies or personal diagnosis.",
+    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+  },
+  {
+    "id": "SL-DB-322",
+    "domain": "ContentManagement",
+    "table": "health_answers",
+    "module": "Articles",
+    "columns": [
+      {
+        "column": "question_id",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `health_questions.id`"
+      },
+      {
+        "column": "professional_id",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `professionals.id`; published and verified"
+      },
+      {
+        "column": "body",
+        "type": "text",
+        "nullable": "No",
+        "rule": "—"
+      },
+      {
+        "column": "moderation_status",
+        "type": "varchar(16)",
+        "nullable": "No",
+        "rule": "Allowed: `pending`, `published`, `rejected`; Default `pending`"
+      },
+      {
+        "column": "helpful_count",
+        "type": "integer",
+        "nullable": "No",
+        "rule": "Default `0`"
+      },
+      {
+        "column": "published_at",
+        "type": "timestamptz",
+        "nullable": "Yes",
+        "rule": "—"
+      },
+      {
+        "column": "version",
+        "type": "integer",
+        "nullable": "No",
+        "rule": "Goes up by one on every change; an old value is refused"
+      }
+    ],
+    "common_columns": ["id", "created_at", "updated_at"],
+    "constraints": "Index: (question_id, moderation_status), (professional_id)",
+    "notes": "",
+    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+  },
+  {
+    "id": "SL-DB-323",
+    "domain": "PersonalHealth",
+    "table": "family_members",
+    "module": "FamilyHealth",
+    "columns": [
+      {
+        "column": "patient_id",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `patients.id`"
+      },
+      {
+        "column": "display_name",
+        "type": "varchar(255)",
+        "nullable": "No",
+        "rule": "—"
+      },
+      {
+        "column": "relationship_type",
+        "type": "varchar(32)",
+        "nullable": "No",
+        "rule": "—"
+      },
+      {
+        "column": "phone",
+        "type": "varchar(32)",
+        "nullable": "Yes",
+        "rule": "—"
+      },
+      {
+        "column": "email",
+        "type": "varchar(255)",
+        "nullable": "Yes",
+        "rule": "—"
+      },
+      {
+        "column": "is_emergency_contact",
+        "type": "boolean",
+        "nullable": "No",
+        "rule": "Default `false`"
+      },
+      {
+        "column": "is_emergency_primary",
+        "type": "boolean",
+        "nullable": "No",
+        "rule": "Default `false`"
+      },
+      {
+        "column": "notes",
+        "type": "text",
+        "nullable": "Yes",
+        "rule": "—"
+      },
+      {
+        "column": "revoked_at",
+        "type": "timestamptz",
+        "nullable": "Yes",
+        "rule": "—"
+      },
+      {
+        "column": "version",
+        "type": "integer",
+        "nullable": "No",
+        "rule": "Goes up by one on every change; an old value is refused"
+      }
+    ],
+    "common_columns": ["id", "created_at", "updated_at"],
+    "constraints": "Index: (patient_id, revoked_at)",
+    "notes": "In the code today (migration 2026_12_18_000002) but was missing from this list. Overlaps `patient_contacts`; merge them when `patient_contacts` is migrated.",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "SL-DB-324",
+    "domain": "PersonalHealth",
+    "table": "patient_delegates",
+    "module": "FamilyHealth",
+    "columns": [
+      {
+        "column": "patient_id",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `patients.id`"
+      },
+      {
+        "column": "family_member_id",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `family_members.id`"
+      },
+      {
+        "column": "delegate_user_id",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `users.id`; Changes from bigint"
+      },
+      {
+        "column": "relationship_type",
+        "type": "varchar(32)",
+        "nullable": "No",
+        "rule": "—"
+      },
+      {
+        "column": "valid_from",
+        "type": "timestamptz",
+        "nullable": "No",
+        "rule": "—"
+      },
+      {
+        "column": "valid_until",
+        "type": "timestamptz",
+        "nullable": "Yes",
+        "rule": "—"
+      },
+      {
+        "column": "revoked_at",
+        "type": "timestamptz",
+        "nullable": "Yes",
+        "rule": "—"
+      },
+      {
+        "column": "version",
+        "type": "integer",
+        "nullable": "No",
+        "rule": "Goes up by one on every change; an old value is refused"
+      }
+    ],
+    "common_columns": ["id", "created_at", "updated_at"],
+    "constraints": "Index: (patient_id, revoked_at)",
+    "notes": "In the code today (migration 2026_12_18_000002) but was missing from this list. Overlaps `patient_relationships`; merge them when `patient_relationships` is migrated.",
+    "status": "IMPLEMENTED_CHANGE_DESIGNED"
+  },
+  {
+    "id": "SL-DB-325",
+    "domain": "Intelligence",
+    "table": "ai_workflow_definitions",
+    "module": "AssistedWorkflows",
+    "columns": [
+      {
+        "column": "workspace_id",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `workspaces.id`"
+      },
+      {
+        "column": "workflow_key",
+        "type": "varchar(100)",
+        "nullable": "No",
+        "rule": "—"
+      },
+      {
+        "column": "release",
+        "type": "varchar(32)",
+        "nullable": "No",
+        "rule": "—"
+      },
+      {
+        "column": "definition",
+        "type": "jsonb",
+        "nullable": "No",
+        "rule": "Steps and parameters only"
+      },
+      {
+        "column": "approved_by",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `users.id`; Changes from bigint"
+      },
+      {
+        "column": "status",
+        "type": "varchar(16)",
+        "nullable": "No",
+        "rule": "Allowed: `draft`, `approved`, `retired`; Default `draft`"
+      },
+      {
+        "column": "version",
+        "type": "integer",
+        "nullable": "No",
+        "rule": "Goes up by one on every change; an old value is refused"
+      }
+    ],
+    "common_columns": ["id", "created_at", "updated_at"],
+    "constraints": "Index: (workspace_id), (approved_by)",
+    "notes": "In the code today (migration 2026_12_19_000002) but was missing from this list. Not enabled until the workflow and model are verified.",
+    "status": "IMPLEMENTED_CHANGE_DESIGNED"
+  },
+  {
+    "id": "SL-DB-326",
+    "domain": "Platform",
+    "table": "verification_request_documents",
+    "module": "Verification",
+    "columns": [
+      {
+        "column": "request_id",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `verification_requests.id`"
+      },
+      {
+        "column": "document_id",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `documents.id`; private, seen by the applicant and reviewers only"
+      },
+      {
+        "column": "document_kind",
+        "type": "varchar(32)",
+        "nullable": "No",
+        "rule": "Allowed: `national_id`, `passport`, `bmdc_certificate`, `bnmc_certificate`, `pharmacy_council_certificate`, `degree_certificate`, `dghs_license`, `trade_license`, `drug_license`, `tin_certificate`, `owner_national_id`, `authorization_letter`, `other`"
+      },
+      {
+        "column": "status",
+        "type": "varchar(16)",
+        "nullable": "No",
+        "rule": "Allowed: `submitted`, `accepted`, `rejected`; Default `submitted`"
+      },
+      {
+        "column": "reject_reason_code",
+        "type": "varchar(64)",
+        "nullable": "Yes",
+        "rule": "—"
+      }
+    ],
+    "common_columns": ["id", "created_at"],
+    "constraints": "Unique (request_id, document_id); Index: (request_id, document_kind)",
+    "notes": "The evidence attached to a verification request. A rejected file stays for the audit trail.",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "SL-DB-327",
+    "domain": "Platform",
+    "table": "verification_checks",
+    "module": "Verification",
+    "columns": [
+      {
+        "column": "request_id",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `verification_requests.id`"
+      },
+      {
+        "column": "check_code",
+        "type": "varchar(32)",
+        "nullable": "No",
+        "rule": "Allowed: `registry_lookup`, `name_match`, `photo_match`, `document_authentic`, `license_valid`, `address_confirmed`, `phone_confirmed`, `duplicate_search`"
+      },
+      {
+        "column": "result",
+        "type": "varchar(16)",
+        "nullable": "No",
+        "rule": "Allowed: `pass`, `fail`, `not_applicable`"
+      },
+      {
+        "column": "registry_reference",
+        "type": "varchar(100)",
+        "nullable": "Yes",
+        "rule": "For example the BMDC registration number checked"
+      },
+      {
+        "column": "checked_by",
+        "type": "bigint",
+        "nullable": "No",
+        "rule": "FK → `users.id`"
+      },
+      {
+        "column": "checked_at",
+        "type": "timestamptz",
+        "nullable": "No",
+        "rule": "—"
+      },
+      {
+        "column": "note",
+        "type": "varchar(500)",
+        "nullable": "Yes",
+        "rule": "No identity numbers in the note"
+      }
+    ],
+    "common_columns": ["id", "created_at"],
+    "constraints": "Unique (request_id, check_code); Index: (checked_by)",
+    "notes": "Append only. A request is approved only when every required check for its subject passes.",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "SL-DB-328",
+    "domain": "HealthcareNetwork",
+    "table": "accreditations",
+    "module": "HealthcareOrganizations",
+    "columns": [
+      {
+        "column": "healthcare_organization_id",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `healthcare_organizations.id`"
+      },
+      {
+        "column": "facility_id",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `healthcare_facilities.id`"
+      },
+      {
+        "column": "body_code",
+        "type": "varchar(32)",
+        "nullable": "No",
+        "rule": "Master data `accreditation_body`, for example `jci`, `iso_15189`, `iso_9001`, `cap`"
+      },
+      {
+        "column": "certificate_number",
+        "type": "varchar(100)",
+        "nullable": "Yes",
+        "rule": "—"
+      },
+      {
+        "column": "valid_from",
+        "type": "date",
+        "nullable": "No",
+        "rule": "—"
+      },
+      {
+        "column": "valid_until",
+        "type": "date",
+        "nullable": "Yes",
+        "rule": "—"
+      },
+      {
+        "column": "evidence_document_id",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `documents.id`"
+      },
+      {
+        "column": "verification_status",
+        "type": "varchar(16)",
+        "nullable": "No",
+        "rule": "Allowed: `unverified`, `verified`, `rejected`; Default `unverified`"
+      },
+      {
+        "column": "version",
+        "type": "integer",
+        "nullable": "No",
+        "rule": "Goes up by one on every change; an old value is refused"
+      }
+    ],
+    "common_columns": ["id", "created_at", "updated_at"],
+    "constraints": "Check: exactly one of healthcare_organization_id, facility_id; Index: (body_code, verification_status)",
+    "notes": "Quality accreditations shown on the public page once verified.",
+    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+  },
+  {
+    "id": "SL-DB-329",
+    "domain": "HealthcareAccess",
+    "table": "rating_summaries",
+    "module": "Reviews",
+    "columns": [
+      {
+        "column": "professional_id",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `professionals.id`"
+      },
+      {
+        "column": "facility_id",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `healthcare_facilities.id`"
+      },
+      {
+        "column": "service_offering_id",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `service_offerings.id`"
+      },
+      {
+        "column": "review_count",
+        "type": "integer",
+        "nullable": "No",
+        "rule": "Default `0`"
+      },
+      {
+        "column": "rating_average",
+        "type": "numeric(3,2)",
+        "nullable": "Yes",
+        "rule": "—"
+      },
+      {
+        "column": "rating_histogram",
+        "type": "integer[]",
+        "nullable": "No",
+        "rule": "Five counts, one per star"
+      },
+      {
+        "column": "aspect_averages",
+        "type": "jsonb",
+        "nullable": "Yes",
+        "rule": "Average per `review_aspects.aspect_code`"
+      },
+      {
+        "column": "refreshed_at",
+        "type": "timestamptz",
+        "nullable": "No",
+        "rule": "—"
+      }
+    ],
+    "common_columns": ["id"],
+    "constraints": "Check: exactly one of professional_id, facility_id, service_offering_id; Unique (professional_id), (facility_id), (service_offering_id); Index: (rating_average)",
+    "notes": "Rebuilt from published reviews when one changes; never edited by hand. Lets search sort by rating.",
+    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+  },
+  {
+    "id": "SL-DB-330",
+    "domain": "Finance",
+    "table": "payment_methods",
+    "module": "Payments",
+    "columns": [
+      {
+        "column": "user_id",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `users.id`"
+      },
+      {
+        "column": "gateway",
+        "type": "varchar(32)",
+        "nullable": "No",
+        "rule": "Allowed: `bkash`, `nagad`, `rocket`, `sslcommerz`, `card_gateway`"
+      },
+      {
+        "column": "token_encrypted",
+        "type": "text",
+        "nullable": "No",
+        "rule": "The gateway's agreement or card token; never a card number or PIN"
+      },
+      {
+        "column": "display_label",
+        "type": "varchar(64)",
+        "nullable": "No",
+        "rule": "For example `bKash ••••4821` or `Visa ••••1234`"
+      },
+      {
+        "column": "expires_on",
+        "type": "date",
+        "nullable": "Yes",
+        "rule": "—"
+      },
+      {
+        "column": "is_default",
+        "type": "boolean",
+        "nullable": "No",
+        "rule": "Default `false`"
+      },
+      {
+        "column": "status",
+        "type": "varchar(16)",
+        "nullable": "No",
+        "rule": "Allowed: `active`, `revoked`, `expired`; Default `active`"
+      },
+      {
+        "column": "revoked_at",
+        "type": "timestamptz",
+        "nullable": "Yes",
+        "rule": "—"
+      },
+      {
+        "column": "version",
+        "type": "integer",
+        "nullable": "No",
+        "rule": "Goes up by one on every change; an old value is refused"
+      }
+    ],
+    "common_columns": ["id", "created_at", "updated_at"],
+    "constraints": "Unique (user_id) where is_default and status = 'active'; Index: (user_id, status)",
+    "notes": "Saved payment methods for one-tap payment (bKash tokenized agreement, card token). Never stores card numbers.",
+    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+  },
+  {
+    "id": "SL-DB-331",
+    "domain": "MedicationManagement",
+    "table": "prescription_templates",
+    "module": "Prescriptions",
+    "columns": [
+      {
+        "column": "professional_id",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `professionals.id`"
+      },
+      {
+        "column": "name",
+        "type": "varchar(150)",
+        "nullable": "No",
+        "rule": "For example `Adult fever`"
+      },
+      {
+        "column": "advice_text",
+        "type": "text",
+        "nullable": "Yes",
+        "rule": "General advice printed on the prescription"
+      },
+      {
+        "column": "follow_up_days",
+        "type": "smallint",
+        "nullable": "Yes",
+        "rule": "—"
+      },
+      {
+        "column": "status",
+        "type": "varchar(16)",
+        "nullable": "No",
+        "rule": "Allowed: `active`, `retired`; Default `active`"
+      },
+      {
+        "column": "version",
+        "type": "integer",
+        "nullable": "No",
+        "rule": "Goes up by one on every change; an old value is refused"
+      }
+    ],
+    "common_columns": ["id", "created_at", "updated_at"],
+    "constraints": "Unique (professional_id, name)",
+    "notes": "A doctor's own reusable prescription. Applying it copies the items into a new prescription for the doctor to check; it never prescribes by itself.",
+    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+  },
+  {
+    "id": "SL-DB-332",
+    "domain": "MedicationManagement",
+    "table": "prescription_template_items",
+    "module": "Prescriptions",
+    "columns": [
+      {
+        "column": "template_id",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `prescription_templates.id`"
+      },
+      {
+        "column": "position",
+        "type": "smallint",
+        "nullable": "No",
+        "rule": "—"
+      },
+      {
+        "column": "medication_id",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `medication_catalog.id`"
+      },
+      {
+        "column": "medication_name",
+        "type": "varchar(200)",
+        "nullable": "No",
+        "rule": "—"
+      },
+      {
+        "column": "dose_text",
+        "type": "varchar(120)",
+        "nullable": "Yes",
+        "rule": "—"
+      },
+      {
+        "column": "frequency_text",
+        "type": "varchar(120)",
+        "nullable": "Yes",
+        "rule": "For example `1+0+1`"
+      },
+      {
+        "column": "duration_days",
+        "type": "smallint",
+        "nullable": "Yes",
+        "rule": "—"
+      },
+      {
+        "column": "instructions",
+        "type": "varchar(300)",
+        "nullable": "Yes",
+        "rule": "For example `after meals`"
+      }
+    ],
+    "common_columns": ["id"],
+    "constraints": "Unique (template_id, position)",
+    "notes": "",
+    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+  },
+  {
+    "id": "SL-DB-333",
+    "domain": "Diagnostics",
+    "table": "test_components",
+    "module": "TestCatalog",
+    "columns": [
+      {
+        "column": "test_id",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `test_catalog.id`"
+      },
+      {
+        "column": "code_system",
+        "type": "varchar(32)",
+        "nullable": "No",
+        "rule": "For example `loinc`"
+      },
+      {
+        "column": "code",
+        "type": "varchar(32)",
+        "nullable": "No",
+        "rule": "—"
+      },
+      {
+        "column": "display",
+        "type": "varchar(200)",
+        "nullable": "No",
+        "rule": "For example `Haemoglobin`"
+      },
+      {
+        "column": "unit_code",
+        "type": "varchar(32)",
+        "nullable": "Yes",
+        "rule": "—"
+      },
+      {
+        "column": "value_kind",
+        "type": "varchar(16)",
+        "nullable": "No",
+        "rule": "Allowed: `numeric`, `text`, `coded`"
+      },
+      {
+        "column": "position",
+        "type": "smallint",
+        "nullable": "No",
+        "rule": "—"
+      },
+      {
+        "column": "version",
+        "type": "integer",
+        "nullable": "No",
+        "rule": "Goes up by one on every change; an old value is refused"
+      }
+    ],
+    "common_columns": ["id", "created_at", "updated_at"],
+    "constraints": "Unique (test_id, code_system, code); Unique (test_id, position)",
+    "notes": "The parts of a panel, for example the rows of a CBC report.",
+    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
+  },
+  {
+    "id": "SL-DB-334",
+    "domain": "Diagnostics",
+    "table": "test_reference_ranges",
+    "module": "TestCatalog",
+    "columns": [
+      {
+        "column": "component_id",
+        "type": "uuid",
+        "nullable": "No",
+        "rule": "FK → `test_components.id`"
+      },
+      {
+        "column": "sex",
+        "type": "varchar(16)",
+        "nullable": "No",
+        "rule": "Allowed: `any`, `female`, `male`; Default `any`"
+      },
+      {
+        "column": "age_min_days",
+        "type": "integer",
+        "nullable": "Yes",
+        "rule": "—"
+      },
+      {
+        "column": "age_max_days",
+        "type": "integer",
+        "nullable": "Yes",
+        "rule": "—"
+      },
+      {
+        "column": "low",
+        "type": "numeric(18,6)",
+        "nullable": "Yes",
+        "rule": "—"
+      },
+      {
+        "column": "high",
+        "type": "numeric(18,6)",
+        "nullable": "Yes",
+        "rule": "—"
+      },
+      {
+        "column": "text_range",
+        "type": "varchar(120)",
+        "nullable": "Yes",
+        "rule": "For non-numeric results"
+      },
+      {
+        "column": "workspace_id",
+        "type": "uuid",
+        "nullable": "Yes",
+        "rule": "FK → `workspaces.id`; empty = default; a lab may set its own"
+      }
+    ],
+    "common_columns": ["id", "created_at", "updated_at"],
+    "constraints": "Index: (component_id, sex); Check: low is not null or high is not null or text_range is not null",
+    "notes": "Normal ranges by sex and age. A result copies the range it used, so later edits never change old reports.",
+    "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
   }
 ]

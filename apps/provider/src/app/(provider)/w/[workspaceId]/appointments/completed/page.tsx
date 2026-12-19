@@ -1,14 +1,17 @@
-import { Container } from "@swastholink/ui/components/container"
+import { Appointments } from "@/features/workspace"
 import { PageHeader } from "@swastholink/ui/components/page-header"
 import type { Metadata } from "next"
 
-export const metadata: Metadata = { title: "Completed" }
+export const metadata: Metadata = { title: "Completed appointments" }
 
 export default function AppointmentsCompletedPage() {
   return (
-    <Container size="full" padding="none" className="space-y-6">
-      <PageHeader title="Completed" description="Provider — Completed." />
-      {/* Future implementation (SL-PG-PROVIDER-016): <AppointmentsCompletedContent /> */}
-    </Container>
+    <>
+      <PageHeader
+        title="Completed appointments"
+        description="Visits that took place or that the patient missed."
+      />
+      <Appointments view="completed" />
+    </>
   )
 }

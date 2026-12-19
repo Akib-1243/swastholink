@@ -25,6 +25,7 @@ class RoleSeeder extends Seeder
             'verification.review' => 'Approve or reject verification requests',
             'verification.read.scoped' => 'Read verification requests within authorized scope',
             'audit.read.scoped' => 'Read platform audit events',
+            'operations.read' => 'Read appointments and bookings across workspaces',
             'provider.enter' => 'Enter the provider clinical workspace',
             'audit.read.workspace' => 'Read governance events for this workspace',
             'workspace.read' => 'Read workspace metadata and overview',
@@ -48,7 +49,7 @@ class RoleSeeder extends Seeder
             'platform_admin' => [
                 'name' => 'Platform Administrator',
                 'scope' => 'platform',
-                'capabilities' => ['ai.manage', 'role.manage', 'organization.lifecycle', 'account.manage', 'account.read', 'catalog.manage', 'retention.manage', 'support.manage', 'admin.enter', 'verification.review', 'verification.read.scoped', 'audit.read.scoped'],
+                'capabilities' => ['ai.manage', 'role.manage', 'organization.lifecycle', 'account.manage', 'account.read', 'catalog.manage', 'retention.manage', 'support.manage', 'admin.enter', 'verification.review', 'verification.read.scoped', 'audit.read.scoped', 'operations.read'],
             ],
             'platform_reviewer' => [
                 'name' => 'Verification Reviewer',

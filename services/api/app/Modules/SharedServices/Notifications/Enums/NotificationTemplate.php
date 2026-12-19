@@ -17,6 +17,10 @@ enum NotificationTemplate: string
     case AppointmentConfirmed = 'appointment.confirmed';
     case AppointmentRescheduled = 'appointment.rescheduled';
     case AppointmentCancelled = 'appointment.cancelled';
+    case AppointmentDeclined = 'appointment.declined';
+    // Sent to the professional when the patient acts on their own appointment.
+    case AppointmentPatientCancelled = 'appointment.patient_cancelled';
+    case AppointmentPatientRescheduled = 'appointment.patient_rescheduled';
     case MessageReceived = 'message.received';
 
     public function category(): NotificationCategory
@@ -24,7 +28,8 @@ enum NotificationTemplate: string
         return match ($this) {
             // Access to records is a security matter, so these can never be turned off.
             self::ConsentRequested, self::ConsentGranted, self::ConsentDenied => NotificationCategory::Security,
-            self::AppointmentBooked, self::AppointmentConfirmed, self::AppointmentRescheduled, self::AppointmentCancelled => NotificationCategory::Appointments,
+            self::AppointmentBooked, self::AppointmentConfirmed, self::AppointmentRescheduled, self::AppointmentCancelled,
+            self::AppointmentDeclined, self::AppointmentPatientCancelled, self::AppointmentPatientRescheduled => NotificationCategory::Appointments,
             self::MessageReceived => NotificationCategory::Care,
         };
     }
@@ -39,6 +44,9 @@ enum NotificationTemplate: string
             self::AppointmentConfirmed => 'Appointment confirmed',
             self::AppointmentRescheduled => 'Appointment time changed',
             self::AppointmentCancelled => 'Appointment cancelled',
+            self::AppointmentDeclined => 'Appointment request declined',
+            self::AppointmentPatientCancelled => 'A patient cancelled',
+            self::AppointmentPatientRescheduled => 'A patient changed the time',
             self::MessageReceived => 'New message',
         };
     }
@@ -53,6 +61,9 @@ enum NotificationTemplate: string
             self::AppointmentConfirmed => 'A provider confirmed your appointment.',
             self::AppointmentRescheduled => 'A provider moved your appointment to another time.',
             self::AppointmentCancelled => 'A provider cancelled your appointment.',
+            self::AppointmentDeclined => 'A provider could not take your appointment request. You can book another time.',
+            self::AppointmentPatientCancelled => 'A patient cancelled an appointment with you.',
+            self::AppointmentPatientRescheduled => 'A patient moved an appointment with you to another time.',
             self::MessageReceived => 'Someone wrote to you. Messages are not for emergencies.',
         };
     }

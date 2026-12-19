@@ -9,6 +9,7 @@ use App\Modules\CareDelivery\Scheduling\Resources\ScheduleSlotResource;
 use App\Modules\CareDelivery\Scheduling\Services\SlotBookingService;
 use App\Modules\HealthcareNetwork\Professionals\Queries\VerifiedProfessionalQuery;
 use App\Shared\Http\Page;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -66,9 +67,11 @@ final class SlotController
         $data = $request->validate([
             'reason' => ['sometimes', 'nullable', 'string', 'max:1000'],
             'visitType' => ['sometimes', 'in:first,follow_up,report_review'],
+            // The "share my health record" box on the booking form; unticked unless the patient ticks it.
+            'shareRecord' => ['sometimes', 'boolean'],
         ]);
 
-        $id = $this->booking->book($request, $slotId, $data['reason'] ?? null, $data['visitType'] ?? 'first');
+        $id = $this->booking->book($request, $slotId, $data['reason'] ?? null, $data['visitType'] ?? 'first', $request->boolean('shareRecord'));
 
         return response()->json(['id' => $id], 201);
     }
@@ -82,43 +85,101 @@ final class SlotController
         return response()->json(['id' => $appointmentId, 'status' => 'cancelled']);
     }
 
-    /** The signed-in patient's own appointments, soonest first. */
+    /** The signed-in patient's own appointments, latest first. */
     public function mine(Request $request): JsonResponse
     {
-        $data = $request->validate(['status' => ['sometimes', 'in:requested,confirmed,checked_in,completed,cancelled,no_show']]);
+        $data = $request->validate([
+            'status' => ['sometimes', 'in:pending,requested,confirmed,checked_in,completed,cancelled,no_show,declined'],
+            // upcoming: not yet started and still open; past: started, or closed.
+            'when' => ['sometimes', 'in:upcoming,past'],
+        ]);
+        $at = 'coalesce(appointments.starts_at, appointments.created_at)';
 
-        $appointments = DB::table('appointments')
-            ->join('patients', 'patients.id', '=', 'appointments.patient_id')
-            ->join('professionals', 'professionals.id', '=', 'appointments.professional_id')
-            ->where('patients.user_id', $request->user()->getKey())
+        $appointments = $this->own($request)
             ->when($data['status'] ?? null, fn ($query, $status) => $query->where('appointments.status', $status))
-            ->orderByRaw('coalesce(appointments.starts_at, appointments.created_at) desc')
-            ->select(
-                'appointments.id', 'appointments.status', 'appointments.starts_at', 'appointments.ends_at',
-                'appointments.visit_mode', 'appointments.visit_type', 'appointments.serial_number',
-                'appointments.fee_minor', 'appointments.currency', 'appointments.cancel_reason_code',
-                'appointments.cancelled_at',
-                'professionals.public_name as professional_name', 'professionals.slug as professional_slug',
-            )
+            ->when(($data['when'] ?? null) === 'upcoming', fn ($query) => $query->whereRaw("$at >= ?", [now()])
+                ->whereIn('appointments.status', ['pending', 'requested', 'confirmed', 'checked_in']))
+            ->when(($data['when'] ?? null) === 'past', fn ($query) => $query->where(fn ($q) => $q->whereRaw("$at < ?", [now()])
+                ->orWhereIn('appointments.status', ['completed', 'cancelled', 'no_show', 'declined'])))
+            ->orderByRaw("$at ".(($data['when'] ?? null) === 'upcoming' ? 'asc' : 'desc'))
             ->paginate(Page::size($request));
 
         return response()->json([
-            'data' => collect($appointments->items())->map(fn ($row): array => [
-                'id' => $row->id,
-                'status' => $row->status,
-                'startsAt' => $row->starts_at === null ? null : Carbon::parse($row->starts_at)->utc()->toIso8601ZuluString(),
-                'endsAt' => $row->ends_at === null ? null : Carbon::parse($row->ends_at)->utc()->toIso8601ZuluString(),
-                'visitMode' => $row->visit_mode,
-                'visitType' => $row->visit_type,
-                'serialNumber' => $row->serial_number,
-                'feeMinor' => $row->fee_minor,
-                'currency' => $row->currency,
-                'cancelReasonCode' => $row->cancel_reason_code,
-                'cancelledAt' => $row->cancelled_at === null ? null : Carbon::parse($row->cancelled_at)->utc()->toIso8601ZuluString(),
-                'professionalName' => $row->professional_name,
-                'professionalSlug' => $row->professional_slug,
-            ])->all(),
+            'data' => collect($appointments->items())->map($this->present(...))->all(),
             'meta' => ['page' => $appointments->currentPage(), 'perPage' => $appointments->perPage(), 'total' => $appointments->total()],
         ]);
+    }
+
+    /** One of the signed-in patient's own appointments. Another patient's is not found. */
+    public function show(Request $request, string $appointmentId): JsonResponse
+    {
+        return response()->json($this->present($this->own($request)->where('appointments.id', $appointmentId)->firstOrFail()));
+    }
+
+    /** Changes the reason or visit type of the patient's own open appointment. */
+    public function update(Request $request, string $appointmentId): JsonResponse
+    {
+        $data = $request->validate([
+            'version' => ['required', 'integer', 'min:1'],
+            'reason' => ['sometimes', 'nullable', 'string', 'max:1000'],
+            'visitType' => ['sometimes', 'in:first,follow_up,report_review'],
+        ]);
+        $this->booking->update($request, $appointmentId, (int) $data['version'], array_intersect_key($data, array_flip(['reason', 'visitType'])));
+
+        return $this->show($request, $appointmentId);
+    }
+
+    /** Moves the patient's own open appointment to another time of the same professional. */
+    public function reschedule(Request $request, string $appointmentId): JsonResponse
+    {
+        $data = $request->validate([
+            'version' => ['required', 'integer', 'min:1'],
+            'slotId' => ['required', 'uuid'],
+        ]);
+        $id = $this->booking->reschedule($request, $appointmentId, (int) $data['version'], $data['slotId']);
+
+        return $this->show($request, $id)->setStatusCode(201);
+    }
+
+    /** The signed-in user's own appointments, joined to what the patient may see about them. */
+    private function own(Request $request): Builder
+    {
+        return DB::table('appointments')
+            ->join('patients', 'patients.id', '=', 'appointments.patient_id')
+            ->join('professionals', 'professionals.id', '=', 'appointments.professional_id')
+            ->where('patients.user_id', $request->user()->getKey())
+            ->select(
+                'appointments.id', 'appointments.version', 'appointments.status', 'appointments.starts_at', 'appointments.ends_at',
+                'appointments.visit_mode', 'appointments.visit_type', 'appointments.serial_number', 'appointments.reason',
+                'appointments.fee_minor', 'appointments.currency', 'appointments.cancel_reason_code',
+                'appointments.cancelled_at', 'appointments.rescheduled_from_id', 'appointments.workspace_id',
+                'professionals.id as professional_id', 'professionals.public_name as professional_name', 'professionals.slug as professional_slug',
+            );
+    }
+
+    /** @return array<string, mixed> */
+    private function present(object $row): array
+    {
+        $time = fn (?string $value): ?string => $value === null ? null : Carbon::parse($value)->utc()->toIso8601ZuluString();
+
+        return [
+            'id' => $row->id,
+            'version' => (int) $row->version,
+            'status' => $row->status,
+            'startsAt' => $time($row->starts_at),
+            'endsAt' => $time($row->ends_at),
+            'visitMode' => $row->visit_mode,
+            'visitType' => $row->visit_type,
+            'serialNumber' => $row->serial_number,
+            'reason' => $row->reason,
+            'feeMinor' => $row->fee_minor,
+            'currency' => $row->currency,
+            'cancelReasonCode' => $row->cancel_reason_code,
+            'cancelledAt' => $time($row->cancelled_at),
+            'rescheduledFromId' => $row->rescheduled_from_id,
+            'professionalId' => $row->professional_id,
+            'professionalName' => $row->professional_name,
+            'professionalSlug' => $row->professional_slug,
+        ];
     }
 }
