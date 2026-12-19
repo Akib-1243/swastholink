@@ -643,7 +643,7 @@ final class RelationshipInvitationTest extends TestCase
     }
 
     /** The patient sends an invitation to an existing account. */
-    private function sendInvitation(int $inviteeUserId): string
+    private function sendInvitation(string $inviteeUserId): string
     {
         return $this->as($this->patientUser)->postJson('/api/v1/patient-relationships', [
             'familyMemberId' => $this->addFamilyMember('Nana Roy'),

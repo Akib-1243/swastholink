@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * may talk about a patient's care.
  *
  * @property string $id
- * @property int $owner_id
+ * @property string $owner_id
  * @property string|null $patient_id
  * @property string|null $workspace_id
  * @property string|null $title

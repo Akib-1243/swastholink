@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Model;
  * One choice a user made. Without a choice, in-app messages are on and the other channels are off.
  *
  * @property string $id
- * @property int $user_id
+ * @property string $user_id
  * @property NotificationCategory $category
  * @property CommunicationChannel $channel
  * @property bool $enabled

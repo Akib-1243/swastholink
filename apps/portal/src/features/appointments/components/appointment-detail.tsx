@@ -4,7 +4,7 @@ import {
   AlertTitle,
 } from "@swastholink/ui/components/alert"
 import { Badge } from "@swastholink/ui/components/badge"
-import { buttonVariants } from "@swastholink/ui/components/button"
+import { Button, buttonVariants } from "@swastholink/ui/components/button"
 import {
   Card,
   CardContent,
@@ -12,6 +12,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@swastholink/ui/components/card"
+import { Input } from "@swastholink/ui/components/input"
+import { Label } from "@swastholink/ui/components/label"
 import { icons } from "@swastholink/ui/icons"
 import { cn } from "@swastholink/ui/lib/utils"
 import Link from "next/link"
@@ -249,26 +251,23 @@ function RescheduleOptions({
     <div className="space-y-4">
       <form method="get" className="flex flex-wrap items-end gap-2">
         <div className="space-y-1">
-          <label htmlFor="reschedule-day" className="text-sm font-medium">
-            Day
-          </label>
-          <input
+          <Label htmlFor="reschedule-day">Day</Label>
+          <Input
             id="reschedule-day"
             type="date"
             name="day"
             defaultValue={chosenDay}
-            className="block h-11 rounded-md border bg-transparent px-3 text-sm sm:h-9"
+            className="min-h-11 sm:min-h-8"
           />
         </div>
-        <button
+        <Button
           type="submit"
-          className={cn(
-            buttonVariants({ variant: "outline", size: "sm" }),
-            "min-h-11 sm:min-h-8"
-          )}
+          variant="outline"
+          size="sm"
+          className="min-h-11 sm:min-h-8"
         >
           Show times
-        </button>
+        </Button>
       </form>
       {outcome.status === "error" ? (
         <p role="alert" className="text-sm text-destructive">

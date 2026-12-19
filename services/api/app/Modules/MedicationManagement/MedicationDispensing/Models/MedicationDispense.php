@@ -20,7 +20,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $prescription_item_id
  * @property string $patient_id
  * @property string $workspace_id
- * @property int $dispensed_by
+ * @property string $dispensed_by
  * @property string $medication_id
  * @property string|null $stock_movement_id
  * @property string|null $batch_id

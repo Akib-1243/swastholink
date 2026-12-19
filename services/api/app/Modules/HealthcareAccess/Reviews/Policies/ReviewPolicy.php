@@ -27,7 +27,7 @@ final class ReviewPolicy
     /** The review was written by this account. */
     public function viewOwn(User $actor, Review $review): bool
     {
-        return (int) $review->author_id === (int) $actor->id;
+        return $review->author_id === $actor->id;
     }
 
     /**

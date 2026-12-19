@@ -13,8 +13,8 @@ use Illuminate\Support\Carbon;
  *
  * @property string $from_workspace_id
  * @property string $to_workspace_id
- * @property int $requested_by
- * @property int|null $answered_by
+ * @property string $requested_by
+ * @property string|null $answered_by
  * @property Carbon|null $answered_at
  * @property CareTransitionStatus $status
  */

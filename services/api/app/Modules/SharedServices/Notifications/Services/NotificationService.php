@@ -24,7 +24,7 @@ final class NotificationService
     }
 
     /** Nothing is stored when the user turned the category off. */
-    public function toUser(int $userId, NotificationTemplate $template, string $subjectType, string $subjectId): void
+    public function toUser(string $userId, NotificationTemplate $template, string $subjectType, string $subjectId): void
     {
         if (! $this->preferences->wantsInApp($userId, $template->category())) {
             return;

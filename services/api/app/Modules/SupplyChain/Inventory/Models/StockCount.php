@@ -22,8 +22,8 @@ use Illuminate\Support\Carbon;
  * @property string $id
  * @property string $warehouse_id
  * @property Carbon $counted_on
- * @property int $counted_by
- * @property int|null $approved_by
+ * @property string $counted_by
+ * @property string|null $approved_by
  * @property StockCountStatus $status
  * @property int $version
  * @property-read Warehouse $warehouse

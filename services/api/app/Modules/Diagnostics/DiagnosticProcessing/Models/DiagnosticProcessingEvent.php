@@ -13,7 +13,7 @@ use Illuminate\Support\Carbon;
 /**
  * One thing that happened to a test on its way. Never changed or deleted.
  *
- * @property int|null $actor_id
+ * @property string|null $actor_id
  * @property string $step
  * @property ProcessingOutcome $outcome
  * @property string|null $note

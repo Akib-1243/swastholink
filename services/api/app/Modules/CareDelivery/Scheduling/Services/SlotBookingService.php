@@ -71,7 +71,7 @@ final class SlotBookingService
             // The patient made this booking, so the person to tell is the professional.
             $professionalUserId = DB::table('professionals')->where('id', $slot->professional_id)->value('user_id');
             if ($professionalUserId !== null) {
-                $this->notifications->toUser((int) $professionalUserId, NotificationTemplate::AppointmentBooked, 'appointment', $id);
+                $this->notifications->toUser((string) $professionalUserId, NotificationTemplate::AppointmentBooked, 'appointment', $id);
             }
 
             return $id;
@@ -283,7 +283,7 @@ final class SlotBookingService
     {
         $userId = DB::table('professionals')->where('id', $professionalId)->value('user_id');
         if ($userId !== null) {
-            $this->notifications->toUser((int) $userId, $template, 'appointment', $appointmentId);
+            $this->notifications->toUser((string) $userId, $template, 'appointment', $appointmentId);
         }
     }
 

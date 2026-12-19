@@ -27,7 +27,7 @@ interface AuditLogger
         string $targetType,
         ?string $targetId = null,
         string $outcome = 'success',
-        ?int $actorUserId = null,
+        ?string $actorUserId = null,
         ?string $workspaceId = null,
         ?string $reasonCode = null,
         ?string $roleCode = null,

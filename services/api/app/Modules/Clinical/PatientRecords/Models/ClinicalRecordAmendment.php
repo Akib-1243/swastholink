@@ -15,7 +15,7 @@ use Illuminate\Support\Carbon;
  *
  * @property string $id
  * @property string $record_id
- * @property int $amended_by
+ * @property string $amended_by
  * @property string $reason_code
  * @property Carbon $previous_event_at
  * @property string $previous_status

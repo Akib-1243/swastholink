@@ -21,7 +21,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $workflow_key
  * @property string $release
  * @property array<string, mixed> $definition
- * @property int|null $approved_by
+ * @property string|null $approved_by
  * @property AiWorkflowStatus $status
  * @property int $version
  */

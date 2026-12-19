@@ -12,7 +12,7 @@ return new class extends Migration
     {
         Schema::create('idempotency_keys', function (Blueprint $table): void {
             $table->uuid('id')->primary();
-            $table->unsignedBigInteger('actor_id')->default(0);
+            $table->uuid('actor_id');
             $table->string('method', 10);
             $table->string('path', 255);
             $table->string('idempotency_key', 128);

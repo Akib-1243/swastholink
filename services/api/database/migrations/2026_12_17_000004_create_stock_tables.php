@@ -49,7 +49,7 @@ return new class extends Migration
             $table->string('reason_code', 64)->nullable();
             $table->string('source_type', 64)->nullable();
             $table->uuid('source_id')->nullable();
-            $table->foreignId('moved_by')->index()->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('moved_by')->index()->constrained('users')->restrictOnDelete();
             $table->timestamp('occurred_at');
             $table->string('idempotency_key', 128);
             $table->timestamp('created_at')->nullable();
@@ -61,8 +61,8 @@ return new class extends Migration
             $this->base($table, 'draft');
             $table->foreignUuid('warehouse_id')->index()->constrained()->restrictOnDelete();
             $table->date('counted_on');
-            $table->foreignId('counted_by')->index()->constrained('users')->restrictOnDelete();
-            $table->foreignId('approved_by')->nullable()->index()->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('counted_by')->index()->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('approved_by')->nullable()->index()->constrained('users')->restrictOnDelete();
         });
         Schema::create('stock_count_items', function (Blueprint $table): void {
             $table->uuid('id')->primary();

@@ -84,9 +84,9 @@ final class AuditHistoryTest extends TestCase
         $record = fake()->uuid();
         event(new class($this->owner->id, $this->workspace, $record) implements ClinicalAccessEvent, FinancialEvent
         {
-            public function __construct(private int $actor, private string $workspace, private string $id) {}
+            public function __construct(private string $actor, private string $workspace, private string $id) {}
 
-            public function actorUserId(): int
+            public function actorUserId(): string
             {
                 return $this->actor;
             }

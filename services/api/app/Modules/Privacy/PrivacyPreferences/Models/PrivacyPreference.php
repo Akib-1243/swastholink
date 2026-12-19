@@ -12,7 +12,7 @@ use Illuminate\Support\Carbon;
 
 /**
  * @property string $id
- * @property int $user_id
+ * @property string $user_id
  * @property PreferenceKey $preference_key
  * @property bool $enabled
  * @property int $version

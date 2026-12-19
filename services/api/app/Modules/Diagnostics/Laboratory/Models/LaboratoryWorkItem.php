@@ -15,7 +15,7 @@ use Illuminate\Support\Carbon;
  *
  * @property string $workspace_id
  * @property string|null $specimen_id
- * @property int|null $assigned_to
+ * @property string|null $assigned_to
  * @property string|null $bench
  * @property LaboratoryWorkStatus $status
  * @property Carbon|null $started_at

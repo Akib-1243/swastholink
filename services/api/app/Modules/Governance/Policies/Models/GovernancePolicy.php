@@ -18,7 +18,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $release
  * @property string $title
  * @property string|null $document_id
- * @property int|null $approved_by
+ * @property string|null $approved_by
  * @property \Illuminate\Support\Carbon|null $effective_from
  * @property \Illuminate\Support\Carbon|null $review_on
  * @property GovernancePolicyStatus $status

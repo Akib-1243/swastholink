@@ -12,7 +12,7 @@ return new class extends Migration
     {
         Schema::create('ai_requests', function (Blueprint $table): void {
             $table->uuid('id')->primary();
-            $table->foreignId('requester_id')->index()->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('requester_id')->index()->constrained('users')->restrictOnDelete();
             $table->foreignUuid('patient_id')->index()->constrained('patients')->restrictOnDelete();
             $table->foreignUuid('document_id')->index()->constrained('documents')->restrictOnDelete();
             $table->unsignedInteger('document_version');
@@ -36,7 +36,7 @@ return new class extends Migration
         Schema::create('ai_reviews', function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->foreignUuid('output_id')->unique()->constrained('ai_outputs')->restrictOnDelete();
-            $table->foreignId('reviewer_id')->index()->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('reviewer_id')->index()->constrained('users')->restrictOnDelete();
             $table->string('decision', 16);
             $table->text('corrected_text_encrypted')->nullable();
             $table->timestampTz('reviewed_at');

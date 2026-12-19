@@ -26,7 +26,7 @@ final class TransferOrganizationOwnership
 {
     public function __construct(private ContextualAccessService $contextual, private AuditService $audit) {}
 
-    public function handle(Request $request, Organization $organization, int $newOwnerId, string $reason): void
+    public function handle(Request $request, Organization $organization, string $newOwnerId, string $reason): void
     {
         /** @var User $actor */
         $actor = $request->user();

@@ -23,7 +23,7 @@ final class AuditService implements AuditLogger
         string $targetType,
         ?string $targetId = null,
         string $outcome = 'success',
-        ?int $actorUserId = null,
+        ?string $actorUserId = null,
         ?string $workspaceId = null,
         ?string $reasonCode = null,
         ?string $roleCode = null,
@@ -36,7 +36,7 @@ final class AuditService implements AuditLogger
         }
         if ($event->target() !== $targetType || ! in_array($outcome, ['success', 'denied', 'ignored', 'failure'], true)
             || ($workspaceId !== null && ! Str::isUuid($workspaceId))
-            || ($targetId !== null && ($targetType === 'user' ? ! ctype_digit($targetId) : ! Str::isUuid($targetId)))
+            || ($targetId !== null && ! Str::isUuid($targetId))
             || ($reasonCode !== null && ! in_array($reasonCode, self::REASONS, true))) {
             throw new InvalidArgumentException('Invalid event metadata.');
         }

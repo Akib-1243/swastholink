@@ -35,14 +35,14 @@ return new class extends Migration
             // transaction rather than by the database.
             $table->foreignUuid('slot_id')->nullable()->constrained('schedule_slots')->restrictOnDelete();
             $table->foreignUuid('facility_id')->nullable()->constrained('healthcare_facilities')->restrictOnDelete();
-            $table->foreignId('booked_by')->nullable()->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('booked_by')->nullable()->constrained('users')->restrictOnDelete();
             $table->string('visit_mode', 16)->default('in_person');
             $table->string('visit_type', 16)->default('first');
             $table->timestampTz('starts_at')->nullable();
             $table->timestampTz('ends_at')->nullable();
             $table->text('reason')->nullable();
             $table->timestampTz('cancelled_at')->nullable();
-            $table->foreignId('cancelled_by')->nullable()->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('cancelled_by')->nullable()->constrained('users')->restrictOnDelete();
             $table->string('cancel_reason_code', 64)->nullable();
             $table->foreignUuid('rescheduled_from_id')->nullable()->constrained('appointments')->restrictOnDelete();
             $table->unsignedInteger('serial_number')->nullable();

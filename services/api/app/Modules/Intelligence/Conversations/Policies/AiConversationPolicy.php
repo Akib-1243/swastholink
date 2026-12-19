@@ -18,7 +18,7 @@ final class AiConversationPolicy
     /** The actor started the conversation. */
     public function owns(User $actor, AiConversation $conversation): bool
     {
-        return (int) $conversation->owner_id === (int) $actor->id;
+        return $conversation->owner_id === $actor->id;
     }
 
     /** The actor may archive the conversation. */

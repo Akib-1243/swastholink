@@ -12,5 +12,5 @@ final readonly class OrganizationMemberRemoved
 {
     use Dispatchable;
 
-    public function __construct(public Membership $membership, public int $actorId) {}
+    public function __construct(public Membership $membership, public string $actorId) {}
 }

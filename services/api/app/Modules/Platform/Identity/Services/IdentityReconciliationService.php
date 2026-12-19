@@ -29,7 +29,7 @@ final class IdentityReconciliationService
             ->whereRaw('lower(name) = ?', [Str::lower($person->name)])->orderBy('id')->limit(20)->get();
     }
 
-    public function reconcile(Request $request, int $keptId, int $duplicateId): Person
+    public function reconcile(Request $request, string $keptId, string $duplicateId): Person
     {
         return DB::transaction(function () use ($request, $keptId, $duplicateId): Person {
             AuthorityLock::acquire(true);

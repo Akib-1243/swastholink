@@ -20,7 +20,7 @@ return new class extends Migration
         Schema::create('workspaces', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('organization_id')->nullable()->constrained('organizations')->cascadeOnDelete();
-            $table->foreignId('owner_user_id')->nullable()->constrained('users')->cascadeOnDelete();
+            $table->foreignUuid('owner_user_id')->nullable()->constrained('users')->cascadeOnDelete();
             $table->string('name', 150);
             $table->string('status', 32)->default('active');
             $table->timestamps();
@@ -31,7 +31,7 @@ return new class extends Migration
         Schema::create('memberships', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('workspace_id')->constrained('workspaces')->cascadeOnDelete();
-            $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
+            $table->foreignUuid('user_id')->constrained('users')->cascadeOnDelete();
             $table->string('status', 32)->default('active');
             $table->timestamp('joined_at')->nullable();
             $table->timestamps();

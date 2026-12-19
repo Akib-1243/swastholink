@@ -20,10 +20,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $quality_event_id
  * @property string|null $risk_id
  * @property string $title
- * @property int $owner_id
+ * @property string $owner_id
  * @property \Illuminate\Support\Carbon $due_on
  * @property \Illuminate\Support\Carbon|null $completed_at
- * @property int|null $verified_by
+ * @property string|null $verified_by
  * @property CorrectiveActionStatus $status
  * @property int $version
  */

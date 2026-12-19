@@ -22,10 +22,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $invoice_id
  * @property string|null $payment_id
  * @property string $workspace_id
- * @property int $raised_by
+ * @property string $raised_by
  * @property string $details
  * @property string|null $resolution
- * @property int|null $decided_by
+ * @property string|null $decided_by
  * @property \Illuminate\Support\Carbon|null $decided_at
  * @property DisputeStatus $status
  * @property int $version

@@ -17,7 +17,7 @@ use Illuminate\Support\Carbon;
  * @property string $prescription_item_id
  * @property Carbon $due_at
  * @property Carbon|null $confirmed_at
- * @property int|null $confirmed_by
+ * @property string|null $confirmed_by
  * @property MedicationSupportStatus $status
  * @property-read PrescriptionItem $item
  * @property-read User|null $confirmer

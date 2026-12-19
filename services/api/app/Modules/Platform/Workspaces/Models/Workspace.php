@@ -16,7 +16,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /**
  * @property string $id
  * @property string|null $organization_id
- * @property int|null $owner_user_id
+ * @property string|null $owner_user_id
  * @property string $name
  * @property string $status
  */

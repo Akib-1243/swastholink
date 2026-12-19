@@ -14,7 +14,7 @@ return new class extends Migration
     {
         Schema::create('privacy_preferences', function (Blueprint $table): void {
             $table->uuid('id')->primary();
-            $table->foreignId('user_id')->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('user_id')->constrained('users')->restrictOnDelete();
             $table->string('preference_key', 32);
             $table->boolean('enabled')->default(false);
             $table->unsignedInteger('version')->default(1);
@@ -24,13 +24,13 @@ return new class extends Migration
 
         Schema::create('data_subject_requests', function (Blueprint $table): void {
             $table->uuid('id')->primary();
-            $table->foreignId('user_id')->index()->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('user_id')->index()->constrained('users')->restrictOnDelete();
             $table->foreignUuid('patient_id')->nullable()->constrained('patients')->restrictOnDelete();
             $table->string('request_type', 16);
             $table->text('details')->nullable();
             $table->string('status', 16)->default('received');
             $table->timestamp('due_at');
-            $table->foreignId('handled_by')->nullable()->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('handled_by')->nullable()->constrained('users')->restrictOnDelete();
             $table->string('reason_code', 64)->nullable();
             $table->timestamp('resolved_at')->nullable();
             $table->unsignedInteger('version')->default(1);
@@ -46,7 +46,7 @@ return new class extends Migration
             $table->unsignedInteger('retention_days')->nullable();
             $table->string('action', 16);
             $table->text('legal_basis');
-            $table->foreignId('approved_by')->nullable()->index()->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('approved_by')->nullable()->index()->constrained('users')->restrictOnDelete();
             $table->string('status', 16)->default('draft');
             $table->unsignedInteger('version')->default(1);
             $table->timestamps();

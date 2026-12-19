@@ -19,7 +19,7 @@ use Illuminate\Support\Carbon;
  *
  * @property string $id
  * @property string $consent_id
- * @property int $created_by
+ * @property string $created_by
  * @property string $token_hash
  * @property Carbon $expires_at
  * @property Carbon|null $revoked_at

@@ -568,7 +568,7 @@ final class GovernanceTransitionsTest extends TestCase
         ]);
     }
 
-    private function completedAction(QualityEvent $event, ?int $ownerId = null): CorrectiveAction
+    private function completedAction(QualityEvent $event, ?string $ownerId = null): CorrectiveAction
     {
         $action = $this->action($event);
         if ($ownerId !== null) {

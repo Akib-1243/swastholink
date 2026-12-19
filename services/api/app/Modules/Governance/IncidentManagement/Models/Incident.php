@@ -24,8 +24,8 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $details_encrypted Encrypted before it is stored.
  * @property \Illuminate\Support\Carbon $occurred_at
  * @property \Illuminate\Support\Carbon $detected_at
- * @property int $reported_by
- * @property int|null $owner_id
+ * @property string $reported_by
+ * @property string|null $owner_id
  * @property \Illuminate\Support\Carbon|null $authority_notified_at
  * @property \Illuminate\Support\Carbon|null $people_notified_at
  * @property \Illuminate\Support\Carbon|null $closed_at

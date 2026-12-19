@@ -11,7 +11,7 @@ use Illuminate\Support\Carbon;
 /**
  * @property string $id
  * @property string $ticket_id
- * @property int $author_id
+ * @property string $author_id
  * @property string $body
  * @property bool $internal Only for support staff.
  * @property Carbon $sent_at

@@ -36,9 +36,9 @@ final class BreakGlassAccessTest extends TestCase
         config(['authorization.emergency_access' => true]);
         $this->app->bind(CredentialStatusReader::class, fn () => new class($this->member->id) implements CredentialStatusReader
         {
-            public function __construct(private int $clinician) {}
+            public function __construct(private string $clinician) {}
 
-            public function hasVerifiedProfessionalCredential(int $userId): bool
+            public function hasVerifiedProfessionalCredential(string $userId): bool
             {
                 return $userId === $this->clinician;
             }

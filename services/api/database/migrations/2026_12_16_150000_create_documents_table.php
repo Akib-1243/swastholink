@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('documents', function (Blueprint $table): void {
             $table->foreignUuid('id')->primary()->constrained('private_object_writes')->restrictOnDelete();
             $table->foreignUuid('patient_id')->index()->constrained('patients')->restrictOnDelete();
-            $table->foreignId('uploaded_by')->index()->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('uploaded_by')->index()->constrained('users')->restrictOnDelete();
             $table->string('title');
             $table->string('document_type', 64)->default('other');
             $table->string('storage_disk', 24);

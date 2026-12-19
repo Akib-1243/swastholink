@@ -26,7 +26,7 @@ final class ReservationPolicy
     /** The reservation is held by this account. */
     public function viewOwn(User $actor, Reservation $reservation): bool
     {
-        return (int) $reservation->held_by === (int) $actor->id;
+        return $reservation->held_by === $actor->id;
     }
 
     /** The actor may change the state of this reservation. */

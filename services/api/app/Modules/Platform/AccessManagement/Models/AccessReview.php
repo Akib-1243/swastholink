@@ -19,7 +19,7 @@ use Illuminate\Support\Carbon;
  * @property string $id
  * @property string $workspace_id
  * @property string $membership_id
- * @property int $reviewer_id
+ * @property string $reviewer_id
  * @property AccessReviewDecision $decision
  * @property string|null $comment
  * @property Carbon $reviewed_at

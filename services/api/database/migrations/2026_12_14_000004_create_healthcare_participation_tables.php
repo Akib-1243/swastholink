@@ -11,7 +11,7 @@ return new class extends Migration
     {
         Schema::create('patients', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->foreignId('user_id')->nullable()->unique()->constrained('users')->nullOnDelete();
+            $table->foreignUuid('user_id')->nullable()->unique()->constrained('users')->nullOnDelete();
             $table->string('display_name', 150);
             $table->date('birth_date')->nullable();
             $table->string('administrative_gender', 32)->nullable();
@@ -21,7 +21,7 @@ return new class extends Migration
 
         Schema::create('professionals', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->foreignId('user_id')->unique()->constrained('users')->cascadeOnDelete();
+            $table->foreignUuid('user_id')->unique()->constrained('users')->cascadeOnDelete();
             $table->string('profession_code', 64);
             $table->string('public_name', 150);
             $table->string('publication_status', 32)->default('draft');

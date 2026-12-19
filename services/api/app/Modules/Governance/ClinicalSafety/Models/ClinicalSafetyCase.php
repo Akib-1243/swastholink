@@ -19,8 +19,8 @@ use Illuminate\Support\Carbon;
  * @property string $title
  * @property string $hazard
  * @property string|null $mitigation
- * @property int $written_by
- * @property int|null $approved_by
+ * @property string $written_by
+ * @property string|null $approved_by
  * @property Carbon|null $approved_at
  * @property ClinicalSafetyCaseStatus $status
  * @property int $version

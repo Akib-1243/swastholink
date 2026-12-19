@@ -27,7 +27,7 @@ use Illuminate\Support\Carbon;
  * @property string $patient_id
  * @property string $workspace_id
  * @property ClinicalRecordKind $record_kind
- * @property int|null $authored_by
+ * @property string|null $authored_by
  * @property string $source_kind
  * @property Carbon $event_at
  * @property Carbon $recorded_at

@@ -27,7 +27,7 @@ final class StoreDataSubjectRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'userId' => ['sometimes', 'nullable', 'integer'],
+            'userId' => ['sometimes', 'nullable', 'uuid'],
             'patientId' => ['sometimes', 'nullable', 'uuid'],
             'requestType' => ['required', 'string', Rule::enum(DataSubjectRequestType::class)],
             'note' => ['sometimes', 'nullable', 'string', 'max:1000'],

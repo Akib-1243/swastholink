@@ -22,7 +22,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $value_second
  * @property string $unit_code
  * @property Carbon $measured_at
- * @property int $recorded_by
+ * @property string $recorded_by
  * @property MeasurementSource $source
  * @property string|null $device_label
  * @property-read Patient $patient

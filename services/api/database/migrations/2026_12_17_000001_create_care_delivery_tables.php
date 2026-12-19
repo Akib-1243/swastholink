@@ -43,14 +43,14 @@ return new class extends Migration
             $this->base($table, 'open');
             $this->scope($table);
             $table->foreignUuid('episode_id')->nullable()->index()->constrained('care_episodes')->restrictOnDelete();
-            $table->foreignId('coordinator_id')->index()->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('coordinator_id')->index()->constrained('users')->restrictOnDelete();
             $table->text('summary')->nullable();
             $table->timestamp('closed_at')->nullable();
         });
         Schema::create('caregiver_assignments', function (Blueprint $table): void {
             $this->base($table, 'active');
             $this->episode($table);
-            $table->foreignId('caregiver_user_id')->index()->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('caregiver_user_id')->index()->constrained('users')->restrictOnDelete();
             $table->string('role_code', 64);
             $table->date('starts_on');
             $table->date('ends_on')->nullable();
@@ -67,12 +67,12 @@ return new class extends Migration
         Schema::create('care_tasks', function (Blueprint $table): void {
             $this->base($table, 'open');
             $this->episode($table);
-            $table->foreignId('assigned_to')->nullable()->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('assigned_to')->nullable()->constrained('users')->restrictOnDelete();
             $table->string('title', 200);
             $table->text('details')->nullable();
             $table->timestamp('due_at')->nullable();
             $table->timestamp('completed_at')->nullable();
-            $table->foreignId('completed_by')->nullable()->index()->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('completed_by')->nullable()->index()->constrained('users')->restrictOnDelete();
             $table->index(['assigned_to', 'status', 'due_at']);
         });
         Schema::create('home_care_plans', function (Blueprint $table): void {
@@ -95,8 +95,8 @@ return new class extends Migration
             $this->episode($table);
             $table->string('reason_code', 64);
             $table->string('severity', 16);
-            $table->foreignId('raised_by')->nullable()->index()->constrained('users')->restrictOnDelete();
-            $table->foreignId('assigned_to')->nullable()->index()->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('raised_by')->nullable()->index()->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('assigned_to')->nullable()->index()->constrained('users')->restrictOnDelete();
             $table->timestamp('raised_at');
             $table->timestamp('acknowledged_at')->nullable();
             $table->timestamp('resolved_at')->nullable();
@@ -106,8 +106,8 @@ return new class extends Migration
             $this->episode($table);
             $table->foreignUuid('from_workspace_id')->index()->constrained('workspaces')->restrictOnDelete();
             $table->foreignUuid('to_workspace_id')->index()->constrained('workspaces')->restrictOnDelete();
-            $table->foreignId('requested_by')->index()->constrained('users')->restrictOnDelete();
-            $table->foreignId('answered_by')->nullable()->index()->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('requested_by')->index()->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('answered_by')->nullable()->index()->constrained('users')->restrictOnDelete();
             $table->timestamp('answered_at')->nullable();
         });
         Schema::create('follow_ups', function (Blueprint $table): void {
@@ -129,7 +129,7 @@ return new class extends Migration
             $table->string('channel', 16);
             $table->string('event_type', 64);
             $table->timestamp('occurred_at');
-            $table->foreignId('recorded_by')->nullable()->index()->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('recorded_by')->nullable()->index()->constrained('users')->restrictOnDelete();
             $table->timestamp('created_at')->nullable();
             $table->index(['patient_id', 'occurred_at']);
         });

@@ -91,7 +91,7 @@ final class DisputeController
         abort_unless($this->policy->manage($this->user($request), $dispute), 403, 'You may not resolve this dispute.');
 
         // The person who raised the dispute does not decide it.
-        abort_if((int) $dispute->raised_by === (int) $this->user($request)->id, 403, 'The person who raised the dispute may not decide it.');
+        abort_if($dispute->raised_by === $this->user($request)->id, 403, 'The person who raised the dispute may not decide it.');
 
         $dispute->step($request->integer('version'), DisputeStatus::Resolved, fn (): array => [
             'resolution' => $request->validated('resolution'),
@@ -110,7 +110,7 @@ final class DisputeController
         abort_unless($this->policy->manage($this->user($request), $dispute), 403, 'You may not reject this dispute.');
 
         // The person who raised the dispute does not decide it.
-        abort_if((int) $dispute->raised_by === (int) $this->user($request)->id, 403, 'The person who raised the dispute may not decide it.');
+        abort_if($dispute->raised_by === $this->user($request)->id, 403, 'The person who raised the dispute may not decide it.');
 
         $dispute->step($request->integer('version'), DisputeStatus::Rejected, fn (): array => [
             'decided_by' => $this->user($request)->id,

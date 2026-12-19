@@ -21,9 +21,9 @@ use Illuminate\Support\Carbon;
  *
  * @property string $id
  * @property string $patient_id
- * @property int $requested_by
- * @property int|null $grantor_user_id
- * @property int|null $recipient_user_id
+ * @property string $requested_by
+ * @property string|null $grantor_user_id
+ * @property string|null $recipient_user_id
  * @property string|null $recipient_workspace_id
  * @property ConsentPurpose $purpose
  * @property ConsentStatus $status

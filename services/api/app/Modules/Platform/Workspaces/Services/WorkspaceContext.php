@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 
 final readonly class WorkspaceContext
 {
-    private function __construct(public int $actorId, public string $workspaceId, public ?string $organizationId) {}
+    private function __construct(public string $actorId, public string $workspaceId, public ?string $organizationId) {}
 
     public static function bind(Request $request, User $actor, Workspace $workspace): self
     {

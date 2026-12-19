@@ -14,7 +14,7 @@ return new class extends Migration
         // Names a template and a subject. The text is built when it is shown, so no health detail is stored.
         Schema::create('notifications', function (Blueprint $table): void {
             $table->uuid('id')->primary();
-            $table->foreignId('user_id')->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('user_id')->constrained('users')->restrictOnDelete();
             $table->string('category', 16);
             $table->string('template_key', 100);
             $table->string('subject_type', 64)->nullable();

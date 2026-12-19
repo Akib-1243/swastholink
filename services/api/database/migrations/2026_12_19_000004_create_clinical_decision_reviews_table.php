@@ -18,7 +18,7 @@ return new class extends Migration
             $table->string('rule_key', 100)->nullable();
             $table->text('recommendation');
             $table->string('status', 16)->default('open');
-            $table->foreignId('reviewer_id')->nullable()->index()->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('reviewer_id')->nullable()->index()->constrained('users')->restrictOnDelete();
             $table->timestampTz('reviewed_at')->nullable();
             $table->text('decision_reason')->nullable();
             $table->unsignedInteger('version')->default(1);

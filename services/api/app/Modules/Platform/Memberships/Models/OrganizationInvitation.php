@@ -19,7 +19,7 @@ use Illuminate\Support\Str;
  *
  * @property string $id
  * @property string $workspace_id
- * @property int $invited_by
+ * @property string $invited_by
  * @property string $recipient_digest
  * @property string $token_digest
  * @property Carbon $expires_at

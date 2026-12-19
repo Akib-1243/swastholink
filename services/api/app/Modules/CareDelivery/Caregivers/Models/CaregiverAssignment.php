@@ -13,7 +13,7 @@ use Illuminate\Support\Carbon;
 /**
  * A professional of the workspace who cares for the patient in this episode. A family member cannot be named yet.
  *
- * @property int $caregiver_user_id
+ * @property string $caregiver_user_id
  * @property string $role_code
  * @property Carbon $starts_on
  * @property Carbon|null $ends_on

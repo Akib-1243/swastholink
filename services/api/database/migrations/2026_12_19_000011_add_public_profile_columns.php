@@ -50,7 +50,7 @@ return new class extends Migration
             Schema::table('professional_credentials', function (Blueprint $table): void {
                 $table->foreignUuid('document_id')->nullable()->constrained('documents')->restrictOnDelete();
                 $table->timestampTz('verified_at')->nullable();
-                $table->foreignId('verified_by')->nullable()->constrained('users')->restrictOnDelete();
+                $table->foreignUuid('verified_by')->nullable()->constrained('users')->restrictOnDelete();
             });
         } else {
             DB::statement('ALTER TABLE professional_credentials ADD COLUMN document_id varchar NULL');

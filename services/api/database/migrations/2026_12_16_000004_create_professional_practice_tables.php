@@ -36,7 +36,7 @@ return new class extends Migration
             $table->foreignUuid('specialty_id')->nullable()->index()->constrained('specialties')->restrictOnDelete();
             $table->string('scope_code', 64);
             $table->string('status', 16)->default('requested');
-            $table->foreignId('approved_by')->nullable()->index()->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('approved_by')->nullable()->index()->constrained('users')->restrictOnDelete();
             $table->timestamp('valid_until')->nullable();
             $table->unsignedInteger('version')->default(1);
             $table->timestamps();

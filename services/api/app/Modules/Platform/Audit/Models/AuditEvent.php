@@ -10,7 +10,7 @@ use Illuminate\Support\Carbon;
 
 /**
  * @property string $id
- * @property int|null $actor_user_id
+ * @property string|null $actor_user_id
  * @property string|null $workspace_id
  * @property string $action
  * @property string $target_type

@@ -19,7 +19,7 @@ use Illuminate\Support\Carbon;
  * A user asks the platform for help. It is not for health information.
  *
  * @property string $id
- * @property int $requester_id
+ * @property string $requester_id
  * @property string|null $workspace_id
  * @property string $ticket_number
  * @property SupportCategory $category

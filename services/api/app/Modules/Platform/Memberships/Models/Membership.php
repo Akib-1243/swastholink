@@ -17,7 +17,7 @@ use Illuminate\Support\Carbon;
 /**
  * @property string $id
  * @property string $workspace_id
- * @property int $user_id
+ * @property string $user_id
  * @property string $status
  * @property Carbon|null $joined_at
  */

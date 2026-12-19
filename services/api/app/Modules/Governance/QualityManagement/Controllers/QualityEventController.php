@@ -140,7 +140,7 @@ final class QualityEventController
         abort_unless($this->policy->manage($this->user($request), $this->workspaceOfAction($action)), 403, 'You may not verify this action.');
 
         // The owner of the work does not check their own work.
-        abort_if((int) $action->owner_id === (int) $this->user($request)->id, 403, 'The owner of the action may not verify it.');
+        abort_if($action->owner_id === $this->user($request)->id, 403, 'The owner of the action may not verify it.');
 
         $action->step($request->integer('version'), CorrectiveActionStatus::Verified, fn (): array => [
             'verified_by' => $this->user($request)->id,

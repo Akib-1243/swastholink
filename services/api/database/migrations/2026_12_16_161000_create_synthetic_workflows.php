@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::create('ai_workflows', function (Blueprint $t) {
             $t->uuid('id')->primary();
-            $t->foreignId('owner_id')->constrained('users')->restrictOnDelete();
+            $t->foreignUuid('owner_id')->constrained('users')->restrictOnDelete();
             $t->foreignUuid('approved_review_id')->constrained('ai_governance_reviews')->restrictOnDelete();
             $t->string('workflow_key', 64);
             $t->string('fixture', 24);

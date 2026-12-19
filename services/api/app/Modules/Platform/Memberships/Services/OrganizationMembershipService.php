@@ -83,7 +83,7 @@ final class OrganizationMembershipService
      * granted inside one workspace must not confer that role in every other
      * workspace the user belongs to.
      */
-    public function create(User $actor, string $workspaceId, int $userId, string $roleCode): Membership
+    public function create(User $actor, string $workspaceId, string $userId, string $roleCode): Membership
     {
         return DB::transaction(function () use ($actor, $workspaceId, $userId, $roleCode): Membership {
             $workspace = Workspace::query()->whereNotNull('organization_id')->lockForUpdate()->findOrFail($workspaceId);

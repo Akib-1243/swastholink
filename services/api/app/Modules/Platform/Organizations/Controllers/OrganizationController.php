@@ -108,8 +108,8 @@ final class OrganizationController
     {
         $organization = $this->findOrFail($id);
         abort_unless($this->policy->update($request->user(), $organization), 403);
-        $input = $request->validate(['userId' => 'required|integer|min:1', 'reasonCode' => ['required', Rule::in(AuditService::GOVERNANCE)]]);
-        $transfer->handle($request, $organization, (int) $input['userId'], $input['reasonCode']);
+        $input = $request->validate(['userId' => 'required|uuid|exists:users,id', 'reasonCode' => ['required', Rule::in(AuditService::GOVERNANCE)]]);
+        $transfer->handle($request, $organization, (string) $input['userId'], $input['reasonCode']);
 
         return response()->json((new OrganizationResource($organization))->resolve($request));
     }

@@ -11,11 +11,11 @@ return new class extends Migration
     {
         Schema::create('verification_requests', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->foreignId('subject_user_id')->nullable()->constrained('users')->cascadeOnDelete();
+            $table->foreignUuid('subject_user_id')->nullable()->constrained('users')->cascadeOnDelete();
             $table->foreignUuid('organization_id')->nullable()->constrained('organizations')->cascadeOnDelete();
             $table->foreignUuid('professional_credential_id')->nullable()->constrained('professional_credentials')->nullOnDelete();
-            $table->foreignId('requested_by')->constrained('users')->cascadeOnDelete();
-            $table->foreignId('reviewer_id')->nullable()->constrained('users')->nullOnDelete();
+            $table->foreignUuid('requested_by')->constrained('users')->cascadeOnDelete();
+            $table->foreignUuid('reviewer_id')->nullable()->constrained('users')->nullOnDelete();
             $table->string('status', 32)->default('submitted');
             $table->timestamp('decision_at')->nullable();
             $table->string('reason_code', 100)->nullable();
@@ -29,7 +29,7 @@ return new class extends Migration
 
         Schema::create('audit_events', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->foreignId('actor_user_id')->nullable()->constrained('users')->nullOnDelete();
+            $table->foreignUuid('actor_user_id')->nullable()->constrained('users')->nullOnDelete();
             $table->foreignUuid('workspace_id')->nullable()->constrained('workspaces')->nullOnDelete();
             $table->string('action', 120);
             $table->string('target_type', 80);

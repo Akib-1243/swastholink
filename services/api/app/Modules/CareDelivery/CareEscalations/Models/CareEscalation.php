@@ -16,8 +16,8 @@ use Illuminate\Support\Carbon;
  *
  * @property string $reason_code
  * @property CareEscalationSeverity $severity
- * @property int|null $raised_by
- * @property int|null $assigned_to
+ * @property string|null $raised_by
+ * @property string|null $assigned_to
  * @property Carbon $raised_at
  * @property Carbon|null $acknowledged_at
  * @property Carbon|null $resolved_at

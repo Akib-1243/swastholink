@@ -27,7 +27,7 @@ return new class extends Migration
             $table->string('release', 32);
             $table->string('title', 200);
             $table->foreignUuid('document_id')->nullable()->constrained('documents')->restrictOnDelete();
-            $table->foreignId('approved_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->foreignUuid('approved_by')->nullable()->constrained('users')->nullOnDelete();
             $table->date('effective_from')->nullable();
             $table->date('review_on')->nullable();
             $table->string('status', 16)->default('draft');
@@ -45,7 +45,7 @@ return new class extends Migration
             $table->string('title', 200);
             $table->text('details')->nullable();
             $table->timestampTz('occurred_at');
-            $table->foreignId('reported_by')->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('reported_by')->constrained('users')->restrictOnDelete();
             $table->string('status', 16)->default('open');
             $table->unsignedInteger('version')->default(1);
             $table->timestamps();
@@ -64,8 +64,8 @@ return new class extends Migration
             $table->text('details_encrypted');
             $table->timestampTz('occurred_at');
             $table->timestampTz('detected_at');
-            $table->foreignId('reported_by')->constrained('users')->restrictOnDelete();
-            $table->foreignId('owner_id')->nullable()->constrained('users')->nullOnDelete();
+            $table->foreignUuid('reported_by')->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('owner_id')->nullable()->constrained('users')->nullOnDelete();
             $table->timestampTz('authority_notified_at')->nullable();
             $table->timestampTz('people_notified_at')->nullable();
             $table->timestampTz('closed_at')->nullable();
@@ -84,7 +84,7 @@ return new class extends Migration
             $table->text('description');
             $table->unsignedSmallInteger('likelihood');
             $table->unsignedSmallInteger('impact');
-            $table->foreignId('owner_id')->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('owner_id')->constrained('users')->restrictOnDelete();
             $table->text('treatment')->nullable();
             $table->date('review_on')->nullable();
             $table->string('status', 16)->default('open');
@@ -97,13 +97,13 @@ return new class extends Migration
         Schema::create('complaints', function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->foreignUuid('workspace_id')->nullable()->constrained('workspaces')->restrictOnDelete();
-            $table->foreignId('submitted_by')->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('submitted_by')->constrained('users')->restrictOnDelete();
             $table->foreignUuid('patient_id')->nullable()->constrained('patients')->restrictOnDelete();
             $table->string('complaint_number', 32);
             $table->string('category', 64);
             // The body is encrypted before it is stored.
             $table->text('body_encrypted');
-            $table->foreignId('assigned_to')->nullable()->constrained('users')->nullOnDelete();
+            $table->foreignUuid('assigned_to')->nullable()->constrained('users')->nullOnDelete();
             $table->timestampTz('answered_at')->nullable();
             $table->string('status', 16)->default('received');
             $table->unsignedInteger('version')->default(1);
@@ -120,10 +120,10 @@ return new class extends Migration
             $table->foreignUuid('invoice_id')->nullable()->constrained('invoices')->restrictOnDelete();
             $table->foreignUuid('payment_id')->nullable()->constrained('payments')->restrictOnDelete();
             $table->foreignUuid('workspace_id')->constrained('workspaces')->restrictOnDelete();
-            $table->foreignId('raised_by')->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('raised_by')->constrained('users')->restrictOnDelete();
             $table->text('details');
             $table->text('resolution')->nullable();
-            $table->foreignId('decided_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->foreignUuid('decided_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestampTz('decided_at')->nullable();
             $table->string('status', 16)->default('open');
             $table->unsignedInteger('version')->default(1);
@@ -143,10 +143,10 @@ return new class extends Migration
             $table->foreignUuid('quality_event_id')->nullable()->constrained('quality_events')->restrictOnDelete();
             $table->foreignUuid('risk_id')->nullable()->constrained('risk_register')->restrictOnDelete();
             $table->string('title', 200);
-            $table->foreignId('owner_id')->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('owner_id')->constrained('users')->restrictOnDelete();
             $table->date('due_on');
             $table->timestampTz('completed_at')->nullable();
-            $table->foreignId('verified_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->foreignUuid('verified_by')->nullable()->constrained('users')->nullOnDelete();
             $table->string('status', 16)->default('open');
             $table->unsignedInteger('version')->default(1);
             $table->timestamps();

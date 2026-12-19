@@ -32,7 +32,7 @@ return new class extends Migration
             $table->decimal('value_second', 18, 6)->nullable();
             $table->string('unit_code', 32);
             $table->timestamp('measured_at');
-            $table->foreignId('recorded_by')->index()->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('recorded_by')->index()->constrained('users')->restrictOnDelete();
             $table->string('source', 16)->default('manual');
             $table->string('device_label', 120)->nullable();
             $table->timestamps();

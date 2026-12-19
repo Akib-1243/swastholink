@@ -15,13 +15,13 @@ use Illuminate\Support\Carbon;
  * A person asks to see, correct, take or erase their data.
  *
  * @property string $id
- * @property int $user_id
+ * @property string $user_id
  * @property string|null $patient_id
  * @property DataRequestType $request_type
  * @property string|null $details Encrypted before it is stored.
  * @property DataRequestStatus $status
  * @property Carbon $due_at
- * @property int|null $handled_by
+ * @property string|null $handled_by
  * @property string|null $reason_code
  * @property Carbon|null $resolved_at
  * @property int $version

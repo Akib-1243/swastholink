@@ -16,7 +16,7 @@ return new class extends Migration
     {
         Schema::create('communication_preferences', function (Blueprint $table): void {
             $table->uuid('id')->primary();
-            $table->foreignId('user_id')->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('user_id')->constrained('users')->restrictOnDelete();
             $table->string('category', 16);
             $table->string('channel', 16);
             $table->boolean('enabled')->default(false);
@@ -34,7 +34,7 @@ return new class extends Migration
         Schema::create('message_participants', function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->foreignUuid('thread_id')->constrained('message_threads')->restrictOnDelete();
-            $table->foreignId('user_id')->index()->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('user_id')->index()->constrained('users')->restrictOnDelete();
             $table->string('status', 16)->default('active');
             $table->timestamp('last_read_at', 6)->nullable();
             $table->timestamps();
@@ -43,7 +43,7 @@ return new class extends Migration
         Schema::create('messages', function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->foreignUuid('thread_id')->constrained('message_threads')->restrictOnDelete();
-            $table->foreignId('sender_id')->index()->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('sender_id')->index()->constrained('users')->restrictOnDelete();
             $table->text('body_encrypted');
             $table->timestamp('sent_at', 6);
             $table->timestamps();
@@ -51,7 +51,7 @@ return new class extends Migration
         });
         Schema::create('support_tickets', function (Blueprint $table): void {
             $this->stepped($table, 'open');
-            $table->foreignId('requester_id')->index()->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('requester_id')->index()->constrained('users')->restrictOnDelete();
             $table->foreignUuid('workspace_id')->nullable()->index()->constrained()->restrictOnDelete();
             $table->string('ticket_number', 32)->unique();
             $table->string('category', 64);
@@ -64,7 +64,7 @@ return new class extends Migration
         Schema::create('support_messages', function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->foreignUuid('ticket_id')->constrained('support_tickets')->restrictOnDelete();
-            $table->foreignId('author_id')->index()->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('author_id')->index()->constrained('users')->restrictOnDelete();
             $table->text('body');
             $table->boolean('internal')->default(false);
             $table->timestamp('sent_at');
@@ -86,8 +86,8 @@ return new class extends Migration
             $table->string('title', 200);
             $table->text('hazard');
             $table->text('mitigation')->nullable();
-            $table->foreignId('written_by')->index()->constrained('users')->restrictOnDelete();
-            $table->foreignId('approved_by')->nullable()->index()->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('written_by')->index()->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('approved_by')->nullable()->index()->constrained('users')->restrictOnDelete();
             $table->timestamp('approved_at')->nullable();
         });
 

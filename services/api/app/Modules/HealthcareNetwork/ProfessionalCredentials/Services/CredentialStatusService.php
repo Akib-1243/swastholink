@@ -9,7 +9,7 @@ use App\Modules\Platform\Authorization\Contracts\CredentialStatusReader;
 
 final class CredentialStatusService implements CredentialStatusReader
 {
-    public function hasVerifiedProfessionalCredential(int $userId): bool
+    public function hasVerifiedProfessionalCredential(string $userId): bool
     {
         return ProfessionalCredential::query()
             ->valid()

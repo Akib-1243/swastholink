@@ -19,7 +19,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $title
  * @property string|null $details
  * @property \Illuminate\Support\Carbon $occurred_at
- * @property int $reported_by
+ * @property string $reported_by
  * @property QualityEventStatus $status
  * @property int $version
  */

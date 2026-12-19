@@ -16,7 +16,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $id
  * @property string $bed_id
  * @property string $stay_id
- * @property int $assigned_by
+ * @property string $assigned_by
  * @property \Illuminate\Support\Carbon $starts_at
  * @property \Illuminate\Support\Carbon|null $ends_at
  * @property int $version

@@ -22,7 +22,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $reason_code
  * @property string|null $source_type
  * @property string|null $source_id
- * @property int $moved_by
+ * @property string $moved_by
  * @property Carbon $occurred_at
  * @property string $idempotency_key
  * @property-read User|null $mover
