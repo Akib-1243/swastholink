@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Content" }
 export default function ContentPage() {
   return (
     <Container size="full" padding="none" className="space-y-6">
-      <PageHeader title="Content" description="Manage content." />
+      <PageHeader title="Content" description="Editorial, banners, featured providers and SEO for the public site." />
       <NavList
         label="Content"
         links={(navigation.content as readonly NavigationItem[])
@@ -20,7 +20,6 @@ export default function ContentPage() {
             icon: item.icon,
           }))}
       />
-      {/* Future implementation (SL-PG-ADMIN-004): <ContentContent /> */}
     </Container>
   )
 }

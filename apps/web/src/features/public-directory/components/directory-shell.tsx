@@ -1,6 +1,7 @@
 import type { OffsetPage } from "@swastholink/contracts"
 import { ButtonLink } from "@swastholink/ui/components/button"
 import { EmptyState } from "@swastholink/ui/components/empty-state"
+import { MotionItem, MotionList } from "@swastholink/ui/components/motion-list"
 import { ErrorState } from "@swastholink/ui/components/error-state"
 import { cn } from "@swastholink/ui/lib/utils"
 import type { ReactNode } from "react"
@@ -76,13 +77,13 @@ export async function DirectoryShell<T>({
   return (
     <div className="space-y-8">
       {intro}
-      <div className="rounded-2xl border border-primary/10 bg-card p-3 shadow-sm sm:p-4">
+      <div className="rounded-3xl bg-card p-3 shadow-sm shadow-foreground/5 sm:p-4">
         <DirectoryFilters href={href} label={label} query={carried} />
       </div>
       <div className={cn("grid gap-6", fields.length > 0 && "lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-8")}>
         {fields.length > 0 ? (
           <aside aria-label={`Filter ${label}`} className="hidden lg:block">
-            <div className="sticky top-24 rounded-2xl border border-border bg-card p-5 shadow-sm">
+            <div className="sticky top-24 rounded-3xl bg-card p-5 shadow-sm shadow-foreground/5">
               {panel(true, "side")}
             </div>
           </aside>
@@ -132,7 +133,8 @@ export async function DirectoryShell<T>({
             />
           ) : (
             <>
-              <ul
+              <MotionList
+                as="ul"
                 className={cn(
                   "grid gap-4",
                   query.view === "grid"
@@ -143,11 +145,11 @@ export async function DirectoryShell<T>({
                 )}
               >
                 {result.data.map((item) => (
-                  <li key={itemKey(item)} className="min-w-0">
+                  <MotionItem key={itemKey(item)} as="li" className="h-full">
                     {renderItem(item, query.view)}
-                  </li>
+                  </MotionItem>
                 ))}
-              </ul>
+              </MotionList>
               <DirectoryPagination
                 page={query.page}
                 pages={pages}

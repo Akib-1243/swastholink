@@ -7,9 +7,9 @@ export function Detail({
   readonly value: string
 }) {
   return (
-    <div>
-      <dt className="text-muted-foreground">{label}</dt>
-      <dd className="break-words">{value}</dd>
+    <div className="min-w-0">
+      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dd className="font-medium break-words">{value}</dd>
     </div>
   )
 }

@@ -133,7 +133,7 @@ function SpecialtyCatalogEditorForm({
     <div className="space-y-6">
       <form
         onSubmit={(event) => submit(event, "create")}
-        className="grid gap-3 rounded-lg border border-border p-4 sm:grid-cols-4"
+        className="grid gap-3 rounded-2xl bg-muted/40 shadow-sm shadow-foreground/5 p-4 sm:grid-cols-4"
       >
         <Input name="name" aria-label="New specialty name" placeholder="Name" required />
         <Input name="code" aria-label="New specialty code" placeholder="Code" required />

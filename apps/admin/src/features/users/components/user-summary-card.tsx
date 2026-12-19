@@ -18,7 +18,7 @@ export function UserSummaryCard({
   readonly action: ReactNode
 }) {
   return (
-    <Card>
+    <Card className="rounded-3xl">
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <CardTitle>

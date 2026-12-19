@@ -16,6 +16,12 @@ export const searchCategories = [
   icon: IconName
 }[]
 
+/** The orders the discovery search accepts. */
+export const SEARCH_SORTS = [
+  { value: "name", label: "Name, A to Z" },
+  { value: "-name", label: "Name, Z to A" },
+] as const
+
 export function categoryInfo(category: DiscoveryCategory) {
   return searchCategories.find((entry) => entry.value === category)!
 }
@@ -36,4 +42,28 @@ export function resultHref(item: DiscoveryItem): string {
     case "packages":
       return slugRoute.package(item.slug)
   }
+}
+
+/** The directory page of one category, for browsing when a search finds nothing. */
+export function categoryBrowseHref(category: DiscoveryCategory): string {
+  return routes.discovery[category]
+}
+
+/**
+ * The `/search` address for a query. Defaults (sort name, page 1, empty text)
+ * are left out so the address stays short and shareable.
+ */
+export function searchHref(query: {
+  readonly q?: string
+  readonly category?: DiscoveryCategory
+  readonly sort?: string
+  readonly page?: number
+}): string {
+  const params = new URLSearchParams()
+  if (query.q) params.set("q", query.q)
+  if (query.category) params.set("category", query.category)
+  if (query.sort && query.sort !== "name") params.set("sort", query.sort)
+  if (query.page && query.page > 1) params.set("page", String(query.page))
+  const text = params.toString()
+  return text ? `${routes.discovery.search}?${text}` : routes.discovery.search
 }

@@ -15,9 +15,13 @@ export function RecordPanel<T>({
   const { data, problem, error, notice, busy } = record
 
   return (
-    <>
-      {error ? <StatusBanner tone="error" title={error} /> : null}
-      {notice ? <StatusBanner tone="success" title={notice} /> : null}
+    <div className="space-y-4">
+      {error ? (
+        <StatusBanner tone="error" title={error} className="border-0" />
+      ) : null}
+      {notice ? (
+        <StatusBanner tone="success" title={notice} className="border-0" />
+      ) : null}
       {busy ? (
         <p role="status" className="text-sm text-muted-foreground">
           Updating…
@@ -27,11 +31,11 @@ export function RecordPanel<T>({
         <PasswordConfirmForm onConfirm={record.unlock} />
       ) : null}
       {problem === "failed" && !busy ? (
-        <Button variant="outline" onClick={record.reload}>
+        <Button variant="outline" className="rounded-full" onClick={record.reload}>
           Try again
         </Button>
       ) : null}
       {data ? children(data) : null}
-    </>
+    </div>
   )
 }

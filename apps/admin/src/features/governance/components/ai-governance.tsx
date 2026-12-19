@@ -19,7 +19,7 @@ function Policy({ task }: { task: string }) {
   return (
     <fieldset
       disabled={save.isPending || data.isFetching}
-      className="space-y-4 rounded-lg border p-4"
+      className="space-y-4 rounded-2xl bg-muted/40 p-4 shadow-sm shadow-foreground/5"
     >
       <legend className="font-medium">Local synthetic policy</legend>
       <p>
@@ -116,7 +116,7 @@ function Runner({ task }: { task: string }) {
   return (
     <fieldset
       disabled={run.isPending || detail.isPending}
-      className="space-y-3 border-t pt-4"
+      className="space-y-3 rounded-2xl bg-muted/40 p-4 shadow-sm shadow-foreground/5"
     >
       <legend>Local synthetic check</legend>
       {task === "executions" ? (

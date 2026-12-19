@@ -1,5 +1,6 @@
 import { ButtonLink } from "@swastholink/ui/components/button"
 import { EmptyState } from "@swastholink/ui/components/empty-state"
+import { MotionItem, MotionList } from "@swastholink/ui/components/motion-list"
 import { routes, slugRoute } from "@/config/routes"
 import { itemMetadata } from "@/lib/seo/metadata"
 import { ProfessionalCard } from "@/features/professionals"
@@ -40,13 +41,13 @@ export function SpecialtyDetails({ slug }: { readonly slug: string }) {
                     description="Professionals who practise this specialty will appear here."
                   />
                 ) : (
-                  <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  <MotionList as="ul" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {professionals.data.map((item) => (
-                      <li key={item.id} className="min-w-0">
+                      <MotionItem key={item.id} as="li" className="h-full">
                         <ProfessionalCard professional={item} />
-                      </li>
+                      </MotionItem>
                     ))}
-                  </ul>
+                  </MotionList>
                 )}
               </section>
             </>

@@ -35,7 +35,7 @@ export function ActiveFilterChips({
         <Link
           key={chip.key}
           href={chip.without}
-          className="inline-flex h-8 items-center gap-1.5 rounded-full border border-border bg-secondary px-3 text-sm text-secondary-foreground outline-none hover:bg-secondary/80 focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="inline-flex h-8 items-center gap-1.5 rounded-full bg-secondary px-3 text-sm text-secondary-foreground shadow-sm shadow-foreground/5 outline-none hover:bg-secondary/80 focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           {chip.label}
           <XIcon aria-hidden="true" className="size-3.5" />

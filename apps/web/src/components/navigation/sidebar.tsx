@@ -101,7 +101,7 @@ export function PublicSidebar() {
             )
           })}
         </nav>
-        <div className="mt-4 grid gap-2 border-t px-4 pt-4">
+        <div className="mt-4 grid gap-2 px-4 pt-4">
           {account ? (
             <>
               <ButtonLink

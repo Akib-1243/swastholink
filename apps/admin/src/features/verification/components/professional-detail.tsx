@@ -28,7 +28,7 @@ export function ProfessionalDetail({
   return (
     <div className="space-y-6">
       {profile ? (
-        <Card>
+        <Card className="rounded-3xl">
           <CardHeader>
             <div className="flex flex-wrap items-center gap-2">
               <CardTitle>{profile.publicName}</CardTitle>
@@ -51,7 +51,7 @@ export function ProfessionalDetail({
           </CardContent>
         </Card>
       ) : (
-        <Card>
+        <Card className="rounded-3xl">
           <CardHeader>
             <CardTitle>{request?.subjectName}</CardTitle>
           </CardHeader>
@@ -68,7 +68,7 @@ export function ProfessionalDetail({
       )}
 
       {request ? (
-        <Card>
+        <Card className="rounded-3xl">
           <CardHeader>
             <CardTitle>Verification request</CardTitle>
           </CardHeader>

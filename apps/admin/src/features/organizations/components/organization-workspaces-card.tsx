@@ -22,7 +22,7 @@ export function OrganizationWorkspacesCard({
   const canChange = organization.status === "active"
 
   return (
-    <Card>
+    <Card className="rounded-3xl">
       <CardHeader>
         <CardTitle>
           <h2>Workspaces</h2>

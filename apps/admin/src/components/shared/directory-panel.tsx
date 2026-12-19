@@ -1,4 +1,5 @@
 import { Card, CardContent } from "@swastholink/ui/components/card"
+import { EmptyState } from "@swastholink/ui/components/empty-state"
 import { StatusBanner } from "@swastholink/ui/components/status-banner"
 import type { ReactNode } from "react"
 import type { Directory } from "@/hooks/use-directory"
@@ -16,9 +17,9 @@ export function DirectoryPanel<T>({
   const { page, error, notice, busy } = directory
 
   return (
-    <>
-      {error ? <StatusBanner tone="error" title={error} /> : null}
-      {notice ? <StatusBanner tone="success" title={notice} /> : null}
+    <div className="space-y-4">
+      {error ? <StatusBanner tone="error" title={error} className="border-0" /> : null}
+      {notice ? <StatusBanner tone="success" title={notice} className="border-0" /> : null}
       {busy ? (
         <p role="status" className="text-sm text-muted-foreground">
           Updating…
@@ -28,10 +29,20 @@ export function DirectoryPanel<T>({
         <PasswordConfirmForm onConfirm={directory.unlock} />
       ) : null}
       {page ? (
-        <Card>
+        <Card className="rounded-3xl">
           <CardContent className="space-y-4">
-            {page.data.length === 0 ? <p>No results.</p> : null}
-            <ul className="divide-y">{page.data.map(renderRow)}</ul>
+            {page.data.length === 0 ? (
+              <EmptyState
+                icon="file-text"
+                className="rounded-2xl bg-muted/40"
+                title="No results."
+                description="Nothing matches this view yet."
+              />
+            ) : (
+              <ul className="divide-y divide-border/60">
+                {page.data.map(renderRow)}
+              </ul>
+            )}
             <PageControls
               meta={page.meta}
               disabled={busy}
@@ -40,6 +51,6 @@ export function DirectoryPanel<T>({
           </CardContent>
         </Card>
       ) : null}
-    </>
+    </div>
   )
 }

@@ -8,6 +8,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@swastholink/ui/components/card"
+import { MotionItem, MotionList } from "@swastholink/ui/components/motion-list"
 import { CalendarClockIcon } from "lucide-react"
 import Link from "next/link"
 import { notFound } from "next/navigation"
@@ -29,6 +30,7 @@ import {
   groupFreeTimes,
 } from "../utils/free-time"
 import { portalBookingHref, ProfessionalCard } from "./professional-card"
+import { SlotPicker } from "./slot-picker"
 
 /**
  * A professional's public profile: who they are, their specialties, their
@@ -81,7 +83,7 @@ export async function ProfessionalDetails({
             ...item.specialties.map(({ name }) => name),
           ].join(" · "),
           eyebrow: (
-            <Badge variant="outline">
+            <Badge variant="secondary">
               {professionLabel(item.professionCode)}
             </Badge>
           ),
@@ -132,7 +134,7 @@ export async function ProfessionalDetails({
                                     item.id,
                                     bangladeshDay(slot.iso)
                                   )}
-                                  className="inline-flex h-9 items-center rounded-md border border-border px-3 text-sm hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                                  className="inline-flex h-9 items-center rounded-full bg-muted/60 px-3.5 text-sm font-medium transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
                                 >
                                   <time dateTime={slot.iso}>{slot.time}</time>
                                   <span className="sr-only">
@@ -168,7 +170,7 @@ export async function ProfessionalDetails({
                           <li key={specialty.slug}>
                             <Link
                               href={slugRoute.specialty(specialty.slug)}
-                              className="inline-flex h-8 items-center rounded-lg border border-border px-3 text-sm hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                              className="inline-flex h-8 items-center rounded-full bg-muted/60 px-3 text-sm transition-colors hover:bg-secondary hover:text-secondary-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
                             >
                               {specialty.name}
                             </Link>
@@ -179,6 +181,21 @@ export async function ProfessionalDetails({
                   </CardContent>
                 </Card>
               </div>
+              <section aria-labelledby="live-availability" className="space-y-4">
+                <div className="space-y-1">
+                  <h2
+                    id="live-availability"
+                    className="text-xl font-medium text-foreground"
+                  >
+                    Check open times
+                  </h2>
+                  <p className="text-sm text-muted-foreground">
+                    Live from the booking schedule. Pick a day to see the times
+                    that are still open.
+                  </p>
+                </div>
+                <SlotPicker professionalId={item.id} />
+              </section>
               {related.length > 0 && firstSpecialty ? (
                 <section
                   aria-labelledby="related-professionals"
@@ -201,13 +218,13 @@ export async function ProfessionalDetails({
                       See all
                     </ButtonLink>
                   </div>
-                  <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  <MotionList as="ul" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {related.map((other) => (
-                      <li key={other.id} className="min-w-0">
+                      <MotionItem key={other.id} as="li" className="h-full">
                         <ProfessionalCard professional={other} />
-                      </li>
+                      </MotionItem>
                     ))}
-                  </ul>
+                  </MotionList>
                 </section>
               ) : null}
             </>

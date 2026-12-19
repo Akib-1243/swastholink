@@ -1,6 +1,7 @@
 "use client"
 
 import { EmptyCard } from "@swastholink/ui/components/empty-card"
+import { MotionItem, MotionList } from "@swastholink/ui/components/motion-list"
 import { ErrorState } from "@swastholink/ui/components/error-state"
 import { Skeleton } from "@swastholink/ui/components/skeleton"
 import { StatusBanner } from "@swastholink/ui/components/status-banner"
@@ -55,28 +56,31 @@ export function VerificationReviewQueue({
         />
       )}
       {loading ? (
-        <Skeleton className="h-48 w-full rounded-xl" />
+        <Skeleton className="h-48 w-full rounded-3xl" />
       ) : error || !result ? (
         <ErrorState description={error ?? undefined} onRetry={() => reload()} />
       ) : result.data.length === 0 ? (
         <EmptyCard message={`No ${subjectType} verification requests found.`} />
       ) : (
         <div className="space-y-3">
-          {result.data.map((request) => (
-            <VerificationRequestCard
-              key={request.id}
-              request={request}
-              actions={
-                <VerificationDecisionActions
-                  disabled={decision.pendingId === request.id}
-                  onApprove={() => void decision.approve(request.id)}
-                  onReject={(reason) =>
-                    void decision.reject(request.id, reason)
+          <MotionList as="div" className="space-y-3">
+            {result.data.map((request) => (
+              <MotionItem key={request.id} as="div">
+                <VerificationRequestCard
+                  request={request}
+                  actions={
+                    <VerificationDecisionActions
+                      disabled={decision.pendingId === request.id}
+                      onApprove={() => void decision.approve(request.id)}
+                      onReject={(reason) =>
+                        void decision.reject(request.id, reason)
+                      }
+                    />
                   }
                 />
-              }
-            />
-          ))}
+              </MotionItem>
+            ))}
+          </MotionList>
           {result.meta.total > result.meta.perPage ? (
             <PageControls meta={result.meta} onChange={reload} />
           ) : null}

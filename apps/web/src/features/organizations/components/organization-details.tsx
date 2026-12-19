@@ -64,9 +64,9 @@ export function OrganizationDetails({
                 {item.facilities.length === 0 ? (
                   <p className="text-sm text-muted-foreground">No facilities are listed yet.</p>
                 ) : (
-                  <ul className="divide-y divide-border">
+                  <ul className="space-y-2">
                     {item.facilities.map((site, index) => (
-                      <li key={`${site.name}-${index}`} className="flex gap-3 py-3 first:pt-0 last:pb-0">
+                      <li key={`${site.name}-${index}`} className="flex gap-3 rounded-2xl bg-muted/40 p-4">
                         <PinIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                         <div className="min-w-0">
                           <p className="font-medium text-foreground">{site.name}</p>

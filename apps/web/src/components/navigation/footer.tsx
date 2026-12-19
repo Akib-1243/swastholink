@@ -7,7 +7,7 @@ import { siteConfig } from "@/config/site"
 
 export function PublicFooter() {
   return (
-    <footer className="border-t bg-background">
+    <footer className="mt-12 rounded-t-3xl bg-muted/40">
       <Container
         size="xl"
         className="flex flex-col gap-6 py-8 md:flex-row md:items-start md:justify-between"
@@ -44,7 +44,7 @@ export function PublicFooter() {
       </Container>
 
       <Container size="xl" className="pb-8">
-        <p className="border-t pt-4 text-xs text-muted-foreground">
+        <p className="pt-2 text-xs text-muted-foreground">
           © {new Date().getFullYear()} {siteConfig.name}. All rights reserved.
         </p>
       </Container>

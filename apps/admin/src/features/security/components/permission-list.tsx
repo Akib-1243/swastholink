@@ -11,7 +11,7 @@ export function PermissionList() {
   return (
     <RecordPanel record={record}>
       {({ permissions, roles }) => (
-        <Card>
+        <Card className="rounded-3xl">
           <CardContent>
             {permissions.length === 0 ? <p>No results.</p> : null}
             <ul className="divide-y">

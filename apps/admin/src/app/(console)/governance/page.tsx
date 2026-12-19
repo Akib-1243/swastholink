@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Governance" }
 export default function GovernancePage() {
   return (
     <Container size="full" padding="none" className="space-y-6">
-      <PageHeader title="Governance" description="Manage governance." />
+      <PageHeader title="Governance" description="Policies, quality, risk and the catalogs the platform publishes." />
       <NavList
         label="Governance"
         links={(navigation.governance as readonly NavigationItem[])
@@ -20,7 +20,6 @@ export default function GovernancePage() {
             icon: item.icon,
           }))}
       />
-      {/* Future implementation (SL-PG-ADMIN-017): <GovernanceContent /> */}
     </Container>
   )
 }
