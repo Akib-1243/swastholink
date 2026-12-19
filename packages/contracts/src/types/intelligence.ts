@@ -31,10 +31,10 @@ export interface AiTask {
   readonly version: number
   readonly aiRequestId: string
   readonly workspaceId: string | null
-  readonly assignedTo: number | null
+  readonly assignedTo: string | null
   readonly title: string
   readonly status: AiTaskStatus
-  readonly decidedBy: number | null
+  readonly decidedBy: string | null
   readonly decidedAt: string | null
   readonly createdAt: string | null
 }
@@ -53,7 +53,7 @@ export interface AiWorkflow {
   readonly release: string
   readonly definition: Readonly<Record<string, unknown>>
   readonly status: AiWorkflowStatus
-  readonly approvedBy: number | null
+  readonly approvedBy: string | null
   readonly createdAt: string | null
   readonly updatedAt: string | null
 }
@@ -72,7 +72,7 @@ export interface KnowledgeSource {
   readonly title: string
   readonly release: string
   readonly status: KnowledgeSourceStatus
-  readonly reviewedBy: number | null
+  readonly reviewedBy: string | null
   readonly reviewedAt: string | null
   readonly reviewDueOn: string | null
   readonly createdAt: string | null

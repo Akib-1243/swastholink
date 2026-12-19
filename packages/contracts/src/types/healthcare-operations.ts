@@ -60,13 +60,13 @@ export interface AdmissionRequest {
   readonly version: number
   readonly patientId: string
   readonly workspaceId: string | null
-  readonly requestedBy: number
+  readonly requestedBy: string
   readonly wardType: string | null
   readonly priority: string | null
   readonly reason: string | null
   readonly wantedOn: string | null
   readonly stayId: string | null
-  readonly decidedBy: number | null
+  readonly decidedBy: string | null
   readonly status: AdmissionRequestStatus
   readonly createdAt: string | null
 }
@@ -84,7 +84,7 @@ export interface DischargeSummary {
   readonly stayId: string | null
   readonly summary: string
   readonly followUpText: string | null
-  readonly approvedBy: number | null
+  readonly approvedBy: string | null
   readonly approvedAt: string | null
   readonly status: DischargeSummaryStatus
   readonly createdAt: string | null
@@ -109,8 +109,8 @@ export interface PatientTransfer {
   readonly fromWardId: string | null
   readonly toWardId: string | null
   readonly toBedId: string | null
-  readonly requestedBy: number
-  readonly acceptedBy: number | null
+  readonly requestedBy: string
+  readonly acceptedBy: string | null
   readonly transferredAt: string | null
   readonly reason: string | null
   readonly status: PatientTransferStatus
@@ -356,12 +356,12 @@ export interface BloodCrossmatch {
   readonly version: number
   readonly requestId: string
   readonly unitId: string
-  readonly testedBy: number
+  readonly testedBy: string
   readonly result: string | null
   readonly testedAt: string | null
   readonly reservedUntil: string | null
   readonly issuedAt: string | null
-  readonly issuedBy: number | null
+  readonly issuedBy: string | null
   readonly emergencyReleaseReason: string | null
   readonly status: BloodCrossmatchStatus
   readonly createdAt: string | null

@@ -58,10 +58,10 @@ export interface CorrectiveAction {
   readonly incidentId: string | null
   readonly riskId: string | null
   readonly title: string
-  readonly ownerId: number
+  readonly ownerId: string
   readonly dueOn: string | null
   readonly completedAt: string | null
-  readonly verifiedBy: number | null
+  readonly verifiedBy: string | null
   readonly status: CorrectiveActionStatus
   readonly createdAt: string | null
 }
@@ -85,7 +85,7 @@ export interface RiskRegister {
   readonly description: string
   readonly likelihood: number
   readonly impact: number
-  readonly ownerId: number
+  readonly ownerId: string
   readonly treatment: string | null
   readonly reviewOn: string | null
   readonly status: RiskRegisterStatus
@@ -135,7 +135,7 @@ export interface Complaint {
   readonly category: string
   readonly body: string
   readonly patientId: string | null
-  readonly assignedTo: number | null
+  readonly assignedTo: string | null
   readonly answeredAt: string | null
   readonly status: ComplaintStatus
   readonly createdAt: string | null
@@ -161,7 +161,7 @@ export interface Dispute {
   readonly paymentId: string | null
   readonly details: string
   readonly resolution: string | null
-  readonly decidedBy: number | null
+  readonly decidedBy: string | null
   readonly decidedAt: string | null
   readonly status: DisputeStatus
   readonly createdAt: string | null

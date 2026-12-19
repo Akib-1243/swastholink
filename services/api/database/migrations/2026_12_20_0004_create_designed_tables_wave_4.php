@@ -21,13 +21,13 @@ return new class extends Migration
     {
         Schema::create('stock_transfers', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->uuid('from_warehouse_id')->constrained('warehouses')->restrictOnDelete();
-            $table->uuid('to_warehouse_id')->constrained('warehouses')->restrictOnDelete();
+            $table->foreignUuid('from_warehouse_id')->constrained('warehouses')->restrictOnDelete();
+            $table->foreignUuid('to_warehouse_id')->constrained('warehouses')->restrictOnDelete();
             $table->string('transfer_number', 32);
-            $table->uuid('requested_by')->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('requested_by')->constrained('users')->restrictOnDelete();
             $table->timestampTz('sent_at')->nullable();
             $table->timestampTz('received_at')->nullable();
-            $table->uuid('received_by')->nullable()->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('received_by')->nullable()->constrained('users')->restrictOnDelete();
             $table->string('status', 16);
             $table->integer('version')->default(1);
             $table->timestampsTz();
@@ -44,8 +44,8 @@ return new class extends Migration
 
         Schema::create('stock_transfer_items', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->uuid('transfer_id')->constrained('stock_transfers')->restrictOnDelete();
-            $table->uuid('batch_id')->constrained('product_batches')->restrictOnDelete();
+            $table->foreignUuid('transfer_id')->constrained('stock_transfers')->restrictOnDelete();
+            $table->foreignUuid('batch_id')->constrained('product_batches')->restrictOnDelete();
             $table->decimal('quantity', 18, 6);
             $table->decimal('received_quantity', 18, 6)->nullable();
             $table->timestampsTz();
@@ -60,10 +60,10 @@ return new class extends Migration
 
         Schema::create('distribution_orders', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->uuid('warehouse_id')->constrained('warehouses')->restrictOnDelete();
-            $table->uuid('recipient_id')->constrained('organizations')->restrictOnDelete();
+            $table->foreignUuid('warehouse_id')->constrained('warehouses')->restrictOnDelete();
+            $table->foreignUuid('recipient_id')->constrained('organizations')->restrictOnDelete();
             $table->string('order_number', 32);
-            $table->uuid('requested_by')->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('requested_by')->constrained('users')->restrictOnDelete();
             $table->timestampTz('dispatched_at')->nullable();
             $table->timestampTz('delivered_at')->nullable();
             $table->string('status', 16);
@@ -80,8 +80,8 @@ return new class extends Migration
 
         Schema::create('distribution_items', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->uuid('distribution_id')->constrained('distribution_orders')->restrictOnDelete();
-            $table->uuid('batch_id')->constrained('product_batches')->restrictOnDelete();
+            $table->foreignUuid('distribution_id')->constrained('distribution_orders')->restrictOnDelete();
+            $table->foreignUuid('batch_id')->constrained('product_batches')->restrictOnDelete();
             $table->decimal('quantity', 18, 6);
             $table->timestampsTz();
             $table->unique(['distribution_id', 'batch_id']);
@@ -94,14 +94,14 @@ return new class extends Migration
 
         Schema::create('stock_returns', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->uuid('warehouse_id')->constrained('warehouses')->restrictOnDelete();
-            $table->uuid('batch_id')->constrained('product_batches')->restrictOnDelete();
-            $table->uuid('supplier_id')->nullable()->constrained('suppliers')->restrictOnDelete();
-            $table->uuid('dispense_id')->nullable()->constrained('medication_dispenses')->restrictOnDelete();
+            $table->foreignUuid('warehouse_id')->constrained('warehouses')->restrictOnDelete();
+            $table->foreignUuid('batch_id')->constrained('product_batches')->restrictOnDelete();
+            $table->foreignUuid('supplier_id')->nullable()->constrained('suppliers')->restrictOnDelete();
+            $table->foreignUuid('dispense_id')->nullable()->constrained('medication_dispenses')->restrictOnDelete();
             $table->decimal('quantity', 18, 6);
             $table->string('reason_code', 64);
-            $table->uuid('recorded_by')->constrained('users')->restrictOnDelete();
-            $table->uuid('movement_id')->nullable()->constrained('stock_movements')->restrictOnDelete();
+            $table->foreignUuid('recorded_by')->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('movement_id')->nullable()->constrained('stock_movements')->restrictOnDelete();
             $table->string('status', 16);
             $table->integer('version')->default(1);
             $table->timestampsTz();
@@ -120,11 +120,11 @@ return new class extends Migration
 
         Schema::create('product_recalls', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->uuid('batch_id')->constrained('product_batches')->restrictOnDelete();
+            $table->foreignUuid('batch_id')->constrained('product_batches')->restrictOnDelete();
             $table->string('reference', 64)->nullable();
             $table->text('reason');
             $table->string('severity', 16);
-            $table->uuid('initiated_by')->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('initiated_by')->constrained('users')->restrictOnDelete();
             $table->timestampTz('initiated_at');
             $table->timestampTz('closed_at')->nullable();
             $table->string('status', 16);
@@ -143,7 +143,7 @@ return new class extends Migration
 
         Schema::create('integration_ingress_events', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->uuid('connection_id')->nullable()->constrained('system_connections')->restrictOnDelete();
+            $table->foreignUuid('connection_id')->nullable()->constrained('system_connections')->restrictOnDelete();
             $table->uuid('correlation_id');
             $table->char('source_digest', 64)->nullable();
             $table->string('outcome', 16);
@@ -160,9 +160,9 @@ return new class extends Migration
 
         Schema::create('external_organizations', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->uuid('external_system_id')->constrained('external_systems')->restrictOnDelete();
-            $table->uuid('organization_id')->nullable()->constrained('organizations')->restrictOnDelete();
-            $table->uuid('facility_id')->nullable()->constrained('healthcare_facilities')->restrictOnDelete();
+            $table->foreignUuid('external_system_id')->constrained('external_systems')->restrictOnDelete();
+            $table->foreignUuid('organization_id')->nullable()->constrained('organizations')->restrictOnDelete();
+            $table->foreignUuid('facility_id')->nullable()->constrained('healthcare_facilities')->restrictOnDelete();
             $table->string('external_key', 128);
             $table->string('external_name', 200);
             $table->string('status', 16);
@@ -179,12 +179,12 @@ return new class extends Migration
 
         Schema::create('patient_match_reviews', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->uuid('external_system_id')->nullable()->constrained('external_systems')->restrictOnDelete();
+            $table->foreignUuid('external_system_id')->nullable()->constrained('external_systems')->restrictOnDelete();
             $table->text('external_key_encrypted')->nullable();
-            $table->uuid('first_patient_id')->nullable()->constrained('patients')->restrictOnDelete();
-            $table->uuid('candidate_patient_id')->nullable()->constrained('patients')->restrictOnDelete();
+            $table->foreignUuid('first_patient_id')->nullable()->constrained('patients')->restrictOnDelete();
+            $table->foreignUuid('candidate_patient_id')->nullable()->constrained('patients')->restrictOnDelete();
             $table->jsonb('match_reasons');
-            $table->uuid('reviewer_id')->nullable()->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('reviewer_id')->nullable()->constrained('users')->restrictOnDelete();
             $table->timestampTz('reviewed_at')->nullable();
             $table->string('status', 16);
             $table->integer('version')->default(1);
@@ -203,9 +203,9 @@ return new class extends Migration
 
         Schema::create('exchange_reconciliations', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->uuid('exchange_id')->constrained('exchange_transactions')->restrictOnDelete();
+            $table->foreignUuid('exchange_id')->constrained('exchange_transactions')->restrictOnDelete();
             $table->string('difference_code', 64);
-            $table->uuid('reviewer_id')->nullable()->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('reviewer_id')->nullable()->constrained('users')->restrictOnDelete();
             $table->string('resolution_code', 64)->nullable();
             $table->timestampTz('resolved_at')->nullable();
             $table->string('status', 16);
@@ -222,8 +222,8 @@ return new class extends Migration
 
         Schema::create('ai_request_sources', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->uuid('ai_request_id')->constrained('ai_requests')->restrictOnDelete();
-            $table->uuid('record_id')->constrained('patient_records')->restrictOnDelete();
+            $table->foreignUuid('ai_request_id')->constrained('ai_requests')->restrictOnDelete();
+            $table->foreignUuid('record_id')->constrained('patient_records')->restrictOnDelete();
             $table->integer('record_version');
             $table->timestampsTz();
             $table->unique(['ai_request_id', 'record_id']);
@@ -232,7 +232,7 @@ return new class extends Migration
 
         Schema::create('ai_usage_events', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->uuid('ai_request_id')->constrained('ai_requests')->restrictOnDelete();
+            $table->foreignUuid('ai_request_id')->constrained('ai_requests')->restrictOnDelete();
             $table->integer('input_tokens')->nullable();
             $table->integer('output_tokens')->nullable();
             $table->integer('duration_ms')->nullable();
@@ -249,8 +249,8 @@ return new class extends Migration
 
         Schema::create('ai_feedback', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->uuid('output_id')->constrained('ai_outputs')->restrictOnDelete();
-            $table->uuid('user_id')->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('output_id')->constrained('ai_outputs')->restrictOnDelete();
+            $table->foreignUuid('user_id')->constrained('users')->restrictOnDelete();
             $table->boolean('helpful')->default(false);
             $table->string('reason_code', 64)->nullable();
             $table->text('comment')->nullable();
@@ -267,7 +267,7 @@ return new class extends Migration
             $table->string('title', 200);
             $table->text('body');
             $table->char('body_sha256', 64);
-            $table->uuid('published_by')->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('published_by')->constrained('users')->restrictOnDelete();
             $table->timestampTz('effective_from');
             $table->timestampTz('created_at')->useCurrent();
             $table->unique(['version', 'language']);
@@ -280,12 +280,12 @@ return new class extends Migration
 
         Schema::create('consent_directives', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->uuid('patient_id')->constrained('patients')->restrictOnDelete();
+            $table->foreignUuid('patient_id')->constrained('patients')->restrictOnDelete();
             $table->string('record_kind', 32)->nullable();
-            $table->uuid('record_id')->nullable()->constrained('patient_records')->restrictOnDelete();
-            $table->uuid('created_by')->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('record_id')->nullable()->constrained('patient_records')->restrictOnDelete();
+            $table->foreignUuid('created_by')->constrained('users')->restrictOnDelete();
             $table->timestampTz('lifted_at')->nullable();
-            $table->uuid('lifted_by')->nullable()->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('lifted_by')->nullable()->constrained('users')->restrictOnDelete();
             $table->timestampsTz();
         });
 
@@ -298,12 +298,12 @@ return new class extends Migration
 
         Schema::create('compliance_assessments', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->uuid('workspace_id')->nullable()->constrained('workspaces')->restrictOnDelete();
+            $table->foreignUuid('workspace_id')->nullable()->constrained('workspaces')->restrictOnDelete();
             $table->string('framework', 100);
-            $table->uuid('assessor_id')->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('assessor_id')->constrained('users')->restrictOnDelete();
             $table->timestampTz('assessed_at')->nullable();
             $table->string('result', 16)->nullable();
-            $table->uuid('document_id')->nullable()->constrained('documents')->restrictOnDelete();
+            $table->foreignUuid('document_id')->nullable()->constrained('documents')->restrictOnDelete();
             $table->string('status', 16);
             $table->integer('version')->default(1);
             $table->timestampsTz();
@@ -320,8 +320,8 @@ return new class extends Migration
 
         Schema::create('assurance_reviews', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->uuid('workspace_id')->constrained('workspaces')->restrictOnDelete();
-            $table->uuid('reviewer_id')->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('workspace_id')->constrained('workspaces')->restrictOnDelete();
+            $table->foreignUuid('reviewer_id')->constrained('users')->restrictOnDelete();
             $table->string('subject_type', 64);
             $table->uuid('subject_id')->nullable();
             $table->string('outcome', 16);
@@ -338,13 +338,13 @@ return new class extends Migration
 
         Schema::create('analytics_report_runs', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->uuid('workspace_id')->nullable()->constrained('workspaces')->restrictOnDelete();
-            $table->uuid('requested_by')->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('workspace_id')->nullable()->constrained('workspaces')->restrictOnDelete();
+            $table->foreignUuid('requested_by')->constrained('users')->restrictOnDelete();
             $table->string('report_kind', 64);
             $table->string('purpose', 255);
             $table->jsonb('parameters');
             $table->smallInteger('smallest_group');
-            $table->uuid('document_id')->nullable()->constrained('documents')->restrictOnDelete();
+            $table->foreignUuid('document_id')->nullable()->constrained('documents')->restrictOnDelete();
             $table->string('status', 16);
             $table->timestampTz('finished_at')->nullable();
             $table->string('error_code', 64)->nullable();
@@ -366,7 +366,7 @@ return new class extends Migration
             $table->string('language', 16);
             $table->string('title', 200);
             $table->text('body');
-            $table->uuid('author_id')->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('author_id')->constrained('users')->restrictOnDelete();
             $table->string('publication_status', 16);
             $table->timestampTz('published_at')->nullable();
             $table->integer('position')->nullable();
@@ -391,13 +391,13 @@ return new class extends Migration
             $table->string('title', 200);
             $table->text('summary')->nullable();
             $table->text('body');
-            $table->uuid('author_id')->constrained('users')->restrictOnDelete();
-            $table->uuid('medical_reviewer_id')->nullable()->constrained('professionals')->restrictOnDelete();
+            $table->foreignUuid('author_id')->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('medical_reviewer_id')->nullable()->constrained('professionals')->restrictOnDelete();
             $table->date('reviewed_on')->nullable();
             $table->string('publication_status', 16);
             $table->timestampTz('published_at')->nullable();
-            $table->uuid('specialty_id')->nullable()->constrained('specialties')->restrictOnDelete();
-            $table->uuid('cover_media_id')->nullable()->constrained('media_assets')->restrictOnDelete();
+            $table->foreignUuid('specialty_id')->nullable()->constrained('specialties')->restrictOnDelete();
+            $table->foreignUuid('cover_media_id')->nullable()->constrained('media_assets')->restrictOnDelete();
             $table->integer('version')->default(1);
             $table->timestampsTz();
             $table->unique(['slug', 'language']);

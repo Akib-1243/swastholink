@@ -1,0 +1,18 @@
+// imports
+use App\Modules\SupplyChain\Requisitions\Controllers\RequisitionController;
+use App\Modules\SupplyChain\PurchaseOrders\Controllers\PurchaseOrderController;
+use App\Modules\SupplyChain\Suppliers\Controllers\SupplierController;
+use App\Modules\SupplyChain\Procurement\Controllers\ProcurementCaseController;
+
+// routes
+    Route::post('supply-chain/requisitions/{id}/submit', [RequisitionController::class, 'submit'])->name('requisitions.submit');
+    Route::post('supply-chain/requisitions/{id}/approve', [RequisitionController::class, 'approve'])->name('requisitions.approve');
+    Route::post('supply-chain/requisitions/{id}/decline', [RequisitionController::class, 'decline'])->name('requisitions.decline');
+    Route::post('supply-chain/requisitions/{id}/cancel', [RequisitionController::class, 'cancel'])->name('requisitions.cancel');
+    Route::post('supply-chain/purchase-orders/{id}/approve', [PurchaseOrderController::class, 'approve'])->name('purchase-orders.approve');
+    Route::post('supply-chain/purchase-orders/{id}/send', [PurchaseOrderController::class, 'send'])->name('purchase-orders.send');
+    Route::post('supply-chain/purchase-orders/{id}/cancel', [PurchaseOrderController::class, 'cancel'])->name('purchase-orders.cancel');
+    Route::post('supply-chain/suppliers/{id}/approve', [SupplierController::class, 'approve'])->name('suppliers.approve');
+    Route::post('supply-chain/suppliers/{id}/suspend', [SupplierController::class, 'suspend'])->name('suppliers.suspend');
+    Route::post('supply-chain/procurement/{id}/complete', [ProcurementCaseController::class, 'complete'])->name('procurement-cases.complete');
+    Route::post('supply-chain/procurement/{id}/cancel', [ProcurementCaseController::class, 'cancel'])->name('procurement-cases.cancel');

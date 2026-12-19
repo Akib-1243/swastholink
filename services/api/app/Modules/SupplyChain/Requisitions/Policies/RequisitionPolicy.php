@@ -2,5 +2,44 @@
 
 declare(strict_types=1);
 
-// PLANNED: SupplyChain/Requisitions/Policies/RequisitionPolicy. No executable implementation; contract, access rules and schema require review.
-// API: SL-API-523, SL-API-524, SL-API-525
+namespace App\Modules\SupplyChain\Requisitions\Policies;
+
+use App\Modules\SupplyChain\Requisitions\Models\Requisition;
+use App\Modules\Platform\Authorization\Services\CapabilityResolver;
+use App\Modules\Platform\Identity\Models\User;
+
+/**
+ * Who may change a requisitions.
+ *
+ * These are workspace records, so the managers of that workspace move them
+ * through their steps. No new capability codes are introduced: the existing
+ * workspace.manage capability is what gates a state change.
+ */
+final class RequisitionPolicy
+{
+    public function __construct(private CapabilityResolver $capabilities) {}
+
+    /** The actor may move this record to its next step. */
+    public function manage(User $actor, Requisition $record): bool
+    {
+        return $this->capabilities->hasWorkspaceCapability($actor, $record->workspace_id, 'workspace.manage');
+    }
+
+    /**
+     * The workspaces whose records the actor may read.
+     *
+     * @return list<string>
+     */
+    public function readableWorkspaceIds(User $actor): array
+    {
+        return $this->capabilities->workspaceIdsWith($actor, 'workspace.manage');
+    }
+
+    /**
+     * The design says approved_by must differ from requested_by.
+     */
+    public function separatesDuties(Requisition $record, string $actorId): bool
+    {
+        return $record->requested_by !== $actorId;
+    }
+}
