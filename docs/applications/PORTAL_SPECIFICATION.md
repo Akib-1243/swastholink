@@ -522,6 +522,15 @@ Use approved Premium Homepage Concept B styling as visual direction, not proof o
 - Acceptance: direct navigation works; unauthorized request denied; missing resource handled; loading/error/empty state appropriate; keyboard and mobile layout verified.
 - Target source path: `apps/portal/src/app/(patient)/health/records/[recordId]/page.tsx`.
 
+### `/health/visits/[encounterId]`
+
+- Access: Patient / own patient profile.
+- Sections: Visit status, event date, care workspace and linked clinical notes.
+- Fields/actions: Read the patient's own encounter and notes; clinical writes remain provider-only.
+- Integration: Clinical encounters and clinical notes; patient identity is resolved server-side.
+- Acceptance: linked prescription opens its exact visit; unauthorized encounters are not disclosed; loading/error/empty states are handled.
+- Target source path: `apps/portal/src/app/(patient)/health/visits/[encounterId]/page.tsx`.
+
 ### `/health/timeline`
 
 - Access: Patient / delegated scope.
@@ -788,6 +797,7 @@ Use approved Premium Homepage Concept B styling as visual direction, not proof o
 - Access: Patient / delegated scope.
 - Sections: Recipient, purpose, explicit record scope, expiry, status, audit history, confirmation.
 - Fields/actions: Grant/deny/revoke; resolve link only after checks; show effective access.
+- Start visit consent replacement: retain the existing recipient and expiry, let the patient choose which read scopes to keep, and preview those scopes plus encounter-only write before confirmation. Withdraw the existing read-only treatment consent before creating its replacement; if creation fails after withdrawal, offer a grant-only retry. Booking's sharing choice remains read-only.
 - Integration: Privacy; connection is not consent; no-store.
 - Acceptance: direct navigation works; unauthorized request denied; missing resource handled; loading/error/empty state appropriate; keyboard and mobile layout verified.
 - Target source path: `apps/portal/src/app/(patient)/settings/consent/page.tsx`.

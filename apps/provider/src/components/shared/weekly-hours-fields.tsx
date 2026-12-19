@@ -10,9 +10,11 @@ import {
 export function WeeklyHoursFields({
   hours,
   onChange,
+  disabledDays,
 }: {
   readonly hours: WeeklyHours
   readonly onChange: (hours: WeeklyHours) => void
+  readonly disabledDays?: ReadonlySet<keyof WeeklyHours>
 }) {
   const update = (day: keyof WeeklyHours, changes: Partial<DayHours>) =>
     onChange({ ...hours, [day]: { ...hours[day], ...changes } })
@@ -31,6 +33,7 @@ export function WeeklyHoursFields({
                 checked={open}
                 onCheckedChange={(checked) => update(day, { open: checked })}
                 aria-label={`Open on ${day}`}
+                disabled={disabledDays?.has(day)}
               />
               <span className="font-medium">{day}</span>
             </div>
@@ -40,6 +43,7 @@ export function WeeklyHoursFields({
                   type="time"
                   aria-label={`${day} start time`}
                   value={start}
+                  disabled={disabledDays?.has(day)}
                   onChange={(event) =>
                     update(day, { start: event.target.value })
                   }
@@ -49,6 +53,7 @@ export function WeeklyHoursFields({
                   type="time"
                   aria-label={`${day} end time`}
                   value={end}
+                  disabled={disabledDays?.has(day)}
                   onChange={(event) => update(day, { end: event.target.value })}
                 />
               </div>

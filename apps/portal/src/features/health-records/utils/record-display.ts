@@ -6,24 +6,11 @@ import {
   type PatientRecord,
 } from "@swastholink/contracts"
 import { routes } from "@/config/routes"
+import { recordKindLabels } from "@/lib/clinical/record-kind-labels"
+
+export { recordKindLabels }
 
 export const RECORDS_PER_PAGE = 20
-
-export const recordKindLabels = {
-  encounter: "Encounter",
-  clinical_note: "Clinical note",
-  diagnosis: "Diagnosis",
-  allergy: "Allergy",
-  observation: "Observation",
-  condition: "Condition",
-  procedure: "Procedure",
-  immunization: "Immunization",
-  care_plan: "Care plan",
-  diagnostic_report: "Diagnostic report",
-  prescription: "Prescription",
-  referral: "Referral",
-  medication_reconciliation: "Medicine review",
-} as const satisfies Readonly<Record<ClinicalRecordKind, string>>
 
 export const recordStatusDisplay = {
   final: { label: "Final", badgeVariant: "default" },

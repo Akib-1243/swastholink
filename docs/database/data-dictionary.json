@@ -6242,7 +6242,7 @@
     ],
     "common_columns": ["id", "created_at", "updated_at"],
     "constraints": "Unique (prescription_number); Unique (record_id); Unique (replaces_id) when replaces_id IS NOT NULL; Check: status = 'draft' or issued_at is not null; Check: (status = 'cancelled') = (cancelled_at is not null); Index: (encounter_id), (prescriber_id); Starts as a draft; after issue only its status fields may change",
-    "notes": "Never changed after issue. A correction is a new prescription that points to the old one. Only a verified prescriber may issue. Today the table has `record_id`, the two texts `medication` and `instructions`, `cancelled` and `valid_until`; the other columns are designed.",
+    "notes": "A nullable `encounter_id` links the prescription to a completed encounter for the same patient and workspace. Creation immediately records a non-cancelled prescription; there is no separate issued state or electronic signature. Today the table has `record_id`, `encounter_id`, the two texts `medication` and `instructions`, `cancelled` and `valid_until`; the other columns are designed.",
     "status": "DESIGNED_REQUIRES_MIGRATION_REVIEW"
   },
   {

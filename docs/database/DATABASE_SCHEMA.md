@@ -2278,7 +2278,7 @@ State: designed, no migration yet. A critical result stays open until a clinicia
 
 #### `prescriptions` — Prescriptions
 
-State: in the code today in a shorter form, changes designed. Never changed after issue. A correction is a new prescription that points to the old one. Only a verified prescriber may issue. Today the table has `record_id`, the two texts `medication` and `instructions`, `cancelled` and `valid_until`; the other columns are designed.
+State: in the code today in a shorter form, changes designed. A nullable `encounter_id` links a prescription to a completed encounter for the same patient and workspace. Creation immediately records a non-cancelled prescription; there is no separate issued state or electronic signature. Today the table has `record_id`, `encounter_id`, the two texts `medication` and `instructions`, `cancelled` and `valid_until`; the other columns are designed.
 
 | Column                | Type          | Nullable | Reference / rule                                        |
 | --------------------- | ------------- | -------- | ------------------------------------------------------- |

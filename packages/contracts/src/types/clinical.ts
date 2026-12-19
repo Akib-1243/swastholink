@@ -173,6 +173,7 @@ export type ClinicalCorrection<T> = {
 
 /** What a prescription says. A patient reads it; only a clinician may write one. */
 export interface PortalPrescriptionContent {
+  readonly encounterId: string | null
   readonly medication: string
   readonly instructions: string
   readonly cancelled: boolean

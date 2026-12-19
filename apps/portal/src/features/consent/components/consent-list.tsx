@@ -31,6 +31,7 @@ import {
   formatConsentDate,
   isConsentLive,
 } from "../utils/consent-display"
+import { EncounterWriteConsentManager } from "./encounter-write-consent-manager"
 import { RevokeConsentButton } from "./revoke-consent-button"
 
 function buildConsentHref(params: {
@@ -120,8 +121,18 @@ export async function ConsentList({
       <ul className="space-y-3">
         {data.map((consent) => {
           const live = isConsentLive(consent.status, consent.validUntil)
-          const recipientName =
-            consent.recipient.name ?? "An unnamed provider"
+          const recipientName = consent.recipient.name ?? "An unnamed provider"
+          const canAddEncounterWrite =
+            live &&
+            consent.purpose === "treatment" &&
+            consent.recipient.kind === "workspace" &&
+            consent.recipient.id !== null &&
+            consent.scopes.length > 0 &&
+            consent.scopes.every(
+              (scope) =>
+                scope.action === "read" &&
+                (scope.recordKind !== null || scope.recordId !== null)
+            )
 
           return (
             <li key={consent.id}>
@@ -143,10 +154,7 @@ export async function ConsentList({
                     <p className="text-sm text-muted-foreground">
                       Allows:{" "}
                       {consent.scopes
-                        .map(
-                          (scope) =>
-                            consentActionLabels[scope.action]
-                        )
+                        .map((scope) => consentActionLabels[scope.action])
                         .filter(
                           (value, index, all) => all.indexOf(value) === index
                         )
@@ -154,7 +162,11 @@ export async function ConsentList({
                     </p>
                   ) : null}
                   {live ? (
-                    <RevokeConsentButton consentId={consent.id} />
+                    canAddEncounterWrite ? (
+                      <EncounterWriteConsentManager consent={consent} />
+                    ) : (
+                      <RevokeConsentButton consentId={consent.id} />
+                    )
                   ) : null}
                 </CardHeader>
               </Card>
