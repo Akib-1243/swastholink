@@ -4,7 +4,7 @@ import { PageHeader } from "@swastholink/ui/components/page-header"
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { DashboardSummary } from "@/features/dashboard"
-import { getVerificationSummary } from "@/features/dashboard/api/get-verification-summary"
+import { getVerificationSummary } from "@/lib/server/verification-summary"
 import { requireAdminAccess } from "@/lib/auth/require-auth"
 
 export const metadata: Metadata = { title: "Dashboard" }

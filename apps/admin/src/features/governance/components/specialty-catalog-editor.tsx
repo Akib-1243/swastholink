@@ -20,7 +20,7 @@ import {
 import { useRouter } from "next/navigation"
 import { useState, type FormEvent } from "react"
 import { PasswordConfirmForm } from "@/components/shared"
-import { apiClient } from "@/lib/api/client"
+import { confirmAdminPassword } from "../hooks/use-confirm-password"
 import { useSaveSpecialty } from "../hooks/use-save-specialty"
 import { saveSpecialtySchema } from "../schemas/save-specialty"
 
@@ -119,7 +119,7 @@ function SpecialtyCatalogEditorForm({
   async function unlock(password: string) {
     setConfirming(true)
     try {
-      await apiClient.platform.auth.confirmPassword(password)
+      await confirmAdminPassword(password)
       setNeedsPassword(false)
     } catch (error) {
       save.reset()

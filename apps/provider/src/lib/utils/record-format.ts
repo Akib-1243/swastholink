@@ -133,16 +133,3 @@ const BADGE_VARIANT = {
 export function badgeVariant(tone: Tone) {
   return BADGE_VARIANT[tone]
 }
-
-export function toneClass(tone: Tone) {
-  switch (tone) {
-    case "positive":
-      return "bg-success/10 text-success"
-    case "attention":
-      return "bg-amber-500/10 text-amber-700 dark:text-amber-400"
-    case "negative":
-      return "bg-destructive/10 text-destructive"
-    default:
-      return "bg-muted text-muted-foreground"
-  }
-}

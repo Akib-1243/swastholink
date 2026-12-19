@@ -3,7 +3,7 @@ import type { OffsetPage } from "@swastholink/contracts"
 import { createServerApiClient } from "@/lib/api/server"
 import type { CareRecordKind, CareRecordRow } from "../types/care-record"
 
-export const CARE_RECORDS_PER_PAGE = 20
+import { CARE_RECORDS_PER_PAGE } from "../utils/care-records"
 
 export type CareRecordPage =
   | { readonly status: "ok"; readonly result: OffsetPage<CareRecordRow> }

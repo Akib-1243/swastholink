@@ -1,4 +1,4 @@
-import { providerRequests } from "@/features/workspace/api/provider-requests"
+import { providerRequests } from "@/lib/api/provider-requests"
 import type { TelemedicinePage, TelemedicineRow } from "../types/records"
 
 type Query = Record<string, string | number | undefined>

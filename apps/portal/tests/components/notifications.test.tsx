@@ -8,7 +8,7 @@ import {
 } from "@testing-library/react"
 import { afterEach, expect, it, vi } from "vitest"
 import { NotificationsInbox } from "@/features/notifications"
-import { NotificationList } from "@/features/notifications/server"
+import { NotificationList } from "@/features/notifications/components/notification-list"
 
 const api = vi.hoisted(() => ({
   list: vi.fn(),

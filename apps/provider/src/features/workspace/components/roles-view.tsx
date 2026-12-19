@@ -14,7 +14,7 @@ import { MotionItem, MotionList } from "@swastholink/ui/components/motion-list"
 import { Skeleton } from "@swastholink/ui/components/skeleton"
 import { useQuery } from "@tanstack/react-query"
 import { useParams } from "next/navigation"
-import { providerRequests } from "../api/provider-requests"
+import { providerRequests } from "@/lib/api/provider-requests"
 
 interface IdentityResponse {
   readonly id?: string
