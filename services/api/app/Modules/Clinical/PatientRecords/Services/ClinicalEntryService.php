@@ -62,8 +62,21 @@ final class ClinicalEntryService
         $record = is_string($recordId) ? $this->emptyRecord($request->actor(), $recordId, $entry) : $this->createRecord->handle(
             $request->actor(), (string) $request->validated('patientId'), (string) $request->validated('workspaceId'),
             $entry::kind(), Timestamp::from($request, 'eventAt') ?? now());
-        $request->checkAgainst($record, null);
 
+        return $this->persist($request, $entry, $record);
+    }
+
+    public function createForPatientAndWorkspace(ClinicalEntryRequest $request, ClinicalEntry $entry, string $patientId, string $workspaceId): ClinicalEntry
+    {
+        $record = $this->createRecord->handle(
+            $request->actor(), $patientId, $workspaceId, $entry::kind(), Timestamp::from($request, 'eventAt') ?? now());
+
+        return $this->persist($request, $entry, $record);
+    }
+
+    private function persist(ClinicalEntryRequest $request, ClinicalEntry $entry, PatientRecord $record): ClinicalEntry
+    {
+        $request->checkAgainst($record, null);
         $entry->fill($request->attributesToSave());
         $this->refuseRepeat($entry, $record);
         $entry->record()->associate($record);

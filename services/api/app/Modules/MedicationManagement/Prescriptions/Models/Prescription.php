@@ -16,13 +16,14 @@ use Illuminate\Support\Carbon;
  *
  * @property string $medication
  * @property string $instructions
+ * @property string|null $encounter_id
  * @property bool $cancelled
  * @property Carbon|null $valid_until
  * @property-read Collection<int, PrescriptionItem> $items
  */
 final class Prescription extends ClinicalEntry
 {
-    protected $fillable = ['medication', 'instructions', 'cancelled', 'valid_until'];
+    protected $fillable = ['encounter_id', 'medication', 'instructions', 'cancelled', 'valid_until'];
 
     protected $attributes = ['cancelled' => false];
 

@@ -24,6 +24,20 @@ final class StoreEncounterRequest extends ClinicalEntryRequest
         return $this->has('endedAt') ? [...$attributes, 'ended_at' => Timestamp::from($this, 'endedAt')] : $attributes;
     }
 
+    public function rules(): array
+    {
+        $rules = parent::rules();
+        if ($this->amending()) {
+            $rules['appointmentId'] = ['prohibited'];
+        } elseif ($this->filled('appointmentId')) {
+            $rules['appointmentId'] = ['required', 'uuid', 'prohibits:recordId'];
+            $rules['patientId'] = ['prohibited'];
+            $rules['workspaceId'] = ['prohibited'];
+        }
+
+        return $rules;
+    }
+
     public function checkAgainst(PatientRecord $record, ?ClinicalEntry $current): void
     {
         $facilityId = $this->attributesToSave()['facility_id'] ?? null;
@@ -43,6 +57,7 @@ final class StoreEncounterRequest extends ClinicalEntryRequest
     {
         return [
             'encounterType' => [$this->need(), 'required', Rule::in(Encounter::TYPES)],
+            'appointmentId' => ['sometimes', 'uuid', 'prohibits:recordId'],
             'facilityId' => ['sometimes', 'nullable', 'uuid'],
             // A new encounter ends with the complete action.
             'endedAt' => $this->amending() ? ['sometimes', ...Timestamp::RULES, 'before_or_equal:+5 minutes'] : ['prohibited'],
@@ -51,6 +66,6 @@ final class StoreEncounterRequest extends ClinicalEntryRequest
 
     protected function columns(): array
     {
-        return ['encounterType' => 'encounter_type', 'facilityId' => 'facility_id', 'endedAt' => 'ended_at'];
+        return ['appointmentId' => 'appointment_id', 'encounterType' => 'encounter_type', 'facilityId' => 'facility_id', 'endedAt' => 'ended_at'];
     }
 }

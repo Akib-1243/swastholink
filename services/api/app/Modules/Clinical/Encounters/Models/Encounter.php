@@ -12,6 +12,7 @@ use Illuminate\Support\Carbon;
 /**
  * One visit. It starts at the time of its record and is complete once it has an end.
  *
+ * @property string|null $appointment_id
  * @property string|null $facility_id
  * @property string $encounter_type
  * @property Carbon|null $ended_at
@@ -22,7 +23,7 @@ final class Encounter extends ClinicalEntry
 
     protected $table = 'encounters';
 
-    protected $fillable = ['facility_id', 'encounter_type', 'ended_at'];
+    protected $fillable = ['appointment_id', 'facility_id', 'encounter_type', 'ended_at'];
 
     /**
      * @return array<string, string>

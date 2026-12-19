@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\MedicationManagement\Prescriptions\Requests;
 
+use App\Modules\Clinical\Encounters\Models\Encounter;
 use App\Modules\Clinical\PatientRecords\Models\ClinicalEntry;
 use App\Modules\Clinical\PatientRecords\Models\PatientRecord;
 use App\Modules\Clinical\PatientRecords\Requests\ClinicalEntryRequest;
@@ -38,6 +39,7 @@ final class StorePrescriptionRequest extends ClinicalEntryRequest
         $text = $this->amending() ? ['sometimes', 'required', 'prohibits:items', 'string'] : ['bail', 'required_without:items', 'prohibits:items', 'string'];
 
         return [
+            'encounterId' => [$this->amending() ? 'prohibited' : 'sometimes', 'nullable', 'uuid'],
             'medication' => [...$text, 'max:255'],
             'instructions' => [...$text, 'max:2000'],
             'validUntil' => ['sometimes', 'nullable', 'date_format:Y-m-d', 'after_or_equal:today'],
@@ -63,7 +65,12 @@ final class StorePrescriptionRequest extends ClinicalEntryRequest
 
     protected function columns(): array
     {
-        return $this->is('*/cancel') ? ['cancelled' => 'cancelled'] : ['medication' => 'medication', 'instructions' => 'instructions', 'validUntil' => 'valid_until'];
+        return $this->is('*/cancel') ? ['cancelled' => 'cancelled'] : [
+            'encounterId' => 'encounter_id',
+            'medication' => 'medication',
+            'instructions' => 'instructions',
+            'validUntil' => 'valid_until',
+        ];
     }
 
     protected function linkFields(): array
@@ -74,7 +81,14 @@ final class StorePrescriptionRequest extends ClinicalEntryRequest
     public function checkAgainst(PatientRecord $record, ?ClinicalEntry $current): void
     {
         abort_unless($record->authored_by === $this->actor()->id, 403);
+        parent::checkAgainst($record, $current);
         if (! $current instanceof Prescription) {
+            $encounterId = $this->validated('encounterId');
+            if (is_string($encounterId)) {
+                $encounter = Encounter::query()->findOrFail($encounterId);
+                abort_if($encounter->ended_at === null, 409, 'Complete the encounter before issuing its prescription.');
+            }
+
             return;
         }
         abort_if($current->cancelled, 409);
