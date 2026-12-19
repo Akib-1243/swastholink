@@ -37,7 +37,7 @@ export function LabReportValues({
           </AlertDescription>
         </Alert>
       ) : null}
-      <Card>
+      <Card className="border border-border/70 bg-card/90 shadow-sm">
         <CardHeader>
           <CardTitle>
             <h2>Measured values</h2>
@@ -52,11 +52,11 @@ export function LabReportValues({
         </CardHeader>
         {returnedCount > 0 ? (
           <CardContent>
-            <ul className="divide-y divide-border">
+            <ul className="grid gap-3">
               {results.map(({ record, content }) => (
                 <li
                   key={record.id}
-                  className="flex flex-wrap items-start justify-between gap-2 py-3 first:pt-0 last:pb-0"
+                  className="grid gap-3 rounded-xl border border-border/70 bg-muted/30 p-4 sm:grid-cols-[minmax(0,1fr)_auto]"
                 >
                   {content === null ? (
                     <>
@@ -75,7 +75,7 @@ export function LabReportValues({
                           </p>
                         ) : null}
                       </div>
-                      <div className="text-right">
+                      <div className="min-w-0 text-left sm:text-right">
                         <p className="font-medium break-words tabular-nums">
                           {formatObservationValue(content)}
                         </p>

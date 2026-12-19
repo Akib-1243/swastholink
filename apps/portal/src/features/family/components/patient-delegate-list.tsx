@@ -75,16 +75,25 @@ export async function PatientDelegateList({
     <ul className="space-y-3">
       {data.map((delegate) => (
         <li key={delegate.id}>
-          <Card size="sm">
-            <CardHeader>
-              <CardTitle>
-                <h2 className="break-words">
-                  {delegate.familyMemberName ?? "Family member"}
-                </h2>
-              </CardTitle>
-              <CardDescription>
-                {delegate.relationshipType} · until {accessEnd(delegate.validUntil)}
-              </CardDescription>
+          <Card
+            size="sm"
+            className="border-border/70 bg-card/90 shadow-sm"
+          >
+            <CardHeader className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-4">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <icons.key className="size-5" aria-hidden="true" />
+              </span>
+              <div className="min-w-0 space-y-2">
+                <CardTitle>
+                  <h2 className="break-words text-lg font-semibold leading-snug">
+                    {delegate.familyMemberName ?? "Family member"}
+                  </h2>
+                </CardTitle>
+                <CardDescription>
+                  {delegate.relationshipType} · until{" "}
+                  {accessEnd(delegate.validUntil)}
+                </CardDescription>
+              </div>
             </CardHeader>
           </Card>
         </li>

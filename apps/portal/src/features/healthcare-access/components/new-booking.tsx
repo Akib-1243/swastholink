@@ -14,7 +14,7 @@ export async function NewBooking() {
 
   if (patientId === null) {
     return (
-      <p className="text-sm text-muted-foreground">
+      <p className="rounded-xl border border-border/70 bg-card/80 p-4 text-sm text-muted-foreground shadow-sm">
         You need an active patient profile before you can book a service.
       </p>
     )
@@ -22,7 +22,10 @@ export async function NewBooking() {
 
   if (offerings === null) {
     return (
-      <p role="alert" className="text-sm text-destructive">
+      <p
+        role="alert"
+        className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive"
+      >
         The services on offer could not be loaded. Please try again.
       </p>
     )

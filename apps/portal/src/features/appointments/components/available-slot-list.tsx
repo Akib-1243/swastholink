@@ -6,6 +6,7 @@ import {
 import { buttonVariants } from "@swastholink/ui/components/button"
 import {
   Card,
+  CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
@@ -89,22 +90,32 @@ export async function AvailableSlotList({
     <ul className="space-y-3">
       {data.map((slot) => (
         <li key={slot.id}>
-          <Card size="sm">
-            <CardHeader>
-              <CardTitle>
-                <h2 className="break-words">
-                  {formatAppointmentTime(slot.startsAt)}
-                </h2>
-              </CardTitle>
-              <CardDescription>
-                {slot.available === 0
-                  ? "This time is already taken."
-                  : "Free to book."}
-              </CardDescription>
-              {patientId !== null && slot.available > 0 ? (
-                <BookAppointmentButton slot={slot} />
-              ) : null}
+          <Card
+            size="sm"
+            className="border border-border/70 bg-card/90 shadow-sm"
+          >
+            <CardHeader className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-4">
+              <span className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <icons.calendar className="size-5" aria-hidden="true" />
+              </span>
+              <div className="min-w-0 space-y-2">
+                <CardTitle>
+                  <h2 className="break-words text-lg font-semibold leading-snug">
+                    {formatAppointmentTime(slot.startsAt)}
+                  </h2>
+                </CardTitle>
+                <CardDescription>
+                  {slot.available === 0
+                    ? "This time is already taken."
+                    : "Free to book."}
+                </CardDescription>
+              </div>
             </CardHeader>
+            {patientId !== null && slot.available > 0 ? (
+              <CardContent className="border-t border-border/70 pt-4">
+                <BookAppointmentButton slot={slot} />
+              </CardContent>
+            ) : null}
           </Card>
         </li>
       ))}

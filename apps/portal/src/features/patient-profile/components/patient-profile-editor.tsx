@@ -30,26 +30,45 @@ export function PatientProfileEditor({
   }
 
   return (
-    <>
+    <div className="grid items-start gap-5 xl:grid-cols-[minmax(17rem,0.75fr)_minmax(0,1.25fr)]">
       <PatientPhoto id={patient.id} />
-      <PatientProfileDetails patient={patient} />
-      {saved && <p role="status">Patient profile saved.</p>}
-      {editing ? (
-        <EditPatientProfile
+      <div className="space-y-5">
+        {saved && (
+          <p
+            role="status"
+            className="rounded-xl border border-success/30 bg-success/10 px-4 py-3 text-sm font-medium text-success"
+          >
+            Patient profile saved.
+          </p>
+        )}
+        <PatientProfileDetails
           patient={patient}
-          onCancel={() => setEditing(false)}
-          onSaved={(updated) => {
-            setPatient(updated)
-            setEditing(false)
-            setSaved(true)
-          }}
+          action={
+            !editing ? (
+              <Button
+                type="button"
+                variant="outline"
+                className="min-h-11"
+                onClick={startEditing}
+              >
+                Edit personal details
+              </Button>
+            ) : undefined
+          }
         />
-      ) : (
-        <Button type="button" variant="outline" onClick={startEditing}>
-          Edit personal details
-        </Button>
-      )}
-    </>
+        {editing && (
+          <EditPatientProfile
+            patient={patient}
+            onCancel={() => setEditing(false)}
+            onSaved={(updated) => {
+              setPatient(updated)
+              setEditing(false)
+              setSaved(true)
+            }}
+          />
+        )}
+      </div>
+    </div>
   )
 }
 
@@ -128,7 +147,7 @@ function EditPatientProfile({
 
   return (
     <form
-      className="space-y-4"
+      className="space-y-4 rounded-2xl border border-border/70 bg-card/90 p-5 shadow-sm"
       onSubmit={submit}
       aria-label="Edit personal details"
     >

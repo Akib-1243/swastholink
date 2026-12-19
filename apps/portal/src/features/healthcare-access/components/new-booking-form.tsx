@@ -2,6 +2,7 @@
 
 import { ApiError } from "@swastholink/api-client"
 import { Button } from "@swastholink/ui/components/button"
+import { Card, CardContent } from "@swastholink/ui/components/card"
 import { Label } from "@swastholink/ui/components/label"
 import {
   NativeSelect,
@@ -73,55 +74,66 @@ export function NewBookingForm({
   }
 
   return (
-    <form className="space-y-4" onSubmit={submit} aria-label="New booking">
-      <div className="space-y-2">
-        <Label htmlFor="booking-offering">Service</Label>
-        <NativeSelect
-          id="booking-offering"
-          name="serviceOfferingId"
-          value={offeringId}
-          onChange={(event) => setOfferingId(event.target.value)}
-          required
-          className="w-full"
+    <Card className="border-border/70 bg-card/90 shadow-sm">
+      <CardContent>
+        <form
+          className="space-y-5"
+          onSubmit={submit}
+          aria-label="New booking"
         >
-          {offerings.map((offering) => (
-            <NativeSelectOption key={offering.id} value={offering.id}>
-              {offering.name}
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
-      </div>
+          <div className="space-y-2">
+            <Label htmlFor="booking-offering">Service</Label>
+            <NativeSelect
+              id="booking-offering"
+              name="serviceOfferingId"
+              value={offeringId}
+              onChange={(event) => setOfferingId(event.target.value)}
+              required
+              className="min-h-11 w-full sm:min-h-9"
+            >
+              {offerings.map((offering) => (
+                <NativeSelectOption key={offering.id} value={offering.id}>
+                  {offering.name}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
+          </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="booking-note">Note for the provider</Label>
-        <Textarea
-          id="booking-note"
-          name="patientNote"
-          value={note}
-          onChange={(event) => setNote(event.target.value)}
-          maxLength={2000}
-          rows={4}
-          aria-describedby="booking-note-hint"
-        />
-        <p id="booking-note-hint" className="text-sm text-muted-foreground">
-          Optional. Say what you need, and when suits you.
-        </p>
-      </div>
+          <div className="space-y-2">
+            <Label htmlFor="booking-note">Note for the provider</Label>
+            <Textarea
+              id="booking-note"
+              name="patientNote"
+              value={note}
+              onChange={(event) => setNote(event.target.value)}
+              maxLength={2000}
+              rows={4}
+              className="min-h-24"
+              aria-describedby="booking-note-hint"
+            />
+            <p id="booking-note-hint" className="text-sm text-muted-foreground">
+              Optional. Say what you need, and when suits you.
+            </p>
+          </div>
 
-      {problem && (
-        <p role="alert" className="text-sm text-destructive">
-          {problem}
-        </p>
-      )}
-      {created && <p role="status">Your booking was sent to the provider.</p>}
+          {problem && (
+            <p role="alert" className="text-sm text-destructive">
+              {problem}
+            </p>
+          )}
+          {created && (
+            <p role="status">Your booking was sent to the provider.</p>
+          )}
 
-      <Button
-        type="submit"
-        disabled={create.isPending}
-        className="min-h-11 w-full sm:min-h-8 sm:w-auto"
-      >
-        {create.isPending ? "Sending..." : "Send booking"}
-      </Button>
-    </form>
+          <Button
+            type="submit"
+            disabled={create.isPending}
+            className="min-h-11 w-full sm:min-h-8 sm:w-auto"
+          >
+            {create.isPending ? "Sending..." : "Send booking"}
+          </Button>
+        </form>
+      </CardContent>
+    </Card>
   )
 }

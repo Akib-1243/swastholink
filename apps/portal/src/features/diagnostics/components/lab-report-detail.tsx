@@ -6,6 +6,7 @@ import {
 import { buttonVariants } from "@swastholink/ui/components/button"
 import { EmptyState } from "@swastholink/ui/components/empty-state"
 import { icons } from "@swastholink/ui/icons"
+import { cn } from "@swastholink/ui/lib/utils"
 import Link from "next/link"
 import { routes } from "@/config/routes"
 import { getLabReport } from "../api/get-lab-report"
@@ -27,7 +28,10 @@ export async function LabReportDetail({
         description="This lab report could not be found in your records."
         action={
           <Link
-            className={buttonVariants({ variant: "outline", size: "sm" })}
+            className={cn(
+              buttonVariants({ variant: "outline", size: "sm" }),
+              "min-h-11"
+            )}
             href={routes.health.labReports}
           >
             Back to lab reports
@@ -46,7 +50,10 @@ export async function LabReportDetail({
           <AlertDescription className="space-y-3">
             <p>Access may be restricted or the service may be unavailable.</p>
             <Link
-              className={buttonVariants({ variant: "outline", size: "sm" })}
+              className={cn(
+                buttonVariants({ variant: "outline", size: "sm" }),
+                "min-h-11"
+              )}
               href={routes.health.labReport(reportId)}
             >
               Try again
@@ -55,7 +62,10 @@ export async function LabReportDetail({
         </Alert>
         <div>
           <Link
-            className={buttonVariants({ variant: "outline", size: "sm" })}
+            className={cn(
+              buttonVariants({ variant: "outline", size: "sm" }),
+              "min-h-11"
+            )}
             href={routes.health.labReports}
           >
             <BackIcon aria-hidden="true" />

@@ -2,6 +2,7 @@
 
 import { ApiError } from "@swastholink/api-client"
 import { Button } from "@swastholink/ui/components/button"
+import { Card, CardContent } from "@swastholink/ui/components/card"
 import { Input } from "@swastholink/ui/components/input"
 import { Label } from "@swastholink/ui/components/label"
 import { useRouter } from "next/navigation"
@@ -71,32 +72,46 @@ export function PayInvoiceForm({
   }
 
   return (
-    <form className="space-y-3" onSubmit={submit} aria-label="Pay invoice">
-      <div className="space-y-2">
-        <Label htmlFor="billing-payment-amount">Amount to pay</Label>
-        <Input
-          id="billing-payment-amount"
-          name="amount"
-          type="number"
-          min="0.01"
-          step="0.01"
-          inputMode="decimal"
-          value={amount}
-          onChange={(event) => setAmount(event.target.value)}
-          required
-          aria-describedby="billing-payment-hint"
-        />
-        <p id="billing-payment-hint" className="text-sm text-muted-foreground">
-          Outstanding: {formatMoney(amountMinor, currency)}.
-        </p>
-      </div>
+    <Card className="border-border/70 bg-card/90 shadow-sm">
+      <CardContent>
+        <form className="space-y-4" onSubmit={submit} aria-label="Pay invoice">
+          <div className="space-y-2">
+            <Label htmlFor="billing-payment-amount">Amount to pay</Label>
+            <Input
+              id="billing-payment-amount"
+              name="amount"
+              type="number"
+              min="0.01"
+              step="0.01"
+              inputMode="decimal"
+              value={amount}
+              onChange={(event) => setAmount(event.target.value)}
+              required
+              className="min-h-11 sm:min-h-9"
+              aria-describedby="billing-payment-hint"
+            />
+            <p
+              id="billing-payment-hint"
+              className="text-sm text-muted-foreground"
+            >
+              Outstanding: {formatMoney(amountMinor, currency)}.
+            </p>
+          </div>
 
-      {problem && <p role="alert">{problem}</p>}
-      {paid && <p role="status">Your payment was made.</p>}
+          {problem && <p role="alert">{problem}</p>}
+          {paid && <p role="status">Your payment was made.</p>}
 
-      <Button type="submit" disabled={pay.isPending}>
-        {pay.isPending ? "Paying..." : `Pay ${formatMoney(amountMinor, currency)}`}
-      </Button>
-    </form>
+          <Button
+            type="submit"
+            disabled={pay.isPending}
+            className="min-h-11 sm:min-h-9"
+          >
+            {pay.isPending
+              ? "Paying..."
+              : `Pay ${formatMoney(amountMinor, currency)}`}
+          </Button>
+        </form>
+      </CardContent>
+    </Card>
   )
 }

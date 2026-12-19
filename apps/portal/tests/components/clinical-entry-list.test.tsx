@@ -169,6 +169,20 @@ it("does not say none are recorded on a page past the end", async () => {
   ).toBe("/health/conditions")
 })
 
+it("returns to the selected clinical list when its page is empty", async () => {
+  api.carePlans.mockImplementation(
+    answer([], { page: 2, perPage: 20, total: 20 })
+  )
+
+  render(await ClinicalEntryList({ kind: "care_plan", page: 2 }))
+
+  expect(
+    screen
+      .getByRole("link", { name: "Return to first page" })
+      .getAttribute("href")
+  ).toBe("/health/care-plans")
+})
+
 it("offers a retry when the condition list cannot load", async () => {
   api.participations.mockResolvedValue([])
   render(await ClinicalEntryList({ kind: "condition", page: 1 }))

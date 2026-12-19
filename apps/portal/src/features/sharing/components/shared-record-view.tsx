@@ -37,6 +37,8 @@ const kindLabels = {
   care_plan: "Care plan",
 } as const
 
+const FileTextIcon = icons["file-text"]
+
 function entryTitle(entry: HealthRecord): string {
   const content = entry.content
   if (content === null) {
@@ -90,18 +92,25 @@ export async function SharedRecordView({
 
   return (
     <div className="space-y-6">
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            <h2 className="break-words">{patient.displayName}</h2>
-          </CardTitle>
-          <CardDescription>
-            Shared for {purposeLabels[purpose]} · expires{" "}
-            {new Date(expiresAt).toLocaleDateString("en-GB", {
-              dateStyle: "medium",
-              timeZone: "Asia/Dhaka",
-            })}
-          </CardDescription>
+      <Card className="border-border/70 bg-card/90 shadow-sm">
+        <CardHeader className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-4">
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <icons.shield className="size-5" aria-hidden="true" />
+          </span>
+          <div className="min-w-0 space-y-2">
+            <CardTitle>
+              <h2 className="break-words text-xl font-semibold">
+                {patient.displayName}
+              </h2>
+            </CardTitle>
+            <CardDescription>
+              Shared for {purposeLabels[purpose]} · expires{" "}
+              {new Date(expiresAt).toLocaleDateString("en-GB", {
+                dateStyle: "medium",
+                timeZone: "Asia/Dhaka",
+              })}
+            </CardDescription>
+          </div>
         </CardHeader>
       </Card>
 
@@ -115,25 +124,35 @@ export async function SharedRecordView({
         <ul className="space-y-3">
           {records.map((record) => (
             <li key={record.record.id}>
-              <Card size="sm">
-                <CardHeader>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <CardTitle>
-                      <h3 className="break-words">{entryTitle(record)}</h3>
-                    </CardTitle>
-                    <Badge variant="outline">
-                      {kindLabels[record.record.recordKind]}
-                    </Badge>
+              <Card
+                size="sm"
+                className="border-border/70 bg-card/90 shadow-sm"
+              >
+                <CardHeader className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-4">
+                  <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                    <FileTextIcon className="size-5" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0 space-y-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <CardTitle>
+                        <h3 className="break-words text-lg font-semibold leading-snug">
+                          {entryTitle(record)}
+                        </h3>
+                      </CardTitle>
+                      <Badge variant="outline">
+                        {kindLabels[record.record.recordKind]}
+                      </Badge>
+                    </div>
+                    <CardDescription>
+                      {new Date(record.record.eventAt).toLocaleDateString(
+                        "en-GB",
+                        {
+                          dateStyle: "medium",
+                          timeZone: "Asia/Dhaka",
+                        }
+                      )}
+                    </CardDescription>
                   </div>
-                  <CardDescription>
-                    {new Date(record.record.eventAt).toLocaleDateString(
-                      "en-GB",
-                      {
-                        dateStyle: "medium",
-                        timeZone: "Asia/Dhaka",
-                      }
-                    )}
-                  </CardDescription>
                 </CardHeader>
               </Card>
             </li>

@@ -27,16 +27,36 @@ function DocumentOriginal({ id }: { id: string }) {
     }
   }, [query.data])
 
-  if (query.isPending) return <p role="status">Loading original image…</p>
-  if (query.isError)
-    return <p role="alert">The original preview could not be loaded.</p>
+  if (query.isPending) {
+    return (
+      <p
+        role="status"
+        className="rounded-lg border border-border/70 bg-card/80 p-4 text-sm text-muted-foreground"
+      >
+        Loading original image…
+      </p>
+    )
+  }
+  if (query.isError) {
+    return (
+      <p
+        role="alert"
+        className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive"
+      >
+        The original preview could not be loaded.
+      </p>
+    )
+  }
 
   return (
-    <img
-      ref={image}
-      alt="Original uploaded image"
-      className="max-h-96 max-w-full rounded-md border object-contain"
-    />
+    <div className="space-y-2 rounded-xl border border-border/70 bg-muted/30 p-4">
+      <p className="text-sm font-medium">Original image</p>
+      <img
+        ref={image}
+        alt="Original uploaded image"
+        className="max-h-96 max-w-full rounded-lg border border-border/70 bg-background object-contain"
+      />
+    </div>
   )
 }
 
@@ -55,7 +75,7 @@ function DocumentReview({
   const corrected = text.trim()
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3 rounded-xl border border-border/70 bg-muted/30 p-4">
       <Label htmlFor="document-suggestion">OCR suggestion</Label>
       <Textarea
         id="document-suggestion"
@@ -71,6 +91,7 @@ function DocumentReview({
       <div className="flex flex-wrap gap-2">
         <Button
           disabled={pending || !corrected}
+          className="min-h-11"
           onClick={() =>
             save(
               "approved",
@@ -83,6 +104,7 @@ function DocumentReview({
         <Button
           variant="outline"
           disabled={pending}
+          className="min-h-11"
           onClick={() => save("rejected")}
         >
           Reject suggestion
@@ -99,34 +121,51 @@ export function DocumentExtractionPanel({ id }: { id: string }) {
   return (
     <section
       aria-labelledby="document-extraction-heading"
-      className="space-y-3 border-t pt-4"
+      className="space-y-4 rounded-xl border border-border/70 bg-card/90 p-5 shadow-sm"
     >
-      <h3 id="document-extraction-heading" className="font-semibold">
+      <h3
+        id="document-extraction-heading"
+        className="text-base font-semibold leading-snug"
+      >
         Synthetic text extraction
       </h3>
       {latest.isPending && (
-        <p role="status">Checking text extraction availability…</p>
+        <p
+          role="status"
+          className="rounded-lg border border-border/70 bg-muted/30 p-4 text-sm text-muted-foreground"
+        >
+          Checking text extraction availability…
+        </p>
       )}
       {latest.isError && (
-        <p>Text extraction is currently unavailable for this document.</p>
+        <p className="text-sm text-muted-foreground">
+          Text extraction is currently unavailable for this document.
+        </p>
       )}
       {latest.isSuccess && !output && (
         <Button
           variant="outline"
           disabled={start.isPending}
+          className="min-h-11"
           onClick={() => start.mutate()}
         >
           {start.isPending ? "Reading original image…" : "Suggest text"}
         </Button>
       )}
       {start.isError && (
-        <p role="alert">
+        <p
+          role="alert"
+          className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive"
+        >
           The text suggestion could not be generated. You can still download the
           original document.
         </p>
       )}
       {review.isError && (
-        <p role="alert">
+        <p
+          role="alert"
+          className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive"
+        >
           The review could not be saved. Refresh the document and try again.
         </p>
       )}
@@ -156,7 +195,12 @@ export function DocumentExtractionPanel({ id }: { id: string }) {
         </div>
       )}
       {output?.review_status === "rejected" && (
-        <p role="status">Text suggestion rejected.</p>
+        <p
+          role="status"
+          className="rounded-lg border border-border/70 bg-muted/30 p-4 text-sm"
+        >
+          Text suggestion rejected.
+        </p>
       )}
     </section>
   )
