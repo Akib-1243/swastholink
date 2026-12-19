@@ -1,7 +1,9 @@
 import type { HrefNavigationItem } from "@swastholink/ui/lib/navigation"
 import { routes } from "./routes"
 
-export type NavigationItem = HrefNavigationItem
+export type NavigationItem = HrefNavigationItem & {
+  readonly keywords?: readonly string[]
+}
 
 /**
  * The signed-in patient as rendered by the portal chrome.
@@ -156,6 +158,39 @@ export const navigation = {
       icon: "user",
     },
   ],
-} as const satisfies Record<string, readonly NavigationItem[]>
+  sidebarGroups: [
+    { label: "Overview", items: ["Dashboard"] },
+    {
+      label: "Care",
+      items: ["Appointments", "Bookings", "Consultations"],
+    },
+    {
+      label: "Health",
+      items: [
+        "Health",
+        "Health Tracking",
+        "My Records",
+        "Documents",
+        "Health Insights",
+      ],
+    },
+    {
+      label: "Care network",
+      items: ["Providers", "Family", "Messages"],
+    },
+    {
+      label: "Account",
+      items: ["Billing", "Settings"],
+    },
+    { label: "Help & safety", items: ["Emergency", "Support"] },
+  ],
+} as const satisfies {
+  main: readonly NavigationItem[]
+  account: readonly NavigationItem[]
+  sidebarGroups: readonly {
+    label: string
+    items: readonly string[]
+  }[]
+}
 
 export type Navigation = typeof navigation

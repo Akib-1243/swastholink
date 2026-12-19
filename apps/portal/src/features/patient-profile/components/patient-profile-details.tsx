@@ -1,11 +1,13 @@
 import type { Patient } from "@swastholink/contracts"
 import {
   Card,
+  CardAction,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
 } from "@swastholink/ui/components/card"
+import type { ReactNode } from "react"
 import { formatBirthDate } from "../utils/format-birth-date"
 
 const genders = {
@@ -20,8 +22,10 @@ const genders = {
 
 export function PatientProfileDetails({
   patient,
+  action,
 }: {
   readonly patient: Patient
+  readonly action?: ReactNode
 }) {
   const { displayName, birthDate, administrativeGender } = patient
   const details = [
@@ -39,20 +43,26 @@ export function PatientProfileDetails({
   ]
 
   return (
-    <Card>
+    <Card className="border-border/70 bg-card/90 shadow-sm">
       <CardHeader>
         <CardTitle>Personal details</CardTitle>
         <CardDescription>
           This is your patient name. It can differ from the name on your
           SwasthoLink account.
         </CardDescription>
+        {action && <CardAction>{action}</CardAction>}
       </CardHeader>
       <CardContent>
-        <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
-          {details.map(({ label, value }) => (
-            <div key={label} className="min-w-0 space-y-1">
+        <dl className="grid gap-3 sm:grid-cols-2">
+          {details.map(({ label, value }, index) => (
+            <div
+              key={label}
+              className={`min-w-0 space-y-1 rounded-xl border border-border/70 bg-background/80 p-4 ${
+                index === 0 ? "sm:col-span-2" : ""
+              }`}
+            >
               <dt className="text-sm text-muted-foreground">{label}</dt>
-              <dd className="font-medium break-words">{value}</dd>
+              <dd className="break-words text-base font-semibold">{value}</dd>
             </div>
           ))}
         </dl>

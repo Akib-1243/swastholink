@@ -28,6 +28,7 @@ function prescription(overrides: Record<string, unknown> = {}) {
     medication: "Amoxicillin 500mg",
     instructions: "One capsule twice a day for seven days.",
     cancelled: false,
+    encounterId: null,
     record: {
       id: "record-1",
       patientId: "patient",
@@ -67,8 +68,25 @@ it("lists the signed-in patient's own prescriptions", async () => {
   expect(
     screen.getByText("One capsule twice a day for seven days.")
   ).toBeTruthy()
+  expect(screen.getByText("Prescribed")).toBeTruthy()
+  expect(screen.getByText("10 Mar 2026")).toBeTruthy()
   expect(screen.getByText("Dr Asha Roy")).toBeTruthy()
   expect(screen.getByText("Active")).toBeTruthy()
+})
+
+it("links a linked prescription to its exact visit", async () => {
+  api.participations.mockResolvedValue([
+    { id: "patient", kind: "patient", status: "active" },
+  ])
+  api.list.mockResolvedValue(
+    page([prescription({ encounterId: "encounter-synthetic" })])
+  )
+
+  render(await PrescriptionList({ page: 1 }))
+
+  expect(
+    screen.getByRole("link", { name: "View visit" }).getAttribute("href")
+  ).toBe("/health/visits/encounter-synthetic")
 })
 
 it("does not read any prescription without an active patient profile", async () => {

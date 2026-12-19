@@ -1,4 +1,10 @@
 import { buttonVariants } from "@swastholink/ui/components/button"
+import {
+  Card,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@swastholink/ui/components/card"
 import { Container } from "@swastholink/ui/components/container"
 import { PageHeader } from "@swastholink/ui/components/page-header"
 import { icons } from "@swastholink/ui/icons"
@@ -35,26 +41,32 @@ export default async function FamilyPage() {
         title="Family"
         description="Keep the people we may contact, and the people who may act for you, up to date."
       />
-      <ul className="space-y-3">
+      <ul className="grid gap-4 sm:grid-cols-2">
         {sections.map((section) => {
           const Icon = icons[section.icon]
           return (
             <li key={section.href}>
-              <Link
-                className={cn(
-                  buttonVariants({ variant: "outline" }),
-                  "min-h-11 w-full justify-start gap-3 sm:min-h-8"
-                )}
-                href={section.href}
-              >
-                <Icon aria-hidden="true" />
-                <span className="flex flex-col items-start">
-                  <span>{section.title}</span>
-                  <span className="text-sm font-normal text-muted-foreground">
-                    {section.description}
+              <Card className="h-full border-border/70 bg-card/90 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md motion-reduce:transform-none motion-reduce:transition-none">
+                <CardHeader className="flex-row items-start gap-4">
+                  <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                    <Icon className="size-5" aria-hidden="true" />
                   </span>
-                </span>
-              </Link>
+                  <div className="min-w-0 space-y-2">
+                    <CardTitle>
+                      <Link
+                        className={cn(
+                          "min-h-11 justify-start px-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                          buttonVariants({ variant: "link", size: "sm" })
+                        )}
+                        href={section.href}
+                      >
+                        {section.title}
+                      </Link>
+                    </CardTitle>
+                    <CardDescription>{section.description}</CardDescription>
+                  </div>
+                </CardHeader>
+              </Card>
             </li>
           )
         })}

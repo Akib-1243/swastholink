@@ -2,6 +2,7 @@ import {
   SidebarInset,
   SidebarProvider,
 } from "@swastholink/ui/components/sidebar"
+import { Container } from "@swastholink/ui/components/container"
 import type { CSSProperties, ReactNode } from "react"
 import { BottomBar } from "@/components/layout/bottom-bar"
 import { AppBreadcrumb } from "@/components/navigation/app-breadcrumb"
@@ -16,12 +17,16 @@ export function PatientShell({ children }: { children: ReactNode }) {
       style={{ "--sidebar-top": "4rem" } as CSSProperties}
     >
       <PatientHeader />
-      <div className="flex min-w-0 flex-1">
+      <div className="portal-workspace flex min-w-0 flex-1">
         <PatientSidebar />
-        <SidebarInset>
-          <div className="mx-auto w-full max-w-240 min-w-0 flex-1 px-4 py-6 pb-24 md:px-6 md:pb-6 lg:px-8">
+        <SidebarInset className="bg-transparent">
+          <Container
+            size="full"
+            padding="default"
+            className="max-w-screen-2xl flex-1 py-6 pb-24 md:py-8 md:pb-8"
+          >
             <AppBreadcrumb>{children}</AppBreadcrumb>
-          </div>
+          </Container>
         </SidebarInset>
       </div>
       <BottomBar />

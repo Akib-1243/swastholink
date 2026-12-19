@@ -7,13 +7,13 @@ import { Badge } from "@swastholink/ui/components/badge"
 import { buttonVariants } from "@swastholink/ui/components/button"
 import {
   Card,
-  CardAction,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
 } from "@swastholink/ui/components/card"
 import { icons } from "@swastholink/ui/icons"
+import { cn } from "@swastholink/ui/lib/utils"
 import Link from "next/link"
 import { routes } from "@/config/routes"
 import type { LabReportDetailData } from "../schemas/lab-report-detail"
@@ -35,7 +35,10 @@ export function LabReportDetails({
     <div className="space-y-4">
       <div>
         <Link
-          className={buttonVariants({ variant: "outline", size: "sm" })}
+          className={cn(
+            buttonVariants({ variant: "outline", size: "sm" }),
+            "min-h-11"
+          )}
           href={routes.health.labReports}
         >
           <BackIcon aria-hidden="true" />
@@ -70,29 +73,36 @@ export function LabReportDetails({
           </AlertDescription>
         </Alert>
       ) : null}
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            <h2 className="break-words">{report.title}</h2>
-          </CardTitle>
-          <CardDescription>Lab report</CardDescription>
-          <CardAction>
-            <Badge variant={badge.variant}>{badge.label}</Badge>
-          </CardAction>
+      <Card className="border border-border/70 bg-card/90 shadow-sm">
+        <CardHeader className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-4">
+          <span className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <icons.flask className="size-5" aria-hidden="true" />
+          </span>
+          <div className="min-w-0 space-y-3">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <CardTitle>
+                <h2 className="break-words text-lg font-semibold leading-snug">
+                  {report.title}
+                </h2>
+              </CardTitle>
+              <Badge variant={badge.variant}>{badge.label}</Badge>
+            </div>
+            <CardDescription>Lab report</CardDescription>
+          </div>
         </CardHeader>
         <CardContent>
-          <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
-            <div className="min-w-0 space-y-1">
+          <dl className="grid gap-3 sm:grid-cols-2">
+            <div className="min-w-0 space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4">
               <dt className="text-sm text-muted-foreground">Status</dt>
               <dd className="font-medium">{badge.label}</dd>
             </div>
-            <div className="min-w-0 space-y-1">
+            <div className="min-w-0 space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4">
               <dt className="text-sm text-muted-foreground">Report date</dt>
               <dd className="font-medium">
                 {formatReportDate(report.issuedAt)}
               </dd>
             </div>
-            <div className="min-w-0 space-y-1 sm:col-span-2">
+            <div className="min-w-0 space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4 sm:col-span-2">
               <dt className="text-sm text-muted-foreground">Conclusion</dt>
               <dd className="font-medium break-words">
                 {conclusion ?? "Not available"}

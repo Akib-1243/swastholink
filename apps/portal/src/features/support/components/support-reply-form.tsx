@@ -46,7 +46,11 @@ export function SupportReplyForm({ ticketId }: { readonly ticketId: string }) {
   }
 
   return (
-    <form className="space-y-3" onSubmit={submit} aria-label="Reply to support">
+    <form
+      className="space-y-4 rounded-2xl border border-border/70 bg-card/90 p-4 shadow-sm sm:p-5"
+      onSubmit={submit}
+      aria-label="Reply to support"
+    >
       <div className="space-y-2">
         <Label htmlFor="support-reply-body">Your message</Label>
         <Textarea
@@ -57,6 +61,7 @@ export function SupportReplyForm({ ticketId }: { readonly ticketId: string }) {
           required
           maxLength={5000}
           rows={4}
+          className="min-h-24"
           aria-describedby="support-reply-hint"
         />
         <p id="support-reply-hint" className="text-sm text-muted-foreground">
@@ -67,7 +72,11 @@ export function SupportReplyForm({ ticketId }: { readonly ticketId: string }) {
       {problem && <p role="alert">{problem}</p>}
       {sent && <p role="status">Your message was sent.</p>}
 
-      <Button type="submit" disabled={reply.isPending}>
+      <Button
+        type="submit"
+        disabled={reply.isPending}
+        className="min-h-11 sm:min-h-9"
+      >
         {reply.isPending ? "Sending..." : "Send message"}
       </Button>
     </form>

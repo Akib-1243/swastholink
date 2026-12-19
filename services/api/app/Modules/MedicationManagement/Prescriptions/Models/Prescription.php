@@ -16,6 +16,7 @@ use Illuminate\Support\Carbon;
  *
  * @property string $medication
  * @property string $instructions
+ * @property string|null $encounter_id
  * @property bool $cancelled
  * @property Carbon|null $valid_until
  * @property-read Collection<int, PrescriptionItem> $items

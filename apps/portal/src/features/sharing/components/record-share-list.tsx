@@ -101,24 +101,34 @@ export async function RecordShareList({ page }: { readonly page: number }) {
 
           return (
             <li key={share.id}>
-              <Card size="sm">
-                <CardHeader>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <CardTitle>
-                      <h2 className="break-words">{recipientName}</h2>
-                    </CardTitle>
-                    <Badge variant={shareStatusBadge[share.status]}>
-                      {shareStatusLabels[share.status]}
-                    </Badge>
+              <Card
+                size="sm"
+                className="border-border/70 bg-card/90 shadow-sm"
+              >
+                <CardHeader className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-4">
+                  <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                    <icons.link className="size-5" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0 space-y-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <CardTitle>
+                        <h2 className="break-words text-lg font-semibold leading-snug">
+                          {recipientName}
+                        </h2>
+                      </CardTitle>
+                      <Badge variant={shareStatusBadge[share.status]}>
+                        {shareStatusLabels[share.status]}
+                      </Badge>
+                    </div>
+                    <CardDescription>
+                      {share.recordIds.length}{" "}
+                      {share.recordIds.length === 1 ? "record" : "records"} ·
+                      expires {formatShareDate(share.expiresAt)}
+                    </CardDescription>
+                    {live ? (
+                      <RevokeShareButton shareId={share.id} />
+                    ) : null}
                   </div>
-                  <CardDescription>
-                    {share.recordIds.length}{" "}
-                    {share.recordIds.length === 1 ? "record" : "records"} ·
-                    expires {formatShareDate(share.expiresAt)}
-                  </CardDescription>
-                  {live ? (
-                    <RevokeShareButton shareId={share.id} />
-                  ) : null}
                 </CardHeader>
               </Card>
             </li>

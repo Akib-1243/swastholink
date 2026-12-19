@@ -46,7 +46,11 @@ export function MessageReplyForm({ threadId }: { readonly threadId: string }) {
   }
 
   return (
-    <form className="space-y-3" onSubmit={submit} aria-label="Reply">
+    <form
+      className="space-y-4 rounded-2xl border border-border/70 bg-card/90 p-4 shadow-sm sm:p-5"
+      onSubmit={submit}
+      aria-label="Reply"
+    >
       <div className="space-y-2">
         <Label htmlFor="message-reply-body">Your message</Label>
         <Textarea
@@ -57,6 +61,7 @@ export function MessageReplyForm({ threadId }: { readonly threadId: string }) {
           required
           maxLength={5000}
           rows={4}
+          className="min-h-24"
           aria-describedby="message-reply-hint"
         />
         <p id="message-reply-hint" className="text-sm text-muted-foreground">
@@ -67,7 +72,11 @@ export function MessageReplyForm({ threadId }: { readonly threadId: string }) {
       {problem && <p role="alert">{problem}</p>}
       {sent && <p role="status">Your message was sent.</p>}
 
-      <Button type="submit" disabled={reply.isPending}>
+      <Button
+        type="submit"
+        disabled={reply.isPending}
+        className="min-h-11 sm:min-h-9"
+      >
         {reply.isPending ? "Sending..." : "Send message"}
       </Button>
     </form>

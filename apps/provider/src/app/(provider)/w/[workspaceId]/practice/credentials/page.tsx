@@ -1,4 +1,3 @@
-import { Button } from "@swastholink/ui/components/button"
 import { PageHeader } from "@swastholink/ui/components/page-header"
 import type { Metadata } from "next"
 import { GuidanceCard } from "@/components/shared/guidance-card"
@@ -12,7 +11,6 @@ export default function CredentialsPage() {
       <PageHeader
         title="Credentials"
         description="Licenses, certifications and accreditations."
-        actions={<Button disabled>Upload document</Button>}
       />
       <CredentialList />
       <GuidanceCard

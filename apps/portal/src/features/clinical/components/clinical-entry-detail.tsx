@@ -7,6 +7,7 @@ import { Badge } from "@swastholink/ui/components/badge"
 import { buttonVariants } from "@swastholink/ui/components/button"
 import {
   Card,
+  CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
@@ -31,6 +32,13 @@ const clinicalStatusLabels = {
   resolved: "Resolved",
 } as const
 
+const routesByKind: Record<ClinicalEntryKind, string> = {
+  condition: routes.health.conditions,
+  procedure: routes.health.procedures,
+  immunization: routes.health.immunizations,
+  care_plan: routes.health.carePlans,
+}
+
 function formatTimestamp(value: string): string {
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) {
@@ -52,7 +60,7 @@ export async function ClinicalEntryDetail({
   readonly id: string
 }) {
   const entry = await getClinicalEntry(kind, id).catch(() => null)
-  const backPath = routes.health.conditions
+  const backPath = routesByKind[kind]
 
   if (entry === null) {
     return (
@@ -62,7 +70,10 @@ export async function ClinicalEntryDetail({
         <AlertDescription className="space-y-3">
           <p>Access may be restricted or the service may be unavailable.</p>
           <Link
-            className={buttonVariants({ variant: "outline", size: "sm" })}
+            className={cn(
+              buttonVariants({ variant: "outline", size: "sm" }),
+              "min-h-11"
+            )}
             href={backPath}
           >
             Back to the list
@@ -83,85 +94,118 @@ export async function ClinicalEntryDetail({
 
   return (
     <div className="space-y-4">
-      <Card size="sm">
-        <CardHeader>
-          <CardTitle>
-            <h1 className={cn("break-words", isError && "line-through")}>
-              {fields.title}
-            </h1>
-          </CardTitle>
-          <CardDescription>
-            {formatTimestamp(entry.record.eventAt)} · Source: {source}
-          </CardDescription>
-          <div className="flex flex-wrap gap-2">
-            {fields.clinicalStatus && !isError ? (
-              <Badge
-                variant={
-                  fields.clinicalStatus === "active" ? "info" : "outline"
-                }
-              >
-                {clinicalStatusLabels[fields.clinicalStatus]}
-              </Badge>
-            ) : null}
-            {entry.record.status === "final" ? null : (
-              <Badge variant={recordStatus.variant}>{recordStatus.label}</Badge>
-            )}
-          </div>
-          {isError ? (
-            <p className="text-xs text-destructive">
-              Kept for history only. Do not rely on this entry.
-            </p>
-          ) : null}
-        </CardHeader>
-      </Card>
-
-      <dl className="grid gap-3 text-sm sm:grid-cols-2">
-        {fields.onsetDate ? (
-          <div>
-            <dt className="text-muted-foreground">Started</dt>
-            <dd>{fields.onsetDate}</dd>
-          </div>
-        ) : null}
-        {fields.startsOn ? (
-          <div>
-            <dt className="text-muted-foreground">Period</dt>
-            <dd>
-              {fields.endsOn
-                ? `${fields.startsOn} to ${fields.endsOn}`
-                : `From ${fields.startsOn}`}
-            </dd>
-          </div>
-        ) : null}
-        {fields.goalText ? (
-          <div>
-            <dt className="text-muted-foreground">Goal</dt>
-            <dd>{fields.goalText}</dd>
-          </div>
-        ) : null}
-        {fields.note ? (
-          <div>
-            <dt className="text-muted-foreground">Note</dt>
-            <dd>{fields.note}</dd>
-          </div>
-        ) : null}
-        {fields.manufacturer ? (
-          <div>
-            <dt className="text-muted-foreground">Manufacturer</dt>
-            <dd>{fields.manufacturer}</dd>
-          </div>
-        ) : null}
-        <div>
-          <dt className="text-muted-foreground">Care team</dt>
-          <dd>{entry.record.workspace.name}</dd>
-        </div>
-      </dl>
-
       <Link
-        className={buttonVariants({ variant: "outline", size: "sm" })}
+        className={cn(
+          buttonVariants({ variant: "outline", size: "sm" }),
+          "min-h-11"
+        )}
         href={backPath}
       >
         Back to the list
       </Link>
+
+      <Card
+        size="sm"
+        className="border border-border/70 bg-card/90 shadow-sm"
+      >
+        <CardHeader className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-4">
+          <span className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <icons.clipboard className="size-5" aria-hidden="true" />
+          </span>
+          <div className="min-w-0 space-y-3">
+            <CardTitle>
+              <h2
+                className={cn(
+                  "break-words text-lg font-semibold leading-snug",
+                  isError && "line-through"
+                )}
+              >
+                {fields.title}
+              </h2>
+            </CardTitle>
+            <CardDescription className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span>{formatTimestamp(entry.record.eventAt)}</span>
+              <span>Source: {source}</span>
+            </CardDescription>
+            <div className="flex flex-wrap gap-2">
+              {fields.clinicalStatus && !isError ? (
+                <Badge
+                  variant={
+                    fields.clinicalStatus === "active" ? "info" : "outline"
+                  }
+                >
+                  {clinicalStatusLabels[fields.clinicalStatus]}
+                </Badge>
+              ) : null}
+              {entry.record.status === "final" ? null : (
+                <Badge variant={recordStatus.variant}>{recordStatus.label}</Badge>
+              )}
+            </div>
+            {isError ? (
+              <p className="text-sm text-destructive">
+                Kept for history only. Do not rely on this entry.
+              </p>
+            ) : null}
+          </div>
+        </CardHeader>
+      </Card>
+
+      <Card className="border border-border/70 bg-card/90 shadow-sm">
+        <CardHeader>
+          <CardTitle>
+            <h2>Plan details</h2>
+          </CardTitle>
+          <CardDescription>Details recorded for this care plan.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <dl className="grid gap-3 sm:grid-cols-2">
+            {fields.onsetDate ? (
+              <div className="min-w-0 space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4">
+                <dt className="text-sm text-muted-foreground">Started</dt>
+                <dd className="break-words font-medium">{fields.onsetDate}</dd>
+              </div>
+            ) : null}
+            {fields.startsOn ? (
+              <div className="min-w-0 space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4">
+                <dt className="text-sm text-muted-foreground">Period</dt>
+                <dd className="break-words font-medium">
+                  {fields.endsOn
+                    ? `${fields.startsOn} to ${fields.endsOn}`
+                    : `From ${fields.startsOn}`}
+                </dd>
+              </div>
+            ) : null}
+            {fields.goalText ? (
+              <div className="min-w-0 space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4 sm:col-span-2">
+                <dt className="text-sm text-muted-foreground">Goal</dt>
+                <dd className="break-words font-medium">{fields.goalText}</dd>
+              </div>
+            ) : null}
+            {fields.note ? (
+              <div className="min-w-0 space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4 sm:col-span-2">
+                <dt className="text-sm text-muted-foreground">Note</dt>
+                <dd className="break-words font-medium">{fields.note}</dd>
+              </div>
+            ) : null}
+            {fields.manufacturer ? (
+              <div className="min-w-0 space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4">
+                <dt className="text-sm text-muted-foreground">
+                  Manufacturer
+                </dt>
+                <dd className="break-words font-medium">
+                  {fields.manufacturer}
+                </dd>
+              </div>
+            ) : null}
+            <div className="min-w-0 space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4">
+              <dt className="text-sm text-muted-foreground">Care team</dt>
+              <dd className="break-words font-medium">
+                {entry.record.workspace.name}
+              </dd>
+            </div>
+          </dl>
+        </CardContent>
+      </Card>
     </div>
   )
 }

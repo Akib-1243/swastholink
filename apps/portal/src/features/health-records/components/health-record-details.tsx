@@ -166,7 +166,7 @@ export async function HealthRecordDetails({
         </Alert>
       ) : null}
 
-      <Card>
+      <Card className="border border-border/70 bg-card/90 shadow-sm">
         <CardHeader className="flex flex-wrap items-center justify-between gap-2">
           <div className="min-w-0 space-y-1">
             <CardTitle>
@@ -179,9 +179,12 @@ export async function HealthRecordDetails({
           <Badge variant={statusInfo.badgeVariant}>{statusInfo.label}</Badge>
         </CardHeader>
         <CardContent>
-          <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+          <dl className="grid gap-3 sm:grid-cols-2">
             {[...details, ...sourceDetails].map(({ label, value }) => (
-              <div key={label} className="min-w-0 space-y-1">
+              <div
+                key={label}
+                className="min-w-0 space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4"
+              >
                 <dt className="text-sm text-muted-foreground">{label}</dt>
                 <dd className="font-medium break-words">{value}</dd>
               </div>
@@ -190,7 +193,7 @@ export async function HealthRecordDetails({
         </CardContent>
       </Card>
 
-      <Card>
+      <Card className="border border-border/70 bg-card/90 shadow-sm">
         <CardHeader>
           <CardTitle>
             <h2>Corrections</h2>
@@ -202,7 +205,7 @@ export async function HealthRecordDetails({
         </CardHeader>
         <CardContent>
           {record.amendments.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
+            <p className="rounded-xl border border-dashed border-border bg-muted/30 p-5 text-sm text-muted-foreground">
               No corrections have been recorded for this entry.
             </p>
           ) : (
@@ -217,7 +220,7 @@ export async function HealthRecordDetails({
                 return (
                   <li
                     key={`${amendment.amendedAt}-${index}`}
-                    className="space-y-3 rounded-lg border border-border p-4"
+                    className="space-y-4 rounded-xl border border-border/70 bg-muted/30 p-4 sm:p-5"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <p className="font-medium break-words">
@@ -228,20 +231,20 @@ export async function HealthRecordDetails({
                       </Badge>
                     </div>
 
-                    <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
-                      <div className="min-w-0 space-y-0.5">
+                    <dl className="grid gap-3 text-sm sm:grid-cols-2">
+                      <div className="min-w-0 space-y-1 rounded-lg border border-border/70 bg-card/80 p-3">
                         <dt className="text-muted-foreground">Corrected on</dt>
                         <dd className="break-words">
                           {formatRecordTimestamp(amendment.amendedAt)}
                         </dd>
                       </div>
-                      <div className="min-w-0 space-y-0.5">
+                      <div className="min-w-0 space-y-1 rounded-lg border border-border/70 bg-card/80 p-3">
                         <dt className="text-muted-foreground">Corrected by</dt>
                         <dd className="break-words">
                           {amendment.amendedBy ?? "Not available"}
                         </dd>
                       </div>
-                      <div className="min-w-0 space-y-0.5">
+                      <div className="min-w-0 space-y-1 rounded-lg border border-border/70 bg-card/80 p-3">
                         <dt className="text-muted-foreground">
                           Previous event date
                         </dt>
@@ -252,13 +255,16 @@ export async function HealthRecordDetails({
                     </dl>
 
                     {previousFields.length > 0 ? (
-                      <div className="space-y-2 border-t border-border pt-3">
+                      <div className="space-y-3 border-t border-border pt-4">
                         <p className="text-xs font-medium text-muted-foreground">
                           Previous recorded details
                         </p>
-                        <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
+                        <dl className="grid gap-3 text-sm sm:grid-cols-2">
                           {previousFields.map(({ label, value }) => (
-                            <div key={label} className="min-w-0 space-y-0.5">
+                            <div
+                              key={label}
+                              className="min-w-0 space-y-1 rounded-lg border border-border/70 bg-card/80 p-3"
+                            >
                               <dt className="text-muted-foreground">{label}</dt>
                               <dd className="break-words">{value}</dd>
                             </div>

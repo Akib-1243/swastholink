@@ -8,5 +8,6 @@ export {
   consentStatusBadge,
   consentStatusLabels,
   formatConsentDate,
+  formatConsentExpiry,
   isConsentLive,
 } from "./utils/consent-display"

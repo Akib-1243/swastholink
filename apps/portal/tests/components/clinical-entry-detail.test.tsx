@@ -61,6 +61,11 @@ it("shows one care plan with its goal, period and care team", async () => {
   expect(screen.getByText("2026-01-01 to 2026-06-30")).toBeTruthy()
   expect(screen.getByText("City Clinic")).toBeTruthy()
   expect(screen.getByText(/3 Jan 2026, 02:30 \(Dhaka\)/)).toBeTruthy()
+  expect(
+    screen
+      .getByRole("link", { name: "Back to the list" })
+      .getAttribute("href")
+  ).toBe("/health/care-plans")
 })
 
 it("offers a retry when the care plan cannot load", async () => {
@@ -68,5 +73,10 @@ it("offers a retry when the care plan cannot load", async () => {
   render(await ClinicalEntryDetail({ kind: "care_plan", id: carePlan.id }))
   expect(screen.getByRole("alert")).toBeTruthy()
   expect(screen.getByText("This entry could not be loaded")).toBeTruthy()
+  expect(
+    screen
+      .getByRole("link", { name: "Back to the list" })
+      .getAttribute("href")
+  ).toBe("/health/care-plans")
   expect(api.carePlans).not.toHaveBeenCalled()
 })

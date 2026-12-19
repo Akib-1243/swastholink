@@ -3,6 +3,7 @@ import {
   fireEvent,
   render,
   screen,
+  within,
   waitFor,
 } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
@@ -13,14 +14,18 @@ import { OrganizationPage } from "@/features/workspace"
 import Dashboard from "@/app/(provider)/w/[workspaceId]/dashboard/page"
 import WorkspaceOverview from "@/app/(provider)/w/[workspaceId]/page"
 
-const { fetcher, redirect, workspaceId } = vi.hoisted(() => ({
+const { fetcher, redirect, push, workspaceId, route } = vi.hoisted(() => ({
   fetcher: vi.fn<typeof fetch>(),
   redirect: vi.fn(),
+  push: vi.fn(),
   workspaceId: "11111111-1111-4111-8111-111111111111",
+  route: { encounterId: undefined as string | undefined },
 }))
 vi.mock("next/navigation", () => ({
   redirect,
-  useParams: () => ({ workspaceId }),
+  push,
+  useParams: () => ({ workspaceId, ...route }),
+  useRouter: () => ({ push }),
 }))
 vi.mock("@/lib/api/client", async () => {
   const { createBrowserClient } =
@@ -33,6 +38,8 @@ afterEach(() => {
   cleanup()
   fetcher.mockReset()
   redirect.mockReset()
+  push.mockReset()
+  route.encounterId = undefined
 })
 const page = (data: unknown[] = []) =>
   Response.json({ data, meta: { page: 1, total: data.length, perPage: 10 } })
@@ -150,6 +157,40 @@ describe("provider API integration", () => {
     expect(screen.queryByText("Cancel appointment")).toBeNull()
     expect(screen.queryByText("Change time")).toBeNull()
   })
+  it("starts a visit from a confirmed past appointment and opens the encounter", async () => {
+    vi.stubGlobal("confirm", () => true)
+    fetcher.mockImplementation(async (url, init) => {
+      const path = new URL(String(url)).pathname
+      if (path.endsWith("/csrf")) return Response.json({ token: "fixture" })
+      if (init?.method === "POST")
+        return Response.json({ id: "encounter-synthetic" }, { status: 201 })
+      return page([
+        {
+          id: "visit",
+          patientId: "patient",
+          startsAt: "2020-01-02T09:00:00Z",
+          status: "confirmed",
+          version: 2,
+        },
+      ])
+    })
+    render(<Appointments view="calendar" />)
+    fireEvent.click(await screen.findByText("Start visit"))
+    await waitFor(() =>
+      expect(push).toHaveBeenCalledWith(
+        `/w/${workspaceId}/clinical/encounters/encounter-synthetic`
+      )
+    )
+    const post = fetcher.mock.calls.find(([, init]) => init?.method === "POST")!
+    expect(String(post[0])).toContain("/api/v1/encounters")
+    expect(JSON.parse(String(post[1]?.body))).toMatchObject({
+      appointmentId: "visit",
+      encounterType: "outpatient",
+    })
+    expect(JSON.parse(String(post[1]?.body))).not.toHaveProperty("patientId")
+    expect(JSON.parse(String(post[1]?.body))).not.toHaveProperty("workspaceId")
+    vi.unstubAllGlobals()
+  })
   it("lists the workspace's service bookings and confirms one", async () => {
     let confirmed = false
     fetcher.mockImplementation(async (input, init) => {
@@ -250,6 +291,202 @@ describe("provider API integration", () => {
       patientId: "synthetic-id",
       body: "Synthetic note",
       eventAt: "2026-01-02T06:00:00.000Z",
+    })
+  })
+  it("adds a visit note, completes the encounter, and issues a linked synthetic prescription", async () => {
+    vi.stubGlobal("confirm", () => true)
+    route.encounterId = "encounter-synthetic"
+    let completed = false
+    const visit = () =>
+      Response.json({
+        id: "encounter-synthetic",
+        appointmentId: "appointment-synthetic",
+        encounterType: "outpatient",
+        status: completed ? "completed" : "in_progress",
+        endedAt: completed ? "2026-03-10T09:30:00Z" : null,
+        record: {
+          id: "visit-record",
+          patientId: "patient-synthetic",
+          eventAt: "2026-03-10T09:00:00Z",
+          version: completed ? 2 : 1,
+          status: "final",
+          recordKind: "encounter",
+          author: { name: "Synthetic Provider" },
+        },
+      })
+    fetcher.mockImplementation(async (input, init) => {
+      const url = new URL(String(input))
+      if (url.pathname === "/api/v1/auth/csrf")
+        return Response.json({ token: "fixture" })
+      if (url.pathname === "/api/v1/encounters/encounter-synthetic")
+        return visit()
+      if (init?.method === "POST") {
+        if (url.pathname === "/api/v1/clinical-notes")
+          return Response.json({ id: "note-synthetic" }, { status: 201 })
+        if (
+          url.pathname === "/api/v1/encounters/encounter-synthetic/complete"
+        ) {
+          completed = true
+          return Response.json({ status: "completed" })
+        }
+        if (url.pathname === "/api/v1/prescriptions")
+          return Response.json(
+            { id: "prescription-synthetic" },
+            { status: 201 }
+          )
+      }
+      return page()
+    })
+
+    render(<Records kind="encounters" />)
+    await screen.findByText("Complete encounter")
+    expect(screen.queryByText("Issue demo prescription")).toBeNull()
+
+    fireEvent.click(screen.getByText("Add visit note"))
+    fireEvent.change(await screen.findByLabelText("Visit note"), {
+      target: { value: "Synthetic visit note." },
+    })
+    fireEvent.click(screen.getByText("Save visit note"))
+    await waitFor(() =>
+      expect(
+        fetcher.mock.calls.some(
+          ([input, init]) =>
+            new URL(String(input)).pathname === "/api/v1/clinical-notes" &&
+            init?.method === "POST"
+        )
+      ).toBe(true)
+    )
+    const noteRequest = fetcher.mock.calls.find(
+      ([input, init]) =>
+        new URL(String(input)).pathname === "/api/v1/clinical-notes" &&
+        init?.method === "POST"
+    )
+    expect(JSON.parse(String(noteRequest?.[1]?.body))).toMatchObject({
+      workspaceId,
+      patientId: "patient-synthetic",
+      encounterId: "encounter-synthetic",
+      eventAt: "2026-03-10T09:00:00Z",
+      body: "Synthetic visit note.",
+    })
+
+    await screen.findByText("Complete encounter")
+    fireEvent.click(screen.getByText("Complete encounter"))
+    await screen.findByText("Issue demo prescription")
+    fireEvent.click(screen.getByText("Issue demo prescription"))
+    fireEvent.click(await screen.findByText("Issue synthetic prescription"))
+    await waitFor(() =>
+      expect(
+        fetcher.mock.calls.some(
+          ([input, init]) =>
+            new URL(String(input)).pathname === "/api/v1/prescriptions" &&
+            init?.method === "POST"
+        )
+      ).toBe(true)
+    )
+    const prescriptionRequest = fetcher.mock.calls.find(
+      ([input, init]) =>
+        new URL(String(input)).pathname === "/api/v1/prescriptions" &&
+        init?.method === "POST"
+    )
+    expect(JSON.parse(String(prescriptionRequest?.[1]?.body))).toMatchObject({
+      workspaceId,
+      patientId: "patient-synthetic",
+      encounterId: "encounter-synthetic",
+      medication: "Synthetic demo medication - not for clinical use",
+      instructions: "Synthetic demonstration only. Not for clinical use.",
+    })
+    vi.unstubAllGlobals()
+  })
+  it("carries encounter and patient context into diagnosis and allergy writes", async () => {
+    route.encounterId = "encounter-synthetic"
+    fetcher.mockImplementation(async (input, init) => {
+      const url = new URL(String(input))
+      if (url.pathname === "/api/v1/auth/csrf") {
+        return Response.json({ token: "fixture" })
+      }
+      if (url.pathname === "/api/v1/encounters/encounter-synthetic") {
+        return Response.json({
+          id: "encounter-synthetic",
+          encounterType: "outpatient",
+          status: "in_progress",
+          record: {
+            id: "visit-record",
+            patientId: "patient-synthetic",
+            eventAt: "2026-03-10T09:00:00Z",
+            version: 1,
+            status: "final",
+            recordKind: "encounter",
+          },
+        })
+      }
+      if (init?.method === "POST") {
+        return Response.json({ id: "entry-synthetic" }, { status: 201 })
+      }
+      return page()
+    })
+
+    render(<Records kind="encounters" />)
+    fireEvent.click(await screen.findByText("Add encounter diagnosis"))
+    fireEvent.change(await screen.findByLabelText("Diagnosis"), {
+      target: { value: "Synthetic diagnosis" },
+    })
+    fireEvent.change(screen.getByLabelText("Clinical status"), {
+      target: { value: "active" },
+    })
+    fireEvent.click(screen.getByText("Save diagnosis"))
+    await waitFor(() =>
+      expect(
+        fetcher.mock.calls.some(
+          ([input, init]) =>
+            new URL(String(input)).pathname === "/api/v1/diagnoses" &&
+            init?.method === "POST"
+        )
+      ).toBe(true)
+    )
+    const diagnosisRequest = fetcher.mock.calls.find(
+      ([input, init]) =>
+        new URL(String(input)).pathname === "/api/v1/diagnoses" &&
+        init?.method === "POST"
+    )
+    expect(JSON.parse(String(diagnosisRequest?.[1]?.body))).toMatchObject({
+      workspaceId,
+      patientId: "patient-synthetic",
+      encounterId: "encounter-synthetic",
+      eventAt: "2026-03-10T09:00:00Z",
+      display: "Synthetic diagnosis",
+      clinicalStatus: "active",
+    })
+
+    await screen.findByText("Add patient allergy")
+    fireEvent.click(screen.getByText("Add patient allergy"))
+    fireEvent.change(await screen.findByLabelText("Substance"), {
+      target: { value: "Synthetic allergen" },
+    })
+    const allergyForm = screen.getByText("Save allergy").closest("form")!
+    fireEvent.change(within(allergyForm).getByLabelText("Clinical status"), {
+      target: { value: "active" },
+    })
+    fireEvent.click(screen.getByText("Save allergy"))
+    await waitFor(() =>
+      expect(
+        fetcher.mock.calls.some(
+          ([input, init]) =>
+            new URL(String(input)).pathname === "/api/v1/allergies" &&
+            init?.method === "POST"
+        )
+      ).toBe(true)
+    )
+    const allergyRequest = fetcher.mock.calls.find(
+      ([input, init]) =>
+        new URL(String(input)).pathname === "/api/v1/allergies" &&
+        init?.method === "POST"
+    )
+    expect(JSON.parse(String(allergyRequest?.[1]?.body))).toMatchObject({
+      workspaceId,
+      patientId: "patient-synthetic",
+      eventAt: "2026-03-10T09:00:00Z",
+      substance: "Synthetic allergen",
+      clinicalStatus: "active",
     })
   })
   it.each([

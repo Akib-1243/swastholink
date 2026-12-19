@@ -87,7 +87,7 @@ Use the existing single public origin with native mounts `/account`, `/portal`, 
 | GET    | `/verify-phone`            | Guest / challenge or callback token | `apps/account/src/app/(auth)/verify-phone/page.tsx`                  |
 | GET    | `/welcome`                 | Own identity / session              | `apps/account/src/app/(onboarding)/welcome/page.tsx`                 |
 
-### Portal — 94 pages
+### Portal — 97 pages
 
 | Method | App-relative path                         | Access target                           | Target file (source-derived)                                                    |
 | ------ | ----------------------------------------- | --------------------------------------- | ------------------------------------------------------------------------------- |
@@ -100,6 +100,7 @@ Use the existing single public origin with native mounts `/account`, `/portal`, 
 | GET    | `/billing`                                | Patient / delegated scope               | `apps/portal/src/app/(patient)/billing/page.tsx`                                |
 | GET    | `/billing/invoices`                       | Patient / delegated scope               | `apps/portal/src/app/(patient)/billing/invoices/page.tsx`                       |
 | GET    | `/billing/invoices/[invoiceId]`           | Patient / delegated scope               | `apps/portal/src/app/(patient)/billing/invoices/[invoiceId]/page.tsx`           |
+| GET    | `/billing/receivables`                    | Patient / delegated scope               | `apps/portal/src/app/(patient)/billing/receivables/page.tsx`                    |
 | GET    | `/bookings`                               | Patient / delegated scope               | `apps/portal/src/app/(patient)/bookings/page.tsx`                               |
 | GET    | `/bookings/[bookingId]`                   | Patient / delegated scope               | `apps/portal/src/app/(patient)/bookings/[bookingId]/page.tsx`                   |
 | GET    | `/bookings/new`                           | Patient / delegated scope               | `apps/portal/src/app/(patient)/bookings/new/page.tsx`                           |
@@ -150,6 +151,7 @@ Use the existing single public origin with native mounts `/account`, `/portal`, 
 | GET    | `/health/records/[recordId]`              | Patient / delegated scope               | `apps/portal/src/app/(patient)/health/records/[recordId]/page.tsx`              |
 | GET    | `/health/timeline`                        | Patient / delegated scope               | `apps/portal/src/app/(patient)/health/timeline/page.tsx`                        |
 | GET    | `/health/vitals`                          | Patient / delegated scope               | `apps/portal/src/app/(patient)/health/vitals/page.tsx`                          |
+| GET    | `/health/visits/[encounterId]`            | Patient / own patient profile           | `apps/portal/src/app/(patient)/health/visits/[encounterId]/page.tsx`            |
 | GET    | `/healthcare`                             | Patient / delegated scope               | `apps/portal/src/app/(patient)/healthcare/page.tsx`                             |
 | GET    | `/healthcare/organizations`               | Patient / delegated scope               | `apps/portal/src/app/(patient)/healthcare/organizations/page.tsx`               |
 | GET    | `/healthcare/packages`                    | Patient / delegated scope               | `apps/portal/src/app/(patient)/healthcare/packages/page.tsx`                    |
@@ -185,6 +187,7 @@ Use the existing single public origin with native mounts `/account`, `/portal`, 
 | GET    | `/share/[token]`                          | Share token + policy; no shared caching | `apps/portal/src/app/(sharing)/share/[token]/page.tsx`                          |
 | GET    | `/support`                                | Patient / delegated scope               | `apps/portal/src/app/(patient)/support/page.tsx`                                |
 | GET    | `/support/[requestId]`                    | Patient / delegated scope               | `apps/portal/src/app/(patient)/support/[requestId]/page.tsx`                    |
+| GET    | `/support/new`                            | Patient / delegated scope               | `apps/portal/src/app/(patient)/support/new/page.tsx`                            |
 
 ### Provider — 199 pages
 
@@ -719,7 +722,7 @@ Each operation requires explicit DTOs, policy, transaction and tests; route owne
 | PatientRecords          | POST   | `/api/v1/patient-records/{id}/amendments`                | {id}/amendments                  | Patient self read or scoped clinician; consent/policy; clinician writes only                                               |
 | Encounters              | GET    | `/api/v1/encounters`                                     | List scoped records              | Patient self read or scoped clinician; consent/policy; clinician writes only                                               |
 | Encounters              | GET    | `/api/v1/encounters/{id}`                                | Read scoped record               | Patient self read or scoped clinician; consent/policy; clinician writes only                                               |
-| Encounters              | POST   | `/api/v1/encounters`                                     | Create authorized record/request | Patient self read or scoped clinician; consent/policy; clinician writes only                                               |
+| Encounters              | POST   | `/api/v1/encounters`                                     | Create encounter                   | Assigned verified provider; encounter write consent for linked start       |
 | Encounters              | POST   | `/api/v1/encounters/{id}/complete`                       | {id}/complete                    | Patient self read or scoped clinician; consent/policy; clinician writes only                                               |
 | Encounters              | POST   | `/api/v1/encounters/{id}/amendments`                     | {id}/amendments                  | Patient self read or scoped clinician; consent/policy; clinician writes only                                               |
 | ClinicalNotes           | GET    | `/api/v1/clinical-notes`                                 | List scoped records              | Patient self read or scoped clinician; consent/policy; clinician writes only                                               |

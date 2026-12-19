@@ -48,7 +48,9 @@ export default async function RootLayout({
         geistMono.variable
       )}
     >
-      <body className="min-h-svh overflow-x-hidden bg-background text-foreground">
+      <body
+        className="portal-theme min-h-svh overflow-x-hidden bg-background text-foreground"
+      >
         <ThemeProvider>
           <QueryProvider>
             <MotionProvider>{children}</MotionProvider>

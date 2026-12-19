@@ -24,6 +24,31 @@ describe("portal navigation configuration", () => {
     expect(routes.dashboard).toBe("/dashboard")
     expect(routes.health.overview).toBe("/health/overview")
   })
+
+  it("keeps every current sidebar destination in exactly one labeled group", () => {
+    const grouped = navigation.sidebarGroups.flatMap((group) => group.items)
+    const currentSidebarItems = [
+      "Dashboard",
+      "Appointments",
+      "Bookings",
+      "Consultations",
+      "Health",
+      "Health Tracking",
+      "My Records",
+      "Documents",
+      "Health Insights",
+      "Providers",
+      "Family",
+      "Messages",
+      "Billing",
+      "Emergency",
+      "Support",
+      "Settings",
+    ]
+
+    expect(new Set(grouped).size).toBe(grouped.length)
+    expect([...grouped].sort()).toEqual(currentSidebarItems.sort())
+  })
 })
 
 it("exposes approved v1.2 section entries", () => {

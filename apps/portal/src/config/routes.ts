@@ -97,6 +97,8 @@ export const routes = {
     records: "/health/records",
     record: (recordId: string) =>
       `/health/records/${encodeURIComponent(recordId)}` as const,
+    visit: (encounterId: string) =>
+      `/health/visits/${encodeURIComponent(encounterId)}` as const,
     timeline: "/health/timeline",
     vitals: "/health/vitals",
   },

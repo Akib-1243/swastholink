@@ -2,6 +2,12 @@
 
 import { useRef, useState, type FormEvent } from "react"
 import { Button } from "@swastholink/ui/components/button"
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@swastholink/ui/components/card"
 import { Input } from "@swastholink/ui/components/input"
 import { Label } from "@swastholink/ui/components/label"
 import { useDocumentUpload } from "../hooks/use-document-upload"
@@ -52,41 +58,75 @@ function DocumentUploadForm() {
   const error = validationError || upload.error?.message
 
   return (
-    <form onSubmit={submit} onChange={resetFeedback} className="space-y-4">
-      <fieldset disabled={upload.isPending} className="space-y-4">
-        <div className="space-y-2">
-          <Label htmlFor="document-title">Document title</Label>
-          <Input id="document-title" name="title" required maxLength={255} />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="document-file">File</Label>
-          <Input
-            id="document-file"
-            name="file"
-            type="file"
-            accept=".pdf,.png,.jpeg,.jpg"
-            aria-describedby="document-file-help"
-            required
-          />
-          <p id="document-file-help" className="text-sm text-muted-foreground">
-            PDF, PNG or JPEG. Maximum 10 MiB.
-          </p>
-        </div>
-        <Button type="submit" disabled={upload.isSuccess}>
-          {upload.isPending ? "Uploading…" : "Upload document"}
-        </Button>
-      </fieldset>
-      {upload.isPending && (
-        <p role="status">Uploading your document. Keep this page open.</p>
-      )}
-      {error && (
-        <p role="alert" className="text-destructive">
-          {error}
-        </p>
-      )}
-      {upload.data && (
-        <p role="status">{receiptMessages[upload.data.scan_status]}</p>
-      )}
+    <form onSubmit={submit} onChange={resetFeedback}>
+      <Card className="border border-border/70 bg-card/90 shadow-sm">
+        <CardHeader>
+          <CardTitle>
+            <h2 className="text-lg font-semibold">Document details</h2>
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-5">
+          <fieldset disabled={upload.isPending} className="space-y-5">
+            <div className="space-y-2">
+              <Label htmlFor="document-title">Document title</Label>
+              <Input
+                id="document-title"
+                name="title"
+                required
+                maxLength={255}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="document-file">File</Label>
+              <Input
+                id="document-file"
+                name="file"
+                type="file"
+                accept=".pdf,.png,.jpeg,.jpg"
+                aria-describedby="document-file-help"
+                required
+              />
+              <p
+                id="document-file-help"
+                className="text-sm text-muted-foreground"
+              >
+                PDF, PNG or JPEG. Maximum 10 MiB.
+              </p>
+            </div>
+            <Button
+              type="submit"
+              disabled={upload.isSuccess}
+              className="min-h-11 w-full sm:w-auto"
+            >
+              {upload.isPending ? "Uploading…" : "Upload document"}
+            </Button>
+          </fieldset>
+          {upload.isPending && (
+            <p
+              role="status"
+              className="rounded-xl border border-border/70 bg-muted/30 p-4 text-sm"
+            >
+              Uploading your document. Keep this page open.
+            </p>
+          )}
+          {error && (
+            <p
+              role="alert"
+              className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive"
+            >
+              {error}
+            </p>
+          )}
+          {upload.data && (
+            <p
+              role="status"
+              className="rounded-xl border border-border/70 bg-muted/30 p-4 text-sm"
+            >
+              {receiptMessages[upload.data.scan_status]}
+            </p>
+          )}
+        </CardContent>
+      </Card>
     </form>
   )
 }

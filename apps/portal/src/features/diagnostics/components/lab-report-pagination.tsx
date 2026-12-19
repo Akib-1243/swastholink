@@ -1,5 +1,6 @@
 import { buttonVariants } from "@swastholink/ui/components/button"
 import { icons } from "@swastholink/ui/icons"
+import { cn } from "@swastholink/ui/lib/utils"
 import Link from "next/link"
 import { routes } from "@/config/routes"
 
@@ -17,11 +18,14 @@ export function LabReportPagination({
   return (
     <nav
       aria-label="Lab report pages"
-      className="flex items-center gap-3 text-sm"
+      className="flex flex-wrap items-center gap-3 text-sm"
     >
       {page > 1 && (
         <Link
-          className={buttonVariants({ variant: "outline", size: "sm" })}
+          className={cn(
+            buttonVariants({ variant: "outline", size: "sm" }),
+            "min-h-11"
+          )}
           href={`${routes.health.labReports}?page=${page - 1}`}
         >
           <PreviousIcon aria-hidden="true" />
@@ -31,7 +35,10 @@ export function LabReportPagination({
       <span className="text-muted-foreground">Page {page}</span>
       {hasNext && (
         <Link
-          className={buttonVariants({ variant: "outline", size: "sm" })}
+          className={cn(
+            buttonVariants({ variant: "outline", size: "sm" }),
+            "min-h-11"
+          )}
           href={`${routes.health.labReports}?page=${page + 1}`}
         >
           Next

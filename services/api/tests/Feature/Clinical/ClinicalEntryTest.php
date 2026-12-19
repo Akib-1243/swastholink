@@ -163,6 +163,63 @@ final class ClinicalEntryTest extends TestCase
         $this->postJson('/api/v1/clinical-notes', $body)->assertCreated();
     }
 
+    public function test_linked_prescriptions_require_their_own_consent_and_a_completed_encounter(): void
+    {
+        $eventAt = now()->subMinutes(2)->toIso8601ZuluString();
+        $encounter = $this->enter('encounters', ['encounterType' => 'outpatient'], $eventAt)
+            ->assertCreated()->json('id');
+        $this->enter('clinical-notes', ['body' => 'Synthetic visit note.', 'encounterId' => $encounter], $eventAt)
+            ->assertCreated()->assertJsonPath('encounterId', $encounter);
+
+        $prescription = [
+            'encounterId' => $encounter,
+            'medication' => 'Synthetic demo medication - not for clinical use',
+            'instructions' => 'Synthetic demonstration only. Not for clinical use.',
+        ];
+        $this->enter('prescriptions', $prescription, now()->toIso8601ZuluString())->assertForbidden();
+
+        $this->as($this->patientUser)->postJson("/api/v1/consents/{$this->consent}/revoke")->assertOk();
+        $consent = $this->grant([
+            ['action' => 'read', 'recordKind' => 'encounter'],
+            ['action' => 'write', 'recordKind' => 'encounter'],
+            ['action' => 'read', 'recordKind' => 'clinical_note'],
+            ['action' => 'write', 'recordKind' => 'clinical_note'],
+            ['action' => 'read', 'recordKind' => 'prescription'],
+            ['action' => 'write', 'recordKind' => 'prescription'],
+        ])->assertCreated()->json('id');
+
+        $this->enter('prescriptions', $prescription, now()->toIso8601ZuluString())->assertConflict();
+        $this->postJson("/api/v1/encounters/{$encounter}/complete?workspaceId={$this->workspace}", ['version' => 1])->assertOk();
+
+        $id = $this->enter('prescriptions', $prescription, now()->toIso8601ZuluString())
+            ->assertCreated()->assertJsonPath('encounterId', $encounter)->json('id');
+        $this->getJson("/api/v1/prescriptions?workspaceId={$this->workspace}&patientId={$this->patient}&encounterId={$encounter}")
+            ->assertOk()->assertJsonPath('meta.total', 1)->assertJsonPath('data.0.id', $id);
+
+        $this->as($this->patientUser)->postJson("/api/v1/consents/{$consent}/revoke")->assertOk();
+        $this->enter('prescriptions', [...$prescription, 'instructions' => 'A later synthetic attempt.'], now()->toIso8601ZuluString())
+            ->assertForbidden();
+    }
+
+    public function test_a_linked_prescription_cannot_cross_workspaces(): void
+    {
+        $eventAt = now()->subMinutes(2)->toIso8601ZuluString();
+        $encounter = $this->enter('encounters', ['encounterType' => 'outpatient'], $eventAt)->assertCreated()->json('id');
+        $this->grant([['action' => 'write', 'recordKind' => 'prescription']], [
+            'recipientWorkspaceId' => $this->rivalWorkspace,
+        ])->assertCreated();
+
+        $this->as($this->rival)->postJson('/api/v1/prescriptions', [
+            'patientId' => $this->patient,
+            'workspaceId' => $this->rivalWorkspace,
+            'eventAt' => now()->toIso8601ZuluString(),
+            'encounterId' => $encounter,
+            'medication' => 'Synthetic demo medication',
+            'instructions' => 'Synthetic test only.',
+        ])->assertUnprocessable()->assertJsonValidationErrors('encounterId');
+        $this->assertDatabaseCount('prescriptions', 0);
+    }
+
     /**
      * @return array<string, array{string, array<string, mixed>, string}>
      */

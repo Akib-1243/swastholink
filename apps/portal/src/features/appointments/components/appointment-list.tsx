@@ -156,38 +156,48 @@ export async function AppointmentList({
 
           return (
             <li key={appointment.id}>
-              <Card size="sm">
-                <CardHeader>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <CardTitle>
-                      <h2 className="break-words">
+              <Card
+                size="sm"
+                className="border border-border/70 bg-card/90 shadow-sm transition-shadow duration-200 hover:shadow-md motion-reduce:transition-none"
+              >
+                <CardHeader className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-4">
+                  <span className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                    <icons.calendar className="size-5" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0 space-y-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <CardTitle>
+                        <h2 className="break-words text-lg font-semibold leading-snug">
                         {formatAppointmentTime(appointment.startsAt)}
-                      </h2>
-                    </CardTitle>
-                    <Badge variant={appointmentStatusBadge[appointment.status]}>
-                      {appointmentStatusLabels[appointment.status]}
-                    </Badge>
-                  </div>
-                  <CardDescription>
-                    {appointment.professionalName} ·{" "}
-                    {visitModeLabels[appointment.visitMode]}
-                    {live
-                      ? null
-                      : ` · ${cancelReasonText(appointment.cancelReasonCode) ?? "This visit has passed."}`}
-                  </CardDescription>
-                  <div className="flex flex-wrap items-start gap-2">
-                    <Link
-                      className={cn(
-                        buttonVariants({ variant: "outline", size: "sm" }),
-                        "min-h-11 sm:min-h-8"
-                      )}
-                      href={routes.appointments.detail(appointment.id)}
-                    >
-                      {live ? "View or change" : "View details"}
-                    </Link>
-                    {live ? (
-                      <AppointmentActions appointmentId={appointment.id} />
-                    ) : null}
+                        </h2>
+                      </CardTitle>
+                      <Badge
+                        variant={appointmentStatusBadge[appointment.status]}
+                      >
+                        {appointmentStatusLabels[appointment.status]}
+                      </Badge>
+                    </div>
+                    <CardDescription className="break-words">
+                      {appointment.professionalName} ·{" "}
+                      {visitModeLabels[appointment.visitMode]}
+                      {live
+                        ? null
+                        : ` · ${cancelReasonText(appointment.cancelReasonCode) ?? "This visit has passed."}`}
+                    </CardDescription>
+                    <div className="flex flex-wrap items-start gap-2">
+                      <Link
+                        className={cn(
+                          buttonVariants({ variant: "outline", size: "sm" }),
+                          "min-h-11 sm:min-h-8"
+                        )}
+                        href={routes.appointments.detail(appointment.id)}
+                      >
+                        {live ? "View or change" : "View details"}
+                      </Link>
+                      {live ? (
+                        <AppointmentActions appointmentId={appointment.id} />
+                      ) : null}
+                    </div>
                   </div>
                 </CardHeader>
               </Card>

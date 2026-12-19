@@ -50,7 +50,10 @@ export async function HealthRecordList({
         <AlertDescription className="space-y-3">
           <p>Access may be restricted or the service may be unavailable.</p>
           <Link
-            className={buttonVariants({ variant: "outline", size: "sm" })}
+            className={cn(
+              buttonVariants({ variant: "outline", size: "sm" }),
+              "min-h-11"
+            )}
             href={page > 1 ? `${basePath}?page=${page}` : basePath}
           >
             Try again
@@ -68,7 +71,10 @@ export async function HealthRecordList({
         description="There are no entries at this page number."
         action={
           <Link
-            className={buttonVariants({ variant: "outline", size: "sm" })}
+            className={cn(
+              buttonVariants({ variant: "outline", size: "sm" }),
+              "min-h-11"
+            )}
             href={basePath}
           >
             Return to first page
@@ -108,43 +114,59 @@ export async function HealthRecordList({
 
           const recordStatus = recordStatusDisplay[item.record.status]
           const isError = item.record.status === "entered_in_error"
+          const Icon = icons[kind === "diagnosis" ? "activity" : "shield"]
 
           return (
             <li key={item.id}>
-              <Card size="sm">
-                <CardHeader>
-                  <CardTitle>
-                    <h2
-                      className={cn("break-words", isError && "line-through")}
-                    >
-                      {title}
-                    </h2>
-                  </CardTitle>
-                  <CardDescription>
-                    {formatRecordTimestamp(item.record.eventAt)} · Source:{" "}
-                    {source}
-                  </CardDescription>
-                  <div className="flex flex-wrap gap-2">
-                    {isError ? null : (
-                      <Badge
-                        variant={
-                          item.clinicalStatus === "active" ? "info" : "outline"
-                        }
+              <Card
+                size="sm"
+                className="border border-border/70 bg-card/90 shadow-sm transition-shadow duration-200 hover:shadow-md motion-reduce:transition-none"
+              >
+                <CardHeader className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-4">
+                  <span className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                    <Icon className="size-5" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0 flex-1 space-y-3">
+                    <CardTitle>
+                      <h2
+                        className={cn(
+                          "break-words text-lg font-semibold leading-snug",
+                          isError && "line-through"
+                        )}
                       >
-                        {clinicalStatusLabels[item.clinicalStatus]}
-                      </Badge>
-                    )}
-                    {item.record.status === "final" ? null : (
-                      <Badge variant={recordStatus.badgeVariant}>
-                        {recordStatus.label}
-                      </Badge>
-                    )}
+                        {title}
+                      </h2>
+                    </CardTitle>
+                    <CardDescription className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                      <span>
+                        {formatRecordTimestamp(item.record.eventAt)}
+                      </span>
+                      <span>Source: {source}</span>
+                    </CardDescription>
+                    <div className="flex flex-wrap gap-2">
+                      {isError ? null : (
+                        <Badge
+                          variant={
+                            item.clinicalStatus === "active"
+                              ? "info"
+                              : "outline"
+                          }
+                        >
+                          {clinicalStatusLabels[item.clinicalStatus]}
+                        </Badge>
+                      )}
+                      {item.record.status === "final" ? null : (
+                        <Badge variant={recordStatus.badgeVariant}>
+                          {recordStatus.label}
+                        </Badge>
+                      )}
+                    </div>
+                    {isError ? (
+                      <p className="text-sm text-destructive">
+                        Kept for history only. Do not rely on this entry.
+                      </p>
+                    ) : null}
                   </div>
-                  {isError ? (
-                    <p className="text-xs text-destructive">
-                      Kept for history only. Do not rely on this entry.
-                    </p>
-                  ) : null}
                 </CardHeader>
               </Card>
             </li>
@@ -158,7 +180,10 @@ export async function HealthRecordList({
         >
           {page > 1 && (
             <Link
-              className={buttonVariants({ variant: "outline", size: "sm" })}
+              className={cn(
+                buttonVariants({ variant: "outline", size: "sm" }),
+                "min-h-11"
+              )}
               href={`${basePath}?page=${page - 1}`}
             >
               Previous
@@ -166,7 +191,10 @@ export async function HealthRecordList({
           )}
           {result.hasNext && (
             <Link
-              className={buttonVariants({ variant: "outline", size: "sm" })}
+              className={cn(
+                buttonVariants({ variant: "outline", size: "sm" }),
+                "min-h-11"
+              )}
               href={`${basePath}?page=${page + 1}`}
             >
               Next

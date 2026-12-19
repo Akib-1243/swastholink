@@ -22,10 +22,21 @@ function Examples({ workspace, initialId, initial = "conversation" }: Props) {
     workspace,
     initialId
   )
-  if (history.isPending) return <p role="status">Checking access...</p>
+  if (history.isPending)
+    return (
+      <p
+        role="status"
+        className="rounded-xl border border-border/70 bg-muted/40 p-4 text-sm text-muted-foreground"
+      >
+        Checking access...
+      </p>
+    )
   if (history.isError)
     return (
-      <p role="alert">
+      <p
+        role="alert"
+        className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive"
+      >
         The fictional assistant is unavailable for this account.
       </p>
     )

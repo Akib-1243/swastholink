@@ -31,11 +31,17 @@ it("reads the active patient's summary and distinguishes limited access from zer
   })
   render(await HealthOverview())
   expect(api.get).toHaveBeenCalledWith("patient")
-  expect(screen.getByText("1 recorded")).toBeTruthy()
-  expect(screen.getByText("0 visible - Access is limited")).toBeTruthy()
+  expect(screen.getByRole("heading", { name: "Health at a glance" })).toBeTruthy()
+  expect(screen.getByText("1")).toBeTruthy()
+  expect(screen.getAllByText("Records on file")).toHaveLength(4)
+  expect(screen.getByText("Visible records")).toBeTruthy()
+  expect(screen.getByText("Access is limited")).toBeTruthy()
   expect(
     screen.getByRole("link", { name: "View lab reports" }).getAttribute("href")
   ).toBe("/health/lab-reports")
+  expect(
+    screen.getByRole("link", { name: "View medical records" }).getAttribute("href")
+  ).toBe("/health/records")
 })
 
 it("does not fetch clinical data without an active patient", async () => {

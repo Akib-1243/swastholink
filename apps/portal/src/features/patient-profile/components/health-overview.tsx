@@ -7,23 +7,45 @@ import {
 import {
   Card,
   CardContent,
+  CardDescription,
   CardHeader,
   CardTitle,
 } from "@swastholink/ui/components/card"
+import { buttonVariants } from "@swastholink/ui/components/button"
 import type { HealthSectionName } from "@swastholink/contracts"
+import { icons, type IconName } from "@swastholink/ui/icons"
 import { routes } from "@/config/routes"
+import { cn } from "@swastholink/ui/lib/utils"
 import { getHealthOverview } from "../api/get-health-overview"
 
+const ArrowUpRight = icons["arrow-up-right"]
+
 const cards = [
-  { key: "allergies", label: "Allergies", href: routes.health.allergies },
-  { key: "diagnoses", label: "Diagnoses", href: routes.health.diagnoses },
-  { key: "reports", label: "Lab reports", href: routes.health.labReports },
-  { key: "encounters", label: "Encounters" },
-  { key: "observations", label: "Observations" },
+  {
+    key: "allergies",
+    label: "Allergies",
+    href: routes.health.allergies,
+    icon: "health",
+  },
+  {
+    key: "diagnoses",
+    label: "Diagnoses",
+    href: routes.health.diagnoses,
+    icon: "clipboard-check",
+  },
+  {
+    key: "reports",
+    label: "Lab reports",
+    href: routes.health.labReports,
+    icon: "test-tube",
+  },
+  { key: "encounters", label: "Encounters", icon: "calendar" },
+  { key: "observations", label: "Observations", icon: "activity" },
 ] as const satisfies ReadonlyArray<{
   key: HealthSectionName
   label: string
   href?: string
+  icon: IconName
 }>
 
 export async function HealthOverview() {
@@ -42,24 +64,71 @@ export async function HealthOverview() {
   }
 
   return (
-    <>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <section aria-labelledby="health-summary-heading" className="space-y-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1">
+          <h2
+            id="health-summary-heading"
+            className="text-lg font-semibold tracking-tight"
+          >
+            Health at a glance
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            A summary of records visible to your account.
+          </p>
+        </div>
+        <Link
+          className={cn(
+            buttonVariants({ variant: "outline" }),
+            "min-h-11 w-full sm:w-auto"
+          )}
+          href={routes.health.records}
+        >
+          View medical records
+          <ArrowUpRight aria-hidden="true" />
+        </Link>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {cards.map((card) => {
           const summary = overview.sections[card.key]
+          const Icon = icons[card.icon]
           return (
-            <Card key={card.key}>
-              <CardHeader>
-                <CardTitle>{card.label}</CardTitle>
+            <Card key={card.key} className="h-full shadow-sm">
+              <CardHeader className="flex-row items-start justify-between gap-4">
+                <div className="min-w-0 space-y-1">
+                  <CardTitle>
+                    <h3 className="text-base font-semibold">{card.label}</h3>
+                  </CardTitle>
+                  <CardDescription>
+                    {summary.complete ? "Records on file" : "Visible records"}
+                  </CardDescription>
+                </div>
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <Icon className="size-5" aria-hidden="true" />
+                </span>
               </CardHeader>
-              <CardContent className="space-y-2">
-                <p>
-                  {summary.complete
-                    ? `${summary.total} recorded`
-                    : `${summary.total} visible - Access is limited`}
+              <CardContent className="mt-auto space-y-3">
+                <p className="text-3xl font-semibold tracking-tight tabular-nums">
+                  {summary.total}
+                  <span className="sr-only">
+                    {summary.total === 1 ? " record" : " records"}
+                  </span>
                 </p>
+                {!summary.complete && (
+                  <p className="text-sm font-medium text-warning">
+                    Access is limited
+                  </p>
+                )}
                 {"href" in card && (
-                  <Link className="underline" href={card.href}>
+                  <Link
+                    className={cn(
+                      buttonVariants({ variant: "ghost", size: "sm" }),
+                      "min-h-11 -ml-2"
+                    )}
+                    href={card.href}
+                  >
                     View {card.label.toLowerCase()}
+                    <icons.arrow aria-hidden="true" />
                   </Link>
                 )}
               </CardContent>
@@ -67,9 +136,6 @@ export async function HealthOverview() {
           )
         })}
       </div>
-      <Link className="inline-block underline" href={routes.health.records}>
-        View medical records
-      </Link>
-    </>
+    </section>
   )
 }

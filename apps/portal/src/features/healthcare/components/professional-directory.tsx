@@ -69,19 +69,29 @@ export async function ProfessionalDirectory({
       <ul className="space-y-3">
         {professionals.data.map((professional) => (
           <li key={professional.id}>
-            <Card size="sm">
-              <CardHeader>
-                <CardTitle>
-                  <h2 className="break-words">{professional.name}</h2>
-                </CardTitle>
-                <CardDescription>
-                  {professionLabels[professional.professionCode]}
-                  {professional.specialties.length > 0
-                    ? ` · ${professional.specialties
-                        .map((specialty) => specialty.name)
-                        .join(", ")}`
-                    : ""}
-                </CardDescription>
+            <Card
+              size="sm"
+              className="border-border/70 bg-card/90 shadow-sm transition-shadow duration-200 hover:shadow-md motion-reduce:transition-none"
+            >
+              <CardHeader className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-4">
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <icons.users className="size-5" aria-hidden="true" />
+                </span>
+                <div className="min-w-0 space-y-2">
+                  <CardTitle>
+                    <h2 className="break-words text-lg font-semibold leading-snug">
+                      {professional.name}
+                    </h2>
+                  </CardTitle>
+                  <CardDescription className="break-words">
+                    {professionLabels[professional.professionCode]}
+                    {professional.specialties.length > 0
+                      ? ` · ${professional.specialties
+                          .map((specialty) => specialty.name)
+                          .join(", ")}`
+                      : ""}
+                  </CardDescription>
+                </div>
               </CardHeader>
             </Card>
           </li>

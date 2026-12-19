@@ -1,4 +1,10 @@
 import { buttonVariants } from "@swastholink/ui/components/button"
+import {
+  Card,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@swastholink/ui/components/card"
 import { Container } from "@swastholink/ui/components/container"
 import { PageHeader } from "@swastholink/ui/components/page-header"
 import { icons } from "@swastholink/ui/icons"
@@ -22,28 +28,54 @@ export default async function HealthTrackingPage() {
 
       <ul className="grid gap-4 sm:grid-cols-2">
         <li>
-          <Link
-            className={cn(
-              buttonVariants({ variant: "outline" }),
-              "min-h-11 w-full justify-start sm:min-h-8"
-            )}
-            href={routes.healthTracking.monitoring}
-          >
-            <icons.activity aria-hidden="true" />
-            <span>Tracking plans and readings</span>
-          </Link>
+          <Card className="h-full border-border/70 bg-card/90 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md motion-reduce:transform-none motion-reduce:transition-none">
+            <CardHeader className="flex-row items-start gap-4">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <icons.activity className="size-5" aria-hidden="true" />
+              </span>
+              <div className="min-w-0 space-y-2">
+                <CardTitle>
+                  <Link
+                    className={cn(
+                      "min-h-11 w-full justify-start px-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:min-h-8",
+                      buttonVariants({ variant: "link", size: "sm" })
+                    )}
+                    href={routes.healthTracking.monitoring}
+                  >
+                    Tracking plans and readings
+                  </Link>
+                </CardTitle>
+                <CardDescription>
+                  Review the monitoring plans and values you have recorded.
+                </CardDescription>
+              </div>
+            </CardHeader>
+          </Card>
         </li>
         <li>
-          <Link
-            className={cn(
-              buttonVariants({ variant: "outline" }),
-              "min-h-11 w-full justify-start sm:min-h-8"
-            )}
-            href={routes.healthTracking.preventive}
-          >
-            <icons.calendar aria-hidden="true" />
-            <span>Preventive health</span>
-          </Link>
+          <Card className="h-full border-border/70 bg-card/90 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md motion-reduce:transform-none motion-reduce:transition-none">
+            <CardHeader className="flex-row items-start gap-4">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <icons.calendar className="size-5" aria-hidden="true" />
+              </span>
+              <div className="min-w-0 space-y-2">
+                <CardTitle>
+                  <Link
+                    className={cn(
+                      "rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                      buttonVariants({ variant: "link", size: "sm" })
+                    )}
+                    href={routes.healthTracking.preventive}
+                  >
+                    Preventive health
+                  </Link>
+                </CardTitle>
+                <CardDescription>
+                  See vaccines and screenings your care team has recorded.
+                </CardDescription>
+              </div>
+            </CardHeader>
+          </Card>
         </li>
       </ul>
     </Container>

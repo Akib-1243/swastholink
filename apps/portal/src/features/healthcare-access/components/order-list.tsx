@@ -88,23 +88,31 @@ export async function OrderList({
       <ul className="space-y-3">
         {result.data.map((order) => (
           <li key={order.id}>
-            <Card size="sm">
-              <CardHeader>
-                <div className="flex flex-wrap items-center gap-2">
-                  <CardTitle>
-                    <h2 className="break-words">
-                      {formatOrderAmount(order.totalMinor, order.currency)}
-                    </h2>
-                  </CardTitle>
-                  <Badge variant={orderStatusBadge[order.status]}>
-                    {orderStatusLabels[order.status]}
-                  </Badge>
+            <Card
+              size="sm"
+              className="border-border/70 bg-card/90 shadow-sm"
+            >
+              <CardHeader className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-4">
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <icons.package className="size-5" aria-hidden="true" />
+                </span>
+                <div className="min-w-0 space-y-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <CardTitle>
+                      <h2 className="break-words text-lg font-semibold tabular-nums">
+                        {formatOrderAmount(order.totalMinor, order.currency)}
+                      </h2>
+                    </CardTitle>
+                    <Badge variant={orderStatusBadge[order.status]}>
+                      {orderStatusLabels[order.status]}
+                    </Badge>
+                  </div>
+                  <CardDescription>
+                    Ordered {formatOrderTime(order.orderedAt)} ·{" "}
+                    {order.items.length}{" "}
+                    {order.items.length === 1 ? "line" : "lines"}
+                  </CardDescription>
                 </div>
-                <CardDescription>
-                  Ordered {formatOrderTime(order.orderedAt)} ·{" "}
-                  {order.items.length}{" "}
-                  {order.items.length === 1 ? "line" : "lines"}
-                </CardDescription>
               </CardHeader>
             </Card>
           </li>

@@ -25,7 +25,7 @@ test("every page file is registered and none is lost", () => {
   const minimum = {
     web: 30,
     account: 39,
-    portal: 95,
+    portal: 97,
     provider: 199,
     admin: 103,
   }
@@ -46,7 +46,7 @@ test("every page file is registered and none is lost", () => {
     )
     assert.ok(built.length >= count, `${app} lost pages: ${built.length}`)
   }
-  assert.equal(registered, 467)
+  assert.equal(registered, 468)
 })
 
 test("modules, operations and tables match the v1.0 registers", () => {
