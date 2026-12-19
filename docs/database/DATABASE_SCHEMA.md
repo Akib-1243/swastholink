@@ -3,14 +3,14 @@
 > **Full-product specification v1.0.** This document and [data-dictionary.json](data-dictionary.json) describe the same tables. The dictionary is the machine-readable copy.
 
 **Schema specification:** v1.0 design | 2026-12-16
-**Coverage:** 19 domains, 215 modules, 276 tables. Laravel's own tables (sessions, cache, jobs, password reset, migrations) are not counted.
+**Coverage:** 19 domains, 215 modules, 327 tables. Laravel's own tables (sessions, cache, jobs, password reset, migrations) are not counted.
 
 | State                                   |  Tables |
 | --------------------------------------- | ------: |
-| In the code today, no structural change |      27 |
-| In the code today, changes designed     |      28 |
-| Designed, no migration yet              |     221 |
-| **Total**                               | **276** |
+| In the code today, no structural change |      37 |
+| In the code today, changes designed     |      33 |
+| Designed, no migration yet              |     257 |
+| **Total**                               | **327** |
 
 ## Source baseline
 
@@ -109,30 +109,38 @@ For every tenant-owned row, establish workspace directly or through an unambiguo
 
 Full AI feature persistence map: agents/operational intelligence/population health/knowledge/embeddings/classification/recommendations/workflows/executions use ai_requests, ai_tasks, ai_workflows, knowledge_sources, ai_outputs, ai_reviews and workflow_instances as appropriate. Proposed optional retrieval index must enforce document ACL and deletion, not create a second source of clinical truth. Full feature names follow ROUTE_REGISTRY.md; not all require a dedicated table. Expand each module with specific workflow ADR and migration before release. Financial, emergency, regulated clinical and population-health operations are deferred pending separate product and safety review.
 
+### Ecosystem review (19 December 2026)
+
+41 tables were added after comparing every page and leading healthcare platforms: 38 new designs and 3 tables that were migrated but missing here (`family_members`, `patient_delegates`, `ai_workflow_definitions`). Columns were also added to `professionals`, `specialties`, `healthcare_facilities`, `locations`, `provider_profiles`, `media_assets`, `access_orders`, `health_measurements`, `reviews`, `service_catalog` and `test_catalog`. `patient_profile_photos` is now counted. The reasons and one ERD per domain are in [ECOSYSTEM_DATABASE_DESIGN.md](ECOSYSTEM_DATABASE_DESIGN.md).
+
+### MVP migrations (19 December 2026)
+
+Migrations `2026_12_19_000008` to `000012` built the additive MVP tables and columns. The MVP takes a few simpler shapes than the full design, and each is marked "MVP column" below with the table that replaces it later: the fee on `schedules` (later `consultation_fees`), `opening_hours` on `healthcare_facilities` (later `facility_hours`), `search_terms` on `specialties` (later `search_synonyms`), logo and cover on `healthcare_organizations` (later `provider_profiles`) and `price_minor` on `service_offerings` (later `service_prices`). Until the reshape migration, `schedules` keeps the old one-off columns beside the plan columns, with `is_plan` telling the two kinds of row apart.
+
 ## Domain and module inventory
 
 | Domain               | Modules |  Tables |
 | -------------------- | ------: | ------: |
-| Platform             |      15 |      29 |
-| HealthcareNetwork    |      14 |      18 |
-| PersonalHealth       |       8 |       6 |
-| Clinical             |      13 |      13 |
-| CareDelivery         |      18 |      21 |
-| Diagnostics          |       9 |      12 |
-| MedicationManagement |       7 |       9 |
-| HealthcareOperations |      18 |      22 |
+| Platform             |      15 |      32 |
+| HealthcareNetwork    |      14 |      25 |
+| PersonalHealth       |       8 |      14 |
+| Clinical             |      13 |      15 |
+| CareDelivery         |      18 |      27 |
+| Diagnostics          |       9 |      14 |
+| MedicationManagement |       7 |      12 |
+| HealthcareOperations |      18 |      23 |
 | MedicalResponse      |      13 |      13 |
-| HealthcareAccess     |      12 |      14 |
-| Finance              |      20 |      26 |
+| HealthcareAccess     |      12 |      19 |
+| Finance              |      20 |      35 |
 | SupplyChain          |      13 |      21 |
 | Interoperability     |       9 |      11 |
-| Intelligence         |       9 |      12 |
+| Intelligence         |       9 |      13 |
 | Privacy              |       6 |      11 |
 | Governance           |      10 |      11 |
 | Analytics            |       6 |       1 |
-| ContentManagement    |       7 |       8 |
-| SharedServices       |       8 |      18 |
-| **Total**            | **215** | **276** |
+| ContentManagement    |       7 |      10 |
+| SharedServices       |       8 |      20 |
+| **Total**            | **215** | **327** |
 
 ## Entity relationships (overview)
 
@@ -183,7 +191,7 @@ Tables are in domain order, not build order.
 
 | Module           | Tables                                                                                                                            |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| Identity         | `users`, `legacy_user_ids`                                                                                                        |
+| Identity         | `users`, `legacy_user_ids`, `policy_acceptances`                                                                                  |
 | Authentication   | `account_tokens`, `mfa_methods`, `mfa_recovery_codes`                                                                             |
 | Authorization    | `roles`, `capabilities`, `role_capabilities`, `user_roles`, `membership_roles`, `break_glass_accesses`, `temporary_access_grants` |
 | AccessManagement | `access_reviews`                                                                                                                  |
@@ -195,7 +203,7 @@ Tables are in domain order, not build order.
 | Locations        | `locations`                                                                                                                       |
 | Configuration    | `workspace_settings`, `idempotency_keys`, `feature_flags`, `maintenance_windows`                                                  |
 | MasterData       | `master_data_entries`, `administrative_areas`                                                                                     |
-| Verification     | `verification_requests`                                                                                                           |
+| Verification     | `verification_requests`, `verification_request_documents`, `verification_checks`                                                  |
 | Security         | `devices`, and `audit_events` for security activity                                                                               |
 | Audit            | `audit_events`, `audit_checkpoints`                                                                                               |
 
@@ -308,15 +316,25 @@ State: in the code today, changes designed. Platform roles only.
 
 State: in the code today. The one identity of an organization. Its public health profile is `healthcare_organizations`.
 
-| Column   | Type           | Nullable | Reference / rule                                                        |
-| -------- | -------------- | -------- | ----------------------------------------------------------------------- |
-| `name`   | `varchar(150)` | No       | —                                                                       |
-| `slug`   | `varchar(120)` | No       | —                                                                       |
-| `status` | `varchar(32)`  | No       | Allowed: `active`, `inactive`, `suspended`, `revoked`; Default `active` |
+| Column                 | Type           | Nullable | Reference / rule                                                        |
+| ---------------------- | -------------- | -------- | ----------------------------------------------------------------------- |
+| `name`                 | `varchar(150)` | No       | —                                                                       |
+| `slug`                 | `varchar(120)` | No       | —                                                                       |
+| `status`               | `varchar(32)`  | No       | Allowed: `active`, `inactive`, `suspended`, `revoked`; Default `active` |
+| `legal_name`           | `varchar(200)` | Yes      | New column                                                              |
+| `registration_number`  | `varchar(100)` | Yes      | Company or NGO registration; New column                                 |
+| `trade_license_number` | `varchar(100)` | Yes      | New column                                                              |
+| `established_year`     | `smallint`     | Yes      | New column                                                              |
+| `phone_e164`           | `varchar(16)`  | Yes      | New column                                                              |
+| `email`                | `varchar(254)` | Yes      | New column                                                              |
+| `website_url`          | `varchar(500)` | Yes      | https only; New column                                                  |
+| `area_id`              | `uuid`         | Yes      | FK → `administrative_areas.id`; New column                              |
+| `address_line`         | `varchar(300)` | Yes      | New column                                                              |
 
 **Constraints / indexes:**
 
 - Unique (slug)
+- Index: (area_id)
 
 #### `workspaces` — Workspaces
 
@@ -372,24 +390,32 @@ State: in the code today. Workspace roles only.
 
 State: in the code today, changes designed. Exactly one subject. The reviewer cannot be the person who asked.
 
-| Column                       | Type           | Nullable | Reference / rule                                                           |
-| ---------------------------- | -------------- | -------- | -------------------------------------------------------------------------- |
-| `subject_user_id`            | `uuid`         | Yes      | FK → `users.id`; Changes from bigint                                       |
-| `organization_id`            | `uuid`         | Yes      | FK → `organizations.id`                                                    |
-| `professional_credential_id` | `uuid`         | Yes      | FK → `professional_credentials.id`                                         |
-| `requested_by`               | `uuid`         | No       | FK → `users.id`; Changes from bigint                                       |
-| `reviewer_id`                | `uuid`         | Yes      | FK → `users.id`; Changes from bigint                                       |
-| `status`                     | `varchar(32)`  | No       | Allowed: `draft`, `submitted`, `approved`, `rejected`; Default `submitted` |
-| `decision_at`                | `timestamptz`  | Yes      | —                                                                          |
-| `reason_code`                | `varchar(100)` | Yes      | —                                                                          |
-| `version`                    | `integer`      | No       | Goes up by one on every change; an old value is refused                    |
-| `patient_relationship_id`    | `uuid`         | Yes      | FK → `patient_relationships.id`; New column                                |
+| Column                       | Type           | Nullable | Reference / rule                                                                                    |
+| ---------------------------- | -------------- | -------- | --------------------------------------------------------------------------------------------------- |
+| `subject_user_id`            | `uuid`         | Yes      | FK → `users.id`; Changes from bigint                                                                |
+| `organization_id`            | `uuid`         | Yes      | FK → `organizations.id`                                                                             |
+| `professional_credential_id` | `uuid`         | Yes      | FK → `professional_credentials.id`                                                                  |
+| `requested_by`               | `uuid`         | No       | FK → `users.id`; Changes from bigint                                                                |
+| `reviewer_id`                | `uuid`         | Yes      | FK → `users.id`; Changes from bigint                                                                |
+| `status`                     | `varchar(32)`  | No       | Allowed: `draft`, `submitted`, `approved`, `rejected`; Default `submitted`                          |
+| `decision_at`                | `timestamptz`  | Yes      | —                                                                                                   |
+| `reason_code`                | `varchar(100)` | Yes      | —                                                                                                   |
+| `patient_relationship_id`    | `uuid`         | Yes      | FK → `patient_relationships.id`; New column                                                         |
+| `subject_kind`               | `varchar(32)`  | No       | Allowed: `identity`, `professional`, `organization`, `facility`, `patient_relationship`; New column |
+| `professional_id`            | `uuid`         | Yes      | FK → `professionals.id`; New column                                                                 |
+| `facility_id`                | `uuid`         | Yes      | FK → `healthcare_facilities.id`; New column                                                         |
+| `submitted_at`               | `timestamptz`  | Yes      | New column                                                                                          |
+| `expires_on`                 | `date`         | Yes      | The earliest licence expiry; verification must be renewed by then; New column                       |
+| `reviewer_note_encrypted`    | `text`         | Yes      | New column                                                                                          |
+| `version`                    | `integer`      | No       | Goes up by one on every change; an old value is refused                                             |
 
 **Constraints / indexes:**
 
 - Check: `(reviewer_id IS NULL) OR (reviewer_id <> requested_by)`
 - Check: `num_nonnulls(subject_user_id, organization_id, patient_relationship_id) = 1`
 - Index: (organization_id, status), (status, created_at), (subject_user_id, status)
+- Index: (subject_kind, status)
+- Index: (expires_on) where status = 'approved'
 
 #### `audit_events` — Audit
 
@@ -438,22 +464,24 @@ State: in the code today, changes designed.
 
 State: in the code today.
 
-| Column            | Type           | Nullable | Reference / rule                                        |
-| ----------------- | -------------- | -------- | ------------------------------------------------------- |
-| `organization_id` | `uuid`         | No       | FK → `organizations.id`                                 |
-| `facility_id`     | `uuid`         | Yes      | FK → `healthcare_facilities.id`                         |
-| `name`            | `varchar(150)` | No       | —                                                       |
-| `area_id`         | `uuid`         | Yes      | FK → `administrative_areas.id`                          |
-| `address_line`    | `varchar(300)` | Yes      | —                                                       |
-| `latitude`        | `numeric(9,6)` | Yes      | —                                                       |
-| `longitude`       | `numeric(9,6)` | Yes      | —                                                       |
-| `status`          | `varchar(16)`  | No       | Allowed: `active`, `inactive`                           |
-| `version`         | `integer`      | No       | Goes up by one on every change; an old value is refused |
+| Column            | Type                    | Nullable | Reference / rule                                        |
+| ----------------- | ----------------------- | -------- | ------------------------------------------------------- |
+| `organization_id` | `uuid`                  | No       | FK → `organizations.id`                                 |
+| `facility_id`     | `uuid`                  | Yes      | FK → `healthcare_facilities.id`                         |
+| `name`            | `varchar(150)`          | No       | —                                                       |
+| `area_id`         | `uuid`                  | Yes      | FK → `administrative_areas.id`                          |
+| `address_line`    | `varchar(300)`          | Yes      | —                                                       |
+| `latitude`        | `numeric(9,6)`          | Yes      | —                                                       |
+| `longitude`       | `numeric(9,6)`          | Yes      | —                                                       |
+| `status`          | `varchar(16)`           | No       | Allowed: `active`, `inactive`                           |
+| `geo`             | `geography(Point,4326)` | Yes      | Generated from `latitude` and `longitude`; New column   |
+| `version`         | `integer`               | No       | Goes up by one on every change; an old value is refused |
 
 **Constraints / indexes:**
 
 - Check: `(latitude is null) = (longitude is null)`
 - Index: (area_id), (facility_id), (organization_id)
+- Index: GiST on geo
 
 #### `workspace_settings` — Configuration
 
@@ -592,13 +620,15 @@ State: in the code today, changes designed. A short, recorded permission for one
 
 State: in the code today, changes designed. Signed-in devices the person can review and remove.
 
-| Column          | Type          | Nullable | Reference / rule                     |
-| --------------- | ------------- | -------- | ------------------------------------ |
-| `user_id`       | `uuid`        | No       | FK → `users.id`; Changes from bigint |
-| `label`         | `varchar(80)` | No       | —                                    |
-| `sign_in_count` | `integer`     | No       | Default `1`                          |
-| `last_seen_at`  | `timestamptz` | No       | —                                    |
-| `revoked_at`    | `timestamptz` | Yes      | —                                    |
+| Column                 | Type          | Nullable | Reference / rule                             |
+| ---------------------- | ------------- | -------- | -------------------------------------------- |
+| `user_id`              | `uuid`        | No       | FK → `users.id`; Changes from bigint         |
+| `label`                | `varchar(80)` | No       | —                                            |
+| `sign_in_count`        | `integer`     | No       | Default `1`                                  |
+| `last_seen_at`         | `timestamptz` | No       | —                                            |
+| `revoked_at`           | `timestamptz` | Yes      | —                                            |
+| `platform`             | `varchar(16)` | Yes      | Allowed: `web`, `android`, `ios`; New column |
+| `push_token_encrypted` | `text`        | Yes      | New column                                   |
 
 **Constraints / indexes:**
 
@@ -666,15 +696,16 @@ State: designed, no migration yet.
 
 State: in the code today, changes designed. Only a digest of the invitation code and the recipient is stored.
 
-| Column             | Type          | Nullable | Reference / rule                     |
-| ------------------ | ------------- | -------- | ------------------------------------ |
-| `workspace_id`     | `uuid`        | No       | FK → `workspaces.id`                 |
-| `invited_by`       | `uuid`        | No       | FK → `users.id`; Changes from bigint |
-| `recipient_digest` | `char(64)`    | No       | —                                    |
-| `token_digest`     | `char(64)`    | No       | —                                    |
-| `expires_at`       | `timestamptz` | No       | —                                    |
-| `revoked_at`       | `timestamptz` | Yes      | —                                    |
-| `accepted_at`      | `timestamptz` | Yes      | —                                    |
+| Column             | Type          | Nullable | Reference / rule                                          |
+| ------------------ | ------------- | -------- | --------------------------------------------------------- |
+| `workspace_id`     | `uuid`        | No       | FK → `workspaces.id`                                      |
+| `invited_by`       | `uuid`        | No       | FK → `users.id`; Changes from bigint                      |
+| `recipient_digest` | `char(64)`    | No       | —                                                         |
+| `token_digest`     | `char(64)`    | No       | —                                                         |
+| `expires_at`       | `timestamptz` | No       | —                                                         |
+| `revoked_at`       | `timestamptz` | Yes      | —                                                         |
+| `accepted_at`      | `timestamptz` | Yes      | —                                                         |
+| `role_id`          | `uuid`        | Yes      | FK → `roles.id`; the role given on acceptance; New column |
 
 **Constraints / indexes:**
 
@@ -706,18 +737,77 @@ State: in the code today. Divisions, districts and upazilas from the national co
 
 State: in the code today, changes designed. Belongs to an organization and, when known, one facility.
 
-| Column            | Type           | Nullable | Reference / rule                                |
-| ----------------- | -------------- | -------- | ----------------------------------------------- |
-| `organization_id` | `uuid`         | No       | FK → `organizations.id`                         |
-| `name`            | `varchar(150)` | No       | —                                               |
-| `code`            | `varchar(32)`  | No       | —                                               |
-| `status`          | `varchar(32)`  | No       | Allowed: `active`, `inactive`; Default `active` |
-| `facility_id`     | `uuid`         | Yes      | FK → `healthcare_facilities.id`; New column     |
+| Column            | Type           | Nullable | Reference / rule                                                           |
+| ----------------- | -------------- | -------- | -------------------------------------------------------------------------- |
+| `organization_id` | `uuid`         | No       | FK → `organizations.id`                                                    |
+| `name`            | `varchar(150)` | No       | —                                                                          |
+| `code`            | `varchar(32)`  | No       | —                                                                          |
+| `status`          | `varchar(32)`  | No       | Allowed: `active`, `inactive`; Default `active`                            |
+| `facility_id`     | `uuid`         | Yes      | FK → `healthcare_facilities.id`; New column                                |
+| `specialty_id`    | `uuid`         | Yes      | FK → `specialties.id`; lets search find hospitals by specialty; New column |
+| `description`     | `text`         | Yes      | New column                                                                 |
+| `phone_e164`      | `varchar(16)`  | Yes      | New column                                                                 |
+| `location_label`  | `varchar(100)` | Yes      | For example `Level 3, Block B`; New column                                 |
 
 **Constraints / indexes:**
 
 - Unique (organization_id, code)
 - Index: (facility_id)
+- Index: (specialty_id)
+
+#### `policy_acceptances` — Identity
+
+State: designed, no migration yet. Added in the 19 December 2026 ecosystem review. Append only. Proof of which terms a person accepted. Health-record consent stays in `consent_grants`.
+
+| Column             | Type          | Nullable | Reference / rule                                     |
+| ------------------ | ------------- | -------- | ---------------------------------------------------- |
+| `user_id`          | `uuid`        | No       | FK → `users.id`                                      |
+| `document_kind`    | `varchar(16)` | No       | Allowed: `terms`, `privacy`, `cookies`, `telehealth` |
+| `document_release` | `varchar(32)` | No       | —                                                    |
+| `document_sha256`  | `char(64)`    | No       | —                                                    |
+| `accepted_at`      | `timestamptz` | No       | —                                                    |
+| `ip_digest`        | `char(64)`    | Yes      | —                                                    |
+
+**Constraints / indexes:**
+
+- Unique (user_id, document_kind, document_release)
+- Index: (document_kind, document_release)
+
+#### `verification_request_documents` — Verification
+
+State: in the code today. Added in the 19 December 2026 ecosystem review. The evidence attached to a verification request. A rejected file stays for the audit trail.
+
+| Column               | Type          | Nullable | Reference / rule                                                                                                                                                                                                                                           |
+| -------------------- | ------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `request_id`         | `uuid`        | No       | FK → `verification_requests.id`                                                                                                                                                                                                                            |
+| `document_id`        | `uuid`        | No       | FK → `documents.id`; private, seen by the applicant and reviewers only                                                                                                                                                                                     |
+| `document_kind`      | `varchar(32)` | No       | Allowed: `national_id`, `passport`, `bmdc_certificate`, `bnmc_certificate`, `pharmacy_council_certificate`, `degree_certificate`, `dghs_license`, `trade_license`, `drug_license`, `tin_certificate`, `owner_national_id`, `authorization_letter`, `other` |
+| `status`             | `varchar(16)` | No       | Allowed: `submitted`, `accepted`, `rejected`; Default `submitted`                                                                                                                                                                                          |
+| `reject_reason_code` | `varchar(64)` | Yes      | —                                                                                                                                                                                                                                                          |
+
+**Constraints / indexes:**
+
+- Unique (request_id, document_id)
+- Index: (request_id, document_kind)
+
+#### `verification_checks` — Verification
+
+State: in the code today. Added in the 19 December 2026 ecosystem review. Append only. A request is approved only when every required check for its subject passes.
+
+| Column               | Type           | Nullable | Reference / rule                                                                                                                                           |
+| -------------------- | -------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `request_id`         | `uuid`         | No       | FK → `verification_requests.id`                                                                                                                            |
+| `check_code`         | `varchar(32)`  | No       | Allowed: `registry_lookup`, `name_match`, `photo_match`, `document_authentic`, `license_valid`, `address_confirmed`, `phone_confirmed`, `duplicate_search` |
+| `result`             | `varchar(16)`  | No       | Allowed: `pass`, `fail`, `not_applicable`                                                                                                                  |
+| `registry_reference` | `varchar(100)` | Yes      | For example the BMDC registration number checked                                                                                                           |
+| `checked_by`         | `bigint`       | No       | FK → `users.id`                                                                                                                                            |
+| `checked_at`         | `timestamptz`  | No       | —                                                                                                                                                          |
+| `note`               | `varchar(500)` | Yes      | No identity numbers in the note                                                                                                                            |
+
+**Constraints / indexes:**
+
+- Unique (request_id, check_code)
+- Index: (checked_by)
 
 ### HealthcareNetwork
 
@@ -726,14 +816,14 @@ State: in the code today, changes designed. Belongs to an organization and, when
 | Patients                | `patients`, `patient_identifiers`, `patient_addresses`, `patient_contacts`, `patient_registrations` |
 | PatientRelationships    | `patient_relationships`                                                                             |
 | PatientConnections      | `patient_connections`                                                                               |
-| Professionals           | `professionals`; reads `professional_affiliations`                                                  |
-| ProfessionalCredentials | `professional_credentials`                                                                          |
+| Professionals           | `professionals`; reads `professional_affiliations`, `professional_achievements`                     |
+| ProfessionalCredentials | `professional_credentials`, `professional_qualifications`                                           |
 | ProfessionalPractice    | `professional_affiliations`                                                                         |
 | ProfessionalScopes      | `professional_scopes`                                                                               |
 | Professions             | `professions`                                                                                       |
 | Providers               | `provider_profiles`                                                                                 |
-| HealthcareOrganizations | `healthcare_organizations`                                                                          |
-| HealthcareFacilities    | `healthcare_facilities`                                                                             |
+| HealthcareOrganizations | `healthcare_organizations`, `accreditations`                                                        |
+| HealthcareFacilities    | `healthcare_facilities`, `facility_hours`, `facility_amenities`, `facility_media`                   |
 | OrganizationTypes       | `organization_types`                                                                                |
 | Specialties             | `specialties`, `professional_specialties`                                                           |
 | HealthcareDirectory     | Reads other tables; stores nothing of its own                                                       |
@@ -742,19 +832,21 @@ State: in the code today, changes designed. Belongs to an organization and, when
 
 State: in the code today, changes designed. A patient may have no account. Duplicates are joined only after a person reviews them.
 
-| Column                   | Type           | Nullable | Reference / rule                                                        |
-| ------------------------ | -------------- | -------- | ----------------------------------------------------------------------- |
-| `user_id`                | `uuid`         | Yes      | FK → `users.id`; Changes from bigint                                    |
-| `display_name`           | `varchar(150)` | No       | —                                                                       |
-| `birth_date`             | `date`         | Yes      | —                                                                       |
-| `administrative_gender`  | `varchar(32)`  | Yes      | Allowed: `female`, `male`, `other`, `unknown`                           |
-| `status`                 | `varchar(32)`  | No       | Allowed: `active`, `inactive`, `suspended`, `revoked`; Default `active` |
-| `version`                | `integer`      | No       | Goes up by one on every change; an old value is refused                 |
-| `name_en`                | `varchar(150)` | Yes      | New column                                                              |
-| `name_bn`                | `varchar(150)` | Yes      | New column                                                              |
-| `birth_date_estimated`   | `boolean`      | No       | Default `false`; New column                                             |
-| `phone_e164`             | `varchar(16)`  | Yes      | International form, +8801…; New column                                  |
-| `merged_into_patient_id` | `uuid`         | Yes      | FK → `patients.id`; New column                                          |
+| Column                   | Type           | Nullable | Reference / rule                                                           |
+| ------------------------ | -------------- | -------- | -------------------------------------------------------------------------- |
+| `user_id`                | `uuid`         | Yes      | FK → `users.id`; Changes from bigint                                       |
+| `display_name`           | `varchar(150)` | No       | —                                                                          |
+| `birth_date`             | `date`         | Yes      | —                                                                          |
+| `administrative_gender`  | `varchar(32)`  | Yes      | Allowed: `female`, `male`, `other`, `unknown`                              |
+| `status`                 | `varchar(32)`  | No       | Allowed: `active`, `inactive`, `suspended`, `revoked`; Default `active`    |
+| `name_en`                | `varchar(150)` | Yes      | New column                                                                 |
+| `name_bn`                | `varchar(150)` | Yes      | New column                                                                 |
+| `birth_date_estimated`   | `boolean`      | No       | Default `false`; New column                                                |
+| `phone_e164`             | `varchar(16)`  | Yes      | International form, +8801…; New column                                     |
+| `merged_into_patient_id` | `uuid`         | Yes      | FK → `patients.id`; New column                                             |
+| `marital_status`         | `varchar(16)`  | Yes      | Allowed: `single`, `married`, `widowed`, `divorced`, `unknown`; New column |
+| `occupation`             | `varchar(100)` | Yes      | New column                                                                 |
+| `version`                | `integer`      | No       | Goes up by one on every change; an old value is refused                    |
 
 **Constraints / indexes:**
 
@@ -800,50 +892,69 @@ State: designed, no migration yet. A guardian or family member with an account. 
 
 State: in the code today, changes designed. Only verified, approved fields are public.
 
-| Column               | Type           | Nullable | Reference / rule                                            |
-| -------------------- | -------------- | -------- | ----------------------------------------------------------- |
-| `user_id`            | `uuid`         | No       | FK → `users.id`; Changes from bigint                        |
-| `profession_code`    | `varchar(64)`  | No       | —                                                           |
-| `public_name`        | `varchar(150)` | No       | —                                                           |
-| `publication_status` | `varchar(32)`  | No       | Allowed: `draft`, `published`, `suspended`; Default `draft` |
-| `slug`               | `varchar(190)` | No       | —                                                           |
-| `version`            | `integer`      | No       | Goes up by one on every change; an old value is refused     |
+| Column                   | Type           | Nullable | Reference / rule                                                                                        |
+| ------------------------ | -------------- | -------- | ------------------------------------------------------------------------------------------------------- |
+| `user_id`                | `uuid`         | No       | FK → `users.id`; Changes from bigint                                                                    |
+| `profession_code`        | `varchar(64)`  | No       | —                                                                                                       |
+| `public_name`            | `varchar(150)` | No       | —                                                                                                       |
+| `publication_status`     | `varchar(32)`  | No       | Allowed: `draft`, `published`, `suspended`; Default `draft`                                             |
+| `slug`                   | `varchar(190)` | No       | —                                                                                                       |
+| `bio`                    | `text`         | Yes      | New column                                                                                              |
+| `qualifications_summary` | `varchar(300)` | Yes      | Short line, for example `MBBS, FCPS (Medicine)`; New column                                             |
+| `practice_since_year`    | `smallint`     | Yes      | Experience is shown as years since this; New column                                                     |
+| `language_codes`         | `varchar(8)[]` | Yes      | For example `{bn,en}`; New column                                                                       |
+| `photo_media_id`         | `uuid`         | Yes      | FK → `media_assets.id`; New column                                                                      |
+| `public_gender`          | `varchar(16)`  | Yes      | Allowed: `female`, `male`, `other`; shown and filterable only when the professional chooses; New column |
+| `registration_public`    | `boolean`      | No       | Default `false`; shows the regulator number on the profile; New column                                  |
+| `version`                | `integer`      | No       | Goes up by one on every change; an old value is refused                                                 |
 
 **Constraints / indexes:**
 
 - Unique (slug)
 - Unique (user_id)
+- Index: (public_gender) where public_gender is not null
+- Index: trigram on public_name
 
 #### `professional_credentials` — ProfessionalCredentials
 
 State: in the code today, changes designed. Evidence files stay private.
 
-| Column                 | Type           | Nullable | Reference / rule                                                                       |
-| ---------------------- | -------------- | -------- | -------------------------------------------------------------------------------------- |
-| `professional_id`      | `uuid`         | No       | FK → `professionals.id`                                                                |
-| `issuer`               | `varchar(150)` | No       | —                                                                                      |
-| `credential_type`      | `varchar(64)`  | No       | —                                                                                      |
-| `identifier`           | `varchar(120)` | No       | —                                                                                      |
-| `status`               | `varchar(32)`  | No       | Allowed: `unverified`, `pending`, `verified`, `rejected`, `revoked`; Default `pending` |
-| `expires_on`           | `date`         | Yes      | —                                                                                      |
-| `evidence_document_id` | `uuid`         | Yes      | FK → `documents.id`; New column                                                        |
-| `verified_at`          | `timestamptz`  | Yes      | New column                                                                             |
+| Column            | Type           | Nullable | Reference / rule                                                                       |
+| ----------------- | -------------- | -------- | -------------------------------------------------------------------------------------- |
+| `professional_id` | `uuid`         | No       | FK → `professionals.id`                                                                |
+| `issuer`          | `varchar(150)` | No       | —                                                                                      |
+| `credential_type` | `varchar(64)`  | No       | —                                                                                      |
+| `identifier`      | `varchar(120)` | No       | —                                                                                      |
+| `status`          | `varchar(32)`  | No       | Allowed: `unverified`, `pending`, `verified`, `rejected`, `revoked`; Default `pending` |
+| `expires_on`      | `date`         | Yes      | —                                                                                      |
+| `document_id`     | `uuid`         | Yes      | FK → `documents.id`; New column                                                        |
+| `verified_at`     | `timestamptz`  | Yes      | New column                                                                             |
+| `issuing_country` | `char(2)`      | No       | Default `BD`; New column                                                               |
+| `issued_on`       | `date`         | Yes      | New column                                                                             |
+| `verified_by`     | `bigint`       | Yes      | FK → `users.id`; New column                                                            |
 
 **Constraints / indexes:**
 
 - Unique (lower(issuer), credential_type, lower(identifier)) when status = 'verified'
-- Index: (evidence_document_id), (professional_id)
+- Index: (document_id), (professional_id)
+- Check: (verified_at IS NULL) = (verified_by IS NULL)
 
 #### `healthcare_organizations` — HealthcareOrganizations
 
 State: in the code today. The public health profile of an organization.
 
-| Column               | Type          | Nullable | Reference / rule                                            |
-| -------------------- | ------------- | -------- | ----------------------------------------------------------- |
-| `organization_id`    | `uuid`        | No       | FK → `organizations.id`                                     |
-| `organization_type`  | `varchar(64)` | No       | —                                                           |
-| `publication_status` | `varchar(32)` | No       | Allowed: `draft`, `published`, `suspended`; Default `draft` |
-| `version`            | `integer`     | No       | Goes up by one on every change; an old value is refused     |
+| Column                     | Type           | Nullable | Reference / rule                                                       |
+| -------------------------- | -------------- | -------- | ---------------------------------------------------------------------- |
+| `organization_id`          | `uuid`         | No       | FK → `organizations.id`                                                |
+| `organization_type`        | `varchar(64)`  | No       | —                                                                      |
+| `publication_status`       | `varchar(32)`  | No       | Allowed: `draft`, `published`, `suspended`; Default `draft`            |
+| `dghs_registration_number` | `varchar(100)` | Yes      | New column                                                             |
+| `drug_license_number`      | `varchar(100)` | Yes      | Pharmacies only; New column                                            |
+| `ambulance_available`      | `boolean`      | No       | Default `false`; New column                                            |
+| `summary`                  | `varchar(500)` | Yes      | New column                                                             |
+| `logo_media_id`            | `uuid`         | Yes      | FK → `media_assets.id`; MVP column; moves to `provider_profiles` later |
+| `cover_media_id`           | `uuid`         | Yes      | FK → `media_assets.id`; MVP column; moves to `provider_profiles` later |
+| `version`                  | `integer`      | No       | Goes up by one on every change; an old value is refused                |
 
 **Constraints / indexes:**
 
@@ -853,64 +964,80 @@ State: in the code today. The public health profile of an organization.
 
 State: in the code today, changes designed. A branch or building.
 
-| Column                       | Type           | Nullable | Reference / rule                                                        |
-| ---------------------------- | -------------- | -------- | ----------------------------------------------------------------------- |
-| `healthcare_organization_id` | `uuid`         | No       | FK → `healthcare_organizations.id`                                      |
-| `name`                       | `varchar(150)` | No       | —                                                                       |
-| `city`                       | `varchar(100)` | Yes      | —                                                                       |
-| `status`                     | `varchar(32)`  | No       | Allowed: `active`, `inactive`, `suspended`, `revoked`; Default `active` |
-| `slug`                       | `varchar(190)` | No       | —                                                                       |
-| `district`                   | `varchar(100)` | Yes      | —                                                                       |
-| `address`                    | `varchar(300)` | Yes      | —                                                                       |
-| `version`                    | `integer`      | No       | Goes up by one on every change; an old value is refused                 |
-| `area_id`                    | `uuid`         | Yes      | FK → `administrative_areas.id`; New column                              |
-| `latitude`                   | `numeric(9,6)` | Yes      | New column                                                              |
-| `longitude`                  | `numeric(9,6)` | Yes      | New column                                                              |
-| `phone_e164`                 | `varchar(16)`  | Yes      | International form, +8801…; New column                                  |
-| `dghs_facility_code`         | `varchar(32)`  | Yes      | New column                                                              |
-| `license_number`             | `varchar(64)`  | Yes      | New column                                                              |
-| `license_expires_on`         | `date`         | Yes      | New column                                                              |
+| Column                       | Type                    | Nullable | Reference / rule                                                                                     |
+| ---------------------------- | ----------------------- | -------- | ---------------------------------------------------------------------------------------------------- |
+| `healthcare_organization_id` | `uuid`                  | No       | FK → `healthcare_organizations.id`                                                                   |
+| `name`                       | `varchar(150)`          | No       | —                                                                                                    |
+| `city`                       | `varchar(100)`          | Yes      | —                                                                                                    |
+| `status`                     | `varchar(32)`           | No       | Allowed: `active`, `inactive`, `suspended`, `revoked`; Default `active`                              |
+| `slug`                       | `varchar(190)`          | No       | —                                                                                                    |
+| `district`                   | `varchar(100)`          | Yes      | —                                                                                                    |
+| `address`                    | `varchar(300)`          | Yes      | —                                                                                                    |
+| `area_id`                    | `uuid`                  | Yes      | FK → `administrative_areas.id`; New column                                                           |
+| `latitude`                   | `numeric(9,6)`          | Yes      | New column                                                                                           |
+| `longitude`                  | `numeric(9,6)`          | Yes      | New column                                                                                           |
+| `phone`                      | `varchar(32)`           | Yes      | International form, +8801…; New column                                                               |
+| `dghs_facility_code`         | `varchar(32)`           | Yes      | New column                                                                                           |
+| `license_number`             | `varchar(64)`           | Yes      | New column                                                                                           |
+| `license_expires_on`         | `date`                  | Yes      | New column                                                                                           |
+| `open_24_hours`              | `boolean`               | No       | Default `false`; New column                                                                          |
+| `email`                      | `varchar(254)`          | Yes      | New column                                                                                           |
+| `website_url`                | `varchar(500)`          | Yes      | https only; New column                                                                               |
+| `geo`                        | `geography(Point,4326)` | Yes      | Generated from `latitude` and `longitude`; New column                                                |
+| `opening_hours`              | `jsonb`                 | Yes      | MVP column; weekday → open and close; `facility_hours` replaces it later. Empty when `open_24_hours` |
+| `version`                    | `integer`               | No       | Goes up by one on every change; an old value is refused                                              |
 
 **Constraints / indexes:**
 
 - Unique (healthcare_organization_id, slug)
 - Unique (dghs_facility_code) when dghs_facility_code IS NOT NULL
-- Check: `(latitude IS NULL) = (longitude IS NULL)`
-- Check: `((latitude >= ('-90'::integer)::numeric) AND (latitude <= 90::numeric)) AND ((longitude >= ('-180'::integer)::numeric) AND (longitude <= 180::numeric))`
-- Check: `phone_e164 ~ '^\+[1-9][0-9]{7,14}$'`
+- Check: (latitude IS NULL) = (longitude IS NULL)
+- Check: ((latitude >= ('-90'::integer)::numeric) AND (latitude <= 90::numeric)) AND ((longitude >= ('-180'::integer)::numeric) AND (longitude <= 180::numeric))
+- Check: phone ~ '^\+[1-9][0-9]{7,14}$'
 - Index: (area_id), (district), (healthcare_organization_id)
+- Index: GiST on geo for nearby search
+- Index: trigram on name
+- Check: open_24_hours = false or opening_hours is null
 
 #### `specialties` — Specialties
 
 State: in the code today. The shared specialty list.
 
-| Column    | Type           | Nullable | Reference / rule                                        |
-| --------- | -------------- | -------- | ------------------------------------------------------- |
-| `code`    | `varchar(32)`  | No       | —                                                       |
-| `name`    | `varchar(150)` | No       | —                                                       |
-| `slug`    | `varchar(150)` | No       | —                                                       |
-| `status`  | `varchar(32)`  | No       | Allowed: `active`, `inactive`; Default `active`         |
-| `version` | `integer`      | No       | Goes up by one on every change; an old value is refused |
+| Column         | Type           | Nullable | Reference / rule                                                                         |
+| -------------- | -------------- | -------- | ---------------------------------------------------------------------------------------- |
+| `code`         | `varchar(32)`  | No       | —                                                                                        |
+| `name`         | `varchar(150)` | No       | —                                                                                        |
+| `slug`         | `varchar(150)` | No       | —                                                                                        |
+| `status`       | `varchar(32)`  | No       | Allowed: `active`, `inactive`; Default `active`                                          |
+| `description`  | `text`         | Yes      | New column                                                                               |
+| `icon_key`     | `varchar(40)`  | Yes      | Name of a built-in icon, not an upload; New column                                       |
+| `parent_id`    | `uuid`         | Yes      | FK → `specialties.id`; for sub-specialties; New column                                   |
+| `position`     | `smallint`     | Yes      | New column                                                                               |
+| `search_terms` | `text`         | Yes      | MVP column; plain words such as "heart, chest pain"; `search_synonyms` replaces it later |
+| `version`      | `integer`      | No       | Goes up by one on every change; an old value is refused                                  |
 
 **Constraints / indexes:**
 
 - Unique (code)
 - Unique (slug)
+- Index: (parent_id)
+- Index: trigram on name
 
 #### `professional_specialties` — Specialties
 
 State: in the code today. Links a professional to a specialty.
 
-| Column            | Type   | Nullable | Reference / rule        |
-| ----------------- | ------ | -------- | ----------------------- |
-| `professional_id` | `uuid` | No       | FK → `professionals.id` |
-| `specialty_id`    | `uuid` | No       | FK → `specialties.id`   |
+| Column            | Type      | Nullable | Reference / rule                              |
+| ----------------- | --------- | -------- | --------------------------------------------- |
+| `professional_id` | `uuid`    | No       | FK → `professionals.id`                       |
+| `specialty_id`    | `uuid`    | No       | FK → `specialties.id`                         |
+| `is_primary`      | `boolean` | No       | Default `false`; at most one per professional |
 
 **Constraints / indexes:**
 
-- No `id` column
 - Primary key (professional_id, specialty_id)
 - Index: (specialty_id)
+- Unique (professional_id) when is_primary
 
 #### `professional_affiliations` — ProfessionalPractice
 
@@ -997,16 +1124,18 @@ State: in the code today. `regulator_code` names the body that licenses the prof
 
 State: in the code today, changes designed. The logo and cover columns follow when the `documents` table exists.
 
-| Column               | Type           | Nullable | Reference / rule                                        |
-| -------------------- | -------------- | -------- | ------------------------------------------------------- |
-| `workspace_id`       | `uuid`         | No       | FK → `workspaces.id`                                    |
-| `public_name`        | `varchar(150)` | No       | —                                                       |
-| `slug`               | `varchar(190)` | No       | —                                                       |
-| `summary`            | `text`         | Yes      | —                                                       |
-| `logo_document_id`   | `uuid`         | Yes      | FK → `documents.id`                                     |
-| `cover_document_id`  | `uuid`         | Yes      | FK → `documents.id`                                     |
-| `publication_status` | `varchar(16)`  | No       | Allowed: `draft`, `published`, `suspended`              |
-| `version`            | `integer`      | No       | Goes up by one on every change; an old value is refused |
+| Column               | Type           | Nullable | Reference / rule                                                 |
+| -------------------- | -------------- | -------- | ---------------------------------------------------------------- |
+| `workspace_id`       | `uuid`         | No       | FK → `workspaces.id`                                             |
+| `public_name`        | `varchar(150)` | No       | —                                                                |
+| `slug`               | `varchar(190)` | No       | —                                                                |
+| `summary`            | `text`         | Yes      | —                                                                |
+| `logo_document_id`   | `uuid`         | Yes      | FK → `documents.id`                                              |
+| `cover_document_id`  | `uuid`         | Yes      | FK → `documents.id`                                              |
+| `publication_status` | `varchar(16)`  | No       | Allowed: `draft`, `published`, `suspended`                       |
+| `logo_media_id`      | `uuid`         | Yes      | FK → `media_assets.id`; replaces `logo_document_id`; New column  |
+| `cover_media_id`     | `uuid`         | Yes      | FK → `media_assets.id`; replaces `cover_document_id`; New column |
+| `version`            | `integer`      | No       | Goes up by one on every change; an old value is refused          |
 
 **Constraints / indexes:**
 
@@ -1129,18 +1258,130 @@ State: designed, no migration yet. Which workspace registered the patient, with 
 - Check: `(status = 'ended') = (ended_at IS NOT NULL)`
 - Index: (patient_id)
 
+#### `professional_qualifications` — ProfessionalCredentials
+
+State: in the code today. Added in the 19 December 2026 ecosystem review. Degrees shown on the public profile, verified by an admin from the evidence.
+
+| Column                 | Type           | Nullable | Reference / rule                                                    |
+| ---------------------- | -------------- | -------- | ------------------------------------------------------------------- |
+| `professional_id`      | `uuid`         | No       | FK → `professionals.id`                                             |
+| `degree_code`          | `varchar(64)`  | No       | Master data `degree`, for example `mbbs`, `fcps`                    |
+| `degree_name`          | `varchar(150)` | No       | —                                                                   |
+| `field`                | `varchar(150)` | Yes      | For example `Medicine`                                              |
+| `institution`          | `varchar(200)` | No       | —                                                                   |
+| `country`              | `char(2)`      | No       | ISO 3166-1, for example `BD`                                        |
+| `completed_year`       | `smallint`     | Yes      | —                                                                   |
+| `evidence_document_id` | `uuid`         | Yes      | FK → `documents.id`; private, seen by admins only                   |
+| `verification_status`  | `varchar(16)`  | No       | Allowed: `unverified`, `verified`, `rejected`; Default `unverified` |
+| `position`             | `smallint`     | No       | Display order                                                       |
+| `version`              | `integer`      | No       | Goes up by one on every change; an old value is refused             |
+
+**Constraints / indexes:**
+
+- Index: (professional_id, position)
+- Check: completed_year between 1900 and 2100
+
+#### `professional_achievements` — Professionals
+
+State: designed, no migration yet. Added in the 19 December 2026 ecosystem review. Self-reported; the profile labels them as such.
+
+| Column            | Type           | Nullable | Reference / rule                                                        |
+| ----------------- | -------------- | -------- | ----------------------------------------------------------------------- |
+| `professional_id` | `uuid`         | No       | FK → `professionals.id`                                                 |
+| `kind`            | `varchar(16)`  | No       | Allowed: `award`, `membership`, `fellowship`, `publication`, `training` |
+| `title`           | `varchar(200)` | No       | —                                                                       |
+| `issuer`          | `varchar(200)` | Yes      | —                                                                       |
+| `year`            | `smallint`     | Yes      | —                                                                       |
+| `url`             | `varchar(500)` | Yes      | https only                                                              |
+| `position`        | `smallint`     | No       | Display order                                                           |
+| `version`         | `integer`      | No       | Goes up by one on every change; an old value is refused                 |
+
+**Constraints / indexes:**
+
+- Index: (professional_id, kind, position)
+
+#### `facility_hours` — HealthcareFacilities
+
+State: designed, no migration yet. Added in the 19 December 2026 ecosystem review. Feeds "open now" and the opening-hours block. `open_24_hours` on the facility overrides it.
+
+| Column          | Type          | Nullable | Reference / rule                                                                           |
+| --------------- | ------------- | -------- | ------------------------------------------------------------------------------------------ |
+| `facility_id`   | `uuid`        | No       | FK → `healthcare_facilities.id`                                                            |
+| `service_scope` | `varchar(16)` | No       | Allowed: `general`, `outpatient`, `emergency`, `pharmacy`, `laboratory`; Default `general` |
+| `weekday`       | `smallint`    | No       | 0 = Sunday … 6 = Saturday                                                                  |
+| `opens_at`      | `time`        | No       | Local time of the facility                                                                 |
+| `closes_at`     | `time`        | No       | Earlier than `opens_at` means it closes after midnight                                     |
+| `version`       | `integer`     | No       | Goes up by one on every change; an old value is refused                                    |
+
+**Constraints / indexes:**
+
+- Unique (facility_id, service_scope, weekday, opens_at)
+- Check: weekday between 0 and 6
+
+#### `facility_amenities` — HealthcareFacilities
+
+State: designed, no migration yet. Added in the 19 December 2026 ecosystem review. Facets for facility search.
+
+| Column         | Type           | Nullable | Reference / rule                                                                                           |
+| -------------- | -------------- | -------- | ---------------------------------------------------------------------------------------------------------- |
+| `facility_id`  | `uuid`         | No       | FK → `healthcare_facilities.id`                                                                            |
+| `amenity_code` | `varchar(64)`  | No       | Master data `facility_amenity`, for example `parking`, `wheelchair_access`, `icu`, `pharmacy`, `ambulance` |
+| `note`         | `varchar(200)` | Yes      | —                                                                                                          |
+
+**Constraints / indexes:**
+
+- Primary key (facility_id, amenity_code)
+- Index: (amenity_code)
+
+#### `facility_media` — HealthcareFacilities
+
+State: designed, no migration yet. Added in the 19 December 2026 ecosystem review. Photo gallery of a facility. Never clinical images.
+
+| Column        | Type           | Nullable | Reference / rule                          |
+| ------------- | -------------- | -------- | ----------------------------------------- |
+| `facility_id` | `uuid`         | No       | FK → `healthcare_facilities.id`           |
+| `media_id`    | `uuid`         | No       | FK → `media_assets.id`; must be published |
+| `position`    | `smallint`     | No       | —                                         |
+| `caption`     | `varchar(200)` | Yes      | —                                         |
+
+**Constraints / indexes:**
+
+- Unique (facility_id, media_id)
+- Index: (facility_id, position)
+
+#### `accreditations` — HealthcareOrganizations
+
+State: designed, no migration yet. Added in the 19 December 2026 ecosystem review. Quality accreditations shown on the public page once verified.
+
+| Column                       | Type           | Nullable | Reference / rule                                                                    |
+| ---------------------------- | -------------- | -------- | ----------------------------------------------------------------------------------- |
+| `healthcare_organization_id` | `uuid`         | Yes      | FK → `healthcare_organizations.id`                                                  |
+| `facility_id`                | `uuid`         | Yes      | FK → `healthcare_facilities.id`                                                     |
+| `body_code`                  | `varchar(32)`  | No       | Master data `accreditation_body`, for example `jci`, `iso_15189`, `iso_9001`, `cap` |
+| `certificate_number`         | `varchar(100)` | Yes      | —                                                                                   |
+| `valid_from`                 | `date`         | No       | —                                                                                   |
+| `valid_until`                | `date`         | Yes      | —                                                                                   |
+| `evidence_document_id`       | `uuid`         | Yes      | FK → `documents.id`                                                                 |
+| `verification_status`        | `varchar(16)`  | No       | Allowed: `unverified`, `verified`, `rejected`; Default `unverified`                 |
+| `version`                    | `integer`      | No       | Goes up by one on every change; an old value is refused                             |
+
+**Constraints / indexes:**
+
+- Check: exactly one of healthcare_organization_id, facility_id
+- Index: (body_code, verification_status)
+
 ### PersonalHealth
 
-| Module           | Tables                                           |
-| ---------------- | ------------------------------------------------ |
-| HealthProfiles   | Reads other tables; stores nothing of its own    |
-| HealthTimeline   | Reads other tables; stores nothing of its own    |
-| HealthGraph      | Reads other tables; stores nothing of its own    |
-| HealthPassport   | `health_passports`, `health_passport_records`    |
-| HealthMonitoring | `health_monitoring_plans`, `health_measurements` |
-| PreventiveHealth | `preventive_health_plans`                        |
-| MaternalHealth   | `maternal_health_episodes`                       |
-| FamilyHealth     | Reads other tables; stores nothing of its own    |
+| Module           | Tables                                                                                                                                    |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| HealthProfiles   | `health_profiles`                                                                                                                         |
+| HealthTimeline   | Reads other tables; stores nothing of its own                                                                                             |
+| HealthGraph      | Reads other tables; stores nothing of its own                                                                                             |
+| HealthPassport   | `health_passports`, `health_passport_records`                                                                                             |
+| HealthMonitoring | `health_monitoring_plans`, `health_measurements`, `health_goals`, `health_data_sources`, `medication_reminders`, `medication_intake_logs` |
+| PreventiveHealth | `preventive_health_plans`                                                                                                                 |
+| MaternalHealth   | `maternal_health_episodes`                                                                                                                |
+| FamilyHealth     | `family_health_histories`, `family_members`, `patient_delegates`                                                                          |
 
 #### `health_monitoring_plans` — HealthMonitoring
 
@@ -1243,40 +1484,204 @@ State: in the code today. The records inside a passport, with their version at t
 
 State: in the code today. Readings the patient takes at home, for example blood pressure (`value_second` is the lower number). Kept apart from clinical observations and labelled as reported by the patient. A reading belongs to a plan and cannot be changed or removed.
 
-| Column          | Type            | Nullable | Reference / rule                  |
-| --------------- | --------------- | -------- | --------------------------------- |
-| `patient_id`    | `uuid`          | No       | FK → `patients.id`                |
-| `plan_id`       | `uuid`          | No       | FK → `health_monitoring_plans.id` |
-| `metric_code`   | `varchar(64)`   | No       | —                                 |
-| `value_numeric` | `numeric(18,6)` | No       | —                                 |
-| `value_second`  | `numeric(18,6)` | Yes      | —                                 |
-| `unit_code`     | `varchar(32)`   | No       | —                                 |
-| `measured_at`   | `timestamptz`   | No       | —                                 |
-| `recorded_by`   | `uuid`          | No       | FK → `users.id`                   |
-| `source`        | `varchar(16)`   | No       | Allowed: `manual`, `device`       |
-| `device_label`  | `varchar(120)`  | Yes      | —                                 |
+| Column          | Type            | Nullable | Reference / rule                                                         |
+| --------------- | --------------- | -------- | ------------------------------------------------------------------------ |
+| `patient_id`    | `uuid`          | No       | FK → `patients.id`                                                       |
+| `plan_id`       | `uuid`          | No       | FK → `health_monitoring_plans.id`                                        |
+| `metric_code`   | `varchar(64)`   | No       | —                                                                        |
+| `value_numeric` | `numeric(18,6)` | No       | —                                                                        |
+| `value_second`  | `numeric(18,6)` | Yes      | —                                                                        |
+| `unit_code`     | `varchar(32)`   | No       | —                                                                        |
+| `measured_at`   | `timestamptz`   | No       | —                                                                        |
+| `recorded_by`   | `uuid`          | No       | FK → `users.id`                                                          |
+| `source`        | `varchar(16)`   | No       | Allowed: `manual`, `device`                                              |
+| `device_label`  | `varchar(120)`  | Yes      | —                                                                        |
+| `source_id`     | `uuid`          | Yes      | FK → `health_data_sources.id`; set when `source` is `device`; New column |
 
 **Constraints / indexes:**
 
 - Index: (patient_id, metric_code, measured_at), (plan_id, measured_at), (recorded_by)
 
+#### `health_profiles` — HealthProfiles
+
+State: designed, no migration yet. Added in the 19 December 2026 ecosystem review. The patient's own summary: blood group, lifestyle and body facts that are not a clinical observation. Weight and vitals stay in `health_measurements`.
+
+| Column                   | Type           | Nullable | Reference / rule                                                       |
+| ------------------------ | -------------- | -------- | ---------------------------------------------------------------------- |
+| `patient_id`             | `uuid`         | No       | FK → `patients.id`; one row per patient                                |
+| `blood_group`            | `varchar(8)`   | No       | Allowed: `A`, `B`, `AB`, `O`, `unknown`; Default `unknown`             |
+| `rh_factor`              | `varchar(8)`   | No       | Allowed: `positive`, `negative`, `unknown`; Default `unknown`          |
+| `height_cm`              | `numeric(5,1)` | Yes      | —                                                                      |
+| `smoking_status`         | `varchar(16)`  | No       | Allowed: `never`, `former`, `current`, `unknown`; Default `unknown`    |
+| `alcohol_use`            | `varchar(16)`  | No       | Allowed: `none`, `occasional`, `regular`, `unknown`; Default `unknown` |
+| `physical_activity`      | `varchar(16)`  | No       | Allowed: `low`, `moderate`, `high`, `unknown`; Default `unknown`       |
+| `disabilities_encrypted` | `text`         | Yes      | —                                                                      |
+| `organ_donor`            | `boolean`      | Yes      | —                                                                      |
+| `updated_by`             | `uuid`         | No       | FK → `users.id`                                                        |
+| `version`                | `integer`      | No       | Goes up by one on every change; an old value is refused                |
+
+**Constraints / indexes:**
+
+- Unique (patient_id)
+
+#### `family_health_histories` — FamilyHealth
+
+State: designed, no migration yet. Added in the 19 December 2026 ecosystem review. Diseases in the family, for example diabetes in a parent. Health information under consent.
+
+| Column                    | Type           | Nullable | Reference / rule                                                                      |
+| ------------------------- | -------------- | -------- | ------------------------------------------------------------------------------------- |
+| `patient_id`              | `uuid`         | No       | FK → `patients.id`                                                                    |
+| `relation`                | `varchar(16)`  | No       | Allowed: `mother`, `father`, `sibling`, `child`, `grandparent`, `aunt_uncle`, `other` |
+| `condition_code_system`   | `varchar(32)`  | Yes      | For example `icd-10`                                                                  |
+| `condition_code`          | `varchar(32)`  | Yes      | —                                                                                     |
+| `condition_display`       | `varchar(200)` | No       | —                                                                                     |
+| `onset_age`               | `smallint`     | Yes      | —                                                                                     |
+| `deceased_from_condition` | `boolean`      | Yes      | —                                                                                     |
+| `note_encrypted`          | `text`         | Yes      | —                                                                                     |
+| `recorded_by`             | `uuid`         | No       | FK → `users.id`                                                                       |
+| `version`                 | `integer`      | No       | Goes up by one on every change; an old value is refused                               |
+
+**Constraints / indexes:**
+
+- Index: (patient_id, relation)
+
+#### `health_goals` — HealthMonitoring
+
+State: designed, no migration yet. Added in the 19 December 2026 ecosystem review. For example "blood pressure below 130/80" or "8,000 steps a day".
+
+| Column        | Type            | Nullable | Reference / rule                                             |
+| ------------- | --------------- | -------- | ------------------------------------------------------------ |
+| `patient_id`  | `uuid`          | No       | FK → `patients.id`                                           |
+| `plan_id`     | `uuid`          | Yes      | FK → `health_monitoring_plans.id`                            |
+| `metric_code` | `varchar(64)`   | No       | Same codes as `health_measurements`                          |
+| `target_low`  | `numeric(18,6)` | Yes      | —                                                            |
+| `target_high` | `numeric(18,6)` | Yes      | —                                                            |
+| `unit_code`   | `varchar(32)`   | No       | —                                                            |
+| `due_on`      | `date`          | Yes      | —                                                            |
+| `status`      | `varchar(16)`   | No       | Allowed: `active`, `achieved`, `cancelled`; Default `active` |
+| `set_by`      | `uuid`          | No       | FK → `users.id`                                              |
+| `version`     | `integer`       | No       | Goes up by one on every change; an old value is refused      |
+
+**Constraints / indexes:**
+
+- Check: target_low is not null or target_high is not null
+- Index: (patient_id, status)
+
+#### `health_data_sources` — HealthMonitoring
+
+State: designed, no migration yet. Added in the 19 December 2026 ecosystem review. A connected device or app. Tokens live in the vault, never here.
+
+| Column                | Type           | Nullable | Reference / rule                                               |
+| --------------------- | -------------- | -------- | -------------------------------------------------------------- |
+| `patient_id`          | `uuid`         | No       | FK → `patients.id`                                             |
+| `source_kind`         | `varchar(16)`  | No       | Allowed: `device`, `app`                                       |
+| `vendor_code`         | `varchar(64)`  | No       | For example `omron`, `google_fit`                              |
+| `device_label`        | `varchar(120)` | Yes      | —                                                              |
+| `external_ref_digest` | `char(64)`     | Yes      | —                                                              |
+| `status`              | `varchar(16)`  | No       | Allowed: `connected`, `paused`, `revoked`; Default `connected` |
+| `connected_at`        | `timestamptz`  | No       | —                                                              |
+| `revoked_at`          | `timestamptz`  | Yes      | —                                                              |
+| `version`             | `integer`      | No       | Goes up by one on every change; an old value is refused        |
+
+**Constraints / indexes:**
+
+- Index: (patient_id, status)
+
+#### `medication_reminders` — HealthMonitoring
+
+State: designed, no migration yet. Added in the 19 December 2026 ecosystem review.
+
+| Column                    | Type           | Nullable | Reference / rule                                        |
+| ------------------------- | -------------- | -------- | ------------------------------------------------------- |
+| `patient_id`              | `uuid`         | No       | FK → `patients.id`                                      |
+| `prescription_item_id`    | `uuid`         | Yes      | FK → `prescription_items.id`                            |
+| `medication_statement_id` | `uuid`         | Yes      | FK → `medication_statements.id`                         |
+| `label`                   | `varchar(150)` | No       | What the reminder shows, for example "Metformin 500 mg" |
+| `times_of_day`            | `time[]`       | No       | Local times                                             |
+| `timezone`                | `varchar(64)`  | No       | Default `Asia/Dhaka`                                    |
+| `starts_on`               | `date`         | No       | —                                                       |
+| `ends_on`                 | `date`         | Yes      | —                                                       |
+| `status`                  | `varchar(16)`  | No       | Allowed: `active`, `paused`, `ended`; Default `active`  |
+| `version`                 | `integer`      | No       | Goes up by one on every change; an old value is refused |
+
+**Constraints / indexes:**
+
+- Check: at most one of prescription_item_id, medication_statement_id
+- Index: (patient_id, status)
+
+#### `medication_intake_logs` — HealthMonitoring
+
+State: designed, no migration yet. Added in the 19 December 2026 ecosystem review. Append only. Adherence view for the patient and consented carers.
+
+| Column          | Type          | Nullable | Reference / rule                                        |
+| --------------- | ------------- | -------- | ------------------------------------------------------- |
+| `reminder_id`   | `uuid`        | No       | FK → `medication_reminders.id`                          |
+| `scheduled_for` | `timestamptz` | No       | —                                                       |
+| `status`        | `varchar(16)` | No       | Allowed: `taken`, `skipped`, `missed`                   |
+| `recorded_at`   | `timestamptz` | No       | —                                                       |
+| `recorded_by`   | `uuid`        | Yes      | FK → `users.id`; empty when marked missed by the system |
+
+**Constraints / indexes:**
+
+- Unique (reminder_id, scheduled_for)
+
+#### `family_members` — FamilyHealth
+
+State: in the code today. Added in the 19 December 2026 ecosystem review. In the code today (migration 2026_12_18_000002) but was missing from this list. Overlaps `patient_contacts`; merge them when `patient_contacts` is migrated.
+
+| Column                 | Type           | Nullable | Reference / rule                                        |
+| ---------------------- | -------------- | -------- | ------------------------------------------------------- |
+| `patient_id`           | `uuid`         | No       | FK → `patients.id`                                      |
+| `display_name`         | `varchar(255)` | No       | —                                                       |
+| `relationship_type`    | `varchar(32)`  | No       | —                                                       |
+| `phone`                | `varchar(32)`  | Yes      | —                                                       |
+| `email`                | `varchar(255)` | Yes      | —                                                       |
+| `is_emergency_contact` | `boolean`      | No       | Default `false`                                         |
+| `is_emergency_primary` | `boolean`      | No       | Default `false`                                         |
+| `notes`                | `text`         | Yes      | —                                                       |
+| `revoked_at`           | `timestamptz`  | Yes      | —                                                       |
+| `version`              | `integer`      | No       | Goes up by one on every change; an old value is refused |
+
+**Constraints / indexes:**
+
+- Index: (patient_id, revoked_at)
+
+#### `patient_delegates` — FamilyHealth
+
+State: in the code today, changes designed. Added in the 19 December 2026 ecosystem review. In the code today (migration 2026_12_18_000002) but was missing from this list. Overlaps `patient_relationships`; merge them when `patient_relationships` is migrated.
+
+| Column              | Type          | Nullable | Reference / rule                                        |
+| ------------------- | ------------- | -------- | ------------------------------------------------------- |
+| `patient_id`        | `uuid`        | No       | FK → `patients.id`                                      |
+| `family_member_id`  | `uuid`        | No       | FK → `family_members.id`                                |
+| `delegate_user_id`  | `uuid`        | Yes      | FK → `users.id`; Changes from bigint                    |
+| `relationship_type` | `varchar(32)` | No       | —                                                       |
+| `valid_from`        | `timestamptz` | No       | —                                                       |
+| `valid_until`       | `timestamptz` | Yes      | —                                                       |
+| `revoked_at`        | `timestamptz` | Yes      | —                                                       |
+| `version`           | `integer`     | No       | Goes up by one on every change; an old value is refused |
+
+**Constraints / indexes:**
+
+- Index: (patient_id, revoked_at)
+
 ### Clinical
 
-| Module                  | Tables                                         |
-| ----------------------- | ---------------------------------------------- |
-| PatientRecords          | `patient_records`, `patient_record_amendments` |
-| Encounters              | `encounters`                                   |
-| ClinicalNotes           | `clinical_notes`                               |
-| Diagnoses               | `diagnoses`                                    |
-| Conditions              | `conditions`                                   |
-| Allergies               | `allergies`                                    |
-| Observations            | `observations`                                 |
-| Procedures              | `procedures`                                   |
-| Immunizations           | `immunizations`                                |
-| CarePlans               | `care_plans`                                   |
-| Referrals               | `referrals`                                    |
-| ClinicalDocuments       | Reads other tables; stores nothing of its own  |
-| ClinicalDecisionSupport | `clinical_decision_reviews`                    |
+| Module                  | Tables                                                           |
+| ----------------------- | ---------------------------------------------------------------- |
+| PatientRecords          | `patient_records`, `patient_record_amendments`, `patient_alerts` |
+| Encounters              | `encounters`                                                     |
+| ClinicalNotes           | `clinical_notes`                                                 |
+| Diagnoses               | `diagnoses`                                                      |
+| Conditions              | `conditions`                                                     |
+| Allergies               | `allergies`                                                      |
+| Observations            | `observations`                                                   |
+| Procedures              | `procedures`                                                     |
+| Immunizations           | `immunizations`, `immunization_recommendations`                  |
+| CarePlans               | `care_plans`                                                     |
+| Referrals               | `referrals`                                                      |
+| ClinicalDocuments       | Reads other tables; stores nothing of its own                    |
+| ClinicalDecisionSupport | `clinical_decision_reviews`                                      |
 
 #### `patient_records` — PatientRecords
 
@@ -1304,15 +1709,19 @@ State: in the code today, changes designed. The envelope of every health record;
 
 State: in the code today, changes designed. One visit. The start time is `patient_records.event_at`. The start of the visit is already `patient_records.event_at`.
 
-| Column            | Type          | Nullable | Reference / rule                    |
-| ----------------- | ------------- | -------- | ----------------------------------- |
-| `record_id`       | `uuid`        | No       | FK → `patient_records.id`           |
-| `facility_id`     | `uuid`        | Yes      | FK → `healthcare_facilities.id`     |
-| `encounter_type`  | `varchar(32)` | No       | —                                   |
-| `ended_at`        | `timestamptz` | Yes      | —                                   |
-| `professional_id` | `uuid`        | Yes      | FK → `professionals.id`; New column |
-| `appointment_id`  | `uuid`        | Yes      | FK → `appointments.id`; New column  |
-| `department_id`   | `uuid`        | Yes      | FK → `departments.id`; New column   |
+| Column                  | Type          | Nullable | Reference / rule                                                                              |
+| ----------------------- | ------------- | -------- | --------------------------------------------------------------------------------------------- |
+| `record_id`             | `uuid`        | No       | FK → `patient_records.id`                                                                     |
+| `facility_id`           | `uuid`        | Yes      | FK → `healthcare_facilities.id`                                                               |
+| `encounter_type`        | `varchar(32)` | No       | —                                                                                             |
+| `ended_at`              | `timestamptz` | Yes      | —                                                                                             |
+| `professional_id`       | `uuid`        | Yes      | FK → `professionals.id`; New column                                                           |
+| `appointment_id`        | `uuid`        | Yes      | FK → `appointments.id`; New column                                                            |
+| `department_id`         | `uuid`        | Yes      | FK → `departments.id`; New column                                                             |
+| `status`                | `varchar(16)` | No       | Allowed: `planned`, `in_progress`, `finished`, `cancelled`; Default `in_progress`; New column |
+| `started_at`            | `timestamptz` | Yes      | New column                                                                                    |
+| `reason_text_encrypted` | `text`        | Yes      | Chief complaint; New column                                                                   |
+| `version`               | `integer`     | No       | Goes up by one on every change; an old value is refused; New column                           |
 
 **Constraints / indexes:**
 
@@ -1324,16 +1733,24 @@ State: in the code today, changes designed. One visit. The start time is `patien
 
 State: in the code today. Final text does not change; corrections keep the earlier content.
 
-| Column         | Type   | Nullable | Reference / rule          |
-| -------------- | ------ | -------- | ------------------------- |
-| `record_id`    | `uuid` | No       | FK → `patient_records.id` |
-| `encounter_id` | `uuid` | Yes      | FK → `encounters.id`      |
-| `body`         | `text` | No       | —                         |
+| Column         | Type          | Nullable | Reference / rule                                                                                                  |
+| -------------- | ------------- | -------- | ----------------------------------------------------------------------------------------------------------------- |
+| `record_id`    | `uuid`        | No       | FK → `patient_records.id`                                                                                         |
+| `encounter_id` | `uuid`        | Yes      | FK → `encounters.id`                                                                                              |
+| `body`         | `text`        | No       | —                                                                                                                 |
+| `note_type`    | `varchar(32)` | No       | Allowed: `progress`, `history`, `examination`, `assessment`, `plan`, `advice`, `discharge`, `nursing`; New column |
+| `author_id`    | `uuid`        | No       | FK → `users.id`; New column                                                                                       |
+| `status`       | `varchar(16)` | No       | Allowed: `draft`, `signed`, `amended`, `entered_in_error`; Default `draft`; New column                            |
+| `signed_at`    | `timestamptz` | Yes      | New column                                                                                                        |
+| `amends_id`    | `uuid`        | Yes      | FK → `clinical_notes.id`; New column                                                                              |
+| `version`      | `integer`     | No       | Goes up by one on every change; an old value is refused; New column                                               |
 
 **Constraints / indexes:**
 
 - Unique (record_id)
 - Index: (encounter_id)
+- Check: status = 'draft' or signed_at is not null
+- Index: (encounter_id, note_type)
 
 #### `diagnoses` — Diagnoses
 
@@ -1358,13 +1775,19 @@ State: in the code today. Belongs to one visit. The long-term problem list is `c
 
 State: in the code today. An empty list does not mean "no allergies".
 
-| Column            | Type           | Nullable | Reference / rule                          |
-| ----------------- | -------------- | -------- | ----------------------------------------- |
-| `record_id`       | `uuid`         | No       | FK → `patient_records.id`                 |
-| `substance`       | `varchar(255)` | No       | —                                         |
-| `reaction`        | `varchar(500)` | Yes      | —                                         |
-| `criticality`     | `varchar(32)`  | Yes      | —                                         |
-| `clinical_status` | `varchar(32)`  | No       | Allowed: `active`, `inactive`, `resolved` |
+| Column                | Type           | Nullable | Reference / rule                                                                  |
+| --------------------- | -------------- | -------- | --------------------------------------------------------------------------------- |
+| `record_id`           | `uuid`         | No       | FK → `patient_records.id`                                                         |
+| `substance`           | `varchar(255)` | No       | —                                                                                 |
+| `reaction`            | `varchar(500)` | Yes      | —                                                                                 |
+| `criticality`         | `varchar(32)`  | Yes      | —                                                                                 |
+| `clinical_status`     | `varchar(32)`  | No       | Allowed: `active`, `inactive`, `resolved`                                         |
+| `category`            | `varchar(16)`  | No       | Allowed: `medication`, `food`, `environment`, `other`; New column                 |
+| `severity`            | `varchar(16)`  | Yes      | Allowed: `mild`, `moderate`, `severe`; New column                                 |
+| `onset_on`            | `date`         | Yes      | New column                                                                        |
+| `verification_status` | `varchar(16)`  | No       | Allowed: `unconfirmed`, `confirmed`, `refuted`; Default `unconfirmed`; New column |
+| `recorded_by`         | `uuid`         | No       | FK → `users.id`; New column                                                       |
+| `version`             | `integer`      | No       | Goes up by one on every change; an old value is refused; New column               |
 
 **Constraints / indexes:**
 
@@ -1404,15 +1827,21 @@ State: in the code today. Exactly one value. Units are checked by the applicatio
 
 State: in the code today. The patient's long-term problem list. `diagnoses` belong to one visit.
 
-| Column            | Type           | Nullable | Reference / rule                          |
-| ----------------- | -------------- | -------- | ----------------------------------------- |
-| `record_id`       | `uuid`         | No       | FK → `patient_records.id`                 |
-| `code_system`     | `varchar(32)`  | Yes      | —                                         |
-| `code`            | `varchar(64)`  | Yes      | —                                         |
-| `display`         | `varchar(255)` | No       | —                                         |
-| `onset_on`        | `date`         | Yes      | —                                         |
-| `resolved_on`     | `date`         | Yes      | —                                         |
-| `clinical_status` | `varchar(16)`  | No       | Allowed: `active`, `inactive`, `resolved` |
+| Column                | Type           | Nullable | Reference / rule                                                                  |
+| --------------------- | -------------- | -------- | --------------------------------------------------------------------------------- |
+| `record_id`           | `uuid`         | No       | FK → `patient_records.id`                                                         |
+| `code_system`         | `varchar(32)`  | Yes      | —                                                                                 |
+| `code`                | `varchar(64)`  | Yes      | —                                                                                 |
+| `display`             | `varchar(255)` | No       | —                                                                                 |
+| `onset_on`            | `date`         | Yes      | —                                                                                 |
+| `resolved_on`         | `date`         | Yes      | —                                                                                 |
+| `clinical_status`     | `varchar(16)`  | No       | Allowed: `active`, `inactive`, `resolved`                                         |
+| `category`            | `varchar(16)`  | No       | Allowed: `problem_list`, `encounter_diagnosis`, `health_concern`; New column      |
+| `severity`            | `varchar(16)`  | Yes      | Allowed: `mild`, `moderate`, `severe`; New column                                 |
+| `verification_status` | `varchar(16)`  | No       | Allowed: `provisional`, `confirmed`, `refuted`; Default `provisional`; New column |
+| `recorded_by`         | `uuid`         | No       | FK → `users.id`; New column                                                       |
+| `note_encrypted`      | `text`         | Yes      | New column                                                                        |
+| `version`             | `integer`      | No       | Goes up by one on every change; an old value is refused; New column               |
 
 **Constraints / indexes:**
 
@@ -1553,56 +1982,101 @@ State: in the code today, changes designed. Keeps the earlier content when a rec
 - Index: (record_id, amended_at)
 - Append only: the database refuses changes and deletion
 
+#### `immunization_recommendations` — Immunizations
+
+State: designed, no migration yet. Added in the 19 December 2026 ecosystem review. Calculated from the birth date and the national schedule; a reminder, not a clinical order.
+
+| Column            | Type          | Nullable | Reference / rule                                                        |
+| ----------------- | ------------- | -------- | ----------------------------------------------------------------------- |
+| `patient_id`      | `uuid`        | No       | FK → `patients.id`                                                      |
+| `schedule_code`   | `varchar(32)` | No       | For example `bd_epi`                                                    |
+| `vaccine_code`    | `varchar(32)` | No       | —                                                                       |
+| `dose_number`     | `smallint`    | No       | —                                                                       |
+| `due_on`          | `date`        | No       | —                                                                       |
+| `status`          | `varchar(16)` | No       | Allowed: `due`, `overdue`, `completed`, `not_applicable`; Default `due` |
+| `immunization_id` | `uuid`        | Yes      | FK → `immunizations.id`; set when given                                 |
+
+**Constraints / indexes:**
+
+- Unique (patient_id, schedule_code, vaccine_code, dose_number)
+- Index: (patient_id, due_on)
+
+#### `patient_alerts` — PatientRecords
+
+State: designed, no migration yet. Added in the 19 December 2026 ecosystem review. A banner clinicians must see when they open the record (FHIR Flag).
+
+| Column         | Type           | Nullable | Reference / rule                                |
+| -------------- | -------------- | -------- | ----------------------------------------------- |
+| `record_id`    | `uuid`         | No       | FK → `patient_records.id`                       |
+| `category`     | `varchar(16)`  | No       | Allowed: `clinical`, `safety`, `administrative` |
+| `code`         | `varchar(64)`  | No       | For example `fall_risk`, `infection_control`    |
+| `display`      | `varchar(200)` | No       | —                                               |
+| `severity`     | `varchar(16)`  | No       | Allowed: `info`, `warning`, `critical`          |
+| `active_from`  | `timestamptz`  | No       | —                                               |
+| `active_until` | `timestamptz`  | Yes      | —                                               |
+| `created_by`   | `uuid`         | No       | FK → `users.id`                                 |
+
+**Constraints / indexes:**
+
+- Unique (record_id)
+
 ### CareDelivery
 
-| Module            | Tables                                                                 |
-| ----------------- | ---------------------------------------------------------------------- |
-| Appointments      | `appointments`                                                         |
-| Scheduling        | `schedules`, `schedule_slots`, `schedule_rules`, `schedule_exceptions` |
-| Consultations     | `consultations`                                                        |
-| Telehealth        | `telehealth_sessions`                                                  |
-| CareCoordination  | `care_coordination_cases`                                              |
-| CarePrograms      | `care_programs`                                                        |
-| CareEnrollment    | `care_enrollments`                                                     |
-| CareEpisodes      | `care_episodes`                                                        |
-| Caregivers        | `caregiver_assignments`                                                |
-| CareVisits        | `care_visits`                                                          |
-| CareTasks         | `care_tasks`                                                           |
-| HomeCare          | `home_care_plans`                                                      |
-| Rehabilitation    | `rehabilitation_sessions`                                              |
-| MedicationSupport | `medication_support_tasks`                                             |
-| PatientEngagement | `patient_engagement_events`                                            |
-| FollowUps         | `follow_ups`                                                           |
-| CareEscalations   | `care_escalations`                                                     |
-| CareTransitions   | `care_transitions`                                                     |
+| Module            | Tables                                                                                                                   |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Appointments      | `appointments`, `waitlist_entries`                                                                                       |
+| Scheduling        | `schedules`, `schedule_slots`, `schedule_rules`, `schedule_exceptions`, `consultation_fees`                              |
+| Consultations     | `consultations`                                                                                                          |
+| Telehealth        | `telehealth_sessions`                                                                                                    |
+| CareCoordination  | `care_coordination_cases`                                                                                                |
+| CarePrograms      | `care_programs`                                                                                                          |
+| CareEnrollment    | `care_enrollments`                                                                                                       |
+| CareEpisodes      | `care_episodes`                                                                                                          |
+| Caregivers        | `caregiver_assignments`                                                                                                  |
+| CareVisits        | `care_visits`                                                                                                            |
+| CareTasks         | `care_tasks`                                                                                                             |
+| HomeCare          | `home_care_plans`                                                                                                        |
+| Rehabilitation    | `rehabilitation_sessions`                                                                                                |
+| MedicationSupport | `medication_support_tasks`                                                                                               |
+| PatientEngagement | `patient_engagement_events`, `questionnaires`, `questionnaire_items`, `questionnaire_responses`, `questionnaire_answers` |
+| FollowUps         | `follow_ups`                                                                                                             |
+| CareEscalations   | `care_escalations`                                                                                                       |
+| CareTransitions   | `care_transitions`                                                                                                       |
 
 #### `schedules` — Scheduling
 
-State: designed, no migration yet.
+State: in the code today, changes designed.
 
-| Column            | Type          | Nullable | Reference / rule                                        |
-| ----------------- | ------------- | -------- | ------------------------------------------------------- |
-| `workspace_id`    | `uuid`        | No       | FK → `workspaces.id`                                    |
-| `professional_id` | `uuid`        | No       | FK → `professionals.id`                                 |
-| `facility_id`     | `uuid`        | Yes      | FK → `healthcare_facilities.id`                         |
-| `department_id`   | `uuid`        | Yes      | FK → `departments.id`                                   |
-| `visit_mode`      | `varchar(16)` | No       | Allowed: `in_person`, `video`, `home`                   |
-| `slot_minutes`    | `integer`     | No       | —                                                       |
-| `timezone`        | `varchar(64)` | No       | —                                                       |
-| `booking_mode`    | `varchar(16)` | No       | Allowed: `automatic`, `approval`                        |
-| `status`          | `varchar(16)` | No       | Allowed: `draft`, `active`, `paused`, `ended`           |
-| `version`         | `integer`     | No       | Goes up by one on every change; an old value is refused |
+| Column            | Type          | Nullable | Reference / rule                                                                                                                          |
+| ----------------- | ------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `workspace_id`    | `uuid`        | No       | FK → `workspaces.id`                                                                                                                      |
+| `professional_id` | `uuid`        | No       | FK → `professionals.id`                                                                                                                   |
+| `facility_id`     | `uuid`        | Yes      | FK → `healthcare_facilities.id`                                                                                                           |
+| `department_id`   | `uuid`        | Yes      | FK → `departments.id`                                                                                                                     |
+| `visit_mode`      | `varchar(16)` | No       | Allowed: `in_person`, `video`, `home`                                                                                                     |
+| `slot_minutes`    | `integer`     | No       | —                                                                                                                                         |
+| `timezone`        | `varchar(64)` | No       | —                                                                                                                                         |
+| `booking_mode`    | `varchar(16)` | No       | Allowed: `automatic`, `approval`                                                                                                          |
+| `plan_status`     | `varchar(16)` | No       | Allowed: `draft`, `active`, `paused`, `ended`; Default `active`. Named `plan_status` so joins with `appointments.status` stay unambiguous |
+| `fee_minor`       | `bigint`      | Yes      | MVP column; the fee for this chamber and visit mode; `consultation_fees` replaces it later                                                |
+| `currency`        | `char(3)`     | No       | Default `BDT`                                                                                                                             |
+| `starts_at`       | `timestamptz` | No       | Legacy one-off time; a placeholder on a plan row. Dropped by the reshape migration                                                        |
+| `available`       | `boolean`     | No       | Legacy one-off flag; Default `true`. Dropped by the reshape migration                                                                     |
+| `is_plan`         | `boolean`     | No       | Default `false`; `true` on a weekly plan row. Dropped by the reshape migration                                                            |
+| `version`         | `integer`     | No       | Goes up by one on every change; an old value is refused                                                                                   |
 
 **Constraints / indexes:**
 
 - Unique (id, workspace_id, professional_id)
-- Unique (workspace_id, professional_id, facility_id, visit_mode) when status <> 'ended', empty values count as equal
-- Check: `slot_minutes between 5 and 480`
-- Index: (department_id), (facility_id), (professional_id), (workspace_id)
+- Unique (professional_id, starts_at) when is_plan = false (one-off times only)
+- Unique (workspace_id, professional_id, facility_id, visit_mode) when plan_status <> 'ended', empty values count as equal, added by the reshape migration
+- Check: slot_minutes between 5 and 480
+- Check: fee_minor is null or >= 0
+- Index: (department_id), (facility_id), (professional_id, plan_status), (workspace_id)
 
 #### `schedule_slots` — Scheduling
 
-State: designed, no migration yet. `booked_count` changes under a row lock in the booking transaction, so the last place cannot be sold twice.
+State: in the code today. `booked_count` changes under a row lock in the booking transaction, so the last place cannot be sold twice.
 
 | Column            | Type          | Nullable | Reference / rule                                        |
 | ----------------- | ------------- | -------- | ------------------------------------------------------- |
@@ -1621,40 +2095,47 @@ State: designed, no migration yet. `booked_count` changes under a row lock in th
 - Unique (id, workspace_id, professional_id)
 - Must match together: (schedule_id, workspace_id, professional_id) → schedules (id, workspace_id, professional_id)
 - No overlapping times (starts_at, ends_at) for the same schedule_id
-- Check: `ends_at > starts_at and capacity > 0 and booked_count between 0 and capacity`
+- Check: ends_at > starts_at and capacity > 0 and booked_count between 0 and capacity
 - Index: (professional_id), (schedule_id), (workspace_id)
 
 #### `appointments` — Appointments
 
-State: designed, no migration yet. `reason` is encrypted. Visits only; buying a service or package uses `bookings`.
+State: in the code today, changes designed. `reason` is encrypted. Visits only; buying a service or package uses `bookings`.
 
-| Column                | Type          | Nullable | Reference / rule                                                                     |
-| --------------------- | ------------- | -------- | ------------------------------------------------------------------------------------ |
-| `patient_id`          | `uuid`        | No       | FK → `patients.id`                                                                   |
-| `workspace_id`        | `uuid`        | No       | FK → `workspaces.id`                                                                 |
-| `professional_id`     | `uuid`        | No       | FK → `professionals.id`                                                              |
-| `slot_id`             | `uuid`        | Yes      | FK → `schedule_slots.id`                                                             |
-| `facility_id`         | `uuid`        | Yes      | FK → `healthcare_facilities.id`                                                      |
-| `booked_by`           | `uuid`        | No       | FK → `users.id`                                                                      |
-| `visit_mode`          | `varchar(16)` | No       | Allowed: `in_person`, `video`, `home`                                                |
-| `visit_type`          | `varchar(16)` | No       | Allowed: `first`, `follow_up`, `report_review`                                       |
-| `starts_at`           | `timestamptz` | No       | —                                                                                    |
-| `ends_at`             | `timestamptz` | No       | —                                                                                    |
-| `status`              | `varchar(16)` | No       | Allowed: `requested`, `confirmed`, `checked_in`, `completed`, `cancelled`, `no_show` |
-| `reason`              | `text`        | Yes      | Encrypted before it is stored                                                        |
-| `cancelled_at`        | `timestamptz` | Yes      | —                                                                                    |
-| `cancelled_by`        | `uuid`        | Yes      | FK → `users.id`                                                                      |
-| `cancel_reason_code`  | `varchar(64)` | Yes      | —                                                                                    |
-| `rescheduled_from_id` | `uuid`        | Yes      | FK → `appointments.id`                                                               |
-| `version`             | `integer`     | No       | Goes up by one on every change; an old value is refused                              |
+| Column                | Type          | Nullable | Reference / rule                                                                              |
+| --------------------- | ------------- | -------- | --------------------------------------------------------------------------------------------- |
+| `patient_id`          | `uuid`        | No       | FK → `patients.id`                                                                            |
+| `workspace_id`        | `uuid`        | No       | FK → `workspaces.id`                                                                          |
+| `professional_id`     | `uuid`        | No       | FK → `professionals.id`                                                                       |
+| `slot_id`             | `uuid`        | Yes      | FK → `schedule_slots.id`                                                                      |
+| `facility_id`         | `uuid`        | Yes      | FK → `healthcare_facilities.id`                                                               |
+| `booked_by`           | `uuid`        | No       | FK → `users.id`                                                                               |
+| `visit_mode`          | `varchar(16)` | No       | Allowed: `in_person`, `video`, `home`                                                         |
+| `visit_type`          | `varchar(16)` | No       | Allowed: `first`, `follow_up`, `report_review`                                                |
+| `starts_at`           | `timestamptz` | No       | —                                                                                             |
+| `ends_at`             | `timestamptz` | No       | —                                                                                             |
+| `status`              | `varchar(16)` | No       | Allowed: `requested`, `confirmed`, `checked_in`, `completed`, `cancelled`, `no_show`          |
+| `reason`              | `text`        | Yes      | Encrypted before it is stored                                                                 |
+| `cancelled_at`        | `timestamptz` | Yes      | —                                                                                             |
+| `cancelled_by`        | `uuid`        | Yes      | FK → `users.id`                                                                               |
+| `cancel_reason_code`  | `varchar(64)` | Yes      | —                                                                                             |
+| `rescheduled_from_id` | `uuid`        | Yes      | FK → `appointments.id`                                                                        |
+| `serial_number`       | `integer`     | Yes      | Chamber serial, set at booking for every appointment and shown beside the time; New column    |
+| `consultation_fee_id` | `uuid`        | Yes      | FK → `consultation_fees.id`; the fee row used; New column                                     |
+| `fee_minor`           | `bigint`      | Yes      | Fee shown at booking, kept even if the fee changes; New column                                |
+| `currency`            | `char(3)`     | Yes      | New column                                                                                    |
+| `schedule_id`         | `uuid`        | No       | FK → `schedules.id`; legacy, still filled for every booking. Dropped by the reshape migration |
+| `version`             | `integer`     | No       | Goes up by one on every change; an old value is refused                                       |
 
 **Constraints / indexes:**
 
 - Unique (patient_id, slot_id) when (status in ('requested', 'confirmed', 'checked_in')) AND (slot_id IS NOT NULL)
 - Unique (rescheduled_from_id) when rescheduled_from_id IS NOT NULL
 - Must match together: (slot_id, workspace_id, professional_id) → schedule_slots (id, workspace_id, professional_id)
-- Check: `ends_at > starts_at and (status = 'cancelled') = (cancelled_at is not null)`
+- Check: ends_at > starts_at and (status = 'cancelled') = (cancelled_at is not null)
 - Index: (booked_by), (cancelled_by), (facility_id), (patient_id), (professional_id, starts_at), (slot_id), (workspace_id, starts_at)
+- Unique (slot_id, serial_number)
+- Index: (professional_id, starts_at)
 
 #### `consultations` — Consultations
 
@@ -1666,6 +2147,9 @@ State: in the code today.
 | `encounter_id`   | `uuid`        | No       | FK → `encounters.id`                                    |
 | `modality`       | `varchar(16)` | No       | Allowed: `in_person`, `video`, `home`                   |
 | `status`         | `varchar(16)` | No       | Allowed: `in_progress`, `completed`, `cancelled`        |
+| `started_at`     | `timestamptz` | Yes      | New column                                              |
+| `ended_at`       | `timestamptz` | Yes      | New column                                              |
+| `follow_up_on`   | `date`        | Yes      | New column                                              |
 | `version`        | `integer`     | No       | Goes up by one on every change; an old value is refused |
 
 **Constraints / indexes:**
@@ -1977,7 +2461,7 @@ State: in the code today. `handover_document_id` waits for the document tables.
 
 #### `schedule_rules` — Scheduling
 
-State: designed, no migration yet. The doctor's normal week. Slots are made from these rows for the coming weeks.
+State: in the code today. The doctor's normal week. Slots are made from these rows for the coming weeks.
 
 | Column        | Type       | Nullable | Reference / rule                                        |
 | ------------- | ---------- | -------- | ------------------------------------------------------- |
@@ -1992,13 +2476,13 @@ State: designed, no migration yet. The doctor's normal week. Slots are made from
 
 **Constraints / indexes:**
 
-- Check: `weekday between 0 and 6 and ends_at > starts_at and capacity > 0`
-- Check: `valid_until >= valid_from`
+- Check: weekday between 0 and 6 and ends_at > starts_at and capacity > 0
+- Check: valid_until >= valid_from
 - Index: (schedule_id)
 
 #### `schedule_exceptions` — Scheduling
 
-State: designed, no migration yet.
+State: in the code today.
 
 | Column           | Type          | Nullable | Reference / rule                |
 | ---------------- | ------------- | -------- | ------------------------------- |
@@ -2011,42 +2495,167 @@ State: designed, no migration yet.
 
 **Constraints / indexes:**
 
-- Check: `ends_at > starts_at`
+- Check: ends_at > starts_at
 - Index: (created_by), (schedule_id)
+
+#### `consultation_fees` — Scheduling
+
+State: designed, no migration yet. Added in the 19 December 2026 ecosystem review. A doctor's fee for each chamber, visit mode and visit type. Append only: a change adds a row with a new `effective_from`.
+
+| Column                 | Type          | Nullable | Reference / rule                                                            |
+| ---------------------- | ------------- | -------- | --------------------------------------------------------------------------- |
+| `schedule_id`          | `uuid`        | No       | FK → `schedules.id`                                                         |
+| `visit_type`           | `varchar(16)` | No       | Allowed: `first`, `follow_up`, `report_review`                              |
+| `amount_minor`         | `bigint`      | No       | Smallest money unit (poisha); not below 0                                   |
+| `currency`             | `char(3)`     | No       | Default `BDT`                                                               |
+| `follow_up_valid_days` | `smallint`    | Yes      | A follow-up within this many days of the first visit uses the follow-up fee |
+| `effective_from`       | `timestamptz` | No       | —                                                                           |
+| `effective_until`      | `timestamptz` | Yes      | —                                                                           |
+| `created_by`           | `uuid`        | No       | FK → `users.id`                                                             |
+
+**Constraints / indexes:**
+
+- Exclusion: no overlapping (schedule_id, visit_type) periods
+- Index: (schedule_id, visit_type, effective_from)
+
+#### `waitlist_entries` — Appointments
+
+State: designed, no migration yet. Added in the 19 December 2026 ecosystem review. When a slot is freed, the first waiting patient gets an offer that expires.
+
+| Column             | Type          | Nullable | Reference / rule                                                                   |
+| ------------------ | ------------- | -------- | ---------------------------------------------------------------------------------- |
+| `patient_id`       | `uuid`        | No       | FK → `patients.id`                                                                 |
+| `workspace_id`     | `uuid`        | No       | FK → `workspaces.id`                                                               |
+| `professional_id`  | `uuid`        | No       | FK → `professionals.id`                                                            |
+| `schedule_id`      | `uuid`        | Yes      | FK → `schedules.id`                                                                |
+| `earliest_on`      | `date`        | No       | —                                                                                  |
+| `latest_on`        | `date`        | No       | —                                                                                  |
+| `visit_mode`       | `varchar(16)` | No       | Allowed: `in_person`, `video`, `home`                                              |
+| `status`           | `varchar(16)` | No       | Allowed: `waiting`, `offered`, `booked`, `expired`, `cancelled`; Default `waiting` |
+| `offered_slot_id`  | `uuid`        | Yes      | FK → `schedule_slots.id`                                                           |
+| `offer_expires_at` | `timestamptz` | Yes      | —                                                                                  |
+| `version`          | `integer`     | No       | Goes up by one on every change; an old value is refused                            |
+
+**Constraints / indexes:**
+
+- Check: latest_on >= earliest_on
+- Index: (professional_id, status, earliest_on), (patient_id, status)
+
+#### `questionnaires` — PatientEngagement
+
+State: designed, no migration yet. Added in the 19 December 2026 ecosystem review. Pre-visit intake, screening (for example PHQ-9), outcome and satisfaction forms. An active release is never edited; a change makes a new release.
+
+| Column         | Type           | Nullable | Reference / rule                                                       |
+| -------------- | -------------- | -------- | ---------------------------------------------------------------------- |
+| `workspace_id` | `uuid`         | Yes      | FK → `workspaces.id`; empty = a platform form                          |
+| `code`         | `varchar(64)`  | No       | —                                                                      |
+| `title`        | `varchar(200)` | No       | —                                                                      |
+| `purpose`      | `varchar(16)`  | No       | Allowed: `intake`, `screening`, `outcome`, `satisfaction`, `follow_up` |
+| `language`     | `varchar(16)`  | No       | Allowed: `en`, `bn`; Default `en`                                      |
+| `release`      | `varchar(32)`  | No       | Form version shown to people                                           |
+| `status`       | `varchar(16)`  | No       | Allowed: `draft`, `active`, `retired`; Default `draft`                 |
+| `version`      | `integer`      | No       | Goes up by one on every change; an old value is refused                |
+
+**Constraints / indexes:**
+
+- Unique (workspace_id, code, release)
+
+#### `questionnaire_items` — PatientEngagement
+
+State: designed, no migration yet. Added in the 19 December 2026 ecosystem review.
+
+| Column             | Type           | Nullable | Reference / rule                                                       |
+| ------------------ | -------------- | -------- | ---------------------------------------------------------------------- |
+| `questionnaire_id` | `uuid`         | No       | FK → `questionnaires.id`                                               |
+| `link_id`          | `varchar(64)`  | No       | Stable key of the question                                             |
+| `position`         | `smallint`     | No       | —                                                                      |
+| `text`             | `varchar(500)` | No       | —                                                                      |
+| `answer_type`      | `varchar(16)`  | No       | Allowed: `text`, `number`, `boolean`, `choice`, `multi_choice`, `date` |
+| `options`          | `jsonb`        | Yes      | Choice list and limits; parameters only                                |
+| `required`         | `boolean`      | No       | Default `false`                                                        |
+| `unit_code`        | `varchar(32)`  | Yes      | —                                                                      |
+
+**Constraints / indexes:**
+
+- Unique (questionnaire_id, link_id)
+- Unique (questionnaire_id, position)
+
+#### `questionnaire_responses` — PatientEngagement
+
+State: designed, no migration yet. Added in the 19 December 2026 ecosystem review. Health information: read only with consent, like the record.
+
+| Column             | Type            | Nullable | Reference / rule                                                      |
+| ------------------ | --------------- | -------- | --------------------------------------------------------------------- |
+| `questionnaire_id` | `uuid`          | No       | FK → `questionnaires.id`                                              |
+| `patient_id`       | `uuid`          | No       | FK → `patients.id`                                                    |
+| `workspace_id`     | `uuid`          | No       | FK → `workspaces.id`                                                  |
+| `appointment_id`   | `uuid`          | Yes      | FK → `appointments.id`                                                |
+| `booking_id`       | `uuid`          | Yes      | FK → `bookings.id`                                                    |
+| `encounter_id`     | `uuid`          | Yes      | FK → `encounters.id`                                                  |
+| `submitted_by`     | `uuid`          | No       | FK → `users.id`; the patient or a delegate                            |
+| `status`           | `varchar(16)`   | No       | Allowed: `in_progress`, `completed`, `amended`; Default `in_progress` |
+| `submitted_at`     | `timestamptz`   | Yes      | —                                                                     |
+| `score`            | `numeric(18,6)` | Yes      | For scored forms                                                      |
+| `version`          | `integer`       | No       | Goes up by one on every change; an old value is refused               |
+
+**Constraints / indexes:**
+
+- Index: (patient_id, submitted_at), (appointment_id), (questionnaire_id, status)
+
+#### `questionnaire_answers` — PatientEngagement
+
+State: designed, no migration yet. Added in the 19 December 2026 ecosystem review.
+
+| Column                 | Type            | Nullable | Reference / rule                     |
+| ---------------------- | --------------- | -------- | ------------------------------------ |
+| `response_id`          | `uuid`          | No       | FK → `questionnaire_responses.id`    |
+| `item_id`              | `uuid`          | No       | FK → `questionnaire_items.id`        |
+| `value_text_encrypted` | `text`          | Yes      | —                                    |
+| `value_numeric`        | `numeric(18,6)` | Yes      | —                                    |
+| `value_boolean`        | `boolean`       | Yes      | —                                    |
+| `value_date`           | `date`          | Yes      | —                                    |
+| `value_codes`          | `varchar(500)`  | Yes      | Chosen option codes, comma separated |
+
+**Constraints / indexes:**
+
+- Unique (response_id, item_id)
+- Check: at least one value is set
 
 ### Diagnostics
 
-| Module               | Tables                                                                     |
-| -------------------- | -------------------------------------------------------------------------- |
-| TestCatalog          | `test_catalog`, `test_offerings`                                           |
-| DiagnosticOrders     | `diagnostic_orders`, `diagnostic_order_items`                              |
-| Laboratory           | `laboratory_work_items`                                                    |
-| Imaging              | `imaging_studies`                                                          |
-| SpecimenManagement   | `specimens`                                                                |
-| DiagnosticProcessing | `diagnostic_processing_events`                                             |
-| DiagnosticResults    | `diagnostic_reports`, `diagnostic_result_items`, `result_acknowledgements` |
-| DiagnosticReports    | Reads other tables; stores nothing of its own                              |
-| DiagnosticQuality    | `diagnostic_quality_reviews`                                               |
+| Module               | Tables                                                                       |
+| -------------------- | ---------------------------------------------------------------------------- |
+| TestCatalog          | `test_catalog`, `test_offerings`, `test_components`, `test_reference_ranges` |
+| DiagnosticOrders     | `diagnostic_orders`, `diagnostic_order_items`                                |
+| Laboratory           | `laboratory_work_items`                                                      |
+| Imaging              | `imaging_studies`                                                            |
+| SpecimenManagement   | `specimens`                                                                  |
+| DiagnosticProcessing | `diagnostic_processing_events`                                               |
+| DiagnosticResults    | `diagnostic_reports`, `diagnostic_result_items`, `result_acknowledgements`   |
+| DiagnosticReports    | Reads other tables; stores nothing of its own                                |
+| DiagnosticQuality    | `diagnostic_quality_reviews`                                                 |
 
 #### `test_catalog` — TestCatalog
 
 State: in the code today, changes designed. The shared test list. `loinc_code` is used for exchange.
 
-| Column          | Type           | Nullable | Reference / rule                                        |
-| --------------- | -------------- | -------- | ------------------------------------------------------- |
-| `code`          | `varchar(32)`  | No       | —                                                       |
-| `name`          | `varchar(150)` | No       | —                                                       |
-| `slug`          | `varchar(150)` | No       | —                                                       |
-| `status`        | `varchar(32)`  | No       | Allowed: `active`, `inactive`; Default `active`         |
-| `version`       | `integer`      | No       | Goes up by one on every change; an old value is refused |
-| `specimen_type` | `varchar(100)` | Yes      | —                                                       |
-| `loinc_code`    | `varchar(32)`  | Yes      | New column                                              |
-| `is_imaging`    | `boolean`      | No       | Default `false`; New column                             |
+| Column             | Type           | Nullable | Reference / rule                                        |
+| ------------------ | -------------- | -------- | ------------------------------------------------------- |
+| `code`             | `varchar(32)`  | No       | —                                                       |
+| `name`             | `varchar(150)` | No       | —                                                       |
+| `slug`             | `varchar(150)` | No       | —                                                       |
+| `status`           | `varchar(32)`  | No       | Allowed: `active`, `inactive`; Default `active`         |
+| `specimen_type`    | `varchar(100)` | Yes      | —                                                       |
+| `loinc_code`       | `varchar(32)`  | Yes      | New column                                              |
+| `is_imaging`       | `boolean`      | No       | Default `false`; New column                             |
+| `preparation_text` | `text`         | Yes      | General preparation, for example fasting; New column    |
+| `version`          | `integer`      | No       | Goes up by one on every change; an old value is refused |
 
 **Constraints / indexes:**
 
 - Unique (code)
 - Unique (slug)
+- Index: trigram on name
 
 #### `diagnostic_orders` — DiagnosticOrders
 
@@ -2091,20 +2700,25 @@ State: in the code today. Never changes after the order is placed. The progress 
 
 State: in the code today, changes designed. A final report does not change; a correction adds a revision.
 
-| Column          | Type           | Nullable | Reference / rule                        |
-| --------------- | -------------- | -------- | --------------------------------------- |
-| `record_id`     | `uuid`         | No       | FK → `patient_records.id`               |
-| `title`         | `varchar(255)` | No       | —                                       |
-| `conclusion`    | `text`         | Yes      | —                                       |
-| `report_status` | `varchar(32)`  | No       | Allowed: `preliminary`, `final`         |
-| `issued_at`     | `timestamptz`  | Yes      | —                                       |
-| `order_id`      | `uuid`         | Yes      | FK → `diagnostic_orders.id`; New column |
-| `revision_note` | `text`         | Yes      | New column                              |
+| Column          | Type           | Nullable | Reference / rule                                            |
+| --------------- | -------------- | -------- | ----------------------------------------------------------- |
+| `record_id`     | `uuid`         | No       | FK → `patient_records.id`                                   |
+| `title`         | `varchar(255)` | No       | —                                                           |
+| `conclusion`    | `text`         | Yes      | —                                                           |
+| `report_status` | `varchar(32)`  | No       | Allowed: `preliminary`, `final`                             |
+| `issued_at`     | `timestamptz`  | Yes      | —                                                           |
+| `order_id`      | `uuid`         | Yes      | FK → `diagnostic_orders.id`; New column                     |
+| `revision_note` | `text`         | Yes      | New column                                                  |
+| `performed_by`  | `uuid`         | Yes      | FK → `users.id`; New column                                 |
+| `verified_by`   | `uuid`         | Yes      | FK → `users.id`; the pathologist or radiologist; New column |
+| `verified_at`   | `timestamptz`  | Yes      | New column                                                  |
+| `document_id`   | `uuid`         | Yes      | FK → `documents.id`; the signed PDF; New column             |
 
 **Constraints / indexes:**
 
 - Unique (record_id)
 - Index: (order_id)
+- Check: report_status <> 'final' or verified_at is not null
 
 #### `diagnostic_result_items` — DiagnosticResults
 
@@ -2264,17 +2878,57 @@ State: designed, no migration yet. A critical result stays open until a clinicia
 - Check: `(acknowledged_at is null) = (acknowledged_by is null)`
 - Index: (acknowledged_by), (due_at) when acknowledged_at IS NULL, (observation_id)
 
+#### `test_components` — TestCatalog
+
+State: designed, no migration yet. Added in the 19 December 2026 ecosystem review. The parts of a panel, for example the rows of a CBC report.
+
+| Column        | Type           | Nullable | Reference / rule                                        |
+| ------------- | -------------- | -------- | ------------------------------------------------------- |
+| `test_id`     | `uuid`         | No       | FK → `test_catalog.id`                                  |
+| `code_system` | `varchar(32)`  | No       | For example `loinc`                                     |
+| `code`        | `varchar(32)`  | No       | —                                                       |
+| `display`     | `varchar(200)` | No       | For example `Haemoglobin`                               |
+| `unit_code`   | `varchar(32)`  | Yes      | —                                                       |
+| `value_kind`  | `varchar(16)`  | No       | Allowed: `numeric`, `text`, `coded`                     |
+| `position`    | `smallint`     | No       | —                                                       |
+| `version`     | `integer`      | No       | Goes up by one on every change; an old value is refused |
+
+**Constraints / indexes:**
+
+- Unique (test_id, code_system, code)
+- Unique (test_id, position)
+
+#### `test_reference_ranges` — TestCatalog
+
+State: designed, no migration yet. Added in the 19 December 2026 ecosystem review. Normal ranges by sex and age. A result copies the range it used, so later edits never change old reports.
+
+| Column         | Type            | Nullable | Reference / rule                                             |
+| -------------- | --------------- | -------- | ------------------------------------------------------------ |
+| `component_id` | `uuid`          | No       | FK → `test_components.id`                                    |
+| `sex`          | `varchar(16)`   | No       | Allowed: `any`, `female`, `male`; Default `any`              |
+| `age_min_days` | `integer`       | Yes      | —                                                            |
+| `age_max_days` | `integer`       | Yes      | —                                                            |
+| `low`          | `numeric(18,6)` | Yes      | —                                                            |
+| `high`         | `numeric(18,6)` | Yes      | —                                                            |
+| `text_range`   | `varchar(120)`  | Yes      | For non-numeric results                                      |
+| `workspace_id` | `uuid`          | Yes      | FK → `workspaces.id`; empty = default; a lab may set its own |
+
+**Constraints / indexes:**
+
+- Index: (component_id, sex)
+- Check: low is not null or high is not null or text_range is not null
+
 ### MedicationManagement
 
-| Module                   | Tables                                                          |
-| ------------------------ | --------------------------------------------------------------- |
-| MedicationCatalog        | `medication_catalog`                                            |
-| Prescriptions            | `prescriptions`, `prescription_items`                           |
-| MedicationDispensing     | `medication_dispenses`                                          |
-| MedicationAdministration | `medication_administrations`                                    |
-| MedicationReconciliation | `medication_reconciliations`, `medication_reconciliation_items` |
-| MedicationSafety         | `medication_safety_reviews`                                     |
-| Refills                  | `refill_requests`                                               |
+| Module                   | Tables                                                                                         |
+| ------------------------ | ---------------------------------------------------------------------------------------------- |
+| MedicationCatalog        | `medication_catalog`                                                                           |
+| Prescriptions            | `prescriptions`, `prescription_items`, `prescription_templates`, `prescription_template_items` |
+| MedicationDispensing     | `medication_dispenses`                                                                         |
+| MedicationAdministration | `medication_administrations`                                                                   |
+| MedicationReconciliation | `medication_reconciliations`, `medication_reconciliation_items`, `medication_statements`       |
+| MedicationSafety         | `medication_safety_reviews`                                                                    |
+| Refills                  | `refill_requests`                                                                              |
 
 #### `prescriptions` — Prescriptions
 
@@ -2489,28 +3143,86 @@ State: in the code today.
 
 - Index: (prescription_item_id), (reconciliation_id)
 
+#### `medication_statements` — MedicationReconciliation
+
+State: designed, no migration yet. Added in the 19 December 2026 ecosystem review. Medicines the patient takes that were not prescribed here, including over-the-counter. Reconciliation reads it.
+
+| Column            | Type           | Nullable | Reference / rule                                          |
+| ----------------- | -------------- | -------- | --------------------------------------------------------- |
+| `patient_id`      | `uuid`         | No       | FK → `patients.id`                                        |
+| `medication_id`   | `uuid`         | Yes      | FK → `medication_catalog.id`                              |
+| `medication_name` | `varchar(200)` | No       | What the patient calls it                                 |
+| `dose_text`       | `varchar(120)` | Yes      | —                                                         |
+| `frequency_text`  | `varchar(120)` | Yes      | —                                                         |
+| `started_on`      | `date`         | Yes      | —                                                         |
+| `stopped_on`      | `date`         | Yes      | —                                                         |
+| `source`          | `varchar(16)`  | No       | Allowed: `patient`, `clinician`, `import`                 |
+| `status`          | `varchar(16)`  | No       | Allowed: `active`, `stopped`, `unknown`; Default `active` |
+| `recorded_by`     | `uuid`         | No       | FK → `users.id`                                           |
+| `version`         | `integer`      | No       | Goes up by one on every change; an old value is refused   |
+
+**Constraints / indexes:**
+
+- Index: (patient_id, status)
+
+#### `prescription_templates` — Prescriptions
+
+State: designed, no migration yet. Added in the 19 December 2026 ecosystem review. A doctor's own reusable prescription. Applying it copies the items into a new prescription for the doctor to check; it never prescribes by itself.
+
+| Column            | Type           | Nullable | Reference / rule                                        |
+| ----------------- | -------------- | -------- | ------------------------------------------------------- |
+| `professional_id` | `uuid`         | No       | FK → `professionals.id`                                 |
+| `name`            | `varchar(150)` | No       | For example `Adult fever`                               |
+| `advice_text`     | `text`         | Yes      | General advice printed on the prescription              |
+| `follow_up_days`  | `smallint`     | Yes      | —                                                       |
+| `status`          | `varchar(16)`  | No       | Allowed: `active`, `retired`; Default `active`          |
+| `version`         | `integer`      | No       | Goes up by one on every change; an old value is refused |
+
+**Constraints / indexes:**
+
+- Unique (professional_id, name)
+
+#### `prescription_template_items` — Prescriptions
+
+State: designed, no migration yet. Added in the 19 December 2026 ecosystem review.
+
+| Column            | Type           | Nullable | Reference / rule                 |
+| ----------------- | -------------- | -------- | -------------------------------- |
+| `template_id`     | `uuid`         | No       | FK → `prescription_templates.id` |
+| `position`        | `smallint`     | No       | —                                |
+| `medication_id`   | `uuid`         | Yes      | FK → `medication_catalog.id`     |
+| `medication_name` | `varchar(200)` | No       | —                                |
+| `dose_text`       | `varchar(120)` | Yes      | —                                |
+| `frequency_text`  | `varchar(120)` | Yes      | For example `1+0+1`              |
+| `duration_days`   | `smallint`     | Yes      | —                                |
+| `instructions`    | `varchar(300)` | Yes      | For example `after meals`        |
+
+**Constraints / indexes:**
+
+- Unique (template_id, position)
+
 ### HealthcareOperations
 
-| Module                  | Tables                                                |
-| ----------------------- | ----------------------------------------------------- |
-| InstitutionalManagement | `institutional_profiles`                              |
-| DepartmentManagement    | Uses `departments`; stores nothing of its own         |
-| OutpatientManagement    | `outpatient_visits`                                   |
-| InpatientManagement     | `inpatient_stays`                                     |
-| AdmissionManagement     | `admission_requests`                                  |
-| DischargeManagement     | `discharge_summaries`                                 |
-| TransferManagement      | `patient_transfers`                                   |
-| QueueManagement         | `queue_tickets`, `check_in_points`                    |
-| BedManagement           | `beds`, `bed_assignments`                             |
-| WardManagement          | `wards`                                               |
-| NursingManagement       | `nursing_notes`                                       |
-| EmergencyManagement     | `emergency_visits`                                    |
-| CriticalCare            | `critical_care_stays`                                 |
-| OperatingRoomManagement | `operating_rooms`, `operation_bookings`               |
-| BloodServices           | `blood_units`, `blood_requests`, `blood_crossmatches` |
-| WorkforceManagement     | `workforce_shifts`                                    |
-| FacilityManagement      | `facility_maintenance`                                |
-| EquipmentManagement     | `equipment_assets`                                    |
+| Module                  | Tables                                                                |
+| ----------------------- | --------------------------------------------------------------------- |
+| InstitutionalManagement | `institutional_profiles`                                              |
+| DepartmentManagement    | Uses `departments`; stores nothing of its own                         |
+| OutpatientManagement    | `outpatient_visits`                                                   |
+| InpatientManagement     | `inpatient_stays`                                                     |
+| AdmissionManagement     | `admission_requests`                                                  |
+| DischargeManagement     | `discharge_summaries`                                                 |
+| TransferManagement      | `patient_transfers`                                                   |
+| QueueManagement         | `queue_tickets`, `check_in_points`                                    |
+| BedManagement           | `beds`, `bed_assignments`                                             |
+| WardManagement          | `wards`                                                               |
+| NursingManagement       | `nursing_notes`                                                       |
+| EmergencyManagement     | `emergency_visits`                                                    |
+| CriticalCare            | `critical_care_stays`                                                 |
+| OperatingRoomManagement | `operating_rooms`, `operation_bookings`                               |
+| BloodServices           | `blood_units`, `blood_requests`, `blood_crossmatches`, `blood_donors` |
+| WorkforceManagement     | `workforce_shifts`                                                    |
+| FacilityManagement      | `facility_maintenance`                                                |
+| EquipmentManagement     | `equipment_assets`                                                    |
 
 #### `institutional_profiles` — InstitutionalManagement
 
@@ -2697,16 +3409,19 @@ State: designed, no migration yet.
 
 State: designed, no migration yet. "Occupied" is not stored. It comes from an open bed assignment, so the two can never disagree.
 
-| Column    | Type          | Nullable | Reference / rule                                          |
-| --------- | ------------- | -------- | --------------------------------------------------------- |
-| `ward_id` | `uuid`        | No       | FK → `wards.id`                                           |
-| `code`    | `varchar(32)` | No       | —                                                         |
-| `status`  | `varchar(16)` | No       | Allowed: `available`, `cleaning`, `maintenance`, `closed` |
-| `version` | `integer`     | No       | Goes up by one on every change; an old value is refused   |
+| Column     | Type          | Nullable | Reference / rule                                                                                             |
+| ---------- | ------------- | -------- | ------------------------------------------------------------------------------------------------------------ |
+| `ward_id`  | `uuid`        | No       | FK → `wards.id`                                                                                              |
+| `code`     | `varchar(32)` | No       | —                                                                                                            |
+| `status`   | `varchar(16)` | No       | Allowed: `available`, `cleaning`, `maintenance`, `closed`                                                    |
+| `bed_type` | `varchar(16)` | No       | Allowed: `general`, `cabin`, `icu`, `hdu`, `ccu`, `nicu`, `picu`, `isolation`; Default `general`; New column |
+| `label`    | `varchar(64)` | Yes      | New column                                                                                                   |
+| `version`  | `integer`     | No       | Goes up by one on every change; an old value is refused                                                      |
 
 **Constraints / indexes:**
 
 - Unique (ward_id, code)
+- Index: (bed_type, status)
 
 #### `bed_assignments` — BedManagement
 
@@ -2990,6 +3705,27 @@ State: designed, no migration yet. One unit can be promised to one request only.
 - Check: `status = 'tested' or result = 'compatible' or (result = 'not_done' and emergency_release_reason is not null)`
 - Check: `(issued_at is null) = (issued_by is null)`
 - Index: (issued_by), (tested_by), (unit_id)
+
+#### `blood_donors` — BloodServices
+
+State: designed, no migration yet. Added in the 19 December 2026 ecosystem review. Volunteer donor register for blood requests. The donor is never shown publicly.
+
+| Column              | Type          | Nullable | Reference / rule                                             |
+| ------------------- | ------------- | -------- | ------------------------------------------------------------ |
+| `user_id`           | `uuid`        | No       | FK → `users.id`                                              |
+| `blood_group`       | `varchar(8)`  | No       | Allowed: `A`, `B`, `AB`, `O`                                 |
+| `rh_factor`         | `varchar(8)`  | No       | Allowed: `positive`, `negative`                              |
+| `area_id`           | `uuid`        | No       | FK → `administrative_areas.id`                               |
+| `available`         | `boolean`     | No       | Default `true`                                               |
+| `last_donated_on`   | `date`        | Yes      | —                                                            |
+| `contact_shareable` | `boolean`     | No       | Default `false`; contact goes to a blood bank only when true |
+| `status`            | `varchar(16)` | No       | Allowed: `active`, `paused`, `withdrawn`; Default `active`   |
+| `version`           | `integer`     | No       | Goes up by one on every change; an old value is refused      |
+
+**Constraints / indexes:**
+
+- Unique (user_id)
+- Index: (blood_group, rh_factor, area_id, available)
 
 ### MedicalResponse
 
@@ -3279,20 +4015,20 @@ State: designed, no migration yet.
 
 ### HealthcareAccess
 
-| Module             | Tables                                        |
-| ------------------ | --------------------------------------------- |
-| ServiceCatalog     | `service_catalog`, `service_offerings`        |
-| HealthcarePackages | `healthcare_packages`, `package_items`        |
-| Listings           | `listings`                                    |
-| Offerings          | Reads other tables; stores nothing of its own |
-| Availability       | `offering_availability`                       |
-| Bookings           | `bookings`                                    |
-| Reservations       | `reservations`                                |
-| Orders             | `access_orders`, `access_order_items`         |
-| Fulfillment        | `fulfillment_events`                          |
-| Promotions         | `promotions`                                  |
-| Reviews            | `reviews`, `review_reports`                   |
-| Discovery          | Reads other tables; stores nothing of its own |
+| Module             | Tables                                                            |
+| ------------------ | ----------------------------------------------------------------- |
+| ServiceCatalog     | `service_catalog`, `service_offerings`                            |
+| HealthcarePackages | `healthcare_packages`, `package_items`                            |
+| Listings           | `listings`                                                        |
+| Offerings          | Reads other tables; stores nothing of its own                     |
+| Availability       | `offering_availability`                                           |
+| Bookings           | `bookings`                                                        |
+| Reservations       | `reservations`                                                    |
+| Orders             | `access_orders`, `access_order_items`, `order_prescriptions`      |
+| Fulfillment        | `fulfillment_events`                                              |
+| Promotions         | `promotions`, `promotion_redemptions`                             |
+| Reviews            | `reviews`, `review_reports`, `review_aspects`, `rating_summaries` |
+| Discovery          | `saved_providers`                                                 |
 
 #### `service_catalog` — ServiceCatalog
 
@@ -3304,49 +4040,63 @@ State: in the code today. The shared service list.
 | `name`        | `varchar(150)` | No       | —                                                       |
 | `slug`        | `varchar(150)` | No       | —                                                       |
 | `status`      | `varchar(32)`  | No       | Allowed: `active`, `inactive`; Default `active`         |
-| `version`     | `integer`      | No       | Goes up by one on every change; an old value is refused |
 | `description` | `text`         | Yes      | —                                                       |
+| `icon_key`    | `varchar(40)`  | Yes      | New column                                              |
+| `version`     | `integer`      | No       | Goes up by one on every change; an old value is refused |
 
 **Constraints / indexes:**
 
 - Unique (code)
 - Unique (slug)
+- Index: trigram on name
 
 #### `service_offerings` — ServiceCatalog
 
-State: designed, no migration yet.
+State: in the code today, changes designed.
 
-| Column               | Type          | Nullable | Reference / rule                                        |
-| -------------------- | ------------- | -------- | ------------------------------------------------------- |
-| `service_id`         | `uuid`        | No       | FK → `service_catalog.id`                               |
-| `workspace_id`       | `uuid`        | No       | FK → `workspaces.id`                                    |
-| `facility_id`        | `uuid`        | Yes      | FK → `healthcare_facilities.id`                         |
-| `professional_id`    | `uuid`        | Yes      | FK → `professionals.id`                                 |
-| `description`        | `text`        | Yes      | —                                                       |
-| `duration_minutes`   | `smallint`    | Yes      | —                                                       |
-| `delivery`           | `varchar(16)` | No       | Allowed: `in_person`, `video`, `home`                   |
-| `publication_status` | `varchar(16)` | No       | Allowed: `draft`, `published`, `suspended`              |
-| `version`            | `integer`     | No       | Goes up by one on every change; an old value is refused |
+| Column               | Type          | Nullable | Reference / rule                                                           |
+| -------------------- | ------------- | -------- | -------------------------------------------------------------------------- |
+| `service_id`         | `uuid`        | No       | FK → `service_catalog.id`                                                  |
+| `workspace_id`       | `uuid`        | No       | FK → `workspaces.id`                                                       |
+| `facility_id`        | `uuid`        | Yes      | FK → `healthcare_facilities.id`                                            |
+| `professional_id`    | `uuid`        | Yes      | FK → `professionals.id`                                                    |
+| `description`        | `text`        | Yes      | —                                                                          |
+| `duration_minutes`   | `smallint`    | Yes      | —                                                                          |
+| `delivery`           | `varchar(16)` | No       | Allowed: `in_person`, `video`, `home`                                      |
+| `publication_status` | `varchar(16)` | No       | Allowed: `draft`, `published`, `suspended`                                 |
+| `status`             | `varchar(32)` | No       | In the code today; replaced by `publication_status` later                  |
+| `price_minor`        | `bigint`      | Yes      | MVP column; one price per organization; `service_prices` replaces it later |
+| `currency`           | `char(3)`     | Yes      | Set exactly when `price_minor` is set                                      |
+| `version`            | `integer`     | No       | Goes up by one on every change; an old value is refused                    |
 
 **Constraints / indexes:**
 
 - Unique (workspace_id, service_id, facility_id, professional_id, delivery), empty values count as equal
-- Check: `duration_minutes > 0`
+- Check: duration_minutes > 0
 - Index: (facility_id), (professional_id), (service_id)
 
 #### `healthcare_packages` — HealthcarePackages
 
 State: in the code today. Its price columns move to `service_prices` and are then retired.
 
-| Column               | Type           | Nullable | Reference / rule                                        |
-| -------------------- | -------------- | -------- | ------------------------------------------------------- |
-| `workspace_id`       | `uuid`         | No       | FK → `workspaces.id`                                    |
-| `name`               | `varchar(150)` | No       | —                                                       |
-| `slug`               | `varchar(190)` | No       | —                                                       |
-| `publication_status` | `varchar(32)`  | No       | Allowed: `draft`, `published`; Default `draft`          |
-| `price_minor`        | `bigint`       | Yes      | Smallest money unit (poisha); not below 0               |
-| `currency`           | `char(3)`      | Yes      | —                                                       |
-| `version`            | `integer`      | No       | Goes up by one on every change; an old value is refused |
+| Column               | Type           | Nullable | Reference / rule                                            |
+| -------------------- | -------------- | -------- | ----------------------------------------------------------- |
+| `workspace_id`       | `uuid`         | No       | FK → `workspaces.id`                                        |
+| `name`               | `varchar(150)` | No       | —                                                           |
+| `slug`               | `varchar(190)` | No       | —                                                           |
+| `publication_status` | `varchar(32)`  | No       | Allowed: `draft`, `published`; Default `draft`              |
+| `price_minor`        | `bigint`       | Yes      | Smallest money unit (poisha); not below 0                   |
+| `currency`           | `char(3)`      | Yes      | —                                                           |
+| `summary`            | `varchar(300)` | Yes      | New column                                                  |
+| `description`        | `text`         | Yes      | New column                                                  |
+| `cover_media_id`     | `uuid`         | Yes      | FK → `media_assets.id`; New column                          |
+| `compare_at_minor`   | `bigint`       | Yes      | Price of the items bought one by one; New column            |
+| `gender_rule`        | `varchar(16)`  | No       | Allowed: `any`, `female`, `male`; Default `any`; New column |
+| `age_min_years`      | `smallint`     | Yes      | New column                                                  |
+| `age_max_years`      | `smallint`     | Yes      | New column                                                  |
+| `validity_days`      | `smallint`     | Yes      | Days to use the package after buying; New column            |
+| `home_collection`    | `boolean`      | No       | Default `false`; New column                                 |
+| `version`            | `integer`      | No       | Goes up by one on every change; an old value is refused     |
 
 **Constraints / indexes:**
 
@@ -3461,17 +4211,22 @@ State: designed, no migration yet. Holds a place for a few minutes while the pat
 
 State: designed, no migration yet.
 
-| Column         | Type          | Nullable | Reference / rule                                                 |
-| -------------- | ------------- | -------- | ---------------------------------------------------------------- |
-| `patient_id`   | `uuid`        | No       | FK → `patients.id`                                               |
-| `workspace_id` | `uuid`        | No       | FK → `workspaces.id`                                             |
-| `order_number` | `varchar(32)` | No       | —                                                                |
-| `ordered_by`   | `uuid`        | No       | FK → `users.id`                                                  |
-| `currency`     | `char(3)`     | No       | —                                                                |
-| `status`       | `varchar(16)` | No       | Allowed: `draft`, `placed`, `accepted`, `completed`, `cancelled` |
-| `ordered_at`   | `timestamptz` | Yes      | —                                                                |
-| `cancelled_at` | `timestamptz` | Yes      | —                                                                |
-| `version`      | `integer`     | No       | Goes up by one on every change; an old value is refused          |
+| Column                | Type          | Nullable | Reference / rule                                                                                |
+| --------------------- | ------------- | -------- | ----------------------------------------------------------------------------------------------- |
+| `patient_id`          | `uuid`        | No       | FK → `patients.id`                                                                              |
+| `workspace_id`        | `uuid`        | No       | FK → `workspaces.id`                                                                            |
+| `order_number`        | `varchar(32)` | No       | —                                                                                               |
+| `ordered_by`          | `uuid`        | No       | FK → `users.id`                                                                                 |
+| `currency`            | `char(3)`     | No       | —                                                                                               |
+| `status`              | `varchar(16)` | No       | Allowed: `draft`, `placed`, `accepted`, `completed`, `cancelled`                                |
+| `ordered_at`          | `timestamptz` | Yes      | —                                                                                               |
+| `cancelled_at`        | `timestamptz` | Yes      | —                                                                                               |
+| `fulfilment_mode`     | `varchar(16)` | No       | Allowed: `on_site`, `pickup`, `home_delivery`, `home_collection`; Default `on_site`; New column |
+| `delivery_address_id` | `uuid`        | Yes      | FK → `patient_addresses.id`; New column                                                         |
+| `window_starts_at`    | `timestamptz` | Yes      | Delivery or sample-collection window; New column                                                |
+| `window_ends_at`      | `timestamptz` | Yes      | New column                                                                                      |
+| `contact_phone_e164`  | `varchar(16)` | Yes      | New column                                                                                      |
+| `version`             | `integer`     | No       | Goes up by one on every change; an old value is refused                                         |
 
 **Constraints / indexes:**
 
@@ -3479,6 +4234,7 @@ State: designed, no migration yet.
 - Unique (order_number)
 - Check: `status in ('draft','cancelled') or ordered_at is not null`
 - Index: (ordered_by), (patient_id), (workspace_id)
+- Check: fulfilment_mode in ('home_delivery','home_collection') = (delivery_address_id is not null)
 
 #### `access_order_items` — Orders
 
@@ -3494,6 +4250,7 @@ State: designed, no migration yet. The price is copied at the time of the order.
 | `quantity`            | `integer`      | No       | —                                         |
 | `unit_minor`          | `bigint`       | No       | Smallest money unit (poisha); not below 0 |
 | `discount_minor`      | `bigint`       | No       | Smallest money unit (poisha); not below 0 |
+| `product_id`          | `uuid`         | Yes      | FK → `products.id`; New column            |
 
 **Constraints / indexes:**
 
@@ -3550,18 +4307,22 @@ State: designed, no migration yet.
 
 State: designed, no migration yet. Only after a completed visit or booking.
 
-| Column                | Type          | Nullable | Reference / rule                                        |
-| --------------------- | ------------- | -------- | ------------------------------------------------------- |
-| `appointment_id`      | `uuid`        | Yes      | FK → `appointments.id`                                  |
-| `booking_id`          | `uuid`        | Yes      | FK → `bookings.id`                                      |
-| `author_id`           | `uuid`        | No       | FK → `users.id`                                         |
-| `rating`              | `smallint`    | No       | —                                                       |
-| `body`                | `text`        | Yes      | —                                                       |
-| `moderation_status`   | `varchar(16)` | No       | Allowed: `pending`, `published`, `rejected`             |
-| `moderated_by`        | `uuid`        | Yes      | FK → `users.id`                                         |
-| `provider_reply`      | `text`        | Yes      | —                                                       |
-| `provider_replied_at` | `timestamptz` | Yes      | —                                                       |
-| `version`             | `integer`     | No       | Goes up by one on every change; an old value is refused |
+| Column                | Type          | Nullable | Reference / rule                                                      |
+| --------------------- | ------------- | -------- | --------------------------------------------------------------------- |
+| `appointment_id`      | `uuid`        | Yes      | FK → `appointments.id`                                                |
+| `booking_id`          | `uuid`        | Yes      | FK → `bookings.id`                                                    |
+| `author_id`           | `uuid`        | No       | FK → `users.id`                                                       |
+| `rating`              | `smallint`    | No       | —                                                                     |
+| `body`                | `text`        | Yes      | —                                                                     |
+| `moderation_status`   | `varchar(16)` | No       | Allowed: `pending`, `published`, `rejected`                           |
+| `moderated_by`        | `uuid`        | Yes      | FK → `users.id`                                                       |
+| `provider_reply`      | `text`        | Yes      | —                                                                     |
+| `provider_replied_at` | `timestamptz` | Yes      | —                                                                     |
+| `display_anonymous`   | `boolean`     | No       | Default `false`; hides the author's name; New column                  |
+| `professional_id`     | `uuid`        | Yes      | FK → `professionals.id`; copied from the visit for search; New column |
+| `facility_id`         | `uuid`        | Yes      | FK → `healthcare_facilities.id`; New column                           |
+| `service_offering_id` | `uuid`        | Yes      | FK → `service_offerings.id`; New column                               |
+| `version`             | `integer`     | No       | Goes up by one on every change; an old value is refused               |
 
 **Constraints / indexes:**
 
@@ -3569,6 +4330,7 @@ State: designed, no migration yet. Only after a completed visit or booking.
 - Unique (booking_id, author_id) when booking_id IS NOT NULL
 - Check: `num_nonnulls(appointment_id,booking_id) = 1 and rating between 1 and 5`
 - Index: (author_id), (moderated_by)
+- Index: (professional_id, moderation_status), (facility_id, moderation_status)
 
 #### `review_reports` — Reviews
 
@@ -3591,45 +4353,139 @@ State: designed, no migration yet.
 - Check: `(status = 'open') = (decided_at is null)`
 - Index: (decided_by), (reported_by)
 
+#### `saved_providers` — Discovery
+
+State: designed, no migration yet. Added in the 19 December 2026 ecosystem review. A person's saved doctors, places and services. Private to that person.
+
+| Column                | Type   | Nullable | Reference / rule                |
+| --------------------- | ------ | -------- | ------------------------------- |
+| `user_id`             | `uuid` | No       | FK → `users.id`                 |
+| `professional_id`     | `uuid` | Yes      | FK → `professionals.id`         |
+| `facility_id`         | `uuid` | Yes      | FK → `healthcare_facilities.id` |
+| `service_offering_id` | `uuid` | Yes      | FK → `service_offerings.id`     |
+
+**Constraints / indexes:**
+
+- Check: exactly one of professional_id, facility_id, service_offering_id
+- Unique (user_id, professional_id), (user_id, facility_id), (user_id, service_offering_id)
+
+#### `review_aspects` — Reviews
+
+State: designed, no migration yet. Added in the 19 December 2026 ecosystem review. Ratings by topic beside the overall rating.
+
+| Column        | Type          | Nullable | Reference / rule                                                                               |
+| ------------- | ------------- | -------- | ---------------------------------------------------------------------------------------------- |
+| `review_id`   | `uuid`        | No       | FK → `reviews.id`                                                                              |
+| `aspect_code` | `varchar(32)` | No       | Allowed: `wait_time`, `explanation`, `friendliness`, `value_for_money`, `cleanliness`, `staff` |
+| `rating`      | `smallint`    | No       | 1 to 5                                                                                         |
+
+**Constraints / indexes:**
+
+- Primary key (review_id, aspect_code)
+- Check: rating between 1 and 5
+
+#### `promotion_redemptions` — Promotions
+
+State: designed, no migration yet. Added in the 19 December 2026 ecosystem review. Append only. `promotions.used_count` is checked against this table under a row lock.
+
+| Column           | Type          | Nullable | Reference / rule                          |
+| ---------------- | ------------- | -------- | ----------------------------------------- |
+| `promotion_id`   | `uuid`        | No       | FK → `promotions.id`                      |
+| `user_id`        | `uuid`        | No       | FK → `users.id`                           |
+| `order_id`       | `uuid`        | Yes      | FK → `access_orders.id`                   |
+| `booking_id`     | `uuid`        | Yes      | FK → `bookings.id`                        |
+| `discount_minor` | `bigint`      | No       | Smallest money unit (poisha); not below 0 |
+| `currency`       | `char(3)`     | No       | —                                         |
+| `redeemed_at`    | `timestamptz` | No       | —                                         |
+| `reversed_at`    | `timestamptz` | Yes      | Set when the order is cancelled           |
+
+**Constraints / indexes:**
+
+- Check: exactly one of order_id, booking_id
+- Unique (promotion_id, order_id), (promotion_id, booking_id)
+- Index: (promotion_id, user_id)
+
+#### `order_prescriptions` — Orders
+
+State: designed, no migration yet. Added in the 19 December 2026 ecosystem review. Medicines that need a prescription are released only after a pharmacist accepts one.
+
+| Column               | Type          | Nullable | Reference / rule                                              |
+| -------------------- | ------------- | -------- | ------------------------------------------------------------- |
+| `order_id`           | `uuid`        | No       | FK → `access_orders.id`                                       |
+| `prescription_id`    | `uuid`        | Yes      | FK → `prescriptions.id`; a SwasthoLink prescription           |
+| `document_id`        | `uuid`        | Yes      | FK → `documents.id`; an uploaded paper prescription           |
+| `status`             | `varchar(16)` | No       | Allowed: `pending`, `accepted`, `rejected`; Default `pending` |
+| `checked_by`         | `uuid`        | Yes      | FK → `users.id`; the pharmacist                               |
+| `checked_at`         | `timestamptz` | Yes      | —                                                             |
+| `reject_reason_code` | `varchar(64)` | Yes      | —                                                             |
+| `version`            | `integer`     | No       | Goes up by one on every change; an old value is refused       |
+
+**Constraints / indexes:**
+
+- Check: exactly one of prescription_id, document_id
+- Index: (order_id), (status, created_at)
+
+#### `rating_summaries` — Reviews
+
+State: designed, no migration yet. Added in the 19 December 2026 ecosystem review. Rebuilt from published reviews when one changes; never edited by hand. Lets search sort by rating.
+
+| Column                | Type           | Nullable | Reference / rule                         |
+| --------------------- | -------------- | -------- | ---------------------------------------- |
+| `professional_id`     | `uuid`         | Yes      | FK → `professionals.id`                  |
+| `facility_id`         | `uuid`         | Yes      | FK → `healthcare_facilities.id`          |
+| `service_offering_id` | `uuid`         | Yes      | FK → `service_offerings.id`              |
+| `review_count`        | `integer`      | No       | Default `0`                              |
+| `rating_average`      | `numeric(3,2)` | Yes      | —                                        |
+| `rating_histogram`    | `integer[]`    | No       | Five counts, one per star                |
+| `aspect_averages`     | `jsonb`        | Yes      | Average per `review_aspects.aspect_code` |
+| `refreshed_at`        | `timestamptz`  | No       | —                                        |
+
+**Constraints / indexes:**
+
+- Check: exactly one of professional_id, facility_id, service_offering_id
+- Unique (professional_id), (facility_id), (service_offering_id)
+- Index: (rating_average)
+
 ### Finance
 
-| Module                  | Tables                                   |
-| ----------------------- | ---------------------------------------- |
-| ServicePricing          | `service_prices`                         |
-| Estimates               | `estimates`, `estimate_items`            |
-| Charges                 | `charges`                                |
-| Billing                 | `billing_accounts`                       |
-| Invoicing               | `invoices`, `invoice_items`, `tax_rates` |
-| Payments                | `payments`, `payment_provider_events`    |
-| Refunds                 | `refunds`                                |
-| Insurance               | `insurers`                               |
-| Coverage                | `insurance_coverages`                    |
-| Claims                  | `claims`, `claim_items`                  |
-| Reimbursements          | `reimbursements`                         |
-| Receivables             | read from `invoices` and `payments`      |
-| Payables                | `payables`                               |
-| Compensation            | `compensation_entries`                   |
-| Commissions             | `commissions`                            |
-| Settlements             | `settlements`, `settlement_items`        |
-| Accounting              | `ledger_accounts`                        |
-| Ledgers                 | `journal_entries`, `journal_lines`       |
-| FinancialReconciliation | `financial_reconciliations`              |
-| FinancialReporting      | `financial_report_runs`                  |
+| Module                  | Tables                                                                                                                                  |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| ServicePricing          | `service_prices`                                                                                                                        |
+| Estimates               | `estimates`, `estimate_items`                                                                                                           |
+| Charges                 | `charges`                                                                                                                               |
+| Billing                 | `billing_accounts`, `subscription_plans`, `subscriptions`, `subscription_members`                                                       |
+| Invoicing               | `invoices`, `invoice_items`, `tax_rates`                                                                                                |
+| Payments                | `payments`, `payment_provider_events`, `wallet_accounts`, `wallet_entries`, `referral_codes`, `referral_redemptions`, `payment_methods` |
+| Refunds                 | `refunds`                                                                                                                               |
+| Insurance               | `insurers`, `provider_insurance_acceptances`                                                                                            |
+| Coverage                | `insurance_coverages`                                                                                                                   |
+| Claims                  | `claims`, `claim_items`                                                                                                                 |
+| Reimbursements          | `reimbursements`                                                                                                                        |
+| Receivables             | read from `invoices` and `payments`                                                                                                     |
+| Payables                | `payables`                                                                                                                              |
+| Compensation            | `compensation_entries`                                                                                                                  |
+| Commissions             | `commissions`                                                                                                                           |
+| Settlements             | `settlements`, `settlement_items`                                                                                                       |
+| Accounting              | `ledger_accounts`                                                                                                                       |
+| Ledgers                 | `journal_entries`, `journal_lines`                                                                                                      |
+| FinancialReconciliation | `financial_reconciliations`                                                                                                             |
+| FinancialReporting      | `financial_report_runs`                                                                                                                 |
 
 #### `service_prices` — ServicePricing
 
 State: designed, no migration yet. The only place for prices. A new price closes the old one, so old invoices can always be explained. `healthcare_packages.price_minor` is copied here and then retired.
 
-| Column                | Type          | Nullable | Reference / rule                          |
-| --------------------- | ------------- | -------- | ----------------------------------------- |
-| `service_offering_id` | `uuid`        | Yes      | FK → `service_offerings.id`               |
-| `test_offering_id`    | `uuid`        | Yes      | FK → `test_offerings.id`                  |
-| `package_id`          | `uuid`        | Yes      | FK → `healthcare_packages.id`             |
-| `amount_minor`        | `bigint`      | No       | Smallest money unit (poisha); not below 0 |
-| `currency`            | `char(3)`     | No       | —                                         |
-| `effective_from`      | `timestamptz` | No       | —                                         |
-| `effective_until`     | `timestamptz` | Yes      | —                                         |
-| `created_by`          | `uuid`        | No       | FK → `users.id`                           |
+| Column                | Type          | Nullable | Reference / rule                                         |
+| --------------------- | ------------- | -------- | -------------------------------------------------------- |
+| `service_offering_id` | `uuid`        | Yes      | FK → `service_offerings.id`                              |
+| `test_offering_id`    | `uuid`        | Yes      | FK → `test_offerings.id`                                 |
+| `package_id`          | `uuid`        | Yes      | FK → `healthcare_packages.id`                            |
+| `amount_minor`        | `bigint`      | No       | Smallest money unit (poisha); not below 0                |
+| `currency`            | `char(3)`     | No       | —                                                        |
+| `effective_from`      | `timestamptz` | No       | —                                                        |
+| `effective_until`     | `timestamptz` | Yes      | —                                                        |
+| `created_by`          | `uuid`        | No       | FK → `users.id`                                          |
+| `product_id`          | `uuid`        | Yes      | FK → `products.id`; medicines and shop items; New column |
 
 **Constraints / indexes:**
 
@@ -3637,6 +4493,7 @@ State: designed, no migration yet. The only place for prices. A new price closes
 - Check: `num_nonnulls(service_offering_id,test_offering_id,package_id) = 1`
 - Check: `effective_until > effective_from`
 - Index: (created_by), (package_id), (service_offering_id), (test_offering_id)
+- Check: exactly one of service_offering_id, test_offering_id, package_id, product_id
 
 #### `estimates` — Estimates
 
@@ -3852,12 +4709,15 @@ State: designed, no migration yet. The person who asks cannot approve. All refun
 
 State: designed, no migration yet.
 
-| Column            | Type          | Nullable | Reference / rule                                        |
-| ----------------- | ------------- | -------- | ------------------------------------------------------- |
-| `organization_id` | `uuid`        | No       | FK → `organizations.id`                                 |
-| `insurer_code`    | `varchar(64)` | No       | —                                                       |
-| `status`          | `varchar(16)` | No       | Allowed: `active`, `inactive`                           |
-| `version`         | `integer`     | No       | Goes up by one on every change; an old value is refused |
+| Column               | Type           | Nullable | Reference / rule                                        |
+| -------------------- | -------------- | -------- | ------------------------------------------------------- |
+| `organization_id`    | `uuid`         | No       | FK → `organizations.id`                                 |
+| `insurer_code`       | `varchar(64)`  | No       | —                                                       |
+| `status`             | `varchar(16)`  | No       | Allowed: `active`, `inactive`                           |
+| `claims_phone_e164`  | `varchar(16)`  | Yes      | New column                                              |
+| `website_url`        | `varchar(500)` | Yes      | New column                                              |
+| `cashless_supported` | `boolean`      | No       | Default `false`; New column                             |
+| `version`            | `integer`      | No       | Goes up by one on every change; an old value is refused |
 
 **Constraints / indexes:**
 
@@ -4225,6 +5085,174 @@ State: designed, no migration yet.
 - Must match together: (settlement_id, currency) → settlements (id, currency)
 - Check: `num_nonnulls(payment_id,refund_id) = 1 and (payment_id is null) = (signed_minor < 0) and signed_minor <> 0`
 - Index: (settlement_id)
+
+#### `provider_insurance_acceptances` — Insurance
+
+State: designed, no migration yet. Added in the 19 December 2026 ecosystem review. Which insurers a provider accepts; feeds the insurance filter.
+
+| Column         | Type           | Nullable | Reference / rule                                        |
+| -------------- | -------------- | -------- | ------------------------------------------------------- |
+| `insurer_id`   | `uuid`         | No       | FK → `insurers.id`                                      |
+| `workspace_id` | `uuid`         | No       | FK → `workspaces.id`                                    |
+| `facility_id`  | `uuid`         | Yes      | FK → `healthcare_facilities.id`                         |
+| `plan_name`    | `varchar(150)` | Yes      | Empty = all plans of the insurer                        |
+| `cashless`     | `boolean`      | No       | Default `false`                                         |
+| `valid_from`   | `date`         | No       | —                                                       |
+| `valid_until`  | `date`         | Yes      | —                                                       |
+| `status`       | `varchar(16)`  | No       | Allowed: `active`, `ended`; Default `active`            |
+| `version`      | `integer`      | No       | Goes up by one on every change; an old value is refused |
+
+**Constraints / indexes:**
+
+- Index: (insurer_id, status), (workspace_id, facility_id)
+
+#### `subscription_plans` — Billing
+
+State: designed, no migration yet. Added in the 19 December 2026 ecosystem review. Health membership plans: family plans, yearly check-up plans, corporate plans.
+
+| Column           | Type           | Nullable | Reference / rule                                              |
+| ---------------- | -------------- | -------- | ------------------------------------------------------------- |
+| `workspace_id`   | `uuid`         | Yes      | FK → `workspaces.id`; empty = a platform plan                 |
+| `code`           | `varchar(64)`  | No       | —                                                             |
+| `name`           | `varchar(150)` | No       | —                                                             |
+| `description`    | `text`         | Yes      | —                                                             |
+| `price_minor`    | `bigint`       | No       | Smallest money unit (poisha); not below 0                     |
+| `currency`       | `char(3)`      | No       | —                                                             |
+| `billing_period` | `varchar(16)`  | No       | Allowed: `month`, `quarter`, `year`                           |
+| `max_members`    | `smallint`     | No       | Default `1`; more for family plans                            |
+| `benefits`       | `jsonb`        | Yes      | Benefit parameters, for example free consultations per period |
+| `status`         | `varchar(16)`  | No       | Allowed: `draft`, `active`, `retired`; Default `draft`        |
+| `version`        | `integer`      | No       | Goes up by one on every change; an old value is refused       |
+
+**Constraints / indexes:**
+
+- Unique (workspace_id, code)
+
+#### `subscriptions` — Billing
+
+State: designed, no migration yet. Added in the 19 December 2026 ecosystem review.
+
+| Column               | Type          | Nullable | Reference / rule                                                                    |
+| -------------------- | ------------- | -------- | ----------------------------------------------------------------------------------- |
+| `plan_id`            | `uuid`        | No       | FK → `subscription_plans.id`                                                        |
+| `payer_user_id`      | `uuid`        | No       | FK → `users.id`                                                                     |
+| `billing_account_id` | `uuid`        | Yes      | FK → `billing_accounts.id`; for a company payer                                     |
+| `starts_on`          | `date`        | No       | —                                                                                   |
+| `ends_on`            | `date`        | No       | —                                                                                   |
+| `auto_renew`         | `boolean`     | No       | Default `false`                                                                     |
+| `status`             | `varchar(16)` | No       | Allowed: `pending`, `active`, `past_due`, `cancelled`, `expired`; Default `pending` |
+| `cancelled_at`       | `timestamptz` | Yes      | —                                                                                   |
+| `version`            | `integer`     | No       | Goes up by one on every change; an old value is refused                             |
+
+**Constraints / indexes:**
+
+- Check: ends_on > starts_on
+- Index: (payer_user_id, status), (plan_id, status)
+
+#### `subscription_members` — Billing
+
+State: designed, no migration yet. Added in the 19 December 2026 ecosystem review. Who a plan covers. Never more active rows than `subscription_plans.max_members`.
+
+| Column            | Type          | Nullable | Reference / rule        |
+| ----------------- | ------------- | -------- | ----------------------- |
+| `subscription_id` | `uuid`        | No       | FK → `subscriptions.id` |
+| `patient_id`      | `uuid`        | No       | FK → `patients.id`      |
+| `added_at`        | `timestamptz` | No       | —                       |
+| `removed_at`      | `timestamptz` | Yes      | —                       |
+
+**Constraints / indexes:**
+
+- Unique (subscription_id, patient_id)
+- Index: (patient_id)
+
+#### `wallet_accounts` — Payments
+
+State: designed, no migration yet. Added in the 19 December 2026 ecosystem review. Non-cash credit only (refunds, rewards); it cannot be topped up or cashed out, so it is not stored e-money. The balance is the sum of its entries.
+
+| Column     | Type          | Nullable | Reference / rule                                        |
+| ---------- | ------------- | -------- | ------------------------------------------------------- |
+| `user_id`  | `uuid`        | No       | FK → `users.id`                                         |
+| `currency` | `char(3)`     | No       | Default `BDT`                                           |
+| `status`   | `varchar(16)` | No       | Allowed: `active`, `frozen`, `closed`; Default `active` |
+| `version`  | `integer`     | No       | Goes up by one on every change; an old value is refused |
+
+**Constraints / indexes:**
+
+- Unique (user_id, currency)
+
+#### `wallet_entries` — Payments
+
+State: designed, no migration yet. Added in the 19 December 2026 ecosystem review. Append only. A spend never makes the balance negative (checked under a row lock).
+
+| Column            | Type           | Nullable | Reference / rule                                             |
+| ----------------- | -------------- | -------- | ------------------------------------------------------------ |
+| `wallet_id`       | `uuid`         | No       | FK → `wallet_accounts.id`                                    |
+| `amount_minor`    | `bigint`       | No       | Signed: credit above 0, spend below 0                        |
+| `currency`        | `char(3)`      | No       | —                                                            |
+| `reason`          | `varchar(16)`  | No       | Allowed: `refund`, `reward`, `spend`, `expiry`, `adjustment` |
+| `refund_id`       | `uuid`         | Yes      | FK → `refunds.id`                                            |
+| `payment_id`      | `uuid`         | Yes      | FK → `payments.id`                                           |
+| `expires_at`      | `timestamptz`  | Yes      | —                                                            |
+| `idempotency_key` | `varchar(100)` | No       | —                                                            |
+| `created_by`      | `uuid`         | Yes      | FK → `users.id`                                              |
+
+**Constraints / indexes:**
+
+- Unique (wallet_id, idempotency_key)
+- Check: amount_minor <> 0
+- Index: (wallet_id, created_at)
+
+#### `referral_codes` — Payments
+
+State: designed, no migration yet. Added in the 19 December 2026 ecosystem review.
+
+| Column    | Type          | Nullable | Reference / rule                                |
+| --------- | ------------- | -------- | ----------------------------------------------- |
+| `user_id` | `uuid`        | No       | FK → `users.id`                                 |
+| `code`    | `varchar(32)` | No       | —                                               |
+| `status`  | `varchar(16)` | No       | Allowed: `active`, `disabled`; Default `active` |
+
+**Constraints / indexes:**
+
+- Unique (code)
+- Unique (user_id)
+
+#### `referral_redemptions` — Payments
+
+State: designed, no migration yet. Added in the 19 December 2026 ecosystem review. Append only. A person cannot use their own code.
+
+| Column             | Type          | Nullable | Reference / rule                                |
+| ------------------ | ------------- | -------- | ----------------------------------------------- |
+| `referral_code_id` | `uuid`        | No       | FK → `referral_codes.id`                        |
+| `referred_user_id` | `uuid`        | No       | FK → `users.id`                                 |
+| `qualified_at`     | `timestamptz` | Yes      | When the new user completed the qualifying step |
+| `reward_entry_id`  | `uuid`        | Yes      | FK → `wallet_entries.id`                        |
+
+**Constraints / indexes:**
+
+- Unique (referred_user_id)
+- Index: (referral_code_id)
+
+#### `payment_methods` — Payments
+
+State: designed, no migration yet. Added in the 19 December 2026 ecosystem review. Saved payment methods for one-tap payment (bKash tokenized agreement, card token). Never stores card numbers.
+
+| Column            | Type          | Nullable | Reference / rule                                                  |
+| ----------------- | ------------- | -------- | ----------------------------------------------------------------- |
+| `user_id`         | `uuid`        | No       | FK → `users.id`                                                   |
+| `gateway`         | `varchar(32)` | No       | Allowed: `bkash`, `nagad`, `rocket`, `sslcommerz`, `card_gateway` |
+| `token_encrypted` | `text`        | No       | The gateway's agreement or card token; never a card number or PIN |
+| `display_label`   | `varchar(64)` | No       | For example `bKash ••••4821` or `Visa ••••1234`                   |
+| `expires_on`      | `date`        | Yes      | —                                                                 |
+| `is_default`      | `boolean`     | No       | Default `false`                                                   |
+| `status`          | `varchar(16)` | No       | Allowed: `active`, `revoked`, `expired`; Default `active`         |
+| `revoked_at`      | `timestamptz` | Yes      | —                                                                 |
+| `version`         | `integer`     | No       | Goes up by one on every change; an old value is refused           |
+
+**Constraints / indexes:**
+
+- Unique (user_id) where is_default and status = 'active'
+- Index: (user_id, status)
 
 ### SupplyChain
 
@@ -4905,7 +5933,7 @@ State: designed, no migration yet.
 | Conversations     | `ai_conversations`, `ai_messages`                 |
 | Assistance        | `ai_requests`, `ai_request_sources`, `ai_outputs` |
 | AssistedTasks     | `ai_tasks`                                        |
-| AssistedWorkflows | `ai_workflows`                                    |
+| AssistedWorkflows | `ai_workflows`, `ai_workflow_definitions`         |
 | KnowledgeAccess   | `knowledge_sources`                               |
 | AISettings        | `ai_settings`                                     |
 | AIUsage           | `ai_usage_events`                                 |
@@ -5143,6 +6171,24 @@ The synthetic extraction slice stores one review per output with the actual user
 **Constraints / indexes:**
 
 - Index: (output_id, reviewed_at), (reviewer_id)
+
+#### `ai_workflow_definitions` — AssistedWorkflows
+
+State: in the code today, changes designed. Added in the 19 December 2026 ecosystem review. In the code today (migration 2026_12_19_000002) but was missing from this list. Not enabled until the workflow and model are verified.
+
+| Column         | Type           | Nullable | Reference / rule                                         |
+| -------------- | -------------- | -------- | -------------------------------------------------------- |
+| `workspace_id` | `uuid`         | Yes      | FK → `workspaces.id`                                     |
+| `workflow_key` | `varchar(100)` | No       | —                                                        |
+| `release`      | `varchar(32)`  | No       | —                                                        |
+| `definition`   | `jsonb`        | No       | Steps and parameters only                                |
+| `approved_by`  | `uuid`         | Yes      | FK → `users.id`; Changes from bigint                     |
+| `status`       | `varchar(16)`  | No       | Allowed: `draft`, `approved`, `retired`; Default `draft` |
+| `version`      | `integer`      | No       | Goes up by one on every change; an old value is refused  |
+
+**Constraints / indexes:**
+
+- Index: (workspace_id), (approved_by)
 
 ### Privacy
 
@@ -5666,15 +6712,15 @@ State: designed, no migration yet. A group with fewer people than `smallest_grou
 
 ### ContentManagement
 
-| Module          | Tables                          |
-| --------------- | ------------------------------- |
-| Pages           | `content_pages`, `job_openings` |
-| Articles        | `articles`                      |
-| Announcements   | `announcements`                 |
-| Banners         | `banners`                       |
-| FeaturedContent | `featured_content`              |
-| Media           | `media_assets`                  |
-| SEO             | `seo_metadata`                  |
+| Module          | Tables                                           |
+| --------------- | ------------------------------------------------ |
+| Pages           | `content_pages`, `job_openings`                  |
+| Articles        | `articles`, `health_questions`, `health_answers` |
+| Announcements   | `announcements`                                  |
+| Banners         | `banners`                                        |
+| FeaturedContent | `featured_content`                               |
+| Media           | `media_assets`                                   |
+| SEO             | `seo_metadata`                                   |
 
 #### `content_pages` — Pages
 
@@ -5716,6 +6762,8 @@ State: designed, no migration yet. A health article needs a named medical review
 | `reviewed_on`         | `date`         | Yes      | —                                                       |
 | `publication_status`  | `varchar(16)`  | No       | Allowed: `draft`, `in_review`, `published`, `archived`  |
 | `published_at`        | `timestamptz`  | Yes      | —                                                       |
+| `specialty_id`        | `uuid`         | Yes      | FK → `specialties.id`; New column                       |
+| `cover_media_id`      | `uuid`         | Yes      | FK → `media_assets.id`; New column                      |
 | `version`             | `integer`      | No       | Goes up by one on every change; an old value is refused |
 
 **Constraints / indexes:**
@@ -5724,6 +6772,7 @@ State: designed, no migration yet. A health article needs a named medical review
 - Check: `publication_status <> 'published' or published_at is not null`
 - Check: `category <> 'health' or publication_status <> 'published' or medical_reviewer_id is not null`
 - Index: (author_id), (medical_reviewer_id)
+- Index: (specialty_id, publication_status)
 
 #### `announcements` — Announcements
 
@@ -5791,15 +6840,18 @@ State: designed, no migration yet. `sponsored` must be shown to the visitor.
 
 #### `media_assets` — Media
 
-State: designed, no migration yet.
+State: in the code today.
 
-| Column               | Type           | Nullable | Reference / rule                                        |
-| -------------------- | -------------- | -------- | ------------------------------------------------------- |
-| `document_id`        | `uuid`         | No       | FK → `documents.id`                                     |
-| `alt_text`           | `varchar(300)` | No       | —                                                       |
-| `credit`             | `varchar(200)` | Yes      | —                                                       |
-| `publication_status` | `varchar(16)`  | No       | Allowed: `draft`, `published`, `archived`               |
-| `version`            | `integer`      | No       | Goes up by one on every change; an old value is refused |
+| Column               | Type           | Nullable | Reference / rule                                                              |
+| -------------------- | -------------- | -------- | ----------------------------------------------------------------------------- |
+| `document_id`        | `uuid`         | No       | FK → `documents.id`                                                           |
+| `alt_text`           | `varchar(300)` | No       | —                                                                             |
+| `credit`             | `varchar(200)` | Yes      | —                                                                             |
+| `publication_status` | `varchar(16)`  | No       | Allowed: `draft`, `published`, `archived`                                     |
+| `purpose`            | `varchar(16)`  | No       | Allowed: `photo`, `logo`, `cover`, `gallery`, `article`, `banner`; New column |
+| `width_px`           | `integer`      | Yes      | New column                                                                    |
+| `height_px`          | `integer`      | Yes      | New column                                                                    |
+| `version`            | `integer`      | No       | Goes up by one on every change; an old value is refused                       |
 
 **Constraints / indexes:**
 
@@ -5845,18 +6897,55 @@ State: designed, no migration yet.
 
 - Unique (slug)
 
+#### `health_questions` — Articles
+
+State: designed, no migration yet. Added in the 19 December 2026 ecosystem review. Public health questions answered by verified professionals. Not for emergencies or personal diagnosis.
+
+| Column              | Type           | Nullable | Reference / rule                                               |
+| ------------------- | -------------- | -------- | -------------------------------------------------------------- |
+| `asked_by`          | `uuid`         | No       | FK → `users.id`; never shown publicly                          |
+| `specialty_id`      | `uuid`         | Yes      | FK → `specialties.id`                                          |
+| `title`             | `varchar(200)` | No       | —                                                              |
+| `body`              | `text`         | No       | Public once published; the form warns against personal details |
+| `moderation_status` | `varchar(16)`  | No       | Allowed: `pending`, `published`, `rejected`; Default `pending` |
+| `moderated_by`      | `uuid`         | Yes      | FK → `users.id`                                                |
+| `published_at`      | `timestamptz`  | Yes      | —                                                              |
+| `version`           | `integer`      | No       | Goes up by one on every change; an old value is refused        |
+
+**Constraints / indexes:**
+
+- Index: (specialty_id, moderation_status, published_at)
+
+#### `health_answers` — Articles
+
+State: designed, no migration yet. Added in the 19 December 2026 ecosystem review.
+
+| Column              | Type          | Nullable | Reference / rule                                               |
+| ------------------- | ------------- | -------- | -------------------------------------------------------------- |
+| `question_id`       | `uuid`        | No       | FK → `health_questions.id`                                     |
+| `professional_id`   | `uuid`        | No       | FK → `professionals.id`; published and verified                |
+| `body`              | `text`        | No       | —                                                              |
+| `moderation_status` | `varchar(16)` | No       | Allowed: `pending`, `published`, `rejected`; Default `pending` |
+| `helpful_count`     | `integer`     | No       | Default `0`                                                    |
+| `published_at`      | `timestamptz` | Yes      | —                                                              |
+| `version`           | `integer`     | No       | Goes up by one on every change; an old value is refused        |
+
+**Constraints / indexes:**
+
+- Index: (question_id, moderation_status), (professional_id)
+
 ### SharedServices
 
-| Module             | Tables                                                                       |
-| ------------------ | ---------------------------------------------------------------------------- |
-| Communication      | `communication_preferences`                                                  |
-| Notifications      | `notifications`, `notification_deliveries`, `outbox_events`                  |
-| Messaging          | `message_threads`, `message_participants`, `messages`, `message_attachments` |
-| DocumentManagement | `documents`, `document_records`, `private_object_writes`                     |
-| Search             | Reads other tables; stores nothing of its own                                |
-| Workflow           | `workflow_instances`, `workflow_steps`                                       |
-| Webhooks           | `webhook_subscriptions`, `webhook_deliveries`                                |
-| Support            | `support_tickets`, `support_messages`, `contact_messages`                    |
+| Module             | Tables                                                                                |
+| ------------------ | ------------------------------------------------------------------------------------- |
+| Communication      | `communication_preferences`                                                           |
+| Notifications      | `notifications`, `notification_deliveries`, `outbox_events`, `notification_templates` |
+| Messaging          | `message_threads`, `message_participants`, `messages`, `message_attachments`          |
+| DocumentManagement | `documents`, `document_records`, `private_object_writes`                              |
+| Search             | `search_synonyms`                                                                     |
+| Workflow           | `workflow_instances`, `workflow_steps`                                                |
+| Webhooks           | `webhook_subscriptions`, `webhook_deliveries`                                         |
+| Support            | `support_tickets`, `support_messages`, `contact_messages`                             |
 
 #### `documents` — DocumentManagement
 
@@ -5866,7 +6955,7 @@ The patient upload migration uses `documents.id` as the foreign key to `private_
 | --------------- | -------------- | -------- | ------------------------------------------------------- |
 | `patient_id`    | `uuid`         | Yes      | FK → `patients.id`                                      |
 | `workspace_id`  | `uuid`         | Yes      | FK → `workspaces.id`                                    |
-| `uploaded_by`   | `bigint`       | No       | FK → `users.id`                                         |
+| `uploaded_by`   | `uuid`         | No       | FK → `users.id`                                         |
 | `title`         | `varchar(255)` | No       | —                                                       |
 | `document_type` | `varchar(64)`  | No       | —                                                       |
 | `storage_disk`  | `varchar(24)`  | No       | —                                                       |
@@ -5882,7 +6971,7 @@ The patient upload migration uses `documents.id` as the foreign key to `private_
 **Constraints / indexes:**
 
 - Unique (storage_key)
-- Check: `size_bytes > 0 and num_nonnulls(patient_id,workspace_id) > 0`
+- Check: size_bytes > 0 and num_nonnulls(patient_id,workspace_id) > 0
 - Index: (patient_id), (uploaded_by), (workspace_id)
 
 #### `document_records` — DocumentManagement
@@ -6186,6 +7275,45 @@ State: in the code today. From the public contact and partner pages. Nothing del
 **Constraints / indexes:**
 
 - Index: (status, created_at)
+
+#### `notification_templates` — Notifications
+
+State: designed, no migration yet. Added in the 19 December 2026 ecosystem review.
+
+| Column         | Type           | Nullable | Reference / rule                                        |
+| -------------- | -------------- | -------- | ------------------------------------------------------- |
+| `template_key` | `varchar(100)` | No       | Matches `notifications.template_key`                    |
+| `channel`      | `varchar(16)`  | No       | Allowed: `in_app`, `email`, `sms`, `push`               |
+| `language`     | `varchar(16)`  | No       | Allowed: `en`, `bn`; Default `en`                       |
+| `subject`      | `varchar(200)` | Yes      | —                                                       |
+| `body`         | `text`         | No       | No health details; links to the app instead             |
+| `variables`    | `jsonb`        | Yes      | Allowed placeholder names                               |
+| `status`       | `varchar(16)`  | No       | Allowed: `draft`, `active`, `retired`; Default `draft`  |
+| `version`      | `integer`      | No       | Goes up by one on every change; an old value is refused |
+
+**Constraints / indexes:**
+
+- Unique (template_key, channel, language)
+
+#### `search_synonyms` — Search
+
+State: designed, no migration yet. Added in the 19 December 2026 ecosystem review. Maps everyday words to a specialty, service or test, so "heart" finds Cardiology.
+
+| Column         | Type           | Nullable | Reference / rule                                        |
+| -------------- | -------------- | -------- | ------------------------------------------------------- |
+| `term`         | `varchar(120)` | No       | Plain word people type, for example `heart`             |
+| `specialty_id` | `uuid`         | Yes      | FK → `specialties.id`                                   |
+| `service_id`   | `uuid`         | Yes      | FK → `service_catalog.id`                               |
+| `test_id`      | `uuid`         | Yes      | FK → `test_catalog.id`                                  |
+| `language`     | `varchar(16)`  | No       | Allowed: `en`, `bn`; Default `en`                       |
+| `status`       | `varchar(16)`  | No       | Allowed: `active`, `retired`; Default `active`          |
+| `version`      | `integer`      | No       | Goes up by one on every change; an old value is refused |
+
+**Constraints / indexes:**
+
+- Check: exactly one of specialty_id, service_id, test_id
+- Unique (term, language, specialty_id, service_id, test_id)
+- Index: trigram on term
 
 ## Security, indexes and lifecycle
 

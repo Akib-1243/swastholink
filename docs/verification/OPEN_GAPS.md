@@ -2,7 +2,7 @@
 
 ## AKIB and develop integration
 
-Laravel registers 718 of 1058 active business operations, leaving 340. Of 213 modules with active operations, 92 still have unserved operations. This is a route registration count, recounted on the reconciled Phase 0 branch. End-to-end, PostgreSQL and hosted release checks remain open. The integration preserves develop migration history. AKIB-only databases require a disposable rebuild.
+Laravel registers all 1058 active business operations, and all 213 modules with active operations are fully served (recounted on 2026-12-19 from `route:list`). This is a route registration count: no test suite was run for the routes added on 2026-12-19, so their behavior is unverified. End-to-end, PostgreSQL and hosted release checks remain open. The integration preserves develop migration history. AKIB-only databases require a disposable rebuild.
 
 | Gap                               | Required completion                                                                                                                             |
 | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -17,6 +17,16 @@ Laravel registers 718 of 1058 active business operations, leaving 340. Of 213 mo
 
 Page records with nonempty literal read suggestions: 200/465. Explicit endpoint strings matched in integration prose: 2/465 (text matches only). All 465 require binding review, including pages that may be static. No fabricated field-level completion.
 
+## Backend completion, 19 December 2026
+
+- No PHPUnit, Pint, PHPStan, typecheck, lint or browser check was run for this slice, at the owner's request. Only `php -l` and `route:list` ran. Run the full Laravel suite on PostgreSQL 16, `pnpm typecheck` and the native tests before calling any of it working.
+- No feature tests exist for the routes added on 2026-12-19. Negative authorization tests are still owed for each.
+- `PAYMENT_WEBHOOK_SECRET` must be set by the owner in each hosted environment; without it the provider-events route refuses every call.
+- Hosted databases that already ran the earlier wave migrations will not get the foreign keys added to those files; `2026_12_20_0008_align_existing_tables_with_design` still runs there.
+- The api-client calls added on 2026-12-19 take and return `unknown` bodies. Typed request and response contracts in `@swastholink/contracts` are still to be written per module when its pages are built.
+- 345 `PLANNED:` files remain. None is imported by live code; they stay until a module needs that job.
+- The PENDING_CONTRACT_REVIEW operations were built on the owner's instruction to build everything; their contracts still need owner review.
+
 ## Operations missing from the registry
 
 Found on 2026-12-16 by comparing the operation registry with the data dictionary. The owner approved the missing operations on 2026-12-17 ([DO-03](../architecture/ARCHITECTURE_DECISIONS.md#delivery-order-decision)), and they are now in the registry as SL-API-838 to 1069. Most change a status; the others fill a table that nothing could fill.
@@ -30,6 +40,28 @@ They are planned, not built. Remove one, or add another, when the contract of it
 - A data request can be sent, but the operations that let staff answer it are not built. The 30-day limit needs legal approval.
 - The account page `invitations` needs the operation that lists the invitations a person received; it is registered, not built.
 - No one decided which workspace settings exist. `time_zone` and `week_starts_on` are the only two accepted.
+
+## Authentication across the five apps
+
+Recorded on 2026-12-19 after the cross-app sign-in slice.
+
+- MFA, phone verification and one-time codes are not served by Laravel. Account `/mfa`, `/verify-otp` and `/verify-phone` stay heading-only, and admin `hasPrivilegedAccess` stays fail-closed. The owner kept MFA planned on 2026-12-19; AUTHENTICATION.md requires it before real privileged production use.
+- Provider and admin menus are not filtered by capability. The route registry names no capability per page, and the owner chose on 2026-12-19 to leave menus unfiltered until it does. Laravel still refuses each request.
+- Workspace switching (`AUTHENTICATION.md` flow) has no served endpoint; provider keeps the workspace in the URL.
+- A browser check of sign-in, return path and sign-out across all five mounts on the local stack has not been run.
+- Account auth hooks use the shared `useSubmit` helper, not React Query.
+
+## Appointments and bookings
+
+Recorded on 2026-12-19 after the appointment lifecycle slice.
+
+- A browser run of book, edit, move, cancel, decline, check-in and complete across portal, provider and admin on the local stack has not been done; there is no seeded synthetic account.
+- `operations.read` is granted only to `platform_admin`. Which other staff role should hold it is not decided.
+- Bookings for services and packages cannot be rescheduled, and a patient cannot edit one; the owner's rules covered appointments only.
+- No reminders, waitlist or booking for a family member. `Jobs/SendAppointmentReminder.php` and the planned appointment `Actions`, `Events` and `Listeners` files stay planned; the work lives in `SlotBookingService` and `AppointmentController`.
+- `GET /api/v1/schedules/{id}/slots` is registered but not served; slots are read through `GET /api/v1/discovery/slots`.
+- The new operations are in `ROUTE_REGISTRY.md` and `API_CONTRACTS.md` but not in `docs/api/registry/business-operations.json`, whose count the inventory test pins.
+- The provider workspace screens still use the shared `Read`/`Save` helpers rather than React Query hooks.
 
 ## Patient portal verification still open
 

@@ -64,6 +64,8 @@
 - [clinical/RECORD_LIFECYCLE.md](clinical/RECORD_LIFECYCLE.md)
 - [compliance/REVIEW_REGISTER.md](compliance/REVIEW_REGISTER.md)
 - [database/DATABASE_SCHEMA.md](database/DATABASE_SCHEMA.md)
+- [database/ECOSYSTEM_DATABASE_DESIGN.md](database/ECOSYSTEM_DATABASE_DESIGN.md) — how the whole schema fits together, with one ERD per domain
+- [database/MVP_DATABASE_DESIGN.md](database/MVP_DATABASE_DESIGN.md) — MVP slice of the schema, with ERDs (proposal)
 - [database/DATA_LIFECYCLE.md](database/DATA_LIFECYCLE.md)
 - [database/PHYSICAL_SCHEMA_PLAN.md](database/PHYSICAL_SCHEMA_PLAN.md)
 - [database/data-dictionary.json](database/data-dictionary.json)
