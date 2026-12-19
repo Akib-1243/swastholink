@@ -1,0 +1,293 @@
+{
+  "waves": {
+    "1": {
+      "file": "2026_12_20_0010_create_designed_tables_wave_1.php",
+      "tables": 91
+    },
+    "2": {
+      "file": "2026_12_20_0020_create_designed_tables_wave_2.php",
+      "tables": 28
+    },
+    "3": {
+      "file": "2026_12_20_0030_create_designed_tables_wave_3.php",
+      "tables": 12
+    },
+    "4": {
+      "file": "2026_12_20_0040_create_designed_tables_wave_4.php",
+      "tables": 7
+    },
+    "5": {
+      "file": "2026_12_20_0050_create_designed_tables_wave_5.php",
+      "tables": 1
+    }
+  },
+  "deferred": [],
+  "notes": {
+    "account_tokens": [
+      "Check: (attempts >= 0) AND (attempts <= 5)",
+      "Check: CASE purpose WHEN 'claim_patient' THEN (patient_id IS NOT NULL) WHEN 'verify_phone' THEN ((user_id IS NOT NULL) AND (destination_digest IS NOT NULL)) ELSE ((user_id IS NOT NULL) AND (patient_id IS NOT NULL)) END"
+    ],
+    "accreditations": [
+      "Check: exactly one of healthcare_organization_id, facility_id"
+    ],
+    "ai_usage_events": [
+      "Append only: the database refuses changes and deletion",
+      "Check: input_tokens >= 0 and output_tokens >= 0"
+    ],
+    "announcements": [
+      "Check: (audience = 'workspace') = (workspace_id is not null)"
+    ],
+    "articles": [
+      "Check: publication_status <> 'published' or published_at is not null",
+      "Check: category <> 'health' or publication_status <> 'published' or medical_reviewer_id is not null"
+    ],
+    "banners": [
+      "Check: destination_path like '/%' and destination_path not like '//%'"
+    ],
+    "charges": [
+      "Unique (diagnostic_order_item_id) when (diagnostic_order_item_id IS NOT NULL) AND (status <> 'voided')",
+      "Unique (dispense_id) when (dispense_id IS NOT NULL) AND (status <> 'voided')",
+      "Unique (order_item_id) when (order_item_id IS NOT NULL) AND (status <> 'voided')",
+      "Must match together: (billing_account_id, patient_id, workspace_id, currency) → billing_accounts (id, patient_id, workspace_id, currency)",
+      "Check: quantity > 0 and num_nonnulls(order_item_id,diagnostic_order_item_id,dispense_id) <= 1",
+      "Check: status <> 'voided' or void_reason_code is not null"
+    ],
+    "commissions": [
+      "Must match together: (payment_id, currency) → payments (id, currency)",
+      "Check: rate_percent between 0 and 100"
+    ],
+    "compensation_entries": [
+      "Check: status not in ('approved','paid') or approved_by is not null"
+    ],
+    "compliance_assessments": [
+      "Check: (status = 'completed') = (result is not null)"
+    ],
+    "consent_directives": [
+      "Unique (patient_id, record_kind) when (lifted_at IS NULL) AND (record_kind IS NOT NULL)",
+      "Unique (record_id) when (lifted_at IS NULL) AND (record_id IS NOT NULL)",
+      "Check: num_nonnulls(record_kind, record_id) = 1",
+      "Check: (lifted_at IS NULL) = (lifted_by IS NULL)"
+    ],
+    "consent_versions": [
+      "Append only: the database refuses changes and deletion"
+    ],
+    "consultation_fees": [
+      "Exclusion: no overlapping (schedule_id, visit_type) periods"
+    ],
+    "content_pages": [
+      "Check: publication_status <> 'published' or published_at is not null"
+    ],
+    "exchange_reconciliations": [
+      "Check: (status = 'resolved') = (resolved_at is not null)"
+    ],
+    "facility_hours": [
+      "Check: weekday between 0 and 6"
+    ],
+    "feature_flags": [
+      "Unique (flag_key, workspace_id), empty values count as equal"
+    ],
+    "fulfillment_events": [
+      "Append only: the database refuses changes and deletion"
+    ],
+    "health_goals": [
+      "Check: target_low is not null or target_high is not null"
+    ],
+    "integration_ingress_events": [
+      "Append only: the database refuses changes and deletion"
+    ],
+    "journal_entries": [
+      "Unique (reverses_id) when reverses_id IS NOT NULL",
+      "Unique (source_type, source_id) when (source_id IS NOT NULL) AND (reverses_id IS NULL)",
+      "Posting is refused unless debit equals credit",
+      "Starts as a draft",
+      "after issue only its status fields may change",
+      "Check: (status = 'posted') = (posted_at is not null) and (posted_at is null) = (posted_by is null)"
+    ],
+    "mfa_methods": [
+      "Unique (user_id, method_type) when (confirmed_at IS NOT NULL) AND (disabled_at IS NULL)"
+    ],
+    "order_prescriptions": [
+      "Check: exactly one of prescription_id, document_id"
+    ],
+    "patient_addresses": [
+      "Check: (country <> 'BD') OR (area_id IS NOT NULL)"
+    ],
+    "patient_contacts": [
+      "Check: (identifier_type IS NULL) = (identifier_encrypted IS NULL)",
+      "Check: (NOT is_emergency) OR (phone_e164 IS NOT NULL)"
+    ],
+    "patient_identifiers": [
+      "Unique (patient_id, identifier_type, issuing_country) when status <> 'retired'",
+      "Unique (identifier_type, issuing_country, value_digest) when status = 'verified'",
+      "Check: (status <> 'verified') OR ((verified_at IS NOT NULL) AND (verification_method IS NOT NULL))",
+      "Check: (status = 'retired') = (retired_at IS NOT NULL)"
+    ],
+    "patient_match_reviews": [
+      "Check: num_nonnulls(external_system_id,first_patient_id) = 1 and (external_system_id is null) = (external_key_encrypted is null)",
+      "Check: (status = 'open') = (reviewed_at is null) and first_patient_id <> candidate_patient_id"
+    ],
+    "patient_registrations": [
+      "Check: (status = 'ended') = (ended_at IS NOT NULL)"
+    ],
+    "patient_relationships": [
+      "Unique (patient_id, delegate_user_id) when status in ('requested', 'active')",
+      "Check: (status <> 'active') OR ((approved_by IS NOT NULL) AND (approved_at IS NOT NULL))",
+      "Check: (authority <> 'guardian') OR (status <> 'active') OR ((valid_until IS NOT NULL) AND (approved_by <> delegate_user_id))",
+      "Check: (authority = 'guardian') OR (NOT can_manage_consent)",
+      "Check: (status = 'ended') = (ended_at IS NOT NULL)"
+    ],
+    "payment_methods": [
+      "Unique (user_id) where is_default and status = 'active'"
+    ],
+    "product_recalls": [
+      "Unique (batch_id) when status = 'active'",
+      "Check: (status = 'closed') = (closed_at is not null)"
+    ],
+    "promotions": [
+      "Check: ends_at > starts_at and used_count >= 0",
+      "Check: (discount_kind = 'percent') = (percent_off is not null) and (discount_kind = 'amount') = (amount_minor is not null) and (amount_minor is null) = (currency is null)",
+      "Check: percent_off > 0 and percent_off <= 100"
+    ],
+    "rating_summaries": [
+      "Unique (professional_id), (facility_id), (service_offering_id)",
+      "Check: exactly one of professional_id, facility_id, service_offering_id"
+    ],
+    "refunds": [
+      "Must match together: (payment_id, currency) → payments (id, currency)",
+      "Check: amount_minor > 0 and approved_by <> requested_by",
+      "Check: status not in ('approved','processing','succeeded') or (approved_by is not null and approved_at is not null)"
+    ],
+    "response_requests": [
+      "Check: (latitude is null) = (longitude is null) and (status = 'cancelled') = (cancelled_at is not null)"
+    ],
+    "result_acknowledgements": [
+      "Unique (report_id, observation_id), empty values count as equal",
+      "Check: (acknowledged_at is null) = (acknowledged_by is null)"
+    ],
+    "review_aspects": [
+      "Check: rating between 1 and 5"
+    ],
+    "saved_providers": [
+      "Unique (user_id, professional_id), (user_id, facility_id), (user_id, service_offering_id)",
+      "Check: exactly one of professional_id, facility_id, service_offering_id"
+    ],
+    "search_synonyms": [
+      "Check: exactly one of specialty_id, service_id, test_id"
+    ],
+    "settlements": [
+      "Check: net_minor = gross_minor - fee_minor and period_end >= period_start"
+    ],
+    "test_offerings": [
+      "Unique (workspace_id, test_id, facility_id), empty values count as equal"
+    ],
+    "webhook_subscriptions": [
+      "Unique (connection_id, event_type, target_url) when status <> 'disabled'",
+      "Check: target_url like 'https://%'"
+    ],
+    "workflow_instances": [
+      "Unique (workflow_key, subject_type, subject_id) when status = 'running'"
+    ],
+    "workforce_shifts": [
+      "No overlapping times (starts_at, ends_at) for the same membership_id"
+    ],
+    "active_responses": [
+      "Unique (request_id) when status <> ALL ((ARRAY['ended', 'cancelled']))",
+      "Check: (status in ('ended','cancelled')) = (ended_at is not null)"
+    ],
+    "facility_maintenance": [
+      "Check: (status = 'done') = (completed_at is not null)"
+    ],
+    "featured_content": [
+      "Check: num_nonnulls(page_id,article_id,provider_profile_id) = 1"
+    ],
+    "financial_reconciliations": [
+      "Check: period_end >= period_start and reviewed_by <> prepared_by"
+    ],
+    "journal_lines": [
+      "Must match together: (account_id, workspace_id, currency) → ledger_accounts (id, workspace_id, currency)",
+      "Must match together: (journal_id, workspace_id, currency) → journal_entries (id, workspace_id, currency)",
+      "Lines change only while the parent is a draft",
+      "Check: (debit_minor = 0) <> (credit_minor = 0)"
+    ],
+    "listings": [
+      "Check: num_nonnulls(service_offering_id,test_offering_id,package_id) = 1"
+    ],
+    "medication_reminders": [
+      "Check: at most one of prescription_item_id, medication_statement_id"
+    ],
+    "promotion_redemptions": [
+      "Unique (promotion_id, order_id), (promotion_id, booking_id)",
+      "Check: exactly one of order_id, booking_id"
+    ],
+    "requisitions": [
+      "Check: approved_by <> requested_by and (status not in ('approved','ordered') or approved_by is not null)"
+    ],
+    "seo_metadata": [
+      "Unique (article_id) when article_id IS NOT NULL",
+      "Unique (page_id) when page_id IS NOT NULL",
+      "Unique (route_path) when route_path IS NOT NULL",
+      "Check: num_nonnulls(page_id,article_id,route_path) = 1"
+    ],
+    "service_prices": [
+      "No overlapping times (effective_from, effective_until) for the same COALESCE(service_offering_id, test_offering_id, package_id)",
+      "Check: num_nonnulls(service_offering_id,test_offering_id,package_id) = 1",
+      "Check: exactly one of service_offering_id, test_offering_id, package_id, product_id"
+    ],
+    "settlement_items": [
+      "Unique (payment_id) when payment_id IS NOT NULL",
+      "Unique (refund_id) when refund_id IS NOT NULL",
+      "Must match together: (settlement_id, currency) → settlements (id, currency)",
+      "Check: num_nonnulls(payment_id,refund_id) = 1 and (payment_id is null) = (signed_minor < 0) and signed_minor <> 0"
+    ],
+    "stock_transfer_items": [
+      "Check: received_quantity between 0 and quantity"
+    ],
+    "test_reference_ranges": [
+      "Check: low is not null or high is not null or text_range is not null"
+    ],
+    "claims": [
+      "Unique (coverage_id, invoice_id) when status <> 'rejected'",
+      "Must match together: (invoice_id, currency) → invoices (id, currency)",
+      "Check: status = 'draft' or submitted_at is not null"
+    ],
+    "dispatch_events": [
+      "Append only: the database refuses changes and deletion"
+    ],
+    "medical_transfers": [
+      "Check: (accepted_at is null) = (accepted_by is null)"
+    ],
+    "purchase_orders": [
+      "Check: approved_by <> ordered_by and (status in ('draft','cancelled') or approved_by is not null)"
+    ],
+    "questionnaire_answers": [
+      "Check: at least one value is set"
+    ],
+    "response_assignments": [
+      "Unique (responder_id) when status in ('assigned', 'accepted')",
+      "Check: (status = 'released') = (released_at is not null)"
+    ],
+    "medical_handovers": [
+      "Check: num_nonnulls(transfer_id,response_id) >= 1 and (status = 'accepted') = (accepted_at is not null)",
+      "Check: status <> 'accepted' or receiving_user_id is not null"
+    ],
+    "medical_transport_trips": [
+      "Unique (vehicle_id) when status = 'moving'",
+      "Check: num_nonnulls(transfer_id,response_id) >= 1 and (fare_minor is null) = (currency is null)"
+    ],
+    "payables": [
+      "Check: paid_minor <= amount_minor and (status <> 'paid' or paid_minor = amount_minor)"
+    ],
+    "purchase_order_items": [
+      "Check: quantity > 0 and received_quantity >= 0"
+    ],
+    "reimbursements": [
+      "Must match together: (claim_id, currency) → claims (id, currency)",
+      "Check: (status = 'received') = (received_at is not null)"
+    ],
+    "receipt_items": [
+      "Check: quantity >= 0 and rejected_quantity >= 0 and quantity + rejected_quantity > 0"
+    ]
+  },
+  "tables": 139,
+  "columns": 1102
+}

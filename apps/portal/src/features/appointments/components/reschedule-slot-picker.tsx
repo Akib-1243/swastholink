@@ -1,6 +1,11 @@
 "use client"
 
 import { Button } from "@swastholink/ui/components/button"
+import { Label } from "@swastholink/ui/components/label"
+import {
+  RadioGroup,
+  RadioGroupItem,
+} from "@swastholink/ui/components/radio-group"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { routes } from "@/config/routes"
@@ -45,26 +50,25 @@ export function RescheduleSlotPicker({
 
   return (
     <div className="space-y-3">
-      <fieldset className="space-y-2">
-        <legend className="text-sm font-medium">Choose a new time</legend>
-        <div className="flex flex-wrap gap-2">
+      <div className="space-y-2">
+        <Label id="reschedule-slot-label">Choose a new time</Label>
+        <RadioGroup
+          aria-labelledby="reschedule-slot-label"
+          value={chosen}
+          onValueChange={(value) => setChosen(value as string)}
+          className="flex flex-wrap gap-2"
+        >
           {slots.map((slot) => (
-            <label
+            <Label
               key={slot.id}
-              className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md border px-3 text-sm has-[:checked]:border-primary sm:min-h-8"
+              className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md border px-3 font-normal sm:min-h-8"
             >
-              <input
-                type="radio"
-                name="reschedule-slot"
-                value={slot.id}
-                checked={chosen === slot.id}
-                onChange={() => setChosen(slot.id)}
-              />
+              <RadioGroupItem value={slot.id} />
               {formatAppointmentTime(slot.startsAt)}
-            </label>
+            </Label>
           ))}
-        </div>
-      </fieldset>
+        </RadioGroup>
+      </div>
       <Button
         type="button"
         onClick={onMove}
