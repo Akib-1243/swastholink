@@ -359,7 +359,7 @@ export interface ClinicalDecisionReview {
   readonly ruleKey: string | null
   readonly recommendation: string
   readonly status: ClinicalDecisionReviewStatus
-  readonly reviewerId: number | null
+  readonly reviewerId: string | null
   readonly reviewedAt: string | null
   readonly decisionReason: string | null
   readonly createdAt: string | null

@@ -1,0 +1,22 @@
+// imports
+use App\Modules\Finance\Payables\Controllers\PayableController;
+use App\Modules\Finance\Estimates\Controllers\EstimateController;
+use App\Modules\Finance\Charges\Controllers\ChargeController;
+use App\Modules\Finance\Settlements\Controllers\SettlementController;
+use App\Modules\Finance\Accounting\Controllers\LedgerAccountController;
+use App\Modules\Finance\Ledgers\Controllers\JournalEntryController;
+use App\Modules\Finance\FinancialReconciliation\Controllers\FinancialReconciliationController;
+
+// routes
+    Route::post('finance/payables/{id}/approve', [PayableController::class, 'approve'])->name('payables.approve');
+    Route::post('finance/payables/{id}/pay', [PayableController::class, 'pay'])->name('payables.pay');
+    Route::post('finance/payables/{id}/cancel', [PayableController::class, 'cancel'])->name('payables.cancel');
+    Route::post('finance/estimates/{id}/send', [EstimateController::class, 'send'])->name('estimates.send');
+    Route::post('finance/estimates/{id}/accept', [EstimateController::class, 'accept'])->name('estimates.accept');
+    Route::post('finance/estimates/{id}/decline', [EstimateController::class, 'decline'])->name('estimates.decline');
+    Route::post('finance/charges/{id}/void', [ChargeController::class, 'void'])->name('charges.void');
+    Route::post('finance/settlements/{id}/receive', [SettlementController::class, 'receive'])->name('settlements.receive');
+    Route::post('finance/settlements/{id}/reconcile', [SettlementController::class, 'reconcile'])->name('settlements.reconcile');
+    Route::post('finance/accounting/{id}/close', [LedgerAccountController::class, 'close'])->name('ledger-accounts.close');
+    Route::post('finance/ledgers/{id}/post', [JournalEntryController::class, 'post'])->name('journal-entries.post');
+    Route::post('finance/financial-reconciliation/{id}/close', [FinancialReconciliationController::class, 'close'])->name('financial-reconciliations.close');

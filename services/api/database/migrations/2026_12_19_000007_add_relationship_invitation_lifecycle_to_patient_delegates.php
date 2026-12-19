@@ -37,7 +37,7 @@ return new class extends Migration
             $table->timestamp('expires_at')->nullable()->after('invitation_sent_at');
             $table->timestamp('accepted_at')->nullable()->after('expires_at');
             $table->timestamp('declined_at')->nullable()->after('accepted_at');
-            $table->foreignId('decided_by_user_id')->nullable()->after('declined_at')
+            $table->foreignUuid('decided_by_user_id')->nullable()->after('declined_at')
                 ->constrained('users')->nullOnDelete();
         });
 

@@ -2,5 +2,31 @@
 
 declare(strict_types=1);
 
-// PLANNED: Finance/Settlements/Resources/SettlementResource. No executable implementation; contract, access rules and schema require review.
-// API: SL-API-490, SL-API-491, SL-API-492
+namespace App\Modules\Finance\Settlements\Resources;
+
+use App\Modules\Finance\Settlements\Models\Settlement;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+/**
+ * @mixin Settlement
+ */
+final class SettlementResource extends JsonResource
+{
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(Request $request): array
+    {
+        /** @var Settlement $record */
+        $record = $this->resource;
+
+        return [
+            'id' => $record->id,
+            'workspaceId' => $record->workspace_id,
+            'status' => $record->status->value,
+            'version' => $record->version,
+            'settledAt' => $record->settled_at?->toIso8601ZuluString(),
+        ];
+    }
+}

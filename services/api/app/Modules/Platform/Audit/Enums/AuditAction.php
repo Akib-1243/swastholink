@@ -307,6 +307,35 @@ enum AuditAction: string
     case BloodRequestCancel = 'blood_request.cancel';
     case BloodCrossmatchTransfuse = 'blood_crossmatch.transfuse';
     case BloodCrossmatchReturn = 'blood_crossmatch.return';
+    case RequisitionSubmit = 'requisition.submit';
+    case RequisitionApprove = 'requisition.approve';
+    case RequisitionDecline = 'requisition.decline';
+    case RequisitionCancel = 'requisition.cancel';
+    case PurchaseOrderApprove = 'purchase_order.approve';
+    case PurchaseOrderSend = 'purchase_order.send';
+    case PurchaseOrderCancel = 'purchase_order.cancel';
+    case SupplierApprove = 'supplier.approve';
+    case SupplierSuspend = 'supplier.suspend';
+    case ProcurementCaseComplete = 'procurement_case.complete';
+    case ProcurementCaseCancel = 'procurement_case.cancel';
+    case PayableApprove = 'payable.approve';
+    case PayablePay = 'payable.pay';
+    case PayableCancel = 'payable.cancel';
+    case EstimateSend = 'estimate.send';
+    case EstimateAccept = 'estimate.accept';
+    case EstimateDecline = 'estimate.decline';
+    case ChargeVoid = 'charge.void';
+    case SettlementReceive = 'settlement.receive';
+    case SettlementReconcile = 'settlement.reconcile';
+    case LedgerAccountClose = 'ledger_account.close';
+    case JournalEntryPost = 'journal_entry.post';
+    case FinancialReconciliationClose = 'financial_reconciliation.close';
+    case ActiveResponseDispatch = 'active_response.dispatch';
+    case ActiveResponseArrive = 'active_response.arrive';
+    case ActiveResponseTransport = 'active_response.transport';
+    case ActiveResponseHandOver = 'active_response.hand_over';
+    case ActiveResponseEnd = 'active_response.end';
+    case ActiveResponseCancel = 'active_response.cancel';
 
     /**
      * Identifiers that can still appear in audit records from older releases.
@@ -441,6 +470,22 @@ enum AuditAction: string
             self::BloodRequestMatch, self::BloodRequestIssue,
             self::BloodRequestComplete, self::BloodRequestCancel => 'blood_request',
             self::BloodCrossmatchTransfuse, self::BloodCrossmatchReturn => 'blood_crossmatch',
+            self::RequisitionSubmit, self::RequisitionApprove,
+            self::RequisitionDecline, self::RequisitionCancel => 'requisition',
+            self::PurchaseOrderApprove, self::PurchaseOrderSend,
+            self::PurchaseOrderCancel => 'purchase_order',
+            self::SupplierApprove, self::SupplierSuspend => 'supplier',
+            self::ProcurementCaseComplete, self::ProcurementCaseCancel => 'procurement_case',
+            self::PayableApprove, self::PayablePay, self::PayableCancel => 'payable',
+            self::EstimateSend, self::EstimateAccept, self::EstimateDecline => 'estimate',
+            self::ChargeVoid => 'charge',
+            self::SettlementReceive, self::SettlementReconcile => 'settlement',
+            self::LedgerAccountClose => 'ledger_account',
+            self::JournalEntryPost => 'journal_entry',
+            self::FinancialReconciliationClose => 'financial_reconciliation',
+            self::ActiveResponseDispatch, self::ActiveResponseArrive, self::ActiveResponseTransport,
+            self::ActiveResponseHandOver, self::ActiveResponseEnd,
+            self::ActiveResponseCancel => 'active_response',
             default => 'user',
         };
     }

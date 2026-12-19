@@ -1,0 +1,10 @@
+// imports
+use App\Modules\MedicalResponse\ActiveResponses\Controllers\ActiveResponseController;
+
+// routes
+    Route::post('medical-response/active-responses/{id}/dispatch', [ActiveResponseController::class, 'dispatch'])->name('active-responses.dispatch');
+    Route::post('medical-response/active-responses/{id}/arrive', [ActiveResponseController::class, 'arrive'])->name('active-responses.arrive');
+    Route::post('medical-response/active-responses/{id}/transport', [ActiveResponseController::class, 'transport'])->name('active-responses.transport');
+    Route::post('medical-response/active-responses/{id}/hand-over', [ActiveResponseController::class, 'handOver'])->name('active-responses.hand-over');
+    Route::post('medical-response/active-responses/{id}/end', [ActiveResponseController::class, 'end'])->name('active-responses.end');
+    Route::post('medical-response/active-responses/{id}/cancel', [ActiveResponseController::class, 'cancel'])->name('active-responses.cancel');
