@@ -1,12 +1,15 @@
 {
   "domain": "Finance",
   "module": "FinancialReporting",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
+    "Actions/CreateFinancialReportRun.php",
     "Controllers/FinancialReportRunController.php",
+    "Enums/FinancialReportRunStatus.php",
     "Models/FinancialReportRun.php",
     "Policies/FinancialReportRunPolicy.php",
     "Queries/FinancialReportRunQuery.php",
+    "Requests/StoreFinancialReportRunRequest.php",
     "Resources/FinancialReportRunResource.php"
   ],
   "requiredBeforeActivation": [

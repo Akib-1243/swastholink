@@ -1,11 +1,12 @@
 {
   "domain": "HealthcareAccess",
   "module": "Listings",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateListing.php",
     "Actions/UpdateListing.php",
     "Controllers/ListingController.php",
+    "Enums/ListingPublicationStatus.php",
     "Models/Listing.php",
     "Policies/ListingPolicy.php",
     "Queries/ListingQuery.php",

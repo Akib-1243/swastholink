@@ -1,10 +1,11 @@
 {
   "domain": "SupplyChain",
   "module": "Requisitions",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateRequisition.php",
     "Controllers/RequisitionController.php",
+    "Enums/RequisitionStatus.php",
     "Models/Requisition.php",
     "Models/RequisitionItem.php",
     "Policies/RequisitionPolicy.php",

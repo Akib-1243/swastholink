@@ -1,7 +1,7 @@
 {
   "domain": "Finance",
   "module": "Receivables",
-  "publicApiStatus": "partial",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateReceivable.php",
     "Controllers/ReceivableController.php",

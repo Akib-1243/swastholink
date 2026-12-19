@@ -1,10 +1,11 @@
 {
   "domain": "Finance",
   "module": "Settlements",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateSettlement.php",
     "Controllers/SettlementController.php",
+    "Enums/SettlementStatus.php",
     "Models/Settlement.php",
     "Models/SettlementItem.php",
     "Policies/SettlementPolicy.php",

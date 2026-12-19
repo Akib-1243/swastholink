@@ -1,7 +1,7 @@
 {
   "domain": "Analytics",
   "module": "PopulationHealth",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Controllers/PopulationHealthController.php",
     "Policies/PopulationHealthPolicy.php",

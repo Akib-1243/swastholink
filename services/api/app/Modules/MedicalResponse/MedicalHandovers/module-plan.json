@@ -1,10 +1,11 @@
 {
   "domain": "MedicalResponse",
   "module": "MedicalHandovers",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateMedicalHandover.php",
     "Controllers/MedicalHandoverController.php",
+    "Enums/MedicalHandoverStatus.php",
     "Models/MedicalHandover.php",
     "Policies/MedicalHandoverPolicy.php",
     "Queries/MedicalHandoverQuery.php",

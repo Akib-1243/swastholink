@@ -84,5 +84,8 @@ export function createBloodServiceEndpoints(transport: Transport) {
         `${BASE_PATH}/crossmatches/${encodeURIComponent(crossmatchId)}/return`,
         { body: { version } }
       ),
+    /** Asks for blood for a patient; the server checks who may and where. */
+    createRequest: <T = unknown>(body: Readonly<Record<string, unknown>>) =>
+      transport.post<T>(BASE_PATH, { body }),
   }
 }

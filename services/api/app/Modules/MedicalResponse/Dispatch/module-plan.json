@@ -1,14 +1,16 @@
 {
   "domain": "MedicalResponse",
   "module": "Dispatch",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/AssignResponse.php",
+    "Actions/CreateDispatchEvent.php",
     "Controllers/DispatchEventController.php",
     "Models/DispatchEvent.php",
     "Policies/DispatchEventPolicy.php",
     "Queries/DispatchEventQuery.php",
     "Requests/AssignResponseRequest.php",
+    "Requests/StoreDispatchEventRequest.php",
     "Resources/DispatchEventResource.php"
   ],
   "requiredBeforeActivation": [

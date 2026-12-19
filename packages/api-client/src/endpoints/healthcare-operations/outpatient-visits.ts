@@ -28,5 +28,8 @@ export function createOutpatientVisitEndpoints(transport: Transport) {
     /** The visit does not go ahead. */
     cancel: (id: string, version: number, disposition?: string) =>
       step(id, "cancel", { version, disposition }),
+    /** Records a new one; the server checks who may and where. */
+    create: <T = unknown>(body: Readonly<Record<string, unknown>>) =>
+      transport.post<T>(BASE_PATH, { body }),
   }
 }

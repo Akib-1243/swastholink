@@ -48,5 +48,8 @@ export function createHealthcareReservationsEndpoints(transport: Transport) {
     use: (id: string, version: number) => change(id, "use", version),
     /** The hold was given up before it was used. */
     release: (id: string, version: number) => change(id, "release", version),
+    /** Holds places in an open window for a few minutes. */
+    create: <T = unknown>(body: { availabilityId: string; quantity?: number }) =>
+      transport.post<T>(BASE_PATH, { body }),
   }
 }

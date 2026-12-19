@@ -1,7 +1,7 @@
 {
   "domain": "CareDelivery",
   "module": "Telehealth",
-  "publicApiStatus": "partial",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/JoinTelehealthSession.php",
     "Controllers/TelehealthSessionController.php",

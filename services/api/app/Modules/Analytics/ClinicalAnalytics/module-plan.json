@@ -1,7 +1,7 @@
 {
   "domain": "Analytics",
   "module": "ClinicalAnalytics",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Controllers/ClinicalAnalyticsController.php",
     "Policies/ClinicalAnalyticsPolicy.php",

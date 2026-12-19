@@ -1,7 +1,7 @@
 {
   "domain": "Finance",
   "module": "ServicePricing",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateServicePrice.php",
     "Actions/UpdateServicePrice.php",

@@ -1,14 +1,16 @@
 {
   "domain": "Finance",
   "module": "Insurance",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateInsurer.php",
     "Controllers/InsurerController.php",
+    "Enums/InsurerStatus.php",
     "Models/Insurer.php",
     "Policies/InsurerPolicy.php",
     "Queries/InsurerQuery.php",
     "Requests/StoreInsurerRequest.php",
+    "Requests/UpdateInsurerRequest.php",
     "Resources/InsurerResource.php"
   ],
   "requiredBeforeActivation": [

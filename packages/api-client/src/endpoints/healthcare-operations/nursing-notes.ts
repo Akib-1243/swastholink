@@ -18,5 +18,8 @@ export function createNursingNoteEndpoints(transport: Transport) {
       transport.post<NursingNote>(`${resourcePath(BASE_PATH, id)}/amendments`, {
         body: { version, body, reason },
       }),
+    /** Records a new one; the server checks who may and where. */
+    create: <T = unknown>(body: Readonly<Record<string, unknown>>) =>
+      transport.post<T>(BASE_PATH, { body }),
   }
 }

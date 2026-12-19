@@ -1,7 +1,7 @@
 {
   "domain": "HealthcareOperations",
   "module": "TransferManagement",
-  "publicApiStatus": "partial",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreatePatientTransfer.php",
     "Controllers/PatientTransferController.php",

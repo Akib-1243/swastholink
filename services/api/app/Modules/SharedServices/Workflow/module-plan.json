@@ -1,10 +1,12 @@
 {
   "domain": "SharedServices",
   "module": "Workflow",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
+    "Actions/CompleteWorkflowStep.php",
     "Actions/CreateWorkflowInstance.php",
     "Controllers/WorkflowInstanceController.php",
+    "Enums/WorkflowInstanceStatus.php",
     "Models/WorkflowInstance.php",
     "Models/WorkflowStep.php",
     "Policies/WorkflowInstancePolicy.php",

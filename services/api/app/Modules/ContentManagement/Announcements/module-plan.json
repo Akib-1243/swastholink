@@ -1,12 +1,13 @@
 {
   "domain": "ContentManagement",
   "module": "Announcements",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateAnnouncement.php",
     "Actions/PublishAnnouncement.php",
     "Actions/UpdateAnnouncement.php",
     "Controllers/AnnouncementController.php",
+    "Enums/AnnouncementStatus.php",
     "Models/Announcement.php",
     "Policies/AnnouncementPolicy.php",
     "Queries/AnnouncementQuery.php",

@@ -1,11 +1,12 @@
 {
   "domain": "SupplyChain",
   "module": "Suppliers",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateSupplier.php",
     "Actions/UpdateSupplier.php",
     "Controllers/SupplierController.php",
+    "Enums/SupplierStatus.php",
     "Models/Supplier.php",
     "Policies/SupplierPolicy.php",
     "Queries/SupplierQuery.php",

@@ -1,10 +1,11 @@
 {
   "domain": "SupplyChain",
   "module": "PurchaseOrders",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreatePurchaseOrder.php",
     "Controllers/PurchaseOrderController.php",
+    "Enums/PurchaseOrderStatus.php",
     "Models/PurchaseOrder.php",
     "Models/PurchaseOrderItem.php",
     "Policies/PurchaseOrderPolicy.php",

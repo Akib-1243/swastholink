@@ -31,5 +31,8 @@ export function createAdmissionRequestEndpoints(transport: Transport) {
       }),
     /** The request is withdrawn. */
     cancel: (id: string, version: number) => step(id, "cancel", version),
+    /** Records a new one; the server checks who may and where. */
+    create: <T = unknown>(body: Readonly<Record<string, unknown>>) =>
+      transport.post<T>(BASE_PATH, { body }),
   }
 }

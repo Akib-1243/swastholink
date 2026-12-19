@@ -1,7 +1,7 @@
 {
   "domain": "Analytics",
   "module": "OperationalAnalytics",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Controllers/OperationalAnalyticsController.php",
     "Policies/OperationalAnalyticsPolicy.php",

@@ -1,9 +1,10 @@
 {
   "domain": "HealthcareOperations",
   "module": "OperatingRoomManagement",
-  "publicApiStatus": "partial",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateOperatingRoom.php",
+    "Actions/CreateOperationBooking.php",
     "Controllers/OperatingRoomController.php",
     "Enums/OperatingRoomStatus.php",
     "Enums/OperationBookingStatus.php",
@@ -12,6 +13,7 @@
     "Policies/OperatingRoomPolicy.php",
     "Queries/OperatingRoomQuery.php",
     "Requests/StoreOperatingRoomRequest.php",
+    "Requests/StoreOperationBookingRequest.php",
     "Requests/UpdateOperatingRoomRequest.php",
     "Resources/OperatingRoomResource.php",
     "Resources/OperationBookingResource.php"

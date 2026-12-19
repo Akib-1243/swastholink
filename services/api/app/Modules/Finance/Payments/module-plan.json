@@ -1,16 +1,18 @@
 {
   "domain": "Finance",
   "module": "Payments",
-  "publicApiStatus": "partial",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreatePaymentIntent.php",
     "Controllers/PaymentController.php",
+    "Controllers/PaymentProviderEventController.php",
     "Models/Payment.php",
     "Models/PaymentProviderEvent.php",
     "Policies/PaymentPolicy.php",
     "Queries/PaymentQuery.php",
     "Requests/StorePaymentIntentRequest.php",
     "Resources/PaymentResource.php",
+    "Services/PaymentProviderEvents.php",
     "Services/PaymentsService.php"
   ],
   "requiredBeforeActivation": [

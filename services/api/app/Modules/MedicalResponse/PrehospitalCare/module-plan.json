@@ -1,13 +1,15 @@
 {
   "domain": "MedicalResponse",
   "module": "PrehospitalCare",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
+    "Actions/AmendPrehospitalRecord.php",
     "Actions/CreatePrehospitalRecord.php",
     "Controllers/PrehospitalRecordController.php",
     "Models/PrehospitalRecord.php",
     "Policies/PrehospitalRecordPolicy.php",
     "Queries/PrehospitalRecordQuery.php",
+    "Requests/AmendPrehospitalRecordRequest.php",
     "Requests/StorePrehospitalRecordRequest.php",
     "Resources/PrehospitalRecordResource.php"
   ],

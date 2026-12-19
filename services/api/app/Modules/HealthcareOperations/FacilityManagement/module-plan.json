@@ -1,11 +1,12 @@
 {
   "domain": "HealthcareOperations",
   "module": "FacilityManagement",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateFacilityMaintenance.php",
     "Actions/UpdateFacilityMaintenance.php",
     "Controllers/FacilityMaintenanceController.php",
+    "Enums/FacilityMaintenanceStatus.php",
     "Models/FacilityMaintenance.php",
     "Policies/FacilityMaintenancePolicy.php",
     "Queries/FacilityMaintenanceQuery.php",

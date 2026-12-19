@@ -18,5 +18,8 @@ export function createCriticalCareStayEndpoints(transport: Transport) {
       transport.post<CriticalCareStay>(`${resourcePath(BASE_PATH, id)}/end`, {
         body: { version },
       }),
+    /** Records a new one; the server checks who may and where. */
+    create: <T = unknown>(body: Readonly<Record<string, unknown>>) =>
+      transport.post<T>(BASE_PATH, { body }),
   }
 }

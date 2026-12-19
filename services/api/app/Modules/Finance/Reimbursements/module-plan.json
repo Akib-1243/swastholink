@@ -1,10 +1,11 @@
 {
   "domain": "Finance",
   "module": "Reimbursements",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateReimbursement.php",
     "Controllers/ReimbursementController.php",
+    "Enums/ReimbursementStatus.php",
     "Models/Reimbursement.php",
     "Policies/ReimbursementPolicy.php",
     "Queries/ReimbursementQuery.php",

@@ -1,12 +1,15 @@
 {
   "domain": "Finance",
   "module": "FinancialReconciliation",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
+    "Actions/CreateFinancialReconciliation.php",
     "Controllers/FinancialReconciliationController.php",
+    "Enums/FinancialReconciliationStatus.php",
     "Models/FinancialReconciliation.php",
     "Policies/FinancialReconciliationPolicy.php",
     "Queries/FinancialReconciliationQuery.php",
+    "Requests/StoreFinancialReconciliationRequest.php",
     "Resources/FinancialReconciliationResource.php"
   ],
   "requiredBeforeActivation": [

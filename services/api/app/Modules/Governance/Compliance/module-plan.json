@@ -1,11 +1,12 @@
 {
   "domain": "Governance",
   "module": "Compliance",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateComplianceAssessment.php",
     "Actions/UpdateComplianceAssessment.php",
     "Controllers/ComplianceAssessmentController.php",
+    "Enums/ComplianceAssessmentStatus.php",
     "Models/ComplianceAssessment.php",
     "Policies/ComplianceAssessmentPolicy.php",
     "Queries/ComplianceAssessmentQuery.php",

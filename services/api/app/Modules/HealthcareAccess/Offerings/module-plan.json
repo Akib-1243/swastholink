@@ -1,7 +1,7 @@
 {
   "domain": "HealthcareAccess",
   "module": "Offerings",
-  "publicApiStatus": "partial",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateOffering.php",
     "Actions/UpdateOffering.php",
@@ -14,7 +14,8 @@
     "Requests/StoreOfferingRequest.php",
     "Requests/UpdateOfferingRequest.php",
     "Resources/OfferingResource.php",
-    "Resources/ServiceOfferingResource.php"
+    "Resources/ServiceOfferingResource.php",
+    "Services/OfferingRules.php"
   ],
   "requiredBeforeActivation": [
     "review implementation and migrations",

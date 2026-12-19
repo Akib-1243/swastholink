@@ -1,13 +1,16 @@
 {
   "domain": "Finance",
   "module": "Ledgers",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
+    "Actions/CreateJournalEntry.php",
     "Controllers/JournalEntryController.php",
+    "Enums/JournalEntryStatus.php",
     "Models/JournalEntry.php",
     "Models/JournalLine.php",
     "Policies/JournalEntryPolicy.php",
     "Queries/JournalEntryQuery.php",
+    "Requests/StoreJournalEntryRequest.php",
     "Resources/JournalEntryResource.php"
   ],
   "requiredBeforeActivation": [

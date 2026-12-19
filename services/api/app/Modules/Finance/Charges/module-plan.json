@@ -1,10 +1,11 @@
 {
   "domain": "Finance",
   "module": "Charges",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateCharge.php",
     "Controllers/ChargeController.php",
+    "Enums/ChargeStatus.php",
     "Models/Charge.php",
     "Policies/ChargePolicy.php",
     "Queries/ChargeQuery.php",

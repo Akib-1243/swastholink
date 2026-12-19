@@ -75,5 +75,9 @@ export function createAnalyticsDashboardsEndpoints(transport: Transport) {
         options
       )
     },
+    /** The signed-in patient's own counts. */
+    patient: <T = unknown>() => transport.get<T>("/api/v1/dashboards/patient"),
+    /** The platform at a glance, for staff who may enter the admin app. */
+    admin: <T = unknown>() => transport.get<T>("/api/v1/dashboards/admin"),
   }
 }

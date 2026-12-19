@@ -1,7 +1,7 @@
 {
   "domain": "HealthcareAccess",
   "module": "Reviews",
-  "publicApiStatus": "partial",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateReview.php",
     "Actions/DecideReviewReport.php",

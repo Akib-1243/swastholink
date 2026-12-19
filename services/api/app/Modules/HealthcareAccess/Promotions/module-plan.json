@@ -1,11 +1,12 @@
 {
   "domain": "HealthcareAccess",
   "module": "Promotions",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreatePromotion.php",
     "Actions/UpdatePromotion.php",
     "Controllers/PromotionController.php",
+    "Enums/PromotionStatus.php",
     "Models/Promotion.php",
     "Policies/PromotionPolicy.php",
     "Queries/PromotionQuery.php",

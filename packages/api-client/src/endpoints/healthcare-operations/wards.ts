@@ -22,5 +22,8 @@ export function createWardEndpoints(transport: Transport) {
       transport.patch<Ward>(resourcePath(BASE_PATH, id), {
         body: { version, ...changes },
       }),
+    /** Records a new one; the server checks who may and where. */
+    create: <T = unknown>(body: Readonly<Record<string, unknown>>) =>
+      transport.post<T>(BASE_PATH, { body }),
   }
 }

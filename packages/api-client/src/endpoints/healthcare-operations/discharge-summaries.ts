@@ -29,5 +29,8 @@ export function createDischargeSummaryEndpoints(transport: Transport) {
       transport.post<DischargeSummary>(`${resourcePath(BASE_PATH, id)}/approve`, {
         body: { version },
       }),
+    /** Records a new one; the server checks who may and where. */
+    create: <T = unknown>(body: Readonly<Record<string, unknown>>) =>
+      transport.post<T>(BASE_PATH, { body }),
   }
 }

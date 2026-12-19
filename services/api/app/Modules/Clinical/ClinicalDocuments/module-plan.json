@@ -1,11 +1,12 @@
 {
   "domain": "Clinical",
   "module": "ClinicalDocuments",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/AmendClinicalDocument.php",
     "Actions/CreateClinicalDocument.php",
     "Controllers/ClinicalDocumentController.php",
+    "Models/ClinicalDocument.php",
     "Policies/ClinicalDocumentPolicy.php",
     "Queries/ClinicalDocumentQuery.php",
     "Requests/AmendClinicalDocumentRequest.php",

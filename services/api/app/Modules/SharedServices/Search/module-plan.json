@@ -1,7 +1,7 @@
 {
   "domain": "SharedServices",
   "module": "Search",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Controllers/SearchController.php",
     "Policies/SearchPolicy.php",

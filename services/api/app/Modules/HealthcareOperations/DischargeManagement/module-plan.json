@@ -1,7 +1,7 @@
 {
   "domain": "HealthcareOperations",
   "module": "DischargeManagement",
-  "publicApiStatus": "partial",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateDischargeSummary.php",
     "Controllers/DischargeSummaryController.php",

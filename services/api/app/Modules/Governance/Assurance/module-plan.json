@@ -1,7 +1,7 @@
 {
   "domain": "Governance",
   "module": "Assurance",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateAssuranceReview.php",
     "Controllers/AssuranceReviewController.php",

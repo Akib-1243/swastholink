@@ -1,11 +1,12 @@
 {
   "domain": "ContentManagement",
   "module": "Banners",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateBanner.php",
     "Actions/UpdateBanner.php",
     "Controllers/BannerController.php",
+    "Enums/BannerStatus.php",
     "Models/Banner.php",
     "Policies/BannerPolicy.php",
     "Queries/BannerQuery.php",

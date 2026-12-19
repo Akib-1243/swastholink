@@ -1,7 +1,7 @@
 {
   "domain": "HealthcareAccess",
   "module": "Reservations",
-  "publicApiStatus": "partial",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/ChangeReservationStatus.php",
     "Actions/CreateReservation.php",

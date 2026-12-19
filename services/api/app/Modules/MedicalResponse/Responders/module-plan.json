@@ -1,14 +1,16 @@
 {
   "domain": "MedicalResponse",
   "module": "Responders",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateResponder.php",
     "Controllers/ResponderController.php",
+    "Enums/ResponderStatus.php",
     "Models/Responder.php",
     "Policies/ResponderPolicy.php",
     "Queries/ResponderQuery.php",
     "Requests/StoreResponderRequest.php",
+    "Requests/UpdateResponderRequest.php",
     "Resources/ResponderResource.php"
   ],
   "requiredBeforeActivation": [

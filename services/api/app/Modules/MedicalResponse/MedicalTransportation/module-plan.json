@@ -1,10 +1,11 @@
 {
   "domain": "MedicalResponse",
   "module": "MedicalTransportation",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateMedicalTransportTrip.php",
     "Controllers/MedicalTransportTripController.php",
+    "Enums/MedicalTransportTripStatus.php",
     "Models/MedicalTransportTrip.php",
     "Policies/MedicalTransportTripPolicy.php",
     "Queries/MedicalTransportTripQuery.php",

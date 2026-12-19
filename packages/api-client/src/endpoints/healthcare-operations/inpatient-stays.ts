@@ -24,5 +24,8 @@ export function createInpatientStayEndpoints(transport: Transport) {
       transport.post<InpatientStay>(`${resourcePath(BASE_PATH, id)}/cancel`, {
         body: { version },
       }),
+    /** Records a new one; the server checks who may and where. */
+    create: <T = unknown>(body: Readonly<Record<string, unknown>>) =>
+      transport.post<T>(BASE_PATH, { body }),
   }
 }

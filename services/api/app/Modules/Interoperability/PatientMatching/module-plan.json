@@ -1,16 +1,19 @@
 {
   "domain": "Interoperability",
   "module": "PatientMatching",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreatePatientMatchCandidate.php",
+    "Actions/CreatePatientMatchReview.php",
     "Actions/ReviewPatientMatch.php",
     "Controllers/PatientMatchReviewController.php",
+    "Enums/PatientMatchReviewStatus.php",
     "Models/PatientMatchReview.php",
     "Policies/PatientMatchReviewPolicy.php",
     "Queries/PatientMatchReviewQuery.php",
     "Requests/ReviewPatientMatchRequest.php",
     "Requests/StorePatientMatchCandidateRequest.php",
+    "Requests/StorePatientMatchReviewRequest.php",
     "Resources/PatientMatchReviewResource.php"
   ],
   "requiredBeforeActivation": [

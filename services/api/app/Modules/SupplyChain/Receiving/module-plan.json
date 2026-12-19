@@ -1,10 +1,11 @@
 {
   "domain": "SupplyChain",
   "module": "Receiving",
-  "publicApiStatus": "planned",
+  "publicApiStatus": "served",
   "existingPhpFiles": [
     "Actions/CreateReceipt.php",
     "Controllers/ReceiptController.php",
+    "Enums/ReceiptStatus.php",
     "Models/Receipt.php",
     "Models/ReceiptItem.php",
     "Policies/ReceiptPolicy.php",
