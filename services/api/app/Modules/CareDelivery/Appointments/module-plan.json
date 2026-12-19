@@ -10,6 +10,7 @@
     "Actions/MarkAppointmentNoShow.php",
     "Actions/RescheduleAppointment.php",
     "Controllers/AppointmentController.php",
+    "Controllers/AppointmentOversightController.php",
     "Enums/AppointmentStatus.php",
     "Events/AppointmentBooked.php",
     "Events/AppointmentCancelled.php",
