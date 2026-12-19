@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Clinical\Encounters\Controllers;
 
 use App\Modules\Clinical\Encounters\Actions\CompleteEncounter;
+use App\Modules\Clinical\Encounters\Actions\StartEncounter;
 use App\Modules\Clinical\Encounters\Models\Encounter;
 use App\Modules\Clinical\Encounters\Requests\CompleteEncounterRequest;
 use App\Modules\Clinical\Encounters\Requests\StoreEncounterRequest;
@@ -15,8 +16,14 @@ use Illuminate\Http\JsonResponse;
 
 final class EncounterController extends ClinicalEntryController
 {
-    public function store(StoreEncounterRequest $request): JsonResponse
+    public function store(StoreEncounterRequest $request, StartEncounter $startFromAppointment): JsonResponse
     {
+        if ($request->validated('appointmentId') !== null) {
+            $encounter = $startFromAppointment->handle($request);
+
+            return $this->respond($request, $encounter, $encounter->wasRecentlyCreated ? 201 : 200);
+        }
+
         return $this->create($request);
     }
 

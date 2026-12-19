@@ -16,6 +16,7 @@ final class PrescriptionResource extends ClinicalEntryResource
         $item = $this->resource;
 
         return [
+            'encounterId' => $item->encounter_id,
             'medication' => $item->medication,
             'instructions' => $item->instructions,
             'cancelled' => $item->cancelled,

@@ -18,6 +18,7 @@ final class EncounterResource extends ClinicalEntryResource
         $encounter = $this->resource;
 
         return [
+            'appointmentId' => $encounter->appointment_id,
             'encounterType' => $encounter->encounter_type,
             'facilityId' => $encounter->facility_id,
             'status' => $encounter->status()->value,
