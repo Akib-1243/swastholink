@@ -1,1 +1,70 @@
 @import "@swastholink/ui/globals.css";
+
+.portal-theme {
+  --background: #ffffff;
+  --foreground: #163d36;
+  --card: #ffffff;
+  --card-foreground: #163d36;
+  --popover: #ffffff;
+  --popover-foreground: #163d36;
+  --primary: #087e70;
+  --primary-foreground: #ffffff;
+  --secondary: #eaf5ee;
+  --secondary-foreground: #163d36;
+  --muted: #f3f8f5;
+  --muted-foreground: #61756e;
+  --accent: #b7ebd2;
+  --accent-foreground: #073c37;
+  --border: #dce8e1;
+  --input: #7d9188;
+  --ring: #087e70;
+  --radius: 0.625rem;
+  --sidebar: #f7faf8;
+  --sidebar-foreground: #163d36;
+  --sidebar-primary: #087e70;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #eaf5ee;
+  --sidebar-accent-foreground: #073c37;
+  --sidebar-border: #dce8e1;
+  --sidebar-ring: #087e70;
+  --portal-glow: rgb(183 235 210 / 0.38);
+}
+
+.dark .portal-theme {
+  --background: #101b19;
+  --foreground: #e8f4ee;
+  --card: #172521;
+  --card-foreground: #e8f4ee;
+  --popover: #172521;
+  --popover-foreground: #e8f4ee;
+  --primary: #6dd3b5;
+  --primary-foreground: #073c37;
+  --secondary: #263a34;
+  --secondary-foreground: #e8f4ee;
+  --muted: #202f2b;
+  --muted-foreground: #b7c8c0;
+  --accent: #21493c;
+  --accent-foreground: #d8f6e5;
+  --border: #31443d;
+  --input: #71847b;
+  --ring: #8de1c2;
+  --sidebar: #111f1c;
+  --sidebar-foreground: #e8f4ee;
+  --sidebar-primary: #6dd3b5;
+  --sidebar-primary-foreground: #073c37;
+  --sidebar-accent: #203a32;
+  --sidebar-accent-foreground: #d8f6e5;
+  --sidebar-border: #31443d;
+  --sidebar-ring: #8de1c2;
+  --portal-glow: rgb(8 126 112 / 0.16);
+}
+
+.portal-workspace {
+  background:
+    radial-gradient(
+      circle at 92% 0%,
+      var(--portal-glow) 0,
+      transparent 42rem
+    ),
+    var(--background);
+}

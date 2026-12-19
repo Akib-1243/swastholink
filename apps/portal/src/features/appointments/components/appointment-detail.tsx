@@ -94,55 +94,71 @@ export async function AppointmentDetail({
 
   return (
     <div className="space-y-6">
-      <Card>
-        <CardHeader>
-          <div className="flex flex-wrap items-center gap-2">
-            <CardTitle>
-              <h2>{formatAppointmentTime(appointment.startsAt)}</h2>
-            </CardTitle>
-            <Badge variant={appointmentStatusBadge[appointment.status]}>
-              {appointmentStatusLabels[appointment.status]}
-            </Badge>
-          </div>
-          <CardDescription>
-            {appointment.professionalName}
-            {appointment.serialNumber !== null
-              ? ` · Serial ${appointment.serialNumber}`
-              : null}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <dl className="grid gap-3 text-sm sm:grid-cols-2">
-            <div>
-              <dt className="text-muted-foreground">How</dt>
-              <dd>{visitModeLabels[appointment.visitMode]}</dd>
+      <Card className="border border-border/70 bg-card/90 shadow-sm">
+        <CardHeader className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-4">
+          <span className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <icons.calendar className="size-5" aria-hidden="true" />
+          </span>
+          <div className="min-w-0 space-y-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <CardTitle>
+                <h2 className="break-words text-lg font-semibold leading-snug">
+                  {formatAppointmentTime(appointment.startsAt)}
+                </h2>
+              </CardTitle>
+              <Badge variant={appointmentStatusBadge[appointment.status]}>
+                {appointmentStatusLabels[appointment.status]}
+              </Badge>
             </div>
-            <div>
+            <CardDescription className="break-words">
+              {appointment.professionalName}
+              {appointment.serialNumber !== null
+                ? ` · Serial ${appointment.serialNumber}`
+                : null}
+            </CardDescription>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <dl className="grid gap-3 text-sm sm:grid-cols-2">
+            <div className="min-w-0 space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4">
+              <dt className="text-muted-foreground">How</dt>
+              <dd className="break-words font-medium">
+                {visitModeLabels[appointment.visitMode]}
+              </dd>
+            </div>
+            <div className="min-w-0 space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4">
               <dt className="text-muted-foreground">Type of visit</dt>
-              <dd>{visitTypeLabels[appointment.visitType]}</dd>
+              <dd className="break-words font-medium">
+                {visitTypeLabels[appointment.visitType]}
+              </dd>
             </div>
             {fee !== null ? (
-              <div>
+              <div className="min-w-0 space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4">
                 <dt className="text-muted-foreground">Fee</dt>
-                <dd>{fee}</dd>
+                <dd className="break-words font-medium">{fee}</dd>
               </div>
             ) : null}
-            <div className="sm:col-span-2">
+            <div className="min-w-0 space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4 sm:col-span-2">
               <dt className="text-muted-foreground">Reason</dt>
-              <dd className="break-words">
+              <dd className="break-words font-medium">
                 {appointment.reason ?? "Not given"}
               </dd>
             </div>
             {appointment.cancelReasonCode !== null ? (
-              <div className="sm:col-span-2">
+              <div className="min-w-0 space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4 sm:col-span-2">
                 <dt className="text-muted-foreground">Note</dt>
-                <dd>{cancelReasonText(appointment.cancelReasonCode)}</dd>
+                <dd className="break-words font-medium">
+                  {cancelReasonText(appointment.cancelReasonCode)}
+                </dd>
               </div>
             ) : null}
           </dl>
           {appointment.rescheduledFromId !== null ? (
             <Link
-              className="mt-4 inline-block text-sm underline"
+              className={cn(
+                buttonVariants({ variant: "ghost", size: "sm" }),
+                "min-h-11"
+              )}
               href={routes.appointments.detail(appointment.rescheduledFromId)}
             >
               See the time this replaced
@@ -153,7 +169,7 @@ export async function AppointmentDetail({
 
       {live ? (
         <>
-          <Card>
+          <Card className="border border-border/70 bg-card/90 shadow-sm">
             <CardHeader>
               <CardTitle>
                 <h2>Change the details</h2>
@@ -169,7 +185,7 @@ export async function AppointmentDetail({
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="border border-border/70 bg-card/90 shadow-sm">
             <CardHeader>
               <CardTitle>
                 <h2>Move to another time</h2>
@@ -188,7 +204,7 @@ export async function AppointmentDetail({
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="border border-border/70 bg-card/90 shadow-sm">
             <CardHeader>
               <CardTitle>
                 <h2>Cancel</h2>

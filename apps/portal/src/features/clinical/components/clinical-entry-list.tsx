@@ -7,6 +7,7 @@ import { Badge } from "@swastholink/ui/components/badge"
 import { buttonVariants } from "@swastholink/ui/components/button"
 import {
   Card,
+  CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
@@ -63,6 +64,13 @@ const kindCopy = {
   },
 }
 
+const routesByKind: Record<ClinicalEntryKind, string> = {
+  condition: routes.health.conditions,
+  procedure: routes.health.procedures,
+  immunization: routes.health.immunizations,
+  care_plan: routes.health.carePlans,
+}
+
 function formatTimestamp(value: string): string {
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) {
@@ -85,7 +93,7 @@ export async function ClinicalEntryList({
 }) {
   const copy = kindCopy[kind]
   const result = await getClinicalEntries(kind, page).catch(() => null)
-  const basePath = routes.health.conditions
+  const basePath = routesByKind[kind]
 
   if (result === null) {
     return (
@@ -95,7 +103,10 @@ export async function ClinicalEntryList({
         <AlertDescription className="space-y-3">
           <p>Access may be restricted or the service may be unavailable.</p>
           <Link
-            className={buttonVariants({ variant: "outline", size: "sm" })}
+            className={cn(
+              buttonVariants({ variant: "outline", size: "sm" }),
+              "min-h-11"
+            )}
             href={page > 1 ? `${basePath}?page=${page}` : basePath}
           >
             Try again
@@ -113,7 +124,10 @@ export async function ClinicalEntryList({
         description="There are no entries at this page number."
         action={
           <Link
-            className={buttonVariants({ variant: "outline", size: "sm" })}
+            className={cn(
+              buttonVariants({ variant: "outline", size: "sm" }),
+              "min-h-11"
+            )}
             href={basePath}
           >
             Return to first page
@@ -145,68 +159,93 @@ export async function ClinicalEntryList({
               ? "External system"
               : "Clinician")
           const recordStatus = recordStatusLabels[item.record.status]
+          const Icon = icons[copy.icon]
 
           return (
             <li key={item.id}>
-              <Card size="sm">
-                <CardHeader>
-                  <CardTitle>
-                    <h2
-                      className={cn("break-words", isError && "line-through")}
-                    >
-                      {fields.title}
-                    </h2>
-                  </CardTitle>
-                  <CardDescription>
-                    {formatTimestamp(item.record.eventAt)} · Source: {source}
-                  </CardDescription>
-                  <div className="flex flex-wrap gap-2">
-                    {isError || !fields.clinicalStatus ? null : (
-                      <Badge
-                        variant={
-                          fields.clinicalStatus === "active" ? "info" : "outline"
-                        }
+              <Card
+                size="sm"
+                className="border border-border/70 bg-card/90 shadow-sm transition-shadow duration-200 hover:shadow-md motion-reduce:transition-none"
+              >
+                <CardHeader className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-4">
+                  <span className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                    <Icon className="size-5" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0 flex-1 space-y-3">
+                    <CardTitle>
+                      <h2
+                        className={cn(
+                          "break-words text-lg font-semibold leading-snug",
+                          isError && "line-through"
+                        )}
                       >
-                        {clinicalStatusLabels[fields.clinicalStatus]}
-                      </Badge>
-                    )}
-                    {item.record.status === "final" ? null : (
-                      <Badge variant={recordStatus.variant}>
-                        {recordStatus.label}
-                      </Badge>
-                    )}
+                        {fields.title}
+                      </h2>
+                    </CardTitle>
+                    <CardDescription className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                      <span>{formatTimestamp(item.record.eventAt)}</span>
+                      <span>Source: {source}</span>
+                    </CardDescription>
+                    <div className="flex flex-wrap gap-2">
+                      {isError || !fields.clinicalStatus ? null : (
+                        <Badge
+                          variant={
+                            fields.clinicalStatus === "active"
+                              ? "info"
+                              : "outline"
+                          }
+                        >
+                          {clinicalStatusLabels[fields.clinicalStatus]}
+                        </Badge>
+                      )}
+                      {item.record.status === "final" ? null : (
+                        <Badge variant={recordStatus.variant}>
+                          {recordStatus.label}
+                        </Badge>
+                      )}
+                    </div>
+                    {isError ? (
+                      <p className="text-sm text-destructive">
+                        Kept for history only. Do not rely on this entry.
+                      </p>
+                    ) : null}
                   </div>
-                  {fields.onsetDate ? (
-                    <p className="text-xs text-muted-foreground">
-                      Started: {fields.onsetDate}
-                    </p>
-                  ) : null}
-                  {fields.manufacturer ? (
-                    <p className="text-xs text-muted-foreground">
-                      Manufacturer: {fields.manufacturer}
-                    </p>
-                  ) : null}
-                  {fields.goalText ? (
-                    <p className="text-xs text-muted-foreground">
-                      {fields.goalText}
-                    </p>
-                  ) : null}
-                  {fields.startsOn ? (
-                    <p className="text-xs text-muted-foreground">
-                      {fields.endsOn
-                        ? `${fields.startsOn} to ${fields.endsOn}`
-                        : `From ${fields.startsOn}`}
-                    </p>
-                  ) : null}
-                  {"note" in item && item.note ? (
-                    <p className="text-xs text-muted-foreground">{item.note}</p>
-                  ) : null}
-                  {isError ? (
-                    <p className="text-xs text-destructive">
-                      Kept for history only. Do not rely on this entry.
-                    </p>
-                  ) : null}
                 </CardHeader>
+                {(fields.onsetDate ||
+                  fields.manufacturer ||
+                  fields.goalText ||
+                  fields.startsOn ||
+                  ("note" in item && item.note)) && (
+                  <CardContent className="grid gap-3 border-t border-border/70 pt-4 sm:grid-cols-2">
+                    {fields.onsetDate ? (
+                      <p className="text-sm text-muted-foreground">
+                        {`Started: ${fields.onsetDate}`}
+                      </p>
+                    ) : null}
+                    {fields.manufacturer ? (
+                      <p className="text-sm text-muted-foreground">
+                        {`Manufacturer: ${fields.manufacturer}`}
+                      </p>
+                    ) : null}
+                    {fields.goalText ? (
+                      <p className="text-sm text-muted-foreground sm:col-span-2">
+                        {fields.goalText}
+                      </p>
+                    ) : null}
+                    {fields.startsOn ? (
+                      <p className="text-sm text-muted-foreground">
+                        {fields.endsOn
+                          ? `${fields.startsOn} to ${fields.endsOn}`
+                          : `From ${fields.startsOn}`}
+                      </p>
+                    ) : null}
+                    {"note" in item && item.note ? (
+                      <p className="text-sm text-muted-foreground sm:col-span-2">
+                        {item.note}
+                      </p>
+                    ) : null}
+                  </CardContent>
+                )}
               </Card>
             </li>
           )
@@ -216,7 +255,10 @@ export async function ClinicalEntryList({
         <nav aria-label={`${copy.title} pages`} className="flex gap-3">
           {page > 1 && (
             <Link
-              className={buttonVariants({ variant: "outline", size: "sm" })}
+              className={cn(
+                buttonVariants({ variant: "outline", size: "sm" }),
+                "min-h-11"
+              )}
               href={`${basePath}?page=${page - 1}`}
             >
               Previous
@@ -224,7 +266,10 @@ export async function ClinicalEntryList({
           )}
           {result.hasNext && (
             <Link
-              className={buttonVariants({ variant: "outline", size: "sm" })}
+              className={cn(
+                buttonVariants({ variant: "outline", size: "sm" }),
+                "min-h-11"
+              )}
               href={`${basePath}?page=${page + 1}`}
             >
               Next

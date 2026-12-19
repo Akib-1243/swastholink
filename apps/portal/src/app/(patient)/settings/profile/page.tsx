@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Profile" }
 export default async function SettingsProfilePage() {
   await requireAuth(routes.settings.profile)
   return (
-    <Container size="md" padding="none" className="space-y-6">
+    <Container size="xl" padding="none" className="space-y-8">
       <PageHeader
         title="Profile"
         description="The personal details in your patient profile."

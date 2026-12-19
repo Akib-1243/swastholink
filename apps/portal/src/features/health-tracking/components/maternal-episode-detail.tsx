@@ -5,6 +5,12 @@ import {
 } from "@swastholink/ui/components/alert"
 import { Badge } from "@swastholink/ui/components/badge"
 import { buttonVariants } from "@swastholink/ui/components/button"
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@swastholink/ui/components/card"
 import { EmptyState } from "@swastholink/ui/components/empty-state"
 import { icons } from "@swastholink/ui/icons"
 import { cn } from "@swastholink/ui/lib/utils"
@@ -68,39 +74,43 @@ export async function MaternalEpisodeDetail({
   const episode = outcome.result
 
   return (
-    <div className="space-y-6">
-      <div className="space-y-2">
+    <Card className="border-border/70 bg-card/90 shadow-sm">
+      <CardHeader>
         <div className="flex flex-wrap items-center gap-2">
-          <h2 className="text-xl font-semibold">Maternal health episode</h2>
+          <CardTitle>
+            <h2 className="text-xl font-semibold">Maternal health episode</h2>
+          </CardTitle>
           <Badge variant="secondary">
             {maternalStatusLabel(episode.status)}
           </Badge>
         </div>
-        <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
-          <div>
+      </CardHeader>
+      <CardContent>
+        <dl className="grid gap-3 text-sm sm:grid-cols-2">
+          <div className="space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4">
             <dt className="text-muted-foreground">Started</dt>
             <dd>{healthPlanDate(episode.startedOn)}</dd>
           </div>
-          <div>
+          <div className="space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4">
             <dt className="text-muted-foreground">Last menstrual period</dt>
             <dd>{healthPlanDate(episode.lastMenstrualOn)}</dd>
           </div>
-          <div>
+          <div className="space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4">
             <dt className="text-muted-foreground">Estimated due date</dt>
             <dd>{healthPlanDate(episode.estimatedDueOn)}</dd>
           </div>
-          <div>
+          <div className="space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4">
             <dt className="text-muted-foreground">Ended</dt>
             <dd>{healthPlanDate(episode.endedOn)}</dd>
           </div>
           {episode.outcomeCode ? (
-            <div>
+            <div className="space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4">
               <dt className="text-muted-foreground">Outcome</dt>
               <dd>{episode.outcomeCode.replaceAll("_", " ")}</dd>
             </div>
           ) : null}
         </dl>
-      </div>
-    </div>
+      </CardContent>
+    </Card>
   )
 }

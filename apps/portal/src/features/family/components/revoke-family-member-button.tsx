@@ -32,7 +32,9 @@ function RevokeFamilyMemberButtonInner({
         </p>
       ) : (
         <AlertDialog open={open} onOpenChange={setOpen}>
-          <AlertDialogTrigger render={<Button variant="outline" />}>
+          <AlertDialogTrigger
+            render={<Button variant="outline" className="min-h-11 sm:min-h-9" />}
+          >
             Withdraw family member
           </AlertDialogTrigger>
           <AlertDialogContent>
@@ -49,6 +51,7 @@ function RevokeFamilyMemberButtonInner({
               <AlertDialogCancel>Cancel</AlertDialogCancel>
               <AlertDialogAction
                 disabled={revoke.isPending}
+                className="min-h-11 sm:min-h-9"
                 onClick={() =>
                   revoke.mutate(memberId, {
                     onSuccess: () => setOpen(false),

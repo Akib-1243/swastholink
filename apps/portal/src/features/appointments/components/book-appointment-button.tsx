@@ -66,7 +66,7 @@ export function BookAppointmentButton({
 
   return (
     <div className="space-y-3">
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-4 rounded-xl border border-border/70 bg-muted/30 p-4 sm:grid-cols-2">
         <div className="space-y-1">
           <Label htmlFor={`visit-type-${slot.id}`}>Type of visit</Label>
           <NativeSelect
@@ -96,16 +96,16 @@ export function BookAppointmentButton({
           />
         </div>
       </div>
-      <div className="flex items-start gap-2">
+      <div className="flex items-start gap-3 rounded-xl border border-border/70 bg-primary/5 p-4">
         <Checkbox
           id={shareId}
           checked={shareRecord}
           onCheckedChange={(checked) => setShareRecord(checked === true)}
           aria-describedby={`${shareId}-hint`}
-          className="mt-0.5"
+          className="mt-0.5 size-5 shrink-0"
         />
         <div className="space-y-1">
-          <Label htmlFor={shareId}>
+          <Label htmlFor={shareId} className="font-medium">
             Share my health record with this clinic
           </Label>
           <p id={`${shareId}-hint`} className="text-sm text-muted-foreground">

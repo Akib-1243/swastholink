@@ -98,26 +98,34 @@ export async function BookingList({
       <ul className="space-y-3">
         {result.data.map((booking) => (
           <li key={booking.id}>
-            <Card size="sm">
-              <CardHeader>
-                <div className="flex flex-wrap items-center gap-2">
-                  <CardTitle>
-                    <h2 className="break-words">
-                      Booking {booking.id.slice(0, 8)}
-                    </h2>
-                  </CardTitle>
-                  <Badge variant={bookingStatusBadge[booking.status]}>
-                    {bookingStatusLabels[booking.status]}
-                  </Badge>
+            <Card
+              size="sm"
+              className="border-border/70 bg-card/90 shadow-sm"
+            >
+              <CardHeader className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-4">
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <icons.calendar className="size-5" aria-hidden="true" />
+                </span>
+                <div className="min-w-0 space-y-3">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <CardTitle>
+                      <h2 className="break-words text-lg font-semibold leading-snug">
+                        Booking {booking.id.slice(0, 8)}
+                      </h2>
+                    </CardTitle>
+                    <Badge variant={bookingStatusBadge[booking.status]}>
+                      {bookingStatusLabels[booking.status]}
+                    </Badge>
+                  </div>
+                  <CardDescription>
+                    Requested {formatBookingTime(booking.createdAt)}
+                  </CardDescription>
+                  {booking.patientNote ? (
+                    <p className="rounded-lg bg-muted/40 p-3 text-sm text-muted-foreground">
+                      {booking.patientNote}
+                    </p>
+                  ) : null}
                 </div>
-                <CardDescription>
-                  Requested {formatBookingTime(booking.createdAt)}
-                </CardDescription>
-                {booking.patientNote ? (
-                  <p className="text-xs text-muted-foreground">
-                    {booking.patientNote}
-                  </p>
-                ) : null}
               </CardHeader>
             </Card>
           </li>

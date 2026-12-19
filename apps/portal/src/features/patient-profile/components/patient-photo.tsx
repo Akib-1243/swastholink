@@ -10,6 +10,7 @@ import {
 } from "@swastholink/ui/components/card"
 import { Input } from "@swastholink/ui/components/input"
 import { Label } from "@swastholink/ui/components/label"
+import { icons } from "@swastholink/ui/icons"
 import Image from "next/image"
 import { type FormEvent } from "react"
 import { usePatientPhoto } from "../hooks/use-patient-photo"
@@ -17,6 +18,7 @@ import { usePatientPhoto } from "../hooks/use-patient-photo"
 export function PatientPhoto({ id }: { readonly id: string }) {
   const { photo, save } = usePatientPhoto(id)
   const jpeg = photo.data?.jpegBase64
+  const ProfileIcon = icons.user
 
   function upload(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -28,29 +30,38 @@ export function PatientPhoto({ id }: { readonly id: string }) {
   }
 
   return (
-    <Card>
+    <Card className="border-border/70 bg-card/90 shadow-sm">
       <CardHeader>
         <CardTitle>Profile photo</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        {jpeg && (
-          <Image
-            unoptimized
-            src={`data:image/jpeg;base64,${jpeg}`}
-            alt="Your profile photo"
-            width={96}
-            height={96}
-            className="size-24 rounded-full object-cover"
-          />
-        )}
+        <div className="flex flex-col items-center gap-4 rounded-2xl bg-gradient-to-br from-secondary via-background to-accent/40 p-5 text-center sm:flex-row sm:text-left">
+          {jpeg ? (
+            <Image
+              unoptimized
+              src={`data:image/jpeg;base64,${jpeg}`}
+              alt="Your profile photo"
+              width={96}
+              height={96}
+              className="size-24 shrink-0 rounded-full border-4 border-background object-cover shadow-md"
+            />
+          ) : (
+            <div
+              aria-hidden="true"
+              className="flex size-24 shrink-0 items-center justify-center rounded-full border-4 border-background bg-primary/10 text-primary shadow-md"
+            >
+              <ProfileIcon className="size-10" />
+            </div>
+          )}
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            Clinicians can see this photo when they can read your records in
+            their workspace.
+          </p>
+        </div>
         {photo.isPending && <p role="status">Loading profile photo...</p>}
         {photo.isError && (
           <p role="status">Your current photo could not be loaded.</p>
         )}
-        <p className="text-sm text-muted-foreground">
-          Clinicians can see this photo when they can read your records in their
-          workspace.
-        </p>
         <form onSubmit={upload} className="space-y-2">
           <Label htmlFor="patient-photo">Choose a JPEG or PNG up to 2 MB</Label>
           <Input
@@ -62,7 +73,11 @@ export function PatientPhoto({ id }: { readonly id: string }) {
             disabled={save.isPending}
           />
           <div className="flex flex-wrap gap-2">
-            <Button type="submit" disabled={save.isPending}>
+            <Button
+              type="submit"
+              disabled={save.isPending}
+              className="min-h-11"
+            >
               {jpeg ? "Replace photo" : "Upload photo"}
             </Button>
             {(jpeg || photo.isError) && (
@@ -70,6 +85,7 @@ export function PatientPhoto({ id }: { readonly id: string }) {
                 type="button"
                 variant="outline"
                 disabled={save.isPending}
+                className="min-h-11"
                 onClick={() => save.mutate(null)}
               >
                 Remove photo

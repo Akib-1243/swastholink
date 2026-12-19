@@ -31,6 +31,8 @@ import {
   recordStatusDisplay,
 } from "../utils/record-display"
 
+const FileIcon = icons["file-text"]
+
 export async function PatientRecordList({
   recordKind,
   page,
@@ -138,16 +140,20 @@ export async function PatientRecordList({
             <li key={record.id}>
               <Card
                 className={cn(
-                  isError && "border border-destructive/40 opacity-90"
+                  "border border-border/70 bg-card/90 shadow-sm transition-shadow duration-200 hover:shadow-md motion-reduce:transition-none",
+                  isError && "border-destructive/50"
                 )}
               >
-                <CardHeader className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-                  <div className="min-w-0 space-y-1">
+                <CardHeader className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-4 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
+                  <span className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                    <FileIcon className="size-5" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0 space-y-3">
                     <div className="flex flex-wrap items-center gap-2">
                       <CardTitle>
                         <h2
                           className={cn(
-                            "break-words",
+                            "break-words text-lg font-semibold leading-snug",
                             isError && "line-through"
                           )}
                         >
@@ -163,12 +169,11 @@ export async function PatientRecordList({
                       {formatSourceSummary(record)}
                     </p>
                   </div>
-
                   <Link
                     href={routes.health.record(record.id)}
                     className={cn(
                       buttonVariants({ variant: "outline", size: "sm" }),
-                      "min-h-11 w-full sm:min-h-8 sm:w-auto"
+                      "col-span-2 min-h-11 w-full sm:col-span-1 sm:min-h-8 sm:w-auto"
                     )}
                   >
                     View record
@@ -176,7 +181,7 @@ export async function PatientRecordList({
                 </CardHeader>
 
                 {(isError || isAmended || record.version > 1) && (
-                  <CardContent className="pt-0 text-xs text-muted-foreground">
+                  <CardContent className="space-y-2 border-t border-border/70 pt-4 text-sm text-muted-foreground">
                     {isError ? (
                       <p className="text-destructive">
                         Entered in error — kept for history only.

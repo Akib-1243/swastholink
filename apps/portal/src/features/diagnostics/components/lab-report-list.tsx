@@ -6,6 +6,7 @@ import {
 import { buttonVariants } from "@swastholink/ui/components/button"
 import { EmptyState } from "@swastholink/ui/components/empty-state"
 import { icons } from "@swastholink/ui/icons"
+import { cn } from "@swastholink/ui/lib/utils"
 import Link from "next/link"
 import { routes } from "@/config/routes"
 import { getLabReports } from "../api/get-lab-reports"
@@ -23,7 +24,10 @@ export async function LabReportList({ page }: { readonly page: number }) {
         <AlertDescription className="space-y-3">
           <p>Access may be restricted or the service may be unavailable.</p>
           <Link
-            className={buttonVariants({ variant: "outline", size: "sm" })}
+            className={cn(
+              buttonVariants({ variant: "outline", size: "sm" }),
+              "min-h-11"
+            )}
             href={
               page > 1
                 ? `${routes.health.labReports}?page=${page}`

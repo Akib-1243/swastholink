@@ -3,6 +3,7 @@ import { Badge } from "@swastholink/ui/components/badge"
 import { buttonVariants } from "@swastholink/ui/components/button"
 import {
   Card,
+  CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
@@ -78,8 +79,11 @@ export async function FamilyMemberDetail({
 
   return (
     <div className="space-y-6">
-      <Card size="sm">
-        <CardHeader>
+      <Card
+        size="sm"
+        className="border-border/70 bg-card/90 shadow-sm"
+      >
+        <CardHeader className="border-b border-border/70">
           <div className="flex flex-wrap items-center gap-2">
             <CardTitle>
               <h2 className="break-words text-xl">{member.displayName}</h2>
@@ -97,18 +101,37 @@ export async function FamilyMemberDetail({
         </CardHeader>
       </Card>
 
-      <dl className="grid grid-cols-[minmax(0,auto)_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
-        <dt className="text-muted-foreground">Relationship</dt>
-        <dd>{member.relationshipLabel}</dd>
-        <dt className="text-muted-foreground">Phone</dt>
-        <dd className="break-words">{member.phone ?? "Not saved"}</dd>
-        <dt className="text-muted-foreground">Email</dt>
-        <dd className="break-words">{member.email ?? "Not saved"}</dd>
-        <dt className="text-muted-foreground">Notes</dt>
-        <dd className="break-words">{member.notes ?? "None"}</dd>
-        <dt className="text-muted-foreground">Added</dt>
-        <dd>{memberDate(member.createdAt)}</dd>
-      </dl>
+      <Card className="border-border/70 bg-card/90 shadow-sm">
+        <CardHeader>
+          <CardTitle>
+            <h3 className="text-lg font-semibold">Saved details</h3>
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <dl className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4">
+              <dt className="text-sm text-muted-foreground">Relationship</dt>
+              <dd>{member.relationshipLabel}</dd>
+            </div>
+            <div className="space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4">
+              <dt className="text-sm text-muted-foreground">Phone</dt>
+              <dd className="break-words">{member.phone ?? "Not saved"}</dd>
+            </div>
+            <div className="space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4">
+              <dt className="text-sm text-muted-foreground">Email</dt>
+              <dd className="break-words">{member.email ?? "Not saved"}</dd>
+            </div>
+            <div className="space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4">
+              <dt className="text-sm text-muted-foreground">Notes</dt>
+              <dd className="break-words">{member.notes ?? "None"}</dd>
+            </div>
+            <div className="space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4">
+              <dt className="text-sm text-muted-foreground">Added</dt>
+              <dd>{memberDate(member.createdAt)}</dd>
+            </div>
+          </dl>
+        </CardContent>
+      </Card>
 
       {member.revokedAt === null ? (
         <RevokeFamilyMemberButton memberId={member.id} />

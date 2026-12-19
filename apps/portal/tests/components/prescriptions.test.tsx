@@ -68,6 +68,8 @@ it("lists the signed-in patient's own prescriptions", async () => {
   expect(
     screen.getByText("One capsule twice a day for seven days.")
   ).toBeTruthy()
+  expect(screen.getByText("Prescribed")).toBeTruthy()
+  expect(screen.getByText("10 Mar 2026")).toBeTruthy()
   expect(screen.getByText("Dr Asha Roy")).toBeTruthy()
   expect(screen.getByText("Active")).toBeTruthy()
 })

@@ -61,24 +61,34 @@ export async function OrganizationDirectory({
     <ul className="space-y-3">
       {organizations.data.map((organization) => (
         <li key={organization.id}>
-          <Card size="sm">
-            <CardHeader>
-              <CardTitle>
-                <h2 className="break-words">{organization.name}</h2>
-              </CardTitle>
-              <CardDescription>
-                {organization.facilities.length > 0
-                  ? organization.facilities
-                      .map(
-                        (facility) =>
-                          facility.city ??
-                          facility.district ??
-                          facility.name
-                      )
-                      .filter(Boolean)
-                      .join(", ")
-                  : "No facility locations published."}
-              </CardDescription>
+          <Card
+            size="sm"
+            className="border-border/70 bg-card/90 shadow-sm transition-shadow duration-200 hover:shadow-md motion-reduce:transition-none"
+          >
+            <CardHeader className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-4">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <icons.building className="size-5" aria-hidden="true" />
+              </span>
+              <div className="min-w-0 space-y-2">
+                <CardTitle>
+                  <h2 className="break-words text-lg font-semibold leading-snug">
+                    {organization.name}
+                  </h2>
+                </CardTitle>
+                <CardDescription className="break-words">
+                  {organization.facilities.length > 0
+                    ? organization.facilities
+                        .map(
+                          (facility) =>
+                            facility.city ??
+                            facility.district ??
+                            facility.name
+                        )
+                        .filter(Boolean)
+                        .join(", ")
+                    : "No facility locations published."}
+                </CardDescription>
+              </div>
             </CardHeader>
           </Card>
         </li>

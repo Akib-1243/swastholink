@@ -17,7 +17,12 @@ export function ReviewedText({ text }: { text: string }) {
 
   return (
     <div className="min-w-0 space-y-3">
-      <p role="status">Text reviewed and approved.</p>
+      <p
+        role="status"
+        className="rounded-lg border border-border/70 bg-muted/30 p-3 text-sm"
+      >
+        Text reviewed and approved.
+      </p>
       <Label htmlFor="reviewed-search">Find in approved text</Label>
       <Input
         id="reviewed-search"
@@ -48,6 +53,7 @@ export function ReviewedText({ text }: { text: string }) {
               <Button
                 variant="outline"
                 disabled={index === 0}
+                className="min-h-11"
                 onClick={() => setIndex(index - 1)}
               >
                 Previous match
@@ -55,6 +61,7 @@ export function ReviewedText({ text }: { text: string }) {
               <Button
                 variant="outline"
                 disabled={index + 1 === matches.length}
+                className="min-h-11"
                 onClick={() => setIndex(index + 1)}
               >
                 Next match
@@ -64,7 +71,7 @@ export function ReviewedText({ text }: { text: string }) {
         </div>
       )}
       <div
-        className="max-h-72 overflow-auto break-words whitespace-pre-wrap"
+        className="max-h-72 overflow-auto rounded-xl border border-border/70 bg-muted/30 p-4 break-words whitespace-pre-wrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         tabIndex={0}
         role="region"
         aria-label="Approved text"

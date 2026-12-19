@@ -4,6 +4,12 @@ import {
   AlertTitle,
 } from "@swastholink/ui/components/alert"
 import { buttonVariants } from "@swastholink/ui/components/button"
+import {
+  Card,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@swastholink/ui/components/card"
 import { EmptyState } from "@swastholink/ui/components/empty-state"
 import { Badge } from "@swastholink/ui/components/badge"
 import { icons } from "@swastholink/ui/icons"
@@ -46,18 +52,22 @@ export async function SupportTicketDetail({ id }: { readonly id: string }) {
 
   return (
     <div className="space-y-6">
-      <div className="space-y-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <h2 className="break-words text-xl font-semibold">{ticket.subject}</h2>
-          <Badge variant="secondary">
-            {supportCategoryLabel(ticket.category)}
-          </Badge>
-          <Badge variant="outline">{supportStatusLabel(ticket.status)}</Badge>
-        </div>
-        <p className="text-sm text-muted-foreground">
-          Raised {supportDate(ticket.createdAt)}
-        </p>
-      </div>
+      <Card className="border-border/70 bg-card/90 shadow-sm">
+        <CardHeader>
+          <div className="flex flex-wrap items-center gap-2">
+            <CardTitle>
+              <h2 className="break-words text-xl font-semibold">
+                {ticket.subject}
+              </h2>
+            </CardTitle>
+            <Badge variant="secondary">
+              {supportCategoryLabel(ticket.category)}
+            </Badge>
+            <Badge variant="outline">{supportStatusLabel(ticket.status)}</Badge>
+          </div>
+          <CardDescription>Raised {supportDate(ticket.createdAt)}</CardDescription>
+        </CardHeader>
+      </Card>
 
       <section aria-labelledby="support-messages-heading" className="space-y-3">
         <h3 id="support-messages-heading" className="text-lg font-semibold">
@@ -74,7 +84,7 @@ export async function SupportTicketDetail({ id }: { readonly id: string }) {
             {messages.map((message) => (
               <li
                 key={message.id}
-                className="rounded-xl border border-border p-4"
+                className="rounded-xl border border-border/70 bg-card/80 p-4 shadow-sm sm:p-5"
               >
                 <p className="whitespace-pre-wrap break-words">{message.body}</p>
                 <p className="mt-2 text-sm text-muted-foreground">

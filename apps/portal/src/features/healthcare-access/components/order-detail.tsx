@@ -7,6 +7,7 @@ import { Badge } from "@swastholink/ui/components/badge"
 import { buttonVariants } from "@swastholink/ui/components/button"
 import {
   Card,
+  CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
@@ -53,21 +54,29 @@ export async function OrderDetail({
 
   return (
     <div className="space-y-4">
-      <Card size="sm">
-        <CardHeader>
-          <div className="flex flex-wrap items-center gap-2">
-            <CardTitle>
-              <h1 className="break-words">
-                {formatOrderAmount(order.totalMinor, order.currency)}
-              </h1>
-            </CardTitle>
-            <Badge variant={orderStatusBadge[order.status]}>
-              {orderStatusLabels[order.status]}
-            </Badge>
+      <Card
+        size="sm"
+        className="border-border/70 bg-card/90 shadow-sm"
+      >
+        <CardHeader className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-4">
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <icons.package className="size-5" aria-hidden="true" />
+          </span>
+          <div className="min-w-0 space-y-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <CardTitle>
+                <h2 className="break-words text-xl font-semibold tabular-nums">
+                  {formatOrderAmount(order.totalMinor, order.currency)}
+                </h2>
+              </CardTitle>
+              <Badge variant={orderStatusBadge[order.status]}>
+                {orderStatusLabels[order.status]}
+              </Badge>
+            </div>
+            <CardDescription>
+              Ordered {formatOrderTime(order.orderedAt)}
+            </CardDescription>
           </div>
-          <CardDescription>
-            Ordered {formatOrderTime(order.orderedAt)}
-          </CardDescription>
         </CardHeader>
       </Card>
 
@@ -79,7 +88,7 @@ export async function OrderDetail({
           {order.items.map((item) => (
             <li
               key={item.id}
-              className="flex flex-wrap items-center justify-between gap-2 text-sm"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border/70 bg-card/80 px-4 py-4 text-sm shadow-sm"
             >
               <span className="break-words">
                 {item.description} × {item.quantity}
@@ -92,16 +101,22 @@ export async function OrderDetail({
         </ul>
       </div>
 
-      <dl className="grid gap-3 text-sm sm:grid-cols-2">
-        <div>
-          <dt className="text-muted-foreground">Provider</dt>
-          <dd className="break-words">{order.workspaceId}</dd>
-        </div>
-        <div>
-          <dt className="text-muted-foreground">Total</dt>
-          <dd>{formatOrderAmount(order.totalMinor, order.currency)}</dd>
-        </div>
-      </dl>
+      <Card className="border-border/70 bg-card/90 shadow-sm">
+        <CardContent>
+          <dl className="grid gap-3 text-sm sm:grid-cols-2">
+            <div className="space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4">
+              <dt className="text-muted-foreground">Provider</dt>
+              <dd className="break-words">{order.workspaceId}</dd>
+            </div>
+            <div className="space-y-1 rounded-xl border border-border/70 bg-muted/40 p-4">
+              <dt className="text-muted-foreground">Total</dt>
+              <dd className="font-semibold tabular-nums">
+                {formatOrderAmount(order.totalMinor, order.currency)}
+              </dd>
+            </div>
+          </dl>
+        </CardContent>
+      </Card>
 
       <Link
         className={cn(

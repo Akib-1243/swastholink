@@ -11,12 +11,20 @@ import {
   PaginationItem,
 } from "@swastholink/ui/components/pagination"
 import { Badge } from "@swastholink/ui/components/badge"
+import {
+  Card,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@swastholink/ui/components/card"
 import { icons } from "@swastholink/ui/icons"
 import { cn } from "@swastholink/ui/lib/utils"
 import Link from "next/link"
 import { routes } from "@/config/routes"
 import { getPayments } from "../api/get-billing"
 import { formatMoney, invoiceDate, paymentStatusLabel } from "../utils/billing-display"
+
+const CreditCardIcon = icons["credit-card"]
 
 export async function PaymentList({ page }: { readonly page: number }) {
   const outcome = await getPayments({ page })
@@ -83,19 +91,30 @@ export async function PaymentList({ page }: { readonly page: number }) {
     <div className="space-y-4">
       <ul className="space-y-3">
         {data.map((payment) => (
-          <li
-            key={payment.id}
-            className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border px-4 py-3"
-          >
-            <span className="font-medium">
-              {formatMoney(payment.amountMinor, payment.currency)}
-            </span>
-            <Badge variant="secondary">
-              {paymentStatusLabel(payment.status)}
-            </Badge>
-            <span className="text-sm text-muted-foreground">
-              {invoiceDate(payment.createdAt)}
-            </span>
+          <li key={payment.id}>
+            <Card
+              size="sm"
+              className="border-border/70 bg-card/90 shadow-sm"
+            >
+              <CardHeader className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-4">
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <CreditCardIcon className="size-5" aria-hidden="true" />
+                </span>
+                <div className="min-w-0 space-y-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <CardTitle>
+                      <h2 className="font-semibold tabular-nums">
+                        {formatMoney(payment.amountMinor, payment.currency)}
+                      </h2>
+                    </CardTitle>
+                    <Badge variant="secondary">
+                      {paymentStatusLabel(payment.status)}
+                    </Badge>
+                  </div>
+                  <CardDescription>{invoiceDate(payment.createdAt)}</CardDescription>
+                </div>
+              </CardHeader>
+            </Card>
           </li>
         ))}
       </ul>

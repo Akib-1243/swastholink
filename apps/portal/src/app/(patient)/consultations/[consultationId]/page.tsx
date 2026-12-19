@@ -20,7 +20,12 @@ export default async function ConsultationDetailsPage({
   return (
     <Container size="lg" padding="none" className="space-y-6">
       <PageHeader title="Consultation details" />
-      <Link className={buttonVariants({ variant: "outline", size: "sm" })} href={routes.consultations.index}>All consultations</Link>
+      <Link
+        className={`${buttonVariants({ variant: "outline", size: "sm" })} min-h-11 sm:min-h-8`}
+        href={routes.consultations.index}
+      >
+        All consultations
+      </Link>
       <ConsultationDetails id={consultationId} />
     </Container>
   )
