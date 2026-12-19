@@ -22,8 +22,7 @@ final class StorePatientDelegateRequest extends FormRequest
     {
         return [
             'familyMemberId' => ['required', 'uuid'],
-            // `delegate_user_id` is a foreign id to `users`, so it is an integer.
-            'delegateUserId' => ['nullable', 'integer', 'exists:users,id'],
+            'delegateUserId' => ['nullable', 'uuid', 'exists:users,id'],
             'relationshipType' => ['required', Rule::enum(FamilyRelationship::class)],
             'validFrom' => ['required', 'date'],
             'validUntil' => ['nullable', 'date', 'after_or_equal:validFrom'],

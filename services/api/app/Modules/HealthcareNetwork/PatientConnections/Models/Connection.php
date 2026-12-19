@@ -20,7 +20,7 @@ use Illuminate\Support\Carbon;
  * @property string $patient_id
  * @property string|null $professional_id
  * @property string|null $workspace_id
- * @property int $requested_by
+ * @property string $requested_by
  * @property ConnectionStatus $status
  * @property Carbon|null $responded_at
  * @property Carbon|null $ended_at

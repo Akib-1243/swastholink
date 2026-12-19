@@ -13,7 +13,7 @@ use Illuminate\Support\Carbon;
 /**
  * One dose that staff give, or plan to give.
  *
- * @property int $administered_by
+ * @property string $administered_by
  * @property Carbon|null $scheduled_at
  * @property Carbon|null $administered_at
  * @property string $dose_text

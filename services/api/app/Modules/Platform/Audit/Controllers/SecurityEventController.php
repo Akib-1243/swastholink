@@ -11,6 +11,7 @@ use App\Modules\Platform\Audit\Services\AuditService;
 use App\Modules\Platform\Identity\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 final class SecurityEventController
 {
@@ -26,8 +27,8 @@ final class SecurityEventController
     /** One account's recent activity, for platform auditors. */
     public function forAccount(Request $request, string $id, SecurityEventPolicy $policy, AuditService $audit): JsonResponse
     {
-        abort_unless(ctype_digit($id), 404);
-        $subject = User::query()->find((int) $id);
+        // A malformed id can never match, and must not reach the uuid column.
+        $subject = Str::isUuid($id) ? User::query()->find($id) : null;
         // Same answer for a missing account and a refused one.
         abort_unless($subject !== null && $policy->viewFor($request->user(), $subject), 403);
         $audit->record($request, 'audit.read', 'audit_event');

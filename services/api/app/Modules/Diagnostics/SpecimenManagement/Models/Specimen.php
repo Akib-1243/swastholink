@@ -18,7 +18,7 @@ use Illuminate\Support\Carbon;
  * @property string $specimen_type
  * @property SpecimenStatus $status
  * @property Carbon|null $collected_at
- * @property int|null $collected_by
+ * @property string|null $collected_by
  * @property Carbon|null $received_at
  * @property string|null $rejected_reason_code
  * @property-read User|null $collector

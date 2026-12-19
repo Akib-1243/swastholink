@@ -19,11 +19,11 @@ use Illuminate\Support\Carbon;
  *
  * @property string $id
  * @property string $workspace_id
- * @property int $user_id
+ * @property string $user_id
  * @property string $reason_code
  * @property Carbon $expires_at
  * @property Carbon|null $ended_at
- * @property int|null $ended_by
+ * @property string|null $ended_by
  * @property Carbon|null $created_at
  * @property string $justification
  */

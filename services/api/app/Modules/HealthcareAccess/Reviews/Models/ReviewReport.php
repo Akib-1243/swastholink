@@ -16,11 +16,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @property string $id
  * @property string $review_id
- * @property int $reported_by
+ * @property string $reported_by
  * @property string $reason_code
  * @property string|null $details
  * @property string $status
- * @property int|null $decided_by
+ * @property string|null $decided_by
  * @property int $version
  */
 final class ReviewReport extends Model

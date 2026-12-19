@@ -30,7 +30,7 @@ return new class extends Migration
         Schema::create('share_links', function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->foreignUuid('consent_id')->index()->constrained('consent_grants')->restrictOnDelete();
-            $table->foreignId('created_by')->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('created_by')->constrained('users')->restrictOnDelete();
             $table->char('token_hash', 64)->unique();
             $table->timestamp('expires_at');
             $table->timestamp('revoked_at')->nullable();

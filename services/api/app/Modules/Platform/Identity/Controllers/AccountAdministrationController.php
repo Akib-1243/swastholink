@@ -13,6 +13,7 @@ use App\Modules\Platform\Identity\Resources\AccountResource;
 use App\Modules\Platform\Identity\Services\AccountService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 final class AccountAdministrationController
@@ -31,17 +32,17 @@ final class AccountAdministrationController
 
     public function show(Request $request, string $id): AccountResource
     {
-        abort_unless($this->policy->directory($request->user()) && ctype_digit($id), 403);
+        abort_unless($this->policy->directory($request->user()) && Str::isUuid($id), 403);
 
         return new AccountResource(User::query()->findOrFail($id));
     }
 
     public function transition(Request $request, string $id): AccountResource
     {
-        abort_unless(ctype_digit($id), 404);
+        abort_unless(Str::isUuid($id), 404);
         $data = $request->validate(['reasonCode' => ['required', Rule::in(AuditService::GOVERNANCE)]]);
         $next = $request->routeIs('accounts.suspend') ? AccountStatus::Suspended : AccountStatus::Active;
 
-        return new AccountResource($this->accounts->transition($request, (int) $id, $next, $data['reasonCode']));
+        return new AccountResource($this->accounts->transition($request, $id, $next, $data['reasonCode']));
     }
 }

@@ -11,11 +11,11 @@ use Illuminate\Support\Carbon;
 /**
  * A request for one more supply of a line.
  *
- * @property int $requested_by
+ * @property string $requested_by
  * @property string|null $pharmacy_workspace_id
  * @property RefillRequestStatus $status
  * @property Carbon $requested_at
- * @property int|null $answered_by
+ * @property string|null $answered_by
  * @property Carbon|null $answered_at
  * @property string|null $reason_code
  */

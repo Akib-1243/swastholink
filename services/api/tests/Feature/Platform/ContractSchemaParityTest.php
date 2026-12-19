@@ -78,13 +78,13 @@ final class ContractSchemaParityTest extends TestCase
         $rules = $this->rulesFor(StoreMembershipRequest::class);
 
         $this->assertContains('uuid', $rules['workspaceId']);
-        $this->assertContains('integer', $rules['userId']);
+        $this->assertContains('uuid', $rules['userId']);
         $this->assertContains('exists:roles,code,scope,workspace', $rules['roleCode']);
 
         $source = self::platformSchemaSource();
 
         $this->assertStringContainsString('workspaceId: z.string().trim().uuid()', $source);
-        $this->assertStringContainsString('userId: z.coerce.number().int().positive()', $source);
+        $this->assertStringContainsString('userId: z.string().trim().uuid()', $source);
         $this->assertMatchesRegularExpression(
             '/roleCode: z\.string\(\)\.trim\(\)\.min\(1\)\.max\('.$this->maxBound($rules['roleCode']).'\),/',
             $source,

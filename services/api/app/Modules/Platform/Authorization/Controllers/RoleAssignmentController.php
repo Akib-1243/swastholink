@@ -9,6 +9,7 @@ use App\Modules\Platform\Authorization\Resources\RoleAssignmentResource;
 use App\Modules\Platform\Identity\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 /** The roles one account holds. RoleController changes them. */
 final class RoleAssignmentController
@@ -16,7 +17,7 @@ final class RoleAssignmentController
     public function index(Request $request, string $id, RoleAssignmentPolicy $policy): JsonResponse
     {
         abort_unless($policy->viewAny($request->user()), 403);
-        abort_unless(ctype_digit($id), 404);
+        abort_unless(Str::isUuid($id), 404);
         $account = User::query()->with(['roles', 'memberships.roles', 'memberships.workspace'])->findOrFail($id);
 
         $assignments = [];

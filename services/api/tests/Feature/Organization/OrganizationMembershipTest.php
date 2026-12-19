@@ -70,7 +70,7 @@ final class OrganizationMembershipTest extends TestCase
     }
 
     /** @return list<string> */
-    private function roles(string $workspace, int $user): array
+    private function roles(string $workspace, string $user): array
     {
         return Membership::query()->where('workspace_id', $workspace)->where('user_id', $user)->sole()->roles->pluck('code')->sort()->values()->all();
     }

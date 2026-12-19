@@ -18,7 +18,7 @@ final class ContextualAccessService
      *
      * @return array<string, list<string>>
      */
-    public function activeFor(int $userId): array
+    public function activeFor(string $userId): array
     {
         $codes = [];
         foreach (TemporaryAccessGrant::query()->active()->where('user_id', $userId)->get() as $grant) {
@@ -34,7 +34,7 @@ final class ContextualAccessService
      * End everything temporary that an account holds or gave to others, so
      * losing a role or membership cannot leave access behind.
      */
-    public function withdraw(int $userId, ?string $workspaceId = null, ?int $endedBy = null): void
+    public function withdraw(string $userId, ?string $workspaceId = null, ?string $endedBy = null): void
     {
         $end = ['ended_at' => now(), 'ended_by' => $endedBy];
         TemporaryAccessGrant::query()->active()->when($workspaceId, fn ($q) => $q->where('workspace_id', $workspaceId))

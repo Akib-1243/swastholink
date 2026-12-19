@@ -14,11 +14,11 @@ use Illuminate\Support\Carbon;
 
 /**
  * @property string $id
- * @property int|null $subject_user_id
+ * @property string|null $subject_user_id
  * @property string|null $organization_id
  * @property string|null $professional_credential_id
- * @property int $requested_by
- * @property int|null $reviewer_id
+ * @property string $requested_by
+ * @property string|null $reviewer_id
  * @property string $status
  * @property Carbon|null $decision_at
  * @property string|null $reason_code

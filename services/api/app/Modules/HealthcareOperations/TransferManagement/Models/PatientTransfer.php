@@ -20,7 +20,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string|null $from_ward_id
  * @property string $to_ward_id
  * @property string|null $to_bed_id
- * @property int $requested_by
+ * @property string $requested_by
  * @property int|null $accepted_by
  * @property \Illuminate\Support\Carbon|null $transferred_at
  * @property string|null $reason

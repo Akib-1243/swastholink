@@ -24,7 +24,7 @@ return new class extends Migration
     {
         Schema::create('ai_conversations', function (Blueprint $table): void {
             $table->uuid('id')->primary();
-            $table->foreignId('owner_id')->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('owner_id')->constrained('users')->restrictOnDelete();
             $table->foreignUuid('patient_id')->nullable()->constrained('patients')->restrictOnDelete();
             $table->foreignUuid('workspace_id')->nullable()->constrained('workspaces')->restrictOnDelete();
             $table->string('title', 200)->nullable();
@@ -54,10 +54,10 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->foreignUuid('ai_request_id')->constrained('ai_requests')->restrictOnDelete();
             $table->foreignUuid('workspace_id')->nullable()->constrained('workspaces')->restrictOnDelete();
-            $table->foreignId('assigned_to')->nullable()->constrained('users')->nullOnDelete();
+            $table->foreignUuid('assigned_to')->nullable()->constrained('users')->nullOnDelete();
             $table->string('title', 200);
             $table->string('status', 16)->default('proposed');
-            $table->foreignId('decided_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->foreignUuid('decided_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestampTz('decided_at')->nullable();
             $table->unsignedInteger('version')->default(1);
             $table->timestamps();
@@ -74,7 +74,7 @@ return new class extends Migration
             $table->string('workflow_key', 100);
             $table->string('release', 32);
             $table->jsonb('definition');
-            $table->foreignId('approved_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->foreignUuid('approved_by')->nullable()->constrained('users')->nullOnDelete();
             $table->string('status', 16)->default('draft');
             $table->unsignedInteger('version')->default(1);
             $table->timestamps();
@@ -88,7 +88,7 @@ return new class extends Migration
             $table->foreignUuid('document_id')->constrained('documents')->restrictOnDelete();
             $table->string('title', 200);
             $table->string('release', 32);
-            $table->foreignId('reviewed_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->foreignUuid('reviewed_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestampTz('reviewed_at')->nullable();
             $table->date('review_due_on')->nullable();
             $table->string('status', 16)->default('draft');

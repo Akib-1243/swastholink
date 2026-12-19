@@ -22,7 +22,7 @@ final class GrantTemporaryAccessRequest extends FormRequest
     {
         return [
             'workspaceId' => ['required', 'uuid'],
-            'userId' => ['required', 'integer', 'min:1'],
+            'userId' => ['required', 'uuid', 'exists:users,id'],
             'capabilityCode' => ['required', 'string', 'max:100'],
             'reasonCode' => ['required', Rule::in(AuditService::GOVERNANCE)],
             // At most seven days; longer needs call for a role.

@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('membership_invitations', function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->foreignUuid('workspace_id')->constrained('workspaces')->restrictOnDelete();
-            $table->foreignId('invited_by')->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('invited_by')->constrained('users')->restrictOnDelete();
             $table->char('recipient_digest', 64);
             $table->char('token_digest', 64)->unique();
             $table->timestamp('expires_at');

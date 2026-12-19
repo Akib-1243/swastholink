@@ -71,7 +71,7 @@ return new class extends Migration
             $table->timestampTz('ends_at');
             $table->string('exception_type', 16);
             $table->string('reason_code', 64)->nullable();
-            $table->foreignId('created_by')->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('created_by')->constrained('users')->restrictOnDelete();
             $table->timestamps();
             $table->index(['schedule_id', 'starts_at']);
             $table->index('created_by');

@@ -20,7 +20,7 @@ use Illuminate\Support\Carbon;
  * @property string $id
  * @property string $availability_id
  * @property string|null $booking_id
- * @property int $held_by
+ * @property string $held_by
  * @property int $quantity
  * @property Carbon $expires_at
  * @property string $status

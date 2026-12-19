@@ -20,7 +20,7 @@ use Illuminate\Support\Carbon;
  * @property string $alert_code
  * @property SafetyAlertSeverity $severity
  * @property SafetyReviewStatus $status
- * @property int|null $reviewer_id
+ * @property string|null $reviewer_id
  * @property Carbon|null $reviewed_at
  * @property string|null $override_reason
  * @property-read Prescription $prescription

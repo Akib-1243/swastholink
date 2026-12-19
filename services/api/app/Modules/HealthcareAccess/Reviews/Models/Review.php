@@ -19,11 +19,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $id
  * @property string|null $appointment_id
  * @property string|null $booking_id
- * @property int $author_id
+ * @property string $author_id
  * @property int $rating
  * @property string|null $body
  * @property string $moderation_status
- * @property int|null $moderated_by
+ * @property string|null $moderated_by
  * @property string|null $provider_reply
  * @property int $version
  */

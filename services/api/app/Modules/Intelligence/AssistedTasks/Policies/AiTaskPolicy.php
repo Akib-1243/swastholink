@@ -21,13 +21,13 @@ final class AiTaskPolicy
     /** The actor may accept the task. */
     public function accept(User $actor, AiTask $task): bool
     {
-        return (int) $task->assigned_to === (int) $actor->id;
+        return $task->assigned_to === $actor->id;
     }
 
     /** The actor may finish the task. */
     public function complete(User $actor, AiTask $task): bool
     {
-        return (int) $task->assigned_to === (int) $actor->id;
+        return $task->assigned_to === $actor->id;
     }
 
     /** The actor may reject the task. */
@@ -44,11 +44,11 @@ final class AiTaskPolicy
     /**
      * The tasks the actor may read: the ones assigned to them.
      *
-     * @return list<int>
+     * @return list<string>
      */
     public function readableAssigneeIds(User $actor): array
     {
-        return [(int) $actor->id];
+        return [$actor->id];
     }
 
     /**

@@ -22,7 +22,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $rule_key
  * @property string $recommendation
  * @property ClinicalDecisionReviewStatus $status
- * @property int|null $reviewer_id
+ * @property string|null $reviewer_id
  * @property CarbonImmutable|null $reviewed_at
  * @property string|null $decision_reason
  * @property int $version

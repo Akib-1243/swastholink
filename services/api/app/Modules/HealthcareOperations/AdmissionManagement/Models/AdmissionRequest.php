@@ -18,13 +18,13 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $id
  * @property string $patient_id
  * @property string $workspace_id
- * @property int $requested_by
+ * @property string $requested_by
  * @property string $ward_type
  * @property string $priority
  * @property string|null $reason
  * @property \Illuminate\Support\Carbon|null $wanted_on
  * @property string|null $stay_id
- * @property int|null $decided_by
+ * @property string|null $decided_by
  * @property AdmissionRequestStatus $status
  * @property int $version
  */

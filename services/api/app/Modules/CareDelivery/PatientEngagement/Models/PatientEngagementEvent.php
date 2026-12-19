@@ -18,7 +18,7 @@ use Illuminate\Support\Carbon;
  * @property EngagementChannel $channel
  * @property string $event_type
  * @property Carbon $occurred_at
- * @property int|null $recorded_by
+ * @property string|null $recorded_by
  * @property-read User|null $recorder
  */
 final class PatientEngagementEvent extends CareRecord

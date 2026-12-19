@@ -15,7 +15,7 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->foreignUuid('workspace_id')->index()->constrained('workspaces')->restrictOnDelete();
             $table->foreignUuid('membership_id')->constrained('memberships')->restrictOnDelete();
-            $table->foreignId('reviewer_id')->index()->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('reviewer_id')->index()->constrained('users')->restrictOnDelete();
             $table->string('decision', 16);
             $table->text('comment')->nullable();
             $table->timestamp('reviewed_at');

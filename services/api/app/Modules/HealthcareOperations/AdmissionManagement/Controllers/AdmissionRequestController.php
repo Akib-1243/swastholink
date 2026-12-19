@@ -50,7 +50,7 @@ final class AdmissionRequestController
         abort_unless($this->policy->decide($this->user($request), $admission), 403, 'You may not approve this admission request.');
 
         // The person who asked for the admission does not decide it.
-        abort_if((int) $admission->requested_by === (int) $this->user($request)->id, 403, 'The person who asked for the admission may not decide it.');
+        abort_if($admission->requested_by === $this->user($request)->id, 403, 'The person who asked for the admission may not decide it.');
 
         $admission->step($request->integer('version'), AdmissionRequestStatus::Approved, fn (): array => [
             'decided_by' => $this->user($request)->id,
@@ -67,7 +67,7 @@ final class AdmissionRequestController
         abort_unless($this->policy->decide($this->user($request), $admission), 403, 'You may not decline this admission request.');
 
         // The person who asked for the admission does not decide it.
-        abort_if((int) $admission->requested_by === (int) $this->user($request)->id, 403, 'The person who asked for the admission may not decide it.');
+        abort_if($admission->requested_by === $this->user($request)->id, 403, 'The person who asked for the admission may not decide it.');
 
         $admission->step($request->integer('version'), AdmissionRequestStatus::Declined, fn (): array => [
             'decided_by' => $this->user($request)->id,

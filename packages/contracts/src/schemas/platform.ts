@@ -120,7 +120,7 @@ export const updateWorkspaceInputSchema = z.object({
 
 export const createMembershipInputSchema = z.object({
   workspaceId: z.string().trim().uuid(),
-  userId: z.coerce.number().int().positive(),
+  userId: z.string().trim().uuid(),
   roleCode: z.string().trim().min(1).max(64),
 })
 

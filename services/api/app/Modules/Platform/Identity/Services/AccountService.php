@@ -24,7 +24,7 @@ final class AccountService
     /**
      * Check who may make the change and whether it is valid, then make it.
      */
-    public function transition(Request $request, int $id, AccountStatus $next, string $reason): User
+    public function transition(Request $request, string $id, AccountStatus $next, string $reason): User
     {
         return DB::transaction(function () use ($request, $id, $next, $reason): User {
             AuthorityLock::acquire(true);

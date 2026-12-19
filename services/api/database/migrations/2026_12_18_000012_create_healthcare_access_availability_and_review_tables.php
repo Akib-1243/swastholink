@@ -43,7 +43,7 @@ return new class extends Migration
             $table->foreignUuid('availability_id')->constrained('offering_availability')->restrictOnDelete();
             // A reservation may stand on its own, or be the hold behind a booking.
             $table->foreignUuid('booking_id')->nullable()->constrained('bookings')->restrictOnDelete();
-            $table->foreignId('held_by')->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('held_by')->constrained('users')->restrictOnDelete();
             $table->unsignedInteger('quantity')->default(1);
             $table->timestampTz('expires_at');
             $table->string('status', 16)->default('held');
@@ -58,11 +58,11 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->foreignUuid('appointment_id')->nullable()->constrained('appointments')->restrictOnDelete();
             $table->foreignUuid('booking_id')->nullable()->constrained('bookings')->restrictOnDelete();
-            $table->foreignId('author_id')->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('author_id')->constrained('users')->restrictOnDelete();
             $table->unsignedSmallInteger('rating');
             $table->text('body')->nullable();
             $table->string('moderation_status', 16)->default('pending');
-            $table->foreignId('moderated_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->foreignUuid('moderated_by')->nullable()->constrained('users')->nullOnDelete();
             $table->text('provider_reply')->nullable();
             $table->timestampTz('provider_replied_at')->nullable();
             $table->unsignedInteger('version')->default(1);
@@ -75,11 +75,11 @@ return new class extends Migration
         Schema::create('review_reports', function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->foreignUuid('review_id')->constrained('reviews')->restrictOnDelete();
-            $table->foreignId('reported_by')->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('reported_by')->constrained('users')->restrictOnDelete();
             $table->string('reason_code', 64);
             $table->text('details')->nullable();
             $table->string('status', 16)->default('open');
-            $table->foreignId('decided_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->foreignUuid('decided_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestampTz('decided_at')->nullable();
             $table->unsignedInteger('version')->default(1);
             $table->timestamps();

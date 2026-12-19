@@ -43,7 +43,7 @@ final class MessageThreadQuery
                 ->orWhereIn('workspace_id', $this->providers->workspaceIds($user)));
     }
 
-    public function hasUnread(MessageThread $thread, int $userId): bool
+    public function hasUnread(MessageThread $thread, string $userId): bool
     {
         return MessageThread::query()->whereKey($thread->id)->whereExists($this->unread($userId))->exists();
     }
@@ -53,7 +53,7 @@ final class MessageThreadQuery
      *
      * @return Builder<Message>
      */
-    private function unread(int $userId): Builder
+    private function unread(string $userId): Builder
     {
         $notRead = MessageParticipant::query()->whereColumn('message_participants.thread_id', 'messages.thread_id')->where('user_id', $userId)
             ->where(fn ($q) => $q->whereNull('last_read_at')->orWhereColumn('last_read_at', '<', 'messages.sent_at'));

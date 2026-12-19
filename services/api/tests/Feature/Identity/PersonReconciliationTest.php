@@ -42,7 +42,7 @@ final class PersonReconciliationTest extends TestCase
         $this->as($this->admin)->postJson($path, ['duplicateAccountId' => $this->member->id])->assertConflict();
         $this->postJson($path, ['duplicateAccountId' => $this->outsider->id])->assertConflict();
         $this->postJson($path, ['duplicateAccountId' => $this->admin->id])->assertForbidden();
-        $this->postJson($path, ['duplicateAccountId' => 999999])->assertNotFound();
+        $this->postJson($path, ['duplicateAccountId' => '01950000-0000-7000-8000-000000000000'])->assertNotFound();
         $this->as($this->owner)->postJson($path, ['duplicateAccountId' => $this->member->id])->assertForbidden();
         $this->getJson('/api/v1/identity/people/'.$this->member->id)->assertForbidden();
         $this->assertSame('active', $this->member->fresh()->status);

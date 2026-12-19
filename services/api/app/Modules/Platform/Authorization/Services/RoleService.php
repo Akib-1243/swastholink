@@ -64,7 +64,7 @@ final class RoleService
         });
     }
 
-    public function change(Request $request, int $userId, string $code, ?string $workspace, bool $grant): void
+    public function change(Request $request, string $userId, string $code, ?string $workspace, bool $grant): void
     {
         AuthorityLock::acquire(true);
         $actor = $request->user();

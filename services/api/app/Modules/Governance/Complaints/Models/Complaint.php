@@ -17,12 +17,12 @@ use Illuminate\Database\Eloquent\Model;
  *
  * @property string $id
  * @property string|null $workspace_id
- * @property int $submitted_by
+ * @property string $submitted_by
  * @property string|null $patient_id
  * @property string $complaint_number
  * @property string $category
  * @property string $body_encrypted Encrypted before it is stored.
- * @property int|null $assigned_to
+ * @property string|null $assigned_to
  * @property \Illuminate\Support\Carbon|null $answered_at
  * @property ComplaintStatus $status
  * @property int $version

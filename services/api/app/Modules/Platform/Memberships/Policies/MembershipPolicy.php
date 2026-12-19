@@ -19,7 +19,7 @@ final class MembershipPolicy
      */
     public function view(User $actor, Membership $membership): bool
     {
-        if ((int) $membership->user_id === (int) $actor->id) {
+        if ($membership->user_id === $actor->id) {
             return $membership->workspace?->status === 'active'
                 && ($membership->workspace->organization_id === null || $membership->workspace->organization?->status === 'active');
         }

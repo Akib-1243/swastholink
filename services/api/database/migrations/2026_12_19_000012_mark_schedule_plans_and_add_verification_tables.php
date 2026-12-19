@@ -77,7 +77,7 @@ return new class extends Migration
             $table->string('check_code', 32);
             $table->string('result', 16);
             $table->string('registry_reference', 100)->nullable();
-            $table->foreignId('checked_by')->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('checked_by')->constrained('users')->restrictOnDelete();
             $table->timestampTz('checked_at');
             $table->string('note', 500)->nullable();
             $table->unsignedInteger('version')->default(1);

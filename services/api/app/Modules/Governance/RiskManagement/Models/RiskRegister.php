@@ -18,7 +18,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $description
  * @property int $likelihood
  * @property int $impact
- * @property int $owner_id
+ * @property string $owner_id
  * @property string|null $treatment
  * @property \Illuminate\Support\Carbon|null $review_on
  * @property RiskRegisterStatus $status

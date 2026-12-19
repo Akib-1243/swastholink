@@ -14,7 +14,7 @@ use Illuminate\Support\Carbon;
  * One message for one user.
  *
  * @property string $id
- * @property int $user_id
+ * @property string $user_id
  * @property NotificationCategory $category
  * @property NotificationTemplate $template_key
  * @property string|null $subject_type

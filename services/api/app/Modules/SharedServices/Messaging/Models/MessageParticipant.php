@@ -16,7 +16,7 @@ use Illuminate\Support\Carbon;
  *
  * @property string $id
  * @property string $thread_id
- * @property int $user_id
+ * @property string $user_id
  * @property ParticipantStatus $status
  * @property Carbon|null $last_read_at
  * @property-read User $user

@@ -20,7 +20,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $stay_id
  * @property string $summary
  * @property string|null $follow_up_text
- * @property int|null $approved_by
+ * @property string|null $approved_by
  * @property \Illuminate\Support\Carbon|null $approved_at
  * @property DischargeSummaryStatus $status
  * @property int $version

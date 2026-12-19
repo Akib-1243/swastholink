@@ -78,7 +78,7 @@ final class MembershipController
         $membership = $this->memberships->create(
             $actor,
             $workspaceId,
-            (int) $validated['userId'],
+            (string) $validated['userId'],
             (string) $validated['roleCode'],
         );
 

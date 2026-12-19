@@ -21,7 +21,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int|null $retention_days
  * @property string $action
  * @property string $legal_basis
- * @property int|null $approved_by
+ * @property string|null $approved_by
  * @property RetentionStatus $status
  * @property int $version
  */

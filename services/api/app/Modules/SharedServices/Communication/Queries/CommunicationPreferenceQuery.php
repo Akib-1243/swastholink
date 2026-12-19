@@ -31,7 +31,7 @@ final class CommunicationPreferenceQuery
     }
 
     /** Whether the user wants to see this category inside the app. */
-    public function wantsInApp(int $userId, NotificationCategory $category): bool
+    public function wantsInApp(string $userId, NotificationCategory $category): bool
     {
         return $category === NotificationCategory::Security || CommunicationPreference::query()->where('user_id', $userId)
             ->where('category', $category)->where('channel', CommunicationChannel::InApp)->where('enabled', false)->doesntExist();

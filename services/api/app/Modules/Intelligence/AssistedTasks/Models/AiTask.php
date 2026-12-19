@@ -18,10 +18,10 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $id
  * @property string $ai_request_id
  * @property string|null $workspace_id
- * @property int|null $assigned_to
+ * @property string|null $assigned_to
  * @property string $title
  * @property AiTaskStatus $status
- * @property int|null $decided_by
+ * @property string|null $decided_by
  * @property \Illuminate\Support\Carbon|null $decided_at
  * @property int $version
  */

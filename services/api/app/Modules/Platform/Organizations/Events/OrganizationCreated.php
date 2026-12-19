@@ -11,5 +11,5 @@ final readonly class OrganizationCreated
 {
     use Dispatchable;
 
-    public function __construct(public Organization $organization, public int $ownerId) {}
+    public function __construct(public Organization $organization, public string $ownerId) {}
 }

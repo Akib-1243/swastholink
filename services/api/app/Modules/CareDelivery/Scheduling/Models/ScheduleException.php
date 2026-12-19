@@ -21,7 +21,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon $ends_at
  * @property string $exception_type
  * @property string|null $reason_code
- * @property int $created_by
+ * @property string $created_by
  */
 final class ScheduleException extends Model
 {

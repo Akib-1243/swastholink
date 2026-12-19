@@ -20,7 +20,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $document_id
  * @property string $title
  * @property string $release
- * @property int|null $reviewed_by
+ * @property string|null $reviewed_by
  * @property \Illuminate\Support\Carbon|null $reviewed_at
  * @property \Illuminate\Support\Carbon|null $review_due_on
  * @property KnowledgeSourceStatus $status

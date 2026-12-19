@@ -18,7 +18,7 @@ final class GrantTemporaryAccess
 {
     public function __construct(private AuditService $audit) {}
 
-    public function handle(Request $request, string $workspaceId, int $userId, string $capability, string $reason, int $hours): TemporaryAccessGrant
+    public function handle(Request $request, string $workspaceId, string $userId, string $capability, string $reason, int $hours): TemporaryAccessGrant
     {
         $actor = $request->user();
         abort_unless($actor->can('create', [Membership::class, $workspaceId]) && $actor->id !== $userId, 403);

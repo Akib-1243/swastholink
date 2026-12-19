@@ -14,7 +14,7 @@ use Illuminate\Support\Carbon;
  *
  * @property string $id
  * @property string $thread_id
- * @property int $sender_id
+ * @property string $sender_id
  * @property string $body_encrypted Encrypted before it is stored.
  * @property Carbon $sent_at
  * @property-read MessageThread $thread

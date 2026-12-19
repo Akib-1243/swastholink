@@ -11,12 +11,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
- * @property int|null $assigned_to
+ * @property string|null $assigned_to
  * @property string $title
  * @property string|null $details
  * @property Carbon|null $due_at
  * @property Carbon|null $completed_at
- * @property int|null $completed_by
+ * @property string|null $completed_by
  * @property CareTaskStatus $status
  * @property-read User|null $assignee
  * @property-read User|null $completer

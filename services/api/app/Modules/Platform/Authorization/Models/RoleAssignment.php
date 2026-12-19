@@ -15,7 +15,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * Backed by the `user_roles` pivot table.
  *
  * @property string $id
- * @property int $user_id
+ * @property string $user_id
  * @property string $role_id
  */
 class RoleAssignment extends Model

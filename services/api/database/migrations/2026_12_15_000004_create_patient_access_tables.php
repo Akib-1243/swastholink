@@ -18,7 +18,7 @@ return new class extends Migration
             $table->foreignUuid('patient_id')->constrained('patients')->restrictOnDelete();
             $table->foreignUuid('professional_id')->nullable()->constrained('professionals')->restrictOnDelete();
             $table->foreignUuid('workspace_id')->nullable()->constrained('workspaces')->restrictOnDelete();
-            $table->foreignId('requested_by')->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('requested_by')->constrained('users')->restrictOnDelete();
             $table->string('status', 32)->default('requested');
             $table->timestamp('responded_at')->nullable();
             $table->timestamp('ended_at')->nullable();
@@ -33,7 +33,7 @@ return new class extends Migration
             $table->foreignUuid('patient_id')->constrained('patients')->restrictOnDelete();
             $table->foreignUuid('workspace_id')->constrained('workspaces')->restrictOnDelete();
             $table->string('record_kind', 32);
-            $table->foreignId('authored_by')->nullable()->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('authored_by')->nullable()->constrained('users')->restrictOnDelete();
             $table->string('source_kind', 32);
             $table->timestamp('event_at');
             $table->timestamp('recorded_at');
@@ -48,7 +48,7 @@ return new class extends Migration
         Schema::create('patient_record_amendments', function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->foreignUuid('record_id')->constrained('patient_records')->restrictOnDelete();
-            $table->foreignId('amended_by')->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('amended_by')->constrained('users')->restrictOnDelete();
             $table->string('reason_code', 32);
             $table->timestamp('previous_event_at');
             $table->string('previous_status', 32);
@@ -59,10 +59,10 @@ return new class extends Migration
         Schema::create('consent_grants', function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->foreignUuid('patient_id')->constrained('patients')->restrictOnDelete();
-            $table->foreignId('requested_by')->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('requested_by')->constrained('users')->restrictOnDelete();
             // Empty until the patient agrees.
-            $table->foreignId('grantor_user_id')->nullable()->constrained('users')->restrictOnDelete();
-            $table->foreignId('recipient_user_id')->nullable()->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('grantor_user_id')->nullable()->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('recipient_user_id')->nullable()->constrained('users')->restrictOnDelete();
             $table->foreignUuid('recipient_workspace_id')->nullable()->constrained('workspaces')->restrictOnDelete();
             $table->string('purpose', 32);
             $table->string('status', 32);
@@ -89,7 +89,7 @@ return new class extends Migration
         Schema::create('consent_events', function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->foreignUuid('consent_id')->constrained('consent_grants')->restrictOnDelete();
-            $table->foreignId('actor_user_id')->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('actor_user_id')->constrained('users')->restrictOnDelete();
             $table->string('event_type', 32);
             $table->timestamp('occurred_at');
             $table->index(['consent_id', 'occurred_at']);

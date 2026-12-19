@@ -16,7 +16,7 @@ use Illuminate\Support\Carbon;
  * @property string $patient_id
  * @property string $workspace_id
  * @property string|null $episode_id
- * @property int $coordinator_id
+ * @property string $coordinator_id
  * @property string|null $summary
  * @property Carbon|null $closed_at
  * @property CareCoordinationCaseStatus $status

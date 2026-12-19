@@ -22,7 +22,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $specialty_id
  * @property ScopeCode $scope_code
  * @property ProfessionalScopeStatus $status
- * @property int|null $approved_by
+ * @property string|null $approved_by
  * @property Carbon|null $valid_until
  * @property int $version
  * @property Carbon|null $created_at

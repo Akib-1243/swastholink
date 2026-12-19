@@ -31,7 +31,7 @@ return new class extends Migration
             $table->string('accession_number', 64);
             $table->string('specimen_type', 100);
             $table->timestamp('collected_at')->nullable();
-            $table->foreignId('collected_by')->nullable()->index()->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('collected_by')->nullable()->index()->constrained('users')->restrictOnDelete();
             $table->timestamp('received_at')->nullable();
             $table->string('rejected_reason_code', 64)->nullable();
             $table->unique(['workspace_id', 'accession_number']);
@@ -40,7 +40,7 @@ return new class extends Migration
             $this->base($table, 'queued');
             $table->foreignUuid('workspace_id')->constrained()->restrictOnDelete();
             $table->foreignUuid('specimen_id')->nullable()->index()->constrained()->restrictOnDelete();
-            $table->foreignId('assigned_to')->nullable()->index()->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('assigned_to')->nullable()->index()->constrained('users')->restrictOnDelete();
             $table->string('bench', 64)->nullable();
             $table->timestamp('started_at')->nullable();
             $table->timestamp('finished_at')->nullable();
@@ -56,7 +56,7 @@ return new class extends Migration
         Schema::create('diagnostic_processing_events', function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->foreignUuid('order_item_id')->index()->constrained('diagnostic_order_items')->restrictOnDelete();
-            $table->foreignId('actor_id')->nullable()->index()->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('actor_id')->nullable()->index()->constrained('users')->restrictOnDelete();
             $table->string('step', 64);
             $table->string('outcome', 16);
             $table->text('note')->nullable();
@@ -66,7 +66,7 @@ return new class extends Migration
         Schema::create('diagnostic_quality_reviews', function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->foreignUuid('report_id')->constrained('diagnostic_reports')->restrictOnDelete();
-            $table->foreignId('reviewer_id')->index()->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('reviewer_id')->index()->constrained('users')->restrictOnDelete();
             $table->string('outcome', 16);
             $table->text('comment')->nullable();
             $table->timestamp('reviewed_at');

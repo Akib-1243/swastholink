@@ -12,7 +12,7 @@ namespace App\Modules\Platform\Audit\Contracts;
  */
 interface FinancialEvent
 {
-    public function actorUserId(): int;
+    public function actorUserId(): string;
 
     public function workspaceId(): string;
 

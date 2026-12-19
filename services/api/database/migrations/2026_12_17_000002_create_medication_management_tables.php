@@ -56,7 +56,7 @@ return new class extends Migration
             $table->foreignUuid('prescription_item_id')->nullable()->index()->constrained()->restrictOnDelete();
             $table->foreignUuid('patient_id')->index()->constrained()->restrictOnDelete();
             $table->foreignUuid('workspace_id')->constrained()->restrictOnDelete();
-            $table->foreignId('dispensed_by')->index()->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('dispensed_by')->index()->constrained('users')->restrictOnDelete();
             $table->foreignUuid('medication_id')->index()->constrained('medication_catalog')->restrictOnDelete();
             $table->decimal('quantity', 18, 6);
             $table->string('unit', 32);
@@ -67,7 +67,7 @@ return new class extends Migration
         Schema::create('medication_administrations', function (Blueprint $table): void {
             $this->base($table, 'scheduled');
             $table->foreignUuid('prescription_item_id')->index()->constrained()->restrictOnDelete();
-            $table->foreignId('administered_by')->index()->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('administered_by')->index()->constrained('users')->restrictOnDelete();
             $table->timestamp('scheduled_at')->nullable();
             $table->timestamp('administered_at')->nullable();
             $table->string('dose_text', 255);
@@ -100,17 +100,17 @@ return new class extends Migration
             $table->foreignUuid('prescription_item_id')->nullable()->index()->constrained()->restrictOnDelete();
             $table->string('alert_code', 64);
             $table->string('severity', 16);
-            $table->foreignId('reviewer_id')->nullable()->index()->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('reviewer_id')->nullable()->index()->constrained('users')->restrictOnDelete();
             $table->timestamp('reviewed_at')->nullable();
             $table->text('override_reason')->nullable();
         });
         Schema::create('refill_requests', function (Blueprint $table): void {
             $this->base($table, 'requested');
             $table->foreignUuid('prescription_item_id')->index()->constrained()->restrictOnDelete();
-            $table->foreignId('requested_by')->index()->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('requested_by')->index()->constrained('users')->restrictOnDelete();
             $table->foreignUuid('pharmacy_workspace_id')->nullable()->index()->constrained('workspaces')->restrictOnDelete();
             $table->timestamp('requested_at');
-            $table->foreignId('answered_by')->nullable()->index()->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('answered_by')->nullable()->index()->constrained('users')->restrictOnDelete();
             $table->timestamp('answered_at')->nullable();
             $table->string('reason_code', 64)->nullable();
         });
@@ -120,7 +120,7 @@ return new class extends Migration
             $table->foreignUuid('prescription_item_id')->constrained()->restrictOnDelete();
             $table->timestamp('due_at');
             $table->timestamp('confirmed_at')->nullable();
-            $table->foreignId('confirmed_by')->nullable()->index()->constrained('users')->restrictOnDelete();
+            $table->foreignUuid('confirmed_by')->nullable()->index()->constrained('users')->restrictOnDelete();
             $table->unique(['prescription_item_id', 'due_at']);
         });
 

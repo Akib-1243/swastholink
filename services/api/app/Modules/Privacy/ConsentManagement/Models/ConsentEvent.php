@@ -13,7 +13,7 @@ use Illuminate\Support\Carbon;
  *
  * @property string $id
  * @property string $consent_id
- * @property int $actor_user_id
+ * @property string $actor_user_id
  * @property string $event_type
  * @property Carbon $occurred_at
  */

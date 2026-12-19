@@ -19,12 +19,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $id
  * @property string $request_id
  * @property string $unit_id
- * @property int $tested_by
+ * @property string $tested_by
  * @property string $result
  * @property \Illuminate\Support\Carbon $tested_at
  * @property \Illuminate\Support\Carbon|null $reserved_until
  * @property \Illuminate\Support\Carbon|null $issued_at
- * @property int|null $issued_by
+ * @property string|null $issued_by
  * @property string|null $emergency_release_reason
  * @property BloodCrossmatchStatus $status
  * @property int $version

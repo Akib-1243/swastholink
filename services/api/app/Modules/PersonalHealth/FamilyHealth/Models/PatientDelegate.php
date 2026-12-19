@@ -34,7 +34,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $expires_at
  * @property Carbon|null $accepted_at
  * @property Carbon|null $declined_at
- * @property int|null $decided_by_user_id
+ * @property string|null $decided_by_user_id
  */
 final class PatientDelegate extends Model
 {

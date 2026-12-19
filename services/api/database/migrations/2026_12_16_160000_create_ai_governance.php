@@ -16,7 +16,7 @@ return new class extends Migration
             $t->string('task_type', 64)->index();
             $t->string('model_key', 100);
             $t->string('policy_version', 32);
-            $t->foreignId('reviewer_id')->constrained('users')->restrictOnDelete();
+            $t->foreignUuid('reviewer_id')->constrained('users')->restrictOnDelete();
             $t->string('decision', 16);
             $t->timestampTz('reviewed_at');
             $t->unsignedInteger('revision');

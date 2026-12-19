@@ -15,7 +15,7 @@ use Illuminate\Support\Carbon;
  * A second professional's opinion on a report. It changes nothing in the report.
  *
  * @property string $report_id
- * @property int $reviewer_id
+ * @property string $reviewer_id
  * @property QualityOutcome $outcome
  * @property string|null $comment
  * @property Carbon $reviewed_at

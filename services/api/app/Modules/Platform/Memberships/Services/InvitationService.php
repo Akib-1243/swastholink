@@ -15,7 +15,7 @@ final class InvitationService
 {
     public function __construct(private AuditService $audit) {}
 
-    public static function cancel(?string $workspace, ?int $issuer = null): void
+    public static function cancel(?string $workspace, ?string $issuer = null): void
     {
         abort_if($workspace === null && $issuer === null, 400);
         OrganizationInvitation::query()->pending()

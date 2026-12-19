@@ -31,7 +31,7 @@ final class TemporaryAccessController
     public function store(GrantTemporaryAccessRequest $request, GrantTemporaryAccess $grant): JsonResponse
     {
         $input = $request->validated();
-        $created = $grant->handle($request, $input['workspaceId'], (int) $input['userId'], $input['capabilityCode'],
+        $created = $grant->handle($request, $input['workspaceId'], (string) $input['userId'], $input['capabilityCode'],
             $input['reasonCode'], (int) $input['durationHours']);
 
         return response()->json((new TemporaryAccessGrantResource($created))->resolve($request), 201);

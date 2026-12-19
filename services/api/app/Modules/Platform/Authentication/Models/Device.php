@@ -18,7 +18,7 @@ use Illuminate\Support\Carbon;
  * a hint for alerts and never proves who someone is.
  *
  * @property string $id
- * @property int $user_id
+ * @property string $user_id
  * @property string $label
  * @property int $sign_in_count
  * @property Carbon $last_seen_at

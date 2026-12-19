@@ -6,5 +6,5 @@ namespace App\Modules\Platform\Authorization\Contracts;
 
 interface CredentialStatusReader
 {
-    public function hasVerifiedProfessionalCredential(int $userId): bool;
+    public function hasVerifiedProfessionalCredential(string $userId): bool;
 }
