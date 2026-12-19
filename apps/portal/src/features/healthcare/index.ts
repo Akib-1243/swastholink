@@ -6,3 +6,4 @@ export {
   parseSearchTerm,
   professionLabels,
 } from "./utils/discovery-display"
+export { PatientConnections } from "./components/patient-connections"

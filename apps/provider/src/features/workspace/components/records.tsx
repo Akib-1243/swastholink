@@ -87,11 +87,10 @@ type Entry = {
     | "conclusion"
     | "medication"
     | "instructions"
-    | "encounterId"
     | "endedAt",
     string
   >
-> & { value?: string | boolean | number }
+> & { encounterId?: string | null; value?: string | boolean | number }
 function Fields({ kind, row }: { kind: Kind; row?: Entry }) {
   const status = (
     <Field
@@ -106,7 +105,7 @@ function Fields({ kind, row }: { kind: Kind; row?: Entry }) {
       name="encounterId"
       label="Encounter ID (optional)"
       optional
-      value={row?.encounterId}
+      value={row?.encounterId ?? undefined}
     />
   )
   switch (kind) {
@@ -379,6 +378,137 @@ export function Records({ kind, title }: { kind: Kind; title?: string }) {
               {!row.cancelled && r.status !== "entered_in_error" && (
                 <>
                   {editor(refresh, row)}
+                  {kind === "encounters" && id && (
+                    <>
+                      <Expand label="Add visit note">
+                        <Save
+                          path="clinical-notes"
+                          label="Save visit note"
+                          query={scope}
+                          body={{
+                            ...scope,
+                            patientId: r.patientId,
+                            encounterId: row.id,
+                            eventAt: r.eventAt,
+                          }}
+                          refresh={refresh}
+                        >
+                          <Field
+                            name="body"
+                            label="Visit note"
+                            type="textarea"
+                          />
+                        </Save>
+                      </Expand>
+                      <Expand label="Add encounter diagnosis">
+                        <p className="text-sm text-muted-foreground">
+                          Requires the patient&apos;s separate diagnosis write
+                          consent. Laravel will check access when you save.
+                        </p>
+                        <Save
+                          path="diagnoses"
+                          label="Save diagnosis"
+                          query={scope}
+                          body={{
+                            ...scope,
+                            patientId: r.patientId,
+                            encounterId: row.id,
+                            eventAt: r.eventAt,
+                          }}
+                          refresh={refresh}
+                        >
+                          <Field name="display" label="Diagnosis" />
+                          <Field
+                            name="clinicalStatus"
+                            label="Clinical status"
+                            options={["active", "inactive", "resolved"]}
+                          />
+                          <Field
+                            name="codingSystem"
+                            label="Code system (optional)"
+                            options={["icd-10", "icd-11", "snomed-ct"]}
+                            optional
+                          />
+                          <Field
+                            name="code"
+                            label="Code (optional)"
+                            optional
+                          />
+                        </Save>
+                      </Expand>
+                      <Expand label="Add patient allergy">
+                        <p className="text-sm text-muted-foreground">
+                          Requires the patient&apos;s separate allergy write
+                          consent. Laravel will check access when you save.
+                        </p>
+                        <Save
+                          path="allergies"
+                          label="Save allergy"
+                          query={scope}
+                          body={{
+                            ...scope,
+                            patientId: r.patientId,
+                            eventAt: r.eventAt,
+                          }}
+                          refresh={refresh}
+                        >
+                          <Field name="substance" label="Substance" />
+                          <Field
+                            name="clinicalStatus"
+                            label="Clinical status"
+                            options={["active", "inactive", "resolved"]}
+                          />
+                          <Field
+                            name="reaction"
+                            label="Reaction (optional)"
+                            optional
+                          />
+                          <Field
+                            name="criticality"
+                            label="Criticality (optional)"
+                            options={["low", "high", "unable_to_assess"]}
+                            optional
+                          />
+                        </Save>
+                      </Expand>
+                      {row.status === "completed" && (
+                        <Expand label="Issue demo prescription">
+                          <p className="text-sm text-muted-foreground">
+                            Issuing creates an active record immediately. This
+                            synthetic demo prescription is not electronically
+                            signed or sent to a pharmacy.
+                          </p>
+                          <Save
+                            path="prescriptions"
+                            label="Issue synthetic prescription"
+                            query={scope}
+                            body={{
+                              ...scope,
+                              patientId: r.patientId,
+                              encounterId: row.id,
+                            }}
+                            transform={(fields) => ({
+                              ...fields,
+                              eventAt: new Date().toISOString(),
+                            })}
+                            refresh={refresh}
+                          >
+                            <Field
+                              name="medication"
+                              label="Medication (synthetic demo only)"
+                              value="Synthetic demo medication - not for clinical use"
+                            />
+                            <Field
+                              name="instructions"
+                              label="Instructions (synthetic demo only)"
+                              type="textarea"
+                              value="Synthetic demonstration only. Not for clinical use."
+                            />
+                          </Save>
+                        </Expand>
+                      )}
+                    </>
+                  )}
                   {kind === "encounters" && row.status === "in_progress" && (
                     <Save
                       label="Complete encounter"

@@ -49,6 +49,19 @@ export function formatConsentDate(value: string | null): string {
   }).format(date)
 }
 
+export function formatConsentExpiry(value: string): string {
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) {
+    return "Not available"
+  }
+  const formatted = new Intl.DateTimeFormat("en-GB", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "Asia/Dhaka",
+  }).format(date)
+  return `${formatted} (Dhaka)`
+}
+
 /** A consent that is active and has not run out yet. */
 export function isConsentLive(
   status: ConsentStatus,

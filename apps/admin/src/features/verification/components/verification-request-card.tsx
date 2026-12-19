@@ -8,6 +8,9 @@ import {
   CardTitle,
 } from "@swastholink/ui/components/card"
 import type { ReactNode } from "react"
+import Link from "next/link"
+import { routes } from "@/config/routes"
+import { buttonVariants } from "@swastholink/ui/components/button"
 import { readable } from "@/lib/format"
 import { statusLabels } from "../utils/review-status"
 import { VerificationRequestDetails } from "./verification-request-details"
@@ -49,6 +52,18 @@ export function VerificationRequestCard({
             <span className="text-sm text-muted-foreground">
               Another reviewer must decide your own request.
             </span>
+          ) : null}
+          {request.subjectType === "professional" ? (
+            <Link
+              className={buttonVariants({ variant: "outline", size: "xs" })}
+              href={
+                routes.professionals.detail(request.subjectId) +
+                "?verificationRequestId=" +
+                encodeURIComponent(request.id)
+              }
+            >
+              Open professional
+            </Link>
           ) : null}
           {isOpen && !request.requestedByMe ? actions : null}
         </div>

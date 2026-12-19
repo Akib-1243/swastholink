@@ -1691,5 +1691,22 @@
     "candidate_read_operations": ["SL-API-478", "SL-API-479"],
     "binding_status": "REVIEW_REQUIRED",
     "field_status": "SOURCE_CANDIDATE_ONLY"
+  },
+  {
+    "id": "SL-PG-PORTAL-097",
+    "app": "portal",
+    "route": "/health/visits/[encounterId]",
+    "public_path": "/portal/health/visits/[encounterId]",
+    "access": "Patient / own patient profile",
+    "file": "apps/portal/src/app/(patient)/health/visits/[encounterId]/page.tsx",
+    "source_spec_found": true,
+    "sections": "Visit status, event date, care workspace and linked clinical notes.",
+    "fields_actions": "Read the patient's own encounter and notes; clinical writes remain provider-only.",
+    "integration": "Clinical encounters and clinical notes; patient identity is resolved server-side.",
+    "acceptance": "A linked prescription opens the exact visit and note; other patients' records are not disclosed; loading, error and empty states are handled.",
+    "explicit_text_matches": [],
+    "candidate_read_operations": ["SL-API-131", "SL-API-135"],
+    "binding_status": "REVIEW_REQUIRED",
+    "field_status": "SOURCE_CANDIDATE_ONLY"
   }
 ]

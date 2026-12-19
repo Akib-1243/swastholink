@@ -4,7 +4,7 @@ import { NativeSelect } from "@swastholink/ui/components/native-select"
 import { Button } from "@swastholink/ui/components/button"
 
 import Link from "next/link"
-import { useParams } from "next/navigation"
+import { useParams, useRouter } from "next/navigation"
 import { useState } from "react"
 import {
   List,
@@ -237,6 +237,7 @@ export function Appointments({
 }) {
   const { workspaceId, base } = useScope()
   const { appointmentId } = useParams<{ appointmentId?: string }>()
+  const router = useRouter()
   const day = date
   const [openedAt] = useState(() => Date.now())
   const [status, setStatus] = useState("")
@@ -372,6 +373,33 @@ export function Appointments({
                     confirm="Mark this patient as not having come?"
                   />
                 )}
+                {(a.status === "confirmed" || a.status === "checked_in") &&
+                  !ahead && (
+                    <Save
+                      label="Start visit"
+                      path="encounters"
+                      body={{
+                        appointmentId: a.id,
+                        eventAt: new Date().toISOString(),
+                        encounterType: "outpatient",
+                      }}
+                      refresh={refresh}
+                      onSuccess={(data) => {
+                        if (
+                          typeof data === "object" &&
+                          data !== null &&
+                          "id" in data &&
+                          typeof data.id === "string"
+                        ) {
+                          router.push(
+                            base +
+                              "/clinical/encounters/" +
+                              encodeURIComponent(data.id)
+                          )
+                        }
+                      }}
+                    />
+                  )}
                 {(request || a.status === "confirmed") && ahead && (
                   <Save
                     label="Cancel appointment"

@@ -73,6 +73,7 @@ export type NewPrescriptionItem = Pick<
   Partial<Omit<PrescriptionItem, "id" | "position">>
 
 export interface PrescriptionState {
+  readonly encounterId: string | null
   readonly medication: string
   readonly instructions: string
   readonly cancelled: boolean
@@ -83,7 +84,10 @@ export interface PrescriptionState {
 }
 
 /** The lines, or only the two texts. */
-export type PrescriptionContent = { readonly validUntil?: string | null } & (
+export type PrescriptionContent = {
+  readonly encounterId?: string | null
+  readonly validUntil?: string | null
+} & (
   | {
       readonly items: readonly NewPrescriptionItem[]
       readonly medication?: never

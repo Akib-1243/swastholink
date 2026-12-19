@@ -11,6 +11,7 @@ import {
   TableRow,
 } from "@swastholink/ui/components/table"
 import Link from "next/link"
+import { SpecialtyCatalogEditor } from "./specialty-catalog-editor"
 import {
   getGovernanceCatalog,
   type GovernanceCatalog,
@@ -41,6 +42,41 @@ export async function GovernanceCatalogList({
     1,
     Math.ceil(result.meta.total / result.meta.perPage)
   )
+  if (kind === "specialties") {
+    return (
+      <div className="space-y-4">
+        <SpecialtyCatalogEditor
+          initialEntries={result.data}
+        />
+        {page > 1 || totalPages > 1 ? (
+          <nav
+            className="flex flex-wrap items-center gap-3"
+            aria-label="Catalog pages"
+          >
+            {page > 1 ? (
+              <Link
+                href={href + "?page=" + (page - 1)}
+                className={buttonVariants({ size: "sm", variant: "outline" })}
+              >
+                Previous
+              </Link>
+            ) : null}
+            <span className="text-sm text-muted-foreground">
+              Page {page} of {totalPages}
+            </span>
+            {page < totalPages ? (
+              <Link
+                href={href + "?page=" + (page + 1)}
+                className={buttonVariants({ size: "sm", variant: "outline" })}
+              >
+                Next
+              </Link>
+            ) : null}
+          </nav>
+        ) : null}
+      </div>
+    )
+  }
   return (
     <div className="space-y-4">
       {result.data.length > 0 ? (

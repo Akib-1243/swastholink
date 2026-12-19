@@ -5,6 +5,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@swastholink/ui/components/card"
+import Link from "next/link"
+import { routes } from "@/config/routes"
 import type { Prescription } from "../types/prescription"
 import {
   prescriptionAuthor,
@@ -30,9 +32,17 @@ export function PrescriptionCard({
             {prescriptionStatusLabel(prescription.cancelled)}
           </Badge>
         </div>
-        <CardDescription>
-          {prescription.instructions}
-        </CardDescription>
+        <CardDescription>{prescription.instructions}</CardDescription>
+        {prescription.encounterId ? (
+          <p className="text-sm">
+            <Link
+              className="font-medium text-primary hover:underline"
+              href={routes.health.visit(prescription.encounterId)}
+            >
+              View visit
+            </Link>
+          </p>
+        ) : null}
         <dl className="mt-2 space-y-1 text-sm text-muted-foreground">
           <div className="flex flex-wrap gap-x-2">
             <dt className="font-medium text-foreground">Prescribed</dt>

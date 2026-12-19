@@ -25,7 +25,7 @@ Owned table definitions: encounters (SL-DB-040)
 | ------------ | ----------------------------------------- | -------------------------------- |
 | SL-API-130   | `GET /api/v1/encounters`                  | List scoped records              |
 | SL-API-131   | `GET /api/v1/encounters/{id}`             | Read scoped record               |
-| SL-API-132   | `POST /api/v1/encounters`                 | Create authorized record/request |
+| SL-API-132   | `POST /api/v1/encounters`                 | Create standalone encounter or start one from a confirmed/checked-in appointment |
 | SL-API-133   | `POST /api/v1/encounters/{id}/complete`   | {id}/complete                    |
 | SL-API-134   | `POST /api/v1/encounters/{id}/amendments` | {id}/amendments                  |
 

@@ -179,6 +179,7 @@ export function Save({
   refresh,
   transform,
   confirm,
+  onSuccess,
 }: {
   path: string
   label: string
@@ -189,6 +190,7 @@ export function Save({
   refresh: () => void
   transform?: (fields: Record<string, string>) => Record<string, unknown>
   confirm?: string
+  onSuccess?: (data: unknown) => void
 }) {
   const { pending, error, save } = useProviderSave()
   return (
@@ -204,11 +206,12 @@ export function Save({
           if (text) fields[k] = text
         })
         await save(async (request) => {
-          await request(patch ? "PATCH" : "POST", "/api/v1/" + path, {
+          const data = await request(patch ? "PATCH" : "POST", "/api/v1/" + path, {
             body: { ...(transform ? transform(fields) : fields), ...body },
             query,
           })
           form.reset()
+          onSuccess?.(data)
           refresh()
         })
       }}

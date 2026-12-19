@@ -21,7 +21,8 @@
     "@swastholink/ui": "workspace:*",
     "server-only": "catalog:",
     "@swastholink/auth": "workspace:*",
-    "@swastholink/permissions": "workspace:*"
+    "@swastholink/permissions": "workspace:*",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "typescript": "catalog:",
