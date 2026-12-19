@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\HealthCheckController;
+use App\Modules\ContentManagement\Media\Controllers\MediaAssetController;
 use App\Modules\Intelligence\Assistance\Contracts\IntelligenceGateway;
 use Illuminate\Support\Facades\Route;
 
@@ -19,6 +20,10 @@ Route::get('/health/ai', function () {
 
 Route::prefix('v1')->group(function (): void {
     Route::get('/health', [HealthCheckController::class, 'health']);
+    // A published picture is public and cacheable, so it is served without a
+    // session: a directory page must render its images for a signed-out visitor.
+    Route::get('/media/{id}', [MediaAssetController::class, 'show'])
+        ->whereUuid('id')->middleware('throttle:discovery');
     require __DIR__.'/modules/exchange-ingress.php';
     require __DIR__.'/modules/intelligence.php';
     require __DIR__.'/modules/discovery.php';

@@ -19,6 +19,8 @@ use App\Modules\CareDelivery\MedicationSupport\Controllers\MedicationSupportTask
 use App\Modules\CareDelivery\PatientEngagement\Controllers\PatientEngagementEventController;
 use App\Modules\CareDelivery\Rehabilitation\Controllers\RehabilitationSessionController;
 use App\Modules\CareDelivery\Scheduling\Controllers\ScheduleController;
+use App\Modules\CareDelivery\Scheduling\Controllers\SchedulePlanController;
+use App\Modules\CareDelivery\Scheduling\Controllers\SlotController;
 use App\Modules\CareDelivery\Telehealth\Controllers\TelehealthSessionController;
 use Illuminate\Support\Facades\Route;
 
@@ -27,12 +29,22 @@ Route::middleware(['auth:web', 'account.active', 'throttle:api', 'transactional'
     Route::get('/schedules/{id}', [ScheduleController::class, 'index']);
     Route::post('/schedules', [ScheduleController::class, 'store']);
     Route::patch('/schedules/{id}', [ScheduleController::class, 'update']);
+    // The weekly plan behind the generated slots.
+    Route::get('/schedule-plans', [SchedulePlanController::class, 'index']);
+    Route::post('/schedule-plans', [SchedulePlanController::class, 'store']);
+    Route::post('/schedule-plans/{id}/rules', [SchedulePlanController::class, 'storeRule']);
+    Route::post('/schedule-plans/{id}/exceptions', [SchedulePlanController::class, 'storeException']);
+    Route::post('/schedule-plans/{id}/generate', [SchedulePlanController::class, 'generate']);
     Route::get('/appointments', [AppointmentController::class, 'index']);
     Route::get('/appointments/{id}', [AppointmentController::class, 'index']);
     Route::post('/appointments', [AppointmentController::class, 'store']);
     Route::post('/appointments/{id}/confirm', [AppointmentController::class, 'transition'])->defaults('action', 'confirm');
     Route::post('/appointments/{id}/reschedule', [AppointmentController::class, 'transition'])->defaults('action', 'reschedule');
     Route::post('/appointments/{id}/cancel', [AppointmentController::class, 'transition'])->defaults('action', 'cancel');
+    // The patient's own side of booking: take a slot, and let go of an appointment.
+    Route::post('/slots/{id}/book', [SlotController::class, 'book']);
+    Route::get('/my/appointments', [SlotController::class, 'mine']);
+    Route::post('/my/appointments/{id}/cancel', [SlotController::class, 'cancel']);
     Route::get('/consultations', [ConsultationController::class, 'index']);
     Route::get('/consultations/{id}', [ConsultationController::class, 'show']);
     Route::post('/consultations', [ConsultationController::class, 'store']);

@@ -4,6 +4,7 @@
   "publicApiStatus": "planned",
   "existingPhpFiles": [
     "Actions/CreateMediaAsset.php",
+    "Actions/UploadMediaDocument.php",
     "Controllers/MediaAssetController.php",
     "Models/MediaAsset.php",
     "Policies/MediaAssetPolicy.php",

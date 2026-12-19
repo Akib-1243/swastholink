@@ -48,14 +48,15 @@ final class HealthcareDiscoveryTest extends TestCase
             ->assertJsonPath('meta.total', 1)->assertJsonPath('data.0.name', 'Dr. Dora')->assertJsonPath('data.0.specialties.0.slug', 'cardiology');
         $this->getJson(self::PATH.'/professionals?specialty=neurology')->assertOk()->assertJsonPath('meta.total', 0);
         $body = $this->getJson(self::PATH."/professionals/physician/{$doctor->slug}")->assertOk()->json();
-        $this->assertSame(['id', 'name', 'professionCode', 'slug', 'specialties', 'verified', 'nextAvailableAt', 'availableTimes'], array_keys($body));
+        $this->assertSame(['id', 'name', 'professionCode', 'slug', 'specialties', 'verified', 'nextAvailableAt', 'bio', 'qualificationsSummary', 'practiceSinceYear', 'publicGender', 'photoUrl', 'availableTimes'], array_keys($body));
         $this->getJson(self::PATH."/professionals/nurse/{$doctor->slug}")->assertNotFound();
 
         $this->getJson(self::PATH.'/organizations?district=dhaka&organizationType=clinic')->assertOk()->assertJsonPath('data.0.slug', 'green');
         $this->getJson(self::PATH.'/organizations?district=Khulna')->assertOk()->assertJsonPath('meta.total', 0);
         $organization = $this->getJson(self::PATH.'/organizations/clinic/green')->assertOk()->assertJsonPath('facilities.0.name', 'Main')->json();
         $this->assertSame(HealthcareOrganization::query()->sole()->id, $organization['id']);
-        $this->assertSame(['id', 'name', 'organizationType', 'slug', 'facilities'], array_keys($organization));
+        $this->assertSame(['id', 'name', 'organizationType', 'slug', 'summary', 'logoUrl', 'coverUrl', 'facilities'], array_keys($organization));
+        $this->assertNull($organization['logoUrl']);
     }
 
     public function test_one_search_covers_every_category(): void

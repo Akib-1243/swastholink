@@ -27,6 +27,12 @@ final class PublicOrganizationResource extends JsonResource
             'name' => $organization->organization?->name,
             'organizationType' => $organization->organization_type,
             'slug' => $organization->organization?->slug,
+            'summary' => $organization->summary,
+            // Selected by the discovery query; a picture that is not published has no URL.
+            'logoUrl' => $organization->logo_version === null
+                ? null : '/api/v1/media/'.$organization->logo_media_id.'?v='.$organization->logo_version,
+            'coverUrl' => $organization->cover_version === null
+                ? null : '/api/v1/media/'.$organization->cover_media_id.'?v='.$organization->cover_version,
             'facilities' => $organization->facilities->map(fn (HealthcareFacility $facility): array => [
                 'name' => $facility->name,
                 'city' => $facility->city,
