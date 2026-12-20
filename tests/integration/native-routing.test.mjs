@@ -177,6 +177,9 @@ test("native candidate has fixed app mounts and no legacy deployment files", asy
   }
   assert.equal(existsSync(new URL("services/api/Dockerfile", root)), true)
   assert.equal(existsSync(new URL("services/ai/Dockerfile", root)), true)
+  const startHttp = read("services/api/docker/start-http.sh")
+  assert.match(startHttp, /mkdir -p \/tmp\/nginx/)
+  assert.doesNotMatch(startHttp, /\r/)
   assert.equal(existsSync(new URL("compose.yaml", root)), true)
   const rootCompose = read("compose.yaml")
   assert.match(rootCompose, /dockerfile:\s*services\/api\/Dockerfile/)

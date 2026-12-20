@@ -15,7 +15,7 @@ return [
         'enabled' => env('SHR_CONNECTOR_ENABLED', false),
         'endpoint' => env('SHR_CONNECTOR_ENDPOINT'),
         /** Bangladesh Core FHIR IG version the bundle is written for (Trial Use, 15 Oct 2026). */
-        'ig_version' => env('BD_FHIR_IG_VERSION', '0.2.0'),
+        'ig_version' => env('BD_FHIR_IG_VERSION', '0.5.0'),
         'timeout' => (int) env('SHR_CONNECTOR_TIMEOUT', 15),
     ],
 ];
