@@ -106,7 +106,7 @@ final class AppointmentController
             $this->leaveSlot($request, $care, $schedules, $row, $action);
         } else {
             $changes = $action === 'cancel' ? ['status' => 'cancelled', 'cancelled_at' => now(), 'cancelled_by' => $request->user()->getKey()]
-                : ['status' => 'pending', 'schedule_id' => $this->reserve($request, $care, $schedules, $row->patient_id)];
+                : ['status' => 'pending', 'schedule_id' => $this->reserve($request, $care, $schedules, $row->patient_id, $row->id)];
             $care->change('appointments', $id, $changes);
             $schedules->release($care, $row->schedule_id);
         }
@@ -146,16 +146,16 @@ final class AppointmentController
     {
         $changes = $action === 'cancel'
             ? ['status' => 'cancelled', 'cancelled_at' => now(), 'cancelled_by' => $request->user()->getKey()]
-            : ['status' => 'pending', 'schedule_id' => $this->reserve($request, $care, $schedules, $row->patient_id),
+            : ['status' => 'pending', 'schedule_id' => $this->reserve($request, $care, $schedules, $row->patient_id, $row->id),
                 'slot_id' => null, 'starts_at' => null, 'ends_at' => null, 'serial_number' => null];
         $care->change('appointments', $row->id, $changes);
         $this->slots->releasePlace($row->slot_id);
     }
 
-    private function reserve(Request $request, ProviderCare $care, ScheduleService $schedules, string $patient): string
+    private function reserve(Request $request, ProviderCare $care, ScheduleService $schedules, string $patient, ?string $ignoringAppointmentId = null): string
     {
         $id = $request->validate(['scheduleId' => 'required|uuid'])['scheduleId'];
-        $schedules->reserve($care, $id, $patient);
+        $schedules->reserve($care, $id, $patient, $ignoringAppointmentId);
 
         return $id;
     }

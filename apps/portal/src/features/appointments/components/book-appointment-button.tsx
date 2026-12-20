@@ -8,7 +8,10 @@ import {
   NativeSelectOption,
 } from "@swastholink/ui/components/native-select"
 import { Textarea } from "@swastholink/ui/components/textarea"
-import { appointmentVisitTypes } from "@swastholink/contracts"
+import {
+  appointmentVisitTypes,
+  type RecordSharing,
+} from "@swastholink/contracts"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
@@ -20,6 +23,15 @@ import {
   formatAppointmentTime,
   visitTypeLabels,
 } from "../utils/appointment-display"
+
+/** What the server says really happened to the optional record share. */
+const sharingSentences = {
+  not_requested: "",
+  granted: " The clinic can now read your health record.",
+  already_shared: " The clinic can now read your health record.",
+  existing_limited:
+    " You already share a narrower set of records with this clinic, so that consent was left unchanged.",
+} as const satisfies Record<RecordSharing, string>
 
 /**
  * Books one time. The "share my health record" box starts unticked; only the
@@ -50,11 +62,11 @@ export function BookAppointmentButton({
         visitType,
         ...(reason.trim() === "" ? {} : { reason: reason.trim() }),
       })
-      setMessage(
-        shareRecord
-          ? "Your appointment is booked, and the clinic can now read your health record."
-          : "Your appointment is booked."
-      )
+      const outcome =
+        booked.status === "confirmed"
+          ? "Your appointment is confirmed."
+          : "Your appointment request has been sent. The clinic still needs to confirm it."
+      setMessage(`${outcome}${sharingSentences[booked.recordSharing]}`)
       router.push(routes.appointments.detail(booked.id))
     } catch {
       setFailed(true)
@@ -110,8 +122,9 @@ export function BookAppointmentButton({
           </Label>
           <p id={`${shareId}-hint`} className="text-sm text-muted-foreground">
             The clinic can read your prescriptions, allergies, reports and other
-            records until 90 days after the visit. You can stop sharing any time
-            in{" "}
+            records until 90 days after the visit (at most one year from now).
+            If you already share records with this clinic, that consent is left
+            as it is. You can stop sharing any time in{" "}
             <Link className="underline" href={routes.settings.consent}>
               consent settings
             </Link>

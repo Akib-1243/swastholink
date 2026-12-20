@@ -46,14 +46,26 @@ final class SlotBookingService
         private GrantConsent $grant,
     ) {}
 
+    /** The booking form's sharing box was not ticked, so no consent was asked for. */
+    public const string SHARING_NOT_REQUESTED = 'not_requested';
+
+    /** The booking created a full read consent for the clinic. */
+    public const string SHARING_GRANTED = 'granted';
+
+    /** A live consent already gave the clinic the full sharing the box describes. */
+    public const string SHARING_ALREADY_SHARED = 'already_shared';
+
+    /** A live consent exists but is narrower, so it was kept as it is and the clinic's access was not widened. */
+    public const string SHARING_EXISTING_LIMITED = 'existing_limited';
+
     /**
      * Takes one place in a slot for the signed-in user.
      *
-     * @return string the new appointment's id
+     * @return array{id: string, recordSharing: string} the new appointment and what happened to the record share
      */
-    public function book(Request $request, string $slotId, ?string $reason, string $visitType, bool $shareRecord = false): string
+    public function book(Request $request, string $slotId, ?string $reason, string $visitType, bool $shareRecord = false): array
     {
-        return DB::transaction(function () use ($request, $slotId, $reason, $visitType, $shareRecord): string {
+        return DB::transaction(function () use ($request, $slotId, $reason, $visitType, $shareRecord): array {
             $patient = Patient::query()->where('user_id', $request->user()->getKey())
                 ->where('status', 'active')->lockForUpdate()->firstOrFail();
 
@@ -65,16 +77,16 @@ final class SlotBookingService
             ]);
 
             $this->connect($request, $patient, $slot->workspace_id);
-            if ($shareRecord) {
-                $this->shareRecord($request, $patient, $slot->workspace_id, CarbonImmutable::parse($slot->starts_at));
-            }
+            $recordSharing = $shareRecord
+                ? $this->shareRecord($request, $patient, $slot->workspace_id, CarbonImmutable::parse($slot->starts_at))
+                : self::SHARING_NOT_REQUESTED;
             // The patient made this booking, so the person to tell is the professional.
             $professionalUserId = DB::table('professionals')->where('id', $slot->professional_id)->value('user_id');
             if ($professionalUserId !== null) {
                 $this->notifications->toUser((string) $professionalUserId, NotificationTemplate::AppointmentBooked, 'appointment', $id);
             }
 
-            return $id;
+            return ['id' => $id, 'recordSharing' => $recordSharing];
         });
     }
 
@@ -173,7 +185,8 @@ final class SlotBookingService
     public function moveToSlot(Request $request, object $old, string $slotId, ?string $status): string
     {
         abort_if($old->slot_id === $slotId, 409, 'Choose a different time.');
-        [$slot, $plan] = $this->claim($slotId);
+        // The appointment being moved is not a competing claim on the professional's time.
+        [$slot, $plan] = $this->claim($slotId, (string) $old->id);
         abort_unless($slot->professional_id === $old->professional_id && $slot->workspace_id === $old->workspace_id, 422, 'Choose a time with the same professional.');
 
         DB::table('appointments')->where('id', $old->id)->update([
@@ -217,9 +230,15 @@ final class SlotBookingService
     /**
      * Locks a slot and checks it can still take one more patient.
      *
+     * A slot with capacity above one is a session: several patients may take it. A professional
+     * however cannot be in two places at once, so an appointment on another slot (or a one-off
+     * time) that overlaps this window blocks the claim. Locking the professional row serialises
+     * bookings of different overlapping slots.
+     *
+     * @param  ?string  $ignoringAppointmentId  the appointment being moved, which gives up its own time
      * @return array{0: object, 1: object} the slot and its plan
      */
-    private function claim(string $slotId): array
+    private function claim(string $slotId, ?string $ignoringAppointmentId = null): array
     {
         // The slot row is the lock that serialises competing bookings.
         $slot = DB::table('schedule_slots')->where('id', $slotId)->lockForUpdate()->firstOrFail();
@@ -227,12 +246,42 @@ final class SlotBookingService
 
         // The directory may have withdrawn the professional since the times were listed.
         abort_unless($this->professionals->published()->whereKey($slot->professional_id)->exists(), 404);
+        DB::table('professionals')->where('id', $slot->professional_id)->lockForUpdate()->first();
         abort_unless($plan->plan_status === 'active', 409, 'This schedule is no longer open for booking.');
         abort_unless(SlotStatus::from($slot->status)->isBookable(), 409, 'This time is no longer available.');
         abort_if(DB::table('schedule_slots')->where('id', $slotId)->where('starts_at', '<=', now())->exists(), 409, 'This time has already passed.');
         abort_if($slot->booked_count >= $slot->capacity, 409, 'This time is fully booked.');
+        abort_if($this->professionalIsBusy($slot, $ignoringAppointmentId), 409, 'This professional already has an appointment at this time.');
 
         return [$slot, $plan];
+    }
+
+    /** A live appointment of the same professional, outside this slot, whose time overlaps the slot. */
+    private function professionalIsBusy(object $slot, ?string $ignoringAppointmentId): bool
+    {
+        $startsAt = Carbon::parse($slot->starts_at);
+        $endsAt = Carbon::parse($slot->ends_at);
+
+        return DB::table('appointments')
+            ->leftJoin('schedules', 'schedules.id', '=', 'appointments.schedule_id')
+            ->where('appointments.professional_id', $slot->professional_id)
+            ->whereIn('appointments.status', ['pending', 'requested', 'confirmed', 'checked_in'])
+            ->when($ignoringAppointmentId !== null, fn ($query) => $query->where('appointments.id', '!=', $ignoringAppointmentId))
+            ->where(function ($query) use ($slot, $startsAt, $endsAt): void {
+                $query->where(function ($otherSlot) use ($slot, $startsAt, $endsAt): void {
+                    // Two slots of one plan never overlap; a slot from another plan can.
+                    $otherSlot->whereNotNull('appointments.slot_id')
+                        ->where('appointments.slot_id', '!=', $slot->id)
+                        ->where('appointments.starts_at', '<', $endsAt)
+                        ->whereRaw('coalesce(appointments.ends_at, appointments.starts_at) > ?', [$startsAt]);
+                })->orWhere(function ($oneOff) use ($startsAt, $endsAt): void {
+                    // A one-off schedule has only a start, so it collides when it falls inside this slot.
+                    $oneOff->whereNull('appointments.slot_id')
+                        ->where('schedules.starts_at', '>=', $startsAt)
+                        ->where('schedules.starts_at', '<', $endsAt);
+                });
+            })
+            ->exists();
     }
 
     /**
@@ -332,18 +381,22 @@ final class SlotBookingService
      * Only when the patient ticked the box. It goes through the same GrantConsent
      * action and validation as the consent page, so it is an ordinary consent the
      * patient sees and can revoke: purpose treatment, read only, every record kind,
-     * lasting until 90 days after the visit. A live treatment consent for this
-     * workspace already covers it, so that one is kept rather than duplicated.
+     * lasting until 90 days after the visit. One live treatment consent per provider
+     * and purpose may exist, so a live one is reused only when it already covers that
+     * full sharing; a narrower one is kept untouched and the booking says so.
      */
-    private function shareRecord(Request $request, Patient $patient, string $workspaceId, CarbonImmutable $visit): void
+    private function shareRecord(Request $request, Patient $patient, string $workspaceId, CarbonImmutable $visit): string
     {
+        $until = min($visit->addDays(self::SHARE_DAYS_AFTER_VISIT), CarbonImmutable::now()->addYear());
         $live = Consent::query()->unexpired()->where('patient_id', $patient->id)
-            ->where('recipient_workspace_id', $workspaceId)->where('purpose', ConsentPurpose::Treatment->value)->exists();
+            ->where('recipient_workspace_id', $workspaceId)->where('purpose', ConsentPurpose::Treatment->value)
+            ->where('valid_from', '<=', now())->exists();
         if ($live) {
-            return;
+            return $this->coversWholeRecord($patient->id, $workspaceId, $until)
+                ? self::SHARING_ALREADY_SHARED
+                : self::SHARING_EXISTING_LIMITED;
         }
 
-        $until = min($visit->addDays(self::SHARE_DAYS_AFTER_VISIT), CarbonImmutable::now()->addYear());
         $consentRequest = GrantConsentRequest::createFrom($request);
         $consentRequest->replace([
             'patientId' => $patient->id,
@@ -359,6 +412,21 @@ final class SlotBookingService
 
         $consent = $this->grant->handle($consentRequest);
         $this->audit->record($request, 'consent.grant', 'consent', $consent->id, workspaceId: $workspaceId);
+
+        return self::SHARING_GRANTED;
+    }
+
+    /** A live treatment consent for the workspace already allows reading every kind of record through the intended end. */
+    private function coversWholeRecord(string $patientId, string $workspaceId, CarbonImmutable $until): bool
+    {
+        $kinds = array_map(fn (ClinicalRecordKind $kind): string => $kind->value, ClinicalRecordKind::cases());
+
+        return Consent::query()->unexpired()->where('patient_id', $patientId)
+            ->where('recipient_workspace_id', $workspaceId)->where('purpose', ConsentPurpose::Treatment->value)
+            ->where('valid_from', '<=', now())->where('valid_until', '>=', $until)
+            ->whereHas('scopes', fn ($scopes) => $scopes->whereIn('record_kind', $kinds)
+                ->whereNull('record_id')->where('action', ConsentAction::Read->value), '>=', count($kinds))
+            ->exists();
     }
 
     /**

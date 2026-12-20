@@ -327,6 +327,30 @@ export type AppointmentVisitType = (typeof appointmentVisitTypes)[number]
 
 export type AppointmentVisitMode = "in_person" | "video" | "home"
 
+export const recordSharingOutcomes = [
+  "not_requested",
+  "granted",
+  "already_shared",
+  "existing_limited",
+] as const
+export type RecordSharing = (typeof recordSharingOutcomes)[number]
+
+/** The answer to `POST /api/v1/slots/{id}/book`: the new appointment and what actually happened. */
+export interface SlotBooking {
+  readonly id: string
+  readonly status: AppointmentStatus
+  /** What happened to the optional record share; `existing_limited` keeps a narrower consent unchanged. */
+  readonly recordSharing: RecordSharing
+}
+
+/** The booking form's body for `POST /api/v1/slots/{id}/book`. */
+export interface BookSlotRequest {
+  readonly reason?: string | null
+  readonly visitType?: AppointmentVisitType
+  /** Ticking the box asks to share the whole record with the clinic. */
+  readonly shareRecord?: boolean
+}
+
 /** One of the signed-in patient's own appointments, from `/api/v1/my/appointments`. */
 export interface PatientAppointment {
   readonly id: string

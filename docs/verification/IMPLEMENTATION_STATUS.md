@@ -1,5 +1,74 @@
 # Product implementation and release status
 
+## Full workspace build and AI suite, 20 December 2026
+
+- `pnpm build` (Turbo, all five Next.js apps): 5/5 tasks successful in about 64 seconds. The only warning was a Windows long-path link-name warning while assembling the Admin standalone output; no build failed.
+- `python -m pytest services/ai/tests -q`: 150 passed, 7 subtests passed. AI still stays disabled outside local synthetic mode.
+- Full `pnpm lint` was not rerun workspace-wide; ESLint passed on the changed Portal, Contracts and api-client files. Full `pnpm typecheck`: Portal, Contracts and api-client passed; the build covered all apps.
+
+## Scheduling conflicts, diagnostic reporting and booking record sharing, 20 December 2026
+
+The three open policy questions were answered by the owner's instruction to complete them with the recommended defaults.
+
+- **Scheduling.** A slot's capacity remains a session (several patients per slot). A booking or move onto a slot now answers 409 when a live appointment (`pending`, `requested`, `confirmed`, `checked_in`) of the same professional on another slot overlaps its window or a one-off time falls inside it. The claim locks the slot row and the professional row, so concurrent claims on overlapping slots of one professional serialise. A reschedule ignores the appointment being moved, so moving to an overlapping time of the same professional works. `SlotBookingService.php` (`claim`, `professionalIsBusy`, `moveToSlot`).
+- **Diagnostics.** Only a `final` report answers an order and sets it to `reported` with `resultId`. A `preliminary` report with `orderId` is recorded while the order stays `ordered`, after checking the current version and that the order is still `ordered` (409 otherwise). `DiagnosticResultController.php`.
+- **Booking record sharing.** A live treatment consent for the booking workspace is reused only when it already reads every record kind with no record-specific limits through at least the intended end (90 days after the visit, at most one year). A narrower live consent is left unchanged and cannot be duplicated; the booking response reports `recordSharing` (`not_requested`, `granted`, `already_shared`, `existing_limited`) and the Portal shows a truthful sentence for each, never claiming full access the clinic does not have. Contracts add `RecordSharing`, `SlotBooking.recordSharing` and `BookSlotRequest`; the api-client's `slots.book` now uses `BookSlotRequest`.
+- **Tests.** `SlotBookingTest` adds overlapping-plan refusal, non-overlapping neighbour allowed, capacity session (two patients, third refused), reschedule across overlapping plans, full-share reuse, narrower-share left unchanged and `recordSharing` assertions. `ProviderCareTest` adds preliminary-then-final order reporting and refusal on a cancelled order. `apps/portal/tests/components/book-appointment-button.test.tsx` adds the full-share and narrower-consent messages.
+- **One-off times.** `ScheduleService` applies the same professional-overlap check at a one-off instant: `POST /api/v1/schedules` refuses a time inside a live slot appointment (or at the same moment as another live one-off appointment), and `ScheduleService::reserve` (used by `POST /api/v1/appointments` and the provider's one-off reschedule) refuses when the professional already has a live appointment covering that moment. Reservation ignores the appointment being moved. `AppointmentBookingTest` covers both directions.
+- **Checks run.** `php vendor/bin/pint --dirty --format agent` passed. Focused `php vendor/bin/phpunit tests/Feature/Scheduling/SlotBookingTest.php tests/Feature/Provider/ProviderCareTest.php tests/Feature/Diagnostics/DiagnosticResultTest.php --colors=never`: 33 tests, 649 assertions passed. Full `php vendor/bin/phpunit --colors=never` (SQLite `:memory:`): 3,034 tests, 2,954 passed, 40 skipped, 2 failures — both the known `PatientPhotoTest` GD-extension failures on this host (no `imagejpeg()`), not code regressions. After the one-off change, the focused `SlotBookingTest|AppointmentBookingTest|AppointmentLifecycleTest|ProviderCareTest` run: 33 tests, 678 assertions passed and Pint passed; the full suite was not rerun after that last small change.
+- Portal booking-button test: 4 passed; Portal typecheck and ESLint on the changed files passed. Contracts typecheck + 7 tests passed; api-client typecheck + 51 tests passed. `pnpm test` (all workspace apps/packages): 15/15 tasks passed; Portal 279 passed + 1 todo.
+- **Docs.** `API_CONTRACTS.md` records the new booking response, conflict rule, sharing outcomes and preliminary/final order rule; `OPEN_GAPS.md` records the decisions and one remaining gap: `ScheduleService::reserve` for a one-off time does not yet run the professional-overlap check against booked slots.
+- **Not run.** PostgreSQL-backed PHPUnit (host PHP lacks `pdo_pgsql`), browser checks, hosted checks.
+
+## Patient-owned medication doses covered by Laravel tests, 20 December 2026
+
+New `services/api/tests/Feature/CareDelivery/MedicationSupportTaskTest.php` covers the 19 December owner decision that a patient records their own doses (taken, skipped, missed) while anyone else needs the patient's care-plan consent.
+
+- With consent revoked, the clinic and an unrelated professional see an empty list and get 404 on a dose; the patient still lists their tasks and records the outcome. The tests check the stored `status`, `confirmed_by`/`confirmed_at` and `clinical.care.write` audit.
+- Transitions are checked: a second change on the same dose is refused (409), a stale `version` is refused (409), `miss` on a future dose is refused (409), while `skip` and `miss` succeed on due doses. A dose cannot be marked missed before its time.
+- With consent active, the clinic can list the tasks and take a dose; after revocation it loses both.
+- `php vendor/bin/pint --dirty` passed; `php vendor/bin/phpunit --filter MedicationSupportTaskTest tests/Feature/CareDelivery/MedicationSupportTaskTest.php` (run by file path, `--colors=never`): 2 tests, 68 assertions passed.
+
+## Full Laravel suite and UI checks, 20 December 2026
+
+- `php vendor/bin/phpunit --colors=never` (`services/api`, SQLite `:memory:`): 3,027 tests, 2,947 passed, 40 skipped, 2 failures. Both failures are `Tests\Feature\Patients\PatientPhotoTest` upload tests that receive 500 because the host PHP (php.new Windows build) has no GD extension: `Call to undefined function ...\imagejpeg()` at `NormalizePatientPhoto.php:39`. A focused rerun of that class shows all three tests cannot run here for the same reason, including `UploadedFile::fake()->image()` fixture generation. The API container has `gd` but no `vendor/bin/phpunit`. These are environment failures, not code failures; the photo path is unverified on this host.
+- `pnpm --filter @swastholink/ui typecheck` passes and `pnpm --filter @swastholink/ui test` passes (4 files, 15 tests).
+- `pnpm test` (native integration plus Turbo tests for every workspace package and app): all 15 tasks passed. Portal: 277 passed, 1 todo, 45 test files (1 skipped); Admin: 42 passed, 35 todo; the new Portal booking-button test is included.
+- Not run: PostgreSQL-backed PHPUnit (host PHP lacks `pdo_pgsql`; CI runs PostgreSQL 16), browser checks, hosted checks.
+
+## Fresh PostgreSQL schema check, 20 December 2026
+
+A separate scratch database (`swastholink_arch_check_20261220`) was created on the local `pgvector/pgvector:pg17` container and migrated from empty through all migrations with the running API container (the host PHP has no `pdo_pgsql`; `phpunit.xml` stays on in-memory SQLite). The scratch database was dropped afterwards; the development database was not touched.
+
+- Every migration ran to DONE, including the seven design waves, the alignment migration and `restore_missing_foreign_keys`.
+- Result: 335 tables — all 327 tables in [data-dictionary.json](../database/data-dictionary.json) plus Laravel's 8 framework tables (`sessions`, `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs`, `migrations`, `password_reset_tokens`). No dictionary table is missing from the fresh schema.
+- `information_schema.table_constraints`: 869 `FOREIGN KEY`, 2,695 `CHECK`, 204 `UNIQUE`, 335 `PRIMARY KEY`. `pg_indexes`: 1,172.
+- Not covered: the upgrade path of an older database (historical foreign-key repair), column-by-column dictionary comparison, hosted Neon, and runtime behaviour on PostgreSQL. The Laravel suite still runs on SQLite.
+
+## Booking outcome shows the real status, 20 December 2026
+
+A patient booking an approval-based schedule was told "Your appointment is booked." even though Laravel records it as `requested` and the clinic still has to confirm it.
+
+- **Laravel.** `POST /api/v1/slots/{id}/book` now answers 201 with `{ id, status }`; `status` is the new appointment's actual row state (`confirmed` for automatic plans, `requested` for approval plans). The change is additive: `id` is unchanged. `SlotBookingTest` now asserts both outcomes in the response.
+- **Packages.** `@swastholink/contracts` gained `SlotBooking` (`id`, `status: AppointmentStatus`); `@swastholink/api-client` `careDelivery.slots.book` now defaults its response type to `SlotBooking`.
+- **Portal.** The booking schema requires `status`, and the booking button now says "Your appointment is confirmed." only for `confirmed`; an approval booking says "Your appointment request has been sent. The clinic still needs to confirm it." The optional record-sharing sentence is unchanged. New test `tests/components/book-appointment-button.test.tsx` covers both messages and the redirect.
+- **Docs.** The booking rule in the [API contracts](../api/API_CONTRACTS.md) now states the response shape. The three Portal pages missing from the Markdown register (`SL-PG-PORTAL-095` `/portal/support/new`, `SL-PG-PORTAL-096` `/portal/billing/receivables`, `SL-PG-PORTAL-097` `/portal/health/visits/[encounterId]`) were added from their existing `pages.json` records; the summary counts in other documents (465/467) are still to be reconciled.
+
+Checks run (synthetic fixtures, local SQLite :memory: for Laravel):
+
+| Check | Command | Result |
+| ----- | ------- | ------ |
+| Laravel format | `php vendor/bin/pint --dirty` (`services/api`) | passed |
+| Slot booking tests | `php vendor/bin/phpunit --filter SlotBookingTest tests/Feature/Scheduling/SlotBookingTest.php` | 18 tests, 311 assertions passed |
+| Appointment booking and lifecycle | `php vendor/bin/phpunit --filter 'AppointmentBookingTest\|AppointmentLifecycleTest' tests/Feature/Scheduling/AppointmentBookingTest.php tests/Feature/Scheduling/AppointmentLifecycleTest.php` | 6 tests, 163 assertions passed |
+| Portal booking button | `pnpm --filter @swastholink/portal exec vitest run tests/components/book-appointment-button.test.tsx` | 1 file, 2 tests passed |
+| Portal typecheck and lint | `pnpm --filter @swastholink/portal typecheck`; ESLint on the three changed files | passed |
+| Contracts | `pnpm --filter @swastholink/contracts typecheck` and `test` | passed; 2 files, 7 tests |
+| API client | `pnpm --filter @swastholink/api-client typecheck` and `test` | passed; 8 files, 51 tests |
+| Native integration | `pnpm test:native` | 31 tests passed |
+
+Not run: full Laravel suite, full workspace build, PostgreSQL migration check, browser check. No database, migration or route-path changes.
+
 ## Patient portal pages connected and restyled, 19 December 2026
 
 Every one of the 97 portal pages now renders real content; none shows a placeholder heading. All data comes from Laravel through the api-client; nothing is mocked, and a refused call shows an error instead of guessed data.

@@ -10,6 +10,7 @@ use App\Modules\Clinical\PatientRecords\Controllers\ClinicalEntryController;
 use App\Modules\Clinical\PatientRecords\Models\ClinicalEntry;
 use App\Modules\Diagnostics\DiagnosticOrders\Enums\DiagnosticOrderStatus;
 use App\Modules\Diagnostics\DiagnosticOrders\Queries\DiagnosticOrderQuery;
+use App\Modules\Diagnostics\DiagnosticResults\Enums\DiagnosticResultStatus;
 use App\Modules\Diagnostics\DiagnosticResults\Models\DiagnosticReport;
 use App\Modules\Diagnostics\DiagnosticResults\Requests\StoreDiagnosticResultRequest;
 use App\Modules\Diagnostics\DiagnosticResults\Resources\DiagnosticReportResource;
@@ -30,11 +31,22 @@ final class DiagnosticResultController extends ClinicalEntryController
         $care = app(ProviderCare::class);
         $order = app(DiagnosticOrderQuery::class)->writable($care)->where('patient_id', $request->validated('patientId'))->findOrFail($orderId);
         $response = null;
-        app(ChangeCareStatus::class)->handle($order, $request->integer('orderVersion'), DiagnosticOrderStatus::Reported, function () use ($request, &$response): array {
+        $answer = function () use ($request, &$response): array {
             $response = $this->create($request);
 
             return ['result_id' => $response->getData()->id];
-        });
+        };
+        if ($request->validated('reportStatus') === DiagnosticResultStatus::Final->value) {
+            // Only a final report answers the order and moves it to reported.
+            app(ChangeCareStatus::class)->handle($order, $request->integer('orderVersion'), DiagnosticOrderStatus::Reported, $answer);
+        } else {
+            // A preliminary report is still only a draft of the answer: the order stays open.
+            $order->newQuery()->lockForUpdate()->findOrFail($order->getKey());
+            $order->refresh();
+            abort_unless($order->version === $request->integer('orderVersion'), 409, 'This record was changed by someone else. Reload it and try again.');
+            abort_unless($order->status === DiagnosticOrderStatus::Ordered, 409, "This cannot be done while the status is {$order->status->value}.");
+            $answer();
+        }
         $care->log($order->id, true);
         assert($response instanceof JsonResponse);
 

@@ -23,13 +23,13 @@ Nothing is marked Done yet.
 | ----------------------------------- | --- | --------- | ---- |
 | Business API operations served | 1058 | 1058 | 0 |
 | Modules with every operation served | 213 | 213 | 0 |
-| Page files that exist | 467 | 467 | 0 |
-| Pages connected to real data | Recount pending | 467 | Recount pending |
+| Page files that exist | 468 | 468 | 0 |
+| Pages connected to real data | Recount pending | 468 | Recount pending |
 | AI service operations enabled       | 0   | 18        | 18   |
 
 Every module has a folder, but 114 of the 215 are still [planned module folders](DEVELOPMENT_GUIDE.md#planned-module-folders) and are not progress.
 
-Some pages are static or only link to others, so not all 465 need real data. `Platform/Participation` and `Platform/Security` have no active operation of their own.
+Some pages are static or only link to others, so not all 468 need real data. `Platform/Participation` and `Platform/Security` have no active operation of their own.
 
 ### Pages by app
 
@@ -37,7 +37,7 @@ Some pages are static or only link to others, so not all 465 need real data. `Pl
 | -------- | ------- | ----------- | ------------ | ----- | ----------------- | ----------- | --------- |
 | Web      | 30      | 0           | 0            | 3     | 0                 | 10          | 17        |
 | Account  | 39      | 0           | 10           | 0     | 2                 | 1           | 26        |
-| Portal   | 94      | 0           | 78           | 0     | 5                 | 0           | 11        |
+| Portal   | 97      | 0           | 0            | 0     | 7                 | 0           | 90        |
 | Provider | 199     | 0           | 139          | 0     | 8                 | 16          | 36        |
 | Admin    | 103     | 0           | 88           | 0     | 2                 | 0           | 13        |
 
@@ -46,6 +46,8 @@ Some pages are static or only link to others, so not all 465 need real data. `Pl
 "Connected" means the page's code calls the API.
 
 Web was recounted on 2026-12-18: 17 connected pages are the 15 public discovery pages, the home page's featured directory lists and the contact form. The other 10 screens hold static marketing or legal copy, and 3 are empty until a public content API exists.
+
+Portal was recounted on 2026-12-20: 90 of 97 pages call the API-backed features connected on 19 December 2026; the other 7 are link hubs, the privacy link page and the root route. The three pages absent from the Markdown register (`SL-PG-PORTAL-095` to `097`) are now listed.
 
 Account was recounted on 2026-12-18: 26 connected pages now include `/invitations`, `/preferences`, `/access`, `/security/activity`, `/security/devices` and `/onboarding/identity`. One page is screen-only (`/onboarding/account-type`), two are links or redirects (the Account root redirect and the Security index), and 10 are heading-only because no served page-specific API exists yet: connected apps, MFA, OTP and phone verification, provider onboarding, welcome, authenticator, backup codes, security MFA and recovery. The Account pages have local component tests but have not been browser-checked in this slice.
 

@@ -89,4 +89,39 @@ final class ProviderCareTest extends TestCase
         $this->getJson("/api/v1/diagnostic-orders/{$order}?workspaceId={$this->workspace}")->assertJson(['status' => 'reported', 'resultId' => $id]);
         $this->postJson("/api/v1/diagnostic-orders/{$order}/cancel", $scope + ['version' => 2])->assertConflict();
     }
+
+    public function test_a_preliminary_result_keeps_the_order_open_until_a_final_one_answers_it(): void
+    {
+        $this->grant([
+            ['action' => 'read', 'recordKind' => 'diagnostic_report'],
+            ['action' => 'write', 'recordKind' => 'diagnostic_report'],
+            ['action' => 'read', 'recordKind' => 'observation'],
+            ['action' => 'write', 'recordKind' => 'observation'],
+        ])->assertCreated();
+        $scope = ['workspaceId' => $this->workspace, 'patientId' => $this->patient];
+        $order = $this->as($this->doctor)->postJson('/api/v1/diagnostic-orders', $scope + ['testName' => 'Fixture'])->assertCreated()->json('id');
+        $entry = $scope + ['eventAt' => now()->toIso8601ZuluString()];
+        $obs = $this->postJson('/api/v1/observations', $entry + ['valueKind' => 'text', 'display' => 'Fixture', 'value' => 'Synthetic'])->assertCreated()->json('id');
+        $report = $entry + ['title' => 'Fixture', 'observationIds' => [$obs], 'orderId' => $order];
+
+        // A draft answer is recorded, but the order is still waiting for its final report.
+        $preliminary = $this->postJson('/api/v1/diagnostic-results', $report + ['reportStatus' => 'preliminary', 'orderVersion' => 1])
+            ->assertCreated()->assertJsonPath('reportStatus', 'preliminary')->json('id');
+        $this->getJson("/api/v1/diagnostic-orders/{$order}?workspaceId={$this->workspace}")
+            ->assertOk()->assertJson(['status' => 'ordered', 'resultId' => null]);
+
+        // A final report at the current order version answers it and links the result.
+        $final = $this->postJson('/api/v1/diagnostic-results', $report + ['reportStatus' => 'final', 'orderVersion' => 1])
+            ->assertCreated()->assertJsonPath('reportStatus', 'final')->json('id');
+        $this->assertNotSame($preliminary, $final);
+        $this->getJson("/api/v1/diagnostic-orders/{$order}?workspaceId={$this->workspace}")
+            ->assertOk()->assertJson(['status' => 'reported', 'resultId' => $final]);
+
+        // A preliminary result cannot be added to an order that is already answered or cancelled.
+        $cancelled = $this->as($this->doctor)->postJson('/api/v1/diagnostic-orders', $scope + ['testName' => 'Other'])->assertCreated()->json('id');
+        $this->postJson("/api/v1/diagnostic-orders/{$cancelled}/cancel", $scope + ['version' => 1])->assertOk();
+        $other = ['title' => 'Other', 'observationIds' => [$obs], 'reportStatus' => 'preliminary', 'orderId' => $cancelled, 'orderVersion' => 2];
+        $this->postJson('/api/v1/diagnostic-results', $entry + $other)->assertConflict();
+        $this->assertDatabaseCount('diagnostic_reports', 2);
+    }
 }

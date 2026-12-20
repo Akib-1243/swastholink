@@ -71,9 +71,16 @@ final class SlotController
             'shareRecord' => ['sometimes', 'boolean'],
         ]);
 
-        $id = $this->booking->book($request, $slotId, $data['reason'] ?? null, $data['visitType'] ?? 'first', $request->boolean('shareRecord'));
+        $booking = $this->booking->book($request, $slotId, $data['reason'] ?? null, $data['visitType'] ?? 'first', $request->boolean('shareRecord'));
 
-        return response()->json(['id' => $id], 201);
+        // The plan decides the outcome: automatic plans confirm, approval plans leave it requested.
+        // `recordSharing` says what actually happened to the optional record share, so the page never
+        // claims more access than the clinic has.
+        return response()->json([
+            'id' => $booking['id'],
+            'status' => (string) DB::table('appointments')->where('id', $booking['id'])->value('status'),
+            'recordSharing' => $booking['recordSharing'],
+        ], 201);
     }
 
     /** Cancels the signed-in patient's own appointment and frees the place. */

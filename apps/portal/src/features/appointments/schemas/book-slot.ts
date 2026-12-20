@@ -1,4 +1,8 @@
-import { appointmentVisitTypes } from "@swastholink/contracts"
+import {
+  appointmentStatuses,
+  appointmentVisitTypes,
+  recordSharingOutcomes,
+} from "@swastholink/contracts"
 import { z } from "zod"
 
 /**
@@ -13,6 +17,10 @@ export const bookSlotSchema = z.object({
 
 export type BookSlotInput = z.infer<typeof bookSlotSchema>
 
-export const bookedSlotSchema = z.object({ id: z.guid() })
+export const bookedSlotSchema = z.object({
+  id: z.guid(),
+  status: z.enum(appointmentStatuses),
+  recordSharing: z.enum(recordSharingOutcomes),
+})
 
 export type BookedSlot = z.infer<typeof bookedSlotSchema>

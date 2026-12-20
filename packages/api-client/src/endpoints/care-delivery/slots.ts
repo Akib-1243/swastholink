@@ -1,4 +1,8 @@
-import { assertIdentifier } from "@swastholink/contracts"
+import {
+  assertIdentifier,
+  type BookSlotRequest,
+  type SlotBooking,
+} from "@swastholink/contracts"
 import type { Transport, TransportRequestOptions } from "../../transport/fetch"
 
 // Patient-side booking. The server resolves the patient from the session, so no
@@ -43,8 +47,8 @@ export function createCareSlotsEndpoints(transport: Transport) {
       })
     },
 
-    /** Takes one place in a slot for the signed-in patient. */
-    book<TResponse = unknown, TInput = Readonly<Record<string, unknown>>>(
+    /** Takes one place in a slot for the signed-in patient. Answers the appointment and its actual status. */
+    book<TResponse = SlotBooking, TInput = BookSlotRequest>(
       slotId: string,
       payload: TInput,
       options: Omit<TransportRequestOptions<TResponse>, "body"> = {}

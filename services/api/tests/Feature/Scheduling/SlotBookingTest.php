@@ -56,10 +56,10 @@ final class SlotBookingTest extends TestCase
         $this->assertSame(80000, $slots[0]['feeMinor']);
         $this->assertSame(1, $slots[0]['available']);
 
-        // The patient takes one, and the professional is told.
+        // The patient takes one, and the professional is told. An automatic plan answers confirmed.
         $booking = $this->as($this->patientUser)
             ->postJson(self::PATH."/slots/{$slots[0]['id']}/book", ['reason' => 'chest pain'])
-            ->assertCreated()->json('id');
+            ->assertCreated()->assertJsonPath('status', 'confirmed')->json('id');
         $this->assertDatabaseHas('appointments', [
             'id' => $booking, 'patient_id' => $this->patient, 'slot_id' => $slots[0]['id'],
             'status' => 'confirmed', 'serial_number' => 1, 'visit_mode' => 'in_person',
@@ -110,6 +110,80 @@ final class SlotBookingTest extends TestCase
         $this->assertDatabaseCount('appointments', 1);
     }
 
+    public function test_a_professional_cannot_be_booked_twice_at_the_same_time_by_overlapping_plans(): void
+    {
+        $this->createCareScenario();
+        $scope = ['workspaceId' => $this->workspace];
+        [$inPerson, $video] = $this->overlappingPlans($scope);
+        $sunday = Carbon::parse('next sunday', 'Asia/Dhaka')->toDateString();
+        $this->as($this->doctor)->postJson(self::PATH."/schedule-plans/{$inPerson}/generate", $scope + ['from' => $sunday, 'to' => $sunday])
+            ->assertOk()->assertJsonPath('created', 2);
+        $this->as($this->doctor)->postJson(self::PATH."/schedule-plans/{$video}/generate", $scope + ['from' => $sunday, 'to' => $sunday])
+            ->assertOk()->assertJsonPath('created', 3);
+
+        // The second in-person slot is 17:15-17:30 Dhaka; the video plan has 17:00-17:20, 17:20-17:40 and 17:40-18:00.
+        $bookedSlot = (string) DB::table('schedule_slots')->where('schedule_id', $inPerson)->orderBy('starts_at')->skip(1)->value('id');
+        $videoSlots = DB::table('schedule_slots')->where('schedule_id', $video)->orderBy('starts_at')->pluck('id')->all();
+        $id = $this->as($this->patientUser)->postJson(self::PATH."/slots/{$bookedSlot}/book", [])->assertCreated()->json('id');
+
+        // Both video times that overlap the booked window are refused, even for the same patient.
+        $this->as($this->patientUser)->postJson(self::PATH."/slots/{$videoSlots[0]}/book", [])->assertConflict();
+        $this->as($this->patientUser)->postJson(self::PATH."/slots/{$videoSlots[1]}/book", [])->assertConflict();
+        // The next time of the video plan does not overlap and is still bookable.
+        $this->as($this->patientUser)->postJson(self::PATH."/slots/{$videoSlots[2]}/book", [])->assertCreated();
+
+        // Giving the booked time back frees the overlapping video slot as well.
+        $this->as($this->patientUser)->postJson(self::PATH."/my/appointments/{$id}/cancel", [])->assertOk();
+        $this->as($this->patientUser)->postJson(self::PATH."/slots/{$videoSlots[1]}/book", [])->assertCreated();
+    }
+
+    public function test_a_capacity_slot_takes_several_patients_and_then_refuses_a_crowd(): void
+    {
+        $this->createCareScenario();
+        $scope = ['workspaceId' => $this->workspace];
+        $plan = $this->as($this->doctor)->postJson(self::PATH.'/schedule-plans', $scope + ['visitMode' => 'in_person'])
+            ->assertCreated()->json('id');
+        $this->as($this->doctor)->postJson(self::PATH."/schedule-plans/{$plan}/rules", $scope + [
+            'weekday' => 0, 'startsAt' => '17:00', 'endsAt' => '17:15', 'capacity' => 2, 'validFrom' => '2026-01-01',
+        ])->assertCreated();
+        $sunday = Carbon::parse('next sunday', 'Asia/Dhaka')->toDateString();
+        $this->as($this->doctor)->postJson(self::PATH."/schedule-plans/{$plan}/generate", $scope + ['from' => $sunday, 'to' => $sunday])
+            ->assertOk()->assertJsonPath('created', 1);
+        $slot = (string) DB::table('schedule_slots')->where('schedule_id', $plan)->value('id');
+
+        $this->as($this->patientUser)->postJson(self::PATH."/slots/{$slot}/book", [])->assertCreated();
+        $this->as($this->newPatient('Sana Second'))->postJson(self::PATH."/slots/{$slot}/book", [])->assertCreated();
+        $this->assertSame([1, 2], DB::table('appointments')->where('slot_id', $slot)->orderBy('serial_number')->pluck('serial_number')->all());
+
+        // Capacity is two: the session takes no third patient.
+        $this->as($this->newPatient('Tania Third'))->postJson(self::PATH."/slots/{$slot}/book", [])->assertConflict();
+        $this->assertDatabaseCount('appointments', 2);
+    }
+
+    public function test_rescheduling_to_an_overlapping_slot_of_the_same_professional_keeps_the_old_time(): void
+    {
+        $this->createCareScenario();
+        $scope = ['workspaceId' => $this->workspace];
+        [$inPerson, $video] = $this->overlappingPlans($scope);
+        $sunday = Carbon::parse('next sunday', 'Asia/Dhaka')->toDateString();
+        foreach ([$inPerson, $video] as $plan) {
+            $this->as($this->doctor)->postJson(self::PATH."/schedule-plans/{$plan}/generate", $scope + ['from' => $sunday, 'to' => $sunday])->assertOk();
+        }
+        $from = (string) DB::table('schedule_slots')->where('schedule_id', $inPerson)->orderBy('starts_at')->skip(1)->value('id');
+        $to = (string) DB::table('schedule_slots')->where('schedule_id', $video)->orderBy('starts_at')->skip(1)->value('id');
+        $id = $this->as($this->patientUser)->postJson(self::PATH."/slots/{$from}/book", [])->assertCreated()->json('id');
+
+        // 17:15-17:30 in person moves to 17:20-17:40 by video: the appointment being moved is not its own blocker.
+        $moved = $this->as($this->patientUser)->postJson(self::PATH."/my/appointments/{$id}/reschedule", ['version' => 1, 'slotId' => $to])
+            ->assertCreated()->assertJsonPath('status', 'confirmed')->json('id');
+
+        $this->assertNotSame($id, $moved);
+        $this->assertDatabaseHas('appointments', ['id' => $id, 'status' => 'cancelled', 'cancel_reason_code' => 'rescheduled']);
+        $this->assertDatabaseHas('appointments', ['id' => $moved, 'slot_id' => $to, 'rescheduled_from_id' => $id]);
+        $this->assertSame(0, (int) DB::table('schedule_slots')->where('id', $from)->value('booked_count'));
+        $this->assertSame(1, (int) DB::table('schedule_slots')->where('id', $to)->value('booked_count'));
+    }
+
     public function test_an_approval_plan_leaves_the_booking_requested(): void
     {
         $this->createCareScenario();
@@ -128,7 +202,8 @@ final class SlotBookingTest extends TestCase
 
         $slot = $this->getJson(self::PATH."/discovery/slots?professionalId={$this->doctorId}&date=".$sunday->toDateString())
             ->assertOk()->json('data.0.id');
-        $id = $this->as($this->patientUser)->postJson(self::PATH."/slots/{$slot}/book", [])->assertCreated()->json('id');
+        $id = $this->as($this->patientUser)->postJson(self::PATH."/slots/{$slot}/book", [])
+            ->assertCreated()->assertJsonPath('status', 'requested')->json('id');
         $this->assertDatabaseHas('appointments', ['id' => $id, 'status' => 'requested', 'visit_mode' => 'video']);
     }
 
@@ -205,7 +280,8 @@ final class SlotBookingTest extends TestCase
     {
         $this->createCareScenario();
         [, $slot] = $this->planWithSlot();
-        $this->as($this->patientUser)->postJson(self::PATH."/slots/{$slot}/book", ['shareRecord' => true])->assertCreated();
+        $this->as($this->patientUser)->postJson(self::PATH."/slots/{$slot}/book", ['shareRecord' => true])
+            ->assertCreated()->assertJsonPath('recordSharing', 'granted');
 
         $consent = DB::table('consent_grants')->sole();
         $this->assertSame($this->patient, $consent->patient_id);
@@ -225,15 +301,43 @@ final class SlotBookingTest extends TestCase
 
         // Booking again with the box ticked makes a fresh share; a live one is never duplicated.
         $second = DB::table('schedule_slots')->where('id', '!=', $slot)->value('id');
-        $this->as($this->patientUser)->postJson(self::PATH."/slots/{$second}/book", ['shareRecord' => true])->assertCreated();
+        $this->as($this->patientUser)->postJson(self::PATH."/slots/{$second}/book", ['shareRecord' => true])
+            ->assertCreated()->assertJsonPath('recordSharing', 'granted');
         $this->assertSame(1, DB::table('consent_grants')->where('status', 'active')->count());
+    }
+
+    public function test_a_full_live_share_is_reused_and_a_narrower_one_is_left_unchanged(): void
+    {
+        $this->createCareScenario();
+        [, $slot] = $this->planWithSlot();
+        $visit = Carbon::parse(DB::table('schedule_slots')->where('id', $slot)->value('starts_at'));
+
+        // A consent covering every record kind through the end of the booking share is reused as it is.
+        $full = $this->grant(
+            array_map(fn (ClinicalRecordKind $kind): array => ['recordKind' => $kind->value, 'action' => 'read'], ClinicalRecordKind::cases()),
+            ['validUntil' => $visit->copy()->addDays(90)->utc()->toIso8601ZuluString()],
+        )->assertCreated()->json('id');
+        $this->as($this->patientUser)->postJson(self::PATH."/slots/{$slot}/book", ['shareRecord' => true])
+            ->assertCreated()->assertJsonPath('recordSharing', 'already_shared');
+        $this->assertDatabaseCount('consent_grants', 1);
+
+        // A narrower consent (one record kind, and ending sooner) is kept untouched: booking still works,
+        // but it never claims the clinic can read the whole record.
+        $this->as($this->patientUser)->postJson(self::PATH."/consents/{$full}/revoke", ['reasonCode' => 'user_request'])->assertOk();
+        $narrow = $this->grant([['recordKind' => 'observation', 'action' => 'read']])->assertCreated()->json('id');
+        $second = (string) DB::table('schedule_slots')->where('id', '!=', $slot)->value('id');
+        $this->as($this->patientUser)->postJson(self::PATH."/slots/{$second}/book", ['shareRecord' => true])
+            ->assertCreated()->assertJsonPath('recordSharing', 'existing_limited');
+        $this->assertSame($narrow, DB::table('consent_grants')->where('status', 'active')->value('id'));
+        $this->assertSame(1, DB::table('consent_scopes')->where('consent_id', $narrow)->count());
     }
 
     public function test_an_unticked_box_shares_nothing(): void
     {
         $this->createCareScenario();
         [, $slot] = $this->planWithSlot();
-        $this->as($this->patientUser)->postJson(self::PATH."/slots/{$slot}/book", ['shareRecord' => false])->assertCreated();
+        $this->as($this->patientUser)->postJson(self::PATH."/slots/{$slot}/book", ['shareRecord' => false])
+            ->assertCreated()->assertJsonPath('recordSharing', 'not_requested');
         $this->assertDatabaseEmpty('consent_grants');
         $this->as($this->patientUser)->postJson(self::PATH."/slots/{$slot}/book", ['shareRecord' => 'yes please'])->assertUnprocessable();
     }
@@ -390,6 +494,39 @@ final class SlotBookingTest extends TestCase
             ->assertOk()->assertJsonPath('created', 2);
 
         return [$id, (string) DB::table('schedule_slots')->where('schedule_id', $id)->orderBy('starts_at')->value('id')];
+    }
+
+    /**
+     * Two active plans of the same professional with rules that overlap on next Sunday:
+     * in person 17:00-17:30 (15-minute slots) and video 17:00-18:00 (20-minute slots).
+     *
+     * @param  array<string, mixed>  $scope
+     * @return array{0: string, 1: string} the in-person and video plan ids
+     */
+    private function overlappingPlans(array $scope): array
+    {
+        $inPerson = $this->as($this->doctor)->postJson(self::PATH.'/schedule-plans', $scope + ['visitMode' => 'in_person'])
+            ->assertCreated()->json('id');
+        $this->as($this->doctor)->postJson(self::PATH."/schedule-plans/{$inPerson}/rules", $scope + [
+            'weekday' => 0, 'startsAt' => '17:00', 'endsAt' => '17:30', 'validFrom' => '2026-01-01',
+        ])->assertCreated();
+        $video = $this->as($this->doctor)->postJson(self::PATH.'/schedule-plans', $scope + ['visitMode' => 'video', 'slotMinutes' => 20])
+            ->assertCreated()->json('id');
+        $this->as($this->doctor)->postJson(self::PATH."/schedule-plans/{$video}/rules", $scope + [
+            'weekday' => 0, 'startsAt' => '17:00', 'endsAt' => '18:00', 'validFrom' => '2026-01-01',
+        ])->assertCreated();
+
+        return [$inPerson, $video];
+    }
+
+    /** A fresh user with an active patient record of their own. */
+    private function newPatient(string $name): User
+    {
+        $user = User::factory()->create(['name' => $name]);
+        $this->as($user)->postJson('/api/v1/patients',
+            ['displayName' => $name, 'birthDate' => '1991-01-01', 'administrativeGender' => 'male'])->assertCreated();
+
+        return $user;
     }
 
     /** A facility of the healthcare organization behind a workspace, made on demand. */

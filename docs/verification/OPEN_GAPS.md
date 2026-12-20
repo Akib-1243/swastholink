@@ -30,11 +30,11 @@ Page records with nonempty literal read suggestions: 200/465. Explicit endpoint 
 ## Patient portal, 19 December 2026
 
 - The portal changes of 19 December pass typecheck, lint and the portal tests, but have not been opened in a browser or run against a live API, and the Laravel suite has not run on the two backend changes.
-- `packages/ui` typecheck fails in `bento.tsx`: `BentoTile` passes `variant` to `Card`, which has no `variant` prop.
+- Resolved 20 December 2026: `packages/ui` typecheck and its 15 tests pass; the `bento.tsx` `variant` to `Card` error no longer reproduces.
 - Joining a video visit records the join, but no video provider is connected, so no call window opens yet.
 - Diagnostic orders are readable only by providers, so the patient's Diagnostic tests page lists laboratory work instead.
 - The vitals trend reads the newest 50 observations; older readings are listed but not charted.
-- Patients now mark their own doses taken, skipped or missed (owner's decision, 19 December 2026); others still need the patient's care-management consent. No Laravel test covers the patient path yet.
+- Patients now mark their own doses taken, skipped or missed (owner's decision, 19 December 2026); others still need the patient's care-management consent. Covered 20 December 2026 by `MedicationSupportTaskTest` (own-dose access without consent, clinic access only with consent, transitions, audit).
 - Charts on payments, medications, vitals and the imaging and document chips are built from one page of the list (at most 50 rows); there is no summary endpoint besides the patient dashboard.
 
 ## Operations missing from the registry
@@ -72,6 +72,11 @@ Recorded on 2026-12-19 after the appointment lifecycle slice.
 - `GET /api/v1/schedules/{id}/slots` is registered but not served; slots are read through `GET /api/v1/discovery/slots`.
 - The new operations are in `ROUTE_REGISTRY.md` and `API_CONTRACTS.md` but not in `docs/api/registry/business-operations.json`, whose count the inventory test pins.
 - The provider workspace screens still use the shared `Read`/`Save` helpers rather than React Query hooks.
+- Resolved 20 December 2026 (owner asked to complete the remaining decisions with the recommended defaults):
+  - Overlapping slots of one professional across different plans: capacity stays a session (several patients per slot); a live appointment on another overlapping slot, or a one-off time inside the slot, refuses the claim with 409. A reschedule ignores the appointment being moved — covered by `SlotBookingTest`.
+  - Diagnostics: only a final report moves an order to `reported`; a preliminary result on an order keeps it `ordered` and is refused on an answered or cancelled order — covered by `ProviderCareTest`. Patients still see preliminary reports, clearly labelled Preliminary, through `diagnostic-results`.
+  - Booking record sharing: a live treatment consent is reused only when it already covers reading every record kind until the intended end; a narrower consent is left unchanged and the booking response says `existing_limited`, which the Portal shows instead of claiming full access — covered by `SlotBookingTest` and the Portal booking-button test.
+- Resolved 20 December 2026: one-off schedule times now run the same professional-overlap check. Creating a one-off time inside a live booked slot is refused with 409, and reserving a one-off time at a moment the professional is already booked is refused with 409; the appointment being moved is ignored (`ScheduleService` and `AppointmentBookingTest`).
 
 ## Patient portal verification still open
 
