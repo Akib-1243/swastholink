@@ -280,12 +280,20 @@ enum AuditAction: string
     case DisputeReview = 'dispute.review';
     case DisputeResolve = 'dispute.resolve';
     case DisputeReject = 'dispute.reject';
+    case AiConversationCreate = 'ai.conversation.create';
     case AiConversationArchive = 'ai.conversation.archive';
+    case AiRequestSubmit = 'ai.request.submit';
+    case AiRequestCancel = 'ai.request.cancel';
+    case AiRequestEscalate = 'ai.request.escalate';
+    case AiOutputReview = 'ai.output.review';
+    case AiTaskCreate = 'ai.task.create';
     case AiTaskAccept = 'ai.task.accept';
     case AiTaskReject = 'ai.task.reject';
     case AiTaskComplete = 'ai.task.complete';
+    case AiWorkflowCreate = 'ai.workflow.create';
     case AiWorkflowApprove = 'ai.workflow.approve';
     case AiWorkflowRetire = 'ai.workflow.retire';
+    case AiKnowledgeCreate = 'ai.knowledge.create';
     case AiKnowledgeApprove = 'ai.knowledge.approve';
     case AiKnowledgeRetire = 'ai.knowledge.retire';
     case OutpatientVisitStart = 'outpatient_visit.start';
@@ -655,10 +663,12 @@ enum AuditAction: string
             self::ComplaintAnswer, self::ComplaintClose => 'complaint',
             self::DisputeCreate, self::DisputeReview,
             self::DisputeResolve, self::DisputeReject => 'dispute',
-            self::AiConversationArchive => 'ai_conversation',
-            self::AiTaskAccept, self::AiTaskReject, self::AiTaskComplete => 'ai_task',
-            self::AiWorkflowApprove, self::AiWorkflowRetire => 'ai_workflow_definition',
-            self::AiKnowledgeApprove, self::AiKnowledgeRetire => 'knowledge_source',
+            self::AiConversationCreate, self::AiConversationArchive => 'ai_conversation',
+            self::AiRequestSubmit, self::AiRequestCancel, self::AiRequestEscalate => 'ai_request',
+            self::AiOutputReview => 'ai_output',
+            self::AiTaskCreate, self::AiTaskAccept, self::AiTaskReject, self::AiTaskComplete => 'ai_task',
+            self::AiWorkflowCreate, self::AiWorkflowApprove, self::AiWorkflowRetire => 'ai_workflow_definition',
+            self::AiKnowledgeCreate, self::AiKnowledgeApprove, self::AiKnowledgeRetire => 'knowledge_source',
             self::OutpatientVisitStart, self::OutpatientVisitComplete, self::OutpatientVisitCancel, self::OutpatientVisitCreate => 'outpatient_visit',
             self::InpatientStayDischarge, self::InpatientStayCancel, self::InpatientStayCreate => 'inpatient_stay',
             self::AdmissionRequestApprove, self::AdmissionRequestDecline,

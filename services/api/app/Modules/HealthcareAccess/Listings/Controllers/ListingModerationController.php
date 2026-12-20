@@ -7,6 +7,7 @@ namespace App\Modules\HealthcareAccess\Listings\Controllers;
 use App\Modules\Diagnostics\TestCatalog\Models\TestOffering;
 use App\Modules\HealthcareAccess\HealthcarePackages\Models\HealthcarePackage;
 use App\Modules\HealthcareAccess\Offerings\Models\ServiceOffering;
+use App\Modules\Platform\Audit\Enums\AuditAction;
 use App\Modules\Platform\Audit\Services\AuditService;
 use App\Modules\Platform\Authorization\Services\CapabilityResolver;
 use App\Shared\Http\Page;
@@ -23,11 +24,11 @@ use Illuminate\Validation\Rule;
  */
 final class ListingModerationController
 {
-    /** Route kind → model, audit prefix and audit target type. */
+    /** Route kind → model, suspend action, restore action and audit target type. */
     private const array KINDS = [
-        'test_offering' => [TestOffering::class, 'test_offering', 'test_offering'],
-        'service_offering' => [ServiceOffering::class, 'service_offering', 'service_offering'],
-        'package' => [HealthcarePackage::class, 'package', 'healthcare_package'],
+        'test_offering' => [TestOffering::class, AuditAction::TestOfferingSuspend->value, AuditAction::TestOfferingRestore->value, 'test_offering'],
+        'service_offering' => [ServiceOffering::class, AuditAction::ServiceOfferingSuspend->value, AuditAction::ServiceOfferingRestore->value, 'service_offering'],
+        'package' => [HealthcarePackage::class, AuditAction::PackageSuspend->value, AuditAction::PackageRestore->value, 'healthcare_package'],
     ];
 
     public function __construct(private CapabilityResolver $capabilities, private AuditService $audit) {}
@@ -96,7 +97,7 @@ final class ListingModerationController
             'version' => ['required', 'integer', 'min:1'],
             'reasonCode' => ['required', Rule::in(AuditService::GOVERNANCE)],
         ]);
-        [$model, $action, $target] = self::KINDS[(string) $request->route()?->defaults['kind']];
+        [$model, $suspendAction, $restoreAction, $target] = self::KINDS[(string) $request->route()?->defaults['kind']];
 
         /** @var TestOffering|ServiceOffering|HealthcarePackage $listing */
         $listing = $model::query()->lockForUpdate()->findOrFail($id);
@@ -105,7 +106,7 @@ final class ListingModerationController
         $listing->changeAtVersion($data['version'], $suspending
             ? ['platform_suspended_at' => now(), 'platform_suspension_reason' => $data['reasonCode']]
             : ['platform_suspended_at' => null, 'platform_suspension_reason' => null]);
-        $this->audit->record($request, $action.($suspending ? '.suspend' : '.restore'), $target, $id,
+        $this->audit->record($request, $suspending ? $suspendAction : $restoreAction, $target, $id,
             workspaceId: (string) $listing->getAttribute('workspace_id'), reasonCode: $data['reasonCode']);
 
         return response()->json([

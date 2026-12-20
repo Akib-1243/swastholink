@@ -16,7 +16,7 @@ services:
       - key: SESSION_COOKIE
         value: swastholink-session
       # Resend over HTTPS (port 443) works on Render Free and Paid plans; fails closed (503) if RESEND_API_KEY is unset.
-      # For Google SMTP on a host with port 587 open (e.g. Paid Render), set MAIL_MAILER=smtp, MAIL_SCHEME=tls, MAIL_HOST=smtp.gmail.com, MAIL_PORT=587, MAIL_USERNAME and MAIL_PASSWORD.
+      # For Google SMTP on a host with port 587 open (e.g. Paid Render), set MAIL_MAILER=smtp, MAIL_SCHEME=smtp, MAIL_HOST=smtp.gmail.com, MAIL_PORT=587, MAIL_USERNAME and MAIL_PASSWORD.
       - key: MAIL_MAILER
         value: resend
       - key: RESEND_API_KEY

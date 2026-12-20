@@ -83,7 +83,7 @@ No Worker, Wrangler or custom domain is needed. Only Laravel talks to R2.
 4. Deploy. When the deploy finishes, copy the service URL, for example `https://swastholink-api.onrender.com`. This is the **API origin** used in Steps 6 and 7.
 5. Open `https://<api-origin>/api/health/live` and check that it answers. `/api/health/ready` passes only after Step 4.
 
-**Email:** the Blueprint defaults to `MAIL_MAILER=resend` over HTTPS (port 443), which works on Render Free and Paid plans once `RESEND_API_KEY` and `MAIL_FROM_ADDRESS` are set (leaving `RESEND_API_KEY` blank safely returns 503 on verification and recovery). If deploying on a Paid Render plan or host with outbound port 587 open, you can alternatively use Google SMTP by setting `MAIL_MAILER=smtp`, `MAIL_SCHEME=tls`, `MAIL_HOST=smtp.gmail.com`, `MAIL_PORT=587`, `MAIL_USERNAME`, `MAIL_PASSWORD` (16-character Google App Password), and `MAIL_FROM_ADDRESS`.
+**Email:** the Blueprint defaults to `MAIL_MAILER=resend` over HTTPS (port 443), which works on Render Free and Paid plans once `RESEND_API_KEY` and `MAIL_FROM_ADDRESS` are set (leaving `RESEND_API_KEY` blank safely returns 503 on verification and recovery). If deploying on a Paid Render plan or host with outbound port 587 open, you can alternatively use Google SMTP by setting `MAIL_MAILER=smtp`, `MAIL_SCHEME=smtp`, `MAIL_HOST=smtp.gmail.com`, `MAIL_PORT=587`, `MAIL_USERNAME`, `MAIL_PASSWORD` (16-character Google App Password), and `MAIL_FROM_ADDRESS`.
 
 ## Step 4 — Create the tables (once, from your computer)
 
