@@ -2,7 +2,10 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { contentManagementApi } from "../api/content-management-api"
-import type { ContentManagementPage, ContentManagementRow } from "../types/content-management-records"
+import type {
+  ContentManagementPage,
+  ContentManagementRow,
+} from "../types/content-management-records"
 
 type Query = Record<string, string | number | undefined>
 
@@ -15,20 +18,29 @@ export interface ContentManagementMutation {
 
 const KEY = ["admin", "content-management"] as const
 
-function asPage(result: ContentManagementPage | readonly ContentManagementRow[]): ContentManagementPage {
-  return Array.isArray(result) ? { data: result } : (result as ContentManagementPage)
+function asPage(
+  result: ContentManagementPage | readonly ContentManagementRow[]
+): ContentManagementPage {
+  return Array.isArray(result)
+    ? { data: result }
+    : (result as ContentManagementPage)
 }
 
 /** One page of content records for a resource. */
 export function useContentManagementList(resource: string, query: Query) {
   return useQuery({
     queryKey: [...KEY, resource, query],
-    queryFn: async () => asPage(await contentManagementApi.list(resource, query)),
+    queryFn: async () =>
+      asPage(await contentManagementApi.list(resource, query)),
   })
 }
 
 /** One content record by id. */
-export function useContentManagementRecord(resource: string, id: string, query: Query) {
+export function useContentManagementRecord(
+  resource: string,
+  id: string,
+  query: Query
+) {
   return useQuery({
     queryKey: [...KEY, resource, "record", id, query],
     queryFn: () => contentManagementApi.get(resource, id, query),
@@ -41,7 +53,13 @@ export function useContentManagementAction(resource: string) {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (input: ContentManagementMutation) =>
-      contentManagementApi.act(resource, input.id, input.verb, input.method ?? "POST", input.body),
+      contentManagementApi.act(
+        resource,
+        input.id,
+        input.verb,
+        input.method ?? "POST",
+        input.body
+      ),
     onSuccess: () => client.invalidateQueries({ queryKey: KEY }),
   })
 }

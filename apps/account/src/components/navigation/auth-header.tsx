@@ -20,7 +20,7 @@ export function AuthHeader() {
         <ThemeToggle />
         <a
           href={`mailto:${siteConfig.supportEmail}`}
-          className="ui-feedback rounded-full bg-muted/60 px-3.5 py-1.5 text-xs font-medium text-muted-foreground shadow-sm shadow-foreground/5 hover:bg-card hover:text-foreground"
+          className="rounded-full bg-muted/60 px-3.5 py-1.5 text-xs font-medium text-muted-foreground shadow-sm shadow-foreground/5 ui-feedback hover:bg-card hover:text-foreground"
         >
           Help
         </a>

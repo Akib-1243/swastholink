@@ -83,12 +83,8 @@ it("shows the server message when a choice cannot be saved", async () => {
   )
   render(<CommunicationPreferences />)
 
-  fireEvent.click(
-    await screen.findByRole("switch", { name: "News by Email" })
-  )
-  await screen.findByText(
-    "Could not save your Email choice for News."
-  )
+  fireEvent.click(await screen.findByRole("switch", { name: "News by Email" }))
+  await screen.findByText("Could not save your Email choice for News.")
   expect(
     screen.getByText("Security messages cannot be turned off.")
   ).toBeTruthy()

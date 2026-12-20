@@ -19,7 +19,13 @@ const mocks = vi.hoisted(() => ({
     error: undefined,
     refetch: vi.fn(),
   },
-  saveProfile: { mutate: vi.fn(), isPending: false, isSuccess: false, isError: false, error: undefined },
+  saveProfile: {
+    mutate: vi.fn(),
+    isPending: false,
+    isSuccess: false,
+    isError: false,
+    error: undefined,
+  },
   plans: {
     isPending: false,
     isError: false,
@@ -48,8 +54,20 @@ const mocks = vi.hoisted(() => ({
     error: undefined,
     refetch: vi.fn(),
   },
-  saveSchedule: { mutate: vi.fn(), isPending: false, isSuccess: false, isError: false, error: undefined },
-  generateSlots: { mutate: vi.fn(), isPending: false, isSuccess: false, isError: false, error: undefined },
+  saveSchedule: {
+    mutate: vi.fn(),
+    isPending: false,
+    isSuccess: false,
+    isError: false,
+    error: undefined,
+  },
+  generateSlots: {
+    mutate: vi.fn(),
+    isPending: false,
+    isSuccess: false,
+    isError: false,
+    error: undefined,
+  },
 }))
 
 vi.mock("next/navigation", () => ({

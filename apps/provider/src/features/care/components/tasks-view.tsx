@@ -5,6 +5,21 @@ import type { CareBoardConfig } from "../types/records"
 
 const CONFIG: CareBoardConfig = {
   resource: "care-delivery/care-tasks",
+  actions: [
+    {
+      label: "Complete",
+      verb: "complete",
+      when: ["pending"],
+      confirm: "Mark this care task done?",
+    },
+    {
+      label: "Cancel",
+      verb: "cancel",
+      when: ["pending"],
+      tone: "destructive",
+      confirm: "Cancel this care task? It stays in the record as cancelled.",
+    },
+  ],
   title: "Care tasks",
   singular: "care task",
   statusField: "status",

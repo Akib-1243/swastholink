@@ -84,11 +84,7 @@ export async function EmergencyContactList({
                   </h2>
                 </CardTitle>
                 <CardDescription className="break-words">
-                  {[
-                    contact.relationshipLabel,
-                    contact.phone,
-                    contact.email,
-                  ]
+                  {[contact.relationshipLabel, contact.phone, contact.email]
                     .filter(Boolean)
                     .join(" · ") || "No contact details saved."}
                 </CardDescription>

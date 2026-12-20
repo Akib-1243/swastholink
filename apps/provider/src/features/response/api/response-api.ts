@@ -23,7 +23,13 @@ export const responseApi = {
   create(resource: string, body: Record<string, unknown>) {
     return providerRequests.request("POST", `${ROOT}/${resource}`, { body })
   },
-  act(resource: string, id: string, verb: string, method: Method, body: Record<string, unknown>) {
+  act(
+    resource: string,
+    id: string,
+    verb: string,
+    method: Method,
+    body: Record<string, unknown>
+  ) {
     const suffix = verb ? `/${verb}` : ""
     return providerRequests.request(
       method,

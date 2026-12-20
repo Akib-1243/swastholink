@@ -100,6 +100,20 @@ final class ContentPageController
         return $this->respond($request, $record->refresh());
     }
 
+    /** {id}/archive: hides the page for good; it is kept for the record. */
+    public function archive(ChangeStatusRequest $request, string $id): JsonResponse
+    {
+        $actor = $this->user($request);
+        $record = $this->find($request, $id);
+        abort_unless($this->policy->mayManage($actor, $record), 403, 'You may not change this record.');
+        $next = ContentPagePublicationStatus::Archived;
+        abort_unless($record->publication_status->canBecome($next), 409, "This cannot be done while it is {$record->publication_status->value}.");
+        $record->changeAtVersion($request->integer('version'), ['publication_status' => $next]);
+        $this->audit->record($request, 'content_page.archive', 'content_page', $record->id);
+
+        return $this->respond($request, $record->refresh());
+    }
+
     private function find(Request $request, string $id): ContentPage
     {
         return $this->records->visibleTo($this->user($request))->findOrFail($id);

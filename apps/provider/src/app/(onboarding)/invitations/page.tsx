@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Invitations" }
 export default function InvitationsPage() {
   return (
     <>
-      <PageHeader title={"Invitations"} description={"Workspace invitations sent to you, and their status."} />
+      <PageHeader
+        title={"Invitations"}
+        description={"Workspace invitations sent to you, and their status."}
+      />
       <InvitationsView />
     </>
   )

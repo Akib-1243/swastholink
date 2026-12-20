@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Collaboration" }
 export default function ClinicalCollaborationPage() {
   return (
     <>
-      <PageHeader title={"Collaboration"} description={"Coordination between the clinicians on a case."} />
+      <PageHeader
+        title={"Collaboration"}
+        description={"Coordination between the clinicians on a case."}
+      />
       <ClinicalCollaborationView />
     </>
   )

@@ -1,9 +1,5 @@
 import type { IconName } from "@swastholink/ui/icons"
-import {
-  humanize,
-  statusTone,
-  type Tone,
-} from "@/lib/format"
+import { humanize, statusTone, type Tone } from "@/lib/format"
 import type {
   ContentManagementAction,
   ContentManagementBoardConfig,
@@ -61,8 +57,11 @@ export function visibleContentManagementActions(
   actions: readonly ContentManagementAction[],
   row: ContentManagementRow
 ): readonly ContentManagementAction[] {
-  const state = String(row.status ?? "").toLowerCase()
-  return actions.filter((item) => !item.when?.length || item.when.includes(state))
+  // Content records name their state `publicationStatus`; other registers use `status`.
+  const state = String(row.status ?? row.publicationStatus ?? "").toLowerCase()
+  return actions.filter(
+    (item) => !item.when?.length || item.when.includes(state)
+  )
 }
 
 /** The JSON body of a record action: the version the caller read, then the action's own values. */

@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Billing" }
 export default function BillingPage() {
   return (
     <>
-      <PageHeader title={"Billing"} description={"Charges, estimates, invoices and pricing."} />
+      <PageHeader
+        title={"Billing"}
+        description={"Charges, estimates, invoices and pricing."}
+      />
       <BillingHubView />
     </>
   )

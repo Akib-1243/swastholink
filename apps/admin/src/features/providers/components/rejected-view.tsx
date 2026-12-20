@@ -8,7 +8,7 @@ const CONFIG: ProvidersBoardConfig = {
   title: "Rejected providers",
   singular: "provider",
   statusField: "status",
-  query: {"status": "rejected"},
+  query: { status: "rejected" },
 }
 
 /** Rejected: a register read from the admin API. */

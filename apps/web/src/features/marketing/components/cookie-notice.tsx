@@ -1,4 +1,11 @@
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@swastholink/ui/components/table"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@swastholink/ui/components/table"
 import { cookiePurposes, legalDocuments } from "../utils/legal-sections"
 import { LegalDocument } from "./legal-document"
 
@@ -21,7 +28,9 @@ export function CookieNotice() {
             {cookiePurposes.map((cookie) => (
               <TableRow key={cookie.name}>
                 <TableCell className="font-medium">{cookie.name}</TableCell>
-                <TableCell className="whitespace-normal">{cookie.purpose}</TableCell>
+                <TableCell className="whitespace-normal">
+                  {cookie.purpose}
+                </TableCell>
                 <TableCell>{cookie.kind}</TableCell>
               </TableRow>
             ))}

@@ -1,6 +1,10 @@
 import { XIcon } from "lucide-react"
 import Link from "next/link"
-import type { DirectoryFilterField, DirectoryFilterName, DirectoryQuery } from "../types/directory-query"
+import type {
+  DirectoryFilterField,
+  DirectoryFilterName,
+  DirectoryQuery,
+} from "../types/directory-query"
 import { directoryHref } from "../utils/directory-options"
 
 /**
@@ -16,21 +20,45 @@ export function ActiveFilterChips({
   readonly query: DirectoryQuery
   readonly fields: readonly DirectoryFilterField[]
 }) {
-  const base = { q: query.q, sort: query.sort, view: query.view } as Record<string, string | undefined>
+  const base = { q: query.q, sort: query.sort, view: query.view } as Record<
+    string,
+    string | undefined
+  >
   for (const field of fields) base[field.name] = query[field.name]
 
-  const chips: { readonly key: string; readonly label: string; readonly without: string }[] = []
-  if (query.q) chips.push({ key: "q", label: `“${query.q}”`, without: directoryHref(href, { ...base, q: undefined }) })
+  const chips: {
+    readonly key: string
+    readonly label: string
+    readonly without: string
+  }[] = []
+  if (query.q)
+    chips.push({
+      key: "q",
+      label: `“${query.q}”`,
+      without: directoryHref(href, { ...base, q: undefined }),
+    })
   for (const field of fields) {
     const value = query[field.name as DirectoryFilterName]
     if (!value) continue
-    const shown = field.kind === "select" ? (field.options.find((option) => option.value === value)?.label ?? value) : value
-    chips.push({ key: field.name, label: `${field.label}: ${shown}`, without: directoryHref(href, { ...base, [field.name]: undefined }) })
+    const shown =
+      field.kind === "select"
+        ? (field.options.find((option) => option.value === value)?.label ??
+          value)
+        : value
+    chips.push({
+      key: field.name,
+      label: `${field.label}: ${shown}`,
+      without: directoryHref(href, { ...base, [field.name]: undefined }),
+    })
   }
   if (chips.length === 0) return null
 
   return (
-    <div className="flex flex-wrap items-center gap-2" aria-label="Filters in use" role="group">
+    <div
+      className="flex flex-wrap items-center gap-2"
+      aria-label="Filters in use"
+      role="group"
+    >
       {chips.map((chip) => (
         <Link
           key={chip.key}

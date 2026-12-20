@@ -14,9 +14,16 @@ export default function NotFound() {
           icon="search"
           title="Page not found"
           description="This page does not exist or is no longer published."
-          action={<ButtonLink href={routes.discovery.search}>Search SwasthoLink</ButtonLink>}
+          action={
+            <ButtonLink href={routes.discovery.search}>
+              Search SwasthoLink
+            </ButtonLink>
+          }
         />
-        <nav aria-label="Directories" className="flex flex-wrap justify-center gap-2">
+        <nav
+          aria-label="Directories"
+          className="flex flex-wrap justify-center gap-2"
+        >
           {navigation.public.map((item) => (
             <Link
               key={item.href}

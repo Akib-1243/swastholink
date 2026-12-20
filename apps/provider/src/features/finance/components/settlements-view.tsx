@@ -9,7 +9,10 @@ const CONFIG: FinanceBoardConfig = {
   singular: "settlement",
   statusField: "status",
   statusOptions: ["pending", "received", "reconciled", "cancelled"],
-  actions: [{ label: "Receive", verb: "receive", when: ["pending"] }, { label: "Reconcile", verb: "reconcile", when: ["received"] }],
+  actions: [
+    { label: "Receive", verb: "receive", when: ["pending"] },
+    { label: "Reconcile", verb: "reconcile", when: ["received"] },
+  ],
 }
 
 export function FinanceSettlementsView() {

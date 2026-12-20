@@ -66,8 +66,11 @@ for (const family of new Set(cases.map((c) => c.family))) {
     assert.deepEqual(Object.keys(sdk).sort(), group.map((c) => c.method).sort())
     for (const c of group) {
       assert.ok(allowed.has(c.http + " " + c.path))
-      const hasId = c.path.includes("{")
-      const args = hasId ? ["patient_1"] : []
+      const ids = Array.from(
+        { length: (c.path.match(/\{/g) ?? []).length },
+        () => "patient_1"
+      )
+      const args = [...ids]
       if (c.method === "list") args.push({ page: 2, perPage: 15 })
       else if (c.http !== "GET") args.push({})
       await sdk[c.method](...args)
@@ -80,10 +83,26 @@ for (const family of new Set(cases.map((c) => c.family))) {
     for (const c of group) {
       // No call may build a path from an unsafe identifier.
       if (c.path.includes("{"))
-        assert.throws(() => sdk[c.method]("../other", {}), /Invalid identifier/)
+        assert.throws(
+          () =>
+            sdk[c.method](
+              "../other",
+              ...Array.from(
+                { length: Math.max(0, (c.path.match(/\{/g) ?? []).length - 1) },
+                () => "patient_1"
+              ),
+              {}
+            ),
+          /Invalid identifier/
+        )
       if (c.method !== "list") continue
       // The server allows 1 to 50 rows, so a client refuses or corrects other sizes.
-      const before = c.path.includes("{") ? ["patient_1"] : []
+      const before = c.path.includes("{")
+        ? Array.from(
+            { length: (c.path.match(/\{/g) ?? []).length },
+            () => "patient_1"
+          )
+        : []
       for (const perPage of [0, 51, 1.5]) {
         try {
           await sdk.list(...before, { perPage })

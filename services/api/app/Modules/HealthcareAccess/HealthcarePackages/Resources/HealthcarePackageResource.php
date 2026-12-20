@@ -6,6 +6,7 @@ namespace App\Modules\HealthcareAccess\HealthcarePackages\Resources;
 
 use App\Modules\HealthcareAccess\HealthcarePackages\Models\HealthcarePackage;
 use App\Modules\HealthcareAccess\HealthcarePackages\Models\PackageItem;
+use App\Shared\ValueObjects\Money;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -26,6 +27,8 @@ final class HealthcarePackageResource extends JsonResource
             ...self::publicDetails($package),
             'workspaceId' => $package->workspace_id,
             'publicationStatus' => $package->publication_status,
+            // Set by platform reviewers; while true the listing is hidden whatever its own status.
+            'platformSuspended' => $package->platform_suspended_at !== null,
             'version' => $package->version,
         ];
     }
@@ -45,6 +48,15 @@ final class HealthcarePackageResource extends JsonResource
             'name' => $package->name,
             'slug' => $package->slug,
             'price' => $package->price()?->jsonSerialize(),
+            'compareAt' => $package->compare_at_minor === null || $package->currency === null
+                ? null : Money::fromMinor($package->compare_at_minor, $package->currency)->jsonSerialize(),
+            'summary' => $package->summary,
+            'description' => $package->description,
+            'genderRule' => $package->gender_rule ?? 'any',
+            'ageMinYears' => $package->age_min_years,
+            'ageMaxYears' => $package->age_max_years,
+            'validityDays' => $package->validity_days,
+            'homeCollection' => (bool) $package->home_collection,
             'provider' => [
                 'kind' => $organization === null ? 'professional' : 'organization',
                 'name' => $organization->name ?? $professional?->public_name,

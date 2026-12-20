@@ -59,7 +59,9 @@ describe("portal navigation configuration", () => {
   })
 
   it("keeps Emergency reachable from the chrome outside the groups", () => {
-    expect(navigation.main.some((item) => item.href === routes.emergency.index)).toBe(true)
+    expect(
+      navigation.main.some((item) => item.href === routes.emergency.index)
+    ).toBe(true)
   })
 })
 

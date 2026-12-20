@@ -40,7 +40,8 @@ export function usePharmacyRecord(resource: string, id: string, query: Query) {
 export function usePharmacyCreate(resource: string) {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: (body: Record<string, unknown>) => pharmacyApi.create(resource, body),
+    mutationFn: (body: Record<string, unknown>) =>
+      pharmacyApi.create(resource, body),
     onSuccess: () => client.invalidateQueries({ queryKey: KEY }),
   })
 }
@@ -50,7 +51,13 @@ export function usePharmacyAction(resource: string) {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (input: PharmacyMutation) =>
-      pharmacyApi.act(resource, input.id, input.verb, input.method ?? "POST", input.body ?? {}),
+      pharmacyApi.act(
+        resource,
+        input.id,
+        input.verb,
+        input.method ?? "POST",
+        input.body ?? {}
+      ),
     onSuccess: () => client.invalidateQueries({ queryKey: KEY }),
   })
 }

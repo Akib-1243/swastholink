@@ -5,7 +5,8 @@ import { pageMetadata } from "@/lib/seo/metadata"
 
 export const metadata: Metadata = pageMetadata({
   title: "Search",
-  description: "Search professionals, organizations, specialties, services, tests and packages.",
+  description:
+    "Search professionals, organizations, specialties, services, tests and packages.",
   path: "/search",
 })
 

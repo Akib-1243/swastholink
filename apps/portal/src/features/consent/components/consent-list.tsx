@@ -123,8 +123,7 @@ export async function ConsentList({
       <ul className="space-y-3">
         {data.map((consent) => {
           const live = isConsentLive(consent.status, consent.validUntil)
-          const recipientName =
-            consent.recipient.name ?? "An unnamed provider"
+          const recipientName = consent.recipient.name ?? "An unnamed provider"
 
           const canAddEncounterWrite =
             live &&

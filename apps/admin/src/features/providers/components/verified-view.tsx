@@ -8,7 +8,7 @@ const CONFIG: ProvidersBoardConfig = {
   title: "Verified providers",
   singular: "provider",
   statusField: "status",
-  query: {"status": "verified"},
+  query: { status: "verified" },
 }
 
 /** Verified: a register read from the admin API. */

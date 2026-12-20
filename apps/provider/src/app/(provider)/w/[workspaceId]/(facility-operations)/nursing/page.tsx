@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Nursing" }
 export default function NursingPage() {
   return (
     <>
-      <PageHeader title={"Nursing"} description={"Nursing notes recorded for patients."} />
+      <PageHeader
+        title={"Nursing"}
+        description={"Nursing notes recorded for patients."}
+      />
       <NursingView />
     </>
   )

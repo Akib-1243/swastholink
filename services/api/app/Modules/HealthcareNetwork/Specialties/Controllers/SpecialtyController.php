@@ -34,7 +34,7 @@ final class SpecialtyController
 
     public function store(SaveSpecialtyRequest $request): JsonResponse
     {
-        $specialty = Specialty::query()->create($request->validated());
+        $specialty = Specialty::query()->create($request->columns());
         $this->audit->record($request, 'specialty.create', 'specialty', $specialty->id);
 
         return response()->json((new SpecialtyResource($specialty))->resolve($request), 201);
@@ -43,7 +43,7 @@ final class SpecialtyController
     public function update(SaveSpecialtyRequest $request, string $id): JsonResponse
     {
         $specialty = Specialty::query()->findOrFail($id);
-        $specialty->changeAtVersion($request->integer('version'), $request->safe()->except('version'));
+        $specialty->changeAtVersion($request->integer('version'), $request->columns());
         $this->audit->record($request, 'specialty.update', 'specialty', $specialty->id);
 
         return response()->json((new SpecialtyResource($specialty))->resolve($request));

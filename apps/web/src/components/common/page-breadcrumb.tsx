@@ -18,8 +18,15 @@ export interface Crumb {
 }
 
 /** Home > section > item. The last crumb is the current page and has no link. */
-export function PageBreadcrumb({ items }: { readonly items: readonly Crumb[] }) {
-  const trail: readonly Crumb[] = [{ label: "Home", href: routes.home }, ...items]
+export function PageBreadcrumb({
+  items,
+}: {
+  readonly items: readonly Crumb[]
+}) {
+  const trail: readonly Crumb[] = [
+    { label: "Home", href: routes.home },
+    ...items,
+  ]
   return (
     <Breadcrumb>
       <BreadcrumbList>

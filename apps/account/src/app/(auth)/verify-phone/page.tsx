@@ -9,7 +9,10 @@ export const metadata: Metadata = { title: "Verify your phone" }
 export default function VerifyPhonePage() {
   return (
     <Container size="sm" padding="none" className="space-y-6">
-      <PageHeader title="Verify your phone" description="Confirm the phone number on your account." />
+      <PageHeader
+        title="Verify your phone"
+        description="Confirm the phone number on your account."
+      />
       <NotYetAvailable
         icon="phone"
         title="Phone verification is not available yet"

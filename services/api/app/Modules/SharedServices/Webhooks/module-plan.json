@@ -5,7 +5,9 @@
   "existingPhpFiles": [
     "Actions/CreateWebhookSubscription.php",
     "Actions/DisableWebhookSubscription.php",
+    "Actions/RetryWebhookDelivery.php",
     "Actions/RotateWebhookSecret.php",
+    "Controllers/WebhookDeliveryController.php",
     "Controllers/WebhookSubscriptionController.php",
     "Enums/WebhookSubscriptionStatus.php",
     "Models/WebhookDelivery.php",
@@ -13,7 +15,9 @@
     "Policies/WebhookSubscriptionPolicy.php",
     "Queries/WebhookSubscriptionQuery.php",
     "Requests/StoreWebhookSubscriptionRequest.php",
-    "Resources/WebhookSubscriptionResource.php"
+    "Resources/WebhookDeliveryResource.php",
+    "Resources/WebhookSubscriptionResource.php",
+    "Services/WebhookDispatcher.php"
   ],
   "requiredBeforeActivation": [
     "review implementation and migrations",

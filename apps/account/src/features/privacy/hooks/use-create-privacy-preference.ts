@@ -15,7 +15,9 @@ export function useCreatePrivacyPreference() {
       enabled: boolean
     }) => createPrivacyPreference({ preferenceKey, enabled }),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ["privacy", "preferences"] })
+      void queryClient.invalidateQueries({
+        queryKey: ["privacy", "preferences"],
+      })
     },
   })
 }

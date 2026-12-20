@@ -8,6 +8,7 @@ use App\Modules\ContentManagement\Pages\Enums\JobOpeningPublicationStatus;
 use App\Shared\Concerns\HasVersion;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 
 /**
  * One row of `job_openings`.
@@ -17,11 +18,11 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $title
  * @property string $location
  * @property string $body
- * @property \Illuminate\Support\Carbon|null $closes_on
+ * @property Carbon|null $closes_on
  * @property JobOpeningPublicationStatus $publication_status
  * @property int $version
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
  */
 final class JobOpening extends Model
 {

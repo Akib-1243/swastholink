@@ -11,3 +11,4 @@ export {
   formatConsentExpiry,
   isConsentLive,
 } from "./utils/consent-display"
+export { AccessLog } from "./components/access-log"

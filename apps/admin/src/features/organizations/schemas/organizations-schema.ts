@@ -1,6 +1,12 @@
 import { z } from "zod"
 
-const STATUSES = ["active", "inactive", "invited", "revoked", "suspended"] as const
+const STATUSES = [
+  "active",
+  "inactive",
+  "invited",
+  "revoked",
+  "suspended",
+] as const
 
 /** Filters of the organizations register; bad values fall back to their defaults. */
 export const organizationsFiltersSchema = z.object({

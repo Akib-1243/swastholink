@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Prehospital" }
 export default function ResponsePrehospitalPage() {
   return (
     <>
-      <PageHeader title={"Prehospital"} description={"Care given before arrival."} />
+      <PageHeader
+        title={"Prehospital"}
+        description={"Care given before arrival."}
+      />
       <ResponsePrehospitalView />
     </>
   )

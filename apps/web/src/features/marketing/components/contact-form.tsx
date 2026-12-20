@@ -1,11 +1,23 @@
 "use client"
 
 import type { ContactTopic } from "@swastholink/contracts"
-import { Alert, AlertDescription, AlertTitle } from "@swastholink/ui/components/alert"
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+} from "@swastholink/ui/components/alert"
 import { Button } from "@swastholink/ui/components/button"
-import { Field, FieldError, FieldGroup, FieldLabel } from "@swastholink/ui/components/field"
+import {
+  Field,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "@swastholink/ui/components/field"
 import { Input } from "@swastholink/ui/components/input"
-import { NativeSelect, NativeSelectOption } from "@swastholink/ui/components/native-select"
+import {
+  NativeSelect,
+  NativeSelectOption,
+} from "@swastholink/ui/components/native-select"
 import { Textarea } from "@swastholink/ui/components/textarea"
 import { useState, type FormEvent } from "react"
 import { useSendContactMessage } from "../hooks/use-send-contact-message"
@@ -15,9 +27,15 @@ import { contactTopicOptions } from "../utils/contact-topics"
 type FieldName = "name" | "email" | "topic" | "body"
 
 /** Checks the fields in the browser first, then shows any errors Laravel returns. */
-export function ContactForm({ topic = "general" }: { readonly topic?: ContactTopic }) {
+export function ContactForm({
+  topic = "general",
+}: {
+  readonly topic?: ContactTopic
+}) {
   const contact = useSendContactMessage()
-  const [localErrors, setLocalErrors] = useState<Partial<Record<FieldName, string>>>({})
+  const [localErrors, setLocalErrors] = useState<
+    Partial<Record<FieldName, string>>
+  >({})
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -36,21 +54,26 @@ export function ContactForm({ topic = "general" }: { readonly topic?: ContactTop
         errors[name] ??= issue.message
       }
       setLocalErrors(errors)
-      form.querySelector<HTMLElement>(`[name="${Object.keys(errors)[0]}"]`)?.focus()
+      form
+        .querySelector<HTMLElement>(`[name="${Object.keys(errors)[0]}"]`)
+        ?.focus()
       return
     }
     setLocalErrors({})
     if (await contact.submit(parsed.data)) form.reset()
   }
 
-  const errorFor = (name: FieldName) => localErrors[name] ?? contact.fieldErrors[name]?.[0]
+  const errorFor = (name: FieldName) =>
+    localErrors[name] ?? contact.fieldErrors[name]?.[0]
 
   if (contact.succeeded) {
     return (
       <Alert role="status">
         <AlertTitle>Message sent</AlertTitle>
         <AlertDescription className="space-y-3">
-          <p>Thank you. We have received your message and will reply by email.</p>
+          <p>
+            Thank you. We have received your message and will reply by email.
+          </p>
           <Button variant="outline" size="sm" onClick={() => contact.reset()}>
             Send another message
           </Button>
@@ -67,7 +90,12 @@ export function ContactForm({ topic = "general" }: { readonly topic?: ContactTop
   })
 
   return (
-    <form noValidate onSubmit={onSubmit} aria-busy={contact.pending} className="space-y-6">
+    <form
+      noValidate
+      onSubmit={onSubmit}
+      aria-busy={contact.pending}
+      className="space-y-6"
+    >
       {contact.error ? (
         <Alert variant="destructive">
           <AlertDescription>{contact.error}</AlertDescription>
@@ -77,18 +105,35 @@ export function ContactForm({ topic = "general" }: { readonly topic?: ContactTop
         <div className="grid gap-6 sm:grid-cols-2">
           <Field data-invalid={Boolean(errorFor("name"))}>
             <FieldLabel htmlFor="contact-name">Name</FieldLabel>
-            <Input {...field("name")} autoComplete="name" maxLength={150} required />
+            <Input
+              {...field("name")}
+              autoComplete="name"
+              maxLength={150}
+              required
+            />
             <FieldError id="contact-name-error">{errorFor("name")}</FieldError>
           </Field>
           <Field data-invalid={Boolean(errorFor("email"))}>
             <FieldLabel htmlFor="contact-email">Email</FieldLabel>
-            <Input {...field("email")} type="email" autoComplete="email" maxLength={254} required />
-            <FieldError id="contact-email-error">{errorFor("email")}</FieldError>
+            <Input
+              {...field("email")}
+              type="email"
+              autoComplete="email"
+              maxLength={254}
+              required
+            />
+            <FieldError id="contact-email-error">
+              {errorFor("email")}
+            </FieldError>
           </Field>
         </div>
         <Field data-invalid={Boolean(errorFor("topic"))}>
           <FieldLabel htmlFor="contact-topic">Topic</FieldLabel>
-          <NativeSelect {...field("topic")} defaultValue={topic} className="w-full sm:w-72">
+          <NativeSelect
+            {...field("topic")}
+            defaultValue={topic}
+            className="w-full sm:w-72"
+          >
             {contactTopicOptions.map((option) => (
               <NativeSelectOption key={option.value} value={option.value}>
                 {option.label}
@@ -106,7 +151,12 @@ export function ContactForm({ topic = "general" }: { readonly topic?: ContactTop
       <p className="text-sm text-muted-foreground">
         Do not include health records or other medical details in this form.
       </p>
-      <Button type="submit" size="lg" disabled={contact.pending}>
+      <Button
+        loading={contact.pending}
+        type="submit"
+        size="lg"
+        disabled={contact.pending}
+      >
         {contact.pending ? "Sending…" : "Send message"}
       </Button>
     </form>

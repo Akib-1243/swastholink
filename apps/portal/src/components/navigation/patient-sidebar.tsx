@@ -112,8 +112,10 @@ export function PatientSidebar({ user }: { user?: PortalUser }) {
 
   return (
     <Sidebar
-      className="group-data-[side=left]:border-r-0 [--sidebar:var(--background)]"
-      collapsible="icon" mobileTitle="Patient Portal">
+      className="[--sidebar:var(--background)] group-data-[side=left]:border-r-0"
+      collapsible="icon"
+      mobileTitle="Patient Portal"
+    >
       <SidebarContent className="gap-4 py-2">
         {clusters.map((items, index) => (
           <NavCluster key={index} items={items} pathname={pathname} />

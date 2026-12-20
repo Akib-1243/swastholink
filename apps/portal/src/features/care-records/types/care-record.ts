@@ -9,8 +9,4 @@ export interface CareRecordRow {
 }
 
 export type CareRecordKind =
-  | "vitals"
-  | "laboratory"
-  | "imaging"
-  | "medications"
-  | "documents"
+  "vitals" | "laboratory" | "imaging" | "medications" | "documents"

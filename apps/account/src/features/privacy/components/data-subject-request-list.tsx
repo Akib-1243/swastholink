@@ -22,7 +22,9 @@ export function DataSubjectRequestList() {
   const requests = data?.data ?? []
 
   if (requests.length === 0) {
-    return <EmptyCard message="You have not raised any requests about your data." />
+    return (
+      <EmptyCard message="You have not raised any requests about your data." />
+    )
   }
 
   return (

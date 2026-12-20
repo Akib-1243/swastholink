@@ -9,7 +9,11 @@ export function PagePager({
   query = {},
 }: {
   readonly basePath: string
-  readonly meta: { readonly page: number; readonly perPage: number; readonly total: number }
+  readonly meta: {
+    readonly page: number
+    readonly perPage: number
+    readonly total: number
+  }
   readonly query?: Readonly<Record<string, string | undefined>>
 }) {
   const last = Math.max(1, Math.ceil(meta.total / Math.max(1, meta.perPage)))

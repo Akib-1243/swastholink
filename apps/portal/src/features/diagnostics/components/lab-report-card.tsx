@@ -24,7 +24,7 @@ export function LabReportCard({
 
   return (
     <li>
-      <Card className="ui-feedback h-full">
+      <Card className="h-full ui-feedback">
         <CardHeader className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-4">
           <span className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
             <icons.flask className="size-5" aria-hidden="true" />

@@ -7,7 +7,11 @@ const CONFIG: FinanceBoardConfig = {
   resource: "finance/ledgers",
   title: "Ledgers",
   singular: "ledger entry",
-  fields: [{ name: "account", label: "Account", required: true }, { name: "amount", label: "Amount", required: true }, { name: "description", label: "Description", kind: "textarea" }],
+  fields: [
+    { name: "account", label: "Account", required: true },
+    { name: "amount", label: "Amount", required: true },
+    { name: "description", label: "Description", kind: "textarea" },
+  ],
 }
 
 export function FinanceLedgersView() {

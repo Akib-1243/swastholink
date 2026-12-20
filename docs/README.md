@@ -12,14 +12,14 @@ The figures below describe registered inventory only. They are not counts of ver
 | Applications                 |     5 |
 | Services                     |     2 |
 | Workspace packages           |     7 |
-| Frontend pages               |   468 |
+| Frontend pages               |   473 |
 | Laravel domains              |    19 |
 | Laravel modules              |   215 |
-| Laravel business operations  |  1058 |
+| Laravel business operations  |  1159 |
 | AI features                  |    17 |
 | AI business operations       |    18 |
-| Business tables              |   327 |
-| Page and business API routes |  1538 |
+| Business tables              |   333 |
+| Page and business API routes |  1632 |
 
 ## Start here
 

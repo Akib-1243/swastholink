@@ -13,7 +13,10 @@ export const metadata: Metadata = pageMetadata({
 export default function HelpPage() {
   return (
     <Container size="xl" className="space-y-8 py-8">
-      <PageIntro title="Help center" description="Step-by-step guides for patients, professionals and organizations." />
+      <PageIntro
+        title="Help center"
+        description="Step-by-step guides for patients, professionals and organizations."
+      />
       <HelpContent />
     </Container>
   )

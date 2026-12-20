@@ -119,7 +119,9 @@ export function timelineEntryDetail(entry: HealthRecord): string | null {
     return `Reaction: ${content.reaction}`
   }
   if ("value" in content && content.value !== null && content.value !== "") {
-    return content.unit ? `${content.value} ${content.unit}` : String(content.value)
+    return content.unit
+      ? `${content.value} ${content.unit}`
+      : String(content.value)
   }
   if ("body" in content && typeof content.body === "string" && content.body) {
     return content.body

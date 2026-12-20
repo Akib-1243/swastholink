@@ -6,7 +6,10 @@ import { getOwnPatientId } from "@/lib/clinical/patient-context"
 import { HEALTH_PLANS_PER_PAGE } from "../utils/health-plans-display"
 
 export type MaternalEpisodesResult =
-  | { readonly status: "ok"; readonly result: OffsetPage<MaternalHealthEpisode> }
+  | {
+      readonly status: "ok"
+      readonly result: OffsetPage<MaternalHealthEpisode>
+    }
   | { readonly status: "error" }
 
 export type MaternalEpisodeResult =

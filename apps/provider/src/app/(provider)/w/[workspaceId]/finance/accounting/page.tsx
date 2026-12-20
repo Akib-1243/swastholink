@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Accounting" }
 export default function FinanceAccountingPage() {
   return (
     <>
-      <PageHeader title={"Accounting"} description={"Accounting periods and their close."} />
+      <PageHeader
+        title={"Accounting"}
+        description={"Accounting periods and their close."}
+      />
       <FinanceAccountingView />
     </>
   )

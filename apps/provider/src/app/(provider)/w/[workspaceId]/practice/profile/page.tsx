@@ -1,6 +1,10 @@
 import { PageHeader } from "@swastholink/ui/components/page-header"
 import type { Metadata } from "next"
-import { PracticeProfileForm } from "@/features/practice"
+import {
+  OrganizationDetailsForm,
+  PracticeProfileForm,
+  ProfessionalDetailsForm,
+} from "@/features/practice"
 
 export const metadata: Metadata = { title: "Practice profile" }
 
@@ -9,9 +13,13 @@ export default function PracticeProfilePage() {
     <>
       <PageHeader
         title="Practice profile"
-        description="How your practice is identified."
+        description="How your practice and you appear to patients."
       />
-      <PracticeProfileForm />
+      <div className="space-y-6">
+        <PracticeProfileForm />
+        <OrganizationDetailsForm />
+        <ProfessionalDetailsForm />
+      </div>
     </>
   )
 }

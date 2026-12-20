@@ -10,7 +10,15 @@ const CONFIG: BillingBoardConfig = {
   statusField: "status",
   statusOptions: ["draft", "issued", "paid", "void", "overdue"],
   detailBase: "/billing/invoices",
-  actions: [{ label: "Issue", verb: "issue", when: ["draft"] }, { label: "Void", verb: "void", confirm: "Void this invoice?", tone: "destructive" }],
+  actions: [
+    { label: "Issue", verb: "issue", when: ["draft"] },
+    {
+      label: "Void",
+      verb: "void",
+      confirm: "Void this invoice?",
+      tone: "destructive",
+    },
+  ],
 }
 
 export function BillingInvoicesView() {

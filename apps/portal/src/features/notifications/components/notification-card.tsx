@@ -41,13 +41,7 @@ export function NotificationCard({
   }
 
   return (
-    <Card
-      className={
-        unread
-          ? "ui-feedback"
-          : "ui-feedback"
-      }
-    >
+    <Card className={unread ? "ui-feedback" : "ui-feedback"}>
       <CardHeader className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-4">
         <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
           <BellIcon className="size-5" aria-hidden="true" />
@@ -73,6 +67,7 @@ export function NotificationCard({
           {unread ? (
             <div className="space-y-2">
               <Button
+                loading={markRead.isPending}
                 type="button"
                 variant="outline"
                 onClick={markAsRead}

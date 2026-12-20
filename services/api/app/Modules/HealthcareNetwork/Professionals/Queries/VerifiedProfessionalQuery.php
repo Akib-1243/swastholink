@@ -14,14 +14,15 @@ use Illuminate\Database\Eloquent\Builder;
 final class VerifiedProfessionalQuery
 {
     /**
-     * @param  array{search?: string|null, professionCode?: string|null, specialtyId?: string|null}  $filters
+     * @param  array{search?: string|null, professionCode?: string|null, specialtyId?: string|null, mine?: bool}  $filters
      * @return LengthAwarePaginator<int, Professional>
      */
     public function paginate(User $user, array $filters, int $perPage): LengthAwarePaginator
     {
         $query = $this->visibleTo($user)
             ->when($filters['professionCode'] ?? null, fn ($q, $code) => $q->where('profession_code', $code))
-            ->when($filters['specialtyId'] ?? null, fn ($q, $id) => $q->whereHas('specialties', fn ($s) => $s->whereKey($id)));
+            ->when($filters['specialtyId'] ?? null, fn ($q, $id) => $q->whereHas('specialties', fn ($s) => $s->whereKey($id)))
+            ->when($filters['mine'] ?? false, fn ($q) => $q->where('user_id', $user->id));
         SearchTerm::apply($query, ['public_name'], $filters['search'] ?? null);
 
         return $query->orderBy('public_name')->orderBy('id')->paginate($perPage);

@@ -1,1 +1,1 @@
-"""Planned feature boundary; implementation pending."""
+"""Source-grounded summarization of supplied lines. No model access here."""

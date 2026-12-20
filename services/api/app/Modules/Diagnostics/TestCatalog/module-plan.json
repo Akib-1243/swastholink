@@ -4,10 +4,17 @@
   "publicApiStatus": "served",
   "existingPhpFiles": [
     "Controllers/DiagnosticTestController.php",
+    "Controllers/TestOfferingController.php",
     "Models/DiagnosticTest.php",
+    "Models/TestOffering.php",
     "Policies/DiagnosticTestPolicy.php",
+    "Policies/TestOfferingPolicy.php",
+    "Queries/TestOfferingQuery.php",
     "Requests/SaveDiagnosticTestRequest.php",
-    "Resources/DiagnosticTestResource.php"
+    "Requests/SaveTestOfferingRequest.php",
+    "Resources/DiagnosticTestResource.php",
+    "Resources/TestOfferingResource.php",
+    "Services/TestOfferingService.php"
   ],
   "requiredBeforeActivation": [
     "review implementation and migrations",

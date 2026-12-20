@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Processing" }
 export default function DiagnosticsProcessingPage() {
   return (
     <>
-      <PageHeader title={"Processing"} description={"Diagnostic processing jobs."} />
+      <PageHeader
+        title={"Processing"}
+        description={"Diagnostic processing jobs."}
+      />
       <DiagnosticsProcessingView />
     </>
   )

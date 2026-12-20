@@ -18,9 +18,10 @@ export async function getPrescription(
     }
 
     const client = await createServerApiClient()
-    const result = await client.medicationManagement.prescriptions.getById<
-      Prescription
-    >(prescriptionId)
+    const result =
+      await client.medicationManagement.prescriptions.getById<Prescription>(
+        prescriptionId
+      )
     if (result.record.patientId !== patientId) {
       return { status: "error" }
     }

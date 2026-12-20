@@ -8,7 +8,13 @@ export type MessageThreadsResult =
   | { readonly status: "error" }
 
 export type MessageThreadResult =
-  | { readonly status: "ok"; readonly result: { readonly thread: MessageThread; readonly messages: readonly Message[] } }
+  | {
+      readonly status: "ok"
+      readonly result: {
+        readonly thread: MessageThread
+        readonly messages: readonly Message[]
+      }
+    }
   | { readonly status: "error" }
 
 /** The threads the signed-in account takes part in. */
@@ -34,8 +40,12 @@ export async function getMessageThread(
   try {
     const client = await createServerApiClient()
     const thread = await client.sharedServices.messaging.getById(id)
-    const { data: messages } = await client.sharedServices.messaging.listMessages(id)
-    return { status: "ok", result: { thread, messages: [...messages].reverse() } }
+    const { data: messages } =
+      await client.sharedServices.messaging.listMessages(id)
+    return {
+      status: "ok",
+      result: { thread, messages: [...messages].reverse() },
+    }
   } catch {
     return { status: "error" }
   }

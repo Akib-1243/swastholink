@@ -22,3 +22,13 @@ export type {
   EnrollPatientPayload,
   EnrollProfessionalPayload,
 } from "./endpoints/platform/identity"
+export type {
+  PackageDetailsInput,
+  PackageItemInput,
+} from "./endpoints/healthcare-access/packages"
+export type {
+  ListingModerationResult,
+  ModeratedListing,
+  ModeratedListingKind,
+} from "./endpoints/healthcare-access/listing-moderation"
+export type { GovernanceReasonCode } from "./endpoints/healthcare-network/professionals"

@@ -15,6 +15,9 @@ vi.mock("server-only", () => ({}))
 vi.mock("next/navigation", () => ({
   useRouter: () => router,
 }))
+vi.mock("nextjs-toploader/app", () => ({
+  useRouter: () => router,
+}))
 vi.mock("@/lib/api/client", () => ({
   apiClient: { careDelivery: { slots: { book: api.book } } },
 }))

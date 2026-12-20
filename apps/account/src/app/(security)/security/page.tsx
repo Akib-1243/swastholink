@@ -71,16 +71,9 @@ export default function SecurityPage() {
         <h2 id="security-signin-heading" className="title-md text-ink">
           How you sign in
         </h2>
-        <NavList
-          label="How you sign in"
-          variant="list"
-          links={signInLinks}
-        />
+        <NavList label="How you sign in" variant="list" links={signInLinks} />
       </section>
-      <section
-        className="space-y-3"
-        aria-labelledby="security-devices-heading"
-      >
+      <section className="space-y-3" aria-labelledby="security-devices-heading">
         <h2 id="security-devices-heading" className="title-md text-ink">
           Your devices and activity
         </h2>

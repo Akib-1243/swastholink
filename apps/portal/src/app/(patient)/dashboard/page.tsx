@@ -20,7 +20,11 @@ function greeting(now = new Date()) {
       timeZone: "Asia/Dhaka",
     }).format(now)
   )
-  return hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening"
+  return hour < 12
+    ? "Good morning"
+    : hour < 17
+      ? "Good afternoon"
+      : "Good evening"
 }
 
 export default async function DashboardPage() {

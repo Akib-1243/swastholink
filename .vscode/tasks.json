@@ -1,166 +1,140 @@
 {
-	"version": "2.0.0",
-	"tasks": [
-		{
-			"label": "Development",
-			"type": "shell",
-			"command": "pnpm",
-			"args": [
-				"dev"
-			],
-			"options": {
-				"cwd": "${workspaceFolder}"
-			},
-			"problemMatcher": []
-		},
-		{
-			"label": "Build",
-			"type": "shell",
-			"command": "pnpm",
-			"args": [
-				"build"
-			],
-			"options": {
-				"cwd": "${workspaceFolder}"
-			},
-			"problemMatcher": []
-		},
-		{
-			"label": "Lint",
-			"type": "shell",
-			"command": "pnpm",
-			"args": [
-				"lint"
-			],
-			"options": {
-				"cwd": "${workspaceFolder}"
-			},
-			"problemMatcher": []
-		},
-		{
-			"label": "Format",
-			"type": "shell",
-			"command": "pnpm",
-			"args": [
-				"format"
-			],
-			"options": {
-				"cwd": "${workspaceFolder}"
-			},
-			"problemMatcher": []
-		},
-		{
-			"label": "Typecheck",
-			"type": "shell",
-			"command": "pnpm",
-			"args": [
-				"typecheck"
-			],
-			"options": {
-				"cwd": "${workspaceFolder}"
-			},
-			"problemMatcher": []
-		},
-		{
-			"label": "Check",
-			"type": "shell",
-			"command": "pnpm",
-			"args": [
-				"check"
-			],
-			"options": {
-				"cwd": "${workspaceFolder}"
-			},
-			"problemMatcher": []
-		},
-		{
-			"label": "Test",
-			"type": "shell",
-			"command": "pnpm",
-			"args": [
-				"test"
-			],
-			"options": {
-				"cwd": "${workspaceFolder}"
-			},
-			"problemMatcher": []
-		},
-		{
-			"label": "API Tests",
-			"type": "shell",
-			"command": "php",
-			"args": [
-				"artisan",
-				"test",
-				"--compact",
-				"tests/Feature/AccessControl/LocalDemoAccountSeederTest.php"
-			],
-			"options": {
-				"cwd": "${workspaceFolder}/services/api"
-			},
-			"problemMatcher": []
-		},
-		{
-			"label": "API Pint",
-			"type": "shell",
-			"command": "vendor/bin/pint",
-			"args": [
-				"--dirty",
-				"--format",
-				"agent"
-			],
-			"options": {
-				"cwd": "${workspaceFolder}/services/api"
-			},
-			"problemMatcher": []
-		},
-		{
-			"label": "Docker Seed",
-			"type": "shell",
-			"command": "docker",
-			"args": [
-				"compose",
-				"run",
-				"--rm",
-				"-e",
-				"LOCAL_DEMO_ACCOUNT_SEED_ENABLED=true",
-				"api",
-				"sh",
-				"-lc",
-				"test \"$APP_ENV\" = local || { echo APP_ENV_must_be_local >&2; exit 1; }; php artisan config:clear && php artisan migrate --force && php artisan db:seed"
-			],
-			"options": {
-				"cwd": "${workspaceFolder}"
-			},
-			"problemMatcher": []
-		},
-		{
-			"label": "Docker Up",
-			"type": "shell",
-			"command": "docker",
-			"args": [
-				"compose",
-				"up",
-				"-d",
-				"--build"
-			],
-			"options": {
-				"cwd": "${workspaceFolder}"
-			},
-			"problemMatcher": []
-		},
-		{
-			"label": "Docker Down",
-			"type": "shell",
-			"command": "docker",
-			"args": [
-				"compose",
-				"down"
-			],
-			"options": {
-				"cwd": "${workspaceFolder}"
-			},
-			"problemMatcher": []
-		}
-	]
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Development",
+      "type": "shell",
+      "command": "pnpm",
+      "args": ["dev"],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Build",
+      "type": "shell",
+      "command": "pnpm",
+      "args": ["build"],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Lint",
+      "type": "shell",
+      "command": "pnpm",
+      "args": ["lint"],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Format",
+      "type": "shell",
+      "command": "pnpm",
+      "args": ["format"],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Typecheck",
+      "type": "shell",
+      "command": "pnpm",
+      "args": ["typecheck"],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Check",
+      "type": "shell",
+      "command": "pnpm",
+      "args": ["check"],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Test",
+      "type": "shell",
+      "command": "pnpm",
+      "args": ["test"],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "API Tests",
+      "type": "shell",
+      "command": "php",
+      "args": [
+        "artisan",
+        "test",
+        "--compact",
+        "tests/Feature/AccessControl/LocalDemoAccountSeederTest.php"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/services/api"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "API Pint",
+      "type": "shell",
+      "command": "vendor/bin/pint",
+      "args": ["--dirty", "--format", "agent"],
+      "options": {
+        "cwd": "${workspaceFolder}/services/api"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Docker Seed",
+      "type": "shell",
+      "command": "docker",
+      "args": [
+        "compose",
+        "run",
+        "--rm",
+        "-e",
+        "LOCAL_DEMO_ACCOUNT_SEED_ENABLED=true",
+        "api",
+        "sh",
+        "-lc",
+        "test \"$APP_ENV\" = local || { echo APP_ENV_must_be_local >&2; exit 1; }; php artisan config:clear && php artisan migrate --force && php artisan db:seed"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Docker Up",
+      "type": "shell",
+      "command": "docker",
+      "args": ["compose", "up", "-d", "--build"],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Docker Down",
+      "type": "shell",
+      "command": "docker",
+      "args": ["compose", "down"],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    }
+  ]
 }

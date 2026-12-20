@@ -95,10 +95,7 @@ export async function PatientVisitDetails({
             </p>
           ) : (
             notes.map((note) => (
-              <article
-                key={note.id}
-                className="space-y-2 rounded-lg p-4"
-              >
+              <article key={note.id} className="space-y-2 rounded-lg p-4">
                 <h3 className="font-medium">Visit note</h3>
                 <p className="text-sm break-words whitespace-pre-wrap">
                   {note.body}

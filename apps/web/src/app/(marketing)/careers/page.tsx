@@ -13,7 +13,10 @@ export const metadata: Metadata = pageMetadata({
 export default function CareersPage() {
   return (
     <Container size="xl" className="space-y-8 py-8">
-      <PageIntro title="Careers" description="Work with us on connected, consent-first healthcare for Bangladesh." />
+      <PageIntro
+        title="Careers"
+        description="Work with us on connected, consent-first healthcare for Bangladesh."
+      />
       <CareersContent />
     </Container>
   )

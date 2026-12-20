@@ -40,7 +40,8 @@ export function useBillingRecord(resource: string, id: string, query: Query) {
 export function useBillingCreate(resource: string) {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: (body: Record<string, unknown>) => billingApi.create(resource, body),
+    mutationFn: (body: Record<string, unknown>) =>
+      billingApi.create(resource, body),
     onSuccess: () => client.invalidateQueries({ queryKey: KEY }),
   })
 }
@@ -50,7 +51,13 @@ export function useBillingAction(resource: string) {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (input: BillingMutation) =>
-      billingApi.act(resource, input.id, input.verb, input.method ?? "POST", input.body ?? {}),
+      billingApi.act(
+        resource,
+        input.id,
+        input.verb,
+        input.method ?? "POST",
+        input.body ?? {}
+      ),
     onSuccess: () => client.invalidateQueries({ queryKey: KEY }),
   })
 }

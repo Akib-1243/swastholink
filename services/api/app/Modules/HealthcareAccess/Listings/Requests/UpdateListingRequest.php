@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Modules\HealthcareAccess\Listings\Requests;
 
-use Illuminate\Validation\Rule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 /** The fields of a listing that may be changed. Its workspace never changes. */
 final class UpdateListingRequest extends FormRequest

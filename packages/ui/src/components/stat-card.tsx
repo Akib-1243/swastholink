@@ -22,7 +22,13 @@ export function StatCard({
   const Icon = icon ? icons[icon] : null
 
   return (
-    <Card size="sm" className={cn("ui-feedback rounded-3xl shadow-sm shadow-foreground/5 transition duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/10 motion-reduce:transition-none", className)}>
+    <Card
+      size="sm"
+      className={cn(
+        "rounded-3xl shadow-sm shadow-foreground/5 transition ui-feedback duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/10 motion-reduce:transition-none",
+        className
+      )}
+    >
       <CardContent className="flex-row items-start justify-between">
         <dl className="min-w-0 space-y-1">
           <dt className="text-sm text-muted-foreground">{label}</dt>
@@ -39,7 +45,12 @@ export function StatCard({
           ) : null}
         </dl>
         {Icon ? (
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-primary/20 to-primary/5 text-primary" aria-hidden="true"><Icon className="size-5" /></span>
+          <span
+            className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-primary/20 to-primary/5 text-primary"
+            aria-hidden="true"
+          >
+            <Icon className="size-5" />
+          </span>
         ) : null}
       </CardContent>
     </Card>

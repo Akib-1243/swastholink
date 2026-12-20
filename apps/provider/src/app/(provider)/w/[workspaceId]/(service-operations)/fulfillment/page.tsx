@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Fulfillment" }
 export default function FulfillmentPage() {
   return (
     <>
-      <PageHeader title={"Fulfillment"} description={"Fulfillment work for service orders."} />
+      <PageHeader
+        title={"Fulfillment"}
+        description={"Fulfillment work for service orders."}
+      />
       <FulfillmentView />
     </>
   )

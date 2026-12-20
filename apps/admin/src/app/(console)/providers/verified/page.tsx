@@ -9,7 +9,10 @@ export const metadata: Metadata = { title: "Verified" }
 export default function ProvidersVerifiedPage() {
   return (
     <Container size="full" padding="none" className="space-y-6">
-      <PageHeader title={"Verified"} description={"Providers verified on the platform."} />
+      <PageHeader
+        title={"Verified"}
+        description={"Providers verified on the platform."}
+      />
       <QueryProvider>
         <ProvidersVerifiedView />
       </QueryProvider>

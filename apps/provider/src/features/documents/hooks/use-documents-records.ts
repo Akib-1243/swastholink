@@ -15,7 +15,9 @@ export interface DocumentsMutation {
 
 const KEY = ["provider", "documents"] as const
 
-function asPage(result: DocumentsPage | readonly DocumentsRow[]): DocumentsPage {
+function asPage(
+  result: DocumentsPage | readonly DocumentsRow[]
+): DocumentsPage {
   return Array.isArray(result) ? { data: result } : (result as DocumentsPage)
 }
 
@@ -40,7 +42,8 @@ export function useDocumentsRecord(resource: string, id: string, query: Query) {
 export function useDocumentsCreate(resource: string) {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: (body: Record<string, unknown>) => documentsApi.create(resource, body),
+    mutationFn: (body: Record<string, unknown>) =>
+      documentsApi.create(resource, body),
     onSuccess: () => client.invalidateQueries({ queryKey: KEY }),
   })
 }
@@ -50,7 +53,13 @@ export function useDocumentsAction(resource: string) {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (input: DocumentsMutation) =>
-      documentsApi.act(resource, input.id, input.verb, input.method ?? "POST", input.body ?? {}),
+      documentsApi.act(
+        resource,
+        input.id,
+        input.verb,
+        input.method ?? "POST",
+        input.body ?? {}
+      ),
     onSuccess: () => client.invalidateQueries({ queryKey: KEY }),
   })
 }

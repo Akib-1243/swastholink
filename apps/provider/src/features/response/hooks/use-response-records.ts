@@ -40,7 +40,8 @@ export function useResponseRecord(resource: string, id: string, query: Query) {
 export function useResponseCreate(resource: string) {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: (body: Record<string, unknown>) => responseApi.create(resource, body),
+    mutationFn: (body: Record<string, unknown>) =>
+      responseApi.create(resource, body),
     onSuccess: () => client.invalidateQueries({ queryKey: KEY }),
   })
 }
@@ -50,7 +51,13 @@ export function useResponseAction(resource: string) {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (input: ResponseMutation) =>
-      responseApi.act(resource, input.id, input.verb, input.method ?? "POST", input.body ?? {}),
+      responseApi.act(
+        resource,
+        input.id,
+        input.verb,
+        input.method ?? "POST",
+        input.body ?? {}
+      ),
     onSuccess: () => client.invalidateQueries({ queryKey: KEY }),
   })
 }

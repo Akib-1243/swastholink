@@ -14,7 +14,9 @@ export function formatDate(value: string | null | undefined): string | null {
 }
 
 /** A date and time in Dhaka time, or null when there is none to show. */
-export function formatDateTime(value: string | null | undefined): string | null {
+export function formatDateTime(
+  value: string | null | undefined
+): string | null {
   if (!value) return null
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return null
@@ -56,18 +58,28 @@ export function pageFrom(value: string | string[] | undefined): number {
 
 /** The calendar day in Dhaka, as YYYY-MM-DD, so two times can be compared by day. */
 export function dhakaDay(value: string | Date): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka" }).format(new Date(value))
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka" }).format(
+    new Date(value)
+  )
 }
 
 /** The hour (0–23) in Dhaka. */
 export function dhakaHour(value: string | Date): number {
   return Number(
-    new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dhaka", hour: "2-digit", hourCycle: "h23" }).format(new Date(value))
+    new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Dhaka",
+      hour: "2-digit",
+      hourCycle: "h23",
+    }).format(new Date(value))
   )
 }
 
 /** The time of day in Dhaka, such as 08:30. */
 export function formatTime(value: string | null | undefined): string | null {
   if (!value) return null
-  return new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dhaka", hour: "2-digit", minute: "2-digit" }).format(new Date(value))
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Dhaka",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(new Date(value))
 }

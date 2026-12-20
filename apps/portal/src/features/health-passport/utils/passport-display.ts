@@ -26,7 +26,10 @@ export const PASSPORT_SECTION_ORDER = [
  */
 export function passportSections(
   passport: HealthPassport
-): readonly { name: HealthSectionName; section: HealthSections[HealthSectionName] }[] {
+): readonly {
+  name: HealthSectionName
+  section: HealthSections[HealthSectionName]
+}[] {
   const sections = passport.sections
   return PASSPORT_SECTION_ORDER.flatMap((name) => {
     const section = sections[name]

@@ -67,9 +67,13 @@ export async function SupportTicketDetail({ id }: { readonly id: string }) {
               <Badge variant="secondary">
                 {supportCategoryLabel(ticket.category)}
               </Badge>
-              <Badge variant="outline">{supportStatusLabel(ticket.status)}</Badge>
+              <Badge variant="outline">
+                {supportStatusLabel(ticket.status)}
+              </Badge>
             </div>
-            <CardDescription>Raised {supportDate(ticket.createdAt)}</CardDescription>
+            <CardDescription>
+              Raised {supportDate(ticket.createdAt)}
+            </CardDescription>
           </div>
         </CardHeader>
       </Card>
@@ -92,9 +96,11 @@ export async function SupportTicketDetail({ id }: { readonly id: string }) {
             {messages.map((message) => (
               <li
                 key={message.id}
-                className="rounded-2xl bg-card p-4 sm:p-5 shadow-sm shadow-foreground/5"
+                className="rounded-2xl bg-card p-4 shadow-sm shadow-foreground/5 sm:p-5"
               >
-                <p className="whitespace-pre-wrap break-words">{message.body}</p>
+                <p className="break-words whitespace-pre-wrap">
+                  {message.body}
+                </p>
                 <p className="mt-3 border-t border-border pt-3 text-sm text-muted-foreground">
                   {supportDate(message.sentAt)}
                 </p>

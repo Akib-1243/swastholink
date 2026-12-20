@@ -42,7 +42,7 @@ export function NavList({
                 <MotionItem key={link.href}>
                   <Link
                     href={link.href}
-                    className="ui-feedback group flex min-h-16 items-center gap-4 px-5 py-3.5 outline-none hover:bg-primary/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring"
+                    className="group flex min-h-16 items-center gap-4 px-5 py-3.5 ui-feedback outline-none hover:bg-primary/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
                   >
                     {Icon ? (
                       <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-primary/20 to-primary/5 text-primary transition-shadow group-hover:shadow-sm group-hover:shadow-primary/20">
@@ -88,8 +88,8 @@ export function NavList({
               <Link
                 href={link.href}
                 className={cn(
-                  "ui-feedback group flex h-full items-start gap-4 rounded-3xl bg-card p-5 shadow-sm shadow-foreground/5 outline-none",
-                  "transition duration-300 motion-reduce:transition-none hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary/10",
+                  "group flex h-full items-start gap-4 rounded-3xl bg-card p-5 shadow-sm shadow-foreground/5 ui-feedback outline-none",
+                  "transition duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary/10 motion-reduce:transition-none",
                   "focus-visible:outline-2 focus-visible:outline-ring"
                 )}
               >

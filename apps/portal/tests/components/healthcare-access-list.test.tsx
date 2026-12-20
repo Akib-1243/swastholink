@@ -88,19 +88,25 @@ it("lists the patient's own bookings with their status", async () => {
 })
 
 it("says when there are no bookings yet", async () => {
-  api.bookings.mockImplementation(answer([], { page: 1, perPage: 20, total: 0 }))
+  api.bookings.mockImplementation(
+    answer([], { page: 1, perPage: 20, total: 0 })
+  )
 
   render(await BookingList({ page: 1 }))
   expect(screen.getByText("No bookings yet")).toBeTruthy()
 })
 
 it("does not say there are no bookings on a page past the end", async () => {
-  api.bookings.mockImplementation(answer([], { page: 9, perPage: 20, total: 22 }))
+  api.bookings.mockImplementation(
+    answer([], { page: 9, perPage: 20, total: 22 })
+  )
 
   render(await BookingList({ page: 9 }))
   expect(screen.queryByText("No bookings yet")).toBeNull()
   expect(
-    screen.getByRole("link", { name: "Return to first page" }).getAttribute("href")
+    screen
+      .getByRole("link", { name: "Return to first page" })
+      .getAttribute("href")
   ).toBe("/bookings")
 })
 

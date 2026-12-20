@@ -1,6 +1,14 @@
 import { z } from "zod"
 
-const STATUSES = ["acknowledged", "closed", "in_progress", "investigating", "open", "pending", "resolved"] as const
+const STATUSES = [
+  "acknowledged",
+  "closed",
+  "in_progress",
+  "investigating",
+  "open",
+  "pending",
+  "resolved",
+] as const
 
 /** Filters of the support register; bad values fall back to their defaults. */
 export const supportFiltersSchema = z.object({

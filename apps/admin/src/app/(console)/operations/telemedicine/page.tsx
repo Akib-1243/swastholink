@@ -9,7 +9,10 @@ export const metadata: Metadata = { title: "Telemedicine" }
 export default function OperationsTelemedicinePage() {
   return (
     <Container size="full" padding="none" className="space-y-6">
-      <PageHeader title={"Telemedicine"} description={"Telehealth sessions and their status."} />
+      <PageHeader
+        title={"Telemedicine"}
+        description={"Telehealth sessions and their status."}
+      />
       <QueryProvider>
         <OperationsTelemedicineView />
       </QueryProvider>

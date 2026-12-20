@@ -5,7 +5,10 @@ import type { CSSProperties } from "react"
 import userEvent from "@testing-library/user-event"
 import { AppSearch } from "../components/app-bar"
 import { PageHeader } from "../components/page-header"
-import { RouteBackProvider, RouteBreadcrumb } from "../components/route-breadcrumb"
+import {
+  RouteBackProvider,
+  RouteBreadcrumb,
+} from "../components/route-breadcrumb"
 import { RouteTabs } from "../components/route-tabs"
 import { NavList } from "../components/nav-list"
 import { Sidebar, SidebarProvider } from "../components/sidebar"
@@ -73,7 +76,9 @@ describe("Multi-page navigation primitives", () => {
     )
 
     expect(
-      screen.getByRole("link", { name: "Overview" }).getAttribute("aria-current")
+      screen
+        .getByRole("link", { name: "Overview" })
+        .getAttribute("aria-current")
     ).toBeNull()
     expect(
       screen.getByRole("link", { name: "Pending" }).getAttribute("aria-current")
@@ -115,7 +120,9 @@ describe("Multi-page navigation primitives", () => {
     await user.click(screen.getByText("MFA"))
 
     expect(onNavigate).toHaveBeenCalledWith("/security/mfa")
-    expect(window.localStorage.getItem("test-recent")).toContain("/security/mfa")
+    expect(window.localStorage.getItem("test-recent")).toContain(
+      "/security/mfa"
+    )
   })
 
   it("renders RouteBreadcrumb back link on nested routes and hides on root routes", () => {
@@ -135,7 +142,9 @@ describe("Multi-page navigation primitives", () => {
       />
     )
     expect(
-      screen.getByRole("link", { name: "Back to Patients" }).getAttribute("href")
+      screen
+        .getByRole("link", { name: "Back to Patients" })
+        .getAttribute("href")
     ).toBe("/w/ws-1/patients")
   })
 
@@ -161,7 +170,9 @@ describe("Multi-page navigation primitives", () => {
     )
 
     expect(
-      screen.getByRole("link", { name: "Back to Security" }).getAttribute("href")
+      screen
+        .getByRole("link", { name: "Back to Security" })
+        .getAttribute("href")
     ).toBe("/security")
 
     rerender(
@@ -173,7 +184,9 @@ describe("Multi-page navigation primitives", () => {
     )
 
     expect(
-      screen.getByRole("link", { name: "Back to Security" }).getAttribute("href")
+      screen
+        .getByRole("link", { name: "Back to Security" })
+        .getAttribute("href")
     ).toBe("/security")
   })
 })

@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Active Responses" }
 export default function ResponseActiveResponsesPage() {
   return (
     <>
-      <PageHeader title={"Active Responses"} description={"Responses in progress right now."} />
+      <PageHeader
+        title={"Active Responses"}
+        description={"Responses in progress right now."}
+      />
       <ResponseActiveResponsesView />
     </>
   )

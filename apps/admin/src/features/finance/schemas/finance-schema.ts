@@ -1,6 +1,24 @@
 import { z } from "zod"
 
-const STATUSES = ["approved", "cancelled", "declined", "draft", "failed", "issued", "overdue", "paid", "pending", "processed", "received", "reconciled", "refunded", "requires_action", "reversed", "settled", "void"] as const
+const STATUSES = [
+  "approved",
+  "cancelled",
+  "declined",
+  "draft",
+  "failed",
+  "issued",
+  "overdue",
+  "paid",
+  "pending",
+  "processed",
+  "received",
+  "reconciled",
+  "refunded",
+  "requires_action",
+  "reversed",
+  "settled",
+  "void",
+] as const
 
 /** Filters of the finance register; bad values fall back to their defaults. */
 export const financeFiltersSchema = z.object({

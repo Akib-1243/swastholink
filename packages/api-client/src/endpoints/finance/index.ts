@@ -151,23 +151,38 @@ export function createFinanceEndpoints(transport: Transport) {
     },
     /** Closes a billing account with nothing open and a zero balance. */
     closeBillingAccount: <T = unknown>(id: string, version: number) =>
-      transport.post<T>(`${BILLING_PATH}/${encodeURIComponent(assertIdentifier(id))}/close`, {
-        body: { version },
-      }),
+      transport.post<T>(
+        `${BILLING_PATH}/${encodeURIComponent(assertIdentifier(id))}/close`,
+        {
+          body: { version },
+        }
+      ),
     issueInvoice: <T = unknown>(id: string, version: number) =>
-      transport.post<T>(`${INVOICING_PATH}/${encodeURIComponent(assertIdentifier(id))}/issue`, {
-        body: { version },
-      }),
+      transport.post<T>(
+        `${INVOICING_PATH}/${encodeURIComponent(assertIdentifier(id))}/issue`,
+        {
+          body: { version },
+        }
+      ),
     voidInvoice: <T = unknown>(id: string, version: number) =>
-      transport.post<T>(`${INVOICING_PATH}/${encodeURIComponent(assertIdentifier(id))}/void`, {
-        body: { version },
-      }),
+      transport.post<T>(
+        `${INVOICING_PATH}/${encodeURIComponent(assertIdentifier(id))}/void`,
+        {
+          body: { version },
+        }
+      ),
     cancelPayment: <T = unknown>(id: string, version: number) =>
-      transport.post<T>(`${PAYMENTS_PATH}/${encodeURIComponent(assertIdentifier(id))}/cancel`, {
-        body: { version },
-      }),
+      transport.post<T>(
+        `${PAYMENTS_PATH}/${encodeURIComponent(assertIdentifier(id))}/cancel`,
+        {
+          body: { version },
+        }
+      ),
     /** Sets when an issued invoice falls due. */
-    createReceivable: <T = unknown>(body: { invoiceId: string; dueAt: string; version: number }) =>
-      transport.post<T>(RECEIVABLES_PATH, { body }),
+    createReceivable: <T = unknown>(body: {
+      invoiceId: string
+      dueAt: string
+      version: number
+    }) => transport.post<T>(RECEIVABLES_PATH, { body }),
   }
 }

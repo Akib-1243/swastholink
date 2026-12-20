@@ -67,19 +67,34 @@ export const motionTransitions = {
 export const motionVariants = {
   fade: {
     hidden: { opacity: 0 },
-    visible: { opacity: 1, transition: { duration: 0.17, ease: [0, 0, 0.2, 1] } },
+    visible: {
+      opacity: 1,
+      transition: { duration: 0.17, ease: [0, 0, 0.2, 1] },
+    },
   },
   fadeUp: {
     hidden: { opacity: 0, y: 8 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.17, ease: [0, 0, 0.2, 1] } },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: { duration: 0.17, ease: [0, 0, 0.2, 1] },
+    },
   },
   pop: {
     hidden: { opacity: 0, scale: 0.96 },
-    visible: { opacity: 1, scale: 1, transition: { duration: 0.17, ease: [0, 0, 0.2, 1] } },
+    visible: {
+      opacity: 1,
+      scale: 1,
+      transition: { duration: 0.17, ease: [0, 0, 0.2, 1] },
+    },
   },
   item: {
     hidden: { opacity: 0, y: 8 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.17, ease: [0, 0, 0.2, 1] } },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: { duration: 0.17, ease: [0, 0, 0.2, 1] },
+    },
   },
   itemReduced: {
     hidden: { opacity: 0 },

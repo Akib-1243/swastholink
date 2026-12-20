@@ -9,7 +9,10 @@ export const metadata: Metadata = { title: "Clinical Safety" }
 export default function ClinicalSafetyPage() {
   return (
     <Container size="full" padding="none" className="space-y-6">
-      <PageHeader title={"Clinical Safety"} description={"Clinical safety events and their review."} />
+      <PageHeader
+        title={"Clinical Safety"}
+        description={"Clinical safety events and their review."}
+      />
       <QueryProvider>
         <GovernanceClinicalSafetyView />
       </QueryProvider>

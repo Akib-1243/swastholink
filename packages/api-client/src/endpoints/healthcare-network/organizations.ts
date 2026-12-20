@@ -41,7 +41,12 @@ export function createNetworkOrganizationsEndpoints(transport: Transport) {
     /** Fails with 409 when `version` is not the current one. */
     update(
       id: string,
-      body: { organizationType: HealthcareOrganizationType; version: number }
+      body: {
+        organizationType?: HealthcareOrganizationType
+        summary?: string | null
+        ambulanceAvailable?: boolean
+        version: number
+      }
     ): Promise<HealthcareOrganization> {
       return transport.patch<HealthcareOrganization>(path(id), { body })
     },

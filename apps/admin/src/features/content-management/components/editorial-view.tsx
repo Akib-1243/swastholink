@@ -7,11 +7,24 @@ const CONFIG: ContentManagementBoardConfig = {
   resource: "content-management/articles",
   title: "Editorial",
   singular: "article",
-  statusField: "status",
-  statusOptions: ["draft", "published", "archived"],
+  titleField: "title",
+  statusField: "publicationStatus",
+  statusOptions: ["draft", "in_review", "published", "archived"],
+  actions: [
+    { label: "Publish", verb: "publish", when: ["draft", "in_review"] },
+    { label: "Unpublish", verb: "unpublish", when: ["published"] },
+    {
+      label: "Archive",
+      verb: "archive",
+      tone: "destructive",
+      when: ["draft", "in_review", "published"],
+      confirm:
+        "Archive this article? It leaves the public site for good and cannot be published again.",
+    },
+  ],
 }
 
-/** Editorial: a register read from the admin API. */
+/** News and health articles: publish, take down, or archive for good. */
 export function ContentEditorialView() {
   return <ContentManagementBoard config={CONFIG} />
 }

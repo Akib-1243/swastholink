@@ -17,7 +17,12 @@ export function createWardEndpoints(transport: Transport) {
     update: (
       id: string,
       version: number,
-      changes: { name?: string; wardType?: string; genderRule?: string; status?: string }
+      changes: {
+        name?: string
+        wardType?: string
+        genderRule?: string
+        status?: string
+      }
     ) =>
       transport.patch<Ward>(resourcePath(BASE_PATH, id), {
         body: { version, ...changes },

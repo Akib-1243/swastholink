@@ -9,17 +9,24 @@ import { requireAuth } from "@/lib/auth/require-auth"
 export const metadata: Metadata = { title: "Clinical documents" }
 
 interface Props {
-  readonly searchParams: Promise<{ page?: string | string[]; type?: string | string[] }>
+  readonly searchParams: Promise<{
+    page?: string | string[]
+    type?: string | string[]
+  }>
 }
 
 export default async function HealthDocumentsPage({ searchParams }: Props) {
   await requireAuth(routes.health.documents)
   const query = await searchParams
   const page = pageFrom(query.page)
-  const type = typeof query.type === "string" ? query.type.slice(0, 60) : undefined
+  const type =
+    typeof query.type === "string" ? query.type.slice(0, 60) : undefined
   return (
     <Container size="xl" padding="none" className="space-y-6">
-      <PageHeader title="Clinical documents" description="Letters, discharge summaries and reports filed by your care team." />
+      <PageHeader
+        title="Clinical documents"
+        description="Letters, discharge summaries and reports filed by your care team."
+      />
       <CareRecordGallery
         kind="documents"
         page={page}

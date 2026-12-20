@@ -8,7 +8,13 @@ const CONFIG: ResponseBoardConfig = {
   title: "Transportation",
   singular: "transport job",
   statusField: "status",
-  statusOptions: ["requested", "scheduled", "in_progress", "completed", "cancelled"],
+  statusOptions: [
+    "requested",
+    "scheduled",
+    "in_progress",
+    "completed",
+    "cancelled",
+  ],
 }
 
 export function ResponseTransportationView() {

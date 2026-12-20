@@ -40,7 +40,7 @@ function Chip({
     >
       <span
         className={cn(
-          "ui-feedback inline-flex h-8 items-center gap-2 rounded-full px-3.5 text-sm leading-5 font-medium whitespace-nowrap shadow-sm transition-all [&_svg]:size-4 [&_svg]:shrink-0",
+          "inline-flex h-8 items-center gap-2 rounded-full px-3.5 text-sm leading-5 font-medium whitespace-nowrap shadow-sm transition-all ui-feedback [&_svg]:size-4 [&_svg]:shrink-0",
           selected
             ? "bg-primary pl-2.5 text-primary-foreground shadow-primary/25"
             : "bg-muted text-muted-foreground shadow-foreground/5 group-hover/chip:bg-primary/10 group-hover/chip:text-primary",

@@ -1,6 +1,9 @@
 import { cleanup, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
-import { OrganizationDirectory, ProfessionalDirectory } from "@/features/healthcare"
+import {
+  OrganizationDirectory,
+  ProfessionalDirectory,
+} from "@/features/healthcare"
 
 const api = vi.hoisted(() => ({
   professionals: vi.fn(),

@@ -1,6 +1,12 @@
 import { z } from "zod"
 
-const STATUSES = ["completed", "failed", "pending", "processing", "requested"] as const
+const STATUSES = [
+  "completed",
+  "failed",
+  "pending",
+  "processing",
+  "requested",
+] as const
 
 /** Filters of the analytics register; bad values fall back to their defaults. */
 export const analyticsFiltersSchema = z.object({

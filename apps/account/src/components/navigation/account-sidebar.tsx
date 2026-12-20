@@ -60,8 +60,10 @@ export function AccountSidebar({ user }: { user?: AccountUser }) {
 
   return (
     <Sidebar
-      className="group-data-[side=left]:border-r-0 [--sidebar:var(--background)]"
-      collapsible="icon" mobileTitle="Account">
+      className="[--sidebar:var(--background)] group-data-[side=left]:border-r-0"
+      collapsible="icon"
+      mobileTitle="Account"
+    >
       <SidebarContent className="gap-4 py-2">
         {clusters.map((items, index) => (
           <SidebarGroup key={index}>

@@ -9,7 +9,10 @@ export const metadata: Metadata = { title: "DICOM" }
 export default function IntegrationsDicomPage() {
   return (
     <Container size="full" padding="none" className="space-y-6">
-      <PageHeader title={"DICOM"} description={"DICOM imaging endpoints connected to the platform."} />
+      <PageHeader
+        title={"DICOM"}
+        description={"DICOM imaging endpoints connected to the platform."}
+      />
       <QueryProvider>
         <IntegrationsDicomView />
       </QueryProvider>

@@ -11,7 +11,11 @@ const BASE_PATH = "/api/v1/intelligence/assisted-tasks"
  * will not be done is rejected by a manager of the workspace.
  */
 export function createIntelligenceAssistedTasksEndpoints(transport: Transport) {
-  const step = (id: string, name: "accept" | "reject" | "complete", version: number) =>
+  const step = (
+    id: string,
+    name: "accept" | "reject" | "complete",
+    version: number
+  ) =>
     transport.post<AiTask>(`${resourcePath(BASE_PATH, id)}/${name}`, {
       body: { version },
     })

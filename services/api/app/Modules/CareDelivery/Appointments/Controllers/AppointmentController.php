@@ -9,6 +9,7 @@ use App\Modules\CareDelivery\Scheduling\Services\ScheduleService;
 use App\Modules\CareDelivery\Scheduling\Services\SlotBookingService;
 use App\Modules\SharedServices\Notifications\Enums\NotificationTemplate;
 use App\Modules\SharedServices\Notifications\Services\NotificationService;
+use App\Modules\SharedServices\Notifications\Services\OutboxService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -18,6 +19,7 @@ final class AppointmentController
     public function __construct(
         private NotificationService $notifications,
         private SlotBookingService $slots,
+        private OutboxService $outbox,
     ) {}
 
     public function index(Request $request, ProviderCare $care, ?string $id = null): JsonResponse
@@ -83,6 +85,7 @@ final class AppointmentController
             // `requested` comes from a slot plan that needs approval; `pending` from the one-off path.
             abort_unless(in_array($row->status, ['pending', 'requested'], true), 409);
             $care->change('appointments', $id, ['status' => 'confirmed']);
+            $this->outbox->record('appointment.confirmed', 'appointment', $id, ['appointmentId' => $id], workspaceId: $row->workspace_id);
         } elseif ($action === 'decline') {
             abort_unless(in_array($row->status, ['pending', 'requested'], true), 409, 'Only a request can be declined.');
             $care->change('appointments', $id, ['status' => 'declined']);
@@ -109,6 +112,12 @@ final class AppointmentController
                 : ['status' => 'pending', 'schedule_id' => $this->reserve($request, $care, $schedules, $row->patient_id, $row->id)];
             $care->change('appointments', $id, $changes);
             $schedules->release($care, $row->schedule_id);
+        }
+
+        if ($action === 'cancel') {
+            $this->outbox->record('appointment.cancelled', 'appointment', $id, ['appointmentId' => $id], workspaceId: $row->workspace_id);
+        } elseif ($action === 'complete') {
+            $this->outbox->record('appointment.completed', 'appointment', $id, ['appointmentId' => $id], workspaceId: $row->workspace_id);
         }
 
         $template = match ($action) {

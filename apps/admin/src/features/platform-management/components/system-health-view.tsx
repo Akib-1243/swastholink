@@ -8,7 +8,10 @@ import { StatCard } from "@swastholink/ui/components/stat-card"
 import { useSystemHealth } from "../hooks/use-system-health"
 
 type Settled =
-  | { readonly status: "fulfilled"; readonly value: { readonly status?: string } }
+  | {
+      readonly status: "fulfilled"
+      readonly value: { readonly status?: string }
+    }
   | { readonly status: "rejected"; readonly reason: unknown }
 
 function statusOf(result: Settled) {
@@ -27,7 +30,11 @@ export function SystemHealthView() {
 
   if (health.isPending) {
     return (
-      <div role="status" aria-label="Loading" className="grid gap-4 md:grid-cols-2">
+      <div
+        role="status"
+        aria-label="Loading"
+        className="grid gap-4 md:grid-cols-2"
+      >
         <Skeleton className="h-32 w-full rounded-3xl" />
         <Skeleton className="h-32 w-full rounded-3xl" />
       </div>

@@ -15,7 +15,9 @@ export interface WorkspaceMutation {
 
 const KEY = ["provider", "workspace"] as const
 
-function asPage(result: WorkspacePage | readonly WorkspaceRow[]): WorkspacePage {
+function asPage(
+  result: WorkspacePage | readonly WorkspaceRow[]
+): WorkspacePage {
   return Array.isArray(result) ? { data: result } : (result as WorkspacePage)
 }
 
@@ -40,7 +42,8 @@ export function useWorkspaceRecord(resource: string, id: string, query: Query) {
 export function useWorkspaceCreate(resource: string) {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: (body: Record<string, unknown>) => workspaceApi.create(resource, body),
+    mutationFn: (body: Record<string, unknown>) =>
+      workspaceApi.create(resource, body),
     onSuccess: () => client.invalidateQueries({ queryKey: KEY }),
   })
 }
@@ -50,7 +53,13 @@ export function useWorkspaceAction(resource: string) {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (input: WorkspaceMutation) =>
-      workspaceApi.act(resource, input.id, input.verb, input.method ?? "POST", input.body ?? {}),
+      workspaceApi.act(
+        resource,
+        input.id,
+        input.verb,
+        input.method ?? "POST",
+        input.body ?? {}
+      ),
     onSuccess: () => client.invalidateQueries({ queryKey: KEY }),
   })
 }

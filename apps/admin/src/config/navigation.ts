@@ -130,6 +130,11 @@ export const navigation = {
       href: routes.providers.rejected,
       icon: "alert",
     },
+    {
+      title: "Listing review",
+      href: routes.providers.listings,
+      icon: "shield",
+    },
   ],
 
   governance: [
@@ -317,6 +322,16 @@ export const navigation = {
       icon: "file-text",
     },
     {
+      title: "Pages",
+      href: routes.content.pages,
+      icon: "book",
+    },
+    {
+      title: "Job Openings",
+      href: routes.content.careers,
+      icon: "users",
+    },
+    {
       title: "Featured Providers",
       href: routes.content.featuredProviders,
       icon: "award",
@@ -394,6 +409,11 @@ export const navigation = {
       title: "Failed Jobs",
       href: routes.integrations.failedJobs,
       icon: "alert",
+    },
+    {
+      title: "Webhook Deliveries",
+      href: routes.integrations.webhookDeliveries,
+      icon: "refresh",
     },
   ],
 

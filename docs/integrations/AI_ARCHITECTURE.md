@@ -73,3 +73,38 @@ Production model provider, exact model ID, agreements, data handling, permitted 
 ## Provider evaluation status, 16 December 2026
 
 The [standalone evaluation command](../../services/ai/README.md#offline-verification-of-the-gemini-evaluation-path) checks supported answers, missing information, conflicting evidence, instructions in source text and refusal of a prescribing decision. The Gemini adapter is isolated from the application. Local tests passed 84 cases and 7 subtests using mocks for external HTTP. No external model was tested or approved. The provider, model ID, data handling terms, cost limit and business access rules remain pending. No change to deployed AI or the enabled operation count.
+
+## Status update, 20 December 2026 (local modules)
+
+The scaffold modules behind the 17 features were replaced with bounded local
+implementations and real tests: retrieval context assembly (source filter, redaction,
+word budget), versioned knowledge ingestion, provenance records, assistant conversation
+and memory, prompt rendering, deterministic clinical draft summarisation with validation
+and reference-only escalation, evaluation metrics, scoring and regression, provider
+capability/failure/fallback types, an unregistered OpenAI-compatible adapter, prompt
+templates, a bounded TTL cache, business API client, object-key validation, an
+in-process queue and worker helpers, and API-layer types.
+
+What has not changed: the mounted surface is still the health probes plus the 18
+synthetic-mode operations in services/ai/app/api/v1/scenarios.py; AI_ENABLED=false and
+AI_MODE=disabled remain the defaults; no live model, vector database or clinical write
+is enabled or approved. Laravel invokes the tasks through SyntheticRunner::PATHS, which
+already covers all 17 tasks plus evaluation. Test suite: 205 passed (previously 150).
+
+## Laravel Intelligence module, 20 December 2026
+
+The Laravel side of the AI feature now has real module code behind the routes that
+already existed. Every `PLANNED:` placeholder in `app/Modules/Intelligence` and
+`app/Modules/Governance/AIGovernance` (70 files), and every `Planned scaffold; not
+implemented.` file in `Intelligence/Assistance` (18 files), was replaced:
+
+- AI governance: `AiGovernanceReview` model, query, request, resource, create action and controller.
+- AI settings, usage, feedback and review: models, policies, queries, requests, resources and actions for `ai_settings`, `ai_usage_events`, `ai_feedback` and `ai_reviews`.
+- Assistance: bounded DTOs, enums, exceptions, events, models (`ai_requests`, `ai_outputs`, `ai_reviews`, `ai_feedback`, `ai_request_sources`, `ai_usage_events`), policies, requests, resources, services (`IntelligenceService` over the `IntelligenceGateway` binding, `IntelligenceReviewService`, authorization, provenance and usage services), actions (submit, cancel, review, approve, reject, escalate, feedback), jobs, listeners and controllers.
+- Conversations, assisted tasks, assisted workflows and knowledge access: create actions and requests; synthetic `ai_workflows` model.
+- Two skipped placeholder tests (`IntelligenceAuthorizationTest`, `HumanReviewEnforcementTest`) were replaced with real tests and `IntelligenceModuleTest` was added.
+- The migrations `2026_12_20_0008_align_existing_tables_with_design` and `2026_12_19_000014_add_encounter_link_to_prescriptions` now skip foreign-key/index-bound column drops on SQLite so `DatabaseMigrations` teardown succeeds.
+
+No route was added or changed; the 1,159 served operations stay as they were.
+`AI_ENABLED=false` remains the default and no live model or clinical write is enabled.
+Filtered Laravel AI/Intelligence group: OK (59 tests, 355 assertions).

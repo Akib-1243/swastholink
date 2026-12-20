@@ -1,18 +1,47 @@
-import { Orders, Records } from "@/features/workspace"
-import { PageHeader } from "@swastholink/ui/components/page-header"
 import type { Metadata } from "next"
+import {
+  PatientChartHeader,
+  PatientRecordList,
+} from "@/features/patient-records"
 
 export const metadata: Metadata = { title: "Diagnostics" }
 
-export default function PatientDiagnosticsPage() {
+export default async function PatientDiagnosticsPage({
+  params,
+}: {
+  params: Promise<{ workspaceId: string; patientId: string }>
+}) {
+  const { workspaceId, patientId } = await params
+
   return (
-    <>
-      <PageHeader
-        title="Diagnostics"
-        description="Orders, reports and results. Check each result against the authorized report."
+    <div className="space-y-6">
+      <PatientChartHeader
+        workspaceId={workspaceId}
+        patientId={patientId}
+        active="diagnostics"
       />
-      <Orders />
-      <Records kind="diagnostic-results" />
-    </>
+      <PatientRecordList
+        workspaceId={workspaceId}
+        patientId={patientId}
+        resource="diagnostic-orders"
+        title="Test orders"
+        description="Open an order from the diagnostics board to take its specimen and record the result."
+        emptyTitle="No orders yet"
+        emptyDescription="A test ordered for this patient will be listed here."
+        primaryKeys={["testName"]}
+        secondaryKeys={["priority", "status"]}
+      />
+      <PatientRecordList
+        workspaceId={workspaceId}
+        patientId={patientId}
+        resource="diagnostic-results"
+        title="Reports"
+        description="Preliminary reports are labelled as such; only a final report answers its order."
+        emptyTitle="No reports yet"
+        emptyDescription="A report recorded against an order will be listed here."
+        primaryKeys={["title"]}
+        secondaryKeys={["conclusion", "reportStatus"]}
+      />
+    </div>
   )
 }

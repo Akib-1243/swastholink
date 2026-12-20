@@ -30,7 +30,8 @@ export default async function FamilyPage() {
             label: "Family access",
             href: routes.family.access,
             icon: "key",
-            description: "Who may manage your health information on your behalf.",
+            description:
+              "Who may manage your health information on your behalf.",
           },
         ]}
       />

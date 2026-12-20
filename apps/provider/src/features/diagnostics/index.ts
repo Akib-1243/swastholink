@@ -7,3 +7,23 @@ export { DiagnosticsImagingView } from "./components/imaging-view"
 export { DiagnosticsLaboratoryView } from "./components/laboratory-view"
 export { DiagnosticsProcessingView } from "./components/processing-view"
 export { DiagnosticsSpecimensView } from "./components/specimens-view"
+export {
+  LaboratoryBoard,
+  Loading as DiagnosticsLoading,
+  OrderBoard,
+  OrderDetail,
+  OrderForm,
+  ResultBoard,
+  ResultForm,
+  SpecimenBoard,
+  diagnosticsApi,
+  orderPriorities,
+  orderPriorityLabels,
+  statusWord,
+  useLaboratory,
+  useOrder,
+  useOrders,
+  useReports,
+  useSpecimens,
+  useTests,
+} from "./components/diagnostics-workspace"

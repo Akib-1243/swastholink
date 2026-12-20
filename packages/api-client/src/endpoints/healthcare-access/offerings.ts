@@ -1,8 +1,5 @@
 import { assertIdentifier, clampPageSize } from "@swastholink/contracts"
-import type {
-  OffsetPage,
-  PagePaginationParams,
-} from "@swastholink/contracts"
+import type { OffsetPage, PagePaginationParams } from "@swastholink/contracts"
 import type { Transport } from "../../transport/fetch"
 import type { ResponseValidator } from "../../transport/response"
 
@@ -54,9 +51,16 @@ export function createHealthcareOfferingsEndpoints(transport: Transport) {
     create: <T = unknown>(body: Readonly<Record<string, unknown>>) =>
       transport.post<T>(BASE_PATH, { body }),
     /** Changes or publishes an offering. */
-    update: <T = unknown>(id: string, version: number, changes: Readonly<Record<string, unknown>> = {}) =>
-      transport.patch<T>(`${BASE_PATH}/${encodeURIComponent(assertIdentifier(id))}`, {
-        body: { ...changes, version },
-      }),
+    update: <T = unknown>(
+      id: string,
+      version: number,
+      changes: Readonly<Record<string, unknown>> = {}
+    ) =>
+      transport.patch<T>(
+        `${BASE_PATH}/${encodeURIComponent(assertIdentifier(id))}`,
+        {
+          body: { ...changes, version },
+        }
+      ),
   }
 }

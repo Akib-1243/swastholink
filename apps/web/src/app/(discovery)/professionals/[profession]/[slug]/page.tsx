@@ -1,8 +1,15 @@
 import { Container } from "@swastholink/ui/components/container"
 import type { Metadata } from "next"
-import { ProfessionalDetails, professionalMetadata } from "@/features/professionals"
+import {
+  ProfessionalDetails,
+  professionalMetadata,
+} from "@/features/professionals"
 
-export async function generateMetadata({ params }: { readonly params: Promise<{ profession: string; slug: string }> }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  readonly params: Promise<{ profession: string; slug: string }>
+}): Promise<Metadata> {
   const { profession, slug } = await params
   return professionalMetadata(profession, slug)
 }

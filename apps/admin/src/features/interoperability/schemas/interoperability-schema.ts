@@ -1,6 +1,17 @@
 import { z } from "zod"
 
-const STATUSES = ["active", "completed", "draft", "failed", "inactive", "matched", "pending", "rejected", "revoked", "running"] as const
+const STATUSES = [
+  "active",
+  "completed",
+  "draft",
+  "failed",
+  "inactive",
+  "matched",
+  "pending",
+  "rejected",
+  "revoked",
+  "running",
+] as const
 
 /** Filters of the integration register; bad values fall back to their defaults. */
 export const interoperabilityFiltersSchema = z.object({
@@ -9,7 +20,9 @@ export const interoperabilityFiltersSchema = z.object({
   page: z.coerce.number().int().min(1).catch(1),
 })
 
-export type InteroperabilityFilters = z.infer<typeof interoperabilityFiltersSchema>
+export type InteroperabilityFilters = z.infer<
+  typeof interoperabilityFiltersSchema
+>
 
 export function parseInteroperabilityFilters(input: {
   search: string

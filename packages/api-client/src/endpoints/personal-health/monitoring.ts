@@ -23,10 +23,17 @@ export function createPersonalHealthMonitoringEndpoints(transport: Transport) {
     ...createCareRecordEndpoints<
       HealthMonitoringPlan,
       CreateHealthMonitoringPlanRequest,
-      { workspaceId?: string; patientId?: string; status?: string; metricType?: string }
+      {
+        workspaceId?: string
+        patientId?: string
+        status?: string
+        metricType?: string
+      }
     >(transport, BASE_PATH),
 
-    listMeasurements(params: PagePaginationParams & { metricType?: string } = {}) {
+    listMeasurements(
+      params: PagePaginationParams & { metricType?: string } = {}
+    ) {
       return transport.get<OffsetPage<HealthMeasurement>>(
         `${BASE_PATH}/measurements`,
         { query: { ...params } }

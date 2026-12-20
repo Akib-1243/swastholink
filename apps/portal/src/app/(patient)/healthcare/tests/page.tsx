@@ -24,7 +24,10 @@ export default async function HealthcareTestsPage({ searchParams }: Props) {
       : undefined
   return (
     <Container size="xl" padding="none" className="space-y-6">
-      <PageHeader title="Tests" description="Lab tests, the sample they need and who performs them." />
+      <PageHeader
+        title="Tests"
+        description="Lab tests, the sample they need and who performs them."
+      />
       <CatalogGrid
         kind="tests"
         page={pageFrom(resolved.page)}

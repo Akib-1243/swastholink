@@ -13,7 +13,6 @@ type Filters = Record<string, string | undefined>
 export function createAnalyticsReportingEndpoints(transport: Transport) {
   return {
     ...createResourceReader<unknown, Filters>(transport, BASE_PATH),
-    create: <T = unknown>(body: Body) =>
-      transport.post<T>(BASE_PATH, { body }),
+    create: <T = unknown>(body: Body) => transport.post<T>(BASE_PATH, { body }),
   }
 }

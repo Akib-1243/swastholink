@@ -165,6 +165,7 @@ export function EncounterWriteConsentManager({
       {status === "idle" ? (
         <div className="flex flex-wrap gap-2">
           <Button
+            loading={pending}
             type="button"
             variant="outline"
             onClick={withdrawOnly}
@@ -200,7 +201,7 @@ export function EncounterWriteConsentManager({
       {formOpen && status !== "complete" && status !== "withdrawn" ? (
         <form
           onSubmit={replaceConsent}
-          className="space-y-4 rounded-2xl bg-muted/20 p-4 bg-muted/40"
+          className="space-y-4 rounded-2xl bg-muted/20 bg-muted/40 p-4"
         >
           <div className="space-y-1">
             <h3 className="font-medium">
@@ -271,6 +272,7 @@ export function EncounterWriteConsentManager({
           </div>
 
           <Button
+            loading={pending}
             type="submit"
             disabled={pending || !confirmed}
             className="min-h-11 sm:min-h-8"

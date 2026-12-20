@@ -9,7 +9,10 @@ export const metadata: Metadata = { title: "Escalations" }
 export default function SupportEscalationsPage() {
   return (
     <Container size="full" padding="none" className="space-y-6">
-      <PageHeader title={"Escalations"} description={"Care escalations raised to support."} />
+      <PageHeader
+        title={"Escalations"}
+        description={"Care escalations raised to support."}
+      />
       <QueryProvider>
         <SupportEscalationsView />
       </QueryProvider>

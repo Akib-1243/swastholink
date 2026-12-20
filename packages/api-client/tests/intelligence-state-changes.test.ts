@@ -64,7 +64,11 @@ describe("intelligence state-change endpoints", () => {
       fetcher: async (url) => {
         seen.push(String(url))
 
-        return Response.json({ id: WORKFLOW_ID, version: 2, status: "approved" })
+        return Response.json({
+          id: WORKFLOW_ID,
+          version: 2,
+          status: "approved",
+        })
       },
     })
 

@@ -25,7 +25,13 @@ import { PatientPhoto } from "./patient-photo"
 import { PatientProfileDetails } from "./patient-profile-details"
 
 /** One field's error line under its control. */
-function FieldError({ id, message }: { readonly id: string; readonly message?: string }) {
+function FieldError({
+  id,
+  message,
+}: {
+  readonly id: string
+  readonly message?: string
+}) {
   if (!message) return null
   return (
     <p
@@ -58,10 +64,7 @@ export function PatientProfileEditor({
       <PatientPhoto id={patient.id} />
       <div className="space-y-5">
         {saved && (
-          <StatusBanner
-            tone="success"
-            title="Patient profile saved."
-          />
+          <StatusBanner tone="success" title="Patient profile saved." />
         )}
         <PatientProfileDetails
           patient={patient}
@@ -195,7 +198,9 @@ function EditPatientProfile({
                 maxLength={150}
                 aria-invalid={Boolean(fieldErrors.displayName)}
                 aria-describedby={
-                  fieldErrors.displayName ? "patient-display-name-error" : undefined
+                  fieldErrors.displayName
+                    ? "patient-display-name-error"
+                    : undefined
                 }
               />
               <FieldError
@@ -254,7 +259,12 @@ function EditPatientProfile({
               </p>
             )}
             <div className="flex flex-wrap gap-2">
-              <Button type="submit" disabled={conflict} className="min-h-11">
+              <Button
+                loading={update.isPending}
+                type="submit"
+                disabled={conflict}
+                className="min-h-11"
+              >
                 {update.isPending ? "Saving..." : "Save changes"}
               </Button>
               <Button

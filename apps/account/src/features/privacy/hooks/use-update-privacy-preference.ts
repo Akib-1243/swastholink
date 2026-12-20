@@ -22,7 +22,9 @@ export function useUpdatePrivacyPreference() {
       version: number
     }) => updatePrivacyPreference(id, enabled, version),
     onSuccess: (preference: PrivacyPreference) => {
-      void queryClient.invalidateQueries({ queryKey: ["privacy", "preferences"] })
+      void queryClient.invalidateQueries({
+        queryKey: ["privacy", "preferences"],
+      })
       return preference
     },
   })

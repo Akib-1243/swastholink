@@ -9,7 +9,11 @@ const CONFIG: FinanceBoardConfig = {
   singular: "receivable",
   statusField: "status",
   statusOptions: ["open", "partial", "paid", "overdue", "cancelled"],
-  fields: [{ name: "patientId", label: "Patient ID", required: true }, { name: "amount", label: "Amount", required: true }, { name: "dueOn", label: "Due on", kind: "date" }],
+  fields: [
+    { name: "patientId", label: "Patient ID", required: true },
+    { name: "amount", label: "Amount", required: true },
+    { name: "dueOn", label: "Due on", kind: "date" },
+  ],
 }
 
 export function FinanceReceivablesView() {

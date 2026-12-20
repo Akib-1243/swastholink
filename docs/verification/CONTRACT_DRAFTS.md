@@ -92,15 +92,15 @@ and a rewrite of `ScheduleService`.
 The served routes already carry the access rule, and the slots route must
 carry the same one.
 
-| Rule | Detail |
-| ---- | ------ |
-| Authentication | `auth:web`, `account.active`, `throttle:api`, `transactional`, the same middleware group as `/api/v1/schedules` |
-| Scope | The acting professional's own rows, inside the workspace named by `workspaceId`. `ProviderCare::owned()` filters on both `workspace_id` and `professional_id` and aborts with 403 when the actor has no professional record |
-| Workspace check | `ProviderCare` aborts with 403 when the named workspace is not one the actor works in |
-| Another professional in the same workspace | 404. The read is scoped to the acting professional's own slots, so a colleague's slot is not found |
-| Another workspace | 404. The route does not confirm that the record exists |
-| Signed out | 401 |
-| Patient access | Not granted. A patient reads a provider's slots through the booking path, not by reading the provider's schedule |
+| Rule                                       | Detail                                                                                                                                                                                                                      |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Authentication                             | `auth:web`, `account.active`, `throttle:api`, `transactional`, the same middleware group as `/api/v1/schedules`                                                                                                             |
+| Scope                                      | The acting professional's own rows, inside the workspace named by `workspaceId`. `ProviderCare::owned()` filters on both `workspace_id` and `professional_id` and aborts with 403 when the actor has no professional record |
+| Workspace check                            | `ProviderCare` aborts with 403 when the named workspace is not one the actor works in                                                                                                                                       |
+| Another professional in the same workspace | 404. The read is scoped to the acting professional's own slots, so a colleague's slot is not found                                                                                                                          |
+| Another workspace                          | 404. The route does not confirm that the record exists                                                                                                                                                                      |
+| Signed out                                 | 401                                                                                                                                                                                                                         |
+| Patient access                             | Not granted. A patient reads a provider's slots through the booking path, not by reading the provider's schedule                                                                                                            |
 
 `workspaceId` is a query parameter on the reads, not a body field, because
 `ProviderCare` reads it from the request before the controller runs. The
@@ -114,11 +114,11 @@ change to that boundary is needed or proposed.
 
 This is already implemented and must not change.
 
-| Operation | How the slot is referenced |
-| --------- | -------------------------- |
-| Book | `POST /api/v1/appointments` takes `patientId` and `scheduleId`. `ScheduleService::reserve()` locks the patient, locks the slot, refuses a slot that is unavailable or in the past, refuses a second appointment for the same patient at the same `starts_at`, then marks the slot unavailable |
-| Reschedule | `POST /api/v1/appointments/{id}/reschedule` takes `scheduleId` for the new slot. The new slot is reserved first, the appointment moves to it, and the old slot is released and made available again |
-| Cancel | `POST /api/v1/appointments/{id}/cancel` releases the slot and makes it available again |
+| Operation  | How the slot is referenced                                                                                                                                                                                                                                                                    |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Book       | `POST /api/v1/appointments` takes `patientId` and `scheduleId`. `ScheduleService::reserve()` locks the patient, locks the slot, refuses a slot that is unavailable or in the past, refuses a second appointment for the same patient at the same `starts_at`, then marks the slot unavailable |
+| Reschedule | `POST /api/v1/appointments/{id}/reschedule` takes `scheduleId` for the new slot. The new slot is reserved first, the appointment moves to it, and the old slot is released and made available again                                                                                           |
+| Cancel     | `POST /api/v1/appointments/{id}/cancel` releases the slot and makes it available again                                                                                                                                                                                                        |
 
 The consequence for the slots route is that a slot is a **bookable
 occurrence**, and `available` is its bookability flag. A slot that has been
@@ -159,16 +159,16 @@ option in the questions below rather than a recommendation.
 
 ### 1.6 The route and the response
 
-| Decision | Value | Source |
-| -------- | ----- | ------ |
-| Method and path | `GET /api/v1/schedules/{id}/slots` | The registered path, kept as the owner asked |
-| `{id}` identifies | One `schedules` row, that is one slot | `schedules` is the only table; `appointments.schedule_id` points at it |
-| Body | None | Read |
-| Query parameters | None beyond the middleware's `workspaceId` | A single record needs no filter. `ProviderCare` requires `workspaceId` on every call |
-| Response | The slot, as the existing schedule resource shapes it | `ProviderCare::present()` already produces `id`, `version`, `status`, `startsAt`, `available`, `booked` |
-| `booked` in the response | Not included, unless the owner prefers parity with the route beside it | Section 1.5 |
-| Pagination | None. One record | A single record is not a page |
-| Errors | 401 signed out, 403 no workspace access or no professional record, 404 schedule not found or not the actor's | `ProviderCare` and `owned()` |
+| Decision                 | Value                                                                                                        | Source                                                                                                  |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| Method and path          | `GET /api/v1/schedules/{id}/slots`                                                                           | The registered path, kept as the owner asked                                                            |
+| `{id}` identifies        | One `schedules` row, that is one slot                                                                        | `schedules` is the only table; `appointments.schedule_id` points at it                                  |
+| Body                     | None                                                                                                         | Read                                                                                                    |
+| Query parameters         | None beyond the middleware's `workspaceId`                                                                   | A single record needs no filter. `ProviderCare` requires `workspaceId` on every call                    |
+| Response                 | The slot, as the existing schedule resource shapes it                                                        | `ProviderCare::present()` already produces `id`, `version`, `status`, `startsAt`, `available`, `booked` |
+| `booked` in the response | Not included, unless the owner prefers parity with the route beside it                                       | Section 1.5                                                                                             |
+| Pagination               | None. One record                                                                                             | A single record is not a page                                                                           |
+| Errors                   | 401 signed out, 403 no workspace access or no professional record, 404 schedule not found or not the actor's | `ProviderCare` and `owned()`                                                                            |
 
 The response fields are `id`, `version`, `startsAt` and `available`. `status`
 does not exist on a schedule row, and `booked` is excluded by section 1.5
@@ -176,16 +176,16 @@ unless the owner asks for parity.
 
 ### 1.7 The filled plan, to code once the owner answers
 
-| Step | What to do | Where |
-| ---- | ---------- | ----- |
-| 1 | Correct the registry's `persistence_candidate` for SL-API-181 to 185 from four tables to `schedules` | `docs/api/registry/business-operations.json` |
-| 2 | Correct the same field in the contract table | `docs/api/API_CONTRACTS.md` |
-| 3 | Add `slots(string $id): JsonResponse` to the schedule controller, reading the one row through `ProviderCare::owned('schedules')` and returning the present fields | `services/api/app/Modules/CareDelivery/Scheduling/Controllers/ScheduleController.php` |
-| 4 | Register the route with the same middleware as the other schedule routes | `services/api/routes/modules/care-delivery.php` |
-| 5 | Add the row to the served operations table | `docs/api/API_CONTRACTS.md` |
-| 6 | Add the client call, and the route to the client parity test | `packages/api-client/src/endpoints/care-delivery/scheduling.ts`, `services/api/tests/Feature/Platform/RouteClientParityTest.php` |
-| 7 | Tests: the actor's own slot, a slot in another workspace refused with 404, a signed-out call refused with 401, an actor with no professional record refused with 403 | `services/api/tests/Feature/Scheduling/` |
-| 8 | Update the tracker row 6.1 from 4/5 to 5/5 | `docs/development/FEATURE_TRACKER.md` |
+| Step | What to do                                                                                                                                                           | Where                                                                                                                            |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | Correct the registry's `persistence_candidate` for SL-API-181 to 185 from four tables to `schedules`                                                                 | `docs/api/registry/business-operations.json`                                                                                     |
+| 2    | Correct the same field in the contract table                                                                                                                         | `docs/api/API_CONTRACTS.md`                                                                                                      |
+| 3    | Add `slots(string $id): JsonResponse` to the schedule controller, reading the one row through `ProviderCare::owned('schedules')` and returning the present fields    | `services/api/app/Modules/CareDelivery/Scheduling/Controllers/ScheduleController.php`                                            |
+| 4    | Register the route with the same middleware as the other schedule routes                                                                                             | `services/api/routes/modules/care-delivery.php`                                                                                  |
+| 5    | Add the row to the served operations table                                                                                                                           | `docs/api/API_CONTRACTS.md`                                                                                                      |
+| 6    | Add the client call, and the route to the client parity test                                                                                                         | `packages/api-client/src/endpoints/care-delivery/scheduling.ts`, `services/api/tests/Feature/Platform/RouteClientParityTest.php` |
+| 7    | Tests: the actor's own slot, a slot in another workspace refused with 404, a signed-out call refused with 401, an actor with no professional record refused with 403 | `services/api/tests/Feature/Scheduling/`                                                                                         |
+| 8    | Update the tracker row 6.1 from 4/5 to 5/5                                                                                                                           | `docs/development/FEATURE_TRACKER.md`                                                                                            |
 
 No migration, no new permission code, no new consent scope, no new capability,
 and no page are needed for Model A. The `TimeSlotController` stub stays as it
@@ -227,10 +227,10 @@ under a different name.
 Two Finance groups are different. They have a real controller, a real model, a
 real resource and a real service, and their tables exist:
 
-| Module | Files | Stubs | Table | Owner-approved operations not served |
-| ------ | ----- | ----- | ----- | --------------------------------------- |
-| `Finance/Payments` | 9 | 4 | `payments`, `payment_provider_events` | SL-API-960 `POST /api/v1/finance/payments/{id}/cancel`, SL-API-961 `POST /api/v1/finance/payments/provider-events` |
-| `Finance/Billing` | 8 | 4 | `billing_accounts` | SL-API-957 `POST /api/v1/finance/billing/{id}/close` |
+| Module             | Files | Stubs | Table                                 | Owner-approved operations not served                                                                               |
+| ------------------ | ----- | ----- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `Finance/Payments` | 9     | 4     | `payments`, `payment_provider_events` | SL-API-960 `POST /api/v1/finance/payments/{id}/cancel`, SL-API-961 `POST /api/v1/finance/payments/provider-events` |
+| `Finance/Billing`  | 8     | 4     | `billing_accounts`                    | SL-API-957 `POST /api/v1/finance/billing/{id}/close`                                                               |
 
 `Finance/Payments` is the strongest candidate. The `payments` table has a
 `status`, a `version` and an index on `(patient_id, status)`. The
@@ -259,17 +259,17 @@ invoice balance are a finance decision and should be settled separately.
 
 ### 2.3 The contract draft for SL-API-961
 
-| Decision | Value | Why |
-| -------- | ----- | --- |
-| Method and path | `POST /api/v1/finance/payments/provider-events` | The registered path |
-| Caller | The payment provider's webhook, not a signed-in patient | The existing payments routes are all scoped to the signed-in patient's own record. A provider event does not belong to a patient session |
-| Authentication | A provider credential, checked against the provider that owns the payment | The alternative, letting any signed-in patient post an event against any payment, would let a patient write the payment history of a payment they do not own |
-| Body | `paymentId` (uuid, required), `eventType` (string, required), `payload` (object, optional), `occurredAt` (timestamp, required) | These are the columns of `payment_provider_events` |
-| Response | 201 with the stored event | The registry's response candidate is `201 the record` |
-| Replay | The same provider event delivered twice must not be applied twice | The skipped `PaymentWebhookReplayTest` names this behaviour. It needs a rule, and the table has no unique key for it yet, so either a unique index on `(payment_id, event_type, occurred_at)` or a provider event reference column is needed |
-| Ordering | An event that arrives late must not undo a later one | The table has no sequence column, so `occurred_at` would have to carry the order. This is a rule that needs settling |
-| Audit | A provider event write is audited, with the provider reference | The payments module already audits `payment_intent.create` |
-| Errors | 401 provider not authenticated, 403 provider not allowed for this payment, 404 payment not found, 409 replay or out-of-order event, 422 invalid body, 429 rate limited | The write route needs the `transactional` middleware the other finance writes use |
+| Decision        | Value                                                                                                                                                                  | Why                                                                                                                                                                                                                                          |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Method and path | `POST /api/v1/finance/payments/provider-events`                                                                                                                        | The registered path                                                                                                                                                                                                                          |
+| Caller          | The payment provider's webhook, not a signed-in patient                                                                                                                | The existing payments routes are all scoped to the signed-in patient's own record. A provider event does not belong to a patient session                                                                                                     |
+| Authentication  | A provider credential, checked against the provider that owns the payment                                                                                              | The alternative, letting any signed-in patient post an event against any payment, would let a patient write the payment history of a payment they do not own                                                                                 |
+| Body            | `paymentId` (uuid, required), `eventType` (string, required), `payload` (object, optional), `occurredAt` (timestamp, required)                                         | These are the columns of `payment_provider_events`                                                                                                                                                                                           |
+| Response        | 201 with the stored event                                                                                                                                              | The registry's response candidate is `201 the record`                                                                                                                                                                                        |
+| Replay          | The same provider event delivered twice must not be applied twice                                                                                                      | The skipped `PaymentWebhookReplayTest` names this behaviour. It needs a rule, and the table has no unique key for it yet, so either a unique index on `(payment_id, event_type, occurred_at)` or a provider event reference column is needed |
+| Ordering        | An event that arrives late must not undo a later one                                                                                                                   | The table has no sequence column, so `occurred_at` would have to carry the order. This is a rule that needs settling                                                                                                                         |
+| Audit           | A provider event write is audited, with the provider reference                                                                                                         | The payments module already audits `payment_intent.create`                                                                                                                                                                                   |
+| Errors          | 401 provider not authenticated, 403 provider not allowed for this payment, 404 payment not found, 409 replay or out-of-order event, 422 invalid body, 429 rate limited | The write route needs the `transactional` middleware the other finance writes use                                                                                                                                                            |
 
 The two rules that block implementation are the replay rule and the ordering
 rule. Both are finance decisions, and both need a column or a unique index
@@ -278,26 +278,26 @@ settle this contract before any code is written.
 
 ### 2.4 The filled plan for SL-API-961, to code once the owner answers
 
-| Step | What to do | Where |
-| ---- | ---------- | ----- |
-| 1 | Record the provider authentication rule, the replay rule and the ordering rule in the domain document | `docs/backend/domains/Finance.md` |
-| 2 | Migration adding the column or the unique index the replay rule needs, and the sequence column the ordering rule needs | `services/api/database/migrations/` |
-| 3 | Request rules for the body | `services/api/app/Modules/Finance/Payments/Requests/` |
-| 4 | Provider credential check, in the module's own place or a shared one | `services/api/app/Modules/Finance/Payments/Policies/PaymentPolicy.php` or a shared check |
-| 5 | The service method, inside a transaction, with the replay and ordering rules applied | `services/api/app/Modules/Finance/Payments/Services/PaymentsService.php` |
-| 6 | The response fields, chosen one by one | `services/api/app/Modules/Finance/Payments/Resources/` |
-| 7 | The controller method | `services/api/app/Modules/Finance/Payments/Controllers/PaymentController.php` |
-| 8 | The route, with the write middleware the other finance writes use | `services/api/routes/modules/finance.php` |
-| 9 | The row in the served operations table | `docs/api/API_CONTRACTS.md` |
-| 10 | Tests: a new event stored, a replay refused, a late event refused, a provider not allowed for the payment refused, a malformed body refused | `services/api/tests/Feature/Finance/PaymentWebhookReplayTest.php`, replacing the skipped scaffold |
-| 11 | The client call, if the application needs it | `packages/api-client/src/endpoints/finance/` |
+| Step | What to do                                                                                                                                  | Where                                                                                             |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| 1    | Record the provider authentication rule, the replay rule and the ordering rule in the domain document                                       | `docs/backend/domains/Finance.md`                                                                 |
+| 2    | Migration adding the column or the unique index the replay rule needs, and the sequence column the ordering rule needs                      | `services/api/database/migrations/`                                                               |
+| 3    | Request rules for the body                                                                                                                  | `services/api/app/Modules/Finance/Payments/Requests/`                                             |
+| 4    | Provider credential check, in the module's own place or a shared one                                                                        | `services/api/app/Modules/Finance/Payments/Policies/PaymentPolicy.php` or a shared check          |
+| 5    | The service method, inside a transaction, with the replay and ordering rules applied                                                        | `services/api/app/Modules/Finance/Payments/Services/PaymentsService.php`                          |
+| 6    | The response fields, chosen one by one                                                                                                      | `services/api/app/Modules/Finance/Payments/Resources/`                                            |
+| 7    | The controller method                                                                                                                       | `services/api/app/Modules/Finance/Payments/Controllers/PaymentController.php`                     |
+| 8    | The route, with the write middleware the other finance writes use                                                                           | `services/api/routes/modules/finance.php`                                                         |
+| 9    | The row in the served operations table                                                                                                      | `docs/api/API_CONTRACTS.md`                                                                       |
+| 10   | Tests: a new event stored, a replay refused, a late event refused, a provider not allowed for the payment refused, a malformed body refused | `services/api/tests/Feature/Finance/PaymentWebhookReplayTest.php`, replacing the skipped scaffold |
+| 11   | The client call, if the application needs it                                                                                                | `packages/api-client/src/endpoints/finance/`                                                      |
 
 ### 2.5 The questions for the owner
 
 1. How does the provider authenticate: a shared secret in the request header, a
    signature over the body, or an existing credential the platform already has?
 2. What makes a provider event a replay: the same `(paymentId, eventType,
-   occurredAt)` triple, a provider event reference the provider sends, or a
+occurredAt)` triple, a provider event reference the provider sends, or a
    provider event id of its own?
 3. What is the order between provider events: `occurredAt`, a provider sequence
    number, or the order the events arrive in?
@@ -335,15 +335,15 @@ authority. Those remain open for issue #42 and are recorded in
 
 ### 3.2 The decisions the owner took
 
-| # | Decision | Answer |
-| --- | -------- | ------ |
-| 1 | Credential | The invitation id, with the signed-in account required to match the named invitee. No token |
-| 2 | Expiry | Seven days from sending, as the product default for synthetic verification. The invitation deadline stays separate from the relationship's own validity dates |
-| 3 | Retention | Pending. Decision history is kept and no automated deletion is added |
-| 4 | History | The sending patient sees their own declined and expired invitations through an explicit status filter. The default list behaviour and the access scope are preserved. The filter agrees with the status the API reports, so an invitation past its deadline is found by `expired` and not by `pending` |
-| 5 | Withdrawal | The sending patient may revoke their own pending invitation. The withdrawal uses the same row-locking and version discipline as an answer: the row is locked, the version is checked when one is sent, the change is a conditional update, a repeat is idempotent, and a stale version or a declined invitation returns 409 |
-| 6 | Resending | A new invitation row. The original decision history is preserved |
-| 7 | Expired response | 409, consistent with the other transition conflicts |
+| #   | Decision         | Answer                                                                                                                                                                                                                                                                                                                      |
+| --- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Credential       | The invitation id, with the signed-in account required to match the named invitee. No token                                                                                                                                                                                                                                 |
+| 2   | Expiry           | Seven days from sending, as the product default for synthetic verification. The invitation deadline stays separate from the relationship's own validity dates                                                                                                                                                               |
+| 3   | Retention        | Pending. Decision history is kept and no automated deletion is added                                                                                                                                                                                                                                                        |
+| 4   | History          | The sending patient sees their own declined and expired invitations through an explicit status filter. The default list behaviour and the access scope are preserved. The filter agrees with the status the API reports, so an invitation past its deadline is found by `expired` and not by `pending`                      |
+| 5   | Withdrawal       | The sending patient may revoke their own pending invitation. The withdrawal uses the same row-locking and version discipline as an answer: the row is locked, the version is checked when one is sent, the change is a conditional update, a repeat is idempotent, and a stale version or a declined invitation returns 409 |
+| 6   | Resending        | A new invitation row. The original decision history is preserved                                                                                                                                                                                                                                                            |
+| 7   | Expired response | 409, consistent with the other transition conflicts                                                                                                                                                                                                                                                                         |
 
 ### 3.3 How legacy rows stay out of the invitation flow
 
@@ -394,16 +394,16 @@ The accept and decline path reads `expires_at` only.
 Status is stored rather than derived, because a decline must be distinguishable
 from an invitation that was never answered. A null status reads as `legacy`.
 
-| From | Action | To | Actor |
-| ---- | ------ | -- | ----- |
-| — | `POST /patient-relationships` with an existing invitee | `pending` | the patient |
-| `pending` | `POST /{id}/accept` | `accepted` | the named invitee |
-| `pending` | `POST /{id}/decline` | `declined` | the named invitee |
-| `pending` | `POST /{id}/revoke` | `revoked` | the patient, withdrawing their own invitation |
-| `pending` | the clock passes `expires_at` | `expired` | the system |
-| `accepted` | `POST /{id}/revoke` | `revoked` | the patient |
-| `declined`, `expired`, `revoked` | — | unchanged | terminal |
-| `legacy` (null status) | — | unchanged | not an invitation |
+| From                             | Action                                                 | To         | Actor                                         |
+| -------------------------------- | ------------------------------------------------------ | ---------- | --------------------------------------------- |
+| —                                | `POST /patient-relationships` with an existing invitee | `pending`  | the patient                                   |
+| `pending`                        | `POST /{id}/accept`                                    | `accepted` | the named invitee                             |
+| `pending`                        | `POST /{id}/decline`                                   | `declined` | the named invitee                             |
+| `pending`                        | `POST /{id}/revoke`                                    | `revoked`  | the patient, withdrawing their own invitation |
+| `pending`                        | the clock passes `expires_at`                          | `expired`  | the system                                    |
+| `accepted`                       | `POST /{id}/revoke`                                    | `revoked`  | the patient                                   |
+| `declined`, `expired`, `revoked` | —                                                      | unchanged  | terminal                                      |
+| `legacy` (null status)           | —                                                      | unchanged  | not an invitation                             |
 
 `pending → accepted | declined | expired | revoked`, and `accepted → revoked`.
 Every other transition is refused.
@@ -414,14 +414,14 @@ The decision is applied inside a transaction with a row lock, and as a
 conditional update rather than a read-then-write, so the row can only be
 decided once even if two requests race.
 
-| Situation | Result |
-| --------- | ------ |
-| The same invitee accepts twice | Idempotent. The second returns 200 with the same record |
-| The invitee accepts, then declines | 409. The acceptance stands |
-| The invitee declines, then accepts | 409. The decline stands |
-| A stale `version` | 409 |
-| Two decisions at the same moment | Exactly one applies. The other is refused |
-| The audit event | Written once, inside the same transaction as the decision |
+| Situation                          | Result                                                    |
+| ---------------------------------- | --------------------------------------------------------- |
+| The same invitee accepts twice     | Idempotent. The second returns 200 with the same record   |
+| The invitee accepts, then declines | 409. The acceptance stands                                |
+| The invitee declines, then accepts | 409. The decline stands                                   |
+| A stale `version`                  | 409                                                       |
+| Two decisions at the same moment   | Exactly one applies. The other is refused                 |
+| The audit event                    | Written once, inside the same transaction as the decision |
 
 A third party is refused with 404, so the response does not confirm that the
 invitation exists.
@@ -486,14 +486,14 @@ two sides of one discovery contract.
 New columns on `patient_delegates`, all nullable so the table keeps accepting
 a legacy row:
 
-| Column | Purpose |
-| ------ | ------- |
-| `status` | `pending`, `accepted`, `declined`, `expired`, `revoked`. Null means legacy. Not backfilled |
-| `invitation_sent_at` | Set when the patient sends the invitation |
-| `expires_at` | The invitation deadline. Separate from `valid_until` |
-| `accepted_at` | When the invitee accepted |
-| `declined_at` | When the invitee declined |
-| `decided_by_user_id` | The invitee who decided, for the audit trail |
+| Column               | Purpose                                                                                    |
+| -------------------- | ------------------------------------------------------------------------------------------ |
+| `status`             | `pending`, `accepted`, `declined`, `expired`, `revoked`. Null means legacy. Not backfilled |
+| `invitation_sent_at` | Set when the patient sends the invitation                                                  |
+| `expires_at`         | The invitation deadline. Separate from `valid_until`                                       |
+| `accepted_at`        | When the invitee accepted                                                                  |
+| `declined_at`        | When the invitee declined                                                                  |
+| `decided_by_user_id` | The invitee who decided, for the audit trail                                               |
 
 Indexes: `(delegate_user_id, status)` for the invitee's own view, and
 `(patient_id, status)` for the patient's history list.

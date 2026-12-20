@@ -6,6 +6,7 @@ use App\Modules\HealthcareNetwork\HealthcareOrganizations\Controllers\ProviderPr
 use App\Modules\HealthcareNetwork\OrganizationTypes\Controllers\OrganizationTypeController;
 use App\Modules\HealthcareNetwork\PatientConnections\Controllers\ConnectionController;
 use App\Modules\HealthcareNetwork\Patients\Controllers\PatientController;
+use App\Modules\HealthcareNetwork\Patients\Controllers\PatientIdentifierController;
 use App\Modules\HealthcareNetwork\Patients\Controllers\PatientPhotoController;
 use App\Modules\HealthcareNetwork\ProfessionalCredentials\Controllers\CredentialController;
 use App\Modules\HealthcareNetwork\ProfessionalPractice\Controllers\ProfessionalPracticeController;
@@ -26,6 +27,12 @@ Route::middleware(['auth:web', 'account.active', 'throttle:api'])->whereUuid('id
     Route::post('/patients/{id}/photo', [PatientPhotoController::class, 'store']);
     Route::delete('/patients/{id}/photo', [PatientPhotoController::class, 'destroy']);
 
+    Route::get('/patients/{id}/identifiers', [PatientIdentifierController::class, 'index']);
+    Route::post('/patients/{id}/identifiers', [PatientIdentifierController::class, 'store'])->middleware('transactional');
+    Route::get('/patients/{id}/identifiers/{identifierId}/reveal', [PatientIdentifierController::class, 'reveal'])->whereUuid('identifierId');
+    Route::post('/patients/{id}/identifiers/{identifierId}/retire', [PatientIdentifierController::class, 'retire'])->middleware('transactional')->whereUuid('identifierId');
+    Route::post('/patients/{id}/identifiers/{identifierId}/verify', [PatientIdentifierController::class, 'verify'])->middleware('transactional')->whereUuid('identifierId');
+
     Route::get('/patient-connections', [ConnectionController::class, 'index']);
     Route::get('/patient-connections/{id}', [ConnectionController::class, 'show']);
     Route::middleware('transactional')->group(function (): void {
@@ -44,6 +51,8 @@ Route::middleware(['auth:web', 'account.active', 'throttle:api'])->whereUuid('id
     Route::get('/professionals/{id}', [ProfessionalController::class, 'show']);
     Route::post('/professionals', [ProfessionalController::class, 'store'])->middleware('transactional');
     Route::patch('/professionals/{id}', [ProfessionalController::class, 'update'])->middleware('transactional');
+    Route::post('/professionals/{id}/suspend', [ProfessionalController::class, 'transition'])->middleware('transactional')->name('professionals.suspend');
+    Route::post('/professionals/{id}/restore', [ProfessionalController::class, 'transition'])->middleware('transactional')->name('professionals.restore');
 
     Route::get('/professional-credentials', [CredentialController::class, 'index']);
     Route::get('/professional-credentials/{id}', [CredentialController::class, 'show']);

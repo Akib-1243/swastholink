@@ -6,6 +6,7 @@
     "Actions/CreateListing.php",
     "Actions/UpdateListing.php",
     "Controllers/ListingController.php",
+    "Controllers/ListingModerationController.php",
     "Enums/ListingPublicationStatus.php",
     "Models/Listing.php",
     "Policies/ListingPolicy.php",

@@ -37,8 +37,8 @@ final class FacilityController
 
     public function store(StoreFacilityRequest $request, CreateFacility $create): JsonResponse
     {
-        /** @var array{name: string, district: string, city?: string|null, address?: string|null} $data */
-        $data = $request->safe()->except('healthcareOrganizationId');
+        /** @var array{name: string, district: string, city?: string|null, address?: string|null, phone?: string|null, opening_hours?: list<array{weekday: int, opens: string, closes: string}>|null, open_24_hours?: bool, latitude?: float|string|null, longitude?: float|string|null} $data */
+        $data = $request->columns();
         $facility = $create->handle(HealthcareOrganization::query()->whereKey($request->validated('healthcareOrganizationId'))->sole(), $data);
         $this->audit->record($request, 'facility.create', 'healthcare_facility', $facility->id);
 
@@ -48,7 +48,7 @@ final class FacilityController
     public function update(StoreFacilityRequest $request, string $id): JsonResponse
     {
         $facility = HealthcareFacility::query()->findOrFail($id);
-        $facility->changeAtVersion($request->integer('version'), $request->safe()->except('version'));
+        $facility->changeAtVersion($request->integer('version'), $request->columns());
         $this->audit->record($request, 'facility.update', 'healthcare_facility', $facility->id);
 
         return response()->json((new FacilityResource($facility))->resolve($request));

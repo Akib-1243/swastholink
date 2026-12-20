@@ -7,16 +7,23 @@ import { SidebarTrigger } from "@swastholink/ui/components/sidebar"
 import { ThemeToggle } from "@swastholink/ui/components/theme-toggle"
 import { icons } from "@swastholink/ui/icons"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
+// This router starts the top loading bar on push and replace.
+import { useRouter } from "nextjs-toploader/app"
 import { SignOutButton } from "@/components/shared/sign-out-button"
 import { buildWorkspaceNavigation } from "@/config/navigation"
 import { routes } from "@/lib/routes"
 import { siteConfig } from "@/config/site"
 
-export function ProviderHeader({ workspaceId }: { workspaceId: string }) {
+export function ProviderHeader({
+  workspaceId,
+  capabilities,
+}: {
+  workspaceId: string
+  capabilities: readonly string[]
+}) {
   const router = useRouter()
   const HelpIcon = icons.help
-  const navigation = buildWorkspaceNavigation(workspaceId)
+  const navigation = buildWorkspaceNavigation(workspaceId, capabilities)
   const searchGroups = [
     { label: "Care", items: navigation.main },
     { label: "Operations", items: navigation.operations },

@@ -9,7 +9,10 @@ const CONFIG: BillingBoardConfig = {
   singular: "estimate",
   statusField: "status",
   statusOptions: ["draft", "sent", "accepted", "declined", "expired"],
-  fields: [{ name: "patientId", label: "Patient ID", required: true }, { name: "notes", label: "Notes", kind: "textarea" }],
+  fields: [
+    { name: "patientId", label: "Patient ID", required: true },
+    { name: "notes", label: "Notes", kind: "textarea" },
+  ],
   actions: [{ label: "Send", verb: "send", when: ["draft"] }],
 }
 

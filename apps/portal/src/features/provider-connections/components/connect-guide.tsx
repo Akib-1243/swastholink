@@ -10,9 +10,21 @@ import Link from "next/link"
 import { routes } from "@/config/routes"
 
 const steps: readonly { icon: IconName; title: string; text: string }[] = [
-  { icon: "search", title: "Find your provider", text: "Search for the doctor, hospital or clinic you visit." },
-  { icon: "link", title: "Ask to connect", text: "Send a request from their profile, or accept one they send you." },
-  { icon: "shield", title: "Choose what they see", text: "A connection shares nothing by itself. You decide record access in Privacy & Consent." },
+  {
+    icon: "search",
+    title: "Find your provider",
+    text: "Search for the doctor, hospital or clinic you visit.",
+  },
+  {
+    icon: "link",
+    title: "Ask to connect",
+    text: "Send a request from their profile, or accept one they send you.",
+  },
+  {
+    icon: "shield",
+    title: "Choose what they see",
+    text: "A connection shares nothing by itself. You decide record access in Privacy & Consent.",
+  },
 ]
 
 const destinations: readonly {
@@ -76,15 +88,13 @@ export function ConnectGuide() {
             <Link
               key={destination.href}
               href={destination.href}
-              className="group ui-feedback flex items-center gap-4 rounded-2xl bg-card p-5 outline-none hover:border-primary/40 hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-ring shadow-sm shadow-foreground/5"
+              className="group flex items-center gap-4 rounded-2xl bg-card p-5 shadow-sm shadow-foreground/5 ui-feedback outline-none hover:border-primary/40 hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-ring"
             >
               <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
                 <Icon className="size-6" aria-hidden="true" />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block font-semibold">
-                  {destination.title}
-                </span>
+                <span className="block font-semibold">{destination.title}</span>
                 <span className="block text-sm text-muted-foreground">
                   {destination.text}
                 </span>

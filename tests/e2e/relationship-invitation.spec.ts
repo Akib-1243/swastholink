@@ -15,11 +15,10 @@ const mailpit = process.env.MAILPIT_URL || "http://127.0.0.1:8025"
  * The link is what a person clicks, so the journey is exercised the way it
  * is really taken.
  */
-async function verificationLink(
-  email: string,
-  attempt = 0
-): Promise<string> {
-  const response = await fetch(mailpit + "/api/v1/search?query=" + encodeURIComponent(email))
+async function verificationLink(email: string, attempt = 0): Promise<string> {
+  const response = await fetch(
+    mailpit + "/api/v1/search?query=" + encodeURIComponent(email)
+  )
   const body = (await response.json()) as {
     messages?: Array<{ To?: Array<{ Address?: string }>; ID?: string }>
   }
@@ -37,7 +36,9 @@ async function verificationLink(
 
   const detail = await fetch(mailpit + "/api/v1/message/" + message.ID)
   const raw = (await detail.json()) as { Text?: string }
-  const match = (raw.Text ?? "").match(/http:\/\/localhost:3000\/account\/verify-email\?[^\s)<>]+/)
+  const match = (raw.Text ?? "").match(
+    /http:\/\/localhost:3000\/account\/verify-email\?[^\s)<>]+/
+  )
   if (!match) {
     throw new Error("The verification message carried no link")
   }
@@ -160,15 +161,18 @@ test("a patient sends a relationship invitation and the named invitee accepts it
     expect(member.status()).toBe(201)
 
     // The invitation names the existing account.
-    const invitation = await patientRequest.post(api + "/patient-relationships", {
-      headers: patientHeaders,
-      data: {
-        familyMemberId: (await member.json()).id,
-        delegateUserId: Number(invitee.userId),
-        relationshipType: "guardian",
-        validFrom: "2026-01-01T00:00:00Z",
-      },
-    })
+    const invitation = await patientRequest.post(
+      api + "/patient-relationships",
+      {
+        headers: patientHeaders,
+        data: {
+          familyMemberId: (await member.json()).id,
+          delegateUserId: Number(invitee.userId),
+          relationshipType: "guardian",
+          validFrom: "2026-01-01T00:00:00Z",
+        },
+      }
+    )
     expect(invitation.status()).toBe(201)
     const invitationBody = await invitation.json()
     expect(invitationBody.status).toBe("pending")
@@ -293,7 +297,9 @@ test("a patient sends a relationship invitation and the named invitee accepts it
       { headers: patientHeaders, data: { version: secondBody.version } }
     )
     expect(retriedWithdrawal.status()).toBe(200)
-    expect((await retriedWithdrawal.json()).version).toBe(secondBody.version + 1)
+    expect((await retriedWithdrawal.json()).version).toBe(
+      secondBody.version + 1
+    )
 
     const answerRevoked = await inviteeRequest.post(
       api + "/patient-relationships/" + secondBody.id + "/accept",

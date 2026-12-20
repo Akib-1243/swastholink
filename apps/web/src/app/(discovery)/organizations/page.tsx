@@ -1,7 +1,11 @@
 import { Container } from "@swastholink/ui/components/container"
 import type { Metadata } from "next"
-import { PageIntro } from "@/components/common/page-intro"
-import { OrganizationList } from "@/features/organizations"
+import { DiscoveryHero } from "@/components/common/discovery-hero"
+import {
+  EmergencyNotice,
+  OrganizationList,
+  OrganizationTypeBrowser,
+} from "@/features/organizations"
 import { pageMetadata } from "@/lib/seo/metadata"
 
 export const metadata: Metadata = pageMetadata({
@@ -16,9 +20,17 @@ export default async function Page({
   readonly searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
   return (
-    <Container size="xl" className="space-y-6 py-8">
-      <PageIntro title={"Organizations"} description="Hospitals, clinics, diagnostic centers, pharmacies and telehealth providers that are approved on SwasthoLink." breadcrumb={[{ label: "Organizations" }]} />
-      <OrganizationList searchParams={await searchParams} />
-    </Container>
+    <>
+      <DiscoveryHero
+        title="Hospitals, clinics and labs"
+        description="Find places near you, see their departments, doctors and tests, and get directions."
+        breadcrumb={[{ label: "Hospitals and clinics" }]}
+      />
+      <Container size="xl" className="space-y-10 py-8">
+        <EmergencyNotice />
+        <OrganizationTypeBrowser />
+        <OrganizationList searchParams={await searchParams} />
+      </Container>
+    </>
   )
 }

@@ -1,1 +1,5 @@
-"""Planned module: providers/language_models/base. No runtime implementation."""
+"""Base protocol for language-model adapters (see app.llm.providers.base)."""
+
+from app.llm.providers.base import GenerationRequest, LanguageProvider
+
+__all__ = ["GenerationRequest", "LanguageProvider"]

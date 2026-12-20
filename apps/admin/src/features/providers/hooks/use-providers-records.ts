@@ -15,7 +15,9 @@ export interface ProvidersMutation {
 
 const KEY = ["admin", "providers"] as const
 
-function asPage(result: ProvidersPage | readonly ProvidersRow[]): ProvidersPage {
+function asPage(
+  result: ProvidersPage | readonly ProvidersRow[]
+): ProvidersPage {
   return Array.isArray(result) ? { data: result } : (result as ProvidersPage)
 }
 
@@ -41,7 +43,13 @@ export function useProvidersAction(resource: string) {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (input: ProvidersMutation) =>
-      providersApi.act(resource, input.id, input.verb, input.method ?? "POST", input.body),
+      providersApi.act(
+        resource,
+        input.id,
+        input.verb,
+        input.method ?? "POST",
+        input.body
+      ),
     onSuccess: () => client.invalidateQueries({ queryKey: KEY }),
   })
 }

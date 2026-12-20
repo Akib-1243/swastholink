@@ -4,8 +4,14 @@ import Link from "next/link"
 import { AllToolsDialog as SharedAllToolsDialog } from "@swastholink/ui/components/all-tools-dialog"
 import { buildWorkspaceNavigation } from "@/config/navigation"
 
-export function AllToolsDialog({ workspaceId }: { workspaceId: string }) {
-  const navigation = buildWorkspaceNavigation(workspaceId)
+export function AllToolsDialog({
+  workspaceId,
+  capabilities,
+}: {
+  workspaceId: string
+  capabilities: readonly string[]
+}) {
+  const navigation = buildWorkspaceNavigation(workspaceId, capabilities)
 
   const groups = [
     { label: "Care", items: navigation.main },

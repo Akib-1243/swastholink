@@ -62,7 +62,9 @@ export function createHealthcareReviewsEndpoints(transport: Transport) {
     create: <T = unknown>(body: Readonly<Record<string, unknown>>) =>
       transport.post<T>(BASE_PATH, { body }),
     /** Reports a published review for the provider or the platform to decide. */
-    report: <T = unknown>(id: string, body: { reasonCode: string; details?: string }) =>
-      transport.post<T>(`${path(id)}/report`, { body }),
+    report: <T = unknown>(
+      id: string,
+      body: { reasonCode: string; details?: string }
+    ) => transport.post<T>(`${path(id)}/report`, { body }),
   }
 }

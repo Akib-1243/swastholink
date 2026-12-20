@@ -147,7 +147,7 @@ export function EntryForm({
       </div>
       {error ? <FieldError>{error}</FieldError> : null}
       <div className="flex flex-wrap gap-2">
-        <Button type="submit" disabled={pending}>
+        <Button loading={pending} type="submit" disabled={pending}>
           {pending ? "Saving..." : submitLabel}
         </Button>
         {onCancel ? (

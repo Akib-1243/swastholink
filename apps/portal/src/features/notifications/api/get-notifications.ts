@@ -21,7 +21,13 @@ export async function getNotifications(params: {
     })
     return {
       status: "ok",
-      result: { ...result, data: result.data.map((notification) => ({ ...notification, actionUrl: null })) },
+      result: {
+        ...result,
+        data: result.data.map((notification) => ({
+          ...notification,
+          actionUrl: null,
+        })),
+      },
     }
   } catch {
     return { status: "error" }

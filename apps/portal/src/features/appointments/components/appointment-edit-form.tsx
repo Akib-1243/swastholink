@@ -90,6 +90,7 @@ export function AppointmentEditForm({
         </p>
       </div>
       <Button
+        loading={update.isPending}
         type="submit"
         disabled={update.isPending}
         className="min-h-11 sm:min-h-8"

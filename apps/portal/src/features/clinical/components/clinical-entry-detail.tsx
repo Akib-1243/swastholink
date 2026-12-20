@@ -116,7 +116,7 @@ export async function ClinicalEntryDetail({
     entry.record.source?.system ??
     (entry.record.sourceKind === "external_system"
       ? "External system"
-      : entry.record.author?.name ?? "Clinician")
+      : (entry.record.author?.name ?? "Clinician"))
 
   return (
     <div className="space-y-4">
@@ -163,7 +163,9 @@ export async function ClinicalEntryDetail({
                 </Badge>
               ) : null}
               {entry.record.status === "final" ? null : (
-                <Badge variant={recordStatus.variant}>{recordStatus.label}</Badge>
+                <Badge variant={recordStatus.variant}>
+                  {recordStatus.label}
+                </Badge>
               )}
             </div>
             {isError ? (
@@ -180,7 +182,9 @@ export async function ClinicalEntryDetail({
           <CardTitle>
             <h2>Plan details</h2>
           </CardTitle>
-          <CardDescription>Details recorded for this care plan.</CardDescription>
+          <CardDescription>
+            Details recorded for this care plan.
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <dl className="grid gap-3 sm:grid-cols-2">

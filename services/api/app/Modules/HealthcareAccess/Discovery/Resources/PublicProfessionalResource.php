@@ -6,6 +6,7 @@ namespace App\Modules\HealthcareAccess\Discovery\Resources;
 
 use App\Modules\HealthcareNetwork\Professionals\Models\Professional;
 use App\Modules\HealthcareNetwork\Specialties\Models\Specialty;
+use App\Shared\ValueObjects\Money;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Carbon;
@@ -22,6 +23,14 @@ final class PublicProfessionalResource extends JsonResource
     {
         /** @var Professional $professional */
         $professional = $this->resource;
+        /** @var list<array{place: ?array<string, ?string>, visitMode: string, feeMinor: ?int, followUpFeeMinor: ?int, currency: string}> $plans */
+        $plans = $professional->getAttribute('public_practices') ?? [];
+        $practices = collect($plans)->map(fn (array $plan): array => [
+            'place' => $plan['place'],
+            'visitMode' => $plan['visitMode'],
+            'fee' => $plan['feeMinor'] === null ? null : Money::fromMinor($plan['feeMinor'], $plan['currency'])->jsonSerialize(),
+            'followUpFee' => ($plan['followUpFeeMinor'] ?? null) === null ? null : Money::fromMinor($plan['followUpFeeMinor'], $plan['currency'])->jsonSerialize(),
+        ]);
 
         return [
             'id' => $professional->id,
@@ -49,6 +58,11 @@ final class PublicProfessionalResource extends JsonResource
             'photoUrl' => $professional->photo_version === null
                 ? null
                 : '/api/v1/media/'.$professional->photo_media_id.'?v='.$professional->photo_version,
+            'languages' => $professional->language_codes,
+            // The lowest published fee, so a card can say "from".
+            'feeFrom' => $practices->pluck('fee')->filter()->first(),
+            'visitModes' => $practices->pluck('visitMode')->unique()->sort()->values()->all(),
+            'practices' => $practices->all(),
         ];
     }
 }

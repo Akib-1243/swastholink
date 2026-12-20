@@ -74,9 +74,9 @@ export function NewBookingForm({
 
   if (offerings.length === 0) {
     return (
-      <p className="rounded-xl bg-muted/30 p-4 text-sm text-muted-foreground bg-muted/40">
-        No services are being offered at the moment, so there is nothing to
-        book yet.
+      <p className="rounded-xl bg-muted/30 bg-muted/40 p-4 text-sm text-muted-foreground">
+        No services are being offered at the moment, so there is nothing to book
+        yet.
       </p>
     )
   }
@@ -92,11 +92,7 @@ export function NewBookingForm({
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <form
-          className="space-y-5"
-          onSubmit={submit}
-          aria-label="New booking"
-        >
+        <form className="space-y-5" onSubmit={submit} aria-label="New booking">
           <div className="space-y-2">
             <Label htmlFor="booking-offering">Service</Label>
             <NativeSelect
@@ -137,7 +133,10 @@ export function NewBookingForm({
               role="alert"
               className="flex items-start gap-2 rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive"
             >
-              <icons.alert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+              <icons.alert
+                className="mt-0.5 size-4 shrink-0"
+                aria-hidden="true"
+              />
               {problem}
             </p>
           )}
@@ -149,6 +148,7 @@ export function NewBookingForm({
           )}
 
           <Button
+            loading={create.isPending}
             type="submit"
             disabled={create.isPending}
             className="min-h-11 w-full sm:min-h-8 sm:w-auto"

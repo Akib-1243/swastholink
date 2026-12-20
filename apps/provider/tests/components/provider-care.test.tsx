@@ -27,6 +27,11 @@ vi.mock("next/navigation", () => ({
   useParams: () => ({ workspaceId, ...route }),
   useRouter: () => ({ push }),
 }))
+// nextjs-toploader/app is CommonJS and loads next/navigation through require, which
+// bypasses the mock above; give it the same router so Appointments can push.
+vi.mock("nextjs-toploader/app", () => ({
+  useRouter: () => ({ push, replace: push }),
+}))
 vi.mock("@/lib/api/client", async () => {
   const { createBrowserClient } =
     await import("@swastholink/api-client/browser")
@@ -567,6 +572,76 @@ describe("provider API integration", () => {
     expect(JSON.parse(String(request?.[1]?.body))).not.toHaveProperty(
       "reaction"
     )
+  })
+  it("signs the current version of a clinical record", async () => {
+    vi.stubGlobal("confirm", () => true)
+    let signed = false
+    fetcher.mockImplementation(async (input, init) => {
+      const url = new URL(String(input))
+      if (url.pathname === "/api/v1/auth/csrf") {
+        return Response.json({ token: "fixture" })
+      }
+      if (init?.method === "POST") {
+        signed = true
+        return Response.json(
+          {
+            id: "signature-synthetic",
+            recordId: "record-synthetic",
+            recordVersion: 3,
+            signedBy: { id: "user-synthetic", name: "Synthetic Provider" },
+            signedAt: "2026-03-10T09:05:00Z",
+            contentHash: "synthetic-hash",
+          },
+          { status: 201 }
+        )
+      }
+      return signed
+        ? page()
+        : page([
+            {
+              id: "entry",
+              body: "Synthetic note",
+              record: {
+                id: "record-synthetic",
+                patientId: "patient-synthetic",
+                eventAt: "2026-03-10T09:00:00Z",
+                version: 3,
+                status: "final",
+                recordKind: "clinical_note",
+              },
+            },
+          ])
+    })
+    render(<Records kind="clinical-notes" />)
+    fireEvent.click(await screen.findByText("Sign record"))
+    await screen.findByText("No matching records.")
+    const post = fetcher.mock.calls.find(([, init]) => init?.method === "POST")
+    expect(String(post?.[0])).toContain(
+      "/api/v1/patient-records/record-synthetic/sign"
+    )
+    expect(JSON.parse(String(post?.[1]?.body))).toEqual({ version: 3 })
+    vi.unstubAllGlobals()
+  })
+  it("does not offer to sign a record entered in error", async () => {
+    fetcher.mockResolvedValueOnce(
+      page([
+        {
+          id: "entry",
+          body: "Synthetic note",
+          record: {
+            id: "record-synthetic",
+            patientId: "patient-synthetic",
+            eventAt: "2026-03-10T09:00:00Z",
+            version: 2,
+            status: "entered_in_error",
+            recordKind: "clinical_note",
+          },
+        },
+      ])
+    )
+    render(<Records kind="clinical-notes" />)
+    expect(await screen.findByText(/Entered in error/)).toBeTruthy()
+    expect(screen.queryByText("Sign record")).toBeNull()
   })
   it("reads diagnostic orders", async () => {
     fetcher.mockResolvedValueOnce(

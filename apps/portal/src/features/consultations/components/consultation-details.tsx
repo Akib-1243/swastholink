@@ -1,5 +1,9 @@
 import type { ReactNode } from "react"
-import { Alert, AlertDescription, AlertTitle } from "@swastholink/ui/components/alert"
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+} from "@swastholink/ui/components/alert"
 import { Badge } from "@swastholink/ui/components/badge"
 import {
   Card,
@@ -17,9 +21,15 @@ const date = new Intl.DateTimeFormat("en-GB", {
   timeZone: "Asia/Dhaka",
 })
 
-function Fact({ label, children }: { readonly label: string; readonly children: ReactNode }) {
+function Fact({
+  label,
+  children,
+}: {
+  readonly label: string
+  readonly children: ReactNode
+}) {
   return (
-    <div className="min-w-0 space-y-1 rounded-xl bg-muted/30 p-4 bg-muted/40">
+    <div className="min-w-0 space-y-1 rounded-xl bg-muted/30 bg-muted/40 p-4">
       <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
         {label}
       </dt>

@@ -31,7 +31,11 @@ export function RecordPanel<T>({
         <PasswordConfirmForm onConfirm={record.unlock} />
       ) : null}
       {problem === "failed" && !busy ? (
-        <Button variant="outline" className="rounded-full" onClick={record.reload}>
+        <Button
+          variant="outline"
+          className="rounded-full"
+          onClick={record.reload}
+        >
           Try again
         </Button>
       ) : null}

@@ -12,6 +12,10 @@ final class UpdateProfessionalStatus
 {
     public function handle(Professional $professional): void
     {
+        // A suspension is a platform decision; credentials alone never lift it.
+        if ($professional->publication_status === ProfessionalStatus::Suspended->value) {
+            return;
+        }
         if ($professional->credentials()->valid()->exists()) {
             $professional->update(['publication_status' => ProfessionalStatus::Published->value]);
         } elseif ($professional->publication_status === ProfessionalStatus::Published->value) {

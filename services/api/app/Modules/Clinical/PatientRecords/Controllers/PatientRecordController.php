@@ -6,11 +6,14 @@ namespace App\Modules\Clinical\PatientRecords\Controllers;
 
 use App\Modules\Clinical\PatientRecords\Actions\AmendClinicalRecord;
 use App\Modules\Clinical\PatientRecords\Actions\CreatePatientRecord;
+use App\Modules\Clinical\PatientRecords\Actions\SignClinicalRecord;
 use App\Modules\Clinical\PatientRecords\Enums\ClinicalRecordKind;
 use App\Modules\Clinical\PatientRecords\Models\PatientRecord;
 use App\Modules\Clinical\PatientRecords\Queries\LongitudinalClinicalRecordQuery;
 use App\Modules\Clinical\PatientRecords\Requests\AmendClinicalRecordRequest;
+use App\Modules\Clinical\PatientRecords\Requests\SignClinicalRecordRequest;
 use App\Modules\Clinical\PatientRecords\Requests\StorePatientRecordRequest;
+use App\Modules\Clinical\PatientRecords\Resources\ClinicalRecordSignatureResource;
 use App\Modules\Clinical\PatientRecords\Resources\PatientRecordResource;
 use App\Modules\Clinical\PatientRecords\Services\ClinicalRecordAccessLog;
 use App\Modules\Platform\Audit\Services\AuditService;
@@ -68,6 +71,16 @@ final class PatientRecordController
         $this->audit->record($request, 'clinical.record.amend', 'clinical_record', $record->id, workspaceId: $record->workspace_id);
 
         return $this->respond($request, $record);
+    }
+
+    /** A clinician signs the current version. The signature keeps who, when and the content hash. */
+    public function sign(SignClinicalRecordRequest $request, string $id, SignClinicalRecord $action): JsonResponse
+    {
+        $record = $this->records->readableBy($request->user())->findOrFail($id);
+        $signature = $action->handle($request->user(), $record, $request->integer('version'));
+        $signature->load('signer.professional');
+
+        return response()->json((new ClinicalRecordSignatureResource($signature))->resolve($request), $signature->wasRecentlyCreated ? 201 : 200);
     }
 
     private function respond(Request $request, PatientRecord $record, int $status = 200): JsonResponse

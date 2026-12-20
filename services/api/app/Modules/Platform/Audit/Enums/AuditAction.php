@@ -44,6 +44,10 @@ enum AuditAction: string
     case AuthRegister = 'auth.register';
     case AuthSessionRevoke = 'auth.session.revoke';
     case AuthSessionsRevokeOthers = 'auth.sessions.revoke_others';
+    case AuthMfaEnable = 'auth.mfa.enable';
+    case AuthMfaDisable = 'auth.mfa.disable';
+    case AuthMfaRecoveryCodes = 'auth.mfa.recovery_codes';
+    case AuthMfaVerify = 'auth.mfa.verify';
     case MembershipCreate = 'membership.create';
     case MembershipRevoke = 'membership.revoke';
     case OnboardingOrganization = 'onboarding.organization';
@@ -76,6 +80,8 @@ enum AuditAction: string
     case SpecialtyUpdate = 'specialty.update';
     case ProfessionalCreate = 'professional.create';
     case ProfessionalUpdate = 'professional.update';
+    case ProfessionalSuspend = 'professional.suspend';
+    case ProfessionalRestore = 'professional.restore';
     case CredentialCreate = 'credential.create';
     case HealthcareOrganizationCreate = 'healthcare_organization.create';
     case HealthcareOrganizationUpdate = 'healthcare_organization.update';
@@ -87,11 +93,23 @@ enum AuditAction: string
     case DiagnosticTestUpdate = 'diagnostic_test.update';
     case PackageCreate = 'package.create';
     case PackageUpdate = 'package.update';
+    case PackageArchive = 'package.archive';
+    case PackageDelete = 'package.delete';
+    case PackageSuspend = 'package.suspend';
+    case PackageRestore = 'package.restore';
+    case TestOfferingCreate = 'test_offering.create';
+    case TestOfferingSuspend = 'test_offering.suspend';
+    case TestOfferingRestore = 'test_offering.restore';
+    case TestOfferingUpdate = 'test_offering.update';
     case PatientCreate = 'patient.create';
     case PatientUpdate = 'patient.update';
     case PatientPhotoRead = 'patient.photo.read';
     case PatientPhotoUpdate = 'patient.photo.update';
     case PatientPhotoRemove = 'patient.photo.remove';
+    case PatientIdentifierCreate = 'patient.identifier.create';
+    case PatientIdentifierRead = 'patient.identifier.read';
+    case PatientIdentifierVerify = 'patient.identifier.verify';
+    case PatientIdentifierRetire = 'patient.identifier.retire';
     case MediaAssetCreate = 'media_asset.create';
     case MediaAssetPublish = 'media_asset.publish';
     case MediaAssetArchive = 'media_asset.archive';
@@ -108,6 +126,7 @@ enum AuditAction: string
     case DataSubjectRequestCreate = 'privacy.data_subject_request.create';
     case ClinicalRecordCreate = 'clinical.record.create';
     case ClinicalRecordAmend = 'clinical.record.amend';
+    case ClinicalRecordSign = 'clinical.record.sign';
     case ClinicalEncounterComplete = 'clinical.encounter.complete';
     case ClinicalCarePlanActivate = 'clinical.care_plan.activate';
     case ClinicalCarePlanHold = 'clinical.care_plan.hold';
@@ -249,6 +268,10 @@ enum AuditAction: string
     case IncidentCreate = 'incident.create';
     case IncidentContain = 'incident.contain';
     case IncidentClose = 'incident.close';
+    case IncidentNotifyAuthority = 'incident.notify_authority';
+    case IncidentNotifyPeople = 'incident.notify_people';
+    case ProcessingRecordCreate = 'processing_record.create';
+    case PrescriptionVerify = 'prescription.verify';
     case ComplaintCreate = 'complaint.create';
     case ComplaintReview = 'complaint.review';
     case ComplaintAnswer = 'complaint.answer';
@@ -346,6 +369,7 @@ enum AuditAction: string
     case ArticleUpdate = 'article.update';
     case ArticlePublish = 'article.publish';
     case ArticleUnpublish = 'article.unpublish';
+    case ArticleArchive = 'article.archive';
     case BannerCreate = 'banner.create';
     case BannerUpdate = 'banner.update';
     case FeaturedContentCreate = 'featured_content.create';
@@ -354,6 +378,7 @@ enum AuditAction: string
     case ContentPageUpdate = 'content_page.update';
     case ContentPagePublish = 'content_page.publish';
     case ContentPageUnpublish = 'content_page.unpublish';
+    case ContentPageArchive = 'content_page.archive';
     case SeoMetadataCreate = 'seo_metadata.create';
     case SeoMetadataUpdate = 'seo_metadata.update';
     case ClaimCreate = 'claim.create';
@@ -374,6 +399,7 @@ enum AuditAction: string
     case RefundCreate = 'refund.create';
     case RefundApprove = 'refund.approve';
     case RefundDecline = 'refund.decline';
+    case RefundComplete = 'refund.complete';
     case ReimbursementCreate = 'reimbursement.create';
     case ReimbursementReceive = 'reimbursement.receive';
     case ReimbursementCancel = 'reimbursement.cancel';
@@ -434,9 +460,11 @@ enum AuditAction: string
     case ResponseRequestCancel = 'response_request.cancel';
     case ResponseRequestAccept = 'response_request.accept';
     case ResponseRequestDecline = 'response_request.decline';
+    case ExternalIdentifierCreate = 'external_identifier.create';
     case WebhookSubscriptionCreate = 'webhook_subscription.create';
     case WebhookSubscriptionDisable = 'webhook_subscription.disable';
     case WebhookSubscriptionEnable = 'webhook_subscription.enable';
+    case WebhookDeliveryRetry = 'webhook_delivery.retry';
     case WorkflowInstanceCreate = 'workflow_instance.create';
     case WorkflowInstanceCancel = 'workflow_instance.cancel';
     case DistributionOrderCreate = 'distribution_order.create';
@@ -495,11 +523,15 @@ enum AuditAction: string
     case OfferingAvailabilityUpdate = 'offering_availability.update';
     case ServiceOfferingCreate = 'service_offering.create';
     case ServiceOfferingUpdate = 'service_offering.update';
+    case ServiceOfferingSuspend = 'service_offering.suspend';
+    case ServiceOfferingRestore = 'service_offering.restore';
     case ReservationCreate = 'reservation.create';
     case ReviewCreate = 'review.create';
     case ReviewReportCreate = 'review_report.create';
     case JobOpeningCreate = 'job_opening.create';
     case JobOpeningUpdate = 'job_opening.update';
+    case JobOpeningPublish = 'job_opening.publish';
+    case JobOpeningClose = 'job_opening.close';
     case WebhookSubscriptionRotateSecret = 'webhook_subscription.rotate_secret';
     case WorkflowInstanceCompleteStep = 'workflow_instance.complete_step';
     case PrehospitalRecordAmend = 'prehospital_record.amend';
@@ -507,6 +539,9 @@ enum AuditAction: string
     case PatientMatchReviewReview = 'patient_match_review.review';
     case ClinicalDocumentCreate = 'clinical_document.create';
     case ClinicalDocumentAmend = 'clinical_document.amend';
+    case InboundMessageReplay = 'inbound_message.replay';
+    case ShrSubmissionCreate = 'shr_submission.create';
+    case ShrSubmissionRetry = 'shr_submission.retry';
 
     /**
      * Identifiers that can still appear in audit records from older releases.
@@ -534,7 +569,7 @@ enum AuditAction: string
             self::OrganizationSuspend, self::OrganizationRestore, self::OrganizationUpdate, self::OrganizationTransfer, self::OrganizationCreate, self::OnboardingOrganization => 'organization',
             self::WorkspaceCreate, self::WorkspaceSuspend, self::WorkspaceRestore, self::WorkspaceUpdate => 'workspace',
             self::VerificationSubmit, self::VerificationApproved, self::VerificationRejected => 'verification_request',
-            self::OnboardingPatient, self::PatientCreate, self::PatientUpdate, self::PatientPhotoRead, self::PatientPhotoUpdate, self::PatientPhotoRemove, self::HealthPassportGenerate => 'patient',
+            self::OnboardingPatient, self::PatientCreate, self::PatientUpdate, self::PatientPhotoRead, self::PatientPhotoUpdate, self::PatientPhotoRemove, self::PatientIdentifierCreate, self::PatientIdentifierRead, self::PatientIdentifierVerify, self::PatientIdentifierRetire, self::HealthPassportGenerate => 'patient',
             self::ConnectionRequest, self::ConnectionAccept, self::ConnectionReject, self::ConnectionEnd => 'patient_connection',
             self::ConsentRequest, self::ConsentGrant, self::ConsentDeny, self::ConsentRevoke => 'consent',
             self::PrivacyPreferenceUpdate => 'privacy_preference',
@@ -556,18 +591,20 @@ enum AuditAction: string
             self::IntegrationSystemCreate, self::IntegrationSystemUpdate, self::IntegrationSystemDisable => 'external_system',
             self::IntegrationConnectionCreate, self::IntegrationConnectionActivate, self::IntegrationConnectionRevoke, self::SynchronizationRetry => 'system_connection',
             self::ExchangeImport, self::ExchangeRetry => 'exchange',
-            self::OnboardingProfessional, self::ProfessionalCreate, self::ProfessionalUpdate => 'professional',
+            self::OnboardingProfessional, self::ProfessionalCreate, self::ProfessionalUpdate, self::ProfessionalSuspend, self::ProfessionalRestore => 'professional',
             self::SpecialtyCreate, self::SpecialtyUpdate => 'specialty',
             self::CredentialCreate => 'professional_credential',
             self::HealthcareOrganizationCreate, self::HealthcareOrganizationUpdate => 'healthcare_organization',
             self::FacilityCreate, self::FacilityUpdate => 'healthcare_facility',
             self::ServiceCreate, self::ServiceUpdate => 'healthcare_service',
             self::DiagnosticTestCreate, self::DiagnosticTestUpdate => 'diagnostic_test',
-            self::PackageCreate, self::PackageUpdate => 'healthcare_package',
+            self::PackageCreate, self::PackageUpdate, self::PackageArchive, self::PackageDelete, self::PackageSuspend, self::PackageRestore => 'healthcare_package',
+            self::TestOfferingCreate, self::TestOfferingUpdate, self::TestOfferingSuspend, self::TestOfferingRestore => 'test_offering',
             self::AuthSessionRevoke => 'session',
+            self::AuthMfaEnable, self::AuthMfaDisable, self::AuthMfaRecoveryCodes, self::AuthMfaVerify => 'user',
             self::AuthDeviceRemove => 'device',
             self::CareRead, self::CareWrite => 'care_operation',
-            self::ClinicalRecordAccess, self::ClinicalRecordCreate, self::ClinicalRecordAmend, self::ClinicalEncounterComplete,
+            self::ClinicalRecordAccess, self::ClinicalRecordCreate, self::ClinicalRecordAmend, self::ClinicalRecordSign, self::ClinicalEncounterComplete,
             self::ClinicalCarePlanActivate, self::ClinicalCarePlanHold, self::ClinicalCarePlanComplete, self::ClinicalCarePlanCancel,
             self::ClinicalReferralAccept, self::ClinicalReferralDecline, self::ClinicalReferralComplete, self::ClinicalReferralCancel,
             self::MedicationReconciliationComplete => 'clinical_record',
@@ -611,7 +648,9 @@ enum AuditAction: string
             self::CorrectiveActionVerify, self::CorrectiveActionCancel => 'corrective_action',
             self::RiskRegisterCreate, self::RiskRegisterAccept,
             self::RiskRegisterReduce, self::RiskRegisterClose => 'risk_register',
-            self::IncidentCreate, self::IncidentContain, self::IncidentClose => 'incident',
+            self::IncidentCreate, self::IncidentContain, self::IncidentClose, self::IncidentNotifyAuthority, self::IncidentNotifyPeople => 'incident',
+            self::ProcessingRecordCreate => 'processing_record',
+            self::PrescriptionVerify => 'clinical_record',
             self::ComplaintCreate, self::ComplaintReview,
             self::ComplaintAnswer, self::ComplaintClose => 'complaint',
             self::DisputeCreate, self::DisputeReview,
@@ -659,10 +698,10 @@ enum AuditAction: string
             self::ActiveResponseCancel, self::ActiveResponseCreate => 'active_response',
             self::AnalyticsReportRunCreate => 'analytics_report_run',
             self::AnnouncementCreate, self::AnnouncementUpdate, self::AnnouncementPublish, self::AnnouncementArchive => 'announcement',
-            self::ArticleCreate, self::ArticleUpdate, self::ArticlePublish, self::ArticleUnpublish => 'article',
+            self::ArticleCreate, self::ArticleUpdate, self::ArticlePublish, self::ArticleUnpublish, self::ArticleArchive => 'article',
             self::BannerCreate, self::BannerUpdate => 'banner',
             self::FeaturedContentCreate, self::FeaturedContentUpdate => 'featured_content',
-            self::ContentPageCreate, self::ContentPageUpdate, self::ContentPagePublish, self::ContentPageUnpublish => 'content_page',
+            self::ContentPageCreate, self::ContentPageUpdate, self::ContentPagePublish, self::ContentPageUnpublish, self::ContentPageArchive => 'content_page',
             self::SeoMetadataCreate, self::SeoMetadataUpdate => 'seo_metadata',
             self::ClaimCreate, self::ClaimSubmit, self::ClaimReview => 'claim',
             self::CommissionCreate, self::CommissionSettle, self::CommissionReverse => 'commission',
@@ -670,7 +709,7 @@ enum AuditAction: string
             self::InsuranceCoverageRead, self::InsuranceCoverageCreate, self::InsuranceCoverageUpdate => 'insurance_coverage',
             self::FinancialReportRunCreate => 'financial_report_run',
             self::InsurerCreate, self::InsurerUpdate => 'insurer',
-            self::RefundCreate, self::RefundApprove, self::RefundDecline => 'refund',
+            self::RefundCreate, self::RefundApprove, self::RefundDecline, self::RefundComplete => 'refund',
             self::ReimbursementCreate, self::ReimbursementReceive, self::ReimbursementCancel => 'reimbursement',
             self::ServicePriceCreate, self::ServicePriceUpdate => 'service_price',
             self::AssuranceReviewCreate => 'assurance_review',
@@ -684,6 +723,8 @@ enum AuditAction: string
             self::WorkforceShiftCreate, self::WorkforceShiftUpdate => 'workforce_shift',
             self::ExternalOrganizationCreate, self::ExternalOrganizationUpdate => 'external_organization',
             self::IntegrationIngressEventCreate => 'integration_ingress_event',
+            self::InboundMessageReplay => 'inbound_message',
+            self::ShrSubmissionCreate, self::ShrSubmissionRetry => 'shr_submission',
             self::ExchangeReconciliationResolve => 'exchange_reconciliation',
             self::CoverageAreaCreate, self::CoverageAreaUpdate => 'coverage_area',
             self::FleetVehicleCreate, self::FleetVehicleUpdate => 'fleet_vehicle',
@@ -697,6 +738,7 @@ enum AuditAction: string
             self::ResponseIncidentCreate, self::ResponseIncidentResolve => 'response_incident',
             self::ResponseRequestRead, self::ResponseRequestCreate, self::ResponseRequestCancel, self::ResponseRequestAccept, self::ResponseRequestDecline => 'response_request',
             self::WebhookSubscriptionCreate, self::WebhookSubscriptionDisable, self::WebhookSubscriptionEnable, self::WebhookSubscriptionRotateSecret => 'webhook_subscription',
+            self::WebhookDeliveryRetry => 'webhook_delivery',
             self::WorkflowInstanceCreate, self::WorkflowInstanceCancel, self::WorkflowInstanceCompleteStep => 'workflow_instance',
             self::DistributionOrderCreate, self::DistributionOrderApprove, self::DistributionOrderDispatch, self::DistributionOrderDeliver, self::DistributionOrderCancel => 'distribution_order',
             self::ReceiptCreate, self::ReceiptAccept, self::ReceiptReject => 'receipt',
@@ -706,9 +748,10 @@ enum AuditAction: string
             self::InvoiceIssue, self::InvoiceVoid, self::ReceivableCreate => 'invoice',
             self::PaymentCancel => 'payment',
             self::OfferingAvailabilityCreate, self::OfferingAvailabilityUpdate => 'offering_availability',
-            self::ServiceOfferingCreate, self::ServiceOfferingUpdate => 'service_offering',
+            self::ServiceOfferingCreate, self::ServiceOfferingUpdate, self::ServiceOfferingSuspend, self::ServiceOfferingRestore => 'service_offering',
             self::ReviewCreate => 'review',
-            self::JobOpeningCreate, self::JobOpeningUpdate => 'job_opening',
+            self::JobOpeningCreate, self::JobOpeningUpdate, self::JobOpeningPublish, self::JobOpeningClose => 'job_opening',
+            self::ExternalIdentifierCreate => 'external_identifier',
             default => 'user',
             self::PatientMatchReviewCreate, self::PatientMatchReviewReview => 'patient_match_review',
             self::ClinicalDocumentCreate, self::ClinicalDocumentAmend => 'clinical_document',

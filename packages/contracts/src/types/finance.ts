@@ -9,7 +9,12 @@ export const invoiceStatuses = [
 export type InvoiceStatus = (typeof invoiceStatuses)[number]
 
 /** Where a payment stands. */
-export const paymentStatuses = ["pending", "paid", "failed", "refunded"] as const
+export const paymentStatuses = [
+  "pending",
+  "paid",
+  "failed",
+  "refunded",
+] as const
 
 export type PaymentStatus = (typeof paymentStatuses)[number]
 

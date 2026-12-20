@@ -49,7 +49,7 @@ final class HealthcarePackageQuery
      */
     public function published(): Builder
     {
-        return HealthcarePackage::query()->where('publication_status', 'published')
+        return HealthcarePackage::query()->where('publication_status', 'published')->whereNull('platform_suspended_at')
             ->whereIn('workspace_id', $this->providers->reviewed()->select('id'));
     }
 }

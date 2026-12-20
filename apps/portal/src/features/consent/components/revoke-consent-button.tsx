@@ -34,6 +34,7 @@ export function RevokeConsentButton({
   return (
     <div className="space-y-2">
       <Button
+        loading={pending}
         type="button"
         variant="outline"
         onClick={onClick}

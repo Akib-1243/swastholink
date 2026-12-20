@@ -19,7 +19,13 @@ final class SaveDiagnosticTestRequest extends SaveCatalogEntryRequest
      */
     public function rules(): array
     {
-        return [...parent::rules(), 'specimenType' => ['sometimes', 'nullable', 'string', 'max:100']];
+        return [
+            ...parent::rules(),
+            'specimenType' => ['sometimes', 'nullable', 'string', 'max:100'],
+            'loincCode' => ['sometimes', 'nullable', 'string', 'max:16', 'regex:/\A[0-9]{1,7}-[0-9]\z/'],
+            'isImaging' => ['sometimes', 'boolean'],
+            'preparation' => ['sometimes', 'nullable', 'string', 'max:1000'],
+        ];
     }
 
     /**
@@ -29,9 +35,15 @@ final class SaveDiagnosticTestRequest extends SaveCatalogEntryRequest
      */
     public function attributesToSave(): array
     {
-        $data = $this->safe()->except(['version', 'specimenType']);
+        $columns = ['specimenType' => 'specimen_type', 'loincCode' => 'loinc_code', 'isImaging' => 'is_imaging', 'preparation' => 'preparation_text'];
+        $data = $this->safe()->except(['version', ...array_keys($columns)]);
+        foreach ($columns as $field => $column) {
+            if ($this->has($field)) {
+                $data[$column] = $this->validated($field);
+            }
+        }
 
-        return $this->has('specimenType') ? [...$data, 'specimen_type' => $this->validated('specimenType')] : $data;
+        return $data;
     }
 
     protected function table(): string

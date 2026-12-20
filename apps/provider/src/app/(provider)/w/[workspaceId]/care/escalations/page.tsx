@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Escalations" }
 export default function CareEscalationsPage() {
   return (
     <>
-      <PageHeader title={"Escalations"} description={"Raised concerns awaiting resolution."} />
+      <PageHeader
+        title={"Escalations"}
+        description={"Raised concerns awaiting resolution."}
+      />
       <CareEscalationsView />
     </>
   )

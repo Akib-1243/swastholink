@@ -24,9 +24,9 @@ enum ArticlePublicationStatus: string implements StepStatus
     public function canBecome(StepStatus $next): bool
     {
         return in_array($next, match ($this) {
-            self::Draft => [self::Published],
-            self::InReview => [self::Published],
-            self::Published => [],
+            self::Draft => [self::InReview, self::Published, self::Archived],
+            self::InReview => [self::Draft, self::Published, self::Archived],
+            self::Published => [self::Draft, self::Archived],
             self::Archived => [],
         }, true);
     }

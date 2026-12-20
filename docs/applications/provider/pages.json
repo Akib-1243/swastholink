@@ -3501,5 +3501,22 @@
     "candidate_read_operations": ["SL-API-012", "SL-API-034", "SL-API-035"],
     "binding_status": "REVIEW_REQUIRED",
     "field_status": "SOURCE_CANDIDATE_ONLY"
+  },
+  {
+    "id": "SL-PG-PROVIDER-200",
+    "app": "provider",
+    "route": "/w/[workspaceId]/packages",
+    "public_path": "/provider/w/[workspaceId]/packages",
+    "access": "Workspace membership + capability",
+    "file": "apps/provider/src/app/(provider)/w/[workspaceId]/(service-operations)/packages/page.tsx",
+    "source_spec_found": true,
+    "sections": "Workspace package list with publication status, a package editor (name, price, bundled tests and services) and publish, archive or delete-draft actions.",
+    "fields_actions": "Create or edit a package; pick catalogue tests and services; publish or unpublish; archive; delete a draft.",
+    "integration": "HealthcareAccess Packages module; `/api/v1/healthcare-packages` create, read, update, archive and delete-draft operations.",
+    "acceptance": "authorized navigation and action succeed with real API data; denied, empty, loading, validation, conflict and failure states verified; keyboard/mobile access; audit consequential writes.",
+    "explicit_text_matches": [],
+    "candidate_read_operations": [],
+    "binding_status": "REVIEW_REQUIRED",
+    "field_status": "SOURCE_CANDIDATE_ONLY"
   }
 ]

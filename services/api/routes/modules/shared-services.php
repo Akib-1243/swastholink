@@ -8,6 +8,7 @@ use App\Modules\SharedServices\Notifications\Controllers\NotificationController;
 use App\Modules\SharedServices\Search\Controllers\SearchController;
 use App\Modules\SharedServices\Support\Controllers\ContactMessageController;
 use App\Modules\SharedServices\Support\Controllers\SupportTicketController;
+use App\Modules\SharedServices\Webhooks\Controllers\WebhookDeliveryController;
 use App\Modules\SharedServices\Webhooks\Controllers\WebhookSubscriptionController;
 use App\Modules\SharedServices\Workflow\Controllers\WorkflowInstanceController;
 use Illuminate\Support\Facades\Route;
@@ -54,6 +55,9 @@ Route::middleware(['auth:web', 'account.active', 'throttle:api'])
     ->whereUuid('id')
     ->group(function (): void {
         Route::get('/', [WebhookSubscriptionController::class, 'index']);
+        Route::get('/deliveries', [WebhookDeliveryController::class, 'index']);
+        Route::get('/deliveries/{id}', [WebhookDeliveryController::class, 'show']);
+        Route::post('/deliveries/{id}/retry', [WebhookDeliveryController::class, 'retry'])->middleware('transactional');
         Route::get('/{id}', [WebhookSubscriptionController::class, 'show']);
         Route::post('/', [WebhookSubscriptionController::class, 'store'])->middleware('transactional');
         Route::post('/{id}/disable', [WebhookSubscriptionController::class, 'disable'])->middleware('transactional');

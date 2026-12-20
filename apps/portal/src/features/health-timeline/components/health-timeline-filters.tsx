@@ -5,7 +5,10 @@ import {
 import { buttonVariants } from "@swastholink/ui/components/button"
 import { cn } from "@swastholink/ui/lib/utils"
 import Link from "next/link"
-import { buildTimelineHref, timelineKindLabels } from "../utils/timeline-display"
+import {
+  buildTimelineHref,
+  timelineKindLabels,
+} from "../utils/timeline-display"
 
 export function HealthTimelineFilters({
   activeKind,

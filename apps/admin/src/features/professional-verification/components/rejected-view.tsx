@@ -8,7 +8,7 @@ const CONFIG: ProfessionalVerificationBoardConfig = {
   title: "Rejected professionals",
   singular: "verification request",
   statusField: "status",
-  query: {"subjectType": "professional", "status": "rejected"},
+  query: { subjectType: "professional", status: "rejected" },
 }
 
 /** Rejected: a register read from the admin API. */

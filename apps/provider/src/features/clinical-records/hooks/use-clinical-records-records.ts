@@ -40,7 +40,8 @@ export function useClinicalRecord(resource: string, id: string, query: Query) {
 export function useClinicalCreate(resource: string) {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: (body: Record<string, unknown>) => clinicalRecordsApi.create(resource, body),
+    mutationFn: (body: Record<string, unknown>) =>
+      clinicalRecordsApi.create(resource, body),
     onSuccess: () => client.invalidateQueries({ queryKey: KEY }),
   })
 }
@@ -50,7 +51,13 @@ export function useClinicalAction(resource: string) {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (input: ClinicalMutation) =>
-      clinicalRecordsApi.act(resource, input.id, input.verb, input.method ?? "POST", input.body ?? {}),
+      clinicalRecordsApi.act(
+        resource,
+        input.id,
+        input.verb,
+        input.method ?? "POST",
+        input.body ?? {}
+      ),
     onSuccess: () => client.invalidateQueries({ queryKey: KEY }),
   })
 }

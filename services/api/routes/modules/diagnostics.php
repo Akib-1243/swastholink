@@ -9,6 +9,7 @@ use App\Modules\Diagnostics\Imaging\Controllers\ImagingStudyController;
 use App\Modules\Diagnostics\Laboratory\Controllers\LaboratoryWorkItemController;
 use App\Modules\Diagnostics\SpecimenManagement\Controllers\SpecimenController;
 use App\Modules\Diagnostics\TestCatalog\Controllers\DiagnosticTestController;
+use App\Modules\Diagnostics\TestCatalog\Controllers\TestOfferingController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth:web', 'account.active', 'throttle:api'])->whereUuid('id')->group(function (): void {
@@ -20,6 +21,10 @@ Route::middleware(['auth:web', 'account.active', 'throttle:api'])->whereUuid('id
     Route::get('/test-catalog/{id}', [DiagnosticTestController::class, 'show']);
     Route::post('/test-catalog', [DiagnosticTestController::class, 'store'])->middleware(['fresh', 'transactional']);
     Route::patch('/test-catalog/{id}', [DiagnosticTestController::class, 'update'])->middleware(['fresh', 'transactional']);
+    Route::get('/test-offerings', [TestOfferingController::class, 'index']);
+    Route::get('/test-offerings/{id}', [TestOfferingController::class, 'show']);
+    Route::post('/test-offerings', [TestOfferingController::class, 'store'])->middleware(['fresh', 'transactional']);
+    Route::patch('/test-offerings/{id}', [TestOfferingController::class, 'update'])->middleware(['fresh', 'transactional']);
 
     Route::get('/diagnostic-results', [DiagnosticResultController::class, 'index']);
     Route::get('/diagnostic-results/{id}', [DiagnosticResultController::class, 'show']);
@@ -28,6 +33,8 @@ Route::middleware(['auth:web', 'account.active', 'throttle:api'])->whereUuid('id
 
     Route::prefix('/diagnostics')->group(function (): void {
         Route::get('/specimen-management', [SpecimenController::class, 'index']);
+        Route::get('/specimen-management/search', [SpecimenController::class, 'search']);
+        Route::get('/specimen-management/{id}/events', [SpecimenController::class, 'events']);
         Route::get('/specimen-management/{id}', [SpecimenController::class, 'show']);
         Route::get('/laboratory', [LaboratoryWorkItemController::class, 'index']);
         Route::get('/laboratory/{id}', [LaboratoryWorkItemController::class, 'show']);

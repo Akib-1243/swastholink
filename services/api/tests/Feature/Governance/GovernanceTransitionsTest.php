@@ -19,8 +19,8 @@ use App\Modules\Platform\Identity\Models\User;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
-use Tests\TestCase;
 use Tests\Feature\Support\PlatformScenario;
+use Tests\TestCase;
 
 /**
  * The state changes a workspace manager may make in Governance.
@@ -108,7 +108,7 @@ final class GovernanceTransitionsTest extends TestCase
 
         $this->as($this->member)
             ->postJson("/api/v1/governance/policies/{$policy->id}/approve", ['version' => $policy->version])
-            ->assertForbidden();
+            ->assertNotFound();
     }
 
     public function test_approving_a_policy_leaves_an_audit_record(): void
@@ -281,7 +281,7 @@ final class GovernanceTransitionsTest extends TestCase
 
         $this->as($this->outsider)
             ->postJson("/api/v1/governance/risk-management/{$risk->id}/accept", ['version' => $risk->version])
-            ->assertForbidden();
+            ->assertNotFound();
     }
 
     // Incidents.
@@ -379,7 +379,7 @@ final class GovernanceTransitionsTest extends TestCase
 
         $this->as($this->member)
             ->postJson("/api/v1/governance/complaints/{$complaint->id}/answer", ['version' => $complaint->version])
-            ->assertForbidden();
+            ->assertNotFound();
     }
 
     public function test_the_body_of_a_complaint_is_stored_encrypted(): void
@@ -495,7 +495,7 @@ final class GovernanceTransitionsTest extends TestCase
 
         $this->as($this->outsider)
             ->postJson("/api/v1/governance/incident-management/{$incident->id}/contain", ['version' => $incident->version])
-            ->assertForbidden();
+            ->assertNotFound();
     }
 
     public function test_containing_an_incident_leaves_an_audit_record(): void

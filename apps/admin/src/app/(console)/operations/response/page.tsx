@@ -9,7 +9,10 @@ export const metadata: Metadata = { title: "Response" }
 export default function OperationsResponsePage() {
   return (
     <Container size="full" padding="none" className="space-y-6">
-      <PageHeader title={"Response"} description={"Active medical responses across the platform."} />
+      <PageHeader
+        title={"Response"}
+        description={"Active medical responses across the platform."}
+      />
       <QueryProvider>
         <OperationsResponseView />
       </QueryProvider>

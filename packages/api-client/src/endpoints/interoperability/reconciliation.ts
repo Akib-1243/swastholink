@@ -10,7 +10,9 @@ type Filters = Record<string, string | undefined>
  * Reconciliation. The server makes every access decision;
  * each change names the version the caller read.
  */
-export function createInteroperabilityReconciliationEndpoints(transport: Transport) {
+export function createInteroperabilityReconciliationEndpoints(
+  transport: Transport
+) {
   return {
     ...createResourceReader<unknown, Filters>(transport, BASE_PATH),
     resolve: <T = unknown>(id: string, version: number, extra: Body = {}) =>

@@ -35,6 +35,11 @@ final class RiskRegisterQuery
         $workspaceIds = $this->policy->readableWorkspaceIds($user);
         $readsPlatform = $this->policy->readsPlatformRisks($user);
 
+        // An account with no readable workspace reads no records: an empty where closure would match every row.
+        if ($workspaceIds === [] && ! $readsPlatform) {
+            return RiskRegister::query()->whereRaw('1 = 0');
+        }
+
         return RiskRegister::query()->where(function (Builder $query) use ($workspaceIds, $readsPlatform): void {
             if ($workspaceIds !== []) {
                 $query->whereIn('workspace_id', $workspaceIds);

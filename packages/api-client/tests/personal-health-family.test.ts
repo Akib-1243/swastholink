@@ -19,7 +19,10 @@ describe("personal health family endpoints", () => {
     await client.personalHealth.family.listRelationships()
 
     expect(requests).toEqual([
-      { url: "https://example.test/api/v1/patient-relationships?perPage=20", method: "GET" },
+      {
+        url: "https://example.test/api/v1/patient-relationships?perPage=20",
+        method: "GET",
+      },
     ])
   })
 
@@ -37,7 +40,9 @@ describe("personal health family endpoints", () => {
     await client.personalHealth.family.listRelationships({ status: "declined" })
 
     expect(requests).toEqual([
-      { url: "https://example.test/api/v1/patient-relationships?status=declined&perPage=20" },
+      {
+        url: "https://example.test/api/v1/patient-relationships?status=declined&perPage=20",
+      },
     ])
   })
 
@@ -52,13 +57,20 @@ describe("personal health family endpoints", () => {
           body: typeof init?.body === "string" ? init.body : undefined,
         })
 
-        return Response.json({ id: RELATIONSHIP_ID, version: 2, status: "accepted" })
+        return Response.json({
+          id: RELATIONSHIP_ID,
+          version: 2,
+          status: "accepted",
+        })
       },
     })
 
-    await client.personalHealth.family.acceptRelationshipInvitation(RELATIONSHIP_ID, {
-      version: 1,
-    })
+    await client.personalHealth.family.acceptRelationshipInvitation(
+      RELATIONSHIP_ID,
+      {
+        version: 1,
+      }
+    )
 
     expect(requests).toEqual([
       {
@@ -80,13 +92,20 @@ describe("personal health family endpoints", () => {
           body: typeof init?.body === "string" ? init.body : undefined,
         })
 
-        return Response.json({ id: RELATIONSHIP_ID, version: 2, status: "declined" })
+        return Response.json({
+          id: RELATIONSHIP_ID,
+          version: 2,
+          status: "declined",
+        })
       },
     })
 
-    await client.personalHealth.family.declineRelationshipInvitation(RELATIONSHIP_ID, {
-      version: 1,
-    })
+    await client.personalHealth.family.declineRelationshipInvitation(
+      RELATIONSHIP_ID,
+      {
+        version: 1,
+      }
+    )
 
     expect(requests).toEqual([
       {
@@ -108,11 +127,17 @@ describe("personal health family endpoints", () => {
           body: typeof init?.body === "string" ? init.body : undefined,
         })
 
-        return Response.json({ id: RELATIONSHIP_ID, version: 2, status: "revoked" })
+        return Response.json({
+          id: RELATIONSHIP_ID,
+          version: 2,
+          status: "revoked",
+        })
       },
     })
 
-    await client.personalHealth.family.revokeRelationship(RELATIONSHIP_ID, { version: 1 })
+    await client.personalHealth.family.revokeRelationship(RELATIONSHIP_ID, {
+      version: 1,
+    })
 
     expect(requests).toEqual([
       {
@@ -134,7 +159,11 @@ describe("personal health family endpoints", () => {
           body: typeof init?.body === "string" ? init.body : undefined,
         })
 
-        return Response.json({ id: RELATIONSHIP_ID, version: 2, status: "legacy" })
+        return Response.json({
+          id: RELATIONSHIP_ID,
+          version: 2,
+          status: "legacy",
+        })
       },
     })
 
@@ -156,7 +185,9 @@ describe("personal health family endpoints", () => {
     })
 
     expect(() =>
-      client.personalHealth.family.acceptRelationshipInvitation("../../admin", { version: 1 })
+      client.personalHealth.family.acceptRelationshipInvitation("../../admin", {
+        version: 1,
+      })
     ).toThrow("Invalid identifier")
   })
 
@@ -182,11 +213,18 @@ describe("personal health family endpoints", () => {
     })
 
     expect(requests).toEqual([
-      { url: "https://example.test/api/v1/family-members?perPage=20", method: "GET", body: undefined },
+      {
+        url: "https://example.test/api/v1/family-members?perPage=20",
+        method: "GET",
+        body: undefined,
+      },
       {
         url: "https://example.test/api/v1/family-members",
         method: "POST",
-        body: JSON.stringify({ displayName: "Nana Roy", relationshipType: "guardian" }),
+        body: JSON.stringify({
+          displayName: "Nana Roy",
+          relationshipType: "guardian",
+        }),
       },
     ])
   })

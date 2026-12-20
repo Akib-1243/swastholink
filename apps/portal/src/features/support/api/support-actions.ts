@@ -1,8 +1,14 @@
 import { apiClient } from "@/lib/api/client"
-import type { CreateSupportTicketRequest, SupportMessage, SupportTicket } from "@swastholink/contracts"
+import type {
+  CreateSupportTicketRequest,
+  SupportMessage,
+  SupportTicket,
+} from "@swastholink/contracts"
 
 /** Raises a new support ticket. */
-export function createSupportTicket(payload: CreateSupportTicketRequest): Promise<SupportTicket> {
+export function createSupportTicket(
+  payload: CreateSupportTicketRequest
+): Promise<SupportTicket> {
   return apiClient.sharedServices.support.create(payload)
 }
 

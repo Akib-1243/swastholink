@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Messages" }
 export default function MessagesPage() {
   return (
     <>
-      <PageHeader title={"Messages"} description={"Conversations with patients and colleagues."} />
+      <PageHeader
+        title={"Messages"}
+        description={"Conversations with patients and colleagues."}
+      />
       <MessagesView />
     </>
   )

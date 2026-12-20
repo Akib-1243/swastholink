@@ -9,7 +9,11 @@ const CONFIG: FacilityBoardConfig = {
   singular: "theatre booking",
   statusField: "status",
   statusOptions: ["scheduled", "in_progress", "completed", "cancelled"],
-  fields: [{ name: "patientId", label: "Patient ID", required: true }, { name: "procedureName", label: "Procedure", required: true }, { name: "scheduledAt", label: "Scheduled at", kind: "datetime-local" }],
+  fields: [
+    { name: "patientId", label: "Patient ID", required: true },
+    { name: "procedureName", label: "Procedure", required: true },
+    { name: "scheduledAt", label: "Scheduled at", kind: "datetime-local" },
+  ],
 }
 
 export function TheatreView() {

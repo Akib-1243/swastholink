@@ -9,7 +9,8 @@ export function formatDate(value: string | null) {
 
 export type Tone = "positive" | "attention" | "negative" | "neutral"
 
-const DATE_LIKE = /^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?$/
+const DATE_LIKE =
+  /^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?$/
 
 /** `createdAt` → `Created at`, `patientId` → `Patient ID`. */
 export function humanize(key: string) {
@@ -47,7 +48,9 @@ export function formatValue(value: unknown): string {
   if (value === null || value === undefined || value === "") return "—"
   if (typeof value === "boolean") return value ? "Yes" : "No"
   if (typeof value === "number") {
-    return Number.isInteger(value) ? value.toLocaleString("en-GB") : String(value)
+    return Number.isInteger(value)
+      ? value.toLocaleString("en-GB")
+      : String(value)
   }
   if (typeof value === "string") {
     if (DATE_LIKE.test(value)) return formatDateValue(value)

@@ -26,7 +26,13 @@ const TONE_ICON: Readonly<Record<Tone, IconName>> = {
   neutral: "shield",
 }
 
-const MONEY_KEYS = ["amount", "totalAmount", "total", "balance", "outstanding"] as const
+const MONEY_KEYS = [
+  "amount",
+  "totalAmount",
+  "total",
+  "balance",
+  "outstanding",
+] as const
 
 /** The summary tiles above a billing board: the total plus the busiest states. */
 export function summarizeBilling(
@@ -65,7 +71,11 @@ export function summarizeBilling(
     return sum
   }, 0)
   if (money > 0) {
-    tiles.push({ label: "Value on this page", value: formatMoney(money), icon: "building" })
+    tiles.push({
+      label: "Value on this page",
+      value: formatMoney(money),
+      icon: "building",
+    })
   }
   return tiles
 }
@@ -76,7 +86,9 @@ export function visibleBillingActions(
   row: BillingRow
 ): readonly BillingAction[] {
   const state = String(row.status ?? "").toLowerCase()
-  return actions.filter((item) => !item.when?.length || item.when.includes(state))
+  return actions.filter(
+    (item) => !item.when?.length || item.when.includes(state)
+  )
 }
 
 /** The JSON body of a create request: the workspace, the board's fixed values, then the form. */

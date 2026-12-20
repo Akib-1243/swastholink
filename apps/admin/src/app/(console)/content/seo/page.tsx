@@ -9,7 +9,10 @@ export const metadata: Metadata = { title: "SEO" }
 export default function ContentSeoPage() {
   return (
     <Container size="full" padding="none" className="space-y-6">
-      <PageHeader title={"SEO"} description={"Search metadata for the public pages."} />
+      <PageHeader
+        title={"SEO"}
+        description={"Search metadata for the public pages."}
+      />
       <QueryProvider>
         <ContentSeoView />
       </QueryProvider>

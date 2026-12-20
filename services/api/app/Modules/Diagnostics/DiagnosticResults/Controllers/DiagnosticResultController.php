@@ -8,6 +8,8 @@ use App\Modules\CareDelivery\Appointments\Services\ProviderCare;
 use App\Modules\CareDelivery\CareEpisodes\Actions\ChangeCareStatus;
 use App\Modules\Clinical\PatientRecords\Controllers\ClinicalEntryController;
 use App\Modules\Clinical\PatientRecords\Models\ClinicalEntry;
+use App\Modules\Clinical\PatientRecords\Services\ClinicalEntryService;
+use App\Modules\Clinical\PatientRecords\Services\ClinicalRecordAccessLog;
 use App\Modules\Diagnostics\DiagnosticOrders\Enums\DiagnosticOrderStatus;
 use App\Modules\Diagnostics\DiagnosticOrders\Queries\DiagnosticOrderQuery;
 use App\Modules\Diagnostics\DiagnosticResults\Enums\DiagnosticResultStatus;
@@ -15,11 +17,22 @@ use App\Modules\Diagnostics\DiagnosticResults\Models\DiagnosticReport;
 use App\Modules\Diagnostics\DiagnosticResults\Requests\StoreDiagnosticResultRequest;
 use App\Modules\Diagnostics\DiagnosticResults\Resources\DiagnosticReportResource;
 use App\Modules\Diagnostics\DiagnosticResults\Services\ReportedValues;
+use App\Modules\Platform\Audit\Services\AuditService;
+use App\Modules\SharedServices\Notifications\Services\OutboxService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 final class DiagnosticResultController extends ClinicalEntryController
 {
+    public function __construct(
+        ClinicalEntryService $entries,
+        ClinicalRecordAccessLog $log,
+        AuditService $audit,
+        private OutboxService $outbox,
+    ) {
+        parent::__construct($entries, $log, $audit);
+    }
+
     public function store(StoreDiagnosticResultRequest $request): JsonResponse
     {
         $orderId = $request->validated('orderId');
@@ -49,6 +62,15 @@ final class DiagnosticResultController extends ClinicalEntryController
         }
         $care->log($order->id, true);
         assert($response instanceof JsonResponse);
+
+        // A final report that answers an order is the published result. Preliminary reports stay drafts.
+        if ($request->validated('reportStatus') === DiagnosticResultStatus::Final->value) {
+            $reportId = (string) $response->getData(true)['id'];
+            $this->outbox->record('laboratory.report.published', 'diagnostic_report', $reportId, [
+                'reportId' => $reportId,
+                'orderId' => (string) $order->id,
+            ], workspaceId: $order->workspace_id);
+        }
 
         return $response;
     }

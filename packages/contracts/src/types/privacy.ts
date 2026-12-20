@@ -151,7 +151,8 @@ export const dataSubjectRequestStatuses = [
   "rejected",
 ] as const
 
-export type DataSubjectRequestStatus = (typeof dataSubjectRequestStatuses)[number]
+export type DataSubjectRequestStatus =
+  (typeof dataSubjectRequestStatuses)[number]
 
 /** A reason why data is kept longer than its rule allows. */
 export interface LegalHold {
@@ -170,4 +171,28 @@ export interface DataRetentionRule {
   readonly onHold: boolean
   readonly legalHolds: readonly LegalHold[]
   readonly reviewedAt: string | null
+}
+
+/** The legal bases a processing record may cite. */
+export type ProcessingRecordLegalBasis =
+  | "consent"
+  | "contract"
+  | "legal_obligation"
+  | "vital_interest"
+  | "public_task"
+  | "legitimate_interest"
+
+/** One record of processing activity (PDPO s.18–19): what is processed, why, and for how long it is kept. */
+export interface ProcessingRecord {
+  readonly id: string
+  readonly workspaceId: string | null
+  readonly purpose: string
+  readonly dataCategories: readonly string[]
+  readonly legalBasis: ProcessingRecordLegalBasis
+  readonly retentionDays: number
+  readonly crossBorderTransfer: boolean
+  readonly version: number
+  readonly recordedBy: string | null
+  readonly reviewedAt: string | null
+  readonly createdAt: string | null
 }

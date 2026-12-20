@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Charges" }
 export default function BillingChargesPage() {
   return (
     <>
-      <PageHeader title={"Charges"} description={"Line charges raised on patient accounts."} />
+      <PageHeader
+        title={"Charges"}
+        description={"Line charges raised on patient accounts."}
+      />
       <BillingChargesView />
     </>
   )

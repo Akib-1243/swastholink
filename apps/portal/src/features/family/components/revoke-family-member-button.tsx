@@ -33,15 +33,19 @@ function RevokeFamilyMemberButtonInner({
       ) : (
         <AlertDialog open={open} onOpenChange={setOpen}>
           <AlertDialogTrigger
-            render={<Button variant="outline" className="min-h-11 sm:min-h-9" />}
+            render={
+              <Button
+                loading={revoke.isPending}
+                variant="outline"
+                className="min-h-11 sm:min-h-9"
+              />
+            }
           >
             Withdraw family member
           </AlertDialogTrigger>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>
-                Withdraw this family member?
-              </AlertDialogTitle>
+              <AlertDialogTitle>Withdraw this family member?</AlertDialogTitle>
               <AlertDialogDescription>
                 They are no longer listed as a family member or emergency
                 contact. The history is kept.
@@ -58,9 +62,7 @@ function RevokeFamilyMemberButtonInner({
                   })
                 }
               >
-                {revoke.isPending
-                  ? "Withdrawing..."
-                  : "Confirm withdrawal"}
+                {revoke.isPending ? "Withdrawing..." : "Confirm withdrawal"}
               </AlertDialogAction>
             </AlertDialogFooter>
             {revoke.isError && (

@@ -17,11 +17,7 @@ import { routes } from "@/config/routes"
 import { getSupportTickets } from "../api/get-support-tickets"
 import { SupportTicketCard } from "./support-ticket-card"
 
-export async function SupportTicketList({
-  page,
-}: {
-  readonly page: number
-}) {
+export async function SupportTicketList({ page }: { readonly page: number }) {
   const outcome = await getSupportTickets({ page })
 
   if (outcome.status === "error") {

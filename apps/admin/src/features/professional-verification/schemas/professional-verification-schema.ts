@@ -9,7 +9,9 @@ export const professionalVerificationFiltersSchema = z.object({
   page: z.coerce.number().int().min(1).catch(1),
 })
 
-export type ProfessionalVerificationFilters = z.infer<typeof professionalVerificationFiltersSchema>
+export type ProfessionalVerificationFilters = z.infer<
+  typeof professionalVerificationFiltersSchema
+>
 
 export function parseProfessionalVerificationFilters(input: {
   search: string

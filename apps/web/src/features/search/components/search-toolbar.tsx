@@ -20,7 +20,9 @@ export function SearchToolbar({
     <div className="flex flex-wrap items-center justify-between gap-3">
       <p className="text-sm text-muted-foreground" aria-live="polite">
         <span className="font-semibold text-foreground">
-          {total === 1 ? "1 result" : `${total.toLocaleString("en-GB")} results`}
+          {total === 1
+            ? "1 result"
+            : `${total.toLocaleString("en-GB")} results`}
         </span>
         {q ? ` for \u201c${q}\u201d` : ""} in {scopeLabel}
       </p>

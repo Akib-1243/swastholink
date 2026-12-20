@@ -19,15 +19,28 @@ export async function SentInvitationList({ page }: { readonly page: number }) {
         rows={outcome.result.data}
         href={(row) => routes.family.member(row.familyMemberId)}
         columns={[
-          { header: "Invited", cell: (row) => row.familyMemberName ?? "Family member" },
-          { header: "Relationship", cell: (row) => humanize(row.relationshipType) },
-          { header: "Sent", cell: (row) => formatDate(row.invitationSentAt) ?? "—" },
-          { header: "Answer by", cell: (row) => formatDate(row.expiresAt) ?? "—" },
+          {
+            header: "Invited",
+            cell: (row) => row.familyMemberName ?? "Family member",
+          },
+          {
+            header: "Relationship",
+            cell: (row) => humanize(row.relationshipType),
+          },
+          {
+            header: "Sent",
+            cell: (row) => formatDate(row.invitationSentAt) ?? "—",
+          },
+          {
+            header: "Answer by",
+            cell: (row) => formatDate(row.expiresAt) ?? "—",
+          },
         ]}
         empty={{
           icon: "mail",
           title: "No invitations waiting",
-          description: "Invite a family member to link their account with yours. Accepting shares nothing until you choose to.",
+          description:
+            "Invite a family member to link their account with yours. Accepting shares nothing until you choose to.",
           action: (
             <Link href={routes.family.add} className={buttonVariants()}>
               <icons.plus aria-hidden="true" />
@@ -36,7 +49,10 @@ export async function SentInvitationList({ page }: { readonly page: number }) {
           ),
         }}
       />
-      <PagePager basePath={routes.family.invitations} meta={outcome.result.meta} />
+      <PagePager
+        basePath={routes.family.invitations}
+        meta={outcome.result.meta}
+      />
     </div>
   )
 }

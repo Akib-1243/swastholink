@@ -1,4 +1,8 @@
 "use client"
+import {
+  ListSkeleton,
+  LoadingRegion,
+} from "@swastholink/ui/components/skeleton-patterns"
 import { Input } from "@swastholink/ui/components/input"
 import { Textarea } from "@swastholink/ui/components/textarea"
 import { NativeSelect } from "@swastholink/ui/components/native-select"
@@ -28,8 +32,7 @@ export const input = "w-full min-w-0"
 export const button = "font-semibold"
 export const link = "font-semibold text-primary hover:underline"
 export const grid = "grid gap-3 sm:grid-cols-2"
-export const card =
-  "space-y-3 rounded-md border border-border bg-card p-5"
+export const card = "space-y-3 rounded-md border border-border bg-card p-5"
 export function useScope() {
   const { workspaceId, patientId } = useParams<{
     workspaceId: string
@@ -73,8 +76,14 @@ export function Read<T>({
     path,
     query
   )
+  // A new request never shows the old answer: on care screens the old rows
+  // may belong to another patient or filter.
   if (!result || result.request !== request)
-    return <p role="status">Loading…</p>
+    return (
+      <LoadingRegion>
+        <ListSkeleton rows={4} />
+      </LoadingRegion>
+    )
   if ("error" in result)
     return (
       <p role="alert">
@@ -206,10 +215,14 @@ export function Save({
           if (text) fields[k] = text
         })
         await save(async (request) => {
-          const data = await request(patch ? "PATCH" : "POST", "/api/v1/" + path, {
-            body: { ...(transform ? transform(fields) : fields), ...body },
-            query,
-          })
+          const data = await request(
+            patch ? "PATCH" : "POST",
+            "/api/v1/" + path,
+            {
+              body: { ...(transform ? transform(fields) : fields), ...body },
+              query,
+            }
+          )
           form.reset()
           onSuccess?.(data)
           refresh()
@@ -221,7 +234,12 @@ export function Save({
           {children}
         </fieldset>
       )}
-      <Button type="submit" disabled={pending} className={button}>
+      <Button
+        loading={pending}
+        type="submit"
+        disabled={pending}
+        className={button}
+      >
         {pending ? "Saving…" : label}
       </Button>
       {error && (

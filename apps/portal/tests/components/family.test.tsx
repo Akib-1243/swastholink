@@ -1,6 +1,10 @@
 import { cleanup, render, screen } from "@testing-library/react"
 import { afterEach, expect, it, vi } from "vitest"
-import { FamilyMemberList, FamilyMemberDetail, PatientDelegateList } from "@/features/family"
+import {
+  FamilyMemberList,
+  FamilyMemberDetail,
+  PatientDelegateList,
+} from "@/features/family"
 
 const api = vi.hoisted(() => ({
   listMembers: vi.fn(),
@@ -133,7 +137,9 @@ it("shows one family member's saved details", async () => {
   expect(api.getMember).toHaveBeenCalledWith("member-1")
   expect(screen.getAllByText("Nana Roy").length).toBeGreaterThan(0)
   expect(screen.getAllByText("+8801700000000").length).toBeGreaterThan(0)
-  expect(screen.getByRole("button", { name: "Withdraw family member" })).toBeTruthy()
+  expect(
+    screen.getByRole("button", { name: "Withdraw family member" })
+  ).toBeTruthy()
 })
 
 it("does not show another patient's family member", async () => {

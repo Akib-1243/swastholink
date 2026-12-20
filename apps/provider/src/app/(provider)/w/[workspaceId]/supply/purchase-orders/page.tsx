@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Purchase Orders" }
 export default function SupplyPurchaseOrdersPage() {
   return (
     <>
-      <PageHeader title={"Purchase Orders"} description={"Orders sent to suppliers."} />
+      <PageHeader
+        title={"Purchase Orders"}
+        description={"Orders sent to suppliers."}
+      />
       <SupplyPurchaseOrdersView />
     </>
   )

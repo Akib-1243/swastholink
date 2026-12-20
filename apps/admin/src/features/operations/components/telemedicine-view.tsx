@@ -8,7 +8,13 @@ const CONFIG: OperationsBoardConfig = {
   title: "Telemedicine",
   singular: "telehealth session",
   statusField: "status",
-  statusOptions: ["scheduled", "waiting", "in_progress", "completed", "cancelled"],
+  statusOptions: [
+    "scheduled",
+    "waiting",
+    "in_progress",
+    "completed",
+    "cancelled",
+  ],
 }
 
 /** Telemedicine: a register read from the admin API. */

@@ -17,7 +17,10 @@ export default async function HealthMedicationsPage({ searchParams }: Props) {
   const page = pageFrom((await searchParams).page)
   return (
     <Container size="xl" padding="none" className="space-y-6">
-      <PageHeader title="Medications" description="What to take today, and how the last week went." />
+      <PageHeader
+        title="Medications"
+        description="What to take today, and how the last week went."
+      />
       <MedicationToday />
       <h2 className="text-lg font-semibold">All doses</h2>
       <CareRecordList

@@ -1,5 +1,6 @@
 "use client"
 
+import { Spinner } from "@swastholink/ui/components/spinner"
 import { ApiError } from "@swastholink/api-client"
 import { Button } from "@swastholink/ui/components/button"
 import {
@@ -39,7 +40,7 @@ export function PatientPhoto({ id }: { readonly id: string }) {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="flex flex-col items-center gap-4 rounded-2xl bg-muted/20 p-5 text-center sm:flex-row sm:text-left bg-muted/40">
+        <div className="flex flex-col items-center gap-4 rounded-2xl bg-muted/20 bg-muted/40 p-5 text-center sm:flex-row sm:text-left">
           {jpeg ? (
             <Image
               unoptimized
@@ -62,7 +63,15 @@ export function PatientPhoto({ id }: { readonly id: string }) {
             their workspace.
           </p>
         </div>
-        {photo.isPending && <p role="status">Loading profile photo...</p>}
+        {photo.isPending && (
+          <p
+            role="status"
+            className="flex items-center gap-2 text-sm text-muted-foreground"
+          >
+            <Spinner size="sm" label={null} />
+            Loading your photo…
+          </p>
+        )}
         {photo.isError && (
           <p role="status">Your current photo could not be loaded.</p>
         )}

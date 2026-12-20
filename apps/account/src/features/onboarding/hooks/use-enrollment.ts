@@ -1,4 +1,5 @@
-import { useRouter } from "next/navigation"
+// This router starts the top loading bar on push and replace.
+import { useRouter } from "nextjs-toploader/app"
 import { useSubmit } from "@/hooks/use-submit"
 import { routes } from "@/lib/routes"
 import {

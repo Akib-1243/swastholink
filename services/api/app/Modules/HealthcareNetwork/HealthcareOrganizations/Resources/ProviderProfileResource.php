@@ -29,6 +29,8 @@ final class ProviderProfileResource extends JsonResource
             'slug' => $profile->organization?->slug,
             'organizationType' => $profile->organization_type,
             'publicationStatus' => $profile->publication_status,
+            'summary' => $profile->summary,
+            'ambulanceAvailable' => (bool) $profile->ambulance_available,
             'version' => $profile->version,
             // What a patient connects to or shares records with.
             'workspaces' => $profile->organization?->workspaces->where('status', 'active')->sortBy('name')

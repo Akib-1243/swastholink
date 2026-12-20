@@ -1,5 +1,5 @@
 import "server-only"
-import type { DiscoverySort } from "@swastholink/contracts"
+import type { DiscoverySort, PublicVisitMode } from "@swastholink/contracts"
 import { createDiscoveryClient } from "@/lib/api/server"
 
 export interface ServiceQuery {
@@ -7,6 +7,7 @@ export interface ServiceQuery {
   readonly sort?: DiscoverySort
   readonly page?: number
   readonly perPage?: number
+  readonly delivery?: PublicVisitMode
 }
 
 export async function getServices(query: ServiceQuery) {

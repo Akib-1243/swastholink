@@ -20,9 +20,17 @@ describe("provider navigation configuration", () => {
 
   it("declares only navigation entries that resolve to a page", () => {
     const real = realRoutes(APP_DIR)
-    const broken = navigationHrefs(buildWorkspaceNavigation("ws_1")).filter(
-      (href) => !real.some((page) => matches(href, page))
-    )
+    const broken = navigationHrefs(
+      buildWorkspaceNavigation("ws_1", [
+        "audit.read.workspace",
+        "provider.enter",
+        "workspace.read",
+        "workspace.manage",
+        "organization.manage",
+        "membership.read.self",
+        "membership.manage",
+      ])
+    ).filter((href) => !real.some((page) => matches(href, page)))
 
     expect(broken).toEqual([])
   })
@@ -34,7 +42,17 @@ describe("provider navigation configuration", () => {
 })
 
 it("exposes approved v1.2 section entries", () => {
-  const hrefs = navigationHrefs(buildWorkspaceNavigation("ws_1"))
+  const hrefs = navigationHrefs(
+    buildWorkspaceNavigation("ws_1", [
+      "audit.read.workspace",
+      "provider.enter",
+      "workspace.read",
+      "workspace.manage",
+      "organization.manage",
+      "membership.read.self",
+      "membership.manage",
+    ])
+  )
   expect(hrefs).toContain(routes.workspaceScoped.patients.index("ws_1"))
   expect(hrefs).toContain(routes.workspaceScoped.appointments.index("ws_1"))
   expect(hrefs).toContain(routes.workspaceScoped.clinical.index("ws_1"))
@@ -48,7 +66,15 @@ it.each([
   ["practice/schedule", "Practice"],
   ["practice/credentials", "Practice"],
 ])("marks one entry active on %s", (path, title) => {
-  const { main, organization } = buildWorkspaceNavigation("ws_1")
+  const { main, organization } = buildWorkspaceNavigation("ws_1", [
+    "audit.read.workspace",
+    "provider.enter",
+    "workspace.read",
+    "workspace.manage",
+    "organization.manage",
+    "membership.read.self",
+    "membership.manage",
+  ])
   const active = findActiveHrefNavigationItem(`/w/ws_1/${path}`, [
     ...main,
     ...organization,

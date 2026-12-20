@@ -15,9 +15,12 @@ export function createInpatientStayEndpoints(transport: Transport) {
 
     /** The patient leaves the hospital. */
     discharge: (id: string, version: number, dischargeType?: string) =>
-      transport.post<InpatientStay>(`${resourcePath(BASE_PATH, id)}/discharge`, {
-        body: { version, dischargeType },
-      }),
+      transport.post<InpatientStay>(
+        `${resourcePath(BASE_PATH, id)}/discharge`,
+        {
+          body: { version, dischargeType },
+        }
+      ),
 
     /** The stay does not happen. */
     cancel: (id: string, version: number) =>

@@ -43,6 +43,7 @@ export function ResetPasswordForm() {
         <>
           {!done ? (
             <Button
+              loading={pending}
               type="submit"
               className="w-full"
               disabled={pending || !token}

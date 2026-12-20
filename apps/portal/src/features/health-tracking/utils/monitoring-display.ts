@@ -14,9 +14,8 @@ export const monitoringMetricLabels = {
 
 export function monitoringMetricLabel(metricType: string): string {
   return (
-    monitoringMetricLabels[
-      metricType as keyof typeof monitoringMetricLabels
-    ] ?? "Measurement"
+    monitoringMetricLabels[metricType as keyof typeof monitoringMetricLabels] ??
+    "Measurement"
   )
 }
 

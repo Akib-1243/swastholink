@@ -4,6 +4,8 @@
 
 **Native routing candidate; full release verification remains pending.** See [verification evidence](../verification/SOURCE_EVIDENCE.md). The custom shared origin credential has been removed. Direct upstream requests must pass the same application authentication, CSRF and authorization as requests through Web. Do not publish private workflows until tested in an isolated environment.
 
+For a click-by-click walkthrough of these steps, see [Deploy step by step](DEPLOY_STEPS.md).
+
 ## Target resources
 
 | Platform      | Resource                                                                                |

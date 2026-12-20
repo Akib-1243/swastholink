@@ -7,29 +7,40 @@ import { SidebarTrigger } from "@swastholink/ui/components/sidebar"
 import { ThemeToggle } from "@swastholink/ui/components/theme-toggle"
 import { icons } from "@swastholink/ui/icons"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
+// This router starts the top loading bar on push and replace.
+import { useRouter } from "nextjs-toploader/app"
 import { SignOutButton } from "@/components/shared/sign-out-button"
-import { navigation } from "@/config/navigation"
+import {
+  adminNavigationFor,
+  type AdminNavigation,
+} from "@/config/navigation-access"
 import { routes } from "@/lib/routes"
 import { siteConfig } from "@/config/site"
 
-const searchGroups = [
-  { label: "Overview", items: navigation.main },
-  { label: "Organizations", items: navigation.organizations },
-  { label: "Professionals", items: navigation.professionals },
-  { label: "Providers", items: navigation.providers },
-  { label: "Governance", items: navigation.governance },
-  { label: "Operations", items: navigation.operations },
-  { label: "Finance", items: navigation.finance },
-  { label: "Content", items: navigation.content },
-  { label: "Integrations", items: navigation.integrations },
-  { label: "Platform", items: navigation.platform },
-  { label: "Support", items: navigation.support },
-  { label: "Security", items: navigation.security },
-]
+function searchGroupsFor(navigation: AdminNavigation) {
+  return [
+    { label: "Overview", items: navigation.main },
+    { label: "Organizations", items: navigation.organizations },
+    { label: "Professionals", items: navigation.professionals },
+    { label: "Providers", items: navigation.providers },
+    { label: "Governance", items: navigation.governance },
+    { label: "Operations", items: navigation.operations },
+    { label: "Finance", items: navigation.finance },
+    { label: "Content", items: navigation.content },
+    { label: "Integrations", items: navigation.integrations },
+    { label: "Platform", items: navigation.platform },
+    { label: "Support", items: navigation.support },
+    { label: "Security", items: navigation.security },
+  ]
+}
 
-export function AdminHeader() {
+export function AdminHeader({
+  capabilities,
+}: {
+  capabilities: readonly string[]
+}) {
   const router = useRouter()
+  const searchGroups = searchGroupsFor(adminNavigationFor(capabilities))
   const HelpIcon = icons.help
 
   return (

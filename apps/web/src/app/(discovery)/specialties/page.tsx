@@ -1,12 +1,14 @@
 import { Container } from "@swastholink/ui/components/container"
 import type { Metadata } from "next"
-import { PageIntro } from "@/components/common/page-intro"
+import { DiscoveryHero } from "@/components/common/discovery-hero"
 import { SpecialtyList } from "@/features/specialties"
 import { pageMetadata } from "@/lib/seo/metadata"
+import { AvailabilityNote } from "@/components/common/availability-note"
 
 export const metadata: Metadata = pageMetadata({
   title: "Specialties",
-  description: "Browse medical specialties and the professionals who practise them.",
+  description:
+    "Browse medical specialties and the professionals who practise them.",
   path: "/specialties",
 })
 
@@ -16,9 +18,18 @@ export default async function Page({
   readonly searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
   return (
-    <Container size="xl" className="space-y-6 py-8">
-      <PageIntro title={"Specialties"} description="Areas of medicine, from cardiology to pediatrics. Open one to see its professionals." breadcrumb={[{ label: "Specialties" }]} />
-      <SpecialtyList searchParams={await searchParams} />
-    </Container>
+    <>
+      <DiscoveryHero
+        title="Specialities"
+        description="Not sure which doctor you need? Pick what's bothering you. For anything that doesn't fit, start with general medicine."
+        breadcrumb={[{ label: "Specialities" }]}
+      />
+      <Container size="xl" className="py-8">
+        <SpecialtyList searchParams={await searchParams} />
+        <div className="mt-8">
+          <AvailabilityNote />
+        </div>
+      </Container>
+    </>
   )
 }

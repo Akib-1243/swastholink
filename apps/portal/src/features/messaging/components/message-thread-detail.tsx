@@ -64,7 +64,9 @@ export async function MessageThreadDetail({ id }: { readonly id: string }) {
                   {thread.subject}
                 </h2>
               </CardTitle>
-              <Badge variant="secondary">{threadStatusLabel(thread.status)}</Badge>
+              <Badge variant="secondary">
+                {threadStatusLabel(thread.status)}
+              </Badge>
             </div>
             <CardDescription>
               {names.length > 0
@@ -93,9 +95,11 @@ export async function MessageThreadDetail({ id }: { readonly id: string }) {
             {messages.map((message) => (
               <li
                 key={message.id}
-                className="rounded-2xl bg-card p-4 sm:p-5 shadow-sm shadow-foreground/5"
+                className="rounded-2xl bg-card p-4 shadow-sm shadow-foreground/5 sm:p-5"
               >
-                <p className="whitespace-pre-wrap break-words">{message.body}</p>
+                <p className="break-words whitespace-pre-wrap">
+                  {message.body}
+                </p>
                 <p className="mt-3 border-t border-border pt-3 text-sm text-muted-foreground">
                   {messageTime(message.sentAt)}
                 </p>

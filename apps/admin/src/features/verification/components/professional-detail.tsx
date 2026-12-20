@@ -4,22 +4,32 @@ import type {
 } from "@swastholink/contracts"
 import { Alert, AlertDescription } from "@swastholink/ui/components/alert"
 import { Badge } from "@swastholink/ui/components/badge"
-import { Card, CardContent, CardHeader, CardTitle } from "@swastholink/ui/components/card"
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@swastholink/ui/components/card"
 import { ProfessionalReviewActions } from "./professional-review-actions"
+import { ProfessionalStatusActions } from "./professional-status-actions"
 
 export function ProfessionalDetail({
   profile,
   request,
+  canReview = false,
 }: {
   readonly profile: Professional | null
   readonly request: AccountVerificationRequest | null
+  /** True for platform reviewers, who may suspend or restore the public profile. */
+  readonly canReview?: boolean
 }) {
   if (!profile && !request) {
     return (
       <Alert variant="destructive">
         <AlertDescription>
           This professional is not visible through the current professional
-          profile API. Open the verification queue to review a submitted request.
+          profile API. Open the verification queue to review a submitted
+          request.
         </AlertDescription>
       </Alert>
     )
@@ -39,15 +49,14 @@ export function ProfessionalDetail({
           </CardHeader>
           <CardContent className="space-y-2 text-sm">
             <p>Profession: {profile.professionCode.replaceAll("_", " ")}</p>
-            <p>
-              Publication: {profile.publicationStatus.replaceAll("_", " ")}
-            </p>
+            <p>Publication: {profile.publicationStatus.replaceAll("_", " ")}</p>
             <p>
               Specialties:{" "}
               {profile.specialties.length
                 ? profile.specialties.map(({ name }) => name).join(", ")
                 : "Not available"}
             </p>
+            {canReview ? <ProfessionalStatusActions profile={profile} /> : null}
           </CardContent>
         </Card>
       ) : (
@@ -84,7 +93,9 @@ export function ProfessionalDetail({
                 <dt className="font-medium">Credential issuer</dt>
                 <dd>{request.credential.issuer}</dd>
                 <dt className="font-medium">Credential type</dt>
-                <dd>{request.credential.credentialType.replaceAll("_", " ")}</dd>
+                <dd>
+                  {request.credential.credentialType.replaceAll("_", " ")}
+                </dd>
                 <dt className="font-medium">Credential identifier</dt>
                 <dd>{request.credential.identifier}</dd>
               </dl>

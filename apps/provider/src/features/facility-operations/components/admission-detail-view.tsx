@@ -3,7 +3,15 @@
 import { FacilityRecordPanel } from "./record-panel"
 import type { FacilityAction } from "../types/records"
 
-const ACTIONS: readonly FacilityAction[] = [{ label: "Cancel", verb: "cancel", confirm: "Cancel this admission?", tone: "destructive", when: ["pending", "requested"] }]
+const ACTIONS: readonly FacilityAction[] = [
+  {
+    label: "Cancel",
+    verb: "cancel",
+    confirm: "Cancel this admission?",
+    tone: "destructive",
+    when: ["pending", "requested"],
+  },
+]
 
 export function AdmissionDetailView() {
   return (

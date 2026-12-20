@@ -9,7 +9,12 @@ export const metadata: Metadata = { title: "Editorial" }
 export default function ContentEditorialPage() {
   return (
     <Container size="full" padding="none" className="space-y-6">
-      <PageHeader title={"Editorial"} description={"Articles and editorial content awaiting or in publication."} />
+      <PageHeader
+        title={"Editorial"}
+        description={
+          "Articles and editorial content awaiting or in publication."
+        }
+      />
       <QueryProvider>
         <ContentEditorialView />
       </QueryProvider>

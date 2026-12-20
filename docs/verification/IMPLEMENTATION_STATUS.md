@@ -1,5 +1,27 @@
 # Product implementation and release status
 
+## Registers and frontend structure repaired, 20 December 2026
+
+The provider/admin action wave added pages, PHP files and feature code without updating the inventories the native tests pin, and it broke the feature-structure rules. `pnpm test:native`, `frontend-structure` and three app suites failed behind it; the workspace build itself passed.
+
+- **Inventories.** Six Laravel `module-plan.json` file lists were synced with disk (Scheduling, ContentManagement Articles and Pages, Diagnostics TestCatalog, HealthcareAccess Discovery and Listings). Module drift is now 0 of 215 and no `publicApiStatus` changed. The four unregistered pages are registered (`SL-PG-PROVIDER-200`, `SL-PG-ADMIN-105` to `107`), the three Admin route patterns were added and the Admin route pin moved to 107. The page pin is 473: web 30, account 39, portal 97, provider 200, admin 107.
+- **Route registry.** Five missing page rows were inserted and the job-opening read/update paths corrected to `{id}`, the parameter `routes/modules/content-management.php` actually declares. Section 2 now holds 473 rows, matching its headings; the 19 domain operation headings still match the 1159 active registry operations.
+- **Structure.** The provider server component and its `server-only` data function moved into `features/clinical-workspace/`, so the three clinical server pages import a feature barrel rather than a deep path and the client-side `clinical-records` barrel no longer carries server code. Plan and package actions became hooks (`usePlanCommands`, `usePackageCommands`); Admin gained hook/type/api splits for professional status, catalog details, listing moderation, the SHR connector, organization lifecycle and webhook deliveries; the Portal access log was split the same way. Raw checkbox and button markup was replaced with `@swastholink/ui` controls, and `catalog-details.ts` now resolves its client inside the call instead of at import time.
+- **Tests corrected against served behavior, not weakened.** Provider availability plan asserts the hours row now that the same rule also appears in the stop-hours picker; the encounter chart got a prescriptions list fixture for the panel inside it; the Admin menu filter expects the reviewer's new Listing review entry; the webhook delivery test provides a React Query client; the two Portal appointment suites mock `nextjs-toploader/app`, the router those components use; the web directory-filter test now asserts the sort and availability values `DiscoveryRequest` and the contracts accept (`soonest`, `nearest`, `available=today|week`, `lat`/`lng`).
+- **Docs.** README counts (473 pages, 333 tables, 1553 page and business API routes), FEATURE_TRACKER planned/connected columns, the OPEN_GAPS registry gap (22 action-wave routes still absent from `business-operations.json`, an owner decision because registering them moves the pinned count), the build-order boundary note and build-log slice 33.
+- **Checks run.** Full workspace `pnpm test`: **15/15 tasks** (native integration plus every package and app suite; portal 44 test files passed, admin 16 passed + 35 todo, account 16, provider 13, web 15). `pnpm test:native` 31/31 passed; `pnpm lint` 10/10 tasks; `pnpm typecheck` 10/10 tasks; `pnpm build` 5/5 apps (only the Windows long-path link-name warning on the Admin standalone output).
+- **Not run.** Browser journeys, PostgreSQL-backed PHPUnit (this host lacks `pdo_pgsql` and GD), and hosted Neon/R2/Render/Vercel checks. No Git writes: the concurrent worker's staged files were left untouched.
+
+## Account two-step verification pages connected, 20 December 2026
+
+Laravel and the api-client already served authenticator-app MFA, recovery codes and the 202 sign-in challenge; the Account pages for them were still showing `NotYetAvailable`.
+
+- **Contracts and api-client.** `parseLoginResponse` accepts either the session or the `mfa_required` challenge (`MfaChallenge`). `platform.auth.login` now returns `AccountSessionResponse | MfaChallenge` and clears the CSRF token only once a session exists. `verifyMfa` was already present.
+- **Account.** The login form sends a challenge to `/mfa`, keeping `returnTo` and the URL fragment. The new `MfaChallengeForm` verifies an authenticator or backup code and finishes the sign-in with the same destination rules as sign-in. New screens replace the placeholders: `/security/mfa` (status overview), `/security/authenticator` (start setup with key and `otpauth` link, confirm, show recovery codes once, turn off; a 403 asks to confirm the current password again), `/security/backup-codes` (remaining count, regenerate codes) and `/security/recovery` (email reset plus backup-code state). `/verify-otp` and `/verify-phone` still show `NotYetAvailable`: Laravel serves no phone-verification or sign-in one-time-code route, and SMS needs a provider decision.
+- **Tests.** `apps/account/tests/components/login-form.test.tsx` adds the challenge redirect; new `mfa-settings.test.tsx` covers challenge success and a wrong code, enrolment with recovery codes and disable, overview, backup-code regeneration, recovery links and the disabled state. New `packages/api-client/tests/auth-mfa.test.ts` covers the 202 challenge, completion with `verifyMfa` and a malformed challenge.
+- **Checks run.** Contracts typecheck and 7 tests passed; api-client typecheck and 53 tests passed; the full Account suite passed (typecheck, 16 test files, 55 tests); ESLint on the changed Account, api-client and contracts files passed with no warnings. `pnpm build` (5/5 apps) and workspace `pnpm typecheck` (10/10 tasks) were rerun after this slice and passed.
+- **Not run.** Browser check of the MFA journey (enrol, sign out, sign in with code and backup code, disable), and PostgreSQL-backed Laravel tests (this slice changed no PHP).
+
 ## Full workspace build and AI suite, 20 December 2026
 
 - `pnpm build` (Turbo, all five Next.js apps): 5/5 tasks successful in about 64 seconds. The only warning was a Windows long-path link-name warning while assembling the Admin standalone output; no build failed.
@@ -56,16 +78,16 @@ A patient booking an approval-based schedule was told "Your appointment is booke
 
 Checks run (synthetic fixtures, local SQLite :memory: for Laravel):
 
-| Check | Command | Result |
-| ----- | ------- | ------ |
-| Laravel format | `php vendor/bin/pint --dirty` (`services/api`) | passed |
-| Slot booking tests | `php vendor/bin/phpunit --filter SlotBookingTest tests/Feature/Scheduling/SlotBookingTest.php` | 18 tests, 311 assertions passed |
-| Appointment booking and lifecycle | `php vendor/bin/phpunit --filter 'AppointmentBookingTest\|AppointmentLifecycleTest' tests/Feature/Scheduling/AppointmentBookingTest.php tests/Feature/Scheduling/AppointmentLifecycleTest.php` | 6 tests, 163 assertions passed |
-| Portal booking button | `pnpm --filter @swastholink/portal exec vitest run tests/components/book-appointment-button.test.tsx` | 1 file, 2 tests passed |
-| Portal typecheck and lint | `pnpm --filter @swastholink/portal typecheck`; ESLint on the three changed files | passed |
-| Contracts | `pnpm --filter @swastholink/contracts typecheck` and `test` | passed; 2 files, 7 tests |
-| API client | `pnpm --filter @swastholink/api-client typecheck` and `test` | passed; 8 files, 51 tests |
-| Native integration | `pnpm test:native` | 31 tests passed |
+| Check                             | Command                                                                                                                                                                                        | Result                          |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| Laravel format                    | `php vendor/bin/pint --dirty` (`services/api`)                                                                                                                                                 | passed                          |
+| Slot booking tests                | `php vendor/bin/phpunit --filter SlotBookingTest tests/Feature/Scheduling/SlotBookingTest.php`                                                                                                 | 18 tests, 311 assertions passed |
+| Appointment booking and lifecycle | `php vendor/bin/phpunit --filter 'AppointmentBookingTest\|AppointmentLifecycleTest' tests/Feature/Scheduling/AppointmentBookingTest.php tests/Feature/Scheduling/AppointmentLifecycleTest.php` | 6 tests, 163 assertions passed  |
+| Portal booking button             | `pnpm --filter @swastholink/portal exec vitest run tests/components/book-appointment-button.test.tsx`                                                                                          | 1 file, 2 tests passed          |
+| Portal typecheck and lint         | `pnpm --filter @swastholink/portal typecheck`; ESLint on the three changed files                                                                                                               | passed                          |
+| Contracts                         | `pnpm --filter @swastholink/contracts typecheck` and `test`                                                                                                                                    | passed; 2 files, 7 tests        |
+| API client                        | `pnpm --filter @swastholink/api-client typecheck` and `test`                                                                                                                                   | passed; 8 files, 51 tests       |
+| Native integration                | `pnpm test:native`                                                                                                                                                                             | 31 tests passed                 |
 
 Not run: full Laravel suite, full workspace build, PostgreSQL migration check, browser check. No database, migration or route-path changes.
 
@@ -137,11 +159,11 @@ Ten Account pages remain heading-only because no served page-specific backend AP
 
 Checks run on the local working tree (no backend or package changes, synthetic test fixtures only):
 
-| Check | Command | Result |
-| ----- | ------- | ------ |
-| Account unit/component tests | `pnpm --filter @swastholink/account test` | 13 files, 43 tests passed |
-| Account lint | `pnpm --filter @swastholink/account lint` | passed |
-| Account typecheck | `pnpm --filter @swastholink/account typecheck` | 3 pre-existing errors in `apps/account/src/config/navigation.ts` lines 96, 102, 108 (`keywords` not on `NavigationItem`); no errors in changed files |
+| Check                        | Command                                        | Result                                                                                                                                               |
+| ---------------------------- | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Account unit/component tests | `pnpm --filter @swastholink/account test`      | 13 files, 43 tests passed                                                                                                                            |
+| Account lint                 | `pnpm --filter @swastholink/account lint`      | passed                                                                                                                                               |
+| Account typecheck            | `pnpm --filter @swastholink/account typecheck` | 3 pre-existing errors in `apps/account/src/config/navigation.ts` lines 96, 102, 108 (`keywords` not on `NavigationItem`); no errors in changed files |
 
 Not run in this slice: Laravel tests (no backend changes), contract/API-client tests (no package changes), browser checks (phone width/keyboard), and Next.js production build (blocked by the pre-existing navigation type errors). The Account browser flows, CI, review and hosted checks remain open. Rollback is limited to reverting the changed Account feature/page/test files and the documentation updates; no schema, migration, environment or Git state was changed.
 
@@ -161,18 +183,18 @@ AI remains disabled by default through `AI_ENABLED=false` in `services/api/confi
 
 Fresh verification on the reconciled tree:
 
-| Check | Environment | Result |
-| ----- | ----------- | ------ |
-| Route ownership, client parity, audit actions | `services/api` | 1,445 tests, 3,305 assertions, 0 failures |
-| CDS, telehealth, notifications, consultations | `services/api` | 26 tests, 345 assertions, 0 failures |
-| Family access, monitoring, privacy, scoped reads | `services/api` | 47 tests, 575 assertions, 0 failures |
-| Full Laravel suite | `services/api` | 2,197 tests, 11,755 assertions, 41 skipped, 0 failures |
-| Contracts | root pnpm workspace, Vitest 5.1.2 | 2 files, 7 tests passed |
-| API client | root pnpm workspace, Vitest 5.1.2 | 7 files, 43 tests passed, including CDS and telehealth |
-| Native integration | root pnpm workspace, Node test runner | 31 tests passed |
-| Portal suite | `apps/portal` | 218 passed, 1 skipped, 1 todo, 0 failed |
-| Portal lint and typecheck | `apps/portal` | passed |
-| Workspace lint and typecheck | root pnpm workspace | 10 of 10 tasks each |
+| Check                                            | Environment                           | Result                                                 |
+| ------------------------------------------------ | ------------------------------------- | ------------------------------------------------------ |
+| Route ownership, client parity, audit actions    | `services/api`                        | 1,445 tests, 3,305 assertions, 0 failures              |
+| CDS, telehealth, notifications, consultations    | `services/api`                        | 26 tests, 345 assertions, 0 failures                   |
+| Family access, monitoring, privacy, scoped reads | `services/api`                        | 47 tests, 575 assertions, 0 failures                   |
+| Full Laravel suite                               | `services/api`                        | 2,197 tests, 11,755 assertions, 41 skipped, 0 failures |
+| Contracts                                        | root pnpm workspace, Vitest 5.1.2     | 2 files, 7 tests passed                                |
+| API client                                       | root pnpm workspace, Vitest 5.1.2     | 7 files, 43 tests passed, including CDS and telehealth |
+| Native integration                               | root pnpm workspace, Node test runner | 31 tests passed                                        |
+| Portal suite                                     | `apps/portal`                         | 218 passed, 1 skipped, 1 todo, 0 failed                |
+| Portal lint and typecheck                        | `apps/portal`                         | passed                                                 |
+| Workspace lint and typecheck                     | root pnpm workspace                   | 10 of 10 tasks each                                    |
 
 The registry recount on this tree gives 1,058 active operations, 718 served and 340 unserved, with 121 of 213 modules fully served.
 
@@ -180,18 +202,18 @@ The two remaining workspace failures are fixed, and the whole workspace suite is
 
 The Admin governance test failed at import because the governance barrel exports the server-only catalog list alongside the client governance component. The test now mocks `server-only`, the pattern the Portal and Provider suites already use.
 
-| Check | Environment | Result |
-| ----- | ----------- | ------ |
-| Native integration | root pnpm workspace | 31 passed, 0 failed |
-| Permissions, contracts, auth, ui | root pnpm workspace | 2, 7, 8 and 5 tests passed |
-| API client | root pnpm workspace | 43 tests passed |
-| Web | `apps/web` | 15 tests passed |
-| Account | `apps/account` | 23 tests passed |
-| Provider | `apps/provider` | 31 tests passed |
-| Admin | `apps/admin` | 32 passed, 35 todo, 0 failed |
-| Portal | `apps/portal` | 218 passed, 1 todo, 0 failed |
-| Workspace test | root pnpm workspace | exit code 0 |
-| Workspace lint and typecheck | root pnpm workspace | 10 of 10 tasks each |
+| Check                            | Environment         | Result                       |
+| -------------------------------- | ------------------- | ---------------------------- |
+| Native integration               | root pnpm workspace | 31 passed, 0 failed          |
+| Permissions, contracts, auth, ui | root pnpm workspace | 2, 7, 8 and 5 tests passed   |
+| API client                       | root pnpm workspace | 43 tests passed              |
+| Web                              | `apps/web`          | 15 tests passed              |
+| Account                          | `apps/account`      | 23 tests passed              |
+| Provider                         | `apps/provider`     | 31 tests passed              |
+| Admin                            | `apps/admin`        | 32 passed, 35 todo, 0 failed |
+| Portal                           | `apps/portal`       | 218 passed, 1 todo, 0 failed |
+| Workspace test                   | root pnpm workspace | exit code 0                  |
+| Workspace lint and typecheck     | root pnpm workspace | 10 of 10 tasks each          |
 
 The Account and Admin suites carry pre-existing `todo` placeholders for workflows that are not implemented. They are placeholders, not failures.
 
@@ -282,26 +304,26 @@ scope. The family member as caregiver question stays open.
 
 ### What was checked
 
-| Check | Result |
-| ----- | ------ |
-| `vendor/bin/pint --dirty --test` | 13 changed PHP files, no style issues |
-| PHPStan on the changed files | No error in any changed file. The tree has 62 errors, one fewer than the 63 on the baseline, so this slice fixed one and added none |
-| New feature tests | `RelationshipInvitationTest`, 43 tests, 570 assertions, all passing |
-| Existing family tests | `FamilyMemberTest`, 10 tests, 122 assertions, all passing |
-| Laravel suite on SQLite | 2,205 passed, 39 skipped, 0 failed, 12,353 assertions |
-| Laravel suite on PostgreSQL 16 | 2,205 passed, 39 skipped, 0 failed, 12,353 assertions, against a disposable `postgres:16-alpine` container with `DB_SSLMODE=disable` |
-| Migration on PostgreSQL 16 | Applied cleanly. Both check constraints are present and correctly formed |
-| Migration rollback on PostgreSQL 16 | The six columns and both constraints are removed, and the migration re-applies || Route registration | `php artisan route:list --path=patient-relationships` lists all six routes |
-| Route and client parity | `RouteClientParityTest` passes with the two new routes |
-| Documented contract parity | `DocumentedContractParityTest` passes; the served table lists 718 operations |
-| Audit action parity | `AuditActionTest` passes |
-| Workspace test suite | `pnpm test`, 15 of 15 turbo tasks successful |
-| Workspace lint and typecheck | `pnpm check`, 10 of 10 turbo tasks successful, both lint and typecheck |
-| Contracts and api-client typecheck | `tsc --noEmit` clean in both packages |
-| api-client tests | 51 passed across 8 files, including 8 family endpoint tests |
-| Native integration suite | `pnpm test:native`, 31 of 31 passed, including the register inventory check |
-| Browser | `pnpm test:browser`, 3 of 3 passed against a disposable local stack: the account sign-in journey, the mobile accessibility check, and the new relationship invitation journey |
-| Stack routing | `pnpm test:stack`, 2 of 2 passed |
+| Check                               | Result                                                                                                                                                                        |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `vendor/bin/pint --dirty --test`    | 13 changed PHP files, no style issues                                                                                                                                         |
+| PHPStan on the changed files        | No error in any changed file. The tree has 62 errors, one fewer than the 63 on the baseline, so this slice fixed one and added none                                           |
+| New feature tests                   | `RelationshipInvitationTest`, 43 tests, 570 assertions, all passing                                                                                                           |
+| Existing family tests               | `FamilyMemberTest`, 10 tests, 122 assertions, all passing                                                                                                                     |
+| Laravel suite on SQLite             | 2,205 passed, 39 skipped, 0 failed, 12,353 assertions                                                                                                                         |
+| Laravel suite on PostgreSQL 16      | 2,205 passed, 39 skipped, 0 failed, 12,353 assertions, against a disposable `postgres:16-alpine` container with `DB_SSLMODE=disable`                                          |
+| Migration on PostgreSQL 16          | Applied cleanly. Both check constraints are present and correctly formed                                                                                                      |
+| Migration rollback on PostgreSQL 16 | The six columns and both constraints are removed, and the migration re-applies                                                                                                |     | Route registration | `php artisan route:list --path=patient-relationships` lists all six routes |
+| Route and client parity             | `RouteClientParityTest` passes with the two new routes                                                                                                                        |
+| Documented contract parity          | `DocumentedContractParityTest` passes; the served table lists 718 operations                                                                                                  |
+| Audit action parity                 | `AuditActionTest` passes                                                                                                                                                      |
+| Workspace test suite                | `pnpm test`, 15 of 15 turbo tasks successful                                                                                                                                  |
+| Workspace lint and typecheck        | `pnpm check`, 10 of 10 turbo tasks successful, both lint and typecheck                                                                                                        |
+| Contracts and api-client typecheck  | `tsc --noEmit` clean in both packages                                                                                                                                         |
+| api-client tests                    | 51 passed across 8 files, including 8 family endpoint tests                                                                                                                   |
+| Native integration suite            | `pnpm test:native`, 31 of 31 passed, including the register inventory check                                                                                                   |
+| Browser                             | `pnpm test:browser`, 3 of 3 passed against a disposable local stack: the account sign-in journey, the mobile accessibility check, and the new relationship invitation journey |
+| Stack routing                       | `pnpm test:stack`, 2 of 2 passed                                                                                                                                              |
 
 The browser journey is `tests/e2e/relationship-invitation.spec.ts`. It runs
 against a disposable local stack with synthetic data and the AI service
@@ -351,19 +373,19 @@ One further production defect sat behind the cancellation failure. `inpatient_st
 
 The API client was brought onto the same contract: `admissionRequests.admit` takes the stay as a third argument and sends `stayId` with the version. The client test asserts the body. The module plan lists the new request class, and the domain document and the API contract table record the module contract for the admit, discharge and cancel operations.
 
-| Check | Environment | Result |
-| ----- | ----------- | ------ |
-| Full Laravel suite | `services/api`, PostgreSQL 16 | 2,158 tests, 11,767 assertions, 39 skipped, 0 failures, exit code 0 |
-| Full Laravel suite | `services/api`, SQLite | 2,158 tests, 11,767 assertions, 39 skipped, 0 failures, exit code 0 |
-| Affected transition classes | `services/api`, PostgreSQL 16 | 133 tests, 790 assertions, 0 failures |
-| Workspace test | root pnpm workspace | exit code 0 |
-| Extension SDK regression | root pnpm workspace, Node test runner | 13 tests passed |
-| Contracts | root pnpm workspace, Vitest 5.1.2 | 7 tests passed |
-| API client | root pnpm workspace, Vitest 5.1.2 | 43 tests passed |
-| Workspace lint and typecheck | root pnpm workspace | exit code 0 each |
-| Build of the five frontend apps | root pnpm workspace | all compiled successfully |
-| Contract, session and R2 checks | `tests/integration` | 7, 24 and 19 checks passed |
-| Route registration | `services/api` | 728 routes registered |
+| Check                           | Environment                           | Result                                                              |
+| ------------------------------- | ------------------------------------- | ------------------------------------------------------------------- |
+| Full Laravel suite              | `services/api`, PostgreSQL 16         | 2,158 tests, 11,767 assertions, 39 skipped, 0 failures, exit code 0 |
+| Full Laravel suite              | `services/api`, SQLite                | 2,158 tests, 11,767 assertions, 39 skipped, 0 failures, exit code 0 |
+| Affected transition classes     | `services/api`, PostgreSQL 16         | 133 tests, 790 assertions, 0 failures                               |
+| Workspace test                  | root pnpm workspace                   | exit code 0                                                         |
+| Extension SDK regression        | root pnpm workspace, Node test runner | 13 tests passed                                                     |
+| Contracts                       | root pnpm workspace, Vitest 5.1.2     | 7 tests passed                                                      |
+| API client                      | root pnpm workspace, Vitest 5.1.2     | 43 tests passed                                                     |
+| Workspace lint and typecheck    | root pnpm workspace                   | exit code 0 each                                                    |
+| Build of the five frontend apps | root pnpm workspace                   | all compiled successfully                                           |
+| Contract, session and R2 checks | `tests/integration`                   | 7, 24 and 19 checks passed                                          |
+| Route registration              | `services/api`                        | 728 routes registered                                               |
 
 The Frontend CI job also failed, on the extension SDK regression test. The patient client exposes `getPhoto`, `uploadPhoto` and `removePhoto` for the three registered photo operations, and the approved-cases list had not been extended with them, so the assertion on the exported method set failed. The three cases were added; the test now exercises those methods and their path building as well.
 
@@ -437,7 +459,7 @@ The migration was validated against SQLite in memory only. Applying it to the ho
 
 ## AKIB and develop integration
 
-The integrated registry has 1,058 active business operations. Laravel registers 573 of them, leaving 485. The 111 unfinished modules are counted from their registered operations. This count measures route registration.
+Integration snapshot (taken before the 19–20 December 2026 slices): the integrated registry had 1,058 active business operations. Laravel registered 573 of them, leaving 485. The 111 unfinished modules were counted from their registered operations. This count measures route registration. The current figures are in RECOUNT.md: 1,159 active operations, all served.
 
 The integration retains develop migration history. A disposable SQLite database applied all 36 develop migrations and then the nine integration migrations successfully. PostgreSQL upgrade and hosted checks remain open. The patient-photo operations use SL-API-1070 to 1072 so existing care-plan IDs remain stable.
 
@@ -449,19 +471,19 @@ The verification results below were recorded on their respective branches before
 
 The patient portal is complete across the eleven tracked phases. Every phase has a persisted API, a shared contract type, an api-client endpoint, a server-only portal read, a React Query hook, Zod validation where input exists, an authorization rule, accessible loading, error and empty states, and a focused test.
 
-| Phase | Feature | Backend | Portal |
-| ----- | ------- | ------- | ------ |
-| 1 | Patient profile, photo upload, dashboard | Built | Built |
-| 2 | Health timeline, health passport, medical history | Built | Built |
-| 3 | Consent, privacy, secure record sharing | Built | Built |
-| 4 | Doctor discovery and appointment booking | Built | Built |
-| 5 | Consultations and prescriptions | Built | Built |
-| 6 | Notifications and reminders | Built | Built |
-| 7 | Family members and emergency information | Built | Built |
-| 8 | Health tracking and analytics | Built | Built |
-| 9 | Messaging, billing and support | Built | Built |
-| 10 | Live AI activation and verification | Built, local synthetic only | Built |
-| 11 | Integration testing, security review, deployment verification | Built | Built |
+| Phase | Feature                                                       | Backend                     | Portal |
+| ----- | ------------------------------------------------------------- | --------------------------- | ------ |
+| 1     | Patient profile, photo upload, dashboard                      | Built                       | Built  |
+| 2     | Health timeline, health passport, medical history             | Built                       | Built  |
+| 3     | Consent, privacy, secure record sharing                       | Built                       | Built  |
+| 4     | Doctor discovery and appointment booking                      | Built                       | Built  |
+| 5     | Consultations and prescriptions                               | Built                       | Built  |
+| 6     | Notifications and reminders                                   | Built                       | Built  |
+| 7     | Family members and emergency information                      | Built                       | Built  |
+| 8     | Health tracking and analytics                                 | Built                       | Built  |
+| 9     | Messaging, billing and support                                | Built                       | Built  |
+| 10    | Live AI activation and verification                           | Built, local synthetic only | Built  |
+| 11    | Integration testing, security review, deployment verification | Built                       | Built  |
 
 Phase 9 covers billing, invoicing and payments under `/api/v1/finance`, messaging and support under `/api/v1/shared-services`, and health monitoring under `/api/v1/personal-health/health-monitoring`. Account-scoped ownership is enforced on every read and write: a patient who asks for another patient's invoice or ticket receives 404 rather than 403, so the response does not confirm that the record exists. An account with no patient profile receives 403 on the patient-scoped modules.
 
@@ -471,15 +493,15 @@ Phase 11 fixed four real defects found by the verification gates. The portal com
 
 Verification on the local workspace:
 
-| Check | Command | Result |
-| ----- | ------- | ------ |
-| Laravel suite | `php artisan test` | 1126 passed, 41 skipped, 6920 assertions |
-| Workspace tests | `pnpm test` | 15 of 15 package tasks, 204 portal tests passed |
-| Type checking | `pnpm typecheck` | 10 of 10 tasks |
-| Lint | `pnpm lint` | 10 of 10 tasks |
-| Build | `pnpm build` | 5 of 5 tasks |
-| AI service | `.venv/Scripts/python.exe -m pytest -q` | 130 passed, 7 subtests |
-| AI round trip | `php artisan ai:evaluate` | Synthetic evaluation passed |
+| Check           | Command                                 | Result                                          |
+| --------------- | --------------------------------------- | ----------------------------------------------- |
+| Laravel suite   | `php artisan test`                      | 1126 passed, 41 skipped, 6920 assertions        |
+| Workspace tests | `pnpm test`                             | 15 of 15 package tasks, 204 portal tests passed |
+| Type checking   | `pnpm typecheck`                        | 10 of 10 tasks                                  |
+| Lint            | `pnpm lint`                             | 10 of 10 tasks                                  |
+| Build           | `pnpm build`                            | 5 of 5 tasks                                    |
+| AI service      | `.venv/Scripts/python.exe -m pytest -q` | 130 passed, 7 subtests                          |
+| AI round trip   | `php artisan ai:evaluate`               | Synthetic evaluation passed                     |
 
 This evidence is local. It does not establish browser behaviour on a hosted stack, PostgreSQL parity, independent security review or release readiness. The gaps that remain are listed in [Remaining gaps](OPEN_GAPS.md).
 
@@ -492,6 +514,7 @@ Conditions, procedures, immunizations and care plans are real clinical record ki
 Laravel tests cover the patient, a patient without a profile, a signed-out visitor, one patient reading another's booking and order, a withdrawn offering, a booking that names neither service nor appointment, an order with no lines, a derived line total, and the audit record each write leaves. The portal tests cover both lists and both detail views, their empty state, the empty page past the end, and the failure state.
 
 The Laravel suite passed with 1126 tests and 6920 assertions. The workspace tests, typecheck, lint and build all passed.
+
 ## Account privacy, 18 December 2026
 
 The account `/privacy` page now reads real data from four Privacy modules instead of showing a heading. `GET /api/v1/privacy/access-grants` is a read-only projection over `consent_grants`, `consent_scopes` and `consent_events`, as the registry lists: it shows the access the signed-in patient granted, who received it, which records were named, and a count per state that the server derives. The registry also defines a create and a revoke operation for that module, but their request fields name `consent_id`, `recipient_membership_id` and `capability_id`, which are not settled, so they are not implemented and no generic CRUD was inferred. Granting and revoking stay with the consent module, which already serves those operations.
@@ -504,7 +527,6 @@ Laravel tests cover the patient, a user without a patient profile, a signed-out 
 
 The Laravel suite passed with 1172 tests, 41 skipped and 7219 assertions. The workspace tests, typecheck, lint and build all passed. This evidence is local: it does not establish hosted PostgreSQL parity, hosted browser behaviour, deployment or rollback rehearsal, or independent security review.
 
-
 ## Invitation and department reads, 18 December 2026
 
 Two registry operations that were already described in the route registry are now served. `GET /api/v1/memberships/invitations/{id}` (SL-API-030) reads one invitation. The invited address and the token are stored only as digests, so the response carries the id, the workspace, the inviter's name, the creation time and the expiry, and never the address or the token. A caller may read an invitation only when it may manage the memberships of the workspace that issued it, which is the same capability the list and the revoke use, so a platform administrator without that workspace role cannot read it.
@@ -516,7 +538,6 @@ Both are read-only. Nothing was inferred from the tables beyond what the registr
 Laravel tests cover a manager reading an invitation, the digest fields staying absent, a revoked invitation staying readable to the workspace that issued it, an outsider and a platform administrator being refused, a department inside its own organisation, a department of another organisation being unreachable, and a signed-out visitor. The route/client parity test and the documented contract parity test were extended with both routes.
 
 The Laravel suite passed with 1182 tests, 41 skipped and 7282 assertions. The workspace tests, typecheck, lint and build all passed. This evidence is local: it does not establish hosted PostgreSQL parity, hosted browser behaviour, deployment or rollback rehearsal, or independent security review.
-
 
 ## Receivables, 18 December 2026
 
@@ -532,7 +553,6 @@ Laravel tests cover a patient listing what they owe, reading one receivable, a p
 
 The Laravel suite passed with 1195 tests, 41 skipped and 7402 assertions. The workspace tests, typecheck, lint and build all passed. This evidence is local: it does not establish hosted PostgreSQL parity, hosted browser behaviour, deployment or rollback rehearsal, or independent security review.
 
-
 ## Patient profile, profile photo and health overview, 17 December 2026
 
 The portal profile page saves name, date of birth and administrative gender through the versioned patient API. Laravel restricts the update to the profile owner and refuses stale saves. The dashboard and health overview show scoped counts and link to the working record pages. A limited section is labelled as such.
@@ -542,7 +562,6 @@ Patients can upload, replace or remove one profile photo. The API accepts JPEG a
 The local Laravel suite passed 932 tests with 41 skips on in-memory SQLite. The portal passed 90 tests with one todo, changed-file lint and type checking, and a Next.js build. Provider type checking and changed-file lint passed. Route and schema inventory checks passed. Hosted verification and independent review remain. The frontend structure check found an existing shared-control violation on the admin AI governance page.
 
 To roll back the photo slice, revert its portal and clinician controls and the three photo endpoints. Retain the photo migration and stored rows unless the owner approves deleting them. Rolling back the migration drops the stored photos. Profile editing and the health summary can be reverted independently without removing the pre-existing patient API or records.
-
 
 ## Local intelligence workflows, 17 December 2026
 
@@ -559,6 +578,7 @@ A separate disposable SQLite run used a synthetic test administrator and exercis
 OpenRouter qualification is separate. The Liquid and NVIDIA free endpoints returned HTTP 404 under the no-collection policy. No external model passed qualification. The optional model check is restricted to server-defined fictional fields and glossary lines. It requires matching model approval and a separate FastAPI key. No OCR, uploaded files or user-supplied text are sent to OpenRouter. See the [qualification procedure](../../services/ai/README.md#openrouter-qualification-for-fictional-source-checks).
 
 For rollback, disable local processing with `AI_ENABLED=false` and `AI_MODE=disabled` and restart both processes. Preserve governance records and workflow history for owner review before any schema rollback.
+
 ## Communication and clinical safety APIs, 17 December 2026
 
 Four modules are served with typed client calls: communication preferences, messaging, support with contact messages, and clinical safety (26 operations). With them every wave 2 module that has a contract is served. The rules are in the [contracts](../api/API_CONTRACTS.md#communication-messages-and-support). Administrators get the new capability `support.manage`.
@@ -723,3 +743,362 @@ The actual Laravel migrations and registered routes are a subset of the proposed
 ## Native CI and database configuration
 
 The candidate includes the final GitHub CI workflow and restricted Laravel and AI database role scripts. No developer database access integration is required. Database provisioning, GitHub workflow execution, AI runtime wiring, direct-origin application-security verification and live cloud checks remain unverified or incomplete. See [verification evidence](SOURCE_EVIDENCE.md).
+
+## Provider clinical slices, 20 December 2026 (workspace state)
+
+Three provider screens were built against routes that were already served. No API or
+schema change: `Clinical/Encounters`, `CareDelivery/Scheduling` and
+`MedicationManagement/Prescriptions` keep their existing contracts.
+
+- **Encounter chart** — `clinical/encounters/[encounterId]` now reads its own route
+  parameter and shows the encounter, its notes, diagnoses and the patient's allergies,
+  with a note form, a diagnosis form, an allergy form and a two-press complete action.
+  Completing sends `record.version`; a completed visit hides every form and says a later
+  change is an amendment. `vitest` 3 tests.
+- **Weekly availability plan** — `appointments/availability` now offers the
+  `schedule-plans` feature that had routes and no screen: create a plan
+  (`visitMode`, `slotMinutes`, `bookingMode`, fee), add weekly rules
+  (`weekday` Sunday-first, `HH:MM` hours, `capacity`, validity window), add a day off or
+  extra hours, and generate the bookable slots (idempotent; reports how many were
+  created). `vitest` 4 tests.
+- **Prescription writing** — a signed prescription can now be written from a completed
+  encounter (`POST /prescriptions` with `items[]`, max 20 lines), listed per patient and
+  per workspace, opened at `prescriptions/[prescriptionId]`, and cancelled with
+  `reasonCode: status_change`. The form is shown only after the visit is closed, because
+  `StorePrescriptionRequest::checkAgainst` refuses an open encounter with 409. Known
+  allergies from the same chart are repeated above the form.
+
+Checks run: `pnpm typecheck` (clean), `eslint` on every changed file (clean),
+`vitest run` for apps/provider (13 files, 65 tests passing). No browser run and no
+PostgreSQL run; no new tests were written for the prescription slice at the owner's
+request, so its request bodies are verified by typecheck only.
+
+## Diagnostics provider screens, 20 December 2026 (workspace state)
+
+The order → specimen → laboratory → report chain now has screens. No API or schema
+change; every route was already served.
+
+- **Orders** — `diagnostics/orders` places an order from the active test catalogue
+  (`items[{testId}]`, max 20, priority routine/urgent/stat, optional clinical reason) and
+  lists the workspace's orders. `diagnostics/orders/[orderId]` reads its own id, shows the
+  items, takes a specimen per item, and cancels the order with `version` (two-press).
+- **Specimens** — `diagnostics/specimens` runs the chain: collect → receive at the lab,
+  reject or discard, plus the laboratory worklist (start → submit for review → complete).
+- **Results** — `diagnostics/results` lists reports. The order detail carries the recorder:
+  each value is posted as an observation first, then the report references the returned
+  `observationIds`, because `StoreDiagnosticResultRequest` requires them. A final report
+  answers the order; a preliminary one leaves it `ordered`.
+
+Checks: `pnpm typecheck` and `eslint` clean on every changed file. No tests were written
+(owner instruction) and no browser or PostgreSQL run was made, so the request bodies are
+verified by typecheck only.
+
+## Patient chart hub, 20 December 2026 (workspace state)
+
+All ten `patients/[patientId]/*` provider pages were replaced. Three of them previously
+rendered a generic board that ignored the patient in the URL, and the root page was a
+redirect. Each page now reads `params.patientId`, renders `PatientChartHeader` with the real
+patient (name, birth date, gender, access level) and the ten section links, and loads data
+filtered by `workspaceId` + `patientId`.
+
+New component: `features/patient-records/components/patient-chart.tsx`
+(`PatientChartHeader`, `PatientOverview`, `PatientProfilePanel`, `PatientHealthPanel`,
+`PatientTimelinePanel`, `PatientAccessPanel`, `PatientRecordList`, `patientChartApi`).
+
+No API or schema change. The identifier list is masked to the last four digits, matching
+`PatientIdentifierResource`; the access page mirrors the `access` value the server returns
+(`self` / `consented` / `connected`) rather than asserting access of its own.
+
+Checks: `pnpm typecheck` and `eslint` clean. No tests were written (owner instruction); no
+browser or PostgreSQL run.
+
+## Corrections across clinical entries, 20 December 2026 (workspace state)
+
+`CorrectionPanel` + `AmendmentHistory` in `features/clinical-records/components/correction-panel.tsx`
+make the documented amendment rule reachable from a screen for the first time. Wired into the
+encounter chart (notes, diagnoses), the prescription detail and the diagnostic report cards.
+
+Each correction posts to `POST /{resource}/{id}/amendments` with the `version` it read, one of the
+six accepted reason codes and only the fields that changed, or `enteredInError: true` for a
+whole-entry mistake behind a two-press confirm.
+
+No API or schema change. Checks: `pnpm typecheck` and `eslint` clean. No tests (owner instruction).
+
+## Front desk operations, 20 December 2026 (workspace state)
+
+Seven `(facility-operations)` pages were placeholders. They now render
+`features/facility-operations/components/front-desk.tsx`: wards, beds (assign / release /
+close), admission requests (approve / decline / admit to a stay), inpatient stays (open,
+discharge with a type), transfers (accept / decline / complete / cancel) and discharge
+summaries (write, approve).
+
+No API or schema change; every route used was already served under
+`/api/v1/healthcare-operations`. The admission detail page now reads its own route
+parameter instead of showing a list.
+
+Checks: `pnpm typecheck` and `eslint` clean. No tests were written (owner instruction); no
+browser run and no PostgreSQL run, so the request bodies are verified by typecheck only.
+
+## Billing and payments, 20 December 2026 (workspace state)
+
+Four finance pages that rendered placeholder boards now read the served finance API:
+invoice list, invoice detail (items, issue, void), payments (list, intent, cancel) and a refund
+request form. `apps/provider/src/features/finance/components/billing-workspace.tsx`.
+
+The refund form replaces the fields the old board sent (`amount`, `reason`) with the ones
+`StoreRefundRequest` actually validates (`amountMinor`, `currency`, `reasonCode`,
+`idempotencyKey`), so refund creation is no longer rejected on every attempt.
+
+Amounts are converted and rendered in minor units with no floating-point arithmetic.
+
+Checks: `pnpm typecheck` and `eslint` clean. No tests (owner instruction); no browser run and no
+PostgreSQL run.
+
+## Registry recount, 20 December 2026
+
+`php artisan route:list --json` was run (PHP 8.5.13, exit 0): 1132 routes, 1124 under
+`/api/v1`. Against 1072 registry entries, 1056 match a live route and **16 do not**.
+The full list and method are in `RECOUNT.md`.
+
+This corrects two published figures: the tracker's "1058 / 1058 served" and
+OPEN_GAPS' "342 active operations and 93 modules not fully served". Both documents were
+updated in place.
+
+Registering a route is not verifying behaviour. The 20-Dec slices, the provider screens
+built on 20 Dec and the 19-Dec route slice still have no browser run and no PostgreSQL
+run, and 768 registry operations remain `PENDING_CONTRACT_REVIEW`.
+
+## Registry recount, closed 20 December 2026
+
+`php artisan route:list --json` gives 1132 routes, 1124 under `/api/v1`. Of 1072 registry
+entries, 14 are `REPLACED` by design, leaving **1058 active operations — all 1058 served,
+0 unserved**.
+
+Two registry entries (`SL-API-1050`, `SL-API-1052`) named a `{jobId}` path parameter where
+the route registers `{id}`; the endpoints already existed and the registry paths were
+corrected. The tracker's "1058 / 1058" was right; OPEN_GAPS' "342 unserved" was wrong by
+two orders of magnitude and is corrected in place.
+
+Registered is not verified: 768 operations remain `PENDING_CONTRACT_REVIEW`, and no browser
+or PostgreSQL run backs the 20-Dec screens.
+
+> Later on 20 December 2026 the remaining 90 served routes were registered as SL-API-1084 to SL-API-1173: registry entries 1173, active operations 1159, all served, 869 at `PENDING_CONTRACT_REVIEW` (RECOUNT.md, third addendum).
+
+## Professional product, 20 December 2026 (workspace state)
+
+`docs/product/products/PROFESSIONAL.md` is now a real specification: actors, credential and
+publication state machines, the four refusals already enforced server-side, seven gaps and
+four owner decisions, with the invariant that publication is not clinical privilege.
+
+One S1 was fixed: `CredentialExpiry` warns a professional that a credential lapses within
+60 days and that a lapse hides their public profile, because
+`VerifiedProfessionalQuery::published()` filters on today's date and nothing notified them.
+Wired into `practice/credentials`. No API or schema change.
+
+Checks: `pnpm typecheck` and `eslint` clean. No tests (owner instruction); no browser run, so
+the panel's rendering is unverified against a live API.
+
+## Structure product, 20 December 2026 (workspace state)
+
+`docs/product/products/STRUCTURE.md` is now a real specification: actors, the
+organization/membership/invitation state machines, the served routes behind each move, and
+seven gaps with four owner decisions.
+
+Two of its acceptance clauses were checked against source. **Self-approval is already
+blocked** — `VerificationService::decide()` refuses a reviewer who requested the decision
+(403). **Suspension had no control at all**, and now does:
+`OrganizationLifecycle` on the admin organization page calls the served
+`/suspend` and `/restore` routes, requires one of the seven accepted reason codes, and warns
+that workspaces stop serving without any clinical history being deleted.
+
+No API or schema change. Checks: `pnpm typecheck` and `eslint` clean. No tests (owner
+instruction); no browser run.
+
+## Provider production build, 20 December 2026 (verified)
+
+`pnpm build` in `apps/provider` now succeeds: Turbopack compiled, the TypeScript step
+finished with no diagnostics, and the seven static pages were generated.
+
+Two defects were fixed, in this order:
+
+1. **Server/client boundary leak (the reported error).** The `clinical-records` barrel
+   re-exported the server component `WorkspaceClinicalRecords`; four client components
+   pulled it in transitively. Export removed, `import "server-only"` added to the
+   component, three server pages rewired to the component path. Graph audit: 227 client
+   files in provider, 0 violations; 0 across admin (130), portal (53), web (21),
+   account (49).
+2. **Stale build cache.** After the leak was fixed the build failed at TS2307 on an
+   untracked, present, self-consistent module. Package-level `tsc` was clean; clearing
+   `apps/provider/.next` resolved it.
+
+Not verified: a browser run of any screen. The build proves compilation, not behaviour.
+
+## Access product, 20 December 2026 (workspace state)
+
+`docs/product/products/ACCESS.md` is now a real specification: actors, the
+booking/order/reservation/review state machines, the measured 40-route inventory, the
+verified 16-page public projection layer, five gaps and four owner decisions.
+
+`AvailabilityNote` now states on `/professionals` and `/specialties` that an availability
+window is capacity and not an appointment — the product doc's middle acceptance clause,
+which had no representation in copy.
+
+**Finding recorded rather than papered over:** review moderation cannot be built yet.
+Reports can be created and decided, but nothing lists them and `ReviewResource` carries no
+report id, so no UI can obtain the `reportId` that `uphold`/`dismiss` require. The missing
+list route is the blocker, not the screen.
+
+Checks: `pnpm typecheck` and `eslint` clean in `apps/web`. No tests (owner instruction); no
+browser run, so the note's rendering is unverified against a live build.
+
+## Health product, 20 December 2026 (workspace state)
+
+`docs/product/products/HEALTH.md` is now a real specification: actors, the
+clinician-verified / patient-entered / device / external provenance model, the measured
+34-route inventory, the 41-page portal surface, five gaps and four owner decisions.
+
+`MeasurementCard` now states how each reading was obtained — _recorded by you_ versus
+_recorded by a clinician from what you reported_, and manual entry versus a named device —
+using `source`, `deviceLabel` and `recordedByPatient`, all of which the API already served
+and the card ignored.
+
+**Finding recorded rather than papered over:** a patient-authored clinical record cannot be
+represented. `PatientRecord.source_kind` accepts only `clinician` and `external_system`, and
+`CreatePatientRecord` hardcodes `clinician`, so patient entry into the record layer would be
+a false clinical attestation. Latent until patient entry ships; needs a third enum value.
+
+Checks: `pnpm typecheck` and `eslint` clean in `apps/portal`. No tests (owner instruction);
+no browser run, so the provenance line is unverified against a live API.
+
+## Care product, 20 December 2026 (workspace state)
+
+`docs/product/products/CARE.md` is now a real specification: actors, the programme /
+enrolment / episode / visit / task / escalation / transition state machines, the measured
+123-route inventory with the request rules that matter (`version` on episode status change,
+`endReasonCode` on withdrawal), the 18-screen provider surface, six gaps and four decisions.
+
+`CareBoard` could always perform lifecycle actions; **no view ever told it to**. Actions are
+now declared on eight boards: escalations (acknowledge, resolve), tasks (complete, cancel),
+visits (start, complete, miss), medication support (take, miss, skip), programmes (activate,
+close), episodes (activate, hold, complete), enrolment (complete) and transitions (accept,
+decline, complete). `version` is sent automatically from the row.
+
+Checks: `pnpm typecheck` and `eslint` clean in `apps/provider`. No tests (owner instruction);
+no browser run, so no action has been seen firing against a live API. Every action's
+legality was inferred from the served route and its request rules, not observed.
+
+## Provider product, 20 December 2026 (workspace state)
+
+`docs/product/products/PROVIDER.md` is now a real specification: actors, the server-side
+access gate, a full reading of `SignClinicalRecord`'s five guarantees, five gaps and four
+owner decisions.
+
+`DischargeView` can now approve a pending summary via the served
+`/discharge-management/{id}/approve` route — previously `approved` was a state the screen
+filtered on but nothing could produce.
+
+**Two gaps traced to the API rather than papered over.** Signing is reachable from only one
+generic records table and not from the encounter chart (P-01); and no route lists signatures
+(P-02), so signed history cannot be rendered at all until a `GET …/signatures` exists. No
+signature UI was built against a shape that does not exist.
+
+Checks: `pnpm typecheck` and `eslint` clean in `apps/provider`. No tests (owner instruction);
+no browser run, so the approve action is unverified against a live API.
+
+## Connect product, 20 December 2026 (workspace state)
+
+`docs/product/products/CONNECT.md` is now a real specification: actors, the 42-route
+inventory with its lifecycle verbs, the national connector's disabled-by-configuration
+posture, five gaps and four decisions.
+
+`ShrConnectorView` on the admin FHIR page now shows whether the outbound Shared Health
+Record connector is enabled, whether an endpoint is configured, and which implementation
+guide it targets (`bd.fhir.core 0.2.0`), plus the submission list with digest, attempts and
+failure detail, and retry for failures. Nothing was invented: an operator can now tell a
+deliberate shutdown from a broken integration.
+
+**CO-02 flagged, not touched:** whether `patient-matching/{id}/review` can merge two
+patients is unverified. No merge UI was built. The spec recommends link-only.
+
+Checks: `pnpm typecheck` and `eslint` clean in `apps/admin`. No tests (owner instruction);
+no browser run, so the panel is unverified against a live API.
+
+## Finance product, 20 December 2026 (workspace state)
+
+`docs/product/products/FINANCE.md` is now a real specification: actors, the billing /
+invoice / payment / refund / settlement state machines, the served route inventory, 30
+finance screens, five gaps and five decisions.
+
+Two findings, both measured:
+
+1. **No payment can complete.** Payment intents return a record with no gateway redirect;
+   no gateway client exists. Confirmation arrives only as a signed, time-bounded callback,
+   and the webhook secret is empty by default. Blocked on owner decision **D2**.
+2. **Refunds had no ceiling** — the one place in the platform where a bug is denominated in
+   money. `CreateRefund` now locks the payment, refuses a refund on money not received,
+   refuses zero, and refuses any refund beyond the payment's remaining balance, with a
+   currency match. `approve` and `decline` are now on the refunds board.
+
+Checks: `php -l` on the changed action and `pnpm typecheck` / `eslint` in `apps/provider`.
+No tests (owner instruction); no browser run. The refund guard's behaviour under concurrent
+requests was reasoned from the lock, not observed.
+
+The same two missing verbs were added to the admin refunds board, so both apps offer
+approve, decline and complete over the served routes.
+
+## Supply product, 20 December 2026 (workspace state)
+
+`docs/product/products/SUPPLY.md` is now a real specification: actors, the supplier /
+batch / requisition / purchase-order / receipt / transfer / distribution / recall state
+machines, the served route inventory, measured board coverage, eight gaps and four
+decisions.
+
+The recall board — a patient-safety control — now works: creation with a validated severity
+picker, the real `active | closed` vocabulary, and the served `close` verb. Previously a
+recall could not be raised and could never be closed.
+
+Four more boards gained their served verbs: receiving, distribution, transfers, returns.
+Ten of fifteen boards previously had no actions at all.
+
+Checks: `pnpm typecheck` and `eslint` clean in `apps/provider`. No tests (owner instruction);
+no browser run. No recall was exercised end to end, so the automatic-quarantine behaviour
+proposed as SU-D1 does not exist yet — the spec states it as a decision, not a feature.
+
+## Professional card crash, 20 December 2026
+
+Fixed the `TypeError` on `/professionals`. Consumers no longer trust a required
+`practices` field: `professional-card.tsx` and `professional-details.tsx` both read it
+defensively, so a payload without it renders no place instead of throwing.
+
+Verified: `pnpm typecheck` exit `0` and `eslint` clean in `apps/web`.
+
+Unverified: the root cause at runtime. The discovery controller and resource as read do emit
+`practices`; a response without it therefore suggests a stale API process, which was not
+confirmed. No browser run was made and no request was issued.
+
+### Root cause confirmed after the first fix: the running API is stale
+
+A live request to the API that the app actually calls settled it:
+
+```
+GET /api/v1/discovery/professionals?perPage=1  →  HTTP 200
+keys: bio, id, name, nextAvailableAt, photoUrl, practiceSinceYear,
+      professionCode, publicGender, qualificationsSummary, slug,
+      specialties, verified
+```
+
+`practices`, `feeFrom`, `visitModes` and `languages` are **all absent from the live
+response**, while the repository's `PublicProfessionalResource` emits every one of them. So
+the process serving the app predates that resource — a stale backend, not a code defect in
+the contract.
+
+The first fix guarded only `practices`, which the evidence shows would have moved the crash
+to the next line (`visitModes.map`). Both lists are now guarded in both components, so the
+card degrades to "no place, no modes" and renders.
+
+Still required, and not something a guard can do: **restart the API** so it serves current
+code. Until then the directory silently shows less than it holds.
+
+`languages` was read unguarded at `professional-details.tsx:88` and is also absent from the
+live payload; it is now guarded as well. `specialties` is present live, so it is left typed
+and unguarded.

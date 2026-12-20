@@ -18,9 +18,8 @@ export async function getFamilyMember(
     if (patientId === null) return { status: "error" }
 
     const client = await createServerApiClient()
-    const result = await client.personalHealth.family.getMember<FamilyMember>(
-      memberId
-    )
+    const result =
+      await client.personalHealth.family.getMember<FamilyMember>(memberId)
     return result.patientId === patientId
       ? { status: "ok", result }
       : { status: "not_found" }

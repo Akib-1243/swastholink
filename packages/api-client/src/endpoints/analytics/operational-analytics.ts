@@ -9,7 +9,9 @@ type Filters = Record<string, string | undefined>
  * Operational analytics. The server makes every access decision;
  * each change names the version the caller read.
  */
-export function createAnalyticsOperationalAnalyticsEndpoints(transport: Transport) {
+export function createAnalyticsOperationalAnalyticsEndpoints(
+  transport: Transport
+) {
   return {
     ...createResourceReader<unknown, Filters>(transport, BASE_PATH),
   }

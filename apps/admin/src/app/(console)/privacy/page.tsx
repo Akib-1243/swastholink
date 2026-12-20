@@ -9,7 +9,12 @@ export const metadata: Metadata = { title: "Privacy" }
 export default function PrivacyPage() {
   return (
     <Container size="full" padding="none" className="space-y-6">
-      <PageHeader title={"Privacy"} description={"Data subject requests and privacy operations across the platform."} />
+      <PageHeader
+        title={"Privacy"}
+        description={
+          "Data subject requests and privacy operations across the platform."
+        }
+      />
       <QueryProvider>
         <PrivacyView />
       </QueryProvider>

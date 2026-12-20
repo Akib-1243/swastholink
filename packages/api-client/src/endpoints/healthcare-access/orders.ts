@@ -34,8 +34,7 @@ export function createHealthcareOrdersEndpoints(transport: Transport) {
     id: string,
     step: "place" | "accept" | "complete" | "cancel",
     version: number
-  ) =>
-    transport.post<AccessOrder>(`${path(id)}/${step}`, { body: { version } })
+  ) => transport.post<AccessOrder>(`${path(id)}/${step}`, { body: { version } })
 
   return {
     list<TResult = OffsetPage<AccessOrder>>(

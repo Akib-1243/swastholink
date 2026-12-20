@@ -6,7 +6,11 @@ export interface PharmacyRow extends Record<string, unknown> {
 
 export interface PharmacyPage {
   readonly data: readonly PharmacyRow[]
-  readonly meta?: { readonly total: number; readonly page: number; readonly perPage: number }
+  readonly meta?: {
+    readonly total: number
+    readonly page: number
+    readonly perPage: number
+  }
 }
 
 /** One action offered on a record: the verb is appended to the record's URL. */

@@ -12,83 +12,83 @@
   ],
   "x-release-blocked": true,
   "paths": {
-  "/api/v1/patients/{id}/photo": {
-    "get": {
-      "operationId": "SL_API_1070",
-      "summary": "Read a patient profile photo",
-      "description": "Inventory-only contract. No approved success schema; implementation and SDK generation blocked.",
-      "x-contract-status": "unapproved",
-      "x-access-target": "Patient owner or clinician with a readable record in the requested workspace",
-      "x-source-request-candidate": "Optional workspaceId UUID for clinician read",
-      "x-source-response-candidate": "200 {jpegBase64: string|null}",
-      "responses": {
-        "default": {
-          "description": "Unspecified contract; operation must not be activated from this inventory."
-        }
+    "/api/v1/patients/{id}/photo": {
+      "get": {
+        "operationId": "SL_API_1070",
+        "summary": "Read a patient profile photo",
+        "description": "Inventory-only contract. No approved success schema; implementation and SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Patient owner or clinician with a readable record in the requested workspace",
+        "x-source-request-candidate": "Optional workspaceId UUID for clinician read",
+        "x-source-response-candidate": "200 {jpegBase64: string|null}",
+        "responses": {
+          "default": {
+            "description": "Unspecified contract; operation must not be activated from this inventory."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Identifier format pending review"
+          }
+        ]
       },
-      "parameters": [
-        {
-          "name": "id",
-          "in": "path",
-          "required": true,
-          "schema": {
-            "type": "string"
-          },
-          "description": "Identifier format pending review"
-        }
-      ]
+      "post": {
+        "operationId": "SL_API_1071",
+        "summary": "Upload or replace own patient profile photo",
+        "description": "Inventory-only contract. No approved success schema; implementation and SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Active patient owner only",
+        "x-source-request-candidate": "Multipart photo, JPEG or PNG, up to 2 MiB",
+        "x-source-response-candidate": "200 {jpegBase64: string|null}",
+        "responses": {
+          "default": {
+            "description": "Unspecified contract; operation must not be activated from this inventory."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Identifier format pending review"
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "SL_API_1072",
+        "summary": "Remove own patient profile photo",
+        "description": "Inventory-only contract. No approved success schema; implementation and SDK generation blocked.",
+        "x-contract-status": "unapproved",
+        "x-access-target": "Active patient owner only",
+        "x-source-request-candidate": "No body",
+        "x-source-response-candidate": "200 {jpegBase64: string|null}",
+        "responses": {
+          "default": {
+            "description": "Unspecified contract; operation must not be activated from this inventory."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Identifier format pending review"
+          }
+        ]
+      }
     },
-    "post": {
-      "operationId": "SL_API_1071",
-      "summary": "Upload or replace own patient profile photo",
-      "description": "Inventory-only contract. No approved success schema; implementation and SDK generation blocked.",
-      "x-contract-status": "unapproved",
-      "x-access-target": "Active patient owner only",
-      "x-source-request-candidate": "Multipart photo, JPEG or PNG, up to 2 MiB",
-      "x-source-response-candidate": "200 {jpegBase64: string|null}",
-      "responses": {
-        "default": {
-          "description": "Unspecified contract; operation must not be activated from this inventory."
-        }
-      },
-      "parameters": [
-        {
-          "name": "id",
-          "in": "path",
-          "required": true,
-          "schema": {
-            "type": "string"
-          },
-          "description": "Identifier format pending review"
-        }
-      ]
-    },
-    "delete": {
-      "operationId": "SL_API_1072",
-      "summary": "Remove own patient profile photo",
-      "description": "Inventory-only contract. No approved success schema; implementation and SDK generation blocked.",
-      "x-contract-status": "unapproved",
-      "x-access-target": "Active patient owner only",
-      "x-source-request-candidate": "No body",
-      "x-source-response-candidate": "200 {jpegBase64: string|null}",
-      "responses": {
-        "default": {
-          "description": "Unspecified contract; operation must not be activated from this inventory."
-        }
-      },
-      "parameters": [
-        {
-          "name": "id",
-          "in": "path",
-          "required": true,
-          "schema": {
-            "type": "string"
-          },
-          "description": "Identifier format pending review"
-        }
-      ]
-    }
-  },
     "/api/v1/identity/me": {
       "get": {
         "operationId": "SL_API_001",

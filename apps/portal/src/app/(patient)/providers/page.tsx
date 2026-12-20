@@ -16,9 +16,24 @@ export default function ProvidersPage() {
       <NavList
         label="Providers"
         links={[
-          { label: "Connected providers", href: routes.providers.connected, icon: "link", description: "Who can see your records today" },
-          { label: "Connection requests", href: routes.providers.requests, icon: "inbox", description: "Requests waiting for your answer" },
-          { label: "Connect to a provider", href: routes.providers.connect, icon: "plus", description: "Link a hospital or doctor" },
+          {
+            label: "Connected providers",
+            href: routes.providers.connected,
+            icon: "link",
+            description: "Who can see your records today",
+          },
+          {
+            label: "Connection requests",
+            href: routes.providers.requests,
+            icon: "inbox",
+            description: "Requests waiting for your answer",
+          },
+          {
+            label: "Connect to a provider",
+            href: routes.providers.connect,
+            icon: "plus",
+            description: "Link a hospital or doctor",
+          },
         ]}
       />
     </Container>

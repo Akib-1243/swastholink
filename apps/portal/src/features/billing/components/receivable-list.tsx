@@ -17,11 +17,7 @@ import { routes } from "@/config/routes"
 import { getReceivables } from "../api/get-billing"
 import { ReceivableCard } from "./receivable-card"
 
-export async function ReceivableList({
-  page,
-}: {
-  readonly page: number
-}) {
+export async function ReceivableList({ page }: { readonly page: number }) {
   const outcome = await getReceivables({ page })
 
   if (outcome.status === "error") {

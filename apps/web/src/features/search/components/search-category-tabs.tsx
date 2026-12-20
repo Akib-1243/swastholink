@@ -7,12 +7,22 @@ export function SearchCategoryTabs({
   q,
   sort,
   category,
+  counts,
 }: {
   readonly q?: string
   readonly sort: string
   readonly category?: DiscoveryCategory
+  /** Matches per category, when known; shown after each label. */
+  readonly counts?: Partial<Record<DiscoveryCategory, number>>
 }) {
-  const href = (value?: DiscoveryCategory) => searchHref({ q, category: value, sort })
+  const label = (text: string, value: DiscoveryCategory) => {
+    const count = counts?.[value]
+    return count === undefined
+      ? text
+      : `${text} (${count.toLocaleString("en-GB")})`
+  }
+  const href = (value?: DiscoveryCategory) =>
+    searchHref({ q, category: value, sort })
   return (
     <DirectoryTypeFilters
       label="Result categories"
@@ -21,7 +31,7 @@ export function SearchCategoryTabs({
         { value: "", label: "All", href: href() },
         ...searchCategories.map((entry) => ({
           value: entry.value,
-          label: entry.label,
+          label: label(entry.label, entry.value),
           href: href(entry.value),
         })),
       ]}

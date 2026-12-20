@@ -10,7 +10,11 @@ const CONFIG: ServiceOpsBoardConfig = {
   statusField: "status",
   statusOptions: ["draft", "active", "inactive", "archived"],
   detailBase: "/offerings",
-  fields: [{ name: "name", label: "Name", required: true }, { name: "serviceId", label: "Service ID" }, { name: "description", label: "Description", kind: "textarea" }],
+  fields: [
+    { name: "name", label: "Name", required: true },
+    { name: "serviceId", label: "Service ID" },
+    { name: "description", label: "Description", kind: "textarea" },
+  ],
 }
 
 export function OfferingsView() {

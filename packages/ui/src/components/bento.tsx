@@ -23,7 +23,7 @@ function Bento({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="bento"
       className={cn(
-        "sl-pop-in grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:auto-rows-[132px]",
+        "sl-pop-in grid grid-cols-1 gap-3 sm:grid-cols-2 lg:auto-rows-[132px] lg:grid-cols-4",
         className
       )}
       {...props}
@@ -53,7 +53,8 @@ function BentoTile({
     outlined: "",
     elevated: "shadow-lg shadow-foreground/10",
     filled: "bg-muted/60",
-    premium: "bg-gradient-to-br from-primary via-primary to-primary/80 text-primary-foreground shadow-xl shadow-primary/25",
+    premium:
+      "bg-gradient-to-br from-primary via-primary to-primary/80 text-primary-foreground shadow-xl shadow-primary/25",
   } as const
 
   return (

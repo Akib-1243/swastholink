@@ -37,7 +37,8 @@ export async function getSupportTicket(
 ): Promise<SupportTicketResult> {
   try {
     const client = await createServerApiClient()
-    const { messages, ...ticket } = await client.sharedServices.support.getById(id)
+    const { messages, ...ticket } =
+      await client.sharedServices.support.getById(id)
     return { status: "ok", result: { ticket, messages } }
   } catch {
     return { status: "error" }

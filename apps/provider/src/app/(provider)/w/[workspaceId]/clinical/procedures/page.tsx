@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Procedures" }
 export default function ClinicalProceduresPage() {
   return (
     <>
-      <PageHeader title={"Procedures"} description={"Procedures recorded for patients."} />
+      <PageHeader
+        title={"Procedures"}
+        description={"Procedures recorded for patients."}
+      />
       <ClinicalProceduresView />
     </>
   )

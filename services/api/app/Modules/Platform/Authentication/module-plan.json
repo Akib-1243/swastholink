@@ -15,6 +15,7 @@
     "Controllers/DeviceController.php",
     "Controllers/EmailChangeController.php",
     "Controllers/EmailVerificationController.php",
+    "Controllers/MfaController.php",
     "Controllers/RecoveryController.php",
     "Controllers/SessionController.php",
     "Enums/AccountRecoveryStatus.php",
@@ -29,6 +30,8 @@
     "Models/AccountRecoveryRequest.php",
     "Models/Device.php",
     "Models/LoginHistory.php",
+    "Models/MfaMethod.php",
+    "Models/MfaRecoveryCode.php",
     "Notifications/ActionLink.php",
     "Notifications/NewDeviceNotification.php",
     "Notifications/VerifyEmailNotification.php",
@@ -48,8 +51,10 @@
     "Services/DeviceService.php",
     "Services/DeviceTrustService.php",
     "Services/EmailChangeService.php",
+    "Services/MfaService.php",
     "Services/SessionPolicy.php",
-    "Services/SessionService.php"
+    "Services/SessionService.php",
+    "Services/TotpService.php"
   ],
   "requiredBeforeActivation": [
     "review implementation and migrations",

@@ -7,6 +7,9 @@ export interface PackageQuery {
   readonly sort?: DiscoverySort
   readonly page?: number
   readonly perPage?: number
+  readonly gender?: "female" | "male"
+  readonly age?: number
+  readonly homeCollection?: boolean
 }
 
 export async function getPackages(query: PackageQuery) {

@@ -9,7 +9,11 @@ const CONFIG: CareBoardConfig = {
   singular: "caregiver",
   statusField: "status",
   statusOptions: ["active", "inactive", "suspended"],
-  fields: [{ name: "fullName", label: "Full name", required: true }, { name: "relationship", label: "Relationship" }, { name: "phone", label: "Phone" }],
+  fields: [
+    { name: "fullName", label: "Full name", required: true },
+    { name: "relationship", label: "Relationship" },
+    { name: "phone", label: "Phone" },
+  ],
 }
 
 export function CareCaregiversView() {

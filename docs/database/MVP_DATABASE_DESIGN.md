@@ -22,17 +22,17 @@ Legend: ✅ exists as is · ➕ exists, add columns · 🆕 new table (already p
 
 ## How the pieces connect, in plain words
 
-| Question | Answer in the database |
-|---|---|
-| How does a patient find a doctor? | `professionals` (published) + `professional_specialties` + `specialties`. The doctor's chambers are `professional_affiliations` → `healthcare_facilities`. |
-| How does a patient book? | The doctor's weekly plan is a `schedule` with `schedule_rules`; it produces `schedule_slots`. Booking a slot creates an `appointment`. |
-| How do patient and doctor stay connected after a visit? | `patient_connections` (requested → accepted → ended). It is the ongoing care link, separate from any single appointment. |
-| When can a doctor see the patient's records? | Only with an active `consent_grants` row (patient → doctor or workspace, with scopes in `consent_scopes`). Laravel checks it through `ConsentEvaluationService` on every read. |
-| What happens in the visit? | `encounters` (one per visit, from the appointment) → `clinical_notes`, `observations`, `diagnoses`, `allergies`, `prescriptions` + `prescription_items`. All hang off `patient_records`. |
-| How does a doctor belong to a hospital or clinic? | `professional_affiliations` (owner, employee or visiting) links the doctor to a `healthcare_facilities` row of a `healthcare_organizations`. |
-| How does a patient use a hospital, lab or pharmacy? | The organization publishes `service_offerings` and `healthcare_packages`. A patient's `bookings` row reserves one. Consent to an organization uses `consent_grants.recipient_workspace_id`. |
-| Who owns the data? | Every operational row has a `workspace_id` (the doctor's practice or the organization). People reach a workspace through `memberships`. |
-| Where do pictures live? | Files go to private R2 through `documents`. Public pictures (doctor photo, organization logo and cover) are `media_assets` rows that point at a document and must be `published` before anyone sees them. Patient photos stay private in `patient_profile_photos`. |
+| Question                                                | Answer in the database                                                                                                                                                                                                                                             |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| How does a patient find a doctor?                       | `professionals` (published) + `professional_specialties` + `specialties`. The doctor's chambers are `professional_affiliations` → `healthcare_facilities`.                                                                                                         |
+| How does a patient book?                                | The doctor's weekly plan is a `schedule` with `schedule_rules`; it produces `schedule_slots`. Booking a slot creates an `appointment`.                                                                                                                             |
+| How do patient and doctor stay connected after a visit? | `patient_connections` (requested → accepted → ended). It is the ongoing care link, separate from any single appointment.                                                                                                                                           |
+| When can a doctor see the patient's records?            | Only with an active `consent_grants` row (patient → doctor or workspace, with scopes in `consent_scopes`). Laravel checks it through `ConsentEvaluationService` on every read.                                                                                     |
+| What happens in the visit?                              | `encounters` (one per visit, from the appointment) → `clinical_notes`, `observations`, `diagnoses`, `allergies`, `prescriptions` + `prescription_items`. All hang off `patient_records`.                                                                           |
+| How does a doctor belong to a hospital or clinic?       | `professional_affiliations` (owner, employee or visiting) links the doctor to a `healthcare_facilities` row of a `healthcare_organizations`.                                                                                                                       |
+| How does a patient use a hospital, lab or pharmacy?     | The organization publishes `service_offerings` and `healthcare_packages`. A patient's `bookings` row reserves one. Consent to an organization uses `consent_grants.recipient_workspace_id`.                                                                        |
+| Who owns the data?                                      | Every operational row has a `workspace_id` (the doctor's practice or the organization). People reach a workspace through `memberships`.                                                                                                                            |
+| Where do pictures live?                                 | Files go to private R2 through `documents`. Public pictures (doctor photo, organization logo and cover) are `media_assets` rows that point at a document and must be `published` before anyone sees them. Patient photos stay private in `patient_profile_photos`. |
 
 ## ERD 1: people, organizations and places
 
@@ -355,26 +355,26 @@ erDiagram
 
 ### Add columns ➕
 
-| Table | New columns | Why |
-|---|---|---|
-| `professionals` | `bio text null`, `qualifications varchar(300) null` (for example "MBBS, FCPS (Medicine)"), `practice_since_year smallint null`, `photo_media_id uuid null → media_assets` | A real public profile. Experience is a year, so it never goes stale. |
-| `specialties` | `description text null`, `icon_key varchar(40) null`, `search_terms text null` (for example "heart, chest pain" for Cardiology) | Specialty pages and plain-word search. The icon is a key in `packages/ui` icons, not an upload. |
-| `professional_specialties` | `is_primary boolean default false` | Show one main specialty on cards. At most one per doctor (partial unique index). |
-| `professional_credentials` | `document_id uuid null → documents`, `verified_at`, `verified_by → users` | The admin sees the uploaded certificate (for example the BMDC registration) and who verified it. |
-| `healthcare_organizations` | `summary text null`, `logo_media_id`, `cover_media_id → media_assets` | Organization page. (The full schema puts logo and cover on `provider_profiles`; for the MVP they sit on the organization, because every organization page reads it.) |
-| `healthcare_facilities` | `phone varchar(32) null`, `opening_hours jsonb null` (weekday → open/close), `open_24_hours boolean default false` | Facility cards and "open now". |
-| `schedules` | `fee_minor bigint`, `currency char(3) default 'BDT'` | A doctor's fee depends on the chamber and on in-person or video, so it belongs on the schedule. |
-| `service_offerings` | `price_minor bigint null`, `currency char(3)` | A price per organization for a service. (Full schema: `service_prices` with dates; post-MVP.) |
-| `encounters` | `appointment_id uuid null unique → appointments` | One visit record per appointment. |
+| Table                      | New columns                                                                                                                                                               | Why                                                                                                                                                                  |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `professionals`            | `bio text null`, `qualifications varchar(300) null` (for example "MBBS, FCPS (Medicine)"), `practice_since_year smallint null`, `photo_media_id uuid null → media_assets` | A real public profile. Experience is a year, so it never goes stale.                                                                                                 |
+| `specialties`              | `description text null`, `icon_key varchar(40) null`, `search_terms text null` (for example "heart, chest pain" for Cardiology)                                           | Specialty pages and plain-word search. The icon is a key in `packages/ui` icons, not an upload.                                                                      |
+| `professional_specialties` | `is_primary boolean default false`                                                                                                                                        | Show one main specialty on cards. At most one per doctor (partial unique index).                                                                                     |
+| `professional_credentials` | `document_id uuid null → documents`, `verified_at`, `verified_by → users`                                                                                                 | The admin sees the uploaded certificate (for example the BMDC registration) and who verified it.                                                                     |
+| `healthcare_organizations` | `summary text null`, `logo_media_id`, `cover_media_id → media_assets`                                                                                                     | Organization page. (The full schema puts logo and cover on `provider_profiles`; for the MVP they sit on the organization, because every organization page reads it.) |
+| `healthcare_facilities`    | `phone varchar(32) null`, `opening_hours jsonb null` (weekday → open/close), `open_24_hours boolean default false`                                                        | Facility cards and "open now".                                                                                                                                       |
+| `schedules`                | `fee_minor bigint`, `currency char(3) default 'BDT'`                                                                                                                      | A doctor's fee depends on the chamber and on in-person or video, so it belongs on the schedule.                                                                      |
+| `service_offerings`        | `price_minor bigint null`, `currency char(3)`                                                                                                                             | A price per organization for a service. (Full schema: `service_prices` with dates; post-MVP.)                                                                        |
+| `encounters`               | `appointment_id uuid null unique → appointments`                                                                                                                          | One visit record per appointment.                                                                                                                                    |
 
 ### New tables 🆕
 
-| Table | Purpose |
-|---|---|
-| `schedule_rules` | Weekly hours: "Sunday 17:00–21:00 at Chamber A". |
-| `schedule_exceptions` | Days off or extra hours. |
-| `schedule_slots` | The bookable times made from rules minus exceptions. |
-| `media_assets` | Public pictures, pointing at a private `documents` row. |
+| Table                 | Purpose                                                 |
+| --------------------- | ------------------------------------------------------- |
+| `schedule_rules`      | Weekly hours: "Sunday 17:00–21:00 at Chamber A".        |
+| `schedule_exceptions` | Days off or extra hours.                                |
+| `schedule_slots`      | The bookable times made from rules minus exceptions.    |
+| `media_assets`        | Public pictures, pointing at a private `documents` row. |
 
 ### Reshape: `schedules` and `appointments` (needs your OK)
 
@@ -414,14 +414,14 @@ lock, not only by the application.
 
 ## Pictures the MVP needs
 
-| Picture | Where | Who sees it |
-|---|---|---|
-| Doctor photo | `professionals.photo_media_id` | Everyone, once published |
-| Organization logo and cover | `healthcare_organizations.logo_media_id`, `cover_media_id` | Everyone, once published |
-| Credential scan | `professional_credentials.document_id` | The doctor and admins only |
-| Patient photo | `patient_profile_photos` | The patient and consented providers |
-| Medical files (reports, scans) | `documents` | The patient and consented providers |
-| Specialty icon | `specialties.icon_key` | Everyone (no upload; a built-in icon) |
+| Picture                        | Where                                                      | Who sees it                           |
+| ------------------------------ | ---------------------------------------------------------- | ------------------------------------- |
+| Doctor photo                   | `professionals.photo_media_id`                             | Everyone, once published              |
+| Organization logo and cover    | `healthcare_organizations.logo_media_id`, `cover_media_id` | Everyone, once published              |
+| Credential scan                | `professional_credentials.document_id`                     | The doctor and admins only            |
+| Patient photo                  | `patient_profile_photos`                                   | The patient and consented providers   |
+| Medical files (reports, scans) | `documents`                                                | The patient and consented providers   |
+| Specialty icon                 | `specialties.icon_key`                                     | Everyone (no upload; a built-in icon) |
 
 ## Out of the MVP
 

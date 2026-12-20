@@ -20,14 +20,15 @@ export async function getProfessionalReview(
       request.subjectType !== "professional" ||
       request.subjectId !== professionalId
     ) {
-      throw new Error("The verification request does not match this professional.")
+      throw new Error(
+        "The verification request does not match this professional."
+      )
     }
   }
 
   try {
-    profile = await client.healthcareNetwork.professionals.getById(
-      professionalId
-    )
+    profile =
+      await client.healthcareNetwork.professionals.getById(professionalId)
   } catch (error) {
     if (!(error instanceof ApiError) || error.status !== 404) throw error
   }

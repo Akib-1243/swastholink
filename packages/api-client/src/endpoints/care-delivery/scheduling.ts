@@ -61,7 +61,12 @@ export function createCareSchedulingEndpoints(transport: Transport) {
     /** The times of one of the professional's own schedules. */
     listSlots<T = unknown>(
       id: string,
-      params: { workspaceId: string; status?: string; page?: number; perPage?: number },
+      params: {
+        workspaceId: string
+        status?: string
+        page?: number
+        perPage?: number
+      },
       options: Omit<TransportRequestOptions<T>, "query"> = {}
     ): Promise<T> {
       return transport.get<T>(

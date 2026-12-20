@@ -16,7 +16,6 @@ use App\Shared\Records\RecordPolicy;
  */
 final class AnnouncementPolicy extends RecordPolicy
 {
-
     /** References a form may only make to rows of the actor's own workspaces. */
     public const array REFERENCES = [];
 }

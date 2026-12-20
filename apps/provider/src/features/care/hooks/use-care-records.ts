@@ -40,7 +40,8 @@ export function useCareRecord(resource: string, id: string, query: Query) {
 export function useCareCreate(resource: string) {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: (body: Record<string, unknown>) => careApi.create(resource, body),
+    mutationFn: (body: Record<string, unknown>) =>
+      careApi.create(resource, body),
     onSuccess: () => client.invalidateQueries({ queryKey: KEY }),
   })
 }
@@ -50,7 +51,13 @@ export function useCareAction(resource: string) {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (input: CareMutation) =>
-      careApi.act(resource, input.id, input.verb, input.method ?? "POST", input.body ?? {}),
+      careApi.act(
+        resource,
+        input.id,
+        input.verb,
+        input.method ?? "POST",
+        input.body ?? {}
+      ),
     onSuccess: () => client.invalidateQueries({ queryKey: KEY }),
   })
 }

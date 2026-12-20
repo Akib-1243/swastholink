@@ -21,7 +21,10 @@ import {
   statusTone,
   titleOf,
 } from "@/lib/format"
-import { useProvidersAction, useProvidersRecord } from "../hooks/use-providers-records"
+import {
+  useProvidersAction,
+  useProvidersRecord,
+} from "../hooks/use-providers-records"
 import type { ProvidersAction } from "../types/providers-records"
 import {
   providersActionBody,
@@ -31,7 +34,10 @@ import {
 const PILL = "rounded-full"
 
 function explain(error: unknown) {
-  if (error instanceof ApiError && (error.status === 401 || error.status === 403)) {
+  if (
+    error instanceof ApiError &&
+    (error.status === 401 || error.status === 403)
+  ) {
     return "Confirm your password to refresh access."
   }
   return error instanceof Error
@@ -110,8 +116,12 @@ export function ProvidersRecordPanel({
               <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-[repeat(auto-fit,minmax(12rem,1fr))]">
                 {facts.map(([key, value]) => (
                   <div key={key} className="min-w-0">
-                    <dt className="text-xs text-muted-foreground">{humanize(key)}</dt>
-                    <dd className="font-medium break-words">{formatValue(value)}</dd>
+                    <dt className="text-xs text-muted-foreground">
+                      {humanize(key)}
+                    </dt>
+                    <dd className="font-medium break-words">
+                      {formatValue(value)}
+                    </dd>
                   </div>
                 ))}
               </dl>
@@ -129,7 +139,9 @@ export function ProvidersRecordPanel({
                 <Button
                   key={item.label}
                   size="sm"
-                  variant={item.tone === "destructive" ? "destructive" : "outline"}
+                  variant={
+                    item.tone === "destructive" ? "destructive" : "outline"
+                  }
                   className={PILL}
                   disabled={act.isPending}
                   onClick={() => {

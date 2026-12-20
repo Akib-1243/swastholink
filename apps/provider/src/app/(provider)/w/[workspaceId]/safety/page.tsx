@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Safety" }
 export default function SafetyPage() {
   return (
     <>
-      <PageHeader title={"Safety"} description={"Clinical safety events and their review."} />
+      <PageHeader
+        title={"Safety"}
+        description={"Clinical safety events and their review."}
+      />
       <SafetyView />
     </>
   )

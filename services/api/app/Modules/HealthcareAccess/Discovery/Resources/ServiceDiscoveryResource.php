@@ -25,6 +25,12 @@ final class ServiceDiscoveryResource extends JsonResource
             'id' => $entry->id,
             'name' => $entry->name,
             'slug' => $entry->slug,
+            ...($entry instanceof Specialty ? [
+                'description' => $entry->description,
+                'iconKey' => $entry->icon_key,
+                'commonProblems' => $entry->commonProblems(),
+                'parent' => $entry->parent_id === null ? null : ['name' => $entry->parent?->name, 'slug' => $entry->parent?->slug],
+            ] : []),
             ...($entry instanceof HealthcareService ? ['description' => $entry->description] : []),
             ...($entry instanceof DiagnosticTest ? ['specimenType' => $entry->specimen_type] : []),
         ];

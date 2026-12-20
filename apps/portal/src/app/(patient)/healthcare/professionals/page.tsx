@@ -4,7 +4,11 @@ import { Skeleton } from "@swastholink/ui/components/skeleton"
 import type { Metadata } from "next"
 import { Suspense } from "react"
 import { routes } from "@/config/routes"
-import { ProfessionalDirectory, parsePage, parseSearchTerm } from "@/features/healthcare"
+import {
+  ProfessionalDirectory,
+  parsePage,
+  parseSearchTerm,
+} from "@/features/healthcare"
 import { requireAuth } from "@/lib/auth/require-auth"
 
 export const metadata: Metadata = { title: "Find a clinician" }

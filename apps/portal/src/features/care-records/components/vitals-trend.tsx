@@ -29,17 +29,28 @@ interface Series {
 function seriesFrom(rows: readonly CareRecordRow[]): Series[] {
   const byName = new Map<string, Series>()
   for (const row of rows) {
-    if (!Number.isFinite(Number(row.value)) || row.value === null || row.value === "") continue
+    if (
+      !Number.isFinite(Number(row.value)) ||
+      row.value === null ||
+      row.value === ""
+    )
+      continue
     const name = String(row.display ?? row.code ?? "")
     if (!name) continue
-    const entry = byName.get(name) ?? { name, unit: (row.unit as string | null) ?? null, rows: [] }
+    const entry = byName.get(name) ?? {
+      name,
+      unit: (row.unit as string | null) ?? null,
+      rows: [],
+    }
     entry.rows.push(row)
     byName.set(name, entry)
   }
   return [...byName.values()]
     .map((entry) => ({
       ...entry,
-      rows: [...entry.rows].sort((a, b) => String(a.eventAt).localeCompare(String(b.eventAt))),
+      rows: [...entry.rows].sort((a, b) =>
+        String(a.eventAt).localeCompare(String(b.eventAt))
+      ),
     }))
     .sort((a, b) => b.rows.length - a.rows.length)
 }
@@ -67,8 +78,14 @@ export async function VitalsTrend({
         {series.map((entry) => {
           const latest = entry.rows.at(-1)!
           const value = Number(latest.value)
-          const range = parseReferenceRange(latest.referenceRange as string | null)
-          const level = resultLevel(latest.interpretation as string | null, value, range)
+          const range = parseReferenceRange(
+            latest.referenceRange as string | null
+          )
+          const level = resultLevel(
+            latest.interpretation as string | null,
+            value,
+            range
+          )
           const badge = level ? resultLevelBadge[level] : null
           const active = entry.name === chosen.name
           return (
@@ -77,19 +94,30 @@ export async function VitalsTrend({
                 href={`${basePath}?measure=${encodeURIComponent(entry.name)}`}
                 aria-current={active ? "true" : undefined}
                 className={cn(
-                  "block h-full rounded-xl border bg-card p-4 shadow-sm ui-feedback hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "block h-full rounded-xl border bg-card p-4 shadow-sm ui-feedback hover:border-primary/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
                   active && "border-primary ring-1 ring-primary/30"
                 )}
               >
                 <div className="flex items-start justify-between gap-2">
-                  <p className="text-sm font-medium text-muted-foreground">{entry.name}</p>
-                  {badge ? <Badge variant={badge.variant}>{badge.label}</Badge> : null}
+                  <p className="text-sm font-medium text-muted-foreground">
+                    {entry.name}
+                  </p>
+                  {badge ? (
+                    <Badge variant={badge.variant}>{badge.label}</Badge>
+                  ) : null}
                 </div>
                 <p className="mt-1 text-2xl font-semibold tabular-nums">
                   {latest.value as string}
-                  {entry.unit ? <span className="ml-1 text-sm font-normal text-muted-foreground">{entry.unit}</span> : null}
+                  {entry.unit ? (
+                    <span className="ml-1 text-sm font-normal text-muted-foreground">
+                      {entry.unit}
+                    </span>
+                  ) : null}
                 </p>
-                <Sparkline values={entry.rows.map((row) => Number(row.value))} className="mt-2 h-8 w-full" />
+                <Sparkline
+                  values={entry.rows.map((row) => Number(row.value))}
+                  className="mt-2 h-8 w-full"
+                />
                 <p className="mt-1 text-xs text-muted-foreground">
                   {formatDate(latest.eventAt as string) ?? ""}
                 </p>
@@ -103,7 +131,8 @@ export async function VitalsTrend({
           <CardTitle>{chosen.name}</CardTitle>
           <CardDescription>
             {chosen.rows.length} reading{chosen.rows.length === 1 ? "" : "s"}
-            {chosen.unit ? ` · ${chosen.unit}` : ""} · from your newest 50 readings
+            {chosen.unit ? ` · ${chosen.unit}` : ""} · from your newest 50
+            readings
           </CardDescription>
         </CardHeader>
         <CardContent>

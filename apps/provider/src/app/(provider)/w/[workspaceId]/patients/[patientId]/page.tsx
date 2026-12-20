@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { redirect } from "next/navigation"
+import { PatientChartHeader, PatientOverview } from "@/features/patient-records"
 
 export const metadata: Metadata = { title: "Patient" }
 
@@ -9,7 +9,15 @@ export default async function PatientPage({
   params: Promise<{ workspaceId: string; patientId: string }>
 }) {
   const { workspaceId, patientId } = await params
-  redirect(
-    `/w/${encodeURIComponent(workspaceId)}/patients/${encodeURIComponent(patientId)}/profile`
+
+  return (
+    <div className="space-y-6">
+      <PatientChartHeader
+        workspaceId={workspaceId}
+        patientId={patientId}
+        active="overview"
+      />
+      <PatientOverview workspaceId={workspaceId} patientId={patientId} />
+    </div>
   )
 }

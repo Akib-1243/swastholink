@@ -16,11 +16,12 @@ import { directoryHref, sortOptions } from "../utils/directory-options"
 import { ActiveFilterChips } from "./active-filter-chips"
 import { DirectoryFacets } from "./directory-facets"
 import { DirectoryFilterSheet } from "./directory-filter-sheet"
-import { DirectoryFilters } from "./directory-filters"
 import { DirectoryPagination } from "./directory-pagination"
 import { DirectoryToolbar } from "./directory-toolbar"
 
-type Fixed = Partial<Pick<DirectoryQuery, "profession" | "organizationType" | "specialty">>
+type Fixed = Partial<
+  Pick<DirectoryQuery, "profession" | "organizationType" | "specialty">
+>
 
 /**
  * Frame of every directory list: search box, a filter panel at the side (a
@@ -56,31 +57,56 @@ export async function DirectoryShell<T>({
   readonly intro?: ReactNode
 }) {
   const parsed = parseDirectoryQuery(searchParams)
-  const sort = sorts.some((option) => option.value === parsed.sort) ? parsed.sort : "name"
+  const sort = sorts.some((option) => option.value === parsed.sort)
+    ? parsed.sort
+    : "name"
   /** What the address holds besides the page path; fixed filters live in the path. */
   const carried: DirectoryQuery = { ...parsed, sort }
   const query: DirectoryQuery = { ...carried, ...fixed }
   const own = (values: Partial<DirectoryQuery>) => {
-    const next: Record<string, string | number | undefined> = { q: query.q, sort: query.sort, view: query.view, page: 1 }
+    const next: Record<string, string | number | undefined> = {
+      q: query.q,
+      sort: query.sort,
+      view: query.view,
+      page: 1,
+    }
     for (const field of fields) next[field.name] = query[field.name]
+    // A point the visitor chose to share stays while they page or change the view.
+    if (query.lat && query.lng)
+      Object.assign(next, { lat: query.lat, lng: query.lng })
     return directoryHref(href, { ...next, ...values })
   }
 
   const result: OffsetPage<T> | null = await load(query).catch(() => null)
-  const pages = result ? Math.max(1, Math.ceil(result.meta.total / Math.max(1, result.meta.perPage))) : 1
-  const active = (query.q ? 1 : 0) + fields.filter((field) => query[field.name]).length
+  const pages = result
+    ? Math.max(
+        1,
+        Math.ceil(result.meta.total / Math.max(1, result.meta.perPage))
+      )
+    : 1
+  const active =
+    (query.q ? 1 : 0) + fields.filter((field) => query[field.name]).length
 
   const panel = (instant: boolean, id: string) => (
-    <DirectoryFacets href={href} label={label} query={carried} fields={fields} instant={instant} id={id} />
+    <DirectoryFacets
+      href={href}
+      label={label}
+      query={carried}
+      fields={fields}
+      instant={instant}
+      id={id}
+    />
   )
 
   return (
     <div className="space-y-8">
       {intro}
-      <div className="rounded-3xl bg-card p-3 shadow-sm shadow-foreground/5 sm:p-4">
-        <DirectoryFilters href={href} label={label} query={carried} />
-      </div>
-      <div className={cn("grid gap-6", fields.length > 0 && "lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-8")}>
+      <div
+        className={cn(
+          "grid gap-6",
+          fields.length > 0 && "lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-8"
+        )}
+      >
         {fields.length > 0 ? (
           <aside aria-label={`Filter ${label}`} className="hidden lg:block">
             <div className="sticky top-24 rounded-3xl bg-card p-5 shadow-sm shadow-foreground/5">
@@ -125,7 +151,10 @@ export async function DirectoryShell<T>({
               }
               action={
                 active > 0 ? (
-                  <ButtonLink variant="outline" href={directoryHref(href, { view: query.view })}>
+                  <ButtonLink
+                    variant="outline"
+                    href={directoryHref(href, { view: query.view })}
+                  >
                     Clear filters
                   </ButtonLink>
                 ) : undefined

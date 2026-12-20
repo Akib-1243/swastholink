@@ -1,14 +1,24 @@
-import { PageHeader } from "@swastholink/ui/components/page-header"
 import type { Metadata } from "next"
 import { PatientDocumentsView } from "@/features/patient-records"
+import { PatientChartHeader } from "@/features/patient-records"
 
 export const metadata: Metadata = { title: "Documents" }
 
-export default function PatientDocumentsPage() {
+export default async function PatientDocumentsPage({
+  params,
+}: {
+  params: Promise<{ workspaceId: string; patientId: string }>
+}) {
+  const { workspaceId, patientId } = await params
+
   return (
-    <>
-      <PageHeader title="Documents" description="Clinical documents held for this patient." />
+    <div className="space-y-6">
+      <PatientChartHeader
+        workspaceId={workspaceId}
+        patientId={patientId}
+        active="documents"
+      />
       <PatientDocumentsView />
-    </>
+    </div>
   )
 }

@@ -16,7 +16,22 @@ export type HealthcareOrganizationType =
 
 export type PublicationStatus = "draft" | "published" | "suspended"
 
-export type Specialty = CatalogEntry
+export interface Specialty extends CatalogEntry {
+  readonly description: string | null
+  readonly iconKey: string | null
+  readonly commonProblems: readonly string[]
+  /** Order on public lists; lower first, empty last. */
+  readonly position: number | null
+  readonly parentId: string | null
+}
+
+export interface SpecialtyDetailsInput {
+  description?: string | null
+  iconKey?: string | null
+  commonProblems?: readonly string[] | null
+  position?: number | null
+  parentId?: string | null
+}
 
 export interface Professional {
   readonly id: string
@@ -24,6 +39,14 @@ export interface Professional {
   readonly slug: string
   readonly professionCode: ProfessionCode
   readonly publicationStatus: PublicationStatus
+  readonly bio: string | null
+  readonly qualificationsSummary: string | null
+  readonly practiceSinceYear: number | null
+  readonly publicGender: "female" | "male" | "other" | null
+  /** Language codes such as "bn" and "en". */
+  readonly languages: readonly string[]
+  /** Whether visitors see the registration number. */
+  readonly registrationPublic: boolean
   /** A reviewer verified a credential that has not expired. */
   readonly verified: boolean
   /** Chosen by the professional; reviewers do not check them. */
@@ -53,6 +76,8 @@ export interface HealthcareOrganization {
   readonly slug: string
   readonly organizationType: HealthcareOrganizationType
   readonly publicationStatus: PublicationStatus
+  readonly summary: string | null
+  readonly ambulanceAvailable: boolean
   readonly version: number
   /** What a patient connects to or shares records with. */
   readonly workspaces: readonly { readonly id: string; readonly name: string }[]
@@ -138,4 +163,14 @@ export interface DirectoryEntry {
   readonly name: string
   readonly slug: string
   readonly district: string | null
+}
+
+/** Profile fields a professional may change at any time, even while published. */
+export interface ProfessionalDetailsInput {
+  bio?: string | null
+  qualificationsSummary?: string | null
+  practiceSinceYear?: number | null
+  publicGender?: "female" | "male" | "other" | null
+  languages?: readonly string[] | null
+  registrationPublic?: boolean
 }

@@ -49,7 +49,7 @@ export function SupportReplyForm({ ticketId }: { readonly ticketId: string }) {
 
   return (
     <form
-      className="space-y-4 rounded-2xl bg-card p-4 sm:p-5 shadow-sm shadow-foreground/5"
+      className="space-y-4 rounded-2xl bg-card p-4 shadow-sm shadow-foreground/5 sm:p-5"
       onSubmit={submit}
       aria-label="Reply to support"
     >
@@ -83,6 +83,7 @@ export function SupportReplyForm({ ticketId }: { readonly ticketId: string }) {
       {sent && <StatusBanner tone="success" title="Your message was sent." />}
 
       <Button
+        loading={reply.isPending}
         type="submit"
         disabled={reply.isPending}
         className="min-h-11 sm:min-h-9"

@@ -21,6 +21,7 @@ export function AccountMenu() {
           My account
         </ButtonLink>
         <Button
+          loading={signOut.isPending}
           variant="destructive"
           size="sm"
           disabled={signOut.isPending}

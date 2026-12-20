@@ -31,11 +31,7 @@ function accessEnd(value: string | null): string {
   }).format(date)
 }
 
-export async function PatientDelegateList({
-  page,
-}: {
-  readonly page: number
-}) {
+export async function PatientDelegateList({ page }: { readonly page: number }) {
   const outcome = await getPatientDelegates({ page })
 
   if (outcome.status === "error") {

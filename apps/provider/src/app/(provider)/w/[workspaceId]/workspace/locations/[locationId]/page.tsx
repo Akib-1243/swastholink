@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Locations detail" }
 export default function WorkspaceLocationsDetailPage() {
   return (
     <>
-      <PageHeader title={"Locations detail"} description={"One location with its facts."} />
+      <PageHeader
+        title={"Locations detail"}
+        description={"One location with its facts."}
+      />
       <WorkspaceLocationDetailView />
     </>
   )

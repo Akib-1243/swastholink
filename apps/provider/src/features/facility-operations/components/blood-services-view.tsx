@@ -8,8 +8,33 @@ const CONFIG: FacilityBoardConfig = {
   title: "Blood services",
   singular: "blood service record",
   statusField: "status",
-  statusOptions: ["pending", "screening", "available", "reserved", "issued", "discarded"],
-  fields: [{ name: "bloodGroup", label: "Blood group", kind: "select", options: [{ value: "A+", label: "A+" }, { value: "A-", label: "A" }, { value: "B+", label: "B+" }, { value: "B-", label: "B" }, { value: "AB+", label: "AB+" }, { value: "AB-", label: "AB" }, { value: "O+", label: "O+" }, { value: "O-", label: "O" }] }, { name: "units", label: "Units" }, { name: "donorReference", label: "Donor reference" }],
+  statusOptions: [
+    "pending",
+    "screening",
+    "available",
+    "reserved",
+    "issued",
+    "discarded",
+  ],
+  fields: [
+    {
+      name: "bloodGroup",
+      label: "Blood group",
+      kind: "select",
+      options: [
+        { value: "A+", label: "A+" },
+        { value: "A-", label: "A" },
+        { value: "B+", label: "B+" },
+        { value: "B-", label: "B" },
+        { value: "AB+", label: "AB+" },
+        { value: "AB-", label: "AB" },
+        { value: "O+", label: "O+" },
+        { value: "O-", label: "O" },
+      ],
+    },
+    { name: "units", label: "Units" },
+    { name: "donorReference", label: "Donor reference" },
+  ],
 }
 
 export function BloodServicesView() {

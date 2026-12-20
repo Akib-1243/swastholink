@@ -9,7 +9,10 @@ export const metadata: Metadata = { title: "Finance" }
 export default function FinancePage() {
   return (
     <Container size="full" padding="none" className="space-y-6">
-      <PageHeader title="Finance" description="Invoices, payments, refunds, settlements and the ledger." />
+      <PageHeader
+        title="Finance"
+        description="Invoices, payments, refunds, settlements and the ledger."
+      />
       <NavList
         label="Finance"
         links={(navigation.finance as readonly NavigationItem[])

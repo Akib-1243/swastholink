@@ -27,6 +27,7 @@ final class HealthcareServiceResource extends JsonResource
             'name' => $service->name,
             'slug' => $service->slug,
             'description' => $service->description,
+            'iconKey' => $service->icon_key,
             'status' => $service->status,
             'version' => $service->version,
         ];

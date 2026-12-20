@@ -1,10 +1,19 @@
 "use client"
 
 import type { PatientConnection } from "@swastholink/contracts"
-import { Alert, AlertDescription, AlertTitle } from "@swastholink/ui/components/alert"
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+} from "@swastholink/ui/components/alert"
 import { Badge } from "@swastholink/ui/components/badge"
 import { Button, buttonVariants } from "@swastholink/ui/components/button"
-import { Card, CardDescription, CardHeader, CardTitle } from "@swastholink/ui/components/card"
+import {
+  Card,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@swastholink/ui/components/card"
 import { EmptyState } from "@swastholink/ui/components/empty-state"
 import { Skeleton } from "@swastholink/ui/components/skeleton"
 import Link from "next/link"
@@ -77,24 +86,46 @@ export function PatientConnections() {
               <CardHeader>
                 <div className="flex flex-wrap items-center gap-2">
                   <CardTitle>
-                    <h2>{connection.provider.name ?? "Provider name unavailable"}</h2>
+                    <h2>
+                      {connection.provider.name ?? "Provider name unavailable"}
+                    </h2>
                   </CardTitle>
-                  <Badge variant={connection.status === "accepted" ? "default" : "secondary"}>
+                  <Badge
+                    variant={
+                      connection.status === "accepted" ? "default" : "secondary"
+                    }
+                  >
                     {statusLabels[connection.status]}
                   </Badge>
                 </div>
                 <CardDescription className="capitalize">
-                  {connection.provider.kind} · Requested by {connection.requestedBy}
+                  {connection.provider.kind} · Requested by{" "}
+                  {connection.requestedBy}
                 </CardDescription>
-                <nav aria-label={`Actions for ${connection.provider.name ?? "provider"}`} className="flex flex-wrap gap-4 text-sm">
-                  <Link className="font-medium text-primary hover:underline" href={providerDirectory(connection)}>
-                    Browse {connection.provider.kind === "professional" ? "professionals" : "organizations"}
+                <nav
+                  aria-label={`Actions for ${connection.provider.name ?? "provider"}`}
+                  className="flex flex-wrap gap-4 text-sm"
+                >
+                  <Link
+                    className="font-medium text-primary hover:underline"
+                    href={providerDirectory(connection)}
+                  >
+                    Browse{" "}
+                    {connection.provider.kind === "professional"
+                      ? "professionals"
+                      : "organizations"}
                   </Link>
-                  <Link className="font-medium text-primary hover:underline" href={routes.providers.requests}>
+                  <Link
+                    className="font-medium text-primary hover:underline"
+                    href={routes.providers.requests}
+                  >
                     Connection requests
                   </Link>
                   {connection.status === "accepted" ? (
-                    <Link className="font-medium text-primary hover:underline" href={routes.settings.consent}>
+                    <Link
+                      className="font-medium text-primary hover:underline"
+                      href={routes.settings.consent}
+                    >
                       Manage record consent
                     </Link>
                   ) : null}
@@ -105,7 +136,8 @@ export function PatientConnections() {
         ))}
       </ul>
       <p className="text-sm text-muted-foreground">
-        Showing {connections.data.data.length} of {connections.data.meta.total} connections.
+        Showing {connections.data.data.length} of {connections.data.meta.total}{" "}
+        connections.
       </p>
     </div>
   )

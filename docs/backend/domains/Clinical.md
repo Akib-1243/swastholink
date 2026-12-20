@@ -21,13 +21,13 @@ Review gate: confirm field-level DTO, object scope, allowed lifecycle transition
 Implementation boundary: `services/api/app/Modules/Clinical/Encounters`.
 Owned table definitions: encounters (SL-DB-040)
 
-| Operation ID | Method/path                               | Purpose                          |
-| ------------ | ----------------------------------------- | -------------------------------- |
-| SL-API-130   | `GET /api/v1/encounters`                  | List scoped records              |
-| SL-API-131   | `GET /api/v1/encounters/{id}`             | Read scoped record               |
+| Operation ID | Method/path                               | Purpose                                                                          |
+| ------------ | ----------------------------------------- | -------------------------------------------------------------------------------- |
+| SL-API-130   | `GET /api/v1/encounters`                  | List scoped records                                                              |
+| SL-API-131   | `GET /api/v1/encounters/{id}`             | Read scoped record                                                               |
 | SL-API-132   | `POST /api/v1/encounters`                 | Create standalone encounter or start one from a confirmed/checked-in appointment |
-| SL-API-133   | `POST /api/v1/encounters/{id}/complete`   | {id}/complete                    |
-| SL-API-134   | `POST /api/v1/encounters/{id}/amendments` | {id}/amendments                  |
+| SL-API-133   | `POST /api/v1/encounters/{id}/complete`   | {id}/complete                                                                    |
+| SL-API-134   | `POST /api/v1/encounters/{id}/amendments` | {id}/amendments                                                                  |
 
 Review gate: confirm field-level DTO, object scope, allowed lifecycle transitions and failure recovery for every operation. No generic CRUD assumption.
 

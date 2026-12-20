@@ -136,7 +136,7 @@ export async function BookingList({ page }: { readonly page: number }) {
       {(page > 1 || result.hasNext) && (
         <nav
           aria-label="Bookings pages"
-          className="flex items-center justify-between gap-3 rounded-xl bg-muted/20 px-4 py-3 bg-muted/40"
+          className="flex items-center justify-between gap-3 rounded-xl bg-muted/20 bg-muted/40 px-4 py-3"
         >
           {page > 1 ? (
             <Link

@@ -9,9 +9,13 @@ export async function getPassport() {
 
   const client = await createServerApiClient()
   try {
-    return { patientId, passport: await client.personalHealth.passport.get(patientId) }
+    return {
+      patientId,
+      passport: await client.personalHealth.passport.get(patientId),
+    }
   } catch (error) {
-    if (error instanceof ApiError && error.status === 404) return { patientId, passport: null }
+    if (error instanceof ApiError && error.status === 404)
+      return { patientId, passport: null }
     throw error
   }
 }

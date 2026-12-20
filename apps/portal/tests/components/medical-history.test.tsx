@@ -93,7 +93,14 @@ it("marks a record that was entered in error", async () => {
     { id: "patient", kind: "patient", status: "active" },
   ])
   api.list.mockResolvedValue(
-    page([record("record-1", "2026-02-11T09:00:00Z", "diagnosis", "entered_in_error")])
+    page([
+      record(
+        "record-1",
+        "2026-02-11T09:00:00Z",
+        "diagnosis",
+        "entered_in_error"
+      ),
+    ])
   )
 
   render(await MedicalHistoryList({ page: 1 }))

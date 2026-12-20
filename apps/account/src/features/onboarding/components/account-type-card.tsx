@@ -17,7 +17,7 @@ export function AccountTypeCard({
   readonly accountType: AccountType
 }) {
   return (
-    <Card className="ui-feedback group flex h-full flex-col justify-between rounded-3xl transition duration-300 motion-reduce:transition-none hover:-translate-y-1 hover:shadow-xl hover:shadow-primary/10">
+    <Card className="group flex h-full flex-col justify-between rounded-3xl transition ui-feedback duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-primary/10 motion-reduce:transition-none">
       <CardHeader>
         <Badge variant="secondary" className="w-fit rounded-full">
           {accountType.badge}

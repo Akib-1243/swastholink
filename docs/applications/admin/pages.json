@@ -57,7 +57,10 @@
     "integration": "PersonalHealth/Clinical/Diagnostics/MedicationManagement as applicable; patient/workspace/consent check.",
     "acceptance": "authorized navigation and action succeed with real API data; denied, empty, loading, validation, conflict and failure states verified; keyboard/mobile access; audit consequential writes.",
     "explicit_text_matches": [],
-    "candidate_read_operations": ["SL-API-643", "SL-API-644"],
+    "candidate_read_operations": [
+      "SL-API-643",
+      "SL-API-644"
+    ],
     "binding_status": "REVIEW_REQUIRED",
     "field_status": "SOURCE_CANDIDATE_ONLY"
   },
@@ -91,7 +94,10 @@
     "integration": "Platform/governance module appropriate to route; no blanket clinical access.",
     "acceptance": "authorized navigation and action succeed with real API data; denied, empty, loading, validation, conflict and failure states verified; keyboard/mobile access; audit consequential writes.",
     "explicit_text_matches": [],
-    "candidate_read_operations": ["SL-API-686", "SL-API-687"],
+    "candidate_read_operations": [
+      "SL-API-686",
+      "SL-API-687"
+    ],
     "binding_status": "REVIEW_REQUIRED",
     "field_status": "SOURCE_CANDIDATE_ONLY"
   },
@@ -142,7 +148,10 @@
     "integration": "Platform/governance module appropriate to route; no blanket clinical access.",
     "acceptance": "authorized navigation and action succeed with real API data; denied, empty, loading, validation, conflict and failure states verified; keyboard/mobile access; audit consequential writes.",
     "explicit_text_matches": [],
-    "candidate_read_operations": ["SL-API-697", "SL-API-698"],
+    "candidate_read_operations": [
+      "SL-API-697",
+      "SL-API-698"
+    ],
     "binding_status": "REVIEW_REQUIRED",
     "field_status": "SOURCE_CANDIDATE_ONLY"
   },
@@ -206,7 +215,10 @@
     "integration": "Platform/governance module appropriate to route; no blanket clinical access.",
     "acceptance": "authorized navigation and action succeed with real API data; denied, empty, loading, validation, conflict and failure states verified; keyboard/mobile access; audit consequential writes.",
     "explicit_text_matches": [],
-    "candidate_read_operations": ["SL-API-487", "SL-API-488"],
+    "candidate_read_operations": [
+      "SL-API-487",
+      "SL-API-488"
+    ],
     "binding_status": "REVIEW_REQUIRED",
     "field_status": "SOURCE_CANDIDATE_ONLY"
   },
@@ -240,7 +252,10 @@
     "integration": "Platform/governance module appropriate to route; no blanket clinical access.",
     "acceptance": "authorized navigation and action succeed with real API data; denied, empty, loading, validation, conflict and failure states verified; keyboard/mobile access; audit consequential writes.",
     "explicit_text_matches": [],
-    "candidate_read_operations": ["SL-API-457", "SL-API-458"],
+    "candidate_read_operations": [
+      "SL-API-457",
+      "SL-API-458"
+    ],
     "binding_status": "REVIEW_REQUIRED",
     "field_status": "SOURCE_CANDIDATE_ONLY"
   },
@@ -257,7 +272,10 @@
     "integration": "Platform/governance module appropriate to route; no blanket clinical access.",
     "acceptance": "authorized navigation and action succeed with real API data; denied, empty, loading, validation, conflict and failure states verified; keyboard/mobile access; audit consequential writes.",
     "explicit_text_matches": [],
-    "candidate_read_operations": ["SL-API-459", "SL-API-460"],
+    "candidate_read_operations": [
+      "SL-API-459",
+      "SL-API-460"
+    ],
     "binding_status": "REVIEW_REQUIRED",
     "field_status": "SOURCE_CANDIDATE_ONLY"
   },
@@ -274,7 +292,10 @@
     "integration": "Platform/governance module appropriate to route; no blanket clinical access.",
     "acceptance": "authorized navigation and action succeed with real API data; denied, empty, loading, validation, conflict and failure states verified; keyboard/mobile access; audit consequential writes.",
     "explicit_text_matches": [],
-    "candidate_read_operations": ["SL-API-490", "SL-API-491"],
+    "candidate_read_operations": [
+      "SL-API-490",
+      "SL-API-491"
+    ],
     "binding_status": "REVIEW_REQUIRED",
     "field_status": "SOURCE_CANDIDATE_ONLY"
   },
@@ -338,7 +359,10 @@
     "integration": "Platform/governance module appropriate to route; no blanket clinical access.",
     "acceptance": "authorized navigation and action succeed with real API data; denied, empty, loading, validation, conflict and failure states verified; keyboard/mobile access; audit consequential writes.",
     "explicit_text_matches": [],
-    "candidate_read_operations": ["SL-API-634", "SL-API-635"],
+    "candidate_read_operations": [
+      "SL-API-634",
+      "SL-API-635"
+    ],
     "binding_status": "REVIEW_REQUIRED",
     "field_status": "SOURCE_CANDIDATE_ONLY"
   },
@@ -355,7 +379,10 @@
     "integration": "Platform/governance module appropriate to route; no blanket clinical access.",
     "acceptance": "authorized navigation and action succeed with real API data; denied, empty, loading, validation, conflict and failure states verified; keyboard/mobile access; audit consequential writes.",
     "explicit_text_matches": [],
-    "candidate_read_operations": ["SL-API-630", "SL-API-631"],
+    "candidate_read_operations": [
+      "SL-API-630",
+      "SL-API-631"
+    ],
     "binding_status": "REVIEW_REQUIRED",
     "field_status": "SOURCE_CANDIDATE_ONLY"
   },
@@ -436,7 +463,10 @@
     "integration": "Platform/governance module appropriate to route; no blanket clinical access.",
     "acceptance": "direct navigation works; unauthorized request denied; missing resource handled; loading/error/empty state appropriate; keyboard and mobile layout verified.",
     "explicit_text_matches": [],
-    "candidate_read_operations": ["SL-API-101", "SL-API-102"],
+    "candidate_read_operations": [
+      "SL-API-101",
+      "SL-API-102"
+    ],
     "binding_status": "REVIEW_REQUIRED",
     "field_status": "SOURCE_CANDIDATE_ONLY"
   },
@@ -470,7 +500,10 @@
     "integration": "Platform/governance module appropriate to route; no blanket clinical access.",
     "acceptance": "authorized navigation and action succeed with real API data; denied, empty, loading, validation, conflict and failure states verified; keyboard/mobile access; audit consequential writes.",
     "explicit_text_matches": [],
-    "candidate_read_operations": ["SL-API-626", "SL-API-627"],
+    "candidate_read_operations": [
+      "SL-API-626",
+      "SL-API-627"
+    ],
     "binding_status": "REVIEW_REQUIRED",
     "field_status": "SOURCE_CANDIDATE_ONLY"
   },
@@ -487,7 +520,10 @@
     "integration": "Platform/governance module appropriate to route; no blanket clinical access.",
     "acceptance": "direct navigation works; unauthorized request denied; missing resource handled; loading/error/empty state appropriate; keyboard and mobile layout verified.",
     "explicit_text_matches": [],
-    "candidate_read_operations": ["SL-API-085", "SL-API-086"],
+    "candidate_read_operations": [
+      "SL-API-085",
+      "SL-API-086"
+    ],
     "binding_status": "REVIEW_REQUIRED",
     "field_status": "SOURCE_CANDIDATE_ONLY"
   },
@@ -555,7 +591,10 @@
     "integration": "Platform/governance module appropriate to route; no blanket clinical access.",
     "acceptance": "direct navigation works; unauthorized request denied; missing resource handled; loading/error/empty state appropriate; keyboard and mobile layout verified.",
     "explicit_text_matches": [],
-    "candidate_read_operations": ["SL-API-105", "SL-API-106"],
+    "candidate_read_operations": [
+      "SL-API-105",
+      "SL-API-106"
+    ],
     "binding_status": "REVIEW_REQUIRED",
     "field_status": "SOURCE_CANDIDATE_ONLY"
   },
@@ -725,7 +764,10 @@
     "integration": "Interoperability; secret values never returned; scoped integration capability.",
     "acceptance": "direct navigation works; unauthorized request denied; missing resource handled; loading/error/empty state appropriate; keyboard and mobile layout verified.",
     "explicit_text_matches": [],
-    "candidate_read_operations": ["SL-API-021", "SL-API-022"],
+    "candidate_read_operations": [
+      "SL-API-021",
+      "SL-API-022"
+    ],
     "binding_status": "REVIEW_REQUIRED",
     "field_status": "SOURCE_CANDIDATE_ONLY"
   },
@@ -742,7 +784,10 @@
     "integration": "Interoperability; secret values never returned; scoped integration capability.",
     "acceptance": "authorized navigation and action succeed with real API data; denied, empty, loading, validation, conflict and failure states verified; keyboard/mobile access; audit consequential writes.",
     "explicit_text_matches": [],
-    "candidate_read_operations": ["SL-API-566", "SL-API-567"],
+    "candidate_read_operations": [
+      "SL-API-566",
+      "SL-API-567"
+    ],
     "binding_status": "REVIEW_REQUIRED",
     "field_status": "SOURCE_CANDIDATE_ONLY"
   },
@@ -840,7 +885,10 @@
     "integration": "Platform/governance module appropriate to route; no blanket clinical access.",
     "acceptance": "authorized navigation and action succeed with real API data; denied, empty, loading, validation, conflict and failure states verified; keyboard/mobile access; audit consequential writes.",
     "explicit_text_matches": [],
-    "candidate_read_operations": ["SL-API-704", "SL-API-705"],
+    "candidate_read_operations": [
+      "SL-API-704",
+      "SL-API-705"
+    ],
     "binding_status": "REVIEW_REQUIRED",
     "field_status": "SOURCE_CANDIDATE_ONLY"
   },
@@ -874,7 +922,10 @@
     "integration": "CareDelivery; concurrency and participant checks.",
     "acceptance": "direct navigation works; unauthorized request denied; missing resource handled; loading/error/empty state appropriate; keyboard and mobile layout verified.",
     "explicit_text_matches": [],
-    "candidate_read_operations": ["SL-API-175", "SL-API-176"],
+    "candidate_read_operations": [
+      "SL-API-175",
+      "SL-API-176"
+    ],
     "binding_status": "REVIEW_REQUIRED",
     "field_status": "SOURCE_CANDIDATE_ONLY"
   },
@@ -1006,7 +1057,10 @@
     "integration": "",
     "acceptance": "",
     "explicit_text_matches": [],
-    "candidate_read_operations": ["SL-API-021", "SL-API-022"],
+    "candidate_read_operations": [
+      "SL-API-021",
+      "SL-API-022"
+    ],
     "binding_status": "REVIEW_REQUIRED",
     "field_status": "SOURCE_CANDIDATE_ONLY"
   },
@@ -1023,7 +1077,10 @@
     "integration": "Platform/governance module appropriate to route; no blanket clinical access.",
     "acceptance": "direct navigation works; unauthorized request denied; missing resource handled; loading/error/empty state appropriate; keyboard and mobile layout verified.",
     "explicit_text_matches": [],
-    "candidate_read_operations": ["SL-API-021", "SL-API-022"],
+    "candidate_read_operations": [
+      "SL-API-021",
+      "SL-API-022"
+    ],
     "binding_status": "REVIEW_REQUIRED",
     "field_status": "SOURCE_CANDIDATE_ONLY"
   },
@@ -1040,7 +1097,10 @@
     "integration": "Platform/governance module appropriate to route; no blanket clinical access.",
     "acceptance": "authorized navigation and action succeed with real API data; denied, empty, loading, validation, conflict and failure states verified; keyboard/mobile access; audit consequential writes.",
     "explicit_text_matches": [],
-    "candidate_read_operations": ["SL-API-037", "SL-API-038"],
+    "candidate_read_operations": [
+      "SL-API-037",
+      "SL-API-038"
+    ],
     "binding_status": "REVIEW_REQUIRED",
     "field_status": "SOURCE_CANDIDATE_ONLY"
   },
@@ -1189,7 +1249,10 @@
     "integration": "Platform/governance module appropriate to route; no blanket clinical access.",
     "acceptance": "authorized navigation and action succeed with real API data; denied, empty, loading, validation, conflict and failure states verified; keyboard/mobile access; audit consequential writes.",
     "explicit_text_matches": [],
-    "candidate_read_operations": ["SL-API-039", "SL-API-040"],
+    "candidate_read_operations": [
+      "SL-API-039",
+      "SL-API-040"
+    ],
     "binding_status": "REVIEW_REQUIRED",
     "field_status": "SOURCE_CANDIDATE_ONLY"
   },
@@ -1283,7 +1346,10 @@
     "integration": "",
     "acceptance": "",
     "explicit_text_matches": [],
-    "candidate_read_operations": ["SL-API-069", "SL-API-070"],
+    "candidate_read_operations": [
+      "SL-API-069",
+      "SL-API-070"
+    ],
     "binding_status": "REVIEW_REQUIRED",
     "field_status": "SOURCE_CANDIDATE_ONLY"
   },
@@ -1300,7 +1366,10 @@
     "integration": "Platform/governance module appropriate to route; no blanket clinical access.",
     "acceptance": "direct navigation works; unauthorized request denied; missing resource handled; loading/error/empty state appropriate; keyboard and mobile layout verified.",
     "explicit_text_matches": [],
-    "candidate_read_operations": ["SL-API-069", "SL-API-070"],
+    "candidate_read_operations": [
+      "SL-API-069",
+      "SL-API-070"
+    ],
     "binding_status": "REVIEW_REQUIRED",
     "field_status": "SOURCE_CANDIDATE_ONLY"
   },
@@ -1402,7 +1471,10 @@
     "integration": "PatientConnections; recipient and patient scope checks.",
     "acceptance": "authorized navigation and action succeed with real API data; denied, empty, loading, validation, conflict and failure states verified; keyboard/mobile access; audit consequential writes.",
     "explicit_text_matches": [],
-    "candidate_read_operations": ["SL-API-089", "SL-API-090"],
+    "candidate_read_operations": [
+      "SL-API-089",
+      "SL-API-090"
+    ],
     "binding_status": "REVIEW_REQUIRED",
     "field_status": "SOURCE_CANDIDATE_ONLY"
   },
@@ -1419,7 +1491,10 @@
     "integration": "PatientConnections; recipient and patient scope checks.",
     "acceptance": "authorized navigation and action succeed with real API data; denied, empty, loading, validation, conflict and failure states verified; keyboard/mobile access; audit consequential writes.",
     "explicit_text_matches": [],
-    "candidate_read_operations": ["SL-API-089", "SL-API-090"],
+    "candidate_read_operations": [
+      "SL-API-089",
+      "SL-API-090"
+    ],
     "binding_status": "REVIEW_REQUIRED",
     "field_status": "SOURCE_CANDIDATE_ONLY"
   },
@@ -1572,7 +1647,10 @@
     "integration": "Platform/governance module appropriate to route; no blanket clinical access.",
     "acceptance": "authorized navigation and action succeed with real API data; denied, empty, loading, validation, conflict and failure states verified; keyboard/mobile access; audit consequential writes.",
     "explicit_text_matches": [],
-    "candidate_read_operations": ["SL-API-630", "SL-API-631"],
+    "candidate_read_operations": [
+      "SL-API-630",
+      "SL-API-631"
+    ],
     "binding_status": "REVIEW_REQUIRED",
     "field_status": "SOURCE_CANDIDATE_ONLY"
   },
@@ -1674,7 +1752,10 @@
     "integration": "Platform/governance module appropriate to route; no blanket clinical access.",
     "acceptance": "authorized navigation and action succeed with real API data; denied, empty, loading, validation, conflict and failure states verified; keyboard/mobile access; audit consequential writes.",
     "explicit_text_matches": [],
-    "candidate_read_operations": ["SL-API-724", "SL-API-725"],
+    "candidate_read_operations": [
+      "SL-API-724",
+      "SL-API-725"
+    ],
     "binding_status": "REVIEW_REQUIRED",
     "field_status": "SOURCE_CANDIDATE_ONLY"
   },
@@ -1691,7 +1772,10 @@
     "integration": "Platform/governance module appropriate to route; no blanket clinical access.",
     "acceptance": "authorized navigation and action succeed with real API data; denied, empty, loading, validation, conflict and failure states verified; keyboard/mobile access; audit consequential writes.",
     "explicit_text_matches": [],
-    "candidate_read_operations": ["SL-API-652", "SL-API-653"],
+    "candidate_read_operations": [
+      "SL-API-652",
+      "SL-API-653"
+    ],
     "binding_status": "REVIEW_REQUIRED",
     "field_status": "SOURCE_CANDIDATE_ONLY"
   },
@@ -1708,7 +1792,10 @@
     "integration": "Platform/governance module appropriate to route; no blanket clinical access.",
     "acceptance": "authorized navigation and action succeed with real API data; denied, empty, loading, validation, conflict and failure states verified; keyboard/mobile access; audit consequential writes.",
     "explicit_text_matches": [],
-    "candidate_read_operations": ["SL-API-655", "SL-API-656"],
+    "candidate_read_operations": [
+      "SL-API-655",
+      "SL-API-656"
+    ],
     "binding_status": "REVIEW_REQUIRED",
     "field_status": "SOURCE_CANDIDATE_ONLY"
   },
@@ -1827,7 +1914,10 @@
     "integration": "Platform/governance module appropriate to route; no blanket clinical access.",
     "acceptance": "authorized navigation and action succeed with real API data; denied, empty, loading, validation, conflict and failure states verified; keyboard/mobile access; audit consequential writes.",
     "explicit_text_matches": [],
-    "candidate_read_operations": ["SL-API-728", "SL-API-732"],
+    "candidate_read_operations": [
+      "SL-API-728",
+      "SL-API-732"
+    ],
     "binding_status": "REVIEW_REQUIRED",
     "field_status": "SOURCE_CANDIDATE_ONLY"
   },
@@ -1842,6 +1932,74 @@
     "sections": "Admin shell, governance table, filters, status, review panel and audit context.",
     "fields_actions": "Inspect/review/update approved governance fields; require reason for consequential decisions.",
     "integration": "Platform/governance module appropriate to route; no blanket clinical access.",
+    "acceptance": "authorized navigation and action succeed with real API data; denied, empty, loading, validation, conflict and failure states verified; keyboard/mobile access; audit consequential writes.",
+    "explicit_text_matches": [],
+    "candidate_read_operations": [],
+    "binding_status": "REVIEW_REQUIRED",
+    "field_status": "SOURCE_CANDIDATE_ONLY"
+  },
+  {
+    "id": "SL-PG-ADMIN-104",
+    "app": "admin",
+    "route": "/integrations/webhook-deliveries",
+    "public_path": "/admin/integrations/webhook-deliveries",
+    "access": "Explicit platform capability",
+    "file": "apps/admin/src/app/(console)/integrations/webhook-deliveries/page.tsx",
+    "source_spec_found": true,
+    "sections": "Webhook deliveries list with a status filter, delivery cards (event, target URL, status, attempts, response code) and a retry action for failed deliveries.",
+    "fields_actions": "Filter by status; refresh; retry a failed webhook delivery.",
+    "integration": "SharedServices Webhooks module; dead-letter delivery list and retry endpoints.",
+    "acceptance": "authorized navigation and action succeed with real API data; denied, empty, loading, validation, conflict and failure states verified; keyboard/mobile access; audit consequential writes.",
+    "explicit_text_matches": [],
+    "candidate_read_operations": [],
+    "binding_status": "REVIEW_REQUIRED",
+    "field_status": "SOURCE_CANDIDATE_ONLY"
+  },
+  {
+    "id": "SL-PG-ADMIN-105",
+    "app": "admin",
+    "route": "/content/careers",
+    "public_path": "/admin/content/careers",
+    "access": "Explicit platform capability",
+    "file": "apps/admin/src/app/(console)/content/careers/page.tsx",
+    "source_spec_found": true,
+    "sections": "Job openings list with publication state and an editor for the roles shown on the public careers page.",
+    "fields_actions": "Create, edit, publish or remove a job opening.",
+    "integration": "ContentManagement module; public-site job opening records.",
+    "acceptance": "authorized navigation and action succeed with real API data; denied, empty, loading, validation, conflict and failure states verified; keyboard/mobile access; audit consequential writes.",
+    "explicit_text_matches": [],
+    "candidate_read_operations": [],
+    "binding_status": "REVIEW_REQUIRED",
+    "field_status": "SOURCE_CANDIDATE_ONLY"
+  },
+  {
+    "id": "SL-PG-ADMIN-106",
+    "app": "admin",
+    "route": "/content/pages",
+    "public_path": "/admin/content/pages",
+    "access": "Explicit platform capability",
+    "file": "apps/admin/src/app/(console)/content/pages/page.tsx",
+    "source_spec_found": true,
+    "sections": "Static public pages (help, FAQ, legal, partner) with a list and a content editor.",
+    "fields_actions": "Create, edit, publish or remove a public content page.",
+    "integration": "ContentManagement module; public-site page records.",
+    "acceptance": "authorized navigation and action succeed with real API data; denied, empty, loading, validation, conflict and failure states verified; keyboard/mobile access; audit consequential writes.",
+    "explicit_text_matches": [],
+    "candidate_read_operations": [],
+    "binding_status": "REVIEW_REQUIRED",
+    "field_status": "SOURCE_CANDIDATE_ONLY"
+  },
+  {
+    "id": "SL-PG-ADMIN-107",
+    "app": "admin",
+    "route": "/providers/listings",
+    "public_path": "/admin/providers/listings",
+    "access": "Explicit platform capability (`verification.review`)",
+    "file": "apps/admin/src/app/(console)/providers/listings/page.tsx",
+    "source_spec_found": true,
+    "sections": "Listing review: kind and status filters, name search, paginated listing rows and a reasoned suspend or restore action.",
+    "fields_actions": "Filter by listing kind, suspension state and name; suspend or restore one listing with a governance reason code.",
+    "integration": "HealthcareAccess ListingModeration module; suspend and restore endpoints for test offerings, service offerings and packages.",
     "acceptance": "authorized navigation and action succeed with real API data; denied, empty, loading, validation, conflict and failure states verified; keyboard/mobile access; audit consequential writes.",
     "explicit_text_matches": [],
     "candidate_read_operations": [],

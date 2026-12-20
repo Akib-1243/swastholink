@@ -41,7 +41,13 @@ export function usePrivacyAction(resource: string) {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (input: PrivacyMutation) =>
-      privacyApi.act(resource, input.id, input.verb, input.method ?? "POST", input.body),
+      privacyApi.act(
+        resource,
+        input.id,
+        input.verb,
+        input.method ?? "POST",
+        input.body
+      ),
     onSuccess: () => client.invalidateQueries({ queryKey: KEY }),
   })
 }

@@ -15,7 +15,9 @@ interface Props {
   }>
 }
 
-export default async function HealthcareSpecialtiesPage({ searchParams }: Props) {
+export default async function HealthcareSpecialtiesPage({
+  searchParams,
+}: Props) {
   await requireAuth(routes.healthcare.specialties)
   const resolved = await searchParams
   const q =
@@ -24,7 +26,10 @@ export default async function HealthcareSpecialtiesPage({ searchParams }: Props)
       : undefined
   return (
     <Container size="xl" padding="none" className="space-y-6">
-      <PageHeader title="Specialties" description="Every kind of care, from cardiology to dermatology." />
+      <PageHeader
+        title="Specialties"
+        description="Every kind of care, from cardiology to dermatology."
+      />
       <CatalogGrid
         kind="specialties"
         page={pageFrom(resolved.page)}

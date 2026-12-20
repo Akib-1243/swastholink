@@ -13,7 +13,10 @@ export const bookingStatusBadge = {
   confirmed: "default",
   cancelled: "outline",
 } as const satisfies Readonly<
-  Record<"pending" | "confirmed" | "cancelled", "default" | "warning" | "outline">
+  Record<
+    "pending" | "confirmed" | "cancelled",
+    "default" | "warning" | "outline"
+  >
 >
 
 export function formatBookingTime(value: string | null): string {

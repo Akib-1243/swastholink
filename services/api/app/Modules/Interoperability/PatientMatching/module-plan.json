@@ -6,15 +6,21 @@
     "Actions/CreatePatientMatchCandidate.php",
     "Actions/CreatePatientMatchReview.php",
     "Actions/ReviewPatientMatch.php",
+    "Controllers/ExternalIdentifierController.php",
     "Controllers/PatientMatchReviewController.php",
     "Enums/PatientMatchReviewStatus.php",
+    "Models/ExternalIdentifier.php",
     "Models/PatientMatchReview.php",
+    "Policies/ExternalIdentifierPolicy.php",
     "Policies/PatientMatchReviewPolicy.php",
+    "Queries/ExternalIdentifierQuery.php",
     "Queries/PatientMatchReviewQuery.php",
     "Requests/ReviewPatientMatchRequest.php",
     "Requests/StorePatientMatchCandidateRequest.php",
     "Requests/StorePatientMatchReviewRequest.php",
-    "Resources/PatientMatchReviewResource.php"
+    "Resources/ExternalIdentifierResource.php",
+    "Resources/PatientMatchReviewResource.php",
+    "Services/ExternalIdentifierService.php"
   ],
   "requiredBeforeActivation": [
     "review implementation and migrations",

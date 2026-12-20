@@ -13,12 +13,12 @@ export function createClinicalDecisionSupportEndpoints(transport: Transport) {
     accept: (id: string, input: AcceptClinicalDecisionReviewInput) =>
       transport.post<ClinicalDecisionReview>(
         `${resourcePath(BASE_PATH, id)}/accept`,
-        { body: input },
+        { body: input }
       ),
     reject: (id: string, input: RejectClinicalDecisionReviewInput) =>
       transport.post<ClinicalDecisionReview>(
         `${resourcePath(BASE_PATH, id)}/reject`,
-        { body: input },
+        { body: input }
       ),
   }
 }

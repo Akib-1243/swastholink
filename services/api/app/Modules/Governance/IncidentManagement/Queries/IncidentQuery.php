@@ -24,6 +24,7 @@ final class IncidentQuery
         return $this->visibleTo($user)
             ->when($filters['workspaceId'] ?? null, fn ($q, $id) => $q->where('workspace_id', $id))
             ->when($filters['status'] ?? null, fn ($q, $status) => $q->where('status', $status))
+            ->when($filters['category'] ?? null, fn ($q, $category) => $q->where('category', $category))
             ->orderByDesc('occurred_at')->orderByDesc('id')->paginate($perPage);
     }
 
@@ -34,6 +35,11 @@ final class IncidentQuery
     {
         $workspaceIds = $this->policy->readableWorkspaceIds($user);
         $readsPlatform = $this->policy->readsPlatformIncidents($user);
+
+        // An account with no role anywhere reads no incidents at all: an empty where closure would match every row.
+        if ($workspaceIds === [] && ! $readsPlatform) {
+            return Incident::query()->whereRaw('1 = 0');
+        }
 
         return Incident::query()->where(function (Builder $query) use ($workspaceIds, $readsPlatform): void {
             if ($workspaceIds !== []) {

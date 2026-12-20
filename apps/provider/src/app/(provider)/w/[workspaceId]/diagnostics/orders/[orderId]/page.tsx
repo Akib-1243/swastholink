@@ -1,17 +1,23 @@
-import { Orders } from "@/features/workspace"
 import { PageHeader } from "@swastholink/ui/components/page-header"
 import type { Metadata } from "next"
+import { OrderDetail } from "@/features/diagnostics"
 
-export const metadata: Metadata = { title: "Order details" }
+export const metadata: Metadata = { title: "Order" }
 
-export default function DiagnosticOrderPage() {
+export default async function OrderPage({
+  params,
+}: {
+  params: Promise<{ workspaceId: string; orderId: string }>
+}) {
+  const { workspaceId, orderId } = await params
+
   return (
     <>
       <PageHeader
-        title="Order details"
-        description="The test, its specimen and its progress."
+        title="Order"
+        description="The tests ordered, the specimen for each, and the cancel rule."
       />
-      <Orders />
+      <OrderDetail workspaceId={workspaceId} orderId={orderId} />
     </>
   )
 }

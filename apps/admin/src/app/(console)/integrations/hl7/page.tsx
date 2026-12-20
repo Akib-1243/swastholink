@@ -9,7 +9,10 @@ export const metadata: Metadata = { title: "HL7" }
 export default function IntegrationsHl7Page() {
   return (
     <Container size="full" padding="none" className="space-y-6">
-      <PageHeader title={"HL7"} description={"HL7 endpoints connected to the platform."} />
+      <PageHeader
+        title={"HL7"}
+        description={"HL7 endpoints connected to the platform."}
+      />
       <QueryProvider>
         <IntegrationsHl7View />
       </QueryProvider>

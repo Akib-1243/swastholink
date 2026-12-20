@@ -116,10 +116,7 @@ export async function HealthTimelineList({
 
           return (
             <li key={entry.record.id}>
-              <Card
-                size="sm"
-                className={cn(isError && "")}
-              >
+              <Card size="sm" className={cn(isError && "")}>
                 <CardHeader>
                   <div className="flex flex-wrap items-center gap-2">
                     <CardTitle>
@@ -140,10 +137,13 @@ export async function HealthTimelineList({
                     ) : null}
                   </div>
                   <CardDescription>
-                    {new Date(entry.record.eventAt).toLocaleDateString("en-GB", {
-                      dateStyle: "medium",
-                      timeZone: "Asia/Dhaka",
-                    })}
+                    {new Date(entry.record.eventAt).toLocaleDateString(
+                      "en-GB",
+                      {
+                        dateStyle: "medium",
+                        timeZone: "Asia/Dhaka",
+                      }
+                    )}
                     {entry.record.workspace.name
                       ? ` · ${entry.record.workspace.name}`
                       : ""}

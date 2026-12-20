@@ -1,4 +1,8 @@
-import { Alert, AlertDescription, AlertTitle } from "@swastholink/ui/components/alert"
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+} from "@swastholink/ui/components/alert"
 import { ButtonLink } from "@swastholink/ui/components/button"
 import { MotionItem, MotionList } from "@swastholink/ui/components/motion-list"
 import { StatCard } from "@swastholink/ui/components/stat-card"

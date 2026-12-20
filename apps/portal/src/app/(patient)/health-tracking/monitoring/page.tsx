@@ -4,10 +4,7 @@ import { Skeleton } from "@swastholink/ui/components/skeleton"
 import type { Metadata } from "next"
 import { Suspense } from "react"
 import { routes } from "@/config/routes"
-import {
-  MeasurementList,
-  MonitoringPlanList,
-} from "@/features/health-tracking"
+import { MeasurementList, MonitoringPlanList } from "@/features/health-tracking"
 import { requireAuth } from "@/lib/auth/require-auth"
 
 export const metadata: Metadata = { title: "Health tracking" }
@@ -34,7 +31,9 @@ export default async function HealthTrackingMonitoringPage({
   await requireAuth(routes.healthTracking.monitoring)
   const resolved = await searchParams
   const page = parsePage(resolved.page)
-  const metric = Array.isArray(resolved.metric) ? resolved.metric[0] : resolved.metric
+  const metric = Array.isArray(resolved.metric)
+    ? resolved.metric[0]
+    : resolved.metric
 
   return (
     <Container size="xl" padding="none" className="space-y-6">

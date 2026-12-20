@@ -5,6 +5,7 @@ use App\Modules\HealthcareAccess\Bookings\Controllers\BookingController;
 use App\Modules\HealthcareAccess\Fulfillment\Controllers\FulfillmentEventController;
 use App\Modules\HealthcareAccess\HealthcarePackages\Controllers\HealthcarePackageController;
 use App\Modules\HealthcareAccess\Listings\Controllers\ListingController;
+use App\Modules\HealthcareAccess\Listings\Controllers\ListingModerationController;
 use App\Modules\HealthcareAccess\Offerings\Controllers\ServiceOfferingController;
 use App\Modules\HealthcareAccess\Orders\Controllers\AccessOrderController;
 use App\Modules\HealthcareAccess\Promotions\Controllers\PromotionController;
@@ -24,6 +25,8 @@ Route::middleware(['auth:web', 'account.active', 'throttle:api'])->whereUuid('id
     Route::get('/healthcare-packages/{id}', [HealthcarePackageController::class, 'show']);
     Route::post('/healthcare-packages', [HealthcarePackageController::class, 'store'])->middleware(['fresh', 'transactional']);
     Route::patch('/healthcare-packages/{id}', [HealthcarePackageController::class, 'update'])->middleware(['fresh', 'transactional']);
+    Route::post('/healthcare-packages/{id}/archive', [HealthcarePackageController::class, 'archive'])->middleware(['fresh', 'transactional']);
+    Route::delete('/healthcare-packages/{id}', [HealthcarePackageController::class, 'destroy'])->middleware(['fresh', 'transactional']);
 });
 
 // The services providers offer, so a patient can choose one to book.
@@ -114,3 +117,12 @@ Route::middleware(['auth:web', 'account.active', 'throttle:api'])
         Route::post('/', [OfferingAvailabilityController::class, 'store'])->middleware('transactional');
         Route::patch('/{id}', [OfferingAvailabilityController::class, 'update'])->middleware('transactional');
     });
+
+// Platform reviewers take one provider listing off the public site, or put it back.
+Route::middleware(['auth:web', 'account.active', 'throttle:api', 'fresh', 'transactional'])->whereUuid('id')->group(function (): void {
+    Route::get('/listing-moderation', [ListingModerationController::class, 'index']);
+    foreach (['test-offerings' => 'test_offering', 'healthcare-access/offerings' => 'service_offering', 'healthcare-packages' => 'package'] as $path => $kind) {
+        Route::post("/{$path}/{id}/suspend", [ListingModerationController::class, 'suspend'])->defaults('kind', $kind);
+        Route::post("/{$path}/{id}/restore", [ListingModerationController::class, 'restore'])->defaults('kind', $kind);
+    }
+});

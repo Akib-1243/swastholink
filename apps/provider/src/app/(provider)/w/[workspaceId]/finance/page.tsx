@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Finance" }
 export default function FinancePage() {
   return (
     <>
-      <PageHeader title={"Finance"} description={"Accounting, claims, payments and settlement."} />
+      <PageHeader
+        title={"Finance"}
+        description={"Accounting, claims, payments and settlement."}
+      />
       <FinanceHubView />
     </>
   )

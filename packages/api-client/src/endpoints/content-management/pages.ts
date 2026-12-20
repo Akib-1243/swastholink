@@ -13,8 +13,7 @@ type Filters = Record<string, string | undefined>
 export function createContentManagementPagesEndpoints(transport: Transport) {
   return {
     ...createResourceReader<unknown, Filters>(transport, BASE_PATH),
-    create: <T = unknown>(body: Body) =>
-      transport.post<T>(BASE_PATH, { body }),
+    create: <T = unknown>(body: Body) => transport.post<T>(BASE_PATH, { body }),
     update: <T = unknown>(id: string, version: number, changes: Body = {}) =>
       transport.patch<T>(resourcePath(BASE_PATH, id), {
         body: { ...changes, version },
@@ -25,6 +24,10 @@ export function createContentManagementPagesEndpoints(transport: Transport) {
       }),
     unpublish: <T = unknown>(id: string, version: number, extra: Body = {}) =>
       transport.post<T>(`${resourcePath(BASE_PATH, id)}/unpublish`, {
+        body: { ...extra, version },
+      }),
+    archive: <T = unknown>(id: string, version: number, extra: Body = {}) =>
+      transport.post<T>(`${resourcePath(BASE_PATH, id)}/archive`, {
         body: { ...extra, version },
       }),
   }

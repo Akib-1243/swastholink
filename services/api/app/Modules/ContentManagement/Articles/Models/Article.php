@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace App\Modules\ContentManagement\Articles\Models;
 
 use App\Modules\ContentManagement\Articles\Enums\ArticlePublicationStatus;
+use App\Modules\HealthcareNetwork\Specialties\Models\Specialty;
 use App\Shared\Concerns\HasVersion;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 /**
  * One row of `articles`.
@@ -21,14 +24,14 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $body
  * @property string $author_id
  * @property string|null $medical_reviewer_id
- * @property \Illuminate\Support\Carbon|null $reviewed_on
+ * @property Carbon|null $reviewed_on
  * @property ArticlePublicationStatus $publication_status
- * @property \Illuminate\Support\Carbon|null $published_at
+ * @property Carbon|null $published_at
  * @property string|null $specialty_id
  * @property string|null $cover_media_id
  * @property int $version
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
  */
 final class Article extends Model
 {
@@ -65,5 +68,15 @@ final class Article extends Model
             'version' => 'integer',
             'publication_status' => ArticlePublicationStatus::class,
         ];
+    }
+
+    /**
+     * The specialty the article is filed under, if any.
+     *
+     * @return BelongsTo<Specialty, $this>
+     */
+    public function specialty(): BelongsTo
+    {
+        return $this->belongsTo(Specialty::class);
     }
 }

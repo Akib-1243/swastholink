@@ -9,7 +9,10 @@ const CONFIG: GovernanceBoardConfig = {
   singular: "quality record",
   statusField: "status",
   statusOptions: ["open", "in_progress", "closed"],
-  fields: [{ name: "title", label: "Title", required: true }, { name: "description", label: "Description", kind: "textarea" }],
+  fields: [
+    { name: "title", label: "Title", required: true },
+    { name: "description", label: "Description", kind: "textarea" },
+  ],
 }
 
 export function QualityView() {

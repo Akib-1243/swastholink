@@ -34,7 +34,9 @@ function requestError(error: unknown) {
     const message = Object.values(error.fieldErrors).flat().join(" ")
     if (message) return message
   }
-  return error instanceof Error ? error.message : "The request could not be completed."
+  return error instanceof Error
+    ? error.message
+    : "The request could not be completed."
 }
 
 function credentialLabel(value: ProfessionalCredential["credentialType"]) {
@@ -104,7 +106,10 @@ export function CredentialList() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={createCredential} className="grid gap-4 sm:grid-cols-2">
+          <form
+            onSubmit={createCredential}
+            className="grid gap-4 sm:grid-cols-2"
+          >
             <label className="grid gap-2 text-sm font-medium">
               Issuer
               <Input name="issuer" required maxLength={150} />
@@ -131,7 +136,10 @@ export function CredentialList() {
               <Input name="expiresOn" type="date" />
             </label>
             {validationError || create.isError ? (
-              <p role="alert" className="text-sm text-destructive sm:col-span-2">
+              <p
+                role="alert"
+                className="text-sm text-destructive sm:col-span-2"
+              >
                 {validationError || requestError(create.error)}
               </p>
             ) : null}
@@ -141,6 +149,7 @@ export function CredentialList() {
               </p>
             ) : null}
             <Button
+              loading={create.isPending}
               type="submit"
               disabled={create.isPending}
               className="sm:col-span-2 sm:justify-self-start"
@@ -188,6 +197,7 @@ export function CredentialList() {
                   credential.status === "rejected" ? (
                     <CardContent>
                       <Button
+                        loading={submit.isPending}
                         type="button"
                         variant="outline"
                         disabled={credential.expired || submit.isPending}
@@ -196,7 +206,10 @@ export function CredentialList() {
                         {submit.isPending ? "Submitting…" : "Submit for review"}
                       </Button>
                       {submit.isError ? (
-                        <p role="alert" className="mt-2 text-sm text-destructive">
+                        <p
+                          role="alert"
+                          className="mt-2 text-sm text-destructive"
+                        >
                           {requestError(submit.error)}
                         </p>
                       ) : null}

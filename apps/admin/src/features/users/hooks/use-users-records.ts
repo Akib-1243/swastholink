@@ -41,7 +41,13 @@ export function useUsersAction(resource: string) {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (input: UsersMutation) =>
-      usersApi.act(resource, input.id, input.verb, input.method ?? "POST", input.body),
+      usersApi.act(
+        resource,
+        input.id,
+        input.verb,
+        input.method ?? "POST",
+        input.body
+      ),
     onSuccess: () => client.invalidateQueries({ queryKey: KEY }),
   })
 }

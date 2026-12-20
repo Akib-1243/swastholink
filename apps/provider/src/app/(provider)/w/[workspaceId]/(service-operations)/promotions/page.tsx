@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Promotions" }
 export default function PromotionsPage() {
   return (
     <>
-      <PageHeader title={"Promotions"} description={"Promotions running on services."} />
+      <PageHeader
+        title={"Promotions"}
+        description={"Promotions running on services."}
+      />
       <PromotionsView />
     </>
   )

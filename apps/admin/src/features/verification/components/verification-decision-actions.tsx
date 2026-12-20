@@ -29,7 +29,12 @@ export function VerificationDecisionActions({
 
   return (
     <>
-      <Button size="xs" className="rounded-full" disabled={disabled} onClick={onApprove}>
+      <Button
+        size="xs"
+        className="rounded-full"
+        disabled={disabled}
+        onClick={onApprove}
+      >
         Approve
       </Button>
       <form className="flex items-center gap-2" onSubmit={handleReject}>

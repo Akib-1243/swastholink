@@ -11,8 +11,14 @@ const BASE_PATH = "/api/v1/healthcare-operations/outpatient-management"
  * The disposition says where the patient went afterwards.
  */
 export function createOutpatientVisitEndpoints(transport: Transport) {
-  const step = (id: string, name: "start" | "complete" | "cancel", body: Record<string, unknown>) =>
-    transport.post<OutpatientVisit>(`${resourcePath(BASE_PATH, id)}/${name}`, { body })
+  const step = (
+    id: string,
+    name: "start" | "complete" | "cancel",
+    body: Record<string, unknown>
+  ) =>
+    transport.post<OutpatientVisit>(`${resourcePath(BASE_PATH, id)}/${name}`, {
+      body,
+    })
 
   return {
     ...createResourceReader<OutpatientVisit>(transport, BASE_PATH),

@@ -22,7 +22,7 @@ function SearchBar({
     <div
       data-slot="search-bar"
       className={cn(
-        "ui-feedback flex h-12 w-full items-center gap-3 rounded-full bg-muted/70 px-4 text-base leading-6 text-foreground shadow-sm shadow-foreground/5 focus-within:bg-card focus-within:shadow-lg focus-within:shadow-primary/15 focus-within:ring-2 focus-within:ring-primary/30 hover:bg-card hover:shadow-lg hover:shadow-primary/10",
+        "flex h-12 w-full items-center gap-3 rounded-full bg-muted/70 px-4 text-base leading-6 text-foreground shadow-sm shadow-foreground/5 ui-feedback focus-within:bg-card focus-within:shadow-lg focus-within:ring-2 focus-within:shadow-primary/15 focus-within:ring-primary/30 hover:bg-card hover:shadow-lg hover:shadow-primary/10",
         className
       )}
     >
@@ -37,7 +37,9 @@ function SearchBar({
         {...props}
       />
       {trailing ? (
-        <div className="flex shrink-0 items-center gap-1 text-muted-foreground">{trailing}</div>
+        <div className="flex shrink-0 items-center gap-1 text-muted-foreground">
+          {trailing}
+        </div>
       ) : null}
     </div>
   )

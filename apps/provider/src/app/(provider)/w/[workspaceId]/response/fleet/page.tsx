@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Fleet" }
 export default function ResponseFleetPage() {
   return (
     <>
-      <PageHeader title={"Fleet"} description={"Ambulances and their readiness."} />
+      <PageHeader
+        title={"Fleet"}
+        description={"Ambulances and their readiness."}
+      />
       <ResponseFleetView />
     </>
   )

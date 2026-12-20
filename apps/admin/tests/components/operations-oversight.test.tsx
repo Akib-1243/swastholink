@@ -63,7 +63,9 @@ it("lists appointments and bookings across workspaces without any change control
     await screen.findByText(/Synthetic Clinic · Dr\. Synthetic/)
   ).toBeTruthy()
   expect(await screen.findByText("Synthetic Lab")).toBeTruthy()
-  expect(screen.getByText("Requested", { selector: "[data-slot=badge]" })).toBeTruthy()
+  expect(
+    screen.getByText("Requested", { selector: "[data-slot=badge]" })
+  ).toBeTruthy()
   expect(api.appointments).toHaveBeenCalledWith({ page: 1 })
   expect(api.bookings).toHaveBeenCalledWith({ page: 1 })
   expect(screen.queryByRole("button", { name: /cancel|confirm/i })).toBeNull()

@@ -1,8 +1,12 @@
+import { filterNavigation } from "@swastholink/permissions"
 import type { HrefNavigationItem } from "@swastholink/ui/lib/navigation"
 
 import { routes } from "./routes"
 
-export type NavigationItem = HrefNavigationItem
+export type NavigationItem = HrefNavigationItem & {
+  /** The workspace capability this section needs; none means every member admitted by `provider.enter` (gap G-23). */
+  readonly capability?: string
+}
 
 export interface WorkspaceNavigation {
   readonly main: readonly NavigationItem[]
@@ -14,14 +18,16 @@ export interface WorkspaceNavigation {
  * Builds the navigation groups for a given workspace.
  *
  * Provider routes are scoped to a workspace, so the navigation is derived
- * from the active `workspaceId` rather than declared statically.
+ * from the active `workspaceId` rather than declared statically. Entries that name a capability are
+ * left out when the member does not hold it (gap G-23). Display only: the API still decides.
  */
 export function buildWorkspaceNavigation(
-  workspaceId: string
+  workspaceId: string,
+  granted: readonly string[]
 ): WorkspaceNavigation {
   const scope = `/w/${encodeURIComponent(workspaceId)}`
 
-  return {
+  const navigation: WorkspaceNavigation = {
     main: [
       {
         title: "Dashboard",
@@ -145,6 +151,7 @@ export function buildWorkspaceNavigation(
         title: "Governance",
         href: routes.workspaceScoped.governance(workspaceId),
         icon: "shield",
+        capability: "audit.read.workspace",
       },
     ],
 
@@ -154,28 +161,39 @@ export function buildWorkspaceNavigation(
         href: `${scope}/workspace/profile`,
         section: `${scope}/workspace`,
         icon: "building",
+        capability: "workspace.read",
       },
       {
         title: "Locations",
         href: `${scope}/workspace/locations`,
         icon: "building",
+        capability: "workspace.read",
       },
       {
         title: "Members",
         href: `${scope}/workspace/members`,
         icon: "users",
+        capability: "membership.manage",
       },
       {
         title: "Practice",
         href: `${scope}/practice/profile`,
         section: `${scope}/practice`,
         icon: "stethoscope",
+        capability: "workspace.read",
       },
       {
         title: "Settings",
         href: `${scope}/settings`,
         icon: "settings",
+        capability: "workspace.manage",
       },
     ],
+  }
+
+  return {
+    main: filterNavigation(navigation.main, granted),
+    operations: filterNavigation(navigation.operations, granted),
+    organization: filterNavigation(navigation.organization, granted),
   }
 }

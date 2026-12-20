@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Departments" }
 export default function WorkspaceDepartmentsPage() {
   return (
     <>
-      <PageHeader title={"Departments"} description={"Departments in this workspace."} />
+      <PageHeader
+        title={"Departments"}
+        description={"Departments in this workspace."}
+      />
       <WorkspaceDepartmentsView />
     </>
   )

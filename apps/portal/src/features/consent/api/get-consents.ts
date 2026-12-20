@@ -1,5 +1,9 @@
 import "server-only"
-import type { Consent, ConsentDetails, OffsetPage } from "@swastholink/contracts"
+import type {
+  Consent,
+  ConsentDetails,
+  OffsetPage,
+} from "@swastholink/contracts"
 import { createServerApiClient } from "@/lib/api/server"
 import { getOwnPatientId } from "@/lib/clinical/patient-context"
 import { CONSENTS_PER_PAGE } from "../utils/consent-display"

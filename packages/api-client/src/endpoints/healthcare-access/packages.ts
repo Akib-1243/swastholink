@@ -3,6 +3,7 @@ import type {
   HealthcarePackage,
   Money,
   OffsetPage,
+  PackageGenderRule,
   PagePaginationParams,
 } from "@swastholink/contracts"
 import type { Transport } from "../../transport/fetch"
@@ -17,6 +18,18 @@ function path(id: string): string {
 export type PackageItemInput = { quantity?: number } & (
   { serviceId: string; testId?: never } | { testId: string; serviceId?: never }
 )
+
+/** Who the package suits and how it is sold; every field is optional. */
+export type PackageDetailsInput = {
+  summary?: string | null
+  description?: string | null
+  compareAt?: Money | null
+  genderRule?: PackageGenderRule
+  ageMinYears?: number | null
+  ageMaxYears?: number | null
+  validityDays?: number | null
+  homeCollection?: boolean
+}
 
 export function createHealthcarePackagesEndpoints(transport: Transport) {
   return {
@@ -36,12 +49,14 @@ export function createHealthcarePackagesEndpoints(transport: Transport) {
       return transport.get<HealthcarePackage>(path(id))
     },
 
-    create(body: {
-      workspaceId: string
-      name: string
-      price?: Money | null
-      items: readonly PackageItemInput[]
-    }): Promise<HealthcarePackage> {
+    create(
+      body: {
+        workspaceId: string
+        name: string
+        price?: Money | null
+        items: readonly PackageItemInput[]
+      } & PackageDetailsInput
+    ): Promise<HealthcarePackage> {
       return transport.post<HealthcarePackage>(BASE_PATH, { body })
     },
 
@@ -52,11 +67,23 @@ export function createHealthcarePackagesEndpoints(transport: Transport) {
         name?: string
         price?: Money | null
         items?: readonly PackageItemInput[]
-        publicationStatus?: HealthcarePackage["publicationStatus"]
+        publicationStatus?: "draft" | "published"
         version: number
-      }
+      } & PackageDetailsInput
     ): Promise<HealthcarePackage> {
       return transport.patch<HealthcarePackage>(path(id), { body })
+    },
+
+    /** Hides the package for good; it stays for orders and audits. */
+    archive(id: string, version: number): Promise<HealthcarePackage> {
+      return transport.post<HealthcarePackage>(`${path(id)}/archive`, {
+        body: { version },
+      })
+    },
+
+    /** Deletes a draft that was never published and that nothing uses. */
+    deleteDraft(id: string, version: number): Promise<void> {
+      return transport.delete<void>(path(id), { body: { version } })
     },
   }
 }

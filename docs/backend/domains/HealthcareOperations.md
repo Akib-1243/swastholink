@@ -8,21 +8,21 @@ The owner approved 43 state-change operations, SL-API-873 to SL-API-915, across 
 
 ### Served modules and approved state changes
 
-| Module | Served operations | Approved state changes |
-| ------ | ----------------- | ----------------------- |
-| OutpatientManagement | 6 | SL-API-873 to 875 (start, complete, cancel) |
-| InpatientManagement | 5 | SL-API-876, SL-API-877 (discharge, cancel) |
-| AdmissionManagement | 7 | SL-API-878 to 881 (approve, decline, admit, cancel) |
-| DischargeManagement | 5 | SL-API-882, SL-API-883 (amend, approve) |
-| TransferManagement | 7 | SL-API-884 to 887 (accept, decline, complete, cancel) |
-| QueueManagement | 8 | SL-API-888 to 892 (call, start, complete, skip, cancel) |
-| BedManagement | 6 | SL-API-893 to 895 (change, assign, release) |
-| WardManagement | 4 | SL-API-896 (change) |
-| NursingManagement | 4 | SL-API-897 (amendment) |
-| EmergencyManagement | 5 | SL-API-898, SL-API-899 (start, complete) |
-| CriticalCare | 4 | SL-API-900 (end) |
-| OperatingRoomManagement | 8 | SL-API-901 to 906 (confirm, start, complete, cancel, create room, change room) |
-| BloodServices | 13 | SL-API-907 to 915 (match, issue, complete, cancel, create unit, release unit, discard unit, transfuse, return) |
+| Module                  | Served operations | Approved state changes                                                                                         |
+| ----------------------- | ----------------- | -------------------------------------------------------------------------------------------------------------- |
+| OutpatientManagement    | 6                 | SL-API-873 to 875 (start, complete, cancel)                                                                    |
+| InpatientManagement     | 5                 | SL-API-876, SL-API-877 (discharge, cancel)                                                                     |
+| AdmissionManagement     | 7                 | SL-API-878 to 881 (approve, decline, admit, cancel)                                                            |
+| DischargeManagement     | 5                 | SL-API-882, SL-API-883 (amend, approve)                                                                        |
+| TransferManagement      | 7                 | SL-API-884 to 887 (accept, decline, complete, cancel)                                                          |
+| QueueManagement         | 8                 | SL-API-888 to 892 (call, start, complete, skip, cancel)                                                        |
+| BedManagement           | 6                 | SL-API-893 to 895 (change, assign, release)                                                                    |
+| WardManagement          | 4                 | SL-API-896 (change)                                                                                            |
+| NursingManagement       | 4                 | SL-API-897 (amendment)                                                                                         |
+| EmergencyManagement     | 5                 | SL-API-898, SL-API-899 (start, complete)                                                                       |
+| CriticalCare            | 4                 | SL-API-900 (end)                                                                                               |
+| OperatingRoomManagement | 8                 | SL-API-901 to 906 (confirm, start, complete, cancel, create room, change room)                                 |
+| BloodServices           | 13                | SL-API-907 to 915 (match, issue, complete, cancel, create unit, release unit, discard unit, transfuse, return) |
 
 InstitutionalManagement, WorkforceManagement, FacilityManagement and EquipmentManagement are not served: none of their operations were approved, so no route, model or table was created for them.
 
@@ -42,12 +42,12 @@ Fifteen status enums implement `App\Shared\Contracts\StepStatus`, and every one 
 
 Bed occupancy is held by an open `bed_assignments` row. Assigning a bed does not change the bed's condition. Releasing a bed closes the assignment and moves the bed to `cleaning`. The legal bed transitions are:
 
-| From | To |
-| ---- | -- |
-| `available` | `cleaning`, `maintenance`, `closed` |
-| `cleaning` | `available`, `maintenance`, `closed` |
-| `maintenance` | `available`, `closed` |
-| `closed` | none; the state is terminal |
+| From          | To                                   |
+| ------------- | ------------------------------------ |
+| `available`   | `cleaning`, `maintenance`, `closed`  |
+| `cleaning`    | `available`, `maintenance`, `closed` |
+| `maintenance` | `available`, `closed`                |
+| `closed`      | none; the state is terminal          |
 
 Nursing-note amendments are held in `nursing_notes.amends_note_id`, a nullable self-reference, so an amendment keeps its parent rather than replacing it.
 
@@ -63,19 +63,19 @@ Blood services follow the crossmatch, not the unit, once matched. Matching reser
 
 ### Verification on the working tree
 
-| Check | Result |
-| ----- | ------ |
-| HealthcareOperations PHP syntax | 173 files linted, 0 failures |
-| Product inventory | 3 of 3 passed |
-| Route and client parity | 716 passed, 1286 assertions |
-| Contract schema parity and contract conformance | passed |
-| API-client tests | 5 files passed, 39 tests passed, including 17 HealthcareOperations tests |
-| Contracts tests | 2 files passed, 7 tests passed |
-| Contracts and API-client type checks | no compiler errors |
-| Documented contract parity | 718 passed, 1 failed, 1129 assertions |
-| Workspace type check | 10 of 10 tasks passed |
-| Native integration suite | 31 of 31 passed |
-| Full Laravel suite | 55 failed, 41 skipped, 2079 passed, 10269 assertions |
+| Check                                           | Result                                                                   |
+| ----------------------------------------------- | ------------------------------------------------------------------------ |
+| HealthcareOperations PHP syntax                 | 173 files linted, 0 failures                                             |
+| Product inventory                               | 3 of 3 passed                                                            |
+| Route and client parity                         | 716 passed, 1286 assertions                                              |
+| Contract schema parity and contract conformance | passed                                                                   |
+| API-client tests                                | 5 files passed, 39 tests passed, including 17 HealthcareOperations tests |
+| Contracts tests                                 | 2 files passed, 7 tests passed                                           |
+| Contracts and API-client type checks            | no compiler errors                                                       |
+| Documented contract parity                      | 718 passed, 1 failed, 1129 assertions                                    |
+| Workspace type check                            | 10 of 10 tasks passed                                                    |
+| Native integration suite                        | 31 of 31 passed                                                          |
+| Full Laravel suite                              | 55 failed, 41 skipped, 2079 passed, 10269 assertions                     |
 
 The single documented-contract failure is pre-existing and unrelated: `SL-API-590 GET api/v1/intelligence/ai-settings` is served by `App\Modules\Governance\AIGovernance\Controllers\AiGovernanceController` while the contract expects the Intelligence module. The full Laravel suite has the same 55 failures as the baseline, confirmed by a JUnit comparison; no failure was introduced or fixed by this work.
 

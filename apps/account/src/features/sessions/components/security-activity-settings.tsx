@@ -14,7 +14,9 @@ export function SecurityActivitySettings() {
   const history = useLoginHistory(historyPage)
   const eventsTotalPages = Math.max(
     1,
-    Math.ceil((events.data?.meta.total ?? 0) / (events.data?.meta.perPage ?? 20))
+    Math.ceil(
+      (events.data?.meta.total ?? 0) / (events.data?.meta.perPage ?? 20)
+    )
   )
   const historyTotalPages = Math.max(
     1,

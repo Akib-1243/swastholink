@@ -9,7 +9,7 @@ const CONFIG: SecurityBoardConfig = {
   singular: "admin account",
   statusField: "status",
   statusOptions: ["active", "suspended", "closed"],
-  query: {"role": "admin"},
+  query: { role: "admin" },
 }
 
 /** Admin Users: a register read from the admin API. */

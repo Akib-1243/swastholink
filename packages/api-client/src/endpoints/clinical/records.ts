@@ -6,6 +6,7 @@ import type {
   PagePaginationParams,
   PatientRecord,
   PatientRecordDetails,
+  ClinicalRecordSignature,
 } from "@swastholink/contracts"
 import type { Transport } from "../../transport/fetch"
 
@@ -52,6 +53,11 @@ export function createClinicalRecordsEndpoints(transport: Transport) {
       return transport.post<PatientRecordDetails>(`${path(id)}/amendments`, {
         body,
       })
+    },
+
+    /** Signs the current version of a clinical record. Stale versions answer 409. */
+    sign(id: string, body: { version: number }): Promise<ClinicalRecordSignature> {
+      return transport.post<ClinicalRecordSignature>(`${path(id)}/sign`, { body })
     },
   }
 }

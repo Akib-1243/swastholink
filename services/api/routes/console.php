@@ -3,6 +3,7 @@
 use App\Integrations\AI\SyntheticEvaluation;
 use App\Integrations\Storage\R2Settings;
 use App\Modules\Interoperability\DataExchange\Jobs\PurgeExchangePayloads;
+use App\Modules\Interoperability\IntegrationGateway\Jobs\PurgeInboundMessagePayloads;
 use App\Modules\Platform\Audit\Exceptions\AuditIntegrityException;
 use App\Modules\Platform\Audit\Jobs\ArchiveAuditLogs;
 use App\Modules\Platform\Audit\Jobs\VerifyAuditIntegrity;
@@ -12,6 +13,8 @@ use App\Modules\Platform\Authorization\Jobs\ExpireTemporaryAccessGrants;
 use App\Modules\Platform\Authorization\Services\PermissionService;
 use App\Modules\Platform\Authorization\Services\RoleService;
 use App\Modules\Platform\Memberships\Jobs\ExpireOrganizationInvitations;
+use App\Modules\Privacy\ConsentManagement\Jobs\ExpireConsentGrants;
+use App\Modules\SharedServices\Webhooks\Services\WebhookDispatcher;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Filesystem\AwsS3V3Adapter;
 use Illuminate\Foundation\Inspiring;
@@ -72,7 +75,7 @@ Artisan::command('authorization:permission {change : grant or revoke} {role} {ca
 })->purpose('Change what a role may do; needs the migration database account');
 
 Artisan::command('platform:maintain', function (): int {
-    foreach ([ExpireOrganizationInvitations::class, ExpireAccountRecoveryRequests::class, ExpireTemporaryAccessGrants::class, PurgeExchangePayloads::class, ArchiveAuditLogs::class] as $job) {
+    foreach ([ExpireOrganizationInvitations::class, ExpireAccountRecoveryRequests::class, ExpireTemporaryAccessGrants::class, ExpireConsentGrants::class, PurgeExchangePayloads::class, PurgeInboundMessagePayloads::class, ArchiveAuditLogs::class] as $job) {
         dispatch_sync(new $job);
     }
     // Idempotency reservations expire after a day; nothing else removes the rows.
@@ -90,6 +93,14 @@ Artisan::command('platform:maintain', function (): int {
 })->purpose('Daily upkeep: close expired access, then seal and verify the audit history');
 
 Schedule::command('platform:maintain')->dailyAt('00:10')->withoutOverlapping();
+Schedule::command('outbox:dispatch')->everyMinute()->withoutOverlapping();
+
+Artisan::command('outbox:dispatch {--limit=50}', function (): int {
+    $summary = app(WebhookDispatcher::class)->dispatchDue((int) $this->option('limit'));
+    $this->line(json_encode($summary, JSON_THROW_ON_ERROR));
+
+    return 0;
+})->purpose('Deliver due outbox events to active webhook subscriptions');
 
 Artisan::command('audit:review {demoEnd}', function (): void {
     $end = Carbon::createFromFormat('!Y-m-d', $this->argument('demoEnd'), 'UTC');

@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Suppliers" }
 export default function SupplySuppliersPage() {
   return (
     <>
-      <PageHeader title={"Suppliers"} description={"Approved suppliers and contacts."} />
+      <PageHeader
+        title={"Suppliers"}
+        description={"Approved suppliers and contacts."}
+      />
       <SupplySuppliersView />
     </>
   )

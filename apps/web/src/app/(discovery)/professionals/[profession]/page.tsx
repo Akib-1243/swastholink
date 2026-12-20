@@ -8,10 +8,17 @@ import { pageMetadata } from "@/lib/seo/metadata"
 
 type Params = Promise<{ profession: string }>
 
-export async function generateMetadata({ params }: { readonly params: Params }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  readonly params: Params
+}): Promise<Metadata> {
   const { profession } = await params
   if (!isProfession(profession)) return { title: "Not found" }
-  return pageMetadata({ title: professionHeading(profession), path: `/professionals/${profession}` })
+  return pageMetadata({
+    title: professionHeading(profession),
+    path: `/professionals/${profession}`,
+  })
 }
 
 export default async function Page({
@@ -22,11 +29,23 @@ export default async function Page({
   readonly searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
   const { profession } = await params
-  const title = isProfession(profession) ? professionHeading(profession) : "Professionals"
+  const title = isProfession(profession)
+    ? professionHeading(profession)
+    : "Professionals"
   return (
     <Container size="xl" className="space-y-6 py-8">
-      <PageIntro title={title} description="Browse published professionals in this field and filter by specialty." breadcrumb={[{ label: "Professionals", href: routes.discovery.professionals }, { label: title }]} />
-      <ProfessionalList searchParams={await searchParams} profession={profession} />
+      <PageIntro
+        title={title}
+        description="Browse published professionals in this field and filter by specialty."
+        breadcrumb={[
+          { label: "Professionals", href: routes.discovery.professionals },
+          { label: title },
+        ]}
+      />
+      <ProfessionalList
+        searchParams={await searchParams}
+        profession={profession}
+      />
     </Container>
   )
 }

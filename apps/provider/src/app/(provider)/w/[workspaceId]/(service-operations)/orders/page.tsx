@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Orders" }
 export default function OrdersPage() {
   return (
     <>
-      <PageHeader title={"Orders"} description={"Service orders placed with this workspace."} />
+      <PageHeader
+        title={"Orders"}
+        description={"Service orders placed with this workspace."}
+      />
       <OrdersView />
     </>
   )

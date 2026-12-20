@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Tasks" }
 export default function CareTasksPage() {
   return (
     <>
-      <PageHeader title={"Tasks"} description={"Care tasks assigned to the team."} />
+      <PageHeader
+        title={"Tasks"}
+        description={"Care tasks assigned to the team."}
+      />
       <CareTasksView />
     </>
   )

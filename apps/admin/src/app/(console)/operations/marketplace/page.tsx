@@ -9,7 +9,10 @@ export const metadata: Metadata = { title: "Marketplace" }
 export default function OperationsMarketplacePage() {
   return (
     <Container size="full" padding="none" className="space-y-6">
-      <PageHeader title={"Marketplace"} description={"Orders placed on the service marketplace."} />
+      <PageHeader
+        title={"Marketplace"}
+        description={"Orders placed on the service marketplace."}
+      />
       <QueryProvider>
         <OperationsMarketplaceView />
       </QueryProvider>

@@ -1,5 +1,5 @@
 import "server-only"
-import type { DiscoverySort } from "@swastholink/contracts"
+import type { DiscoverySort, PublicTestKind } from "@swastholink/contracts"
 import { createDiscoveryClient } from "@/lib/api/server"
 
 export interface TestQuery {
@@ -7,6 +7,8 @@ export interface TestQuery {
   readonly sort?: DiscoverySort
   readonly page?: number
   readonly perPage?: number
+  readonly kind?: PublicTestKind
+  readonly homeCollection?: boolean
 }
 
 export async function getTests(query: TestQuery) {

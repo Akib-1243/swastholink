@@ -32,7 +32,12 @@ export function CtaBand({
               <p className="text-primary-foreground/80">{description}</p>
             </div>
             <div className="flex flex-wrap gap-3">
-              <ButtonLink variant="secondary" size="lg" className="rounded-full" href={primary.href}>
+              <ButtonLink
+                variant="secondary"
+                size="lg"
+                className="rounded-full"
+                href={primary.href}
+              >
                 {primary.label}
               </ButtonLink>
               {secondary ? (

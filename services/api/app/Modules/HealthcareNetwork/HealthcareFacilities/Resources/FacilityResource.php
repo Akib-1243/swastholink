@@ -29,6 +29,11 @@ final class FacilityResource extends JsonResource
             'city' => $facility->city,
             'district' => $facility->district,
             'address' => $facility->address,
+            'phone' => $facility->phone,
+            'openingHours' => $facility->opening_hours ?? [],
+            'open24Hours' => (bool) $facility->open_24_hours,
+            'latitude' => $facility->latitude === null ? null : (float) $facility->latitude,
+            'longitude' => $facility->longitude === null ? null : (float) $facility->longitude,
             'status' => $facility->status,
             'version' => $facility->version,
         ];

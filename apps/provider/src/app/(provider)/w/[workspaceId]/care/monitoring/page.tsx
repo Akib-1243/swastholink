@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Monitoring" }
 export default function CareMonitoringPage() {
   return (
     <>
-      <PageHeader title={"Monitoring"} description={"Readings recorded between visits."} />
+      <PageHeader
+        title={"Monitoring"}
+        description={"Readings recorded between visits."}
+      />
       <CareMonitoringView />
     </>
   )

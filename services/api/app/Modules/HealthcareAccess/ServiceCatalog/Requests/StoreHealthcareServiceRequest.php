@@ -19,7 +19,11 @@ final class StoreHealthcareServiceRequest extends SaveCatalogEntryRequest
      */
     public function rules(): array
     {
-        return [...parent::rules(), 'description' => ['sometimes', 'nullable', 'string', 'max:1000']];
+        return [
+            ...parent::rules(),
+            'description' => ['sometimes', 'nullable', 'string', 'max:1000'],
+            'iconKey' => ['sometimes', 'nullable', 'string', 'max:40', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/'],
+        ];
     }
 
     /**
@@ -29,9 +33,14 @@ final class StoreHealthcareServiceRequest extends SaveCatalogEntryRequest
      */
     public function attributesToSave(): array
     {
-        $data = $this->safe()->except(['version', 'description']);
+        $data = $this->safe()->except(['version', 'description', 'iconKey']);
+        foreach (['description' => 'description', 'iconKey' => 'icon_key'] as $field => $column) {
+            if ($this->has($field)) {
+                $data[$column] = $this->validated($field);
+            }
+        }
 
-        return $this->has('description') ? [...$data, 'description' => $this->validated('description')] : $data;
+        return $data;
     }
 
     protected function table(): string

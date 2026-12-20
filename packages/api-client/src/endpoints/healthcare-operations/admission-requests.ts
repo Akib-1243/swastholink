@@ -12,7 +12,11 @@ const BASE_PATH = "/api/v1/healthcare-operations/admission-management"
  * decide it.
  */
 export function createAdmissionRequestEndpoints(transport: Transport) {
-  const step = (id: string, name: "approve" | "decline" | "admit" | "cancel", version: number) =>
+  const step = (
+    id: string,
+    name: "approve" | "decline" | "admit" | "cancel",
+    version: number
+  ) =>
     transport.post<AdmissionRequest>(`${resourcePath(BASE_PATH, id)}/${name}`, {
       body: { version },
     })

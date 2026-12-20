@@ -19,7 +19,9 @@ export function StepList({ steps }: { readonly steps: readonly Step[] }) {
                 <span className="sr-only">Step {index + 1}: </span>
                 {step.title}
               </h3>
-              <p className="text-sm text-muted-foreground">{step.description}</p>
+              <p className="text-sm text-muted-foreground">
+                {step.description}
+              </p>
             </div>
           </div>
         </MotionItem>

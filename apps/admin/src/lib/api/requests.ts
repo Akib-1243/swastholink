@@ -1,4 +1,7 @@
-import type { HttpMethod, TransportRequestOptions } from "@swastholink/api-client"
+import type {
+  HttpMethod,
+  TransportRequestOptions,
+} from "@swastholink/api-client"
 import { apiClient } from "./client"
 
 /**
@@ -9,6 +12,9 @@ import { apiClient } from "./client"
 export const adminRequests = {
   get: <T>(path: string, options?: TransportRequestOptions<T>) =>
     apiClient.transport.get<T>(path, options),
-  request: <T>(method: HttpMethod, path: string, options?: TransportRequestOptions<T>) =>
-    apiClient.transport.request<T>(method, path, options),
+  request: <T>(
+    method: HttpMethod,
+    path: string,
+    options?: TransportRequestOptions<T>
+  ) => apiClient.transport.request<T>(method, path, options),
 }

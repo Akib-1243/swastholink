@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Blood Services" }
 export default function BloodServicesPage() {
   return (
     <>
-      <PageHeader title={"Blood Services"} description={"Blood units, screening and issue."} />
+      <PageHeader
+        title={"Blood Services"}
+        description={"Blood units, screening and issue."}
+      />
       <BloodServicesView />
     </>
   )

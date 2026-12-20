@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Outpatient" }
 export default function OutpatientPage() {
   return (
     <>
-      <PageHeader title={"Outpatient"} description={"Outpatient visits and their outcome."} />
+      <PageHeader
+        title={"Outpatient"}
+        description={"Outpatient visits and their outcome."}
+      />
       <OutpatientView />
     </>
   )

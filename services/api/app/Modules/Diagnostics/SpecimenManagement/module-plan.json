@@ -7,12 +7,14 @@
     "Controllers/SpecimenController.php",
     "Enums/SpecimenStatus.php",
     "Models/Specimen.php",
+    "Models/SpecimenEvent.php",
     "Policies/SpecimenPolicy.php",
     "Queries/SpecimenQuery.php",
     "Requests/CollectSpecimenRequest.php",
     "Requests/RejectSpecimenRequest.php",
     "Requests/StoreSpecimenRequest.php",
-    "Resources/SpecimenResource.php"
+    "Resources/SpecimenResource.php",
+    "Services/SpecimenEventService.php"
   ],
   "requiredBeforeActivation": [
     "review implementation and migrations",

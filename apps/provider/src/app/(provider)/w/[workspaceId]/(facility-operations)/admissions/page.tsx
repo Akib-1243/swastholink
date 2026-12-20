@@ -1,14 +1,23 @@
 import { PageHeader } from "@swastholink/ui/components/page-header"
 import type { Metadata } from "next"
-import { AdmissionsView } from "@/features/facility-operations"
+import { AdmissionBoard } from "@/features/facility-operations"
 
 export const metadata: Metadata = { title: "Admissions" }
 
-export default function AdmissionsPage() {
+export default async function AdmissionsPage({
+  params,
+}: {
+  params: Promise<{ workspaceId: string }>
+}) {
+  const { workspaceId } = await params
+
   return (
     <>
-      <PageHeader title={"Admissions"} description={"Requests to admit a patient, and where each one stands."} />
-      <AdmissionsView />
+      <PageHeader
+        title="Admissions"
+        description="Requests to admit, and what each one is waiting for."
+      />
+      <AdmissionBoard workspaceId={workspaceId} />
     </>
   )
 }

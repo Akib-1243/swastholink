@@ -9,7 +9,10 @@ export const metadata: Metadata = { title: "Featured Providers" }
 export default function ContentFeaturedProvidersPage() {
   return (
     <Container size="full" padding="none" className="space-y-6">
-      <PageHeader title={"Featured Providers"} description={"Providers highlighted across the public site."} />
+      <PageHeader
+        title={"Featured Providers"}
+        description={"Providers highlighted across the public site."}
+      />
       <QueryProvider>
         <ContentFeaturedProvidersView />
       </QueryProvider>

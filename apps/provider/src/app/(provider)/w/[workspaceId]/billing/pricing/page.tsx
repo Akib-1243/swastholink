@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Pricing" }
 export default function BillingPricingPage() {
   return (
     <>
-      <PageHeader title={"Pricing"} description={"Service prices for this workspace."} />
+      <PageHeader
+        title={"Pricing"}
+        description={"Service prices for this workspace."}
+      />
       <BillingPricingView />
     </>
   )

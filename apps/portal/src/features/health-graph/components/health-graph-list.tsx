@@ -100,8 +100,8 @@ export async function HealthGraphList({
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground">
-        {nodes.length} {nodes.length === 1 ? "node" : "nodes"} and {edges.length}{" "}
-        {edges.length === 1 ? "link" : "links"} on this page.{" "}
+        {nodes.length} {nodes.length === 1 ? "node" : "nodes"} and{" "}
+        {edges.length} {edges.length === 1 ? "link" : "links"} on this page.{" "}
         {meta.total} in total.
       </p>
 

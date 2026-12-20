@@ -14,7 +14,9 @@ const FILTERS = [
 ] as const satisfies readonly (ConsentStatus | undefined)[]
 
 function hrefFor(status?: ConsentStatus): string {
-  return status ? `${routes.settings.consent}?status=${status}` : routes.settings.consent
+  return status
+    ? `${routes.settings.consent}?status=${status}`
+    : routes.settings.consent
 }
 
 export function ConsentFilters({

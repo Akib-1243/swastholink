@@ -9,7 +9,8 @@ import { ThemeToggle } from "@swastholink/ui/components/theme-toggle"
 import { icons } from "@swastholink/ui/icons"
 import { cn } from "@swastholink/ui/lib/utils"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
+// This router starts the top loading bar on push and replace.
+import { useRouter } from "nextjs-toploader/app"
 import { navigation, type PortalUser } from "@/config/navigation"
 import { siteConfig } from "@/config/site"
 import { routes } from "@/lib/routes"
@@ -47,7 +48,7 @@ export function PatientHeader({ user }: { user?: PortalUser }) {
           <SidebarTrigger className="size-11" />
           <Link
             href={routes.dashboard}
-            className="flex min-w-0 items-center rounded-full px-2 py-1 outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-ring"
+            className="flex min-w-0 items-center rounded-full px-2 py-1 outline-none focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid"
           >
             <BrandLockup
               brand={siteConfig.name}

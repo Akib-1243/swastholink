@@ -16,6 +16,7 @@ use App\Shared\Records\RecordQuery;
 final class ContentPageQuery extends RecordQuery
 {
     protected const array FILTERS = [
+        'publicationStatus' => 'publication_status',
         'pageType' => 'page_type',
         'language' => 'language',
     ];

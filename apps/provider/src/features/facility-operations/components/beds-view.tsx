@@ -9,8 +9,20 @@ const CONFIG: FacilityBoardConfig = {
   singular: "bed",
   titleField: "code",
   statusField: "status",
-  statusOptions: ["available", "occupied", "reserved", "cleaning", "maintenance", "closed"],
-  fields: [{ name: "code", label: "Bed code", required: true }, { name: "wardId", label: "Ward ID" }, { name: "bedType", label: "Bed type" }, { name: "notes", label: "Notes", kind: "textarea" }],
+  statusOptions: [
+    "available",
+    "occupied",
+    "reserved",
+    "cleaning",
+    "maintenance",
+    "closed",
+  ],
+  fields: [
+    { name: "code", label: "Bed code", required: true },
+    { name: "wardId", label: "Ward ID" },
+    { name: "bedType", label: "Bed type" },
+    { name: "notes", label: "Notes", kind: "textarea" },
+  ],
 }
 
 export function BedsView() {

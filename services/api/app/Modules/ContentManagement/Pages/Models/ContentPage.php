@@ -8,6 +8,7 @@ use App\Modules\ContentManagement\Pages\Enums\ContentPagePublicationStatus;
 use App\Shared\Concerns\HasVersion;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 
 /**
  * One row of `content_pages`.
@@ -20,11 +21,11 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $body
  * @property string $author_id
  * @property ContentPagePublicationStatus $publication_status
- * @property \Illuminate\Support\Carbon|null $published_at
+ * @property Carbon|null $published_at
  * @property int|null $position
  * @property int $version
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
  */
 final class ContentPage extends Model
 {

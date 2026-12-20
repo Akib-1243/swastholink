@@ -9,8 +9,21 @@ const CONFIG: SupplyBoardConfig = {
   singular: "requisition",
   statusField: "status",
   statusOptions: ["draft", "submitted", "approved", "declined", "cancelled"],
-  fields: [{ name: "warehouseId", label: "Warehouse ID", required: true }, { name: "justification", label: "Justification", kind: "textarea" }],
-  actions: [{ label: "Submit", verb: "submit", when: ["draft"] }, { label: "Approve", verb: "approve", when: ["submitted"] }, { label: "Decline", verb: "decline", confirm: "Decline this requisition?", tone: "destructive", when: ["submitted"] }],
+  fields: [
+    { name: "warehouseId", label: "Warehouse ID", required: true },
+    { name: "justification", label: "Justification", kind: "textarea" },
+  ],
+  actions: [
+    { label: "Submit", verb: "submit", when: ["draft"] },
+    { label: "Approve", verb: "approve", when: ["submitted"] },
+    {
+      label: "Decline",
+      verb: "decline",
+      confirm: "Decline this requisition?",
+      tone: "destructive",
+      when: ["submitted"],
+    },
+  ],
 }
 
 export function SupplyRequisitionsView() {

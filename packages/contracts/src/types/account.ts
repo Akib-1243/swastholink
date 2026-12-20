@@ -360,3 +360,53 @@ export function parseAccountSessionResponse(
   if (!parsed.success) throw new Error("Invalid account session payload")
   return parsed.data
 }
+
+const mfaChallenge = z.object({
+  status: z.literal("mfa_required"),
+  methods: z.array(z.string()),
+  expiresAt: z.string(),
+})
+
+/** Sign-in answers either a session or, when two-step verification is on, the challenge to complete it. */
+export function parseLoginResponse(
+  payload: unknown
+): AccountSessionResponse | MfaChallenge {
+  if (
+    typeof payload === "object" &&
+    payload !== null &&
+    (payload as { readonly status?: unknown }).status === "mfa_required"
+  ) {
+    const parsed = mfaChallenge.safeParse(payload)
+    if (!parsed.success) throw new Error("Invalid MFA challenge payload")
+    return parsed.data
+  }
+  return parseAccountSessionResponse(payload)
+}
+
+/** Authenticator-app two-factor authentication (gap G-22). */
+export interface MfaStatus {
+  readonly enabled: boolean
+  readonly confirmedAt: IsoTimestamp | null
+  readonly recoveryCodesRemaining: number
+}
+
+export interface MfaSetup {
+  readonly secret: string
+  readonly otpauthUri: string
+}
+
+export interface MfaConfirmation {
+  readonly confirmedAt: IsoTimestamp
+  readonly recoveryCodes: readonly string[]
+}
+
+export interface MfaRecoveryCodes {
+  readonly recoveryCodes: readonly string[]
+}
+
+/** What a sign-in answers when a verification code is still needed (HTTP 202). */
+export interface MfaChallenge {
+  readonly status: "mfa_required"
+  readonly methods: readonly string[]
+  readonly expiresAt: IsoTimestamp
+}

@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Readiness" }
 export default function ResponseReadinessPage() {
   return (
     <>
-      <PageHeader title={"Readiness"} description={"Team and equipment readiness checks."} />
+      <PageHeader
+        title={"Readiness"}
+        description={"Team and equipment readiness checks."}
+      />
       <ResponseReadinessView />
     </>
   )

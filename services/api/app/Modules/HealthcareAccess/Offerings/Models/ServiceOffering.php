@@ -10,6 +10,7 @@ use App\Shared\Concerns\HasVersion;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 /**
  * A service from the catalogue, offered by one workspace.
@@ -27,14 +28,24 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $delivery
  * @property string|null $publication_status
  * @property int $version
+ * @property Carbon|null $platform_suspended_at
+ * @property string|null $platform_suspension_reason
  */
 final class ServiceOffering extends Model
 {
     use HasUuids;
     use HasVersion;
 
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return ['platform_suspended_at' => 'datetime'];
+    }
+
     protected $fillable = ['service_id', 'workspace_id', 'status', 'price_minor', 'currency', 'facility_id', 'professional_id',
-        'description', 'duration_minutes', 'delivery', 'publication_status'];
+        'description', 'duration_minutes', 'delivery', 'publication_status', 'platform_suspended_at', 'platform_suspension_reason'];
 
     protected $table = 'service_offerings';
 

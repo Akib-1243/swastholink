@@ -8,8 +8,19 @@ const CONFIG: FacilityBoardConfig = {
   title: "Inpatient",
   singular: "inpatient stay",
   statusField: "status",
-  statusOptions: ["active", "admitted", "discharged", "transferred", "cancelled"],
-  fields: [{ name: "patientId", label: "Patient ID", required: true }, { name: "wardId", label: "Ward ID" }, { name: "bedId", label: "Bed ID" }, { name: "admittedAt", label: "Admitted at", kind: "datetime-local" }],
+  statusOptions: [
+    "active",
+    "admitted",
+    "discharged",
+    "transferred",
+    "cancelled",
+  ],
+  fields: [
+    { name: "patientId", label: "Patient ID", required: true },
+    { name: "wardId", label: "Ward ID" },
+    { name: "bedId", label: "Bed ID" },
+    { name: "admittedAt", label: "Admitted at", kind: "datetime-local" },
+  ],
 }
 
 export function InpatientView() {

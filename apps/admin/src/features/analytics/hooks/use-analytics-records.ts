@@ -15,7 +15,9 @@ export interface AnalyticsMutation {
 
 const KEY = ["admin", "analytics"] as const
 
-function asPage(result: AnalyticsPage | readonly AnalyticsRow[]): AnalyticsPage {
+function asPage(
+  result: AnalyticsPage | readonly AnalyticsRow[]
+): AnalyticsPage {
   return Array.isArray(result) ? { data: result } : (result as AnalyticsPage)
 }
 
@@ -41,7 +43,13 @@ export function useAnalyticsAction(resource: string) {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (input: AnalyticsMutation) =>
-      analyticsApi.act(resource, input.id, input.verb, input.method ?? "POST", input.body),
+      analyticsApi.act(
+        resource,
+        input.id,
+        input.verb,
+        input.method ?? "POST",
+        input.body
+      ),
     onSuccess: () => client.invalidateQueries({ queryKey: KEY }),
   })
 }

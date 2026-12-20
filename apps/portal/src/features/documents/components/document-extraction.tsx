@@ -59,7 +59,7 @@ function DocumentOriginal({ id }: { id: string }) {
   }
 
   return (
-    <div className="space-y-3 rounded-2xl bg-muted/20 p-4 bg-muted/40">
+    <div className="space-y-3 rounded-2xl bg-muted/20 bg-muted/40 p-4">
       <p className="text-sm font-medium">Original image</p>
       <img
         ref={image}
@@ -85,7 +85,7 @@ function DocumentReview({
   const corrected = text.trim()
 
   return (
-    <div className="space-y-3 rounded-2xl bg-muted/20 p-4 bg-muted/40">
+    <div className="space-y-3 rounded-2xl bg-muted/20 bg-muted/40 p-4">
       <Label htmlFor="document-suggestion">OCR suggestion</Label>
       <Textarea
         id="document-suggestion"
@@ -129,9 +129,7 @@ export function DocumentExtractionPanel({ id }: { id: string }) {
   const output = latest.data
 
   return (
-    <Card
-      aria-labelledby="document-extraction-heading"
-    >
+    <Card aria-labelledby="document-extraction-heading">
       <CardHeader>
         <CardTitle>
           <h3
@@ -162,6 +160,7 @@ export function DocumentExtractionPanel({ id }: { id: string }) {
         )}
         {latest.isSuccess && !output && (
           <Button
+            loading={start.isPending}
             variant="outline"
             disabled={start.isPending}
             className="min-h-11"
@@ -216,7 +215,7 @@ export function DocumentExtractionPanel({ id }: { id: string }) {
         {output?.review_status === "rejected" && (
           <p
             role="status"
-            className="rounded-xl bg-muted/30 p-4 text-sm bg-muted/40"
+            className="rounded-xl bg-muted/30 bg-muted/40 p-4 text-sm"
           >
             Text suggestion rejected.
           </p>

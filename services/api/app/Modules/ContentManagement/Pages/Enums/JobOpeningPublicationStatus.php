@@ -22,8 +22,8 @@ enum JobOpeningPublicationStatus: string implements StepStatus
     public function canBecome(StepStatus $next): bool
     {
         return in_array($next, match ($this) {
-            self::Draft => [],
-            self::Published => [],
+            self::Draft => [self::Published, self::Closed],
+            self::Published => [self::Closed],
             self::Closed => [],
         }, true);
     }

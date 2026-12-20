@@ -20,8 +20,15 @@ it("shows patient-scoped connection names, statuses, and consent navigation", ()
       data: [
         {
           id: "connection-synthetic",
-          patient: { id: "patient-synthetic", displayName: "Synthetic patient" },
-          provider: { kind: "professional", id: "professional-synthetic", name: "Synthetic clinician" },
+          patient: {
+            id: "patient-synthetic",
+            displayName: "Synthetic patient",
+          },
+          provider: {
+            kind: "professional",
+            id: "professional-synthetic",
+            name: "Synthetic clinician",
+          },
           requestedBy: "patient",
           status: "accepted",
           requestedAt: null,

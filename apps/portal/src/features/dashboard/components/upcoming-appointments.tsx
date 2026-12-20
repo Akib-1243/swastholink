@@ -57,7 +57,10 @@ export function UpcomingAppointments({
             title="No upcoming appointments"
             description="Find a doctor and book a time that suits you."
             action={
-              <Link href={routes.appointments.book} className={buttonVariants()}>
+              <Link
+                href={routes.appointments.book}
+                className={buttonVariants()}
+              >
                 <icons.plus aria-hidden="true" />
                 Book appointment
               </Link>
@@ -70,7 +73,7 @@ export function UpcomingAppointments({
                 <Link
                   href={routes.appointments.detail(appointment.id)}
                   className={cn(
-                    "group ui-feedback flex items-center gap-4 rounded-xl outline-none focus-visible:outline-2 focus-visible:outline-ring",
+                    "group flex items-center gap-4 rounded-xl ui-feedback outline-none focus-visible:outline-2 focus-visible:outline-ring",
                     index === 0
                       ? "bg-primary/5 p-4 shadow-sm shadow-primary/10 hover:bg-primary/10"
                       : "p-3 hover:bg-muted"

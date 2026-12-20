@@ -9,7 +9,10 @@ export const metadata: Metadata = { title: "Features" }
 export default function PlatformFeaturesPage() {
   return (
     <Container size="full" padding="none" className="space-y-6">
-      <PageHeader title={"Features"} description={"Master data that drives platform features."} />
+      <PageHeader
+        title={"Features"}
+        description={"Master data that drives platform features."}
+      />
       <QueryProvider>
         <PlatformFeaturesView />
       </QueryProvider>

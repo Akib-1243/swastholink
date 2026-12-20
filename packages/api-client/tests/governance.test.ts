@@ -127,7 +127,11 @@ describe("governance endpoints", () => {
       fetcher: async (url) => {
         seen.push(String(url))
 
-        return Response.json({ id: INCIDENT_ID, version: 2, status: "contained" })
+        return Response.json({
+          id: INCIDENT_ID,
+          version: 2,
+          status: "contained",
+        })
       },
     })
 
@@ -147,7 +151,11 @@ describe("governance endpoints", () => {
       fetcher: async (url) => {
         seen.push(String(url))
 
-        return Response.json({ id: COMPLAINT_ID, version: 2, status: "in_review" })
+        return Response.json({
+          id: COMPLAINT_ID,
+          version: 2,
+          status: "in_review",
+        })
       },
     })
 
@@ -174,7 +182,11 @@ describe("governance endpoints", () => {
     })
 
     await client.governance.disputes.review(DISPUTE_ID, 1)
-    await client.governance.disputes.resolve(DISPUTE_ID, 2, "The charge is withdrawn.")
+    await client.governance.disputes.resolve(
+      DISPUTE_ID,
+      2,
+      "The charge is withdrawn."
+    )
     await client.governance.disputes.reject(DISPUTE_ID, 1)
 
     expect(seen).toEqual([
@@ -195,7 +207,11 @@ describe("governance endpoints", () => {
       },
     })
 
-    await client.governance.disputes.resolve(DISPUTE_ID, 3, "The charge is withdrawn.")
+    await client.governance.disputes.resolve(
+      DISPUTE_ID,
+      3,
+      "The charge is withdrawn."
+    )
 
     expect(body).toEqual({ version: 3, resolution: "The charge is withdrawn." })
   })

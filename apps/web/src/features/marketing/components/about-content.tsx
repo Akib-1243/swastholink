@@ -1,7 +1,12 @@
 import { Container } from "@swastholink/ui/components/container"
 import { PageIntro } from "@/components/common/page-intro"
 import { routes } from "@/config/routes"
-import { aboutApps, aboutMission, aboutPrinciples, aboutWhat } from "../utils/about-copy"
+import {
+  aboutApps,
+  aboutMission,
+  aboutPrinciples,
+  aboutWhat,
+} from "../utils/about-copy"
 import { AudienceCards } from "./audience-cards"
 import { CtaBand } from "./cta-band"
 import { FeatureGrid } from "./feature-grid"
@@ -20,10 +25,18 @@ export function AboutContent() {
           ))}
         </div>
       </MarketingSection>
-      <MarketingSection id="about-principles" title="What we stand for" variant="muted">
+      <MarketingSection
+        id="about-principles"
+        title="What we stand for"
+        variant="muted"
+      >
         <FeatureGrid items={aboutPrinciples} />
       </MarketingSection>
-      <MarketingSection id="about-apps" title="How the apps fit together" description="One account opens each part of SwasthoLink.">
+      <MarketingSection
+        id="about-apps"
+        title="How the apps fit together"
+        description="One account opens each part of SwasthoLink."
+      >
         <AudienceCards items={aboutApps} />
       </MarketingSection>
       <CtaBand

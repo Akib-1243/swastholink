@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Reservations" }
 export default function ReservationsPage() {
   return (
     <>
-      <PageHeader title={"Reservations"} description={"Reservations held against services."} />
+      <PageHeader
+        title={"Reservations"}
+        description={"Reservations held against services."}
+      />
       <ReservationsView />
     </>
   )

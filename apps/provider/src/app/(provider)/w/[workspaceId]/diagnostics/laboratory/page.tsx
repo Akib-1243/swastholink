@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Laboratory" }
 export default function DiagnosticsLaboratoryPage() {
   return (
     <>
-      <PageHeader title={"Laboratory"} description={"Laboratory orders and their progress."} />
+      <PageHeader
+        title={"Laboratory"}
+        description={"Laboratory orders and their progress."}
+      />
       <DiagnosticsLaboratoryView />
     </>
   )

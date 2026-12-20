@@ -8,7 +8,13 @@ const CONFIG: DiagnosticsBoardConfig = {
   title: "Imaging",
   singular: "imaging study",
   statusField: "status",
-  statusOptions: ["requested", "scheduled", "in_progress", "completed", "cancelled"],
+  statusOptions: [
+    "requested",
+    "scheduled",
+    "in_progress",
+    "completed",
+    "cancelled",
+  ],
 }
 
 export function DiagnosticsImagingView() {

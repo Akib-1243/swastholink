@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Catalog" }
 export default function PharmacyCatalogPage() {
   return (
     <>
-      <PageHeader title={"Catalog"} description={"Medicines the pharmacy stocks."} />
+      <PageHeader
+        title={"Catalog"}
+        description={"Medicines the pharmacy stocks."}
+      />
       <PharmacyCatalogView />
     </>
   )

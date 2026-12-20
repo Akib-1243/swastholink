@@ -10,10 +10,12 @@ export function SearchHero({
   q,
   category,
   sort,
+  counts,
 }: {
   readonly q?: string
   readonly category?: DiscoveryCategory
   readonly sort: string
+  readonly counts?: Partial<Record<DiscoveryCategory, number>>
 }) {
   return (
     <section
@@ -31,7 +33,10 @@ export function SearchHero({
       <div className="relative mx-auto flex max-w-3xl flex-col items-center gap-6 text-center">
         <div className="space-y-3">
           <p className="inline-flex items-center gap-2 rounded-full bg-card px-4 py-1.5 text-sm font-medium text-primary shadow-sm shadow-foreground/5">
-            <span className="size-2 rounded-full bg-primary" aria-hidden="true" />
+            <span
+              className="size-2 rounded-full bg-primary"
+              aria-hidden="true"
+            />
             Search the directory
           </p>
           <h1
@@ -41,13 +46,18 @@ export function SearchHero({
             Find care across SwasthoLink
           </h1>
           <p className="text-base text-muted-foreground sm:text-lg">
-            Search professionals, organizations, specialties, services, tests and
-            packages in one place.
+            Search professionals, organizations, specialties, services, tests
+            and packages in one place.
           </p>
         </div>
         <SearchForm q={q} category={category} size="large" />
         <div className="flex justify-center">
-          <SearchCategoryTabs q={q} sort={sort} category={category} />
+          <SearchCategoryTabs
+            q={q}
+            sort={sort}
+            category={category}
+            counts={counts}
+          />
         </div>
       </div>
     </section>

@@ -17,11 +17,7 @@ import { routes } from "@/config/routes"
 import { getPrescriptions } from "../api/get-prescriptions"
 import { PrescriptionCard } from "./prescription-card"
 
-export async function PrescriptionList({
-  page,
-}: {
-  readonly page: number
-}) {
+export async function PrescriptionList({ page }: { readonly page: number }) {
   const outcome = await getPrescriptions({ page })
 
   if (outcome.status === "error") {

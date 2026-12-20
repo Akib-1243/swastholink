@@ -8,7 +8,14 @@ const CONFIG: ResponseBoardConfig = {
   title: "Active responses",
   singular: "active response",
   statusField: "status",
-  statusOptions: ["dispatched", "en_route", "on_scene", "transporting", "completed", "cancelled"],
+  statusOptions: [
+    "dispatched",
+    "en_route",
+    "on_scene",
+    "transporting",
+    "completed",
+    "cancelled",
+  ],
 }
 
 export function ResponseActiveResponsesView() {

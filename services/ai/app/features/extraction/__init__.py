@@ -1,1 +1,1 @@
-"""Planned feature boundary; implementation pending."""
+"""Synthetic document text extraction for allowlisted local synthetic images."""

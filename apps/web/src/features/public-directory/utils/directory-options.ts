@@ -2,7 +2,10 @@ import type {
   HealthcareOrganizationType,
   ProfessionCode,
 } from "@swastholink/contracts"
-import type { DirectoryQuery, DirectorySortOption } from "../types/directory-query"
+import type {
+  DirectoryQuery,
+  DirectorySortOption,
+} from "../types/directory-query"
 
 /** The six professions Laravel publishes, in menu order. */
 export const professionOptions = [
@@ -10,8 +13,16 @@ export const professionOptions = [
   { value: "nurse", label: "Nurses", singular: "Nurse" },
   { value: "pharmacist", label: "Pharmacists", singular: "Pharmacist" },
   { value: "dentist", label: "Dentists", singular: "Dentist" },
-  { value: "lab_specialist", label: "Lab specialists", singular: "Lab specialist" },
-  { value: "allied_health", label: "Allied health", singular: "Allied health professional" },
+  {
+    value: "lab_specialist",
+    label: "Lab specialists",
+    singular: "Lab specialist",
+  },
+  {
+    value: "allied_health",
+    label: "Allied health",
+    singular: "Allied health professional",
+  },
 ] as const satisfies readonly {
   value: ProfessionCode
   label: string
@@ -22,7 +33,11 @@ export const professionOptions = [
 export const organizationTypeOptions = [
   { value: "hospital", label: "Hospitals", singular: "Hospital" },
   { value: "clinic", label: "Clinics", singular: "Clinic" },
-  { value: "diagnostic_center", label: "Diagnostic centers", singular: "Diagnostic center" },
+  {
+    value: "diagnostic_center",
+    label: "Diagnostic centers",
+    singular: "Diagnostic center",
+  },
   { value: "pharmacy", label: "Pharmacies", singular: "Pharmacy" },
   { value: "telehealth", label: "Telehealth", singular: "Telehealth provider" },
 ] as const satisfies readonly {
@@ -69,8 +84,7 @@ export function professionHeading(value: ProfessionCode) {
 }
 
 export function organizationTypeHeading(value: HealthcareOrganizationType) {
-  return organizationTypeOptions.find((option) => option.value === value)!
-    .label
+  return organizationTypeOptions.find((option) => option.value === value)!.label
 }
 
 /** Builds a list address that keeps the current filters and drops empty ones. */

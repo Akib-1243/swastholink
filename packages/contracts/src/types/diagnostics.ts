@@ -179,3 +179,17 @@ export type DiagnosticReport = ClinicalEntry<FinalReportContent>
 
 export type DiagnosticReportDetails = ClinicalEntryDetails<FinalReportContent> &
   Pick<DiagnosticResultDetails, "results">
+
+/** One step in the life of a specimen (gap G-18). Rows are never changed. */
+export interface SpecimenEvent {
+  readonly id: string
+  readonly specimenId: string
+  readonly eventType:
+    "created" | "collected" | "received" | "rejected" | "discarded"
+  readonly fromStatus: string | null
+  readonly toStatus: string | null
+  readonly note: string | null
+  readonly actorId: string | null
+  readonly sequence: number
+  readonly occurredAt: string | null
+}

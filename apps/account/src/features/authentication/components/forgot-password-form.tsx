@@ -29,7 +29,12 @@ export function ForgotPasswordForm() {
       footer={
         <>
           {!submitted ? (
-            <Button type="submit" className="w-full" disabled={pending}>
+            <Button
+              loading={pending}
+              type="submit"
+              className="w-full"
+              disabled={pending}
+            >
               {pending ? "Submitting..." : "Send recovery instructions"}
             </Button>
           ) : null}

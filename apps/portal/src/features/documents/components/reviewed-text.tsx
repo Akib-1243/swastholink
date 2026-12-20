@@ -71,7 +71,7 @@ export function ReviewedText({ text }: { text: string }) {
         </div>
       )}
       <div
-        className="max-h-72 overflow-auto rounded-xl bg-muted/30 p-4 break-words whitespace-pre-wrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring bg-muted/40"
+        className="max-h-72 overflow-auto rounded-xl bg-muted/30 bg-muted/40 p-4 break-words whitespace-pre-wrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         tabIndex={0}
         role="region"
         aria-label="Approved text"

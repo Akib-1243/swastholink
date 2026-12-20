@@ -8,6 +8,7 @@ use App\Modules\HealthcareAccess\Listings\Enums\ListingPublicationStatus;
 use App\Shared\Concerns\HasVersion;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 
 /**
  * One row of `listings`.
@@ -21,10 +22,10 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $slug
  * @property string|null $summary
  * @property ListingPublicationStatus $publication_status
- * @property \Illuminate\Support\Carbon|null $published_at
+ * @property Carbon|null $published_at
  * @property int $version
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
  */
 final class Listing extends Model
 {

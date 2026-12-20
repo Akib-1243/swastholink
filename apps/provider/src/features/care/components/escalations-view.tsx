@@ -5,6 +5,20 @@ import type { CareBoardConfig } from "../types/records"
 
 const CONFIG: CareBoardConfig = {
   resource: "care-delivery/care-escalations",
+  actions: [
+    {
+      label: "Acknowledge",
+      verb: "acknowledge",
+      when: ["open"],
+      confirm: "Acknowledge this escalation? The care team will see that someone is handling it.",
+    },
+    {
+      label: "Resolve",
+      verb: "resolve",
+      when: ["acknowledged"],
+      confirm: "Mark this escalation resolved? It stays in the record with who closed it.",
+    },
+  ],
   title: "Escalations",
   singular: "escalation",
   statusField: "status",

@@ -13,7 +13,11 @@ type RiskFilters = { workspaceId?: string; status?: string }
  * treatment has brought it down, and closed when it no longer stands.
  */
 export function createGovernanceRiskManagementEndpoints(transport: Transport) {
-  const step = (id: string, name: "accept" | "reduce" | "close", version: number) =>
+  const step = (
+    id: string,
+    name: "accept" | "reduce" | "close",
+    version: number
+  ) =>
     transport.post<RiskRegister>(`${resourcePath(BASE_PATH, id)}/${name}`, {
       body: { version },
     })

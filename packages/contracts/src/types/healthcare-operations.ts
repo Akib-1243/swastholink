@@ -21,7 +21,11 @@ export interface OutpatientVisit {
 }
 
 /** Where an inpatient stay stands. */
-export const inpatientStayStatuses = ["admitted", "discharged", "cancelled"] as const
+export const inpatientStayStatuses = [
+  "admitted",
+  "discharged",
+  "cancelled",
+] as const
 
 export type InpatientStayStatus = (typeof inpatientStayStatuses)[number]
 
@@ -149,7 +153,12 @@ export interface QueueTicket {
 }
 
 /** Where a bed stands. */
-export const bedStatuses = ["available", "cleaning", "maintenance", "closed"] as const
+export const bedStatuses = [
+  "available",
+  "cleaning",
+  "maintenance",
+  "closed",
+] as const
 
 export type BedStatus = (typeof bedStatuses)[number]
 
@@ -196,7 +205,11 @@ export interface NursingNote {
 }
 
 /** Where an emergency visit stands. */
-export const emergencyVisitStatuses = ["waiting", "in_treatment", "completed"] as const
+export const emergencyVisitStatuses = [
+  "waiting",
+  "in_treatment",
+  "completed",
+] as const
 
 export type EmergencyVisitStatus = (typeof emergencyVisitStatuses)[number]
 
@@ -235,7 +248,11 @@ export interface CriticalCareStay {
 }
 
 /** Where an operating room stands. */
-export const operatingRoomStatuses = ["active", "maintenance", "closed"] as const
+export const operatingRoomStatuses = [
+  "active",
+  "maintenance",
+  "closed",
+] as const
 
 export type OperatingRoomStatus = (typeof operatingRoomStatuses)[number]
 

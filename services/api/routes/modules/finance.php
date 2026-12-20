@@ -147,6 +147,7 @@ Route::middleware(['auth:web', 'account.active', 'throttle:api'])
         Route::post('/', [RefundController::class, 'store'])->middleware('transactional');
         Route::post('/{id}/approve', [RefundController::class, 'approve'])->middleware('transactional');
         Route::post('/{id}/decline', [RefundController::class, 'decline'])->middleware('transactional');
+        Route::post('/{id}/complete', [RefundController::class, 'complete'])->middleware('transactional');
     });
 
 // Reimbursements: reimbursements.

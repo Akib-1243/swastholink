@@ -74,7 +74,7 @@ function AllToolsDialog({
                     <LinkComponent
                       href={item.href}
                       onClick={() => setOpen(false)}
-                      className="ui-feedback block rounded-xl px-3 py-1.5 text-sm text-muted-foreground hover:bg-primary/10 hover:text-primary"
+                      className="block rounded-xl px-3 py-1.5 text-sm text-muted-foreground ui-feedback hover:bg-primary/10 hover:text-primary"
                     >
                       {item.title}
                     </LinkComponent>

@@ -8,8 +8,23 @@ const CONFIG: PharmacyBoardConfig = {
   title: "Refills",
   singular: "refill",
   statusField: "status",
-  statusOptions: ["requested", "approved", "dispensed", "rejected", "cancelled"],
-  actions: [{ label: "Approve", verb: "approve", when: ["requested"] }, { label: "Decline", verb: "decline", confirm: "Decline this refill request?", tone: "destructive", when: ["requested"] }],
+  statusOptions: [
+    "requested",
+    "approved",
+    "dispensed",
+    "rejected",
+    "cancelled",
+  ],
+  actions: [
+    { label: "Approve", verb: "approve", when: ["requested"] },
+    {
+      label: "Decline",
+      verb: "decline",
+      confirm: "Decline this refill request?",
+      tone: "destructive",
+      when: ["requested"],
+    },
+  ],
 }
 
 export function PharmacyRefillsView() {

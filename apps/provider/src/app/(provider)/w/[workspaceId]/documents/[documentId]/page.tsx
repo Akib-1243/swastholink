@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Documents detail" }
 export default function DocumentsDetailPage() {
   return (
     <>
-      <PageHeader title={"Documents detail"} description={"One document with its facts and allowed actions."} />
+      <PageHeader
+        title={"Documents detail"}
+        description={"One document with its facts and allowed actions."}
+      />
       <DocumentDetailView />
     </>
   )

@@ -9,7 +9,10 @@ export const metadata: Metadata = { title: "Complaints" }
 export default function SupportComplaintsPage() {
   return (
     <Container size="full" padding="none" className="space-y-6">
-      <PageHeader title={"Complaints"} description={"Complaints raised against the platform and its services."} />
+      <PageHeader
+        title={"Complaints"}
+        description={"Complaints raised against the platform and its services."}
+      />
       <QueryProvider>
         <SupportComplaintsView />
       </QueryProvider>

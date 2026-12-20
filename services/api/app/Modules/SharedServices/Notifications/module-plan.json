@@ -13,7 +13,8 @@
     "Policies/NotificationPolicy.php",
     "Queries/NotificationQuery.php",
     "Resources/NotificationResource.php",
-    "Services/NotificationService.php"
+    "Services/NotificationService.php",
+    "Services/OutboxService.php"
   ],
   "requiredBeforeActivation": [
     "review implementation and migrations",

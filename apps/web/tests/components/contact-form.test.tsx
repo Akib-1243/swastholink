@@ -10,7 +10,9 @@ vi.mock("@/lib/api/client", () => ({
 }))
 
 function renderForm(topic?: "partner") {
-  const client = new QueryClient({ defaultOptions: { mutations: { retry: false } } })
+  const client = new QueryClient({
+    defaultOptions: { mutations: { retry: false } },
+  })
   return render(
     <QueryClientProvider client={client}>
       <ContactForm topic={topic} />
@@ -19,9 +21,15 @@ function renderForm(topic?: "partner") {
 }
 
 function fill() {
-  fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Test Person" } })
-  fireEvent.change(screen.getByLabelText("Email"), { target: { value: "person@example.com" } })
-  fireEvent.change(screen.getByLabelText("Message"), { target: { value: "Hello there" } })
+  fireEvent.change(screen.getByLabelText("Name"), {
+    target: { value: "Test Person" },
+  })
+  fireEvent.change(screen.getByLabelText("Email"), {
+    target: { value: "person@example.com" },
+  })
+  fireEvent.change(screen.getByLabelText("Message"), {
+    target: { value: "Hello there" },
+  })
 }
 
 beforeEach(() => {
@@ -43,7 +51,12 @@ it("sends the message with the preselected topic and confirms it", async () => {
   fill()
   fireEvent.click(screen.getByRole("button", { name: "Send message" }))
   expect(await screen.findByText("Message sent")).toBeTruthy()
-  expect(send).toHaveBeenCalledWith({ name: "Test Person", email: "person@example.com", topic: "partner", body: "Hello there" })
+  expect(send).toHaveBeenCalledWith({
+    name: "Test Person",
+    email: "person@example.com",
+    topic: "partner",
+    body: "Hello there",
+  })
 })
 
 it("explains the hourly limit", async () => {
@@ -53,12 +66,17 @@ it("explains the hourly limit", async () => {
   renderForm()
   fill()
   fireEvent.click(screen.getByRole("button", { name: "Send message" }))
-  expect(await screen.findByText(/several messages in the last hour/)).toBeTruthy()
+  expect(
+    await screen.findByText(/several messages in the last hour/)
+  ).toBeTruthy()
 })
 
 it("shows the API's field errors", async () => {
   send.mockImplementation(async () => {
-    throw new ApiError({ status: 422, fieldErrors: { email: ["The email is not accepted."] } })
+    throw new ApiError({
+      status: 422,
+      fieldErrors: { email: ["The email is not accepted."] },
+    })
   })
   renderForm()
   fill()

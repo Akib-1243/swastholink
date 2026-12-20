@@ -17,11 +17,7 @@ import { routes } from "@/config/routes"
 import { getMaternalEpisodes } from "../api/get-maternal"
 import { MaternalEpisodeCard } from "./maternal-episode-card"
 
-export async function MaternalEpisodeList({
-  page,
-}: {
-  readonly page: number
-}) {
+export async function MaternalEpisodeList({ page }: { readonly page: number }) {
   const outcome = await getMaternalEpisodes({ page })
 
   if (outcome.status === "error") {

@@ -27,5 +27,9 @@ export function createContentManagementArticlesEndpoints(transport: Transport) {
       transport.post<T>(`${resourcePath(BASE_PATH, id)}/unpublish`, {
         body: { ...extra, version },
       }),
+    archive: <T = unknown>(id: string, version: number, extra: Body = {}) =>
+      transport.post<T>(`${resourcePath(BASE_PATH, id)}/archive`, {
+        body: { ...extra, version },
+      }),
   }
 }

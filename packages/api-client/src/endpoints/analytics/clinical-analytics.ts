@@ -9,7 +9,9 @@ type Filters = Record<string, string | undefined>
  * Clinical analytics. The server makes every access decision;
  * each change names the version the caller read.
  */
-export function createAnalyticsClinicalAnalyticsEndpoints(transport: Transport) {
+export function createAnalyticsClinicalAnalyticsEndpoints(
+  transport: Transport
+) {
   return {
     ...createResourceReader<unknown, Filters>(transport, BASE_PATH),
   }

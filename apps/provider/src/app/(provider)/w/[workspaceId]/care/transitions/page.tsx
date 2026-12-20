@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Transitions" }
 export default function CareTransitionsPage() {
   return (
     <>
-      <PageHeader title={"Transitions"} description={"Hand-offs between care settings."} />
+      <PageHeader
+        title={"Transitions"}
+        description={"Hand-offs between care settings."}
+      />
       <CareTransitionsView />
     </>
   )

@@ -54,7 +54,7 @@ function Detail({
   readonly children: React.ReactNode
 }) {
   return (
-    <div className="min-w-0 space-y-1 rounded-xl /70 bg-muted/30 p-4 bg-muted/40">
+    <div className="/70 min-w-0 space-y-1 rounded-xl bg-muted/30 bg-muted/40 p-4">
       <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
         {label}
       </dt>
@@ -111,7 +111,9 @@ function DocumentDetail({ id }: { id: string }) {
                 {document.title}
               </h2>
             </CardTitle>
-            <CardDescription>Document details and safety check.</CardDescription>
+            <CardDescription>
+              Document details and safety check.
+            </CardDescription>
           </div>
         </CardHeader>
         <CardContent className="space-y-5">
@@ -144,7 +146,13 @@ function DocumentDetail({ id }: { id: string }) {
             {document.status === "active" && (
               <AlertDialog open={confirm} onOpenChange={setConfirm}>
                 <AlertDialogTrigger
-                  render={<Button variant="outline" className="min-h-11" />}
+                  render={
+                    <Button
+                      loading={archive.isPending}
+                      variant="outline"
+                      className="min-h-11"
+                    />
+                  }
                 >
                   Archive document
                 </AlertDialogTrigger>
@@ -188,10 +196,7 @@ function DocumentDetail({ id }: { id: string }) {
             </Link>
           </div>
           {archive.isSuccess && (
-            <StatusBanner
-              tone="success"
-              title="Document archived."
-            />
+            <StatusBanner tone="success" title="Document archived." />
           )}
         </CardContent>
       </Card>

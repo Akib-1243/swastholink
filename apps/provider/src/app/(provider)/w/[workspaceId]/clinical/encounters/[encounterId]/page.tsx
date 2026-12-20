@@ -1,17 +1,24 @@
-import { Records } from "@/features/workspace"
 import { PageHeader } from "@swastholink/ui/components/page-header"
 import type { Metadata } from "next"
+import { EncounterChart } from "@/features/clinical-records"
 
 export const metadata: Metadata = { title: "Encounter details" }
 
-export default function EncounterPage() {
+interface Props {
+  readonly params: Promise<{ workspaceId: string; encounterId: string }>
+}
+
+export default async function EncounterPage({ params }: Props) {
+  const { workspaceId, encounterId } = await params
+
   return (
     <>
       <PageHeader
-        title="Encounter details"
-        description="The visit and its clinical documentation."
+        title="Encounter"
+        description="Document this visit, then complete it."
       />
-      <Records kind="encounters" />
+
+      <EncounterChart workspaceId={workspaceId} encounterId={encounterId} />
     </>
   )
 }

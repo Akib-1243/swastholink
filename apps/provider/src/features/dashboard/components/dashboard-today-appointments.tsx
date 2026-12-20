@@ -38,7 +38,7 @@ export function TodayAppointments({
           page.data.length ? (
             page.data.map((a) => (
               <Link
-                className="ui-feedback flex items-center gap-2 rounded-2xl px-3 py-2.5 text-sm font-medium text-primary hover:bg-primary/5"
+                className="flex items-center gap-2 rounded-2xl px-3 py-2.5 text-sm font-medium text-primary ui-feedback hover:bg-primary/5"
                 key={a.id}
                 href={"/w/" + workspaceId + "/appointments/" + a.id}
               >

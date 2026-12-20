@@ -1,6 +1,6 @@
 import { Container } from "@swastholink/ui/components/container"
 import type { Metadata } from "next"
-import { PageIntro } from "@/components/common/page-intro"
+import { DiscoveryHero } from "@/components/common/discovery-hero"
 import { PackageList } from "@/features/packages"
 import { pageMetadata } from "@/lib/seo/metadata"
 
@@ -16,9 +16,15 @@ export default async function Page({
   readonly searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
   return (
-    <Container size="xl" className="space-y-6 py-8">
-      <PageIntro title={"Health packages"} description="Bundled checkups and tests from approved providers, with their prices." breadcrumb={[{ label: "Packages" }]} />
-      <PackageList searchParams={await searchParams} />
-    </Container>
+    <>
+      <DiscoveryHero
+        title="Health packages"
+        description="Several tests together, usually for less than booking each one. Most can be done in one visit or at home."
+        breadcrumb={[{ label: "Health packages" }]}
+      />
+      <Container size="xl" className="py-8">
+        <PackageList searchParams={await searchParams} />
+      </Container>
+    </>
   )
 }

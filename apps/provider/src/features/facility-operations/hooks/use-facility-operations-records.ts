@@ -23,7 +23,8 @@ function asPage(result: FacilityPage | readonly FacilityRow[]): FacilityPage {
 export function useFacilityList(resource: string, query: Query) {
   return useQuery({
     queryKey: [...KEY, resource, query],
-    queryFn: async () => asPage(await facilityOperationsApi.list(resource, query)),
+    queryFn: async () =>
+      asPage(await facilityOperationsApi.list(resource, query)),
   })
 }
 
@@ -40,7 +41,8 @@ export function useFacilityRecord(resource: string, id: string, query: Query) {
 export function useFacilityCreate(resource: string) {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: (body: Record<string, unknown>) => facilityOperationsApi.create(resource, body),
+    mutationFn: (body: Record<string, unknown>) =>
+      facilityOperationsApi.create(resource, body),
     onSuccess: () => client.invalidateQueries({ queryKey: KEY }),
   })
 }
@@ -50,7 +52,13 @@ export function useFacilityAction(resource: string) {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (input: FacilityMutation) =>
-      facilityOperationsApi.act(resource, input.id, input.verb, input.method ?? "POST", input.body ?? {}),
+      facilityOperationsApi.act(
+        resource,
+        input.id,
+        input.verb,
+        input.method ?? "POST",
+        input.body ?? {}
+      ),
     onSuccess: () => client.invalidateQueries({ queryKey: KEY }),
   })
 }

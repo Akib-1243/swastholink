@@ -1,6 +1,9 @@
 "use client"
 
-import type { PrivacyPreference, PrivacyPreferenceKey } from "@swastholink/contracts"
+import type {
+  PrivacyPreference,
+  PrivacyPreferenceKey,
+} from "@swastholink/contracts"
 import { ErrorState } from "@swastholink/ui/components/error-state"
 import { Skeleton } from "@swastholink/ui/components/skeleton"
 import { Switch } from "@swastholink/ui/components/switch"
@@ -50,7 +53,10 @@ export function PrivacyPreferenceList() {
     )
 
   const saved = new Map<string, PrivacyPreference>(
-    (data?.data ?? []).map((preference) => [preference.preferenceKey, preference])
+    (data?.data ?? []).map((preference) => [
+      preference.preferenceKey,
+      preference,
+    ])
   )
 
   async function toggle(key: PrivacyPreferenceKey, enabled: boolean) {

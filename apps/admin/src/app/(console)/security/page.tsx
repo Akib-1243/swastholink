@@ -9,7 +9,10 @@ export const metadata: Metadata = { title: "Security" }
 export default function SecurityPage() {
   return (
     <Container size="xl" padding="none" className="space-y-6">
-      <PageHeader title="Security" description="Users, roles, permissions, audit events and access reviews." />
+      <PageHeader
+        title="Security"
+        description="Users, roles, permissions, audit events and access reviews."
+      />
       <NavList
         label="Security"
         variant="list"

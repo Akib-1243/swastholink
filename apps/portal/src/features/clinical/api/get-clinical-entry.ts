@@ -10,10 +10,7 @@ import {
  * Reads one clinical entry for the signed-in patient. A patient with no
  * profile has nothing to read, so the page shows its empty state.
  */
-export async function getClinicalEntry(
-  kind: ClinicalEntryKind,
-  id: string
-) {
+export async function getClinicalEntry(kind: ClinicalEntryKind, id: string) {
   const patientId = await getOwnPatientId()
   if (patientId === null) return null
 

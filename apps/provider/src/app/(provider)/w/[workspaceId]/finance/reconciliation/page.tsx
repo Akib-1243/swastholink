@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Reconciliation" }
 export default function FinanceReconciliationPage() {
   return (
     <>
-      <PageHeader title={"Reconciliation"} description={"Matching statements to the ledger."} />
+      <PageHeader
+        title={"Reconciliation"}
+        description={"Matching statements to the ledger."}
+      />
       <FinanceReconciliationView />
     </>
   )

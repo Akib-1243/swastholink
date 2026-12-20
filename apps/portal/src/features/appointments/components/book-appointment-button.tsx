@@ -13,7 +13,8 @@ import {
   type RecordSharing,
 } from "@swastholink/contracts"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
+// This router starts the top loading bar on push and replace.
+import { useRouter } from "nextjs-toploader/app"
 import { useState } from "react"
 import { routes } from "@/config/routes"
 import type { AppointmentVisitType } from "../types/patient-appointment"
@@ -78,7 +79,7 @@ export function BookAppointmentButton({
 
   return (
     <div className="space-y-3">
-      <div className="grid gap-4 rounded-2xl bg-muted/20 p-4 sm:grid-cols-2 bg-muted/40">
+      <div className="grid gap-4 rounded-2xl bg-muted/20 bg-muted/40 p-4 sm:grid-cols-2">
         <div className="space-y-1">
           <Label htmlFor={`visit-type-${slot.id}`}>Type of visit</Label>
           <NativeSelect
@@ -133,6 +134,7 @@ export function BookAppointmentButton({
         </div>
       </div>
       <Button
+        loading={book.isPending}
         type="button"
         onClick={onClick}
         disabled={book.isPending}

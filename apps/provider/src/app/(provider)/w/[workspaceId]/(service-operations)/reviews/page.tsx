@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Reviews" }
 export default function ReviewsPage() {
   return (
     <>
-      <PageHeader title={"Reviews"} description={"Patient reviews and their publication."} />
+      <PageHeader
+        title={"Reviews"}
+        description={"Patient reviews and their publication."}
+      />
       <ReviewsView />
     </>
   )

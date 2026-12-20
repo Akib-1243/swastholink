@@ -7,16 +7,23 @@ import { AdminHeader } from "@/components/navigation/admin-header"
 import { AdminSidebar } from "@/components/navigation/admin-sidebar"
 import { AppBreadcrumb } from "@/components/navigation/app-breadcrumb"
 
-export function AdminConsoleShell({ children }: { children: ReactNode }) {
+export function AdminConsoleShell({
+  capabilities,
+  children,
+}: {
+  /** The platform capabilities of the signed-in session; the menus show only what they allow (gap G-23). */
+  capabilities: readonly string[]
+  children: ReactNode
+}) {
   return (
     <SidebarProvider
       adaptive
       className="flex-col"
       style={{ "--sidebar-top": "4rem" } as CSSProperties}
     >
-      <AdminHeader />
+      <AdminHeader capabilities={capabilities} />
       <div className="flex min-w-0 flex-1">
-        <AdminSidebar />
+        <AdminSidebar capabilities={capabilities} />
         <SidebarInset>
           <div className="relative isolate mx-auto w-full max-w-320 min-w-0 flex-1 px-4 py-6 md:px-6 lg:px-8">
             <div

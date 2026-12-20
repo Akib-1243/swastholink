@@ -2,6 +2,7 @@
 
 use App\Modules\Privacy\AccessGrants\Controllers\AccessGrantController;
 use App\Modules\Privacy\ConsentManagement\Controllers\ConsentController;
+use App\Modules\Privacy\DataRetention\Controllers\ProcessingRecordController;
 use App\Modules\Privacy\DataRetention\Controllers\RetentionRuleController;
 use App\Modules\Privacy\DataSubjectRequests\Controllers\DataSubjectRequestController;
 use App\Modules\Privacy\PrivacyPreferences\Controllers\PrivacyPreferenceController;
@@ -42,4 +43,8 @@ Route::middleware(['auth:web', 'account.active', 'throttle:api'])->whereUuid('id
     Route::get('/privacy/data-retention/{id}', [RetentionRuleController::class, 'show']);
     Route::post('/privacy/data-retention', [RetentionRuleController::class, 'store'])->middleware(['fresh', 'transactional']);
     Route::post('/privacy/data-retention/{id}/review', [RetentionRuleController::class, 'review'])->middleware(['fresh', 'transactional']);
+
+    Route::get('/privacy/processing-records', [ProcessingRecordController::class, 'index']);
+    Route::get('/privacy/processing-records/{id}', [ProcessingRecordController::class, 'show']);
+    Route::post('/privacy/processing-records', [ProcessingRecordController::class, 'store'])->middleware('transactional');
 });

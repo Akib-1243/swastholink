@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Transportation" }
 export default function ResponseTransportationPage() {
   return (
     <>
-      <PageHeader title={"Transportation"} description={"Patient transport jobs."} />
+      <PageHeader
+        title={"Transportation"}
+        description={"Patient transport jobs."}
+      />
       <ResponseTransportationView />
     </>
   )

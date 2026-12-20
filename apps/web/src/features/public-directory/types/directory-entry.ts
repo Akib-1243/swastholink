@@ -1,4 +1,10 @@
-export type DirectoryCategory = "professionals" | "organizations" | "specialties" | "services" | "tests" | "packages"
+export type DirectoryCategory =
+  | "professionals"
+  | "organizations"
+  | "specialties"
+  | "services"
+  | "tests"
+  | "packages"
 
 export interface DirectoryEntry {
   readonly id: string

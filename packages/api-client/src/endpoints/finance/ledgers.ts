@@ -13,8 +13,7 @@ type Filters = Record<string, string | undefined>
 export function createFinanceLedgersEndpoints(transport: Transport) {
   return {
     ...createResourceReader<unknown, Filters>(transport, BASE_PATH),
-    create: <T = unknown>(body: Body) =>
-      transport.post<T>(BASE_PATH, { body }),
+    create: <T = unknown>(body: Body) => transport.post<T>(BASE_PATH, { body }),
     post: <T = unknown>(id: string, version: number, extra: Body = {}) =>
       transport.post<T>(`${resourcePath(BASE_PATH, id)}/post`, {
         body: { ...extra, version },

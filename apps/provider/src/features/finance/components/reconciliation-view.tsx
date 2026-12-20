@@ -9,7 +9,9 @@ const CONFIG: FinanceBoardConfig = {
   singular: "reconciliation",
   statusField: "status",
   statusOptions: ["open", "in_progress", "closed"],
-  actions: [{ label: "Close", verb: "close", confirm: "Close this reconciliation?" }],
+  actions: [
+    { label: "Close", verb: "close", confirm: "Close this reconciliation?" },
+  ],
 }
 
 export function FinanceReconciliationView() {

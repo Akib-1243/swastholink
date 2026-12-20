@@ -6,9 +6,7 @@ export const shareStatusLabels = {
   active: "Active",
   expired: "Expired",
   revoked: "Withdrawn",
-} as const satisfies Readonly<
-  Record<RecordShare["status"], string>
->
+} as const satisfies Readonly<Record<RecordShare["status"], string>>
 
 export const shareStatusBadge = {
   active: "default",

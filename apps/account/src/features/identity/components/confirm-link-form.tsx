@@ -37,7 +37,12 @@ export function ConfirmLinkForm() {
           title="Could not confirm. Check the signed-in account and password, or request a new link."
         />
       ) : null}
-      <Button type="submit" className="justify-self-start" disabled={isPending}>
+      <Button
+        loading={isPending}
+        type="submit"
+        className="justify-self-start"
+        disabled={isPending}
+      >
         {isPending ? "Working…" : "Confirm"}
       </Button>
     </form>

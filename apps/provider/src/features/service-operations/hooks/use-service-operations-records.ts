@@ -15,7 +15,9 @@ export interface ServiceOpsMutation {
 
 const KEY = ["provider", "service-operations"] as const
 
-function asPage(result: ServiceOpsPage | readonly ServiceOpsRow[]): ServiceOpsPage {
+function asPage(
+  result: ServiceOpsPage | readonly ServiceOpsRow[]
+): ServiceOpsPage {
   return Array.isArray(result) ? { data: result } : (result as ServiceOpsPage)
 }
 
@@ -23,12 +25,17 @@ function asPage(result: ServiceOpsPage | readonly ServiceOpsRow[]): ServiceOpsPa
 export function useServiceOpsList(resource: string, query: Query) {
   return useQuery({
     queryKey: [...KEY, resource, query],
-    queryFn: async () => asPage(await serviceOperationsApi.list(resource, query)),
+    queryFn: async () =>
+      asPage(await serviceOperationsApi.list(resource, query)),
   })
 }
 
 /** One service operations record by id. */
-export function useServiceOpsRecord(resource: string, id: string, query: Query) {
+export function useServiceOpsRecord(
+  resource: string,
+  id: string,
+  query: Query
+) {
   return useQuery({
     queryKey: [...KEY, resource, "record", id, query],
     queryFn: () => serviceOperationsApi.get(resource, id, query),
@@ -40,7 +47,8 @@ export function useServiceOpsRecord(resource: string, id: string, query: Query) 
 export function useServiceOpsCreate(resource: string) {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: (body: Record<string, unknown>) => serviceOperationsApi.create(resource, body),
+    mutationFn: (body: Record<string, unknown>) =>
+      serviceOperationsApi.create(resource, body),
     onSuccess: () => client.invalidateQueries({ queryKey: KEY }),
   })
 }
@@ -50,7 +58,13 @@ export function useServiceOpsAction(resource: string) {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (input: ServiceOpsMutation) =>
-      serviceOperationsApi.act(resource, input.id, input.verb, input.method ?? "POST", input.body ?? {}),
+      serviceOperationsApi.act(
+        resource,
+        input.id,
+        input.verb,
+        input.method ?? "POST",
+        input.body ?? {}
+      ),
     onSuccess: () => client.invalidateQueries({ queryKey: KEY }),
   })
 }

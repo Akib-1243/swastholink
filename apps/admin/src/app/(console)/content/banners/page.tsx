@@ -9,7 +9,10 @@ export const metadata: Metadata = { title: "Banners" }
 export default function ContentBannersPage() {
   return (
     <Container size="full" padding="none" className="space-y-6">
-      <PageHeader title={"Banners"} description={"Home and landing banners shown on the public site."} />
+      <PageHeader
+        title={"Banners"}
+        description={"Home and landing banners shown on the public site."}
+      />
       <QueryProvider>
         <ContentBannersView />
       </QueryProvider>

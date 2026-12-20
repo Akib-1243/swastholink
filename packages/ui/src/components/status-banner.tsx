@@ -46,7 +46,7 @@ export function StatusBanner({
     <div
       role={tone === "error" ? "alert" : "status"}
       className={cn(
-        "ui-feedback flex flex-col gap-3 rounded-2xl px-4 py-3.5 shadow-sm shadow-foreground/5 sm:flex-row sm:items-center sm:justify-between",
+        "flex flex-col gap-3 rounded-2xl px-4 py-3.5 shadow-sm shadow-foreground/5 ui-feedback sm:flex-row sm:items-center sm:justify-between",
         toneStyles[tone],
         className
       )}

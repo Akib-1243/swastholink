@@ -3,6 +3,7 @@
 use App\Modules\HealthcareNetwork\HealthcareOrganizations\Controllers\OrganizationEnrollmentController;
 use App\Modules\HealthcareNetwork\Patients\Controllers\PatientEnrollmentController;
 use App\Modules\HealthcareNetwork\Professionals\Controllers\ProfessionalEnrollmentController;
+use App\Modules\HealthcareOperations\DepartmentManagement\Controllers\DepartmentController as DepartmentReadController;
 use App\Modules\Platform\AccessManagement\Controllers\AccessReviewController;
 use App\Modules\Platform\Audit\Controllers\AuditController;
 use App\Modules\Platform\Audit\Controllers\AuditLogController;
@@ -11,6 +12,7 @@ use App\Modules\Platform\Authentication\Controllers\AuthController;
 use App\Modules\Platform\Authentication\Controllers\DeviceController;
 use App\Modules\Platform\Authentication\Controllers\EmailChangeController;
 use App\Modules\Platform\Authentication\Controllers\EmailVerificationController;
+use App\Modules\Platform\Authentication\Controllers\MfaController;
 use App\Modules\Platform\Authentication\Controllers\RecoveryController;
 use App\Modules\Platform\Authentication\Controllers\SessionController;
 use App\Modules\Platform\Authorization\Controllers\BreakGlassAccessController;
@@ -26,9 +28,9 @@ use App\Modules\Platform\Identity\Controllers\PersonController;
 use App\Modules\Platform\Identity\Controllers\ProfileController;
 use App\Modules\Platform\Locations\Controllers\LocationController;
 use App\Modules\Platform\MasterData\Controllers\MasterDataEntryController;
+use App\Modules\Platform\MasterData\Controllers\TerminologyController;
 use App\Modules\Platform\Memberships\Controllers\InvitationController;
 use App\Modules\Platform\Memberships\Controllers\MembershipController;
-use App\Modules\HealthcareOperations\DepartmentManagement\Controllers\DepartmentController as DepartmentReadController;
 use App\Modules\Platform\Organizations\Controllers\DepartmentController;
 use App\Modules\Platform\Organizations\Controllers\OrganizationController;
 use App\Modules\Platform\Organizations\Controllers\OrganizationDirectoryController;
@@ -41,6 +43,8 @@ use Illuminate\Support\Facades\Route;
 Route::get('/auth/csrf', [AuthController::class, 'csrf'])->middleware('throttle:60,1,csrf:');
 Route::post('/auth/register', [AuthController::class, 'register'])->middleware(['throttle:credentials', 'transactional']);
 Route::post('/auth/login', [AuthController::class, 'login'])->middleware(['throttle:credentials', 'transactional:audit-denials']);
+// Second step of a sign-in with an authenticator app (gap G-22)
+Route::post('/auth/mfa/verify', [AuthController::class, 'verifyMfa'])->middleware(['throttle:credentials', 'transactional:audit-denials']);
 Route::post('/auth/password/forgot', [RecoveryController::class, 'forgot'])->middleware(['throttle:credentials', 'transactional']);
 Route::post('/auth/password/reset', [RecoveryController::class, 'reset'])->middleware(['throttle:credentials', 'transactional:audit-denials']);
 
@@ -62,6 +66,13 @@ Route::middleware(['auth:web', 'account.active', 'throttle:api'])->group(functio
     Route::delete('/auth/sessions/{id}', [SessionController::class, 'destroy'])->middleware('transactional');
     Route::post('/auth/sessions/revoke-others', [SessionController::class, 'revokeOthers'])->middleware('transactional');
     Route::get('/account/security-activity', [SecurityEventController::class, 'index']);
+    Route::get('/auth/mfa', [MfaController::class, 'status']);
+    Route::middleware('fresh')->group(function (): void {
+        Route::post('/auth/mfa/totp/setup', [MfaController::class, 'setup'])->middleware('transactional');
+        Route::post('/auth/mfa/totp/confirm', [MfaController::class, 'confirm'])->middleware('transactional');
+        Route::post('/auth/mfa/totp/disable', [MfaController::class, 'disable'])->middleware('transactional');
+        Route::post('/auth/mfa/recovery-codes', [MfaController::class, 'regenerateRecoveryCodes'])->middleware('transactional');
+    });
 
     Route::middleware('fresh')->group(function (): void {
         Route::get('/authorization/permissions', [PermissionController::class, 'index']);
@@ -163,6 +174,7 @@ Route::middleware(['auth:web', 'account.active', 'throttle:api'])->whereUuid('id
     Route::patch('/platform/locations/{id}', [LocationController::class, 'update'])->middleware(['fresh', 'transactional']);
 
     Route::get('/platform/master-data', [MasterDataEntryController::class, 'index']);
+    Route::get('/terminology/concepts', [TerminologyController::class, 'index']);
     Route::get('/platform/master-data/{id}', [MasterDataEntryController::class, 'show']);
     Route::post('/platform/master-data', [MasterDataEntryController::class, 'store'])->middleware(['fresh', 'transactional']);
     Route::patch('/platform/master-data/{id}', [MasterDataEntryController::class, 'update'])->middleware(['fresh', 'transactional']);

@@ -11,7 +11,11 @@ const BASE_PATH = "/api/v1/healthcare-operations/transfer-management"
  * request is cancelled.
  */
 export function createPatientTransferEndpoints(transport: Transport) {
-  const step = (id: string, name: "accept" | "decline" | "complete" | "cancel", version: number) =>
+  const step = (
+    id: string,
+    name: "accept" | "decline" | "complete" | "cancel",
+    version: number
+  ) =>
     transport.post<PatientTransfer>(`${resourcePath(BASE_PATH, id)}/${name}`, {
       body: { version },
     })

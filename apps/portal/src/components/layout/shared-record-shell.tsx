@@ -13,7 +13,7 @@ export function SharedRecordShell({ children }: { children: ReactNode }) {
         >
           <a
             href={siteConfig.webUrl}
-            className="inline-flex min-w-0 items-center rounded-full px-2 py-1 outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-ring"
+            className="inline-flex min-w-0 items-center rounded-full px-2 py-1 outline-none focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid"
           >
             <BrandLockup
               brand={siteConfig.name}
@@ -21,7 +21,7 @@ export function SharedRecordShell({ children }: { children: ReactNode }) {
               markClassName="size-8"
             />
           </a>
-          <span className="hidden rounded-full bg-muted/40 px-3 py-1 text-xs font-medium text-muted-foreground sm:inline bg-muted/40">
+          <span className="hidden rounded-full bg-muted/40 px-3 py-1 text-xs font-medium text-muted-foreground sm:inline">
             Shared with you
           </span>
         </Container>

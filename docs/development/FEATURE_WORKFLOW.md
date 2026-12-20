@@ -8,6 +8,8 @@ Feature -> Slice -> Docs -> Plan -> Contract -> Backend module -> Packages -> Fr
 
 A feature is done only when a real user can use it from the page to the database, and a user without access is refused.
 
+The public Web app follows this workflow through its own [Web v1.0 plan](WEB_V1_PLAN.md), which lists its features, flows and test cases. The five apps together are planned in the [Ecosystem v1.0 plan](ECOSYSTEM_V1_PLAN.md).
+
 ## Before the first feature: make CI pass
 
 Start from a branch where every CI job passes. If CI is already failing, nobody can tell whether new work broke something. Fix the cause; do not skip or delete the test. If `main` starts failing later, fix that before starting another slice.
@@ -47,7 +49,7 @@ Paths below are inside `apps/portal/src/app/(patient)/` and `services/api/app/Mo
 | 2   | Records, diagnoses, allergies and lab results | `Clinical/PatientRecords`, `Clinical/Diagnoses`, `Clinical/Allergies`, `Diagnostics/DiagnosticResults` | 126–129, 139–142, 147–150, 254–257      | Yes                                            | `health/records`, `health/diagnoses`, `health/allergies`, `health/lab-reports`                 |
 | 3   | Timeline and health passport                  | `PersonalHealth/HealthTimeline`, `PersonalHealth/HealthPassport`                                       | 112, 114–115                            | Yes                                            | `health/timeline`, `health/passport`                                                           |
 | 4   | Consent and sharing                           | `Privacy/ConsentManagement`, `Privacy/RecordSharing`                                                   | 602–606, 611–615                        | Yes                                            | `settings/consent`, `share/[token]` (in the `(sharing)` route group)                           |
-| 5   | Family access                                 | `HealthcareNetwork/PatientRelationships`, `PersonalHealth/FamilyHealth`                                | 059–062, 122–125                        | No                                             | `family/members`, `family/add`, `family/access` (SL-PG-PORTAL-023 excluded from #46)            |
+| 5   | Family access                                 | `HealthcareNetwork/PatientRelationships`, `PersonalHealth/FamilyHealth`                                | 059–062, 122–125                        | No                                             | `family/members`, `family/add`, `family/access` (SL-PG-PORTAL-023 excluded from #46)           |
 | 6   | Appointments                                  | `CareDelivery/Scheduling`, `CareDelivery/Appointments`                                                 | 175–185                                 | Yes, for providers only; `slots` is not served | `appointments/*`, plus provider `w/[workspaceId]/appointments/*`                               |
 | 7   | Consultation and prescriptions                | `CareDelivery/Consultations`, `Clinical/Encounters`, `MedicationManagement/Prescriptions`              | 186–189, 130–134, 267–271               | Yes                                            | `consultations/*`, `health/prescriptions/*`, plus the provider clinical and prescription pages |
 | 8   | Notifications                                 | `SharedServices/Notifications`                                                                         | 704–706                                 | Yes                                            | `notifications`, `settings/notifications`                                                      |
@@ -62,6 +64,7 @@ Family access touches consent but is not itself consent. PatientRelationships ow
 The policy and API contract remain gated on owner approval: child guardian eligibility; adult delegation; age transition, including any applicable legal exceptions; identity and relationship evidence; approval; expiry and revocation; and disputes or conflicting guardians. Do not treat parenthood or family status as proof of legal authority, and do not assume guardian authority automatically ends at age 18. These items are unresolved, not defaults.
 
 For Issue #46, SL-PG-PORTAL-023 (`/portal/family/access`) is excluded; it remains registered outside that issue's scope. Child guardian eligibility and age transition, adult delegation and representative authority, relationship rights and scopes, invitee account requirement, evidence and approval authority, invitation expiry, and accept/decline operation IDs and routes remain PENDING. The #39/#40 dependency disposition is PENDING owner clarification; both issues remain open and are not treated as approved, waived, or complete.
+
 ### Issue #47 revocation decision checklist
 
 - **Confirmed architecture boundaries**

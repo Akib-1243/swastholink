@@ -1,6 +1,9 @@
 import type { ContactTopic } from "@swastholink/contracts"
 
-export const contactTopicOptions: readonly { readonly value: ContactTopic; readonly label: string }[] = [
+export const contactTopicOptions: readonly {
+  readonly value: ContactTopic
+  readonly label: string
+}[] = [
   { value: "general", label: "General question" },
   { value: "partner", label: "Partnership" },
   { value: "press", label: "Press and media" },

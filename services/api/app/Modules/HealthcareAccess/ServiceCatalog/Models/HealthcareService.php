@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string|null $description
  * @property string $status
  * @property int $version
+ * @property string|null $icon_key
  */
 final class HealthcareService extends Model
 {

@@ -14,7 +14,9 @@ interface Props {
   readonly params: Promise<{ consultationId: string }>
 }
 
-export default async function ConsultationsDetailSessionPage({ params }: Props) {
+export default async function ConsultationsDetailSessionPage({
+  params,
+}: Props) {
   const { consultationId } = await params
   await requireAuth(routes.consultations.session(consultationId))
   return (

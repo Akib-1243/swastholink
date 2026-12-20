@@ -17,11 +17,7 @@ import { routes } from "@/config/routes"
 import { getConsultations } from "../api/get-consultations"
 import { ConsultationCard } from "./consultation-card"
 
-export async function ConsultationList({
-  page,
-}: {
-  readonly page: number
-}) {
+export async function ConsultationList({ page }: { readonly page: number }) {
   const outcome = await getConsultations({ page })
 
   if (outcome.status === "error") {

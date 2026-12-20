@@ -8,7 +8,7 @@ const CONFIG: OrganizationsBoardConfig = {
   title: "Rejected organizations",
   singular: "verification request",
   statusField: "status",
-  query: {"subjectType": "organization", "status": "rejected"},
+  query: { subjectType: "organization", status: "rejected" },
 }
 
 /** Rejected: a register read from the admin API. */

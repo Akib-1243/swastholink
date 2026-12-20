@@ -41,7 +41,9 @@ function buildHistoryHref(params: {
     search.set("page", String(params.page))
   }
   const query = search.toString()
-  return query ? `${routes.health.medicalHistory}?${query}` : routes.health.medicalHistory
+  return query
+    ? `${routes.health.medicalHistory}?${query}`
+    : routes.health.medicalHistory
 }
 
 export async function MedicalHistoryList({
@@ -137,7 +139,9 @@ export async function MedicalHistoryList({
                     </div>
                     <CardDescription>
                       {formatHistoryDate(record.eventAt)}
-                      {record.workspace.name ? ` · ${record.workspace.name}` : ""}
+                      {record.workspace.name
+                        ? ` · ${record.workspace.name}`
+                        : ""}
                     </CardDescription>
                     <Link
                       href={routes.health.record(record.id)}

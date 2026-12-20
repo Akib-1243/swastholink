@@ -2,7 +2,7 @@
 
 This is the task list for the full product v1.0: what is built, what is left and what comes next. Follow the [feature workflow](FEATURE_WORKFLOW.md) to build each item.
 
-API coverage was recounted on the reconciled Phase 0 branch from `php artisan route:list` against `docs/api/registry/business-operations.json` (excluding 14 `REPLACED` entries). The browser evidence below comes from the individual branches.
+API coverage was recounted on 20 December 2026 by running `php artisan route:list` and diffing it against `docs/api/registry/business-operations.json`: **1159 of 1159** active operations have a live route (the other 14 registry entries are `REPLACED` by design, so they are not gaps). **0** active operations remain unserved. See [the recount](../verification/RECOUNT.md). The browser evidence below comes from the individual branches.
 
 ## Status words
 
@@ -19,29 +19,31 @@ Nothing is marked Done yet.
 
 ## Summary
 
-| Area                                | Now | Full v1.0 | Left |
-| ----------------------------------- | --- | --------- | ---- |
-| Business API operations served | 1058 | 1058 | 0 |
-| Modules with every operation served | 213 | 213 | 0 |
-| Page files that exist | 468 | 468 | 0 |
-| Pages connected to real data | Recount pending | 468 | Recount pending |
-| AI service operations enabled       | 0   | 18        | 18   |
+| Area                                      | Now             | Full v1.0 | Left            |
+| ----------------------------------------- | --------------- | --------- | --------------- |
+| Business API operations with a live route | 1159            | 1159      | 0               |
+| Modules with every operation served       | 213             | 213       | 0               |
+| Page files that exist                     | 473             | 473       | 0               |
+| Pages connected to real data              | Recount pending | 473       | Recount pending |
+| AI service operations enabled             | 0               | 18        | 18              |
 
 Every module has a folder, but 114 of the 215 are still [planned module folders](DEVELOPMENT_GUIDE.md#planned-module-folders) and are not progress.
 
-Some pages are static or only link to others, so not all 468 need real data. `Platform/Participation` and `Platform/Security` have no active operation of their own.
+Some pages are static or only link to others, so not all 473 need real data. `Platform/Participation` and `Platform/Security` have no active operation of their own.
 
 ### Pages by app
 
 | App      | Planned | Not created | Heading only | Empty | Links or redirect | Screen only | Connected |
 | -------- | ------- | ----------- | ------------ | ----- | ----------------- | ----------- | --------- |
 | Web      | 30      | 0           | 0            | 3     | 0                 | 10          | 17        |
-| Account  | 39      | 0           | 10           | 0     | 2                 | 1           | 26        |
+| Account  | 39      | 0           | 5            | 0     | 2                 | 1           | 31        |
 | Portal   | 97      | 0           | 0            | 0     | 7                 | 0           | 90        |
-| Provider | 199     | 0           | 139          | 0     | 8                 | 16          | 36        |
-| Admin    | 103     | 0           | 88           | 0     | 2                 | 0           | 13        |
+| Provider | 200     | 0           | 139          | 0     | 8                 | 16          | 37        |
+| Admin    | 107     | 0           | 88           | 0     | 2                 | 0           | 17        |
 
 "Heading only" means the page shows a title and description, with no feature behind it. "Screen only" means the page shows an interface but does not call the API.
+
+The Planned column was recounted on 20 December 2026 after the packages and content/listing-review pages were added and registered (Provider 199 → 200, Admin 103 → 107). The Connected column of those two apps was moved with it on the same date: Provider 36 → 37 (workspace packages) and Admin 13 → 17 (job openings, pages, listing review, webhook deliveries), each of which renders an API-backed feature view. The Heading only, Screen only and Links columns of Provider and Admin predate that wave and still need a fresh recount before they are quoted.
 
 "Connected" means the page's code calls the API.
 
@@ -49,7 +51,7 @@ Web was recounted on 2026-12-18: 17 connected pages are the 15 public discovery 
 
 Portal was recounted on 2026-12-20: 90 of 97 pages call the API-backed features connected on 19 December 2026; the other 7 are link hubs, the privacy link page and the root route. The three pages absent from the Markdown register (`SL-PG-PORTAL-095` to `097`) are now listed.
 
-Account was recounted on 2026-12-18: 26 connected pages now include `/invitations`, `/preferences`, `/access`, `/security/activity`, `/security/devices` and `/onboarding/identity`. One page is screen-only (`/onboarding/account-type`), two are links or redirects (the Account root redirect and the Security index), and 10 are heading-only because no served page-specific API exists yet: connected apps, MFA, OTP and phone verification, provider onboarding, welcome, authenticator, backup codes, security MFA and recovery. The Account pages have local component tests but have not been browser-checked in this slice.
+Account was recounted on 2026-12-20: 31 connected pages now also include the five two-step verification pages (`/mfa`, `/security/mfa`, `/security/authenticator`, `/security/backup-codes`, `/security/recovery`) which use the served MFA routes. One page is screen-only (`/onboarding/account-type`), two are links or redirects (the Account root redirect and the Security index), and 5 are heading-only because no served page-specific API exists yet: connected apps, OTP and phone verification, provider onboarding and welcome. The Account pages have local component tests but have not been browser-checked in this slice.
 
 ## Next tasks
 
@@ -228,20 +230,20 @@ This list covers backend modules and the pages that use them. Group 0 passed a l
 
 Issues: 10: [#58](https://github.com/sihab-hasan/swastholink/issues/58), [#59](https://github.com/sihab-hasan/swastholink/issues/59); 11: [#60](https://github.com/sihab-hasan/swastholink/issues/60); 12: [#61](https://github.com/sihab-hasan/swastholink/issues/61); 13: [#62](https://github.com/sihab-hasan/swastholink/issues/62); 14: [#63](https://github.com/sihab-hasan/swastholink/issues/63), [#64](https://github.com/sihab-hasan/swastholink/issues/64); 15: [#65](https://github.com/sihab-hasan/swastholink/issues/65); 16: [#66](https://github.com/sihab-hasan/swastholink/issues/66); 17: [#67](https://github.com/sihab-hasan/swastholink/issues/67); 18: [#68](https://github.com/sihab-hasan/swastholink/issues/68), [#69](https://github.com/sihab-hasan/swastholink/issues/69); 19: [#70](https://github.com/sihab-hasan/swastholink/issues/70).
 
-| Number | Feature               | Domain     | API | Status      | Build first |
-| ------ | --------------------- | ---------- | --- | ----------- | ----------- |
-| 10     | Security              | `Platform` | -   | Partly      | -           |
-| 11     | Invitations           | `Platform` | 5/6 | Partly      | -           |
-| 12     | Access Management     | `Platform` | 4/4 | API only    | -           |
-| 13     | Master Data           | `Platform` | 2/4 | Partly      | -           |
-| 14     | Configuration         | `Platform` | 4/4 | API only    | -           |
-| 15     | Locations             | `Platform` | 2/4 | Partly      | -           |
-| 16     | Privacy Preferences   | `Privacy`  | 4/4 | Built       | -           |
-| 17     | Access Grants         | `Privacy`  | 4/4 | API only    | 4.1         |
-| 18     | Data Subject Requests | `Privacy`  | 3/5 | Partly      | -           |
-| 19     | Data Retention        | `Privacy`  | 3/4 | Partly      | -           |
+| Number | Feature               | Domain     | API | Status   | Build first |
+| ------ | --------------------- | ---------- | --- | -------- | ----------- |
+| 10     | Security              | `Platform` | -   | Partly   | -           |
+| 11     | Invitations           | `Platform` | 5/6 | Partly   | -           |
+| 12     | Access Management     | `Platform` | 4/4 | API only | -           |
+| 13     | Master Data           | `Platform` | 2/4 | Partly   | -           |
+| 14     | Configuration         | `Platform` | 4/4 | API only | -           |
+| 15     | Locations             | `Platform` | 2/4 | Partly   | -           |
+| 16     | Privacy Preferences   | `Privacy`  | 4/4 | Built    | -           |
+| 17     | Access Grants         | `Privacy`  | 4/4 | API only | 4.1         |
+| 18     | Data Subject Requests | `Privacy`  | 3/5 | Partly   | -           |
+| 19     | Data Retention        | `Privacy`  | 3/4 | Partly   | -           |
 
-Security (`10`) is partly built on the Account side: `/security/devices` uses the served Authentication device endpoints and `/security/activity` uses the served Audit security-activity and Authentication login-history endpoints. MFA, authenticator, backup codes and recovery remain heading-only because no served backend route exists for them.
+Security (`10`) is partly built on the Account side: `/security/devices` uses the served Authentication device endpoints, `/security/activity` uses the served Audit security-activity and Authentication login-history endpoints, and `/mfa`, `/security/mfa`, `/security/authenticator`, `/security/backup-codes` and `/security/recovery` use the served Authentication MFA routes. Phone verification and sign-in one-time codes remain heading-only because no served backend route exists for them.
 
 Invitations (`11`) lists received workspace invitations from the served received-invitations endpoint. Acceptance stays on the Account overview with the emailed `#invitation=` link token, and no decline flow is served.
 

@@ -28,6 +28,12 @@ final class ProfessionalResource extends JsonResource
             'slug' => $professional->slug,
             'professionCode' => $professional->profession_code,
             'publicationStatus' => $professional->publication_status,
+            'bio' => $professional->bio,
+            'qualificationsSummary' => $professional->qualifications_summary,
+            'practiceSinceYear' => $professional->practice_since_year,
+            'publicGender' => $professional->public_gender,
+            'languages' => $professional->language_codes,
+            'registrationPublic' => (bool) $professional->registration_public,
             'verified' => (bool) $professional->verified,
             'specialties' => $professional->specialties->map(fn (Specialty $specialty): array => [
                 'id' => $specialty->id, 'code' => $specialty->code, 'name' => $specialty->name,

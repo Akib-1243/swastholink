@@ -9,7 +9,10 @@ export const metadata: Metadata = { title: "Compliance" }
 export default function GovernanceCompliancePage() {
   return (
     <Container size="full" padding="none" className="space-y-6">
-      <PageHeader title={"Compliance"} description={"Compliance records across the platform."} />
+      <PageHeader
+        title={"Compliance"}
+        description={"Compliance records across the platform."}
+      />
       <QueryProvider>
         <GovernanceComplianceView />
       </QueryProvider>

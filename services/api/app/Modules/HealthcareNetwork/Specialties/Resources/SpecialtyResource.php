@@ -27,6 +27,11 @@ final class SpecialtyResource extends JsonResource
             'name' => $specialty->name,
             'slug' => $specialty->slug,
             'status' => $specialty->status,
+            'description' => $specialty->description,
+            'iconKey' => $specialty->icon_key,
+            'commonProblems' => $specialty->commonProblems(),
+            'position' => $specialty->position,
+            'parentId' => $specialty->parent_id,
             'version' => $specialty->version,
         ];
     }

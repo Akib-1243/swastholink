@@ -27,9 +27,9 @@ enum RefundStatus: string implements StepStatus
     {
         return in_array($next, match ($this) {
             self::Requested => [self::Approved, self::Declined],
-            self::Approved => [self::Declined],
+            self::Approved => [self::Processing, self::Succeeded, self::Declined],
             self::Declined => [],
-            self::Processing => [self::Declined],
+            self::Processing => [self::Succeeded, self::Failed, self::Declined],
             self::Succeeded => [],
             self::Failed => [],
         }, true);

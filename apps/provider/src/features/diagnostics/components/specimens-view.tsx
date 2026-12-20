@@ -8,8 +8,19 @@ const CONFIG: DiagnosticsBoardConfig = {
   title: "Specimens",
   singular: "specimen",
   statusField: "status",
-  statusOptions: ["collected", "received", "processing", "stored", "rejected", "discarded"],
-  fields: [{ name: "specimenType", label: "Specimen type", required: true }, { name: "patientId", label: "Patient ID" }, { name: "collectedAt", label: "Collected at", kind: "datetime-local" }],
+  statusOptions: [
+    "collected",
+    "received",
+    "processing",
+    "stored",
+    "rejected",
+    "discarded",
+  ],
+  fields: [
+    { name: "specimenType", label: "Specimen type", required: true },
+    { name: "patientId", label: "Patient ID" },
+    { name: "collectedAt", label: "Collected at", kind: "datetime-local" },
+  ],
 }
 
 export function DiagnosticsSpecimensView() {

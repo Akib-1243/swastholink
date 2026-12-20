@@ -49,6 +49,7 @@ const names = {
 }
 type Kind = keyof typeof names
 export type RecordInfo = {
+  id: string
   patientId: string
   eventAt: string
   version: number
@@ -378,6 +379,19 @@ export function Records({ kind, title }: { kind: Kind; title?: string }) {
               {!row.cancelled && r.status !== "entered_in_error" && (
                 <>
                   {editor(refresh, row)}
+                  {r.id && (
+                    <Save
+                      path={"patient-records/" + r.id + "/sign"}
+                      label="Sign record"
+                      body={{ version: r.version }}
+                      confirm={
+                        "Sign version " +
+                        r.version +
+                        " of this record? The signature is bound to this version and cannot be removed."
+                      }
+                      refresh={refresh}
+                    />
+                  )}
                   {kind === "encounters" && id && (
                     <>
                       <Expand label="Add visit note">
@@ -429,11 +443,7 @@ export function Records({ kind, title }: { kind: Kind; title?: string }) {
                             options={["icd-10", "icd-11", "snomed-ct"]}
                             optional
                           />
-                          <Field
-                            name="code"
-                            label="Code (optional)"
-                            optional
-                          />
+                          <Field name="code" label="Code (optional)" optional />
                         </Save>
                       </Expand>
                       <Expand label="Add patient allergy">

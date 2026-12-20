@@ -36,6 +36,7 @@ Route::middleware(['auth:web', 'account.active', 'throttle:api'])
         Route::patch('/{id}', [ArticleController::class, 'update'])->middleware('transactional');
         Route::post('/{id}/publish', [ArticleController::class, 'publish'])->middleware('transactional');
         Route::post('/{id}/unpublish', [ArticleController::class, 'unpublish'])->middleware('transactional');
+        Route::post('/{id}/archive', [ArticleController::class, 'archive'])->middleware('transactional');
     });
 
 // Banners: banners.
@@ -71,6 +72,7 @@ Route::middleware(['auth:web', 'account.active', 'throttle:api'])
         Route::patch('/{id}', [ContentPageController::class, 'update'])->middleware('transactional');
         Route::post('/{id}/publish', [ContentPageController::class, 'publish'])->middleware('transactional');
         Route::post('/{id}/unpublish', [ContentPageController::class, 'unpublish'])->middleware('transactional');
+        Route::post('/{id}/archive', [ContentPageController::class, 'archive'])->middleware('transactional');
     });
 
 // SEO: s e o.
@@ -104,4 +106,6 @@ Route::middleware(['auth:web', 'account.active', 'throttle:api'])
         Route::get('/{id}', [JobOpeningController::class, 'show']);
         Route::post('/', [JobOpeningController::class, 'store'])->middleware('transactional');
         Route::patch('/{id}', [JobOpeningController::class, 'update'])->middleware('transactional');
+        Route::post('/{id}/publish', [JobOpeningController::class, 'publish'])->middleware('transactional');
+        Route::post('/{id}/close', [JobOpeningController::class, 'close'])->middleware('transactional');
     });

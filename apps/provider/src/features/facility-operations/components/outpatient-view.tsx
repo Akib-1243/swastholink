@@ -8,8 +8,18 @@ const CONFIG: FacilityBoardConfig = {
   title: "Outpatient",
   singular: "outpatient visit",
   statusField: "status",
-  statusOptions: ["scheduled", "in_progress", "completed", "cancelled", "no_show"],
-  fields: [{ name: "patientId", label: "Patient ID", required: true }, { name: "visitDate", label: "Visit date", kind: "date" }, { name: "reason", label: "Reason", kind: "textarea" }],
+  statusOptions: [
+    "scheduled",
+    "in_progress",
+    "completed",
+    "cancelled",
+    "no_show",
+  ],
+  fields: [
+    { name: "patientId", label: "Patient ID", required: true },
+    { name: "visitDate", label: "Visit date", kind: "date" },
+    { name: "reason", label: "Reason", kind: "textarea" },
+  ],
 }
 
 export function OutpatientView() {

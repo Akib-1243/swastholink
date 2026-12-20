@@ -98,3 +98,69 @@ export interface SynchronizationRun {
   readonly startedAt: string
   readonly finishedAt: string | null
 }
+
+/** What an external id may point at (gap G-11). */
+export type ExternalIdentifierEntityType =
+  "patient" | "encounter" | "practitioner" | "organization"
+
+/** A partner system’s id for one of our records, through one connection. */
+export interface ExternalIdentifier {
+  readonly id: string
+  readonly connectionId: string
+  readonly entityType: ExternalIdentifierEntityType
+  readonly entityId: string
+  readonly externalValue: string
+  readonly createdAt: string | null
+}
+
+/** A message received from a connected system, kept for inspection and replay (gap G-19). */
+export type InboundMessageStatus = "received" | "processed" | "failed"
+
+export type InboundMessageChannel = "fhir_r4" | "hl7_v2" | "json"
+
+export interface InboundMessage {
+  readonly id: string
+  readonly connectionId: string
+  readonly externalSystem: {
+    readonly id: string | null
+    readonly name: string | null
+  }
+  readonly channel: InboundMessageChannel
+  readonly messageType: string | null
+  readonly status: InboundMessageStatus
+  readonly errorCode: string | null
+  readonly errorDetail: string | null
+  readonly attempts: number
+  readonly replayable: boolean
+  readonly correlationId: string
+  readonly exchangeId: string | null
+  readonly exchangeStatus: ExchangeStatus | null
+  readonly receivedAt: string
+  readonly processedAt: string | null
+}
+
+/** One request to send a patient's records to the Shared Health Record (gap G-20). */
+export type ShrSubmissionStatus = "pending" | "sent" | "failed"
+
+export interface ShrSubmission {
+  readonly id: string
+  readonly patientId: string
+  readonly workspaceId: string
+  readonly requestedBy: string | null
+  readonly status: ShrSubmissionStatus
+  readonly attempts: number
+  readonly resourceCount: number
+  readonly bundleDigest: string | null
+  readonly responseCode: number | null
+  readonly errorCode: string | null
+  readonly errorDetail: string | null
+  readonly submittedAt: string | null
+  readonly createdAt: string | null
+}
+
+/** Whether the outbound SHR connector is switched on (gap G-20). */
+export interface ShrConnectorStatus {
+  readonly enabled: boolean
+  readonly endpointConfigured: boolean
+  readonly igVersion: string
+}

@@ -13,12 +13,17 @@ export function ProfessionalReviewActions({
   readonly request: AccountVerificationRequest
 }) {
   const [revision, setRevision] = useState(0)
-  const decision = useVerificationDecision(() => setRevision((value) => value + 1))
+  const decision = useVerificationDecision(() =>
+    setRevision((value) => value + 1)
+  )
 
   if (request.status !== "submitted" || request.requestedByMe) return null
 
   return (
-    <section aria-label="Professional verification decision" className="space-y-3">
+    <section
+      aria-label="Professional verification decision"
+      className="space-y-3"
+    >
       {decision.notice ? (
         <StatusBanner
           tone={decision.notice.tone}

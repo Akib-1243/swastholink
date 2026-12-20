@@ -62,7 +62,7 @@ export function ProfileDetailsForm({
           </FormField>
         </CardContent>
         <CardFooter>
-          <Button type="submit" disabled={pending}>
+          <Button loading={pending} type="submit" disabled={pending}>
             {pending ? "Saving..." : "Save changes"}
           </Button>
         </CardFooter>

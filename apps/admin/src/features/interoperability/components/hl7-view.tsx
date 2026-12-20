@@ -9,7 +9,7 @@ const CONFIG: InteroperabilityBoardConfig = {
   singular: "HL7 connection",
   statusField: "status",
   statusOptions: ["active", "revoked", "pending"],
-  query: {"protocol": "hl7"},
+  query: { protocol: "hl7" },
 }
 
 /** HL7: a register read from the admin API. */

@@ -9,7 +9,10 @@ export const metadata: Metadata = { title: "Participation" }
 export default function UsersParticipationPage() {
   return (
     <Container size="full" padding="none" className="space-y-6">
-      <PageHeader title={"Participation"} description={"How accounts take part across the platform."} />
+      <PageHeader
+        title={"Participation"}
+        description={"How accounts take part across the platform."}
+      />
       <QueryProvider>
         <UsersParticipationView />
       </QueryProvider>

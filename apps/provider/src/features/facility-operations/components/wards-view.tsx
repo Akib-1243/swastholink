@@ -9,7 +9,11 @@ const CONFIG: FacilityBoardConfig = {
   singular: "ward",
   statusField: "status",
   statusOptions: ["active", "inactive", "archived"],
-  fields: [{ name: "name", label: "Ward name", required: true }, { name: "wardType", label: "Ward type" }, { name: "locationId", label: "Location ID" }],
+  fields: [
+    { name: "name", label: "Ward name", required: true },
+    { name: "wardType", label: "Ward type" },
+    { name: "locationId", label: "Location ID" },
+  ],
 }
 
 export function WardsView() {

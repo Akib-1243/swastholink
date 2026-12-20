@@ -1,4 +1,5 @@
 import { Button } from "@swastholink/ui/components/button"
+import Form from "next/form"
 import { SearchBar } from "@swastholink/ui/components/search-bar"
 import type { DirectoryQuery } from "../types/directory-query"
 import { HiddenFilters } from "./hidden-filters"
@@ -18,7 +19,12 @@ export function DirectoryFilters({
   readonly query: DirectoryQuery
 }) {
   return (
-    <form action={href} role="search" aria-label={`Search ${label}`} className="flex items-center gap-2">
+    <Form
+      action={href}
+      role="search"
+      aria-label={`Search ${label}`}
+      className="flex items-center gap-2"
+    >
       <SearchBar
         name="q"
         className="min-w-0 flex-1"
@@ -28,9 +34,13 @@ export function DirectoryFilters({
         maxLength={100}
       />
       <HiddenFilters query={query} omit={["q"]} />
-      <Button type="submit" size="lg" className="h-12 shrink-0 rounded-full px-4 sm:px-5">
+      <Button
+        type="submit"
+        size="lg"
+        className="h-12 shrink-0 rounded-full px-4 sm:px-5"
+      >
         Search
       </Button>
-    </form>
+    </Form>
   )
 }

@@ -42,7 +42,9 @@ export function ConnectedApps() {
   const { participations, memberships, capabilities } = session.data
   const hasPatient = participations.some((p) => p.kind === "patient")
   const active = memberships.filter((m) => m.status === "active")
-  const hasAdmin = capabilities.some((c) => c.scope === "platform" && c.code === "admin.enter")
+  const hasAdmin = capabilities.some(
+    (c) => c.scope === "platform" && c.code === "admin.enter"
+  )
 
   const apps: App[] = [
     {
@@ -59,7 +61,10 @@ export function ConnectedApps() {
           description: "Provider workspace for your clinical work.",
           icon: "building" as const,
           href: `${siteConfig.providerUrl}/w/${membership.workspaceId}`,
-          detail: membership.roles.length > 0 ? membership.roles.join(", ") : undefined,
+          detail:
+            membership.roles.length > 0
+              ? membership.roles.join(", ")
+              : undefined,
         }))
       : [
           {
@@ -98,19 +103,35 @@ export function ConnectedApps() {
                     </span>
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-medium">{app.name}</p>
-                      <p className="text-sm text-muted-foreground">{app.description}</p>
-                      {app.detail ? <p className="mt-1 text-xs text-muted-foreground capitalize">{app.detail}</p> : null}
+                      <p className="text-sm text-muted-foreground">
+                        {app.description}
+                      </p>
+                      {app.detail ? (
+                        <p className="mt-1 text-xs text-muted-foreground capitalize">
+                          {app.detail}
+                        </p>
+                      ) : null}
                     </div>
-                    <Badge variant={app.href ? "success" : "secondary"}>{app.href ? "Connected" : "Not set up"}</Badge>
+                    <Badge variant={app.href ? "success" : "secondary"}>
+                      {app.href ? "Connected" : "Not set up"}
+                    </Badge>
                   </div>
                   <div className="mt-auto">
                     {app.href ? (
-                      <a href={app.href} className={buttonVariants({ size: "sm" })}>
+                      <a
+                        href={app.href}
+                        className={buttonVariants({ size: "sm" })}
+                      >
                         Open
                         <OpenIcon aria-hidden="true" />
                       </a>
                     ) : (
-                      <Link href={routes.onboarding.accountType} className={cn(buttonVariants({ size: "sm", variant: "outline" }))}>
+                      <Link
+                        href={routes.onboarding.accountType}
+                        className={cn(
+                          buttonVariants({ size: "sm", variant: "outline" })
+                        )}
+                      >
                         Set up
                       </Link>
                     )}
@@ -122,7 +143,8 @@ export function ConnectedApps() {
         })}
       </ul>
       <p className="text-sm text-muted-foreground">
-        Apps made by other companies cannot connect to your SwasthoLink account yet.
+        Apps made by other companies cannot connect to your SwasthoLink account
+        yet.
       </p>
     </div>
   )

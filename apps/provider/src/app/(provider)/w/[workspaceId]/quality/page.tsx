@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Quality" }
 export default function QualityPage() {
   return (
     <>
-      <PageHeader title={"Quality"} description={"Quality records and their review."} />
+      <PageHeader
+        title={"Quality"}
+        description={"Quality records and their review."}
+      />
       <QualityView />
     </>
   )

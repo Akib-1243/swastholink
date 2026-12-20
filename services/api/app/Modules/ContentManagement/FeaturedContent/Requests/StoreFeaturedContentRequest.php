@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Modules\ContentManagement\FeaturedContent\Requests;
 
 use App\Shared\Http\Timestamp;
-use Illuminate\Validation\Rule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 /** The body that creates a featured content. */
 final class StoreFeaturedContentRequest extends FormRequest

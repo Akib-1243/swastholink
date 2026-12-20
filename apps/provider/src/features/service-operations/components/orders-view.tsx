@@ -8,7 +8,13 @@ const CONFIG: ServiceOpsBoardConfig = {
   title: "Orders",
   singular: "order",
   statusField: "status",
-  statusOptions: ["pending", "confirmed", "processing", "fulfilled", "cancelled"],
+  statusOptions: [
+    "pending",
+    "confirmed",
+    "processing",
+    "fulfilled",
+    "cancelled",
+  ],
   detailBase: "/orders",
 }
 

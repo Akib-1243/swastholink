@@ -5,13 +5,22 @@ import { syntheticTasks, fixtures, type Fixture } from "@swastholink/contracts"
 import { Button } from "@swastholink/ui/components/button"
 import { Checkbox } from "@swastholink/ui/components/checkbox"
 import {
+  FormSkeleton,
+  LoadingRegion,
+} from "@swastholink/ui/components/skeleton-patterns"
+import {
   NativeSelect,
   NativeSelectOption,
 } from "@swastholink/ui/components/native-select"
 import { useGovernance, useWorkflows } from "../hooks/use-governance"
 function Policy({ task }: { task: string }) {
   const { data, save, setting, latest } = useGovernance(task)
-  if (data.isPending) return <p role="status">Loading policy…</p>
+  if (data.isPending)
+    return (
+      <LoadingRegion label="Loading policy">
+        <FormSkeleton fields={3} />
+      </LoadingRegion>
+    )
   if (data.isError)
     return (
       <p role="alert">AI governance is unavailable or you lack permission.</p>

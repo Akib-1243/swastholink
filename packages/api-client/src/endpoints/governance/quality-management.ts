@@ -1,7 +1,4 @@
-import type {
-  CorrectiveAction,
-  QualityEvent,
-} from "@swastholink/contracts"
+import type { CorrectiveAction, QualityEvent } from "@swastholink/contracts"
 import type { Transport } from "../../transport/fetch"
 import { createResourceReader, resourcePath } from "../resource"
 
@@ -16,7 +13,9 @@ type EventFilters = { workspaceId?: string; status?: string }
  * The work itself is completed, verified by someone other than its owner, or
  * cancelled when it turns out not to be needed.
  */
-export function createGovernanceQualityManagementEndpoints(transport: Transport) {
+export function createGovernanceQualityManagementEndpoints(
+  transport: Transport
+) {
   const actionPath = (actionId: string, name: string) =>
     `${BASE_PATH}/actions/${encodeURIComponent(actionId)}/${name}`
 
@@ -44,17 +43,15 @@ export function createGovernanceQualityManagementEndpoints(transport: Transport)
 
     /** The event is taken up for review. */
     review: (id: string, version: number) =>
-      transport.post<QualityEvent>(
-        `${resourcePath(BASE_PATH, id)}/review`,
-        { body: { version } }
-      ),
+      transport.post<QualityEvent>(`${resourcePath(BASE_PATH, id)}/review`, {
+        body: { version },
+      }),
 
     /** The event is closed, which means the work it caused is done. */
     close: (id: string, version: number) =>
-      transport.post<QualityEvent>(
-        `${resourcePath(BASE_PATH, id)}/close`,
-        { body: { version } }
-      ),
+      transport.post<QualityEvent>(`${resourcePath(BASE_PATH, id)}/close`, {
+        body: { version },
+      }),
 
     /** The work that answers this event is started. */
     createAction(

@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Theatre" }
 export default function TheatrePage() {
   return (
     <>
-      <PageHeader title={"Theatre"} description={"Operating theatre bookings and their status."} />
+      <PageHeader
+        title={"Theatre"}
+        description={"Operating theatre bookings and their status."}
+      />
       <TheatreView />
     </>
   )

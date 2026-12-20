@@ -74,3 +74,21 @@ Keep `AI_VERIFIED_OPENROUTER_MODEL` unset until the exact model passes qualifica
 From `services/ai`, run `python -m evaluations.regression.offline_report` to review the four fixed fields, or append `--field "Folder color"` for one field. This command accepts only built-in fictional examples and does not contact any provider. It uses TF-IDF ranking followed by exact field matching. It quotes values with line references and withholds conflicting or missing answers. It repeats the lookup against the supplied snapshot before returning a result.
 
 The local suite passed 91 tests and 7 subtests including conflicting, changed and withdrawn evidence. This benchmark has no connection to patient documents, application authorization, live models or clinical decisions. No API or schema changes are required. To roll back, stop using the standalone command.
+
+## Local feature modules, 20 December 2026
+
+The placeholder modules behind the 17 features now have bounded, dependency-free local
+implementations with tests: retrieval context assembly (source filter, redaction, word
+budget), versioned knowledge ingestion and indexing, provenance records, assistant
+conversation, memory, prompt rendering, response assembly and chunking, deterministic
+clinical draft summarisation with validation and reference-only escalation (never a
+recommendation), evaluation metrics, scoring, regression and evaluator, provider
+capability, failure and fallback types, an OpenAI-compatible language and embedding
+adapter that is never registered, the prompt loader and template registry, a bounded
+TTL cache, a business API client, object-key validation, an in-process queue and worker
+helpers, and the API-layer request/response types.
+
+The mounted HTTP surface is unchanged: the health probes plus the 18 synthetic-mode
+operations registered in app/api/v1/scenarios.py. No live model, database or storage
+credential is used; AI_ENABLED=false and AI_MODE=disabled remain the defaults.
+python -m pytest -q runs 205 tests (previously 150).

@@ -15,8 +15,12 @@ export interface DocumentsMutation {
 
 const KEY = ["provider", "documents"] as const
 
-function asPage(result: PatientRecordsPage | readonly PatientRecordsRow[]): PatientRecordsPage {
-  return Array.isArray(result) ? { data: result } : (result as PatientRecordsPage)
+function asPage(
+  result: PatientRecordsPage | readonly PatientRecordsRow[]
+): PatientRecordsPage {
+  return Array.isArray(result)
+    ? { data: result }
+    : (result as PatientRecordsPage)
 }
 
 /** One page of patient file records for a resource. */
@@ -28,7 +32,11 @@ export function usePatientRecordsList(resource: string, query: Query) {
 }
 
 /** One patient file by id. */
-export function usePatientRecordsRecord(resource: string, id: string, query: Query) {
+export function usePatientRecordsRecord(
+  resource: string,
+  id: string,
+  query: Query
+) {
   return useQuery({
     queryKey: [...KEY, resource, "record", id, query],
     queryFn: () => patientRecordsApi.get(resource, id, query),
@@ -40,7 +48,8 @@ export function usePatientRecordsRecord(resource: string, id: string, query: Que
 export function usePatientRecordsCreate(resource: string) {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: (body: Record<string, unknown>) => patientRecordsApi.create(resource, body),
+    mutationFn: (body: Record<string, unknown>) =>
+      patientRecordsApi.create(resource, body),
     onSuccess: () => client.invalidateQueries({ queryKey: KEY }),
   })
 }
@@ -50,7 +59,13 @@ export function usePatientRecordsAction(resource: string) {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (input: DocumentsMutation) =>
-      patientRecordsApi.act(resource, input.id, input.verb, input.method ?? "POST", input.body ?? {}),
+      patientRecordsApi.act(
+        resource,
+        input.id,
+        input.verb,
+        input.method ?? "POST",
+        input.body ?? {}
+      ),
     onSuccess: () => client.invalidateQueries({ queryKey: KEY }),
   })
 }

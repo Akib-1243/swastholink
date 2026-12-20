@@ -137,9 +137,7 @@ it("does not claim an incomplete section is empty", async () => {
   render(await HealthPassportView({ patientId: "patient" }))
 
   expect(screen.getByText("Not fully shared")).toBeTruthy()
-  expect(
-    screen.getByText("Some records are not shared with you")
-  ).toBeTruthy()
+  expect(screen.getByText("Some records are not shared with you")).toBeTruthy()
 })
 
 it("does not read the passport without an active patient profile", async () => {

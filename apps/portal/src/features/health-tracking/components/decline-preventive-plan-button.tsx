@@ -25,7 +25,9 @@ export function DeclinePreventivePlanButton({
       setMessage("You have declined this preventive item.")
       router.refresh()
     } catch {
-      setMessage("This item could not be declined. Please try again in a moment.")
+      setMessage(
+        "This item could not be declined. Please try again in a moment."
+      )
     } finally {
       setPending(false)
     }
@@ -34,6 +36,7 @@ export function DeclinePreventivePlanButton({
   return (
     <div className="space-y-2">
       <Button
+        loading={pending}
         type="button"
         variant="outline"
         onClick={onClick}

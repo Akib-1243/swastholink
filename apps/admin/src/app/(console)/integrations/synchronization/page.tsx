@@ -9,7 +9,10 @@ export const metadata: Metadata = { title: "Synchronization" }
 export default function IntegrationsSynchronizationPage() {
   return (
     <Container size="full" padding="none" className="space-y-6">
-      <PageHeader title={"Synchronization"} description={"Data synchronization jobs with partner systems."} />
+      <PageHeader
+        title={"Synchronization"}
+        description={"Data synchronization jobs with partner systems."}
+      />
       <QueryProvider>
         <IntegrationsSynchronizationView />
       </QueryProvider>

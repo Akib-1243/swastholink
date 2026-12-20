@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Queues" }
 export default function QueuesPage() {
   return (
     <>
-      <PageHeader title={"Queues"} description={"Queue tickets and their call order."} />
+      <PageHeader
+        title={"Queues"}
+        description={"Queue tickets and their call order."}
+      />
       <QueuesView />
     </>
   )

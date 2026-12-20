@@ -12,7 +12,12 @@ const CONFIG: GovernanceBoardConfig = {
   statusOptions: ["draft", "approved", "retired"],
   actions: [
     { label: "Approve", verb: "approve", when: ["draft"] },
-    { label: "Retire", verb: "retire", confirm: "Retire this policy?", when: ["approved"] },
+    {
+      label: "Retire",
+      verb: "retire",
+      confirm: "Retire this policy?",
+      when: ["approved"],
+    },
   ],
 }
 

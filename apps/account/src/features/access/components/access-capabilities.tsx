@@ -28,7 +28,9 @@ export function AccessCapabilities() {
   }
 
   const platform = data.filter((capability) => capability.scope === "platform")
-  const workspace = data.filter((capability) => capability.scope === "workspace")
+  const workspace = data.filter(
+    (capability) => capability.scope === "workspace"
+  )
 
   return (
     <Card>
@@ -74,9 +76,9 @@ function CapabilityGroup({
             className="flex flex-col gap-2 p-3 sm:flex-row sm:items-center sm:justify-between"
           >
             <div className="min-w-0">
-              <p className="break-all font-mono text-sm">{capability.code}</p>
+              <p className="font-mono text-sm break-all">{capability.code}</p>
               {capability.workspaceId ? (
-                <p className="break-all text-xs text-muted-foreground">
+                <p className="text-xs break-all text-muted-foreground">
                   Workspace {capability.workspaceId}
                 </p>
               ) : null}

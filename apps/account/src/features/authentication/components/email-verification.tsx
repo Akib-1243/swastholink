@@ -38,6 +38,7 @@ export function EmailVerification() {
           </ButtonLink>
         ) : (
           <Button
+            loading={pending}
             type="button"
             className="w-full"
             disabled={pending || status === "verifying"}

@@ -8,7 +8,7 @@ const CONFIG: ProvidersBoardConfig = {
   title: "Pending providers",
   singular: "provider",
   statusField: "status",
-  query: {"status": "pending"},
+  query: { status: "pending" },
 }
 
 /** Pending: a register read from the admin API. */

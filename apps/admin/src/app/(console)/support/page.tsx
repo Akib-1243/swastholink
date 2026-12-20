@@ -9,7 +9,10 @@ export const metadata: Metadata = { title: "Support" }
 export default function SupportPage() {
   return (
     <Container size="full" padding="none" className="space-y-6">
-      <PageHeader title="Support" description="Support tickets, complaints, disputes and escalations." />
+      <PageHeader
+        title="Support"
+        description="Support tickets, complaints, disputes and escalations."
+      />
       <NavList
         label="Support"
         links={(navigation.support as readonly NavigationItem[])

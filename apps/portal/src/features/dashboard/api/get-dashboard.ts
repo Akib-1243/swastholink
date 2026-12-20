@@ -4,8 +4,7 @@ import { createServerApiClient } from "@/lib/api/server"
 import type { PatientDashboardSummary } from "../types/patient-dashboard"
 
 export type Loaded<T> =
-  | { readonly status: "ok"; readonly value: T }
-  | { readonly status: "error" }
+  { readonly status: "ok"; readonly value: T } | { readonly status: "error" }
 
 async function load<T>(read: () => Promise<T>): Promise<Loaded<T>> {
   try {
@@ -22,9 +21,7 @@ async function load<T>(read: () => Promise<T>): Promise<Loaded<T>> {
 export async function getDashboard() {
   const client = await createServerApiClient()
   const [summary, upcoming, past] = await Promise.all([
-    load(() =>
-      client.analytics.dashboards.patient<PatientDashboardSummary>()
-    ),
+    load(() => client.analytics.dashboards.patient<PatientDashboardSummary>()),
     load(() =>
       client.careDelivery.slots.mine<OffsetPage<PatientAppointment>>({
         when: "upcoming",

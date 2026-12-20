@@ -1,17 +1,26 @@
-import { Health } from "@/features/workspace"
-import { PageHeader } from "@swastholink/ui/components/page-header"
 import type { Metadata } from "next"
+import {
+  PatientChartHeader,
+  PatientHealthPanel,
+} from "@/features/patient-records"
 
 export const metadata: Metadata = { title: "Health profile" }
 
-export default function PatientHealthProfilePage() {
+export default async function PatientHealthProfilePage({
+  params,
+}: {
+  params: Promise<{ workspaceId: string; patientId: string }>
+}) {
+  const { workspaceId, patientId } = await params
+
   return (
-    <>
-      <PageHeader
-        title="Health profile"
-        description="Vitals, conditions, allergies and health history."
+    <div className="space-y-6">
+      <PatientChartHeader
+        workspaceId={workspaceId}
+        patientId={patientId}
+        active="health"
       />
-      <Health />
-    </>
+      <PatientHealthPanel workspaceId={workspaceId} patientId={patientId} />
+    </div>
   )
 }

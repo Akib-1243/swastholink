@@ -1,10 +1,16 @@
 import { clampPageSize } from "@swastholink/contracts"
 import {
   parseAccountSessionResponse,
+  parseLoginResponse,
   type AccountAuditSummary,
   type AccountDevice,
   type AccountSessionResponse,
   type AccountSessionSummary,
+  type MfaChallenge,
+  type MfaConfirmation,
+  type MfaRecoveryCodes,
+  type MfaSetup,
+  type MfaStatus,
   type OffsetPage,
 } from "@swastholink/contracts"
 import type { CsrfHelper } from "../../transport/csrf"
@@ -61,16 +67,22 @@ export function createPlatformAuthEndpoints(
       return session
     },
 
-    async login(payload: LoginPayload): Promise<AccountSessionResponse> {
-      const session = await csrf.withCsrf((token) =>
-        transport.post<AccountSessionResponse>("/api/v1/auth/login", {
-          headers: { "X-CSRF-TOKEN": token },
-          body: payload,
-          validate: parseAccountSessionResponse,
-        })
+    async login(
+      payload: LoginPayload
+    ): Promise<AccountSessionResponse | MfaChallenge> {
+      const result = await csrf.withCsrf((token) =>
+        transport.post<AccountSessionResponse | MfaChallenge>(
+          "/api/v1/auth/login",
+          {
+            headers: { "X-CSRF-TOKEN": token },
+            body: payload,
+            validate: parseLoginResponse,
+          }
+        )
       )
-      csrf.clear()
-      return session
+      // A challenge keeps the same session; the token is cleared only once the session exists.
+      if (!("status" in result)) csrf.clear()
+      return result
     },
 
     session(): Promise<AccountSessionResponse> {
@@ -250,6 +262,61 @@ export function createPlatformAuthEndpoints(
         "/api/v1/account/security-activity",
         { query: { page, perPage: clampPageSize(perPage) } }
       )
+    },
+
+    /** Authenticator-app two-factor authentication (gap G-22). */
+    mfaStatus(): Promise<MfaStatus> {
+      return transport.get<MfaStatus>("/api/v1/auth/mfa")
+    },
+
+    /** Starts an enrolment; the secret is shown once. */
+    mfaSetup(): Promise<MfaSetup> {
+      return csrf.withCsrf((token) =>
+        transport.post<MfaSetup>("/api/v1/auth/mfa/totp/setup", {
+          headers: { "X-CSRF-TOKEN": token },
+        })
+      )
+    },
+
+    /** Confirms the enrolment; the recovery codes are shown once. */
+    mfaConfirm(code: string): Promise<MfaConfirmation> {
+      return csrf.withCsrf((token) =>
+        transport.post<MfaConfirmation>("/api/v1/auth/mfa/totp/confirm", {
+          headers: { "X-CSRF-TOKEN": token },
+          body: { code },
+        })
+      )
+    },
+
+    mfaDisable(code: string): Promise<{ status: string }> {
+      return csrf.withCsrf((token) =>
+        transport.post<{ status: string }>("/api/v1/auth/mfa/totp/disable", {
+          headers: { "X-CSRF-TOKEN": token },
+          body: { code },
+        })
+      )
+    },
+
+    mfaRecoveryCodes(code: string): Promise<MfaRecoveryCodes> {
+      return csrf.withCsrf((token) =>
+        transport.post<MfaRecoveryCodes>("/api/v1/auth/mfa/recovery-codes", {
+          headers: { "X-CSRF-TOKEN": token },
+          body: { code },
+        })
+      )
+    },
+
+    /** Completes a sign-in that answered 202 mfa_required. */
+    async verifyMfa(code: string): Promise<AccountSessionResponse> {
+      const session = await csrf.withCsrf((token) =>
+        transport.post<AccountSessionResponse>("/api/v1/auth/mfa/verify", {
+          headers: { "X-CSRF-TOKEN": token },
+          body: { code },
+          validate: parseAccountSessionResponse,
+        })
+      )
+      csrf.clear()
+      return session
     },
   }
 }

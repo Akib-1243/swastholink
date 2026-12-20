@@ -10,7 +10,25 @@ const CONFIG: ResponseBoardConfig = {
   titleField: "registrationNumber",
   statusField: "status",
   statusOptions: ["available", "on_duty", "maintenance", "out_of_service"],
-  fields: [{ name: "registrationNumber", label: "Registration number", required: true }, { name: "vehicleType", label: "Vehicle type" }, { name: "status", label: "Status", kind: "select", options: [{ value: "available", label: "Available" }, { value: "on_duty", label: "On Duty" }, { value: "maintenance", label: "Maintenance" }, { value: "out_of_service", label: "Out Of Service" }] }],
+  fields: [
+    {
+      name: "registrationNumber",
+      label: "Registration number",
+      required: true,
+    },
+    { name: "vehicleType", label: "Vehicle type" },
+    {
+      name: "status",
+      label: "Status",
+      kind: "select",
+      options: [
+        { value: "available", label: "Available" },
+        { value: "on_duty", label: "On Duty" },
+        { value: "maintenance", label: "Maintenance" },
+        { value: "out_of_service", label: "Out Of Service" },
+      ],
+    },
+  ],
 }
 
 export function ResponseFleetView() {

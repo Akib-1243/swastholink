@@ -40,7 +40,8 @@ export function useSupplyRecord(resource: string, id: string, query: Query) {
 export function useSupplyCreate(resource: string) {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: (body: Record<string, unknown>) => supplyApi.create(resource, body),
+    mutationFn: (body: Record<string, unknown>) =>
+      supplyApi.create(resource, body),
     onSuccess: () => client.invalidateQueries({ queryKey: KEY }),
   })
 }
@@ -50,7 +51,13 @@ export function useSupplyAction(resource: string) {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (input: SupplyMutation) =>
-      supplyApi.act(resource, input.id, input.verb, input.method ?? "POST", input.body ?? {}),
+      supplyApi.act(
+        resource,
+        input.id,
+        input.verb,
+        input.method ?? "POST",
+        input.body ?? {}
+      ),
     onSuccess: () => client.invalidateQueries({ queryKey: KEY }),
   })
 }

@@ -43,7 +43,10 @@ export function createPlatformOrganizationsEndpoints(
     },
 
     /** One department, read inside its own organisation. */
-    department(id: string, departmentId: string): Promise<OrganizationDepartment> {
+    department(
+      id: string,
+      departmentId: string
+    ): Promise<OrganizationDepartment> {
       return transport.get<OrganizationDepartment>(
         `/api/v1/platform/organizations/${encodeURIComponent(id)}/departments/${encodeURIComponent(departmentId)}`
       )

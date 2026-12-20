@@ -1,31 +1,25 @@
-import { Records } from "@/features/workspace"
 import { PageHeader } from "@swastholink/ui/components/page-header"
 import type { Metadata } from "next"
-import { GuidanceCard } from "@/components/shared/guidance-card"
+import { PrescriptionDetail } from "@/features/prescriptions"
 
-export const metadata: Metadata = { title: "Prescription details" }
+export const metadata: Metadata = { title: "Prescription" }
 
-export default function PrescriptionPage() {
+export default async function PrescriptionPage({
+  params,
+}: {
+  params: Promise<{ workspaceId: string; prescriptionId: string }>
+}) {
+  const { workspaceId, prescriptionId } = await params
+
   return (
     <>
       <PageHeader
-        title="Prescription details"
-        description="Medications, instructions and changes."
+        title="Prescription"
+        description="What was prescribed, for whom, and whether it still stands."
       />
-      <Records kind="prescriptions" />
-      <GuidanceCard
-        title="Before you authorize a prescription"
-        points={[
-          {
-            title: "Patient and allergies",
-            description:
-              "Confirm the patient and check known allergies and interactions.",
-          },
-          {
-            title: "Medication",
-            description: "Check the dosage, route, frequency and duration.",
-          },
-        ]}
+      <PrescriptionDetail
+        workspaceId={workspaceId}
+        prescriptionId={prescriptionId}
       />
     </>
   )

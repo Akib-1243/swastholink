@@ -62,7 +62,9 @@ export function createPersonalHealthFamilyEndpoints(transport: Transport) {
 
     /** The people the patient allows to act for them. */
     listRelationships<T = unknown>(
-      params: PagePaginationParams & { readonly status?: RelationshipStatus } = {},
+      params: PagePaginationParams & {
+        readonly status?: RelationshipStatus
+      } = {},
       options: Omit<TransportRequestOptions<T>, "query"> = {}
     ): Promise<T> {
       return transport.get<T>(RELATIONSHIPS_PATH, {
@@ -102,10 +104,7 @@ export function createPersonalHealthFamilyEndpoints(transport: Transport) {
      * lifecycle existed is withdrawn without one, but a stale version is
      * refused the same way a stale answer is.
      */
-    revokeRelationship<
-      TResponse = unknown,
-      TInput = WithdrawRelationship,
-    >(
+    revokeRelationship<TResponse = unknown, TInput = WithdrawRelationship>(
       id: string,
       payload: TInput = {} as TInput,
       options: Omit<TransportRequestOptions<TResponse>, "body"> = {}

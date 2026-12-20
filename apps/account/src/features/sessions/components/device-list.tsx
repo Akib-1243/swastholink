@@ -26,12 +26,12 @@ export function DeviceList({
   readonly onRemove: (id: string) => void
 }) {
   return (
-    <Card className="ui-feedback rounded-3xl transition duration-300 motion-reduce:transition-none hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/10">
+    <Card className="rounded-3xl transition ui-feedback duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/10 motion-reduce:transition-none">
       <CardHeader>
         <CardTitle className="text-base">Your devices</CardTitle>
         <CardDescription>
-          Browsers and devices signed in to your account. Removing a device
-          also signs it out.
+          Browsers and devices signed in to your account. Removing a device also
+          signs it out.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
@@ -47,7 +47,7 @@ export function DeviceList({
             >
               <div className="min-w-0 space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="break-words font-medium">{device.label}</p>
+                  <p className="font-medium break-words">{device.label}</p>
                   {device.isCurrent ? (
                     <Badge variant="secondary">Current device</Badge>
                   ) : null}

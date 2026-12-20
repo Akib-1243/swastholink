@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Receiving" }
 export default function SupplyReceivingPage() {
   return (
     <>
-      <PageHeader title={"Receiving"} description={"Goods received against orders."} />
+      <PageHeader
+        title={"Receiving"}
+        description={"Goods received against orders."}
+      />
       <SupplyReceivingView />
     </>
   )

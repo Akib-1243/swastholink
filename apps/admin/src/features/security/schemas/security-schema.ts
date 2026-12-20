@@ -1,6 +1,14 @@
 import { z } from "zod"
 
-const STATUSES = ["active", "closed", "draft", "expired", "inactive", "revoked", "suspended"] as const
+const STATUSES = [
+  "active",
+  "closed",
+  "draft",
+  "expired",
+  "inactive",
+  "revoked",
+  "suspended",
+] as const
 
 /** Filters of the security register; bad values fall back to their defaults. */
 export const securityFiltersSchema = z.object({

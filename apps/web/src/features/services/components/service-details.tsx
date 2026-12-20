@@ -1,14 +1,18 @@
-import { Card, CardContent } from "@swastholink/ui/components/card"
-import Link from "next/link"
+import { ButtonLink } from "@swastholink/ui/components/button"
 import { routes, slugRoute } from "@/config/routes"
 import { itemMetadata } from "@/lib/seo/metadata"
-import { DirectoryDetails, directoryHref } from "@/features/public-directory"
+import {
+  DirectoryDetails,
+  directoryHref,
+  formatMoney,
+  OfferingList,
+  placeLabel,
+  providerHref,
+  visitModeLabel,
+} from "@/features/public-directory"
 import { getService } from "../api/get-services"
 
-/**
- * Today the API sends the name and description. Where the service is
- * offered, and its price range, follow once Laravel publishes them.
- */
+/** A service: what it is, and the approved providers that offer it with price and duration. */
 export function ServiceDetails({ slug }: { readonly slug: string }) {
   return (
     <DirectoryDetails
@@ -16,35 +20,70 @@ export function ServiceDetails({ slug }: { readonly slug: string }) {
       breadcrumb={[{ label: "Services", href: routes.discovery.services }]}
       backHref={routes.discovery.services}
       backLabel="All services"
-      render={(item) => ({
-        title: item.name,
-        description: item.description ?? undefined,
-        body: (
-          <>
-            <Card>
-              <CardContent className="space-y-3">
-                <h2 className="text-base font-medium text-foreground">About this service</h2>
-                <p className="text-sm text-muted-foreground">
-                  {item.description ?? "A description has not been published yet."}
-                </p>
-                <p className="text-sm">
-                  <Link
-                    className="text-primary underline-offset-4 hover:underline"
-                    href={directoryHref(routes.discovery.search, { q: item.name, category: "packages" })}
-                  >
-                    Find packages that include {item.name}
-                  </Link>
-                </p>
-              </CardContent>
-            </Card>
-          </>
-        ),
-      })}
+      render={(item) => {
+        const price = formatMoney(item.priceFrom)
+        return {
+          title: item.name,
+          description:
+            item.description ?? (price ? `Offered from ${price}.` : undefined),
+          body: (
+            <>
+              <section
+                aria-labelledby="service-providers"
+                className="space-y-4"
+              >
+                <h2
+                  id="service-providers"
+                  className="text-xl font-medium text-foreground"
+                >
+                  Who offers it
+                </h2>
+                <OfferingList
+                  empty="No approved provider offers this service yet."
+                  rows={item.offerings.map((offering, index) => ({
+                    key: `${offering.provider.slug ?? "provider"}-${index}`,
+                    provider: offering.provider.name ?? "Approved provider",
+                    providerHref: providerHref(offering.provider),
+                    place:
+                      [offering.place?.name, placeLabel(offering.place)]
+                        .filter(Boolean)
+                        .join(", ") || null,
+                    price: formatMoney(offering.price),
+                    notes: [
+                      visitModeLabel(offering.delivery),
+                      offering.durationMinutes
+                        ? `About ${offering.durationMinutes} min`
+                        : null,
+                    ],
+                    detail: offering.description ? (
+                      <p className="pt-1 text-sm text-muted-foreground">
+                        {offering.description}
+                      </p>
+                    ) : null,
+                  }))}
+                />
+              </section>
+              <ButtonLink
+                variant="outline"
+                href={directoryHref(routes.discovery.packages, {
+                  q: item.name,
+                })}
+              >
+                Packages that include {item.name}
+              </ButtonLink>
+            </>
+          ),
+        }
+      }}
     />
   )
 }
 
 /** Title and description for the page, from the same read. */
 export async function serviceMetadata(slug: string) {
-  return itemMetadata(() => getService(slug), slugRoute.service(slug), "A healthcare service listed on SwasthoLink.")
+  return itemMetadata(
+    () => getService(slug),
+    slugRoute.service(slug),
+    "A healthcare service listed on SwasthoLink."
+  )
 }

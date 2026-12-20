@@ -1,6 +1,19 @@
 import { z } from "zod"
 
-const STATUSES = ["active", "approved", "archived", "closed", "draft", "in_progress", "inactive", "investigating", "mitigating", "open", "resolved", "retired"] as const
+const STATUSES = [
+  "active",
+  "approved",
+  "archived",
+  "closed",
+  "draft",
+  "in_progress",
+  "inactive",
+  "investigating",
+  "mitigating",
+  "open",
+  "resolved",
+  "retired",
+] as const
 
 /** Filters of the governance register; bad values fall back to their defaults. */
 export const governanceFiltersSchema = z.object({

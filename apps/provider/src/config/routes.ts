@@ -56,6 +56,8 @@ export const routes = {
       `/w/${encodeURIComponent(workspaceId)}/outpatient`,
     promotions: (workspaceId: string) =>
       `/w/${encodeURIComponent(workspaceId)}/promotions`,
+    packages: (workspaceId: string) =>
+      `/w/${encodeURIComponent(workspaceId)}/packages`,
     quality: (workspaceId: string) =>
       `/w/${encodeURIComponent(workspaceId)}/quality`,
     queues: (workspaceId: string) =>

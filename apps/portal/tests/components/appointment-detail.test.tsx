@@ -26,6 +26,9 @@ vi.mock("next/navigation", () => ({
     throw new Error("NEXT_NOT_FOUND")
   },
 }))
+vi.mock("nextjs-toploader/app", () => ({
+  useRouter: () => router,
+}))
 vi.mock("@/lib/api/server", () => ({
   createServerApiClient: async () => ({
     careDelivery: {

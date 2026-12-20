@@ -25,8 +25,7 @@ const TYPES: readonly { value: DataRequestType; label: string }[] = [
 /** Raises one request about the signed-in account's own data. */
 export function DataSubjectRequestForm() {
   const create = useCreateDataSubjectRequest()
-  const [requestType, setRequestType] =
-    useState<DataRequestType>("access")
+  const [requestType, setRequestType] = useState<DataRequestType>("access")
   const [note, setNote] = useState("")
   const [message, setMessage] = useState<string | null>(null)
 
@@ -85,7 +84,11 @@ export function DataSubjectRequestForm() {
             />
           </div>
 
-          <Button type="submit" disabled={create.isPending}>
+          <Button
+            loading={create.isPending}
+            type="submit"
+            disabled={create.isPending}
+          >
             {create.isPending ? "Sending…" : "Send request"}
           </Button>
 

@@ -59,7 +59,8 @@ export default function OrganizationsPage() {
             },
             {
               label: "Connected apps",
-              description: "Manage external applications linked to your account.",
+              description:
+                "Manage external applications linked to your account.",
               href: appRoutes.account.connectedApps,
               icon: "plug",
             },

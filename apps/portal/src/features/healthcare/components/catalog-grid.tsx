@@ -14,13 +14,36 @@ import { icons, type IconName } from "@swastholink/ui/icons"
 import type { PublicPackage } from "@swastholink/contracts"
 import { LoadError } from "@/components/common/load-error"
 import { PagePager } from "@/components/common/page-pager"
-import { getCatalog, type CatalogKind, type CatalogRows } from "../api/get-catalog"
+import {
+  getCatalog,
+  type CatalogKind,
+  type CatalogRows,
+} from "../api/get-catalog"
 
-const labels: Record<CatalogKind, { noun: string; icon: IconName; empty: string }> = {
-  specialties: { noun: "specialties", icon: "heart", empty: "No specialty matches your search." },
-  services: { noun: "services", icon: "clipboard", empty: "No published service matches your search." },
-  tests: { noun: "tests", icon: "flask", empty: "No published test matches your search." },
-  packages: { noun: "packages", icon: "package", empty: "No published package matches your search." },
+const labels: Record<
+  CatalogKind,
+  { noun: string; icon: IconName; empty: string }
+> = {
+  specialties: {
+    noun: "specialties",
+    icon: "heart",
+    empty: "No specialty matches your search.",
+  },
+  services: {
+    noun: "services",
+    icon: "clipboard",
+    empty: "No published service matches your search.",
+  },
+  tests: {
+    noun: "tests",
+    icon: "flask",
+    empty: "No published test matches your search.",
+  },
+  packages: {
+    noun: "packages",
+    icon: "package",
+    empty: "No published package matches your search.",
+  },
 }
 
 function packagePrice(row: PublicPackage) {
@@ -53,14 +76,16 @@ function CatalogCard<K extends CatalogKind>({
       : null
 
   return (
-    <Card className="ui-feedback h-full">
+    <Card className="h-full ui-feedback">
       <CardHeader>
         <span className="mb-3 flex size-11 items-center justify-center rounded-full bg-primary/10 text-primary">
           <Icon className="size-5" aria-hidden="true" />
         </span>
         <CardTitle className="text-base">{row.name}</CardTitle>
         {description ? (
-          <CardDescription className="line-clamp-3">{description}</CardDescription>
+          <CardDescription className="line-clamp-3">
+            {description}
+          </CardDescription>
         ) : null}
         {pkg?.provider.name ? (
           <CardDescription>By {pkg.provider.name}</CardDescription>
@@ -68,19 +93,26 @@ function CatalogCard<K extends CatalogKind>({
       </CardHeader>
       {specimen || pkg ? (
         <CardContent className="space-y-2">
-          {specimen ? <Badge variant="outline">Sample: {specimen}</Badge> : null}
+          {specimen ? (
+            <Badge variant="outline">Sample: {specimen}</Badge>
+          ) : null}
           {pkg && pkg.items.length > 0 ? (
             <ul className="space-y-1 text-sm text-muted-foreground">
               {pkg.items.slice(0, 4).map((item) => (
                 <li key={`${item.kind}-${item.id}`} className="flex gap-2">
-                  <icons.check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+                  <icons.check
+                    className="mt-0.5 size-4 shrink-0 text-primary"
+                    aria-hidden="true"
+                  />
                   <span>
                     {item.name}
                     {item.quantity > 1 ? ` × ${item.quantity}` : ""}
                   </span>
                 </li>
               ))}
-              {pkg.items.length > 4 ? <li>and {pkg.items.length - 4} more</li> : null}
+              {pkg.items.length > 4 ? (
+                <li>and {pkg.items.length - 4} more</li>
+              ) : null}
             </ul>
           ) : null}
         </CardContent>
@@ -138,7 +170,9 @@ export async function CatalogGrid({
           <EmptyState
             icon={label.icon}
             title={`No ${label.noun} found`}
-            description={q ? label.empty : `No ${label.noun} are published yet.`}
+            description={
+              q ? label.empty : `No ${label.noun} are published yet.`
+            }
           />
         </Card>
       ) : (
@@ -150,7 +184,11 @@ export async function CatalogGrid({
               </li>
             ))}
           </ul>
-          <PagePager basePath={basePath} meta={outcome.result.meta} query={{ q }} />
+          <PagePager
+            basePath={basePath}
+            meta={outcome.result.meta}
+            query={{ q }}
+          />
         </>
       )}
     </div>

@@ -23,6 +23,8 @@ final class ServiceOfferingResource extends JsonResource
 
         return [
             'id' => $offering->id,
+            // Set by platform reviewers; while true the listing is hidden whatever its own status.
+            'platformSuspended' => $offering->platform_suspended_at !== null,
             'version' => $offering->version,
             'serviceId' => $offering->service_id,
             'workspaceId' => $offering->workspace_id,

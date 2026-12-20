@@ -15,7 +15,9 @@ export interface GovernanceMutation {
 
 const KEY = ["admin", "governance"] as const
 
-function asPage(result: GovernancePage | readonly GovernanceRow[]): GovernancePage {
+function asPage(
+  result: GovernancePage | readonly GovernanceRow[]
+): GovernancePage {
   return Array.isArray(result) ? { data: result } : (result as GovernancePage)
 }
 
@@ -28,7 +30,11 @@ export function useGovernanceList(resource: string, query: Query) {
 }
 
 /** One governance record by id. */
-export function useGovernanceRecord(resource: string, id: string, query: Query) {
+export function useGovernanceRecord(
+  resource: string,
+  id: string,
+  query: Query
+) {
   return useQuery({
     queryKey: [...KEY, resource, "record", id, query],
     queryFn: () => governanceApi.get(resource, id, query),
@@ -41,7 +47,13 @@ export function useGovernanceAction(resource: string) {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (input: GovernanceMutation) =>
-      governanceApi.act(resource, input.id, input.verb, input.method ?? "POST", input.body),
+      governanceApi.act(
+        resource,
+        input.id,
+        input.verb,
+        input.method ?? "POST",
+        input.body
+      ),
     onSuccess: () => client.invalidateQueries({ queryKey: KEY }),
   })
 }

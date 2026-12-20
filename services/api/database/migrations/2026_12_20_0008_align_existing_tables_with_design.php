@@ -1165,8 +1165,12 @@ return new class extends Migration
     {
         foreach (self::ADDED as $table => $columns) {
             $present = array_values(array_filter($columns, fn (string $column): bool => Schema::hasColumn($table, $column)));
-            if ($present !== []) {
-                Schema::table($table, fn (Blueprint $blueprint) => $blueprint->dropColumn($present));
+            foreach ($present as $column) {
+                // SQLite refuses to drop a column that a foreign key or an index still names.
+                if (DB::getDriverName() === 'sqlite' && $this->sqliteColumnBound($table, $column)) {
+                    continue;
+                }
+                Schema::table($table, fn (Blueprint $blueprint) => $blueprint->dropColumn($column));
             }
         }
 
@@ -1175,6 +1179,25 @@ return new class extends Migration
         }
         // timestamptz, the relaxed NOT NULLs and the wider workflow_key stay:
         // they hold every value the old types did.
+    }
+
+    private function sqliteColumnBound(string $table, string $column): bool
+    {
+        foreach (DB::select("PRAGMA foreign_key_list({$table})") as $key) {
+            if ($key->from === $column || $key->to === $column) {
+                return true;
+            }
+        }
+        foreach (DB::select("PRAGMA index_list({$table})") as $index) {
+            $name = str_replace('"', '""', (string) $index->name);
+            foreach (DB::select('PRAGMA index_info("' . $name . '")') as $info) {
+                if ($info->name === $column) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     private function foreignKey(string $table, string $column, string $references): void

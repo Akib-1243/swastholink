@@ -15,7 +15,9 @@ export interface OperationsMutation {
 
 const KEY = ["admin", "operations"] as const
 
-function asPage(result: OperationsPage | readonly OperationsRow[]): OperationsPage {
+function asPage(
+  result: OperationsPage | readonly OperationsRow[]
+): OperationsPage {
   return Array.isArray(result) ? { data: result } : (result as OperationsPage)
 }
 
@@ -28,7 +30,11 @@ export function useOperationsList(resource: string, query: Query) {
 }
 
 /** One operations record by id. */
-export function useOperationsRecord(resource: string, id: string, query: Query) {
+export function useOperationsRecord(
+  resource: string,
+  id: string,
+  query: Query
+) {
   return useQuery({
     queryKey: [...KEY, resource, "record", id, query],
     queryFn: () => operationsApi.get(resource, id, query),
@@ -41,7 +47,13 @@ export function useOperationsAction(resource: string) {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (input: OperationsMutation) =>
-      operationsApi.act(resource, input.id, input.verb, input.method ?? "POST", input.body),
+      operationsApi.act(
+        resource,
+        input.id,
+        input.verb,
+        input.method ?? "POST",
+        input.body
+      ),
     onSuccess: () => client.invalidateQueries({ queryKey: KEY }),
   })
 }

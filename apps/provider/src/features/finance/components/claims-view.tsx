@@ -8,9 +8,23 @@ const CONFIG: FinanceBoardConfig = {
   title: "Claims",
   singular: "claim",
   statusField: "status",
-  statusOptions: ["draft", "submitted", "under_review", "approved", "rejected", "paid"],
-  fields: [{ name: "patientId", label: "Patient ID", required: true }, { name: "amount", label: "Amount", required: true }, { name: "notes", label: "Notes", kind: "textarea" }],
-  actions: [{ label: "Submit", verb: "submit", when: ["draft"] }, { label: "Review", verb: "review", when: ["submitted", "under_review"] }],
+  statusOptions: [
+    "draft",
+    "submitted",
+    "under_review",
+    "approved",
+    "rejected",
+    "paid",
+  ],
+  fields: [
+    { name: "patientId", label: "Patient ID", required: true },
+    { name: "amount", label: "Amount", required: true },
+    { name: "notes", label: "Notes", kind: "textarea" },
+  ],
+  actions: [
+    { label: "Submit", verb: "submit", when: ["draft"] },
+    { label: "Review", verb: "review", when: ["submitted", "under_review"] },
+  ],
 }
 
 export function FinanceClaimsView() {

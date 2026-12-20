@@ -9,7 +9,7 @@ const CONFIG: InteroperabilityBoardConfig = {
   singular: "FHIR connection",
   statusField: "status",
   statusOptions: ["active", "revoked", "pending"],
-  query: {"protocol": "fhir"},
+  query: { protocol: "fhir" },
 }
 
 /** FHIR: a register read from the admin API. */

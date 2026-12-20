@@ -10,7 +10,10 @@ import { FormField } from "@/components/shared"
 import { safeLocalRedirect } from "@/lib/auth/redirects"
 import { accountPath, routes } from "@/lib/routes"
 import { useLogin } from "../hooks/use-account-access"
-import { loginDestination } from "../utils/login-destination"
+import {
+  loginDestination,
+  mfaChallengeDestination,
+} from "../utils/login-destination"
 import { AuthFormCard } from "./auth-form-card"
 
 export interface LoginFormProps {
@@ -35,9 +38,15 @@ export function LoginForm({ signedIn = false }: LoginFormProps) {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (await submit({ email, password })) {
-      window.location.assign(loginDestination(window.location.hash, returnTo))
+    const result = await submit({ email, password })
+    if (!result) return
+    if ("status" in result) {
+      window.location.assign(
+        mfaChallengeDestination(returnTo, window.location.hash)
+      )
+      return
     }
+    window.location.assign(loginDestination(window.location.hash, returnTo))
   }
 
   return (
@@ -48,7 +57,12 @@ export function LoginForm({ signedIn = false }: LoginFormProps) {
       onSubmit={handleSubmit}
       footer={
         <>
-          <Button type="submit" className="w-full" disabled={pending}>
+          <Button
+            loading={pending}
+            type="submit"
+            className="w-full"
+            disabled={pending}
+          >
             {pending ? "Signing in..." : "Sign in"}
           </Button>
           <p className="text-center text-sm text-muted-foreground">

@@ -5,14 +5,17 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 
 const iconButtonVisualVariants = cva(
-  "ui-feedback inline-flex size-10 items-center justify-center rounded-full transition-all active:scale-95 [&_svg]:size-5 [&_svg]:shrink-0",
+  "inline-flex size-10 items-center justify-center rounded-full transition-all ui-feedback active:scale-95 [&_svg]:size-5 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        standard: "bg-transparent text-muted-foreground hover:bg-primary/10 hover:text-primary",
-        filled: "bg-primary text-primary-foreground shadow-sm shadow-primary/25 hover:bg-primary/90",
+        standard:
+          "bg-transparent text-muted-foreground hover:bg-primary/10 hover:text-primary",
+        filled:
+          "bg-primary text-primary-foreground shadow-sm shadow-primary/25 hover:bg-primary/90",
         tonal: "bg-primary/10 text-primary hover:bg-primary/15",
-        outlined: "bg-card text-foreground shadow-sm shadow-foreground/10 hover:bg-muted",
+        outlined:
+          "bg-card text-foreground shadow-sm shadow-foreground/10 hover:bg-muted",
       },
     },
     defaultVariants: { variant: "standard" },
@@ -72,7 +75,7 @@ function Fab({
       disabled={disabled}
       data-slot="fab"
       className={cn(
-        "ui-feedback inline-flex h-14 min-w-14 shrink-0 items-center justify-center gap-3 rounded-2xl bg-gradient-to-br from-primary to-primary/85 px-4 text-sm leading-5 font-semibold text-primary-foreground shadow-lg shadow-primary/30 outline-none select-none active:scale-95 hover:shadow-xl hover:shadow-primary/35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid disabled:pointer-events-none disabled:bg-none disabled:bg-foreground/10 disabled:text-foreground/40 disabled:shadow-none [&_svg]:size-5 [&_svg]:shrink-0",
+        "inline-flex h-14 min-w-14 shrink-0 items-center justify-center gap-3 rounded-2xl bg-gradient-to-br from-primary to-primary/85 px-4 text-sm leading-5 font-semibold text-primary-foreground shadow-lg shadow-primary/30 ui-feedback outline-none select-none hover:shadow-xl hover:shadow-primary/35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid active:scale-95 disabled:pointer-events-none disabled:bg-foreground/10 disabled:bg-none disabled:text-foreground/40 disabled:shadow-none [&_svg]:size-5 [&_svg]:shrink-0",
         extended && label && "pr-5 pl-4",
         className
       )}

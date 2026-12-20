@@ -1,14 +1,26 @@
 import { PageHeader } from "@swastholink/ui/components/page-header"
 import type { Metadata } from "next"
-import { DiagnosticsSpecimensView } from "@/features/diagnostics"
+import { LaboratoryBoard, SpecimenBoard } from "@/features/diagnostics"
 
-export const metadata: Metadata = { title: "Specimens" }
+export const metadata: Metadata = { title: "Specimens and laboratory" }
 
-export default function DiagnosticsSpecimensPage() {
+export default async function SpecimensPage({
+  params,
+}: {
+  params: Promise<{ workspaceId: string }>
+}) {
+  const { workspaceId } = await params
+
   return (
     <>
-      <PageHeader title={"Specimens"} description={"Specimens collected and their chain of custody."} />
-      <DiagnosticsSpecimensView />
+      <PageHeader
+        title="Specimens and laboratory"
+        description="Collect, receive and process each specimen, then start the laboratory work."
+      />
+      <div className="space-y-6">
+        <SpecimenBoard workspaceId={workspaceId} />
+        <LaboratoryBoard workspaceId={workspaceId} />
+      </div>
     </>
   )
 }

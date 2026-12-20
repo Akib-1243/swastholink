@@ -60,9 +60,7 @@ function PracticeProfileEditor({
   readonly initialProfile: WorkspaceProviderProfile | null
 }) {
   const save = useSaveWorkspaceProviderProfile(workspaceId)
-  const [publicName, setPublicName] = useState(
-    initialProfile?.publicName ?? ""
-  )
+  const [publicName, setPublicName] = useState(initialProfile?.publicName ?? "")
   const [summary, setSummary] = useState(initialProfile?.summary ?? "")
   const [validationError, setValidationError] = useState("")
 
@@ -134,7 +132,12 @@ function PracticeProfileEditor({
           The profile API saves the public name and summary only. Contact email,
           phone, website, and address are not stored by this API.
         </p>
-        <Button type="submit" disabled={save.isPending} className="self-start">
+        <Button
+          loading={save.isPending}
+          type="submit"
+          disabled={save.isPending}
+          className="self-start"
+        >
           {save.isPending ? "Saving…" : "Save profile"}
         </Button>
         {validationError ? (

@@ -3,11 +3,15 @@ export function parseReferenceRange(
   text: string | null | undefined
 ): { low: number; high: number } | null {
   if (!text) return null
-  const match = text.match(/(-?\d+(?:\.\d+)?)\s*(?:-|–|—|to)\s*(-?\d+(?:\.\d+)?)/i)
+  const match = text.match(
+    /(-?\d+(?:\.\d+)?)\s*(?:-|–|—|to)\s*(-?\d+(?:\.\d+)?)/i
+  )
   if (!match) return null
   const low = Number(match[1])
   const high = Number(match[2])
-  return Number.isFinite(low) && Number.isFinite(high) && low < high ? { low, high } : null
+  return Number.isFinite(low) && Number.isFinite(high) && low < high
+    ? { low, high }
+    : null
 }
 
 export type ResultLevel = "normal" | "high" | "low" | "abnormal" | null

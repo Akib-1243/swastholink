@@ -5,7 +5,10 @@ use App\Modules\Interoperability\DataExchange\Controllers\ExchangeController;
 use App\Modules\Interoperability\DataTransformation\Controllers\TransformationController;
 use App\Modules\Interoperability\ExternalOrganizations\Controllers\ExternalOrganizationController;
 use App\Modules\Interoperability\ExternalSystems\Controllers\IntegrationController;
+use App\Modules\Interoperability\IntegrationGateway\Controllers\InboundMessageController;
 use App\Modules\Interoperability\IntegrationGateway\Controllers\IntegrationIngressEventController;
+use App\Modules\Interoperability\IntegrationGateway\Controllers\ShrSubmissionController;
+use App\Modules\Interoperability\PatientMatching\Controllers\ExternalIdentifierController;
 use App\Modules\Interoperability\PatientMatching\Controllers\PatientMatchReviewController;
 use App\Modules\Interoperability\Reconciliation\Controllers\ExchangeReconciliationController;
 use App\Modules\Interoperability\Synchronization\Controllers\SynchronizationController;
@@ -75,4 +78,36 @@ Route::middleware(['auth:web', 'account.active', 'throttle:api'])
         Route::get('/', [ExchangeReconciliationController::class, 'index']);
         Route::get('/{id}', [ExchangeReconciliationController::class, 'show']);
         Route::post('/{id}/resolve', [ExchangeReconciliationController::class, 'resolve'])->middleware('transactional');
+    });
+
+// ExternalIdentifiers: partner id mappings (gap G-11).
+Route::middleware(['auth:web', 'account.active', 'throttle:api'])
+    ->prefix('interoperability/external-identifiers')
+    ->whereUuid('id')
+    ->group(function (): void {
+        Route::get('/', [ExternalIdentifierController::class, 'index']);
+        Route::get('/{id}', [ExternalIdentifierController::class, 'show']);
+        Route::post('/', [ExternalIdentifierController::class, 'store'])->middleware('transactional');
+    });
+
+// InboundMessages: inbound message store and replay (gap G-19).
+Route::middleware(['auth:web', 'account.active', 'throttle:api'])
+    ->prefix('interoperability/inbound-messages')
+    ->whereUuid('id')
+    ->group(function (): void {
+        Route::get('/', [InboundMessageController::class, 'index']);
+        Route::get('/{id}', [InboundMessageController::class, 'show']);
+        Route::post('/{id}/replay', [InboundMessageController::class, 'replay'])->middleware('transactional');
+    });
+
+// ShrConnector: outbound Shared Health Record connector, disabled until DGHS approves an endpoint (gap G-20).
+Route::middleware(['auth:web', 'account.active', 'throttle:api'])
+    ->prefix('interoperability/shr')
+    ->whereUuid('id')
+    ->group(function (): void {
+        Route::get('/status', [ShrSubmissionController::class, 'status']);
+        Route::get('/submissions', [ShrSubmissionController::class, 'index']);
+        Route::get('/submissions/{id}', [ShrSubmissionController::class, 'show']);
+        Route::post('/submissions', [ShrSubmissionController::class, 'store'])->middleware('transactional');
+        Route::post('/submissions/{id}/retry', [ShrSubmissionController::class, 'retry'])->middleware('transactional');
     });

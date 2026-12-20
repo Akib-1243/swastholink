@@ -45,9 +45,7 @@ export async function GovernanceCatalogList({
   if (kind === "specialties") {
     return (
       <div className="space-y-4">
-        <SpecialtyCatalogEditor
-          initialEntries={result.data}
-        />
+        <SpecialtyCatalogEditor initialEntries={result.data} />
         {page > 1 || totalPages > 1 ? (
           <nav
             className="flex flex-wrap items-center gap-3"
@@ -56,7 +54,11 @@ export async function GovernanceCatalogList({
             {page > 1 ? (
               <Link
                 href={href + "?page=" + (page - 1)}
-                className={buttonVariants({ size: "sm", variant: "outline", className: "rounded-full" })}
+                className={buttonVariants({
+                  size: "sm",
+                  variant: "outline",
+                  className: "rounded-full",
+                })}
               >
                 Previous
               </Link>
@@ -67,7 +69,11 @@ export async function GovernanceCatalogList({
             {page < totalPages ? (
               <Link
                 href={href + "?page=" + (page + 1)}
-                className={buttonVariants({ size: "sm", variant: "outline", className: "rounded-full" })}
+                className={buttonVariants({
+                  size: "sm",
+                  variant: "outline",
+                  className: "rounded-full",
+                })}
               >
                 Next
               </Link>
@@ -120,7 +126,11 @@ export async function GovernanceCatalogList({
           {page > 1 ? (
             <Link
               href={href + "?page=" + (page - 1)}
-              className={buttonVariants({ size: "sm", variant: "outline", className: "rounded-full" })}
+              className={buttonVariants({
+                size: "sm",
+                variant: "outline",
+                className: "rounded-full",
+              })}
             >
               Previous
             </Link>
@@ -131,7 +141,11 @@ export async function GovernanceCatalogList({
           {page < totalPages ? (
             <Link
               href={href + "?page=" + (page + 1)}
-              className={buttonVariants({ size: "sm", variant: "outline", className: "rounded-full" })}
+              className={buttonVariants({
+                size: "sm",
+                variant: "outline",
+                className: "rounded-full",
+              })}
             >
               Next
             </Link>

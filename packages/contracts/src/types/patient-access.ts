@@ -128,3 +128,35 @@ export interface PatientRecordDetails extends PatientRecord {
     readonly amendedBy: string | null
   }[]
 }
+
+export type PatientIdentifierType =
+  "uhid" | "national_id" | "birth_registration" | "passport"
+
+export type PatientIdentifierStatus = "unverified" | "verified" | "retired"
+
+/**
+ * A patient identifier as the API shows it: masked to the last four digits.
+ * The full value is returned only by the patient-only reveal action.
+ */
+export interface PatientIdentifier {
+  readonly id: string
+  readonly patientId: string
+  readonly type: PatientIdentifierType
+  readonly issuingCountry: string
+  readonly last4: string
+  readonly status: PatientIdentifierStatus
+  readonly verifiedAt: string | null
+  readonly verificationMethod: "document_seen" | "dghs" | null
+  readonly retiredAt: string | null
+  readonly version: number
+}
+
+/** One clinician's signature on one version of a clinical record. */
+export interface ClinicalRecordSignature {
+  readonly id: string
+  readonly recordId: string
+  readonly recordVersion: number
+  readonly signedBy: { readonly id: string; readonly name: string | null }
+  readonly signedAt: string
+  readonly contentHash: string
+}

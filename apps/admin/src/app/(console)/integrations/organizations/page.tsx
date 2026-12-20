@@ -9,7 +9,12 @@ export const metadata: Metadata = { title: "Organizations" }
 export default function IntegrationsOrganizationsPage() {
   return (
     <Container size="full" padding="none" className="space-y-6">
-      <PageHeader title={"Organizations"} description={"External organizations exchanging data with the platform."} />
+      <PageHeader
+        title={"Organizations"}
+        description={
+          "External organizations exchanging data with the platform."
+        }
+      />
       <QueryProvider>
         <IntegrationsOrganizationsView />
       </QueryProvider>

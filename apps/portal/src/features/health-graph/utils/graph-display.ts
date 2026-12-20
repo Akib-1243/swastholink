@@ -51,7 +51,10 @@ export interface GraphLink {
 /** Every node in the page, each with its links, in a stable order. */
 export function graphNodeLinks(
   graph: HealthGraph
-): readonly { readonly node: GraphNode; readonly links: readonly GraphLink[] }[] {
+): readonly {
+  readonly node: GraphNode
+  readonly links: readonly GraphLink[]
+}[] {
   const byId = new Map(graph.nodes.map((node) => [node.id, node]))
 
   return graph.nodes.map((node) => {

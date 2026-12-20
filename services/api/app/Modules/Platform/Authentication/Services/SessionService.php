@@ -7,6 +7,7 @@ namespace App\Modules\Platform\Authentication\Services;
 use App\Modules\Platform\Authorization\Services\CapabilityResolver;
 use App\Modules\Platform\Identity\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 
 final class SessionService
@@ -14,6 +15,28 @@ final class SessionService
     public function __construct(
         private readonly CapabilityResolver $capabilities,
     ) {}
+
+    /**
+     * Starts the signed-in session for a user who has passed every sign-in step (password, and MFA when enrolled).
+     *
+     * @return array<string, mixed>
+     */
+    public function signIn(Request $request, User $user): array
+    {
+        $request->session()->flush();
+        Auth::guard('web')->login($user);
+        $now = now()->timestamp;
+        // Signing in counts as a recent password confirmation for the `fresh` middleware.
+        // Revoking other sessions still requires POST /auth/confirm-password after acting-as.
+        $request->session()->put([
+            'session_epoch' => $user->session_epoch,
+            'authenticated_at' => $now,
+            'last_authenticated_activity' => $now,
+            'auth.password_confirmed_at' => $now,
+        ]);
+
+        return $this->build($request, $user);
+    }
 
     public function ensureRevocationHandle(Request $request): string
     {

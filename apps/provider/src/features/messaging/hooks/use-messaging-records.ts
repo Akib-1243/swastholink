@@ -15,7 +15,9 @@ export interface MessagingMutation {
 
 const KEY = ["provider", "messaging"] as const
 
-function asPage(result: MessagingPage | readonly MessagingRow[]): MessagingPage {
+function asPage(
+  result: MessagingPage | readonly MessagingRow[]
+): MessagingPage {
   return Array.isArray(result) ? { data: result } : (result as MessagingPage)
 }
 
@@ -40,7 +42,8 @@ export function useMessagingRecord(resource: string, id: string, query: Query) {
 export function useMessagingCreate(resource: string) {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: (body: Record<string, unknown>) => messagingApi.create(resource, body),
+    mutationFn: (body: Record<string, unknown>) =>
+      messagingApi.create(resource, body),
     onSuccess: () => client.invalidateQueries({ queryKey: KEY }),
   })
 }
@@ -50,7 +53,13 @@ export function useMessagingAction(resource: string) {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (input: MessagingMutation) =>
-      messagingApi.act(resource, input.id, input.verb, input.method ?? "POST", input.body ?? {}),
+      messagingApi.act(
+        resource,
+        input.id,
+        input.verb,
+        input.method ?? "POST",
+        input.body ?? {}
+      ),
     onSuccess: () => client.invalidateQueries({ queryKey: KEY }),
   })
 }

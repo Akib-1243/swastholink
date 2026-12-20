@@ -43,7 +43,8 @@ export default async function EmergencyPage({ searchParams }: Props) {
           <div className="min-w-0 flex-1">
             <p className="text-lg font-semibold">Is someone's life at risk?</p>
             <p className="text-sm text-muted-foreground">
-              Call the national emergency number now. Do not wait for a reply here.
+              Call the national emergency number now. Do not wait for a reply
+              here.
             </p>
           </div>
           <a
@@ -55,7 +56,9 @@ export default async function EmergencyPage({ searchParams }: Props) {
           </a>
         </CardContent>
       </Card>
-      <h2 className="text-lg font-semibold tracking-tight">Emergency contacts</h2>
+      <h2 className="text-lg font-semibold tracking-tight">
+        Emergency contacts
+      </h2>
       <Suspense
         key={page}
         fallback={

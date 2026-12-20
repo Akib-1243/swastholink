@@ -2,5 +2,37 @@
 
 declare(strict_types=1);
 
-// PLANNED: Intelligence/AIFeedback/Models/AiFeedback. No executable implementation; contract, access rules and schema require review.
-// Table: ai_feedback (SL-DB-198)
+namespace App\Modules\Intelligence\AIFeedback\Models;
+
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Model;
+
+/**
+ * One person's feedback about one AI output (SL-DB-198).
+ *
+ * @property string $id
+ * @property string $output_id
+ * @property string $user_id
+ * @property bool $helpful
+ * @property string|null $reason_code
+ * @property string|null $comment
+ * @property int $version
+ */
+final class AiFeedback extends Model
+{
+    use HasUuids;
+
+    protected $table = 'ai_feedback';
+
+    protected $fillable = ['output_id', 'user_id', 'helpful', 'reason_code', 'comment'];
+
+    protected $attributes = ['helpful' => false, 'version' => 1];
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return ['helpful' => 'boolean'];
+    }
+}

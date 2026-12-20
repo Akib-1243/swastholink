@@ -1,5 +1,9 @@
 import { StatusBadge } from "@/components/common/status-badge"
-import { formatDate, formatDateTime, humanize } from "@/components/common/format"
+import {
+  formatDate,
+  formatDateTime,
+  humanize,
+} from "@/components/common/format"
 import type { RecordColumn } from "@/components/common/record-table"
 import type { RecordField } from "@/components/common/record-details"
 import type { IconName } from "@swastholink/ui/icons"
@@ -17,7 +21,7 @@ export function observationValue(row: CareRecordRow) {
   const shown =
     value && typeof value === "object"
       ? JSON.stringify(value)
-      : text(value) ?? text(row.valueCode)
+      : (text(value) ?? text(row.valueCode))
   return shown ? [shown, text(row.unit)].filter(Boolean).join(" ") : null
 }
 
@@ -40,9 +44,15 @@ export const careRecordViews: Record<CareRecordKind, CareRecordView> = {
     title: "Measurement",
     name: (row) => text(row.display) ?? text(row.code) ?? "Measurement",
     columns: [
-      { header: "Measurement", cell: (row) => text(row.display) ?? text(row.code) ?? "Measurement" },
+      {
+        header: "Measurement",
+        cell: (row) => text(row.display) ?? text(row.code) ?? "Measurement",
+      },
       { header: "Value", cell: (row) => observationValue(row) ?? "—" },
-      { header: "Interpretation", cell: (row) => humanize(text(row.interpretation)) ?? "—" },
+      {
+        header: "Interpretation",
+        cell: (row) => humanize(text(row.interpretation)) ?? "—",
+      },
       { header: "Taken", cell: (row) => when(row) ?? "—" },
     ],
     fields: (row) => [
@@ -55,7 +65,8 @@ export const careRecordViews: Record<CareRecordKind, CareRecordView> = {
     empty: {
       icon: "thermometer",
       title: "No measurements yet",
-      description: "Blood pressure, pulse and other readings your care team records will appear here.",
+      description:
+        "Blood pressure, pulse and other readings your care team records will appear here.",
     },
   },
   laboratory: {
@@ -63,8 +74,14 @@ export const careRecordViews: Record<CareRecordKind, CareRecordView> = {
     name: (row) => text(row.testName) ?? "Test",
     columns: [
       { header: "Test", cell: (row) => text(row.testName) ?? "Test" },
-      { header: "Progress", cell: (row) => <LabProgress status={text(row.status)} /> },
-      { header: "Ordered", cell: (row) => formatDate(text(row.createdAt)) ?? "—" },
+      {
+        header: "Progress",
+        cell: (row) => <LabProgress status={text(row.status)} />,
+      },
+      {
+        header: "Ordered",
+        cell: (row) => formatDate(text(row.createdAt)) ?? "—",
+      },
     ],
     fields: (row) => [
       { label: "Test", value: text(row.testName) },
@@ -74,16 +91,29 @@ export const careRecordViews: Record<CareRecordKind, CareRecordView> = {
     empty: {
       icon: "microscope",
       title: "No tests in progress",
-      description: "When a doctor orders a test, you can follow it here until the report is ready.",
+      description:
+        "When a doctor orders a test, you can follow it here until the report is ready.",
     },
   },
   imaging: {
     title: "Imaging study",
-    name: (row) => [humanize(text(row.modality)), text(row.bodySite)].filter(Boolean).join(" · ") || "Imaging study",
+    name: (row) =>
+      [humanize(text(row.modality)), text(row.bodySite)]
+        .filter(Boolean)
+        .join(" · ") || "Imaging study",
     columns: [
-      { header: "Study", cell: (row) => [humanize(text(row.modality)), text(row.bodySite)].filter(Boolean).join(" · ") || "Imaging study" },
+      {
+        header: "Study",
+        cell: (row) =>
+          [humanize(text(row.modality)), text(row.bodySite)]
+            .filter(Boolean)
+            .join(" · ") || "Imaging study",
+      },
       statusColumn,
-      { header: "Performed", cell: (row) => formatDate(text(row.performedAt)) ?? "—" },
+      {
+        header: "Performed",
+        cell: (row) => formatDate(text(row.performedAt)) ?? "—",
+      },
     ],
     fields: (row) => [
       { label: "Kind", value: humanize(text(row.modality)) },
@@ -94,14 +124,18 @@ export const careRecordViews: Record<CareRecordKind, CareRecordView> = {
     empty: {
       icon: "scan",
       title: "No imaging yet",
-      description: "X-rays, ultrasounds and scans appear here once they are done.",
+      description:
+        "X-rays, ultrasounds and scans appear here once they are done.",
     },
   },
   medications: {
     title: "Medicine",
     name: (row) => text(row.medicationName) ?? "Medicine",
     columns: [
-      { header: "Medicine", cell: (row) => text(row.medicationName) ?? "Medicine" },
+      {
+        header: "Medicine",
+        cell: (row) => text(row.medicationName) ?? "Medicine",
+      },
       { header: "Dose", cell: (row) => text(row.doseText) ?? "—" },
       statusColumn,
       { header: "Due", cell: (row) => formatDateTime(text(row.dueAt)) ?? "—" },
@@ -116,7 +150,8 @@ export const careRecordViews: Record<CareRecordKind, CareRecordView> = {
     empty: {
       icon: "pill",
       title: "No medicine reminders",
-      description: "When your care team sets up medicine reminders, each dose appears here.",
+      description:
+        "When your care team sets up medicine reminders, each dose appears here.",
     },
   },
   documents: {
@@ -124,19 +159,33 @@ export const careRecordViews: Record<CareRecordKind, CareRecordView> = {
     name: (row) => text(row.title) ?? "Document",
     columns: [
       { header: "Document", cell: (row) => text(row.title) ?? "Document" },
-      { header: "Kind", cell: (row) => humanize(text(row.documentType)) ?? "—" },
-      { header: "Date", cell: (row) => formatDate(text(row.capturedOn) ?? text(row.eventAt)) ?? "—" },
+      {
+        header: "Kind",
+        cell: (row) => humanize(text(row.documentType)) ?? "—",
+      },
+      {
+        header: "Date",
+        cell: (row) =>
+          formatDate(text(row.capturedOn) ?? text(row.eventAt)) ?? "—",
+      },
     ],
     fields: (row) => [
       { label: "Title", value: text(row.title) },
       { label: "Kind", value: humanize(text(row.documentType)) },
-      { label: "Date", value: formatDate(text(row.capturedOn) ?? text(row.eventAt)) },
-      { label: "Record status", value: <StatusBadge status={text(row.recordStatus)} /> },
+      {
+        label: "Date",
+        value: formatDate(text(row.capturedOn) ?? text(row.eventAt)),
+      },
+      {
+        label: "Record status",
+        value: <StatusBadge status={text(row.recordStatus)} />,
+      },
     ],
     empty: {
       icon: "file",
       title: "No clinical documents",
-      description: "Letters, summaries and reports your care team files appear here.",
+      description:
+        "Letters, summaries and reports your care team files appear here.",
     },
   },
 }
@@ -147,15 +196,27 @@ const labStepLabel = ["Received", "Testing", "Doctor review", "Ready"] as const
 /** Which of the four lab steps a test has reached. */
 function LabProgress({ status }: { readonly status: string | null }) {
   if (status === "cancelled") return <StatusBadge status="cancelled" />
-  const reached = Math.max(0, labSteps.indexOf((status ?? "queued") as (typeof labSteps)[number]))
+  const reached = Math.max(
+    0,
+    labSteps.indexOf((status ?? "queued") as (typeof labSteps)[number])
+  )
   return (
     <span className="inline-flex min-w-40 flex-col gap-1">
       <span className="flex gap-1" aria-hidden="true">
         {labSteps.map((step, index) => (
-          <span key={step} className={index <= reached ? "h-1.5 flex-1 rounded-full bg-primary" : "h-1.5 flex-1 rounded-full bg-muted"} />
+          <span
+            key={step}
+            className={
+              index <= reached
+                ? "h-1.5 flex-1 rounded-full bg-primary"
+                : "h-1.5 flex-1 rounded-full bg-muted"
+            }
+          />
         ))}
       </span>
-      <span className="text-xs text-muted-foreground">{labStepLabel[reached]}</span>
+      <span className="text-xs text-muted-foreground">
+        {labStepLabel[reached]}
+      </span>
     </span>
   )
 }

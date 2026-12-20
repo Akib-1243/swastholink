@@ -4,12 +4,16 @@
   "publicApiStatus": "served",
   "existingPhpFiles": [
     "Controllers/MasterDataEntryController.php",
+    "Controllers/TerminologyController.php",
     "Models/AdministrativeArea.php",
     "Models/MasterDataEntry.php",
     "Policies/MasterDataEntryPolicy.php",
     "Queries/MasterDataEntryQuery.php",
     "Requests/SaveMasterDataEntryRequest.php",
-    "Resources/MasterDataEntryResource.php"
+    "Resources/MasterDataEntryResource.php",
+    "Services/OclTerminologyClient.php",
+    "Services/TerminologyService.php",
+    "Services/TerminologySyncService.php"
   ],
   "requiredBeforeActivation": [
     "review implementation and migrations",

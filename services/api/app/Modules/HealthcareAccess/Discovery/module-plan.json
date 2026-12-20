@@ -16,6 +16,8 @@
     "Resources/PublicOrganizationResource.php",
     "Resources/PublicPackageResource.php",
     "Resources/PublicProfessionalResource.php",
+    "Resources/PublicServiceResource.php",
+    "Resources/PublicTestResource.php",
     "Resources/ServiceDiscoveryResource.php",
     "Resources/ServiceNavigationResource.php",
     "Services/HealthcareDiscoveryService.php"

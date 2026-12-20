@@ -4,7 +4,11 @@ import { Badge } from "@swastholink/ui/components/badge"
 import { Card } from "@swastholink/ui/components/card"
 import { EmptyState } from "@swastholink/ui/components/empty-state"
 import Link from "next/link"
-import { formatDate, formatDateTime, humanize } from "@/components/common/format"
+import {
+  formatDate,
+  formatDateTime,
+  humanize,
+} from "@/components/common/format"
 import { LoadError } from "@/components/common/load-error"
 import { PagePager } from "@/components/common/page-pager"
 import { RecordDetails } from "@/components/common/record-details"
@@ -18,7 +22,10 @@ function scopes(grant: PatientAccessGrant) {
     <span className="flex flex-wrap gap-1">
       {grant.scopes.map((scope, index) => (
         <Badge key={index} variant="outline">
-          {humanize(scope.action)} {scope.recordKind ? humanize(scope.recordKind)?.toLowerCase() : "all records"}
+          {humanize(scope.action)}{" "}
+          {scope.recordKind
+            ? humanize(scope.recordKind)?.toLowerCase()
+            : "all records"}
         </Badge>
       ))}
     </span>
@@ -26,18 +33,32 @@ function scopes(grant: PatientAccessGrant) {
 }
 
 function initials(name: string): string {
-  return name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase() || "PR"
+  return (
+    name
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0])
+      .join("")
+      .toUpperCase() || "PR"
+  )
 }
 
 /** How much of the grant's time has passed, and how many days are left. */
-function timeLeft(grant: PatientAccessGrant): { share: number; text: string } | null {
+function timeLeft(
+  grant: PatientAccessGrant
+): { share: number; text: string } | null {
   if (!grant.validUntil) return null
   const start = new Date(grant.validFrom ?? grant.validUntil).getTime()
   const end = new Date(grant.validUntil).getTime()
   const now = Date.now()
-  const share = end > start ? Math.min(1, Math.max(0, (now - start) / (end - start))) : 1
+  const share =
+    end > start ? Math.min(1, Math.max(0, (now - start) / (end - start))) : 1
   const days = Math.ceil((end - now) / 86_400_000)
-  return { share, text: days > 0 ? `${days} day${days === 1 ? "" : "s"} left` : "Ended" }
+  return {
+    share,
+    text: days > 0 ? `${days} day${days === 1 ? "" : "s"} left` : "Ended",
+  }
 }
 
 /** Who can open which of the patient's records, and until when, as one card each. */
@@ -60,7 +81,8 @@ export async function AccessGrantList({ page }: { readonly page: number }) {
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground">
-        <span className="font-semibold text-foreground">{active}</span> provider{active === 1 ? "" : "s"} can open your records right now.
+        <span className="font-semibold text-foreground">{active}</span> provider
+        {active === 1 ? "" : "s"} can open your records right now.
       </p>
       <ul className="grid gap-3 md:grid-cols-2">
         {grants.map((grant) => {
@@ -70,7 +92,7 @@ export async function AccessGrantList({ page }: { readonly page: number }) {
             <li key={grant.id} className="h-full">
               <Link
                 href={routes.settings.accessGrant(grant.id)}
-                className="ui-feedback block h-full space-y-3 rounded-2xl bg-card p-4 outline-none hover:border-primary/40 hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-ring shadow-sm shadow-foreground/5"
+                className="block h-full space-y-3 rounded-2xl bg-card p-4 shadow-sm shadow-foreground/5 ui-feedback outline-none hover:border-primary/40 hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-ring"
               >
                 <div className="flex items-start gap-3">
                   <Avatar>
@@ -78,15 +100,23 @@ export async function AccessGrantList({ page }: { readonly page: number }) {
                   </Avatar>
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-medium">{name}</p>
-                    <p className="text-sm text-muted-foreground">{humanize(grant.purpose)}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {humanize(grant.purpose)}
+                    </p>
                   </div>
                   <StatusBadge status={grant.status} />
                 </div>
                 {scopes(grant)}
                 {left ? (
                   <div className="space-y-1.5">
-                    <div className="h-1.5 rounded-full bg-muted" aria-hidden="true">
-                      <div className="h-full rounded-full bg-primary" style={{ width: `${(1 - left.share) * 100}%` }} />
+                    <div
+                      className="h-1.5 rounded-full bg-muted"
+                      aria-hidden="true"
+                    >
+                      <div
+                        className="h-full rounded-full bg-primary"
+                        style={{ width: `${(1 - left.share) * 100}%` }}
+                      />
                     </div>
                     <p className="text-xs text-muted-foreground">
                       {left.text} · until {formatDate(grant.validUntil)}
@@ -119,7 +149,9 @@ export async function AccessGrantDetail({ id }: { readonly id: string }) {
         { label: "What they may do", value: scopes(grant) },
       ]}
     >
-      {grant.status === "active" ? <RevokeAccessGrantButton id={grant.id} /> : null}
+      {grant.status === "active" ? (
+        <RevokeAccessGrantButton id={grant.id} />
+      ) : null}
     </RecordDetails>
   )
 }

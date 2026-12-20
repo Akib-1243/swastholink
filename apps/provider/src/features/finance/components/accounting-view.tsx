@@ -9,7 +9,9 @@ const CONFIG: FinanceBoardConfig = {
   singular: "accounting period",
   statusField: "status",
   statusOptions: ["open", "closed"],
-  actions: [{ label: "Close", verb: "close", confirm: "Close this accounting period?" }],
+  actions: [
+    { label: "Close", verb: "close", confirm: "Close this accounting period?" },
+  ],
 }
 
 export function FinanceAccountingView() {

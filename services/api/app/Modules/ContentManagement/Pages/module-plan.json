@@ -9,6 +9,7 @@
     "Actions/UpdateContentPage.php",
     "Controllers/ContentPageController.php",
     "Controllers/JobOpeningController.php",
+    "Controllers/PublicPageController.php",
     "Enums/ContentPagePublicationStatus.php",
     "Enums/JobOpeningPublicationStatus.php",
     "Models/ContentPage.php",
@@ -22,7 +23,9 @@
     "Requests/UpdateContentPageRequest.php",
     "Requests/UpdateJobOpeningRequest.php",
     "Resources/ContentPageResource.php",
-    "Resources/JobOpeningResource.php"
+    "Resources/JobOpeningResource.php",
+    "Resources/PublicContentPageResource.php",
+    "Resources/PublicJobOpeningResource.php"
   ],
   "requiredBeforeActivation": [
     "review implementation and migrations",

@@ -9,11 +9,16 @@ import {
 } from "@swastholink/ui/components/card"
 
 /** One access the patient granted to another party. */
-export function AccessGrantCard({ grant }: { readonly grant: PatientAccessGrant }) {
-  const recipient = grant.recipient.name ?? grant.recipient.id ?? "Unknown recipient"
+export function AccessGrantCard({
+  grant,
+}: {
+  readonly grant: PatientAccessGrant
+}) {
+  const recipient =
+    grant.recipient.name ?? grant.recipient.id ?? "Unknown recipient"
 
   return (
-    <Card className="ui-feedback rounded-3xl transition duration-300 motion-reduce:transition-none hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/10">
+    <Card className="rounded-3xl transition ui-feedback duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/10 motion-reduce:transition-none">
       <CardHeader className="flex flex-row items-start justify-between gap-2">
         <div>
           <CardTitle className="text-base">{recipient}</CardTitle>

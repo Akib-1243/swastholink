@@ -36,6 +36,30 @@
     "path": "/api/v1/appointments/{id}/reschedule"
   },
   {
+    "family": "care-delivery/appointments",
+    "method": "checkIn",
+    "http": "POST",
+    "path": "/api/v1/appointments/{id}/check-in"
+  },
+  {
+    "family": "care-delivery/appointments",
+    "method": "complete",
+    "http": "POST",
+    "path": "/api/v1/appointments/{id}/complete"
+  },
+  {
+    "family": "care-delivery/appointments",
+    "method": "decline",
+    "http": "POST",
+    "path": "/api/v1/appointments/{id}/decline"
+  },
+  {
+    "family": "care-delivery/appointments",
+    "method": "noShow",
+    "http": "POST",
+    "path": "/api/v1/appointments/{id}/no-show"
+  },
+  {
     "family": "healthcare-network/patients",
     "method": "list",
     "http": "GET",
@@ -78,6 +102,36 @@
     "path": "/api/v1/patients/{id}/photo"
   },
   {
+    "family": "healthcare-network/patients",
+    "method": "identifiers",
+    "http": "GET",
+    "path": "/api/v1/patients/{id}/identifiers"
+  },
+  {
+    "family": "healthcare-network/patients",
+    "method": "addIdentifier",
+    "http": "POST",
+    "path": "/api/v1/patients/{id}/identifiers"
+  },
+  {
+    "family": "healthcare-network/patients",
+    "method": "revealIdentifier",
+    "http": "GET",
+    "path": "/api/v1/patients/{id}/identifiers/{identifierId}/reveal"
+  },
+  {
+    "family": "healthcare-network/patients",
+    "method": "verifyIdentifier",
+    "http": "POST",
+    "path": "/api/v1/patients/{id}/identifiers/{identifierId}/verify"
+  },
+  {
+    "family": "healthcare-network/patients",
+    "method": "retireIdentifier",
+    "http": "POST",
+    "path": "/api/v1/patients/{id}/identifiers/{identifierId}/retire"
+  },
+  {
     "family": "healthcare-network/professionals",
     "method": "list",
     "http": "GET",
@@ -100,6 +154,18 @@
     "method": "create",
     "http": "POST",
     "path": "/api/v1/professionals"
+  },
+  {
+    "family": "healthcare-network/professionals",
+    "method": "suspend",
+    "http": "POST",
+    "path": "/api/v1/professionals/{id}/suspend"
+  },
+  {
+    "family": "healthcare-network/professionals",
+    "method": "restore",
+    "http": "POST",
+    "path": "/api/v1/professionals/{id}/restore"
   },
   {
     "family": "healthcare-network/organizations",

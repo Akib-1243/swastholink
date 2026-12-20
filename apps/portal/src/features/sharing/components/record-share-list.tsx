@@ -95,8 +95,7 @@ export async function RecordShareList({ page }: { readonly page: number }) {
     <div className="space-y-4">
       <ul className="space-y-3">
         {data.map((share) => {
-          const recipientName =
-            share.recipient?.name ?? "An unnamed provider"
+          const recipientName = share.recipient?.name ?? "An unnamed provider"
           const live = isShareLive(share.status, share.expiresAt)
 
           return (
@@ -122,9 +121,7 @@ export async function RecordShareList({ page }: { readonly page: number }) {
                       {share.recordIds.length === 1 ? "record" : "records"} ·
                       expires {formatShareDate(share.expiresAt)}
                     </CardDescription>
-                    {live ? (
-                      <RevokeShareButton shareId={share.id} />
-                    ) : null}
+                    {live ? <RevokeShareButton shareId={share.id} /> : null}
                   </div>
                 </CardHeader>
               </Card>

@@ -38,7 +38,8 @@ export function WelcomeSteps() {
   const steps: Step[] = [
     {
       title: "Verify your email",
-      description: "We use it to reach you and to help you back in if you forget your password.",
+      description:
+        "We use it to reach you and to help you back in if you forget your password.",
       done: identity.emailVerified,
       href: routes.auth.verifyEmail,
       action: "Verify email",
@@ -46,7 +47,8 @@ export function WelcomeSteps() {
     },
     {
       title: "Tell us how you use SwasthoLink",
-      description: "As a patient, a healthcare professional or an organization. You can add more later.",
+      description:
+        "As a patient, a healthcare professional or an organization. You can add more later.",
       done: participations.length > 0,
       href: routes.onboarding.accountType,
       action: "Choose",
@@ -67,9 +69,12 @@ export function WelcomeSteps() {
     <div className="space-y-6">
       <Card className="overflow-hidden rounded-3xl bg-gradient-to-br from-primary/10 via-card to-card">
         <CardContent className="space-y-3 py-6">
-          <p className="text-2xl font-semibold tracking-tight">Welcome, {firstName}</p>
+          <p className="text-2xl font-semibold tracking-tight">
+            Welcome, {firstName}
+          </p>
           <p className="text-sm text-muted-foreground">
-            A few steps and your account is ready. {done} of {steps.length} done.
+            A few steps and your account is ready. {done} of {steps.length}{" "}
+            done.
           </p>
           <div className="h-2 rounded-full bg-muted" aria-hidden="true">
             <div
@@ -84,7 +89,7 @@ export function WelcomeSteps() {
           const Icon = icons[step.done ? "check" : step.icon]
           return (
             <MotionItem key={step.title}>
-              <Card className="ui-feedback rounded-3xl transition duration-300 motion-reduce:transition-none hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/10">
+              <Card className="rounded-3xl transition ui-feedback duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/10 motion-reduce:transition-none">
                 <CardContent className="flex flex-col gap-4 sm:flex-row sm:items-center">
                   <span
                     className={cn(
@@ -98,11 +103,17 @@ export function WelcomeSteps() {
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="font-medium">
-                      <span className="text-muted-foreground">Step {index + 1}. </span>
+                      <span className="text-muted-foreground">
+                        Step {index + 1}.{" "}
+                      </span>
                       {step.title}
-                      {step.done ? <span className="sr-only"> (done)</span> : null}
+                      {step.done ? (
+                        <span className="sr-only"> (done)</span>
+                      ) : null}
                     </p>
-                    <p className="text-sm text-muted-foreground">{step.description}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {step.description}
+                    </p>
                   </div>
                   {step.done ? (
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-success/10 px-3 py-1 text-sm font-medium text-success">
@@ -110,7 +121,13 @@ export function WelcomeSteps() {
                       Done
                     </span>
                   ) : (
-                    <Link href={step.href} className={buttonVariants({ size: "sm", className: "rounded-full px-4" })}>
+                    <Link
+                      href={step.href}
+                      className={buttonVariants({
+                        size: "sm",
+                        className: "rounded-full px-4",
+                      })}
+                    >
                       {step.action}
                     </Link>
                   )}
@@ -120,7 +137,13 @@ export function WelcomeSteps() {
           )
         })}
       </MotionList>
-      <Link href={routes.account.overview} className={buttonVariants({ variant: "ghost", className: "rounded-full" })}>
+      <Link
+        href={routes.account.overview}
+        className={buttonVariants({
+          variant: "ghost",
+          className: "rounded-full",
+        })}
+      >
         Go to your account
         <icons.arrow aria-hidden="true" />
       </Link>

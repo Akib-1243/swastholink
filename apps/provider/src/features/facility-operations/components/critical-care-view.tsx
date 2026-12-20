@@ -9,7 +9,20 @@ const CONFIG: FacilityBoardConfig = {
   singular: "critical care stay",
   statusField: "status",
   statusOptions: ["active", "stable", "critical", "discharged", "closed"],
-  fields: [{ name: "patientId", label: "Patient ID", required: true }, { name: "unit", label: "Unit" }, { name: "acuity", label: "Acuity", kind: "select", options: [{ value: "stable", label: "Stable" }, { value: "critical", label: "Critical" }, { value: "guarded", label: "Guarded" }] }],
+  fields: [
+    { name: "patientId", label: "Patient ID", required: true },
+    { name: "unit", label: "Unit" },
+    {
+      name: "acuity",
+      label: "Acuity",
+      kind: "select",
+      options: [
+        { value: "stable", label: "Stable" },
+        { value: "critical", label: "Critical" },
+        { value: "guarded", label: "Guarded" },
+      ],
+    },
+  ],
 }
 
 export function CriticalCareView() {

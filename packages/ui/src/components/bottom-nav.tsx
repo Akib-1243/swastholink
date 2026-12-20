@@ -46,11 +46,7 @@ function BottomNavItem({
   label: string
   href?: string
 }) {
-  const defaultElement = href ? (
-    <a href={href} />
-  ) : (
-    <button type="button" />
-  )
+  const defaultElement = href ? <a href={href} /> : <button type="button" />
 
   return useRender({
     defaultTagName: href ? "a" : "button",
@@ -60,7 +56,7 @@ function BottomNavItem({
       "data-active": active ? "true" : undefined,
       "aria-current": active ? "page" : undefined,
       className: cn(
-        "ui-feedback group/bottom-nav-item flex min-h-11 min-w-16 flex-col items-center justify-center gap-1 rounded-2xl px-2 text-xs leading-4 font-medium text-muted-foreground outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid",
+        "group/bottom-nav-item flex min-h-11 min-w-16 flex-col items-center justify-center gap-1 rounded-2xl px-2 text-xs leading-4 font-medium text-muted-foreground ui-feedback outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid",
         active && "text-primary",
         className
       ),

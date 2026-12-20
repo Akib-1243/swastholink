@@ -13,10 +13,12 @@ use App\Modules\Finance\Refunds\Requests\StoreRefundRequest;
 use App\Modules\Finance\Refunds\Resources\RefundResource;
 use App\Modules\Platform\Audit\Services\AuditService;
 use App\Modules\Platform\Identity\Models\User;
+use App\Modules\SharedServices\Notifications\Services\OutboxService;
 use App\Shared\Http\ChangeStatusRequest;
 use App\Shared\Http\Page;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 /** The refund records of a workspace: list, read, create and their steps. */
 final class RefundController
@@ -26,6 +28,7 @@ final class RefundController
         private RefundPolicy $policy,
         private CreateRefund $create,
         private AuditService $audit,
+        private OutboxService $outbox,
     ) {}
 
     public function index(Request $request): JsonResponse
@@ -77,6 +80,29 @@ final class RefundController
         abort_unless($this->policy->mayManage($actor, $record), 403, 'You may not change this record.');
         $record->step($request->integer('version'), RefundStatus::Declined);
         $this->audit->record($request, 'refund.decline', 'refund', $record->id);
+
+        return $this->respond($request, $record->refresh());
+    }
+
+    /** {id}/complete: the refund was paid back. Announces payment.refunded to webhook subscribers. */
+    public function complete(ChangeStatusRequest $request, string $id): JsonResponse
+    {
+        $actor = $this->user($request);
+        $record = $this->find($request, $id);
+        abort_unless($this->policy->mayManage($actor, $record), 403, 'You may not change this record.');
+        $record->step($request->integer('version'), RefundStatus::Succeeded);
+        $this->audit->record($request, 'refund.complete', 'refund', $record->id);
+        $workspaceId = DB::table('payments')
+            ->join('invoices', 'invoices.id', '=', 'payments.invoice_id')
+            ->join('billing_accounts', 'billing_accounts.id', '=', 'invoices.billing_account_id')
+            ->where('payments.id', $record->payment_id)
+            ->value('billing_accounts.workspace_id');
+        $this->outbox->record('payment.refunded', 'refund', (string) $record->id, [
+            'refundId' => (string) $record->id,
+            'paymentId' => (string) $record->payment_id,
+            'amountMinor' => (int) $record->amount_minor,
+            'currency' => (string) $record->currency,
+        ], workspaceId: is_string($workspaceId) ? $workspaceId : null);
 
         return $this->respond($request, $record->refresh());
     }

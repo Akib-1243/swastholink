@@ -9,7 +9,10 @@ export const metadata: Metadata = { title: "Maintenance" }
 export default function PlatformMaintenancePage() {
   return (
     <Container size="full" padding="none" className="space-y-6">
-      <PageHeader title={"Maintenance"} description={"Maintenance windows recorded for the platform."} />
+      <PageHeader
+        title={"Maintenance"}
+        description={"Maintenance windows recorded for the platform."}
+      />
       <QueryProvider>
         <PlatformMaintenanceView />
       </QueryProvider>

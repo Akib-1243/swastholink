@@ -25,7 +25,7 @@ export function FeatureGrid({
         const Icon = icons[item.icon]
         return (
           <MotionItem key={item.title} as="li" className="h-full">
-            <Card className="h-full rounded-3xl transition duration-300 motion-reduce:transition-none hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary/10">
+            <Card className="h-full rounded-3xl transition duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary/10 motion-reduce:transition-none">
               <CardContent className="space-y-3">
                 <span
                   className="flex size-11 items-center justify-center rounded-2xl bg-primary/10 text-primary"
@@ -33,8 +33,12 @@ export function FeatureGrid({
                 >
                   <Icon className="size-5" />
                 </span>
-                <h3 className="text-base font-semibold text-foreground">{item.title}</h3>
-                <p className="text-sm text-muted-foreground">{item.description}</p>
+                <h3 className="text-base font-semibold text-foreground">
+                  {item.title}
+                </h3>
+                <p className="text-sm text-muted-foreground">
+                  {item.description}
+                </p>
               </CardContent>
             </Card>
           </MotionItem>

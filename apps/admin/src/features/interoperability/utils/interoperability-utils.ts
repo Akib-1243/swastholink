@@ -1,9 +1,5 @@
 import type { IconName } from "@swastholink/ui/icons"
-import {
-  humanize,
-  statusTone,
-  type Tone,
-} from "@/lib/format"
+import { humanize, statusTone, type Tone } from "@/lib/format"
 import type {
   InteroperabilityAction,
   InteroperabilityBoardConfig,
@@ -62,7 +58,9 @@ export function visibleInteroperabilityActions(
   row: InteroperabilityRow
 ): readonly InteroperabilityAction[] {
   const state = String(row.status ?? "").toLowerCase()
-  return actions.filter((item) => !item.when?.length || item.when.includes(state))
+  return actions.filter(
+    (item) => !item.when?.length || item.when.includes(state)
+  )
 }
 
 /** The JSON body of a record action: the version the caller read, then the action's own values. */

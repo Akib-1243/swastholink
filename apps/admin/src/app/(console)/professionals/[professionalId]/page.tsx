@@ -34,7 +34,10 @@ export default async function ProfessionalDetailPage({
         title="Professional detail"
         description="Profile and verification information visible to your account."
       />
-      <ProfessionalDetail {...result} />
+      <ProfessionalDetail
+        {...result}
+        canReview={canPlatform(session, "verification.review")}
+      />
     </Container>
   )
 }

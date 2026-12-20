@@ -2,10 +2,7 @@ import { z } from "zod"
 
 /** The clinical entry kinds this screen lists. */
 export type ClinicalEntryKind =
-  | "condition"
-  | "procedure"
-  | "immunization"
-  | "care_plan"
+  "condition" | "procedure" | "immunization" | "care_plan"
 
 const recordStatus = z.enum(["active", "inactive", "resolved"])
 

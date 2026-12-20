@@ -2,7 +2,9 @@ import type { OffsetPage, PatientAccessGrant } from "@swastholink/contracts"
 import { apiClient } from "@/lib/api/client"
 
 /** The access the signed-in patient granted to other people, with the counts. */
-export async function getAccessGrants(): Promise<OffsetPage<PatientAccessGrant>> {
+export async function getAccessGrants(): Promise<
+  OffsetPage<PatientAccessGrant>
+> {
   return apiClient.privacy.accessGrants.list()
 }
 

@@ -25,7 +25,7 @@ export function MonitoringPlanCard({
   readonly plan: HealthMonitoringPlan
 }) {
   return (
-    <Card className="ui-feedback h-full">
+    <Card className="h-full ui-feedback">
       <CardHeader className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-4">
         <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
           <ActivityIcon className="size-5" aria-hidden="true" />
@@ -43,7 +43,11 @@ export function MonitoringPlanCard({
             ) : null}
           </div>
           <CardDescription>
-            {monitoringTargetRange(plan.targetLow, plan.targetHigh, plan.unitCode)}
+            {monitoringTargetRange(
+              plan.targetLow,
+              plan.targetHigh,
+              plan.unitCode
+            )}
           </CardDescription>
           <p className="text-sm text-muted-foreground">
             Started {measurementDate(plan.startsOn)}

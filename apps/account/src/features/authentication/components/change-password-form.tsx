@@ -83,7 +83,7 @@ export function ChangePasswordForm() {
           />
         </CardContent>
         <CardFooter>
-          <Button type="submit" disabled={pending}>
+          <Button loading={pending} type="submit" disabled={pending}>
             {pending ? "Updating..." : "Update password"}
           </Button>
         </CardFooter>

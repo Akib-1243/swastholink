@@ -19,7 +19,11 @@ import { cn } from "@swastholink/ui/lib/utils"
 import Link from "next/link"
 import { routes } from "@/config/routes"
 import { getInvoice } from "../api/get-billing"
-import { formatMoney, invoiceDate, invoiceStatusLabel } from "../utils/billing-display"
+import {
+  formatMoney,
+  invoiceDate,
+  invoiceStatusLabel,
+} from "../utils/billing-display"
 import { PayInvoiceForm } from "./pay-invoice-form"
 
 export async function InvoiceDetail({ id }: { readonly id: string }) {
@@ -119,13 +123,13 @@ export async function InvoiceDetail({ id }: { readonly id: string }) {
         </CardHeader>
         <CardContent>
           <dl className="space-y-2">
-            <div className="flex items-center justify-between gap-3 rounded-xl bg-muted/30 px-4 py-3 bg-muted/40">
+            <div className="flex items-center justify-between gap-3 rounded-xl bg-muted/30 bg-muted/40 px-4 py-3">
               <dt>Total</dt>
               <dd className="font-medium tabular-nums">
                 {formatMoney(invoice.totalMinor, invoice.currency)}
               </dd>
             </div>
-            <div className="flex items-center justify-between gap-3 rounded-xl bg-muted/30 px-4 py-3 bg-muted/40">
+            <div className="flex items-center justify-between gap-3 rounded-xl bg-muted/30 bg-muted/40 px-4 py-3">
               <dt>Paid</dt>
               <dd className="font-medium tabular-nums">
                 {formatMoney(invoice.amountPaidMinor, invoice.currency)}

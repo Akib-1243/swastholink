@@ -9,7 +9,10 @@ export const metadata: Metadata = { title: "Enter your code" }
 export default function VerifyOtpPage() {
   return (
     <Container size="sm" padding="none" className="space-y-6">
-      <PageHeader title="Enter your code" description="Type the one-time code we sent you." />
+      <PageHeader
+        title="Enter your code"
+        description="Type the one-time code we sent you."
+      />
       <NotYetAvailable
         icon="key"
         title="One-time codes are not sent yet"

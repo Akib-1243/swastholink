@@ -1,11 +1,7 @@
 import type { SupportTicket } from "@swastholink/contracts"
 import { Badge } from "@swastholink/ui/components/badge"
 import { buttonVariants } from "@swastholink/ui/components/button"
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-} from "@swastholink/ui/components/card"
+import { Card, CardHeader, CardTitle } from "@swastholink/ui/components/card"
 import { icons } from "@swastholink/ui/icons"
 import { cn } from "@swastholink/ui/lib/utils"
 import Link from "next/link"

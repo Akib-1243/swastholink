@@ -6,7 +6,10 @@ function Feed({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="feed"
-      className={cn("flex flex-col gap-3 rounded-3xl bg-muted/50 p-4", className)}
+      className={cn(
+        "flex flex-col gap-3 rounded-3xl bg-muted/50 p-4",
+        className
+      )}
       {...props}
     />
   )
@@ -18,7 +21,7 @@ function FeedCard({ className, ...props }: React.ComponentProps<"article">) {
     <article
       data-slot="feed-card"
       className={cn(
-        "ui-feedback flex flex-col gap-3 rounded-3xl bg-card p-4 text-foreground shadow-sm shadow-foreground/5 transition duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary/10 motion-reduce:transition-none",
+        "flex flex-col gap-3 rounded-3xl bg-card p-4 text-foreground shadow-sm shadow-foreground/5 transition ui-feedback duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary/10 motion-reduce:transition-none",
         className
       )}
       {...props}

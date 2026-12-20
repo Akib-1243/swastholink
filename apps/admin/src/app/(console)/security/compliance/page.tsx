@@ -9,7 +9,10 @@ export const metadata: Metadata = { title: "Compliance" }
 export default function SecurityCompliancePage() {
   return (
     <Container size="full" padding="none" className="space-y-6">
-      <PageHeader title={"Compliance"} description={"Compliance records reviewed by security."} />
+      <PageHeader
+        title={"Compliance"}
+        description={"Compliance records reviewed by security."}
+      />
       <QueryProvider>
         <SecurityComplianceView />
       </QueryProvider>

@@ -9,7 +9,10 @@ export const metadata: Metadata = { title: "Admin Users" }
 export default function SecurityAdminUsersPage() {
   return (
     <Container size="full" padding="none" className="space-y-6">
-      <PageHeader title={"Admin Users"} description={"Accounts with administrative roles on the platform."} />
+      <PageHeader
+        title={"Admin Users"}
+        description={"Accounts with administrative roles on the platform."}
+      />
       <QueryProvider>
         <SecurityAdminUsersView />
       </QueryProvider>

@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Catalog" }
 export default function SupplyCatalogPage() {
   return (
     <>
-      <PageHeader title={"Catalog"} description={"Products this workspace stocks."} />
+      <PageHeader
+        title={"Catalog"}
+        description={"Products this workspace stocks."}
+      />
       <SupplyCatalogView />
     </>
   )

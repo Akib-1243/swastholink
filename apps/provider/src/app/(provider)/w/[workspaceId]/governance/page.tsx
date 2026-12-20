@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Governance" }
 export default function GovernancePage() {
   return (
     <>
-      <PageHeader title={"Governance"} description={"Policies in force and their approval."} />
+      <PageHeader
+        title={"Governance"}
+        description={"Policies in force and their approval."}
+      />
       <GovernancePoliciesView />
     </>
   )

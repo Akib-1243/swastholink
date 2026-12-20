@@ -35,7 +35,9 @@ export function ConfirmAction({
   const [open, setOpen] = useState(false)
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
-      <AlertDialogTrigger render={<Button variant={variant} className="min-h-11 sm:min-h-9" />}>
+      <AlertDialogTrigger
+        render={<Button variant={variant} className="min-h-11 sm:min-h-9" />}
+      >
         {label}
       </AlertDialogTrigger>
       <AlertDialogContent>

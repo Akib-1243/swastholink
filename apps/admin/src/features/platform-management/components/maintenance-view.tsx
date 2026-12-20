@@ -8,7 +8,7 @@ const CONFIG: PlatformManagementBoardConfig = {
   title: "Maintenance",
   singular: "maintenance window",
   statusField: "status",
-  query: {"category": "maintenance"},
+  query: { category: "maintenance" },
 }
 
 /** Maintenance: a register read from the admin API. */

@@ -4,7 +4,11 @@ import { Skeleton } from "@swastholink/ui/components/skeleton"
 import type { Metadata } from "next"
 import { Suspense } from "react"
 import { routes } from "@/config/routes"
-import { GovernanceCatalogList } from "@/features/governance"
+import {
+  CatalogDetailsEditor,
+  GovernanceCatalogList,
+} from "@/features/governance"
+import { QueryProvider } from "@/providers/query-provider"
 import { requireAdminAccess } from "@/lib/auth/require-auth"
 
 export const metadata: Metadata = { title: "Specialties" }
@@ -30,6 +34,9 @@ export default async function Page({
           href={routes.governance.specialties}
         />
       </Suspense>
+      <QueryProvider>
+        <CatalogDetailsEditor kind="specialty" />
+      </QueryProvider>
     </Container>
   )
 }

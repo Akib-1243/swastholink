@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Dispatch" }
 export default function ResponseDispatchPage() {
   return (
     <>
-      <PageHeader title={"Dispatch"} description={"Dispatch queue and outcomes."} />
+      <PageHeader
+        title={"Dispatch"}
+        description={"Dispatch queue and outcomes."}
+      />
       <ResponseDispatchView />
     </>
   )

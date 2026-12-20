@@ -9,10 +9,9 @@ const ROOT = "/api/v1"
 /** HTTP calls for the patient file resources. */
 export const patientRecordsApi = {
   list(resource: string, query: Query) {
-    return providerRequests.get<PatientRecordsPage | readonly PatientRecordsRow[]>(
-      `${ROOT}/${resource}`,
-      { query }
-    )
+    return providerRequests.get<
+      PatientRecordsPage | readonly PatientRecordsRow[]
+    >(`${ROOT}/${resource}`, { query })
   },
   get(resource: string, id: string, query: Query) {
     return providerRequests.get<PatientRecordsRow>(
@@ -23,7 +22,13 @@ export const patientRecordsApi = {
   create(resource: string, body: Record<string, unknown>) {
     return providerRequests.request("POST", `${ROOT}/${resource}`, { body })
   },
-  act(resource: string, id: string, verb: string, method: Method, body: Record<string, unknown>) {
+  act(
+    resource: string,
+    id: string,
+    verb: string,
+    method: Method,
+    body: Record<string, unknown>
+  ) {
     const suffix = verb ? `/${verb}` : ""
     return providerRequests.request(
       method,

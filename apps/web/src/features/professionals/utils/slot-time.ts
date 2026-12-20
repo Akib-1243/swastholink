@@ -20,8 +20,14 @@ function dayKey(date: Date) {
 
 /** The next days in Bangladesh time, today first. */
 export function upcomingDays(count = 7, now = new Date()): readonly SlotDay[] {
-  const weekday = new Intl.DateTimeFormat("en-GB", { timeZone: DHAKA, weekday: "short" })
-  const dayNumber = new Intl.DateTimeFormat("en-GB", { timeZone: DHAKA, day: "numeric" })
+  const weekday = new Intl.DateTimeFormat("en-GB", {
+    timeZone: DHAKA,
+    weekday: "short",
+  })
+  const dayNumber = new Intl.DateTimeFormat("en-GB", {
+    timeZone: DHAKA,
+    day: "numeric",
+  })
   return Array.from({ length: count }, (_, offset) => {
     const date = new Date(now.getTime() + offset * 86_400_000)
     return {

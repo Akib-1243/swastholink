@@ -10,11 +10,12 @@ type Filters = Record<string, string | undefined>
  * Response incidents. The server makes every access decision;
  * each change names the version the caller read.
  */
-export function createMedicalResponseResponseIncidentsEndpoints(transport: Transport) {
+export function createMedicalResponseResponseIncidentsEndpoints(
+  transport: Transport
+) {
   return {
     ...createResourceReader<unknown, Filters>(transport, BASE_PATH),
-    create: <T = unknown>(body: Body) =>
-      transport.post<T>(BASE_PATH, { body }),
+    create: <T = unknown>(body: Body) => transport.post<T>(BASE_PATH, { body }),
     resolve: <T = unknown>(id: string, version: number, extra: Body = {}) =>
       transport.post<T>(`${resourcePath(BASE_PATH, id)}/resolve`, {
         body: { ...extra, version },

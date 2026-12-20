@@ -9,7 +9,12 @@ const CONFIG: PharmacyBoardConfig = {
   singular: "medication",
   statusField: "status",
   statusOptions: ["active", "inactive", "archived"],
-  fields: [{ name: "name", label: "Name", required: true }, { name: "genericName", label: "Generic name" }, { name: "form", label: "Form" }, { name: "strength", label: "Strength" }],
+  fields: [
+    { name: "name", label: "Name", required: true },
+    { name: "genericName", label: "Generic name" },
+    { name: "form", label: "Form" },
+    { name: "strength", label: "Strength" },
+  ],
 }
 
 export function PharmacyCatalogView() {

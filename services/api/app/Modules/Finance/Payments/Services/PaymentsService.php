@@ -6,14 +6,19 @@ namespace App\Modules\Finance\Payments\Services;
 
 use App\Modules\Finance\Invoicing\Models\Invoice;
 use App\Modules\Finance\Payments\Models\Payment;
+use App\Modules\HealthcareNetwork\Patients\Models\Patient;
 use App\Modules\Platform\Identity\Models\User;
+use App\Modules\SharedServices\Notifications\Services\OutboxService;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
 
 /**
  * The payments the signed-in patient made, and the intents they started.
  */
 final class PaymentsService
 {
+    public function __construct(private OutboxService $outbox) {}
+
     /**
      * @return LengthAwarePaginator<int, Payment>
      */
@@ -38,7 +43,6 @@ final class PaymentsService
      * made, so a retried request never charges twice.
      *
      * @param  array<string, mixed>  $data
-     *
      * @return array{payment: Payment, created: bool}
      */
     public function createIntent(User $user, array $data): array
@@ -77,6 +81,11 @@ final class PaymentsService
         ]);
 
         $this->applyToInvoice($invoice, $amount);
+        $workspaceId = DB::table('billing_accounts')->where('id', $invoice->billing_account_id)->value('workspace_id');
+        $this->outbox->record('payment.succeeded', 'payment', (string) $payment->id, [
+            'paymentId' => (string) $payment->id, 'invoiceId' => (string) $invoice->id,
+            'amountMinor' => $amount, 'currency' => (string) $payment->currency,
+        ], workspaceId: is_string($workspaceId) ? $workspaceId : null);
 
         return ['payment' => $payment, 'created' => true];
     }
@@ -94,7 +103,7 @@ final class PaymentsService
     /** The signed-in patient's own id. */
     public function ownPatientId(User $user): string
     {
-        $patient = \App\Modules\HealthcareNetwork\Patients\Models\Patient::query()
+        $patient = Patient::query()
             ->where('user_id', $user->id)->where('status', 'active')->first();
         abort_if($patient === null, 403, 'You do not have a patient profile.');
 

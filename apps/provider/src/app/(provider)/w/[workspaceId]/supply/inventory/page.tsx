@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Inventory" }
 export default function SupplyInventoryPage() {
   return (
     <>
-      <PageHeader title={"Inventory"} description={"Stock movements and counts."} />
+      <PageHeader
+        title={"Inventory"}
+        description={"Stock movements and counts."}
+      />
       <SupplyInventoryView />
     </>
   )

@@ -5,7 +5,12 @@ import { render } from "../render"
 
 const api = vi.hoisted(() => ({
   accessGrants: { list: vi.fn(), getById: vi.fn() },
-  preferences: { list: vi.fn(), getById: vi.fn(), create: vi.fn(), update: vi.fn() },
+  preferences: {
+    list: vi.fn(),
+    getById: vi.fn(),
+    create: vi.fn(),
+    update: vi.fn(),
+  },
   dataRequests: { list: vi.fn(), getById: vi.fn(), create: vi.fn() },
   retention: { list: vi.fn(), getById: vi.fn() },
 }))
@@ -29,7 +34,9 @@ const grant = {
     professionalId: null,
     name: "Green Clinic",
   },
-  scopes: [{ recordKind: "observation", recordId: null, action: "read" as const }],
+  scopes: [
+    { recordKind: "observation", recordId: null, action: "read" as const },
+  ],
   createdAt: "2026-01-01T00:00:00Z",
 }
 

@@ -21,7 +21,7 @@ export function PreventivePlanCard({
   readonly plan: PreventiveHealthPlan
 }) {
   return (
-    <Card className="ui-feedback h-full">
+    <Card className="h-full ui-feedback">
       <CardHeader className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-4">
         <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
           <ShieldIcon className="size-5" aria-hidden="true" />

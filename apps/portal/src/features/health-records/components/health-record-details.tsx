@@ -256,7 +256,7 @@ export async function HealthRecordDetails({
               return (
                 <li
                   key={`${amendment.amendedAt}-${index}`}
-                  className="space-y-4 rounded-2xl bg-muted/20 p-4 sm:p-5 bg-muted/40"
+                  className="space-y-4 rounded-2xl bg-muted/20 bg-muted/40 p-4 sm:p-5"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="font-medium break-words">

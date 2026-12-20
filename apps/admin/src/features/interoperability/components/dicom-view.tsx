@@ -9,7 +9,7 @@ const CONFIG: InteroperabilityBoardConfig = {
   singular: "DICOM connection",
   statusField: "status",
   statusOptions: ["active", "revoked", "pending"],
-  query: {"protocol": "dicom"},
+  query: { protocol: "dicom" },
 }
 
 /** DICOM: a register read from the admin API. */

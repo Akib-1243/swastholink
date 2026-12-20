@@ -45,7 +45,11 @@ function slotNote(slot: {
  * Open times for the coming week, read live from the public discovery API for
  * the chosen day. Picking a time opens the patient portal to confirm it.
  */
-export function SlotPicker({ professionalId }: { readonly professionalId: string }) {
+export function SlotPicker({
+  professionalId,
+}: {
+  readonly professionalId: string
+}) {
   const days = useMemo(() => upcomingDays(7), [])
   const [date, setDate] = useState(days[0]?.date ?? "")
   const [visitMode, setVisitMode] = useState("")
@@ -60,11 +64,7 @@ export function SlotPicker({ professionalId }: { readonly professionalId: string
   return (
     <div className="space-y-4 rounded-3xl bg-card p-5 shadow-sm shadow-foreground/5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div
-          role="group"
-          aria-label="Day"
-          className="flex flex-wrap gap-2"
-        >
+        <div role="group" aria-label="Day" className="flex flex-wrap gap-2">
           {days.map((day) => {
             const current = day.date === date
             return (
@@ -131,20 +131,26 @@ export function SlotPicker({ professionalId }: { readonly professionalId: string
           }
         />
       ) : (
-        <MotionList as="ul" className="flex flex-wrap gap-2" aria-label="Open times">
+        <MotionList
+          as="ul"
+          className="flex flex-wrap gap-2"
+          aria-label="Open times"
+        >
           {rows.map((slot) => {
             const note = slotNote(slot)
             return (
               <MotionItem key={slot.id} as="li" className="min-w-0">
                 <a
                   href={portalBookingHref(professionalId, date)}
-                  className="flex min-w-36 flex-col gap-0.5 rounded-2xl bg-secondary/60 px-4 py-2.5 text-sm outline-none transition duration-300 motion-reduce:transition-none hover:-translate-y-0.5 hover:bg-primary hover:text-primary-foreground hover:shadow-lg hover:shadow-primary/20 focus-visible:ring-3 focus-visible:ring-ring/50"
+                  className="flex min-w-36 flex-col gap-0.5 rounded-2xl bg-secondary/60 px-4 py-2.5 text-sm transition duration-300 outline-none hover:-translate-y-0.5 hover:bg-primary hover:text-primary-foreground hover:shadow-lg hover:shadow-primary/20 focus-visible:ring-3 focus-visible:ring-ring/50 motion-reduce:transition-none"
                 >
                   <span className="font-semibold tabular-nums">
                     <time dateTime={slot.startsAt}>
                       {formatSlotTime(slot.startsAt)}
                     </time>
-                    <span className="sr-only">, book in the patient portal</span>
+                    <span className="sr-only">
+                      , book in the patient portal
+                    </span>
                   </span>
                   <span className="text-xs opacity-80">{note || "Open"}</span>
                 </a>

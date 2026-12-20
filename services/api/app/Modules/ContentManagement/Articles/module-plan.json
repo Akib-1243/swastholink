@@ -7,13 +7,15 @@
     "Actions/PublishArticle.php",
     "Actions/UpdateArticle.php",
     "Controllers/ArticleController.php",
+    "Controllers/PublicArticleController.php",
     "Enums/ArticlePublicationStatus.php",
     "Models/Article.php",
     "Policies/ArticlePolicy.php",
     "Queries/ArticleQuery.php",
     "Requests/StoreArticleRequest.php",
     "Requests/UpdateArticleRequest.php",
-    "Resources/ArticleResource.php"
+    "Resources/ArticleResource.php",
+    "Resources/PublicArticleResource.php"
   ],
   "requiredBeforeActivation": [
     "review implementation and migrations",

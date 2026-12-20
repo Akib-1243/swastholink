@@ -2,6 +2,7 @@ import { Geist_Mono, Inter, Source_Sans_3 } from "next/font/google"
 import { cn } from "@swastholink/ui/lib/utils"
 import { MotionProvider } from "@swastholink/ui/lib/motion"
 import { ThemeProvider } from "@swastholink/ui/components/theme-provider"
+import { RouteProgress } from "@/components/layout/route-progress"
 import "./globals.css"
 import { appConfig } from "@/config/app"
 import { QueryProvider } from "@/providers/query-provider"
@@ -49,6 +50,7 @@ export default async function RootLayout({
       )}
     >
       <body className="min-h-svh overflow-x-hidden bg-background text-foreground">
+        <RouteProgress />
         <ThemeProvider>
           <QueryProvider>
             <MotionProvider>{children}</MotionProvider>

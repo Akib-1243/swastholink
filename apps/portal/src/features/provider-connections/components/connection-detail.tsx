@@ -14,9 +14,18 @@ export async function ConnectionDetail({ id }: { readonly id: string }) {
     <RecordDetails
       title={connection.provider.name ?? "Provider"}
       fields={[
-        { label: "Kind", value: connection.provider.kind === "professional" ? "Doctor" : "Hospital or clinic" },
+        {
+          label: "Kind",
+          value:
+            connection.provider.kind === "professional"
+              ? "Doctor"
+              : "Hospital or clinic",
+        },
         { label: "Status", value: <StatusBadge status={connection.status} /> },
-        { label: "Asked by", value: connection.requestedBy === "patient" ? "You" : "The provider" },
+        {
+          label: "Asked by",
+          value: connection.requestedBy === "patient" ? "You" : "The provider",
+        },
         { label: "Asked on", value: formatDateTime(connection.requestedAt) },
         { label: "Answered on", value: formatDateTime(connection.respondedAt) },
         { label: "Ended on", value: formatDateTime(connection.endedAt) },

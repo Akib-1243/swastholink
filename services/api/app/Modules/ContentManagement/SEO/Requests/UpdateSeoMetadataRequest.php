@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Modules\ContentManagement\SEO\Requests;
 
-use Illuminate\Validation\Rule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 /** The fields of a seo metadata that may be changed. Its workspace never changes. */
 final class UpdateSeoMetadataRequest extends FormRequest

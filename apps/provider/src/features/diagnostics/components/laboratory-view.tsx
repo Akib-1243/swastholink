@@ -8,7 +8,13 @@ const CONFIG: DiagnosticsBoardConfig = {
   title: "Laboratory",
   singular: "laboratory order",
   statusField: "status",
-  statusOptions: ["requested", "collected", "processing", "completed", "cancelled"],
+  statusOptions: [
+    "requested",
+    "collected",
+    "processing",
+    "completed",
+    "cancelled",
+  ],
 }
 
 export function DiagnosticsLaboratoryView() {

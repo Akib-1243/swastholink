@@ -8,7 +8,7 @@ const CONFIG: PlatformManagementBoardConfig = {
   title: "Features",
   singular: "master data entry",
   statusField: "status",
-  query: {"category": "feature"},
+  query: { category: "feature" },
 }
 
 /** Features: a register read from the admin API. */

@@ -33,7 +33,10 @@ const carePlan = {
     sourceKind: "clinician",
     source: null,
     author: { name: "Dr Ada" },
-    workspace: { id: "00000000-0000-4000-8000-000000000003", name: "City Clinic" },
+    workspace: {
+      id: "00000000-0000-4000-8000-000000000003",
+      name: "City Clinic",
+    },
   },
 }
 
@@ -52,19 +55,16 @@ it("shows one care plan with its goal, period and care team", async () => {
 
   render(await ClinicalEntryDetail({ kind: "care_plan", id: carePlan.id }))
 
-  expect(api.carePlans).toHaveBeenCalledWith(
-    carePlan.id,
-    expect.any(Object)
-  )
-  expect(screen.getByRole("heading", { name: "Diabetes management plan" })).toBeTruthy()
+  expect(api.carePlans).toHaveBeenCalledWith(carePlan.id, expect.any(Object))
+  expect(
+    screen.getByRole("heading", { name: "Diabetes management plan" })
+  ).toBeTruthy()
   expect(screen.getByText("Keep blood sugar below 8")).toBeTruthy()
   expect(screen.getByText("2026-01-01 to 2026-06-30")).toBeTruthy()
   expect(screen.getByText("City Clinic")).toBeTruthy()
   expect(screen.getByText(/3 Jan 2026, 02:30 \(Dhaka\)/)).toBeTruthy()
   expect(
-    screen
-      .getByRole("link", { name: "Back to the list" })
-      .getAttribute("href")
+    screen.getByRole("link", { name: "Back to the list" }).getAttribute("href")
   ).toBe("/health/care-plans")
 })
 
@@ -74,9 +74,7 @@ it("offers a retry when the care plan cannot load", async () => {
   expect(screen.getByRole("alert")).toBeTruthy()
   expect(screen.getByText("This entry could not be loaded")).toBeTruthy()
   expect(
-    screen
-      .getByRole("link", { name: "Back to the list" })
-      .getAttribute("href")
+    screen.getByRole("link", { name: "Back to the list" }).getAttribute("href")
   ).toBe("/health/care-plans")
   expect(api.carePlans).not.toHaveBeenCalled()
 })

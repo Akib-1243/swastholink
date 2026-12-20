@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Recalls" }
 export default function SupplyRecallsPage() {
   return (
     <>
-      <PageHeader title={"Recalls"} description={"Product recalls and their progress."} />
+      <PageHeader
+        title={"Recalls"}
+        description={"Product recalls and their progress."}
+      />
       <SupplyRecallsView />
     </>
   )

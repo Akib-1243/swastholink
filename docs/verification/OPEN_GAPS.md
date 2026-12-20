@@ -2,13 +2,13 @@
 
 ## AKIB and develop integration
 
-Laravel registers all 1058 active business operations, and all 213 modules with active operations are fully served (recounted on 2026-12-19 from `route:list`). This is a route registration count: no test suite was run for the routes added on 2026-12-19, so their behavior is unverified. End-to-end, PostgreSQL and hosted release checks remain open. The integration preserves develop migration history. AKIB-only databases require a disposable rebuild.
+Laravel registers all 1159 active business operations, and all 213 modules with active operations are fully served (recounted on 2026-12-20 from `route:list`). This is a route registration count: no test suite was run for the routes added on 2026-12-19, so their behavior is unverified. End-to-end, PostgreSQL and hosted release checks remain open. The integration preserves develop migration history. AKIB-only databases require a disposable rebuild.
 
 | Gap                               | Required completion                                                                                                                             |
 | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | 465 page records                  | Exact field, validation, state transition, permission and approved API bindings; candidate matches are not bindings.                            |
-| 1058 Laravel and 18 AI operations | Approve concrete request/response schemas, statuses, authorization and examples. Inventory OpenAPI deliberately has no release success schemas. |
-| 277 registered tables               | Reconcile actual migrations, constraints, FK, indexes, state enums and precision; execute and test migrations in isolated DB.                   |
+| 1159 Laravel and 18 AI operations | Approve concrete request/response schemas, statuses, authorization and examples. Inventory OpenAPI deliberately has no release success schemas. |
+| 277 registered tables             | Reconcile actual migrations, constraints, FK, indexes, state enums and precision; execute and test migrations in isolated DB.                   |
 | 215 modules                       | Confirm domain ownership, actual code, integration and tests.                                                                                   |
 | 12 products                       | Finalize commercial, workflow, clinical and partner policies.                                                                                   |
 | Infrastructure                    | Approve vendor terms, architecture changes, budgets and actual hosting configuration.                                                           |
@@ -24,7 +24,7 @@ Page records with nonempty literal read suggestions: 200/465. Explicit endpoint 
 - `PAYMENT_WEBHOOK_SECRET` must be set by the owner in each hosted environment; without it the provider-events route refuses every call.
 - Hosted databases that already ran the earlier wave migrations will not get the foreign keys added to those files; `2026_12_20_0008_align_existing_tables_with_design` still runs there.
 - The api-client calls added on 2026-12-19 take and return `unknown` bodies. Typed request and response contracts in `@swastholink/contracts` are still to be written per module when its pages are built.
-- 345 `PLANNED:` files remain. None is imported by live code; they stay until a module needs that job.
+- 275 `PLANNED:` files remain (was 345: the 64 in `Intelligence` and 6 in `AIGovernance` were implemented on 20 December 2026, along with the 18 `Planned scaffold` files in `Intelligence/Assistance`). None is imported by live code; they stay until a module needs that job.
 - The PENDING_CONTRACT_REVIEW operations were built on the owner's instruction to build everything; their contracts still need owner review.
 
 ## Patient portal, 19 December 2026
@@ -55,7 +55,7 @@ They are planned, not built. Remove one, or add another, when the contract of it
 
 Recorded on 2026-12-19 after the cross-app sign-in slice.
 
-- MFA, phone verification and one-time codes are not served by Laravel. Account `/mfa`, `/verify-otp` and `/verify-phone` stay heading-only, and admin `hasPrivilegedAccess` stays fail-closed. The owner kept MFA planned on 2026-12-19; AUTHENTICATION.md requires it before real privileged production use.
+- Resolved 20 December 2026: authenticator-app MFA is served by Laravel (`/api/v1/auth/mfa`, `/auth/mfa/totp/setup`, `/auth/mfa/totp/confirm`, `/auth/mfa/totp/disable`, `/auth/mfa/recovery-codes`, `/auth/mfa/verify`) and the Account `/mfa`, `/security/mfa`, `/security/authenticator`, `/security/backup-codes` and `/security/recovery` pages are connected to it; sign-in handles the 202 `mfa_required` challenge. Phone verification and one-time sign-in codes are still not served, so `/verify-otp` and `/verify-phone` stay heading-only, and admin `hasPrivilegedAccess` still stays fail-closed. AUTHENTICATION.md requires MFA before real privileged production use; enrolling privileged accounts and browser-checking the journey remain open.
 - Provider and admin menus are not filtered by capability. The route registry names no capability per page, and the owner chose on 2026-12-19 to leave menus unfiltered until it does. Laravel still refuses each request.
 - Workspace switching (`AUTHENTICATION.md` flow) has no served endpoint; provider keeps the workspace in the URL.
 - A browser check of sign-in, return path and sign-out across all five mounts on the local stack has not been run.
@@ -70,7 +70,7 @@ Recorded on 2026-12-19 after the appointment lifecycle slice.
 - Bookings for services and packages cannot be rescheduled, and a patient cannot edit one; the owner's rules covered appointments only.
 - No reminders, waitlist or booking for a family member. `Jobs/SendAppointmentReminder.php` and the planned appointment `Actions`, `Events` and `Listeners` files stay planned; the work lives in `SlotBookingService` and `AppointmentController`.
 - `GET /api/v1/schedules/{id}/slots` is registered but not served; slots are read through `GET /api/v1/discovery/slots`.
-- The new operations are in `ROUTE_REGISTRY.md` and `API_CONTRACTS.md` but not in `docs/api/registry/business-operations.json`, whose count the inventory test pins.
+- The new operations are in `ROUTE_REGISTRY.md` and `API_CONTRACTS.md` but not in `docs/api/registry/business-operations.json`, whose count the inventory test pins. Measured 20 December 2026: 22 distinct method/path pairs from the provider/admin action wave are absent from the JSON registry, so its then-1058 active operations understated the served routes. Registering them changes the pinned count and each module's `publicApiStatus`, so it needs the owner's approval. Resolved in part on 20 December 2026: 11 of those operations (appointment check-in, complete, decline and no-show; patient identifier list, add, reveal, verify and retire; professional suspend and restore) were registered as SL-API-1073 to SL-API-1083. All remaining served business routes were then registered as SL-API-1084 to SL-API-1173 (the framework probe `GET /api/v1/health` stays a supporting route). The pinned active count is now 1159.
 - The provider workspace screens still use the shared `Read`/`Save` helpers rather than React Query hooks.
 - Resolved 20 December 2026 (owner asked to complete the remaining decisions with the recommended defaults):
   - Overlapping slots of one professional across different plans: capacity stays a session (several patients per slot); a live appointment on another overlapping slot, or a one-off time inside the slot, refuses the claim with 409. A reschedule ignores the appointment being moved — covered by `SlotBookingTest`.
@@ -94,14 +94,14 @@ and the implementation is in
 
 What remains open on this slice:
 
-| Gap | Required completion |
-| --- | ------------------- |
-| Invitee discovery | There is no route that lists the invitations addressed to the signed-in account, and no notification is sent. Until one exists, a real invitee cannot learn the invitation id, so the journey cannot be exercised end to end by a person. It is a new registered operation, so the registry changes first and the owner approves it. The nearest precedent is `GET /api/v1/memberships/invitations/received` |
-| Naming an invitee | `delegateUserId` takes the raw integer id of an existing account. No route resolves an email address to an account for a patient: `GET /api/v1/identity/people/{id}` needs an id and the account administration routes need the platform admin role. So the patient cannot name an invitee by email either. This was confirmed by running the browser journey, which had to obtain the id from the registration response. A way to name an invitee belongs with the discovery decision |
-| Expiry approval | Seven days is the proposed product default for synthetic verification. Production use needs the owner's approval |
-| Retention | The retention period for invitations and their decision history is pending the owner. No automated deletion was added, so nothing is destroyed before a period is set |
-| Browser verification | The slice is verified by feature tests only. No hosted browser journey has been run for it |
-| PostgreSQL parity | The suite passed on a disposable PostgreSQL 16 container. Parity against the hosted database is still open |
+| Gap                  | Required completion                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Invitee discovery    | There is no route that lists the invitations addressed to the signed-in account, and no notification is sent. Until one exists, a real invitee cannot learn the invitation id, so the journey cannot be exercised end to end by a person. It is a new registered operation, so the registry changes first and the owner approves it. The nearest precedent is `GET /api/v1/memberships/invitations/received`                                                                           |
+| Naming an invitee    | `delegateUserId` takes the raw integer id of an existing account. No route resolves an email address to an account for a patient: `GET /api/v1/identity/people/{id}` needs an id and the account administration routes need the platform admin role. So the patient cannot name an invitee by email either. This was confirmed by running the browser journey, which had to obtain the id from the registration response. A way to name an invitee belongs with the discovery decision |
+| Expiry approval      | Seven days is the proposed product default for synthetic verification. Production use needs the owner's approval                                                                                                                                                                                                                                                                                                                                                                       |
+| Retention            | The retention period for invitations and their decision history is pending the owner. No automated deletion was added, so nothing is destroyed before a period is set                                                                                                                                                                                                                                                                                                                  |
+| Browser verification | The slice is verified by feature tests only. No hosted browser journey has been run for it                                                                                                                                                                                                                                                                                                                                                                                             |
+| PostgreSQL parity    | The suite passed on a disposable PostgreSQL 16 container. Parity against the hosted database is still open                                                                                                                                                                                                                                                                                                                                                                             |
 
 Out of scope for this slice and still open on issue #42: accountless
 invitations, staff approval, guardianship, age transitions, legal exceptions and
@@ -159,4 +159,12 @@ unique index the table does not have yet.
 
 ## Registry coverage
 
-342 active operations and 93 modules are not fully served. If full registry parity stays a requirement, this is the remaining build scope. The temporary counting helper `services/api/tools/count-served-operations.php` reports the figure and is a candidate for either promotion to a maintained operational tool or removal.
+Measured 20 December 2026 with `php artisan route:list` against the registry.
+The registry holds 1173 entries, of which 14 are `REPLACED` by design;
+that leaves **1159** active operations, of which **1159** have a live route and
+**0** do not. The earlier "342 operations and 93 modules" figure is withdrawn, and
+a first pass of this recount that reported 16 unserved was counting superseded paths.
+See [the recount](RECOUNT.md).
+
+A registered route is not a finished feature: behaviour is unverified wherever no
+test or browser run exists. The temporary counting helper `services/api/tools/count-served-operations.php` reports the figure and is a candidate for either promotion to a maintained operational tool or removal.

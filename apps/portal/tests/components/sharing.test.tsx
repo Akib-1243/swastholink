@@ -55,9 +55,7 @@ it("lists the patient's own shared links", async () => {
   expect(screen.getByText("City Clinic")).toBeTruthy()
   expect(screen.getByText("Active")).toBeTruthy()
   expect(screen.getByText(/2 records/)).toBeTruthy()
-  expect(
-    screen.getByRole("button", { name: "Withdraw share" })
-  ).toBeTruthy()
+  expect(screen.getByRole("button", { name: "Withdraw share" })).toBeTruthy()
 })
 
 it("says there are no shared links", async () => {
@@ -80,9 +78,7 @@ it("offers no withdrawal for a share that has ended", async () => {
   await show({ page: 1 })
 
   expect(screen.getByText("Withdrawn")).toBeTruthy()
-  expect(
-    screen.queryByRole("button", { name: "Withdraw share" })
-  ).toBeNull()
+  expect(screen.queryByRole("button", { name: "Withdraw share" })).toBeNull()
 })
 
 it("reports a share that is not available rather than showing nothing", async () => {

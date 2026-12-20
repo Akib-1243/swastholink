@@ -14,7 +14,8 @@ export async function getConsultation(id: string) {
     const result = await client.careDelivery.consultations.getById(id)
     return result.patientId === patientId ? result : null
   } catch (error) {
-    if (error instanceof ApiError && [403, 404].includes(error.status)) return null
+    if (error instanceof ApiError && [403, 404].includes(error.status))
+      return null
     throw error
   }
 }

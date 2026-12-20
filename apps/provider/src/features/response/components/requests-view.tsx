@@ -8,7 +8,14 @@ const CONFIG: ResponseBoardConfig = {
   title: "Response requests",
   singular: "response request",
   statusField: "status",
-  statusOptions: ["pending", "assigned", "accepted", "dispatched", "completed", "cancelled"],
+  statusOptions: [
+    "pending",
+    "assigned",
+    "accepted",
+    "dispatched",
+    "completed",
+    "cancelled",
+  ],
   detailBase: "/response/requests",
 }
 

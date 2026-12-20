@@ -11,7 +11,8 @@ import { ConnectionActions } from "./connection-actions"
 /** Requests still waiting for an answer, from providers and from the patient. */
 export async function ConnectionRequests() {
   const outcome = await getConnections(1)
-  if (outcome.status === "error") return <LoadError what="Your connection requests" />
+  if (outcome.status === "error")
+    return <LoadError what="Your connection requests" />
   const waiting = outcome.value.data.filter((row) => row.status === "requested")
   const toAnswer = waiting.filter((row) => row.requestedBy === "provider")
   const sent = waiting.filter((row) => row.requestedBy === "patient")
@@ -45,7 +46,9 @@ export async function ConnectionRequests() {
               {connection.provider.name ?? "Provider"}
             </Link>
             <p className="text-sm text-muted-foreground">
-              {connection.provider.kind === "professional" ? "Doctor" : "Hospital or clinic"}
+              {connection.provider.kind === "professional"
+                ? "Doctor"
+                : "Hospital or clinic"}
               {" · "}Asked {formatDate(connection.requestedAt) ?? "recently"}
             </p>
           </div>

@@ -1,4 +1,6 @@
 export { ContentBannersView } from "./components/banners-view"
 export { ContentEditorialView } from "./components/editorial-view"
+export { ContentJobOpeningsView } from "./components/job-openings-view"
+export { ContentPagesView } from "./components/pages-view"
 export { ContentFeaturedProvidersView } from "./components/featured-view"
 export { ContentSeoView } from "./components/seo-view"

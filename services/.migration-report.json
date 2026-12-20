@@ -80,9 +80,7 @@
     "exchange_reconciliations": [
       "Check: (status = 'resolved') = (resolved_at is not null)"
     ],
-    "facility_hours": [
-      "Check: weekday between 0 and 6"
-    ],
+    "facility_hours": ["Check: weekday between 0 and 6"],
     "feature_flags": [
       "Unique (flag_key, workspace_id), empty values count as equal"
     ],
@@ -109,9 +107,7 @@
     "order_prescriptions": [
       "Check: exactly one of prescription_id, document_id"
     ],
-    "patient_addresses": [
-      "Check: (country <> 'BD') OR (area_id IS NOT NULL)"
-    ],
+    "patient_addresses": ["Check: (country <> 'BD') OR (area_id IS NOT NULL)"],
     "patient_contacts": [
       "Check: (identifier_type IS NULL) = (identifier_encrypted IS NULL)",
       "Check: (NOT is_emergency) OR (phone_e164 IS NOT NULL)"
@@ -164,9 +160,7 @@
       "Unique (report_id, observation_id), empty values count as equal",
       "Check: (acknowledged_at is null) = (acknowledged_by is null)"
     ],
-    "review_aspects": [
-      "Check: rating between 1 and 5"
-    ],
+    "review_aspects": ["Check: rating between 1 and 5"],
     "saved_providers": [
       "Unique (user_id, professional_id), (user_id, facility_id), (user_id, service_offering_id)",
       "Check: exactly one of professional_id, facility_id, service_offering_id"
@@ -239,9 +233,7 @@
       "Must match together: (settlement_id, currency) → settlements (id, currency)",
       "Check: num_nonnulls(payment_id,refund_id) = 1 and (payment_id is null) = (signed_minor < 0) and signed_minor <> 0"
     ],
-    "stock_transfer_items": [
-      "Check: received_quantity between 0 and quantity"
-    ],
+    "stock_transfer_items": ["Check: received_quantity between 0 and quantity"],
     "test_reference_ranges": [
       "Check: low is not null or high is not null or text_range is not null"
     ],
@@ -259,9 +251,7 @@
     "purchase_orders": [
       "Check: approved_by <> ordered_by and (status in ('draft','cancelled') or approved_by is not null)"
     ],
-    "questionnaire_answers": [
-      "Check: at least one value is set"
-    ],
+    "questionnaire_answers": ["Check: at least one value is set"],
     "response_assignments": [
       "Unique (responder_id) when status in ('assigned', 'accepted')",
       "Check: (status = 'released') = (released_at is not null)"
@@ -277,9 +267,7 @@
     "payables": [
       "Check: paid_minor <= amount_minor and (status <> 'paid' or paid_minor = amount_minor)"
     ],
-    "purchase_order_items": [
-      "Check: quantity > 0 and received_quantity >= 0"
-    ],
+    "purchase_order_items": ["Check: quantity > 0 and received_quantity >= 0"],
     "reimbursements": [
       "Must match together: (claim_id, currency) → claims (id, currency)",
       "Check: (status = 'received') = (received_at is not null)"

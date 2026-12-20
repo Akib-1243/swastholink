@@ -63,7 +63,9 @@ interface RecentSearchEntry {
   readonly icon?: IconName
 }
 
-function readRecentEntries(storageKey: string | undefined): RecentSearchEntry[] {
+function readRecentEntries(
+  storageKey: string | undefined
+): RecentSearchEntry[] {
   if (!storageKey || typeof window === "undefined") {
     return []
   }
@@ -190,7 +192,10 @@ function AppSearch({
           className
         )}
       >
-        <SearchIcon className="size-5 shrink-0 text-primary" aria-hidden="true" />
+        <SearchIcon
+          className="size-5 shrink-0 text-primary"
+          aria-hidden="true"
+        />
         <span className="truncate max-sm:sr-only">{placeholder}</span>
       </button>
       <CommandDialog

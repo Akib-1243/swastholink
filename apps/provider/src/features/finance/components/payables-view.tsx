@@ -9,7 +9,10 @@ const CONFIG: FinanceBoardConfig = {
   singular: "payable",
   statusField: "status",
   statusOptions: ["pending", "approved", "paid", "cancelled"],
-  actions: [{ label: "Approve", verb: "approve", when: ["pending"] }, { label: "Pay", verb: "pay", when: ["approved"] }],
+  actions: [
+    { label: "Approve", verb: "approve", when: ["pending"] },
+    { label: "Pay", verb: "pay", when: ["approved"] },
+  ],
 }
 
 export function FinancePayablesView() {

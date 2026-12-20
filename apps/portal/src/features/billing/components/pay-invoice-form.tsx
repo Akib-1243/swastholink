@@ -53,8 +53,7 @@ export function PayInvoiceForm({
       return
     }
 
-    idempotencyKey.current ??=
-      `invoice-${invoiceId}-${amountMinor}-${Date.now()}`
+    idempotencyKey.current ??= `invoice-${invoiceId}-${amountMinor}-${Date.now()}`
 
     try {
       await pay.mutateAsync({
@@ -119,7 +118,10 @@ export function PayInvoiceForm({
               role="alert"
               className="flex items-start gap-2 rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive"
             >
-              <icons.alert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+              <icons.alert
+                className="mt-0.5 size-4 shrink-0"
+                aria-hidden="true"
+              />
               {problem}
             </p>
           )}
@@ -128,6 +130,7 @@ export function PayInvoiceForm({
           )}
 
           <Button
+            loading={pay.isPending}
             type="submit"
             disabled={pay.isPending}
             className="min-h-11 sm:min-h-9"

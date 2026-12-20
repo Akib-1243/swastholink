@@ -29,7 +29,9 @@ function message(error: unknown) {
     const fields = Object.values(error.fieldErrors).flat().join(" ")
     if (fields) return fields
   }
-  return error instanceof Error ? error.message : "The specialty could not be saved."
+  return error instanceof Error
+    ? error.message
+    : "The specialty could not be saved."
 }
 
 export function SpecialtyCatalogEditor({
@@ -40,7 +42,9 @@ export function SpecialtyCatalogEditor({
   const key = initialEntries
     .map((entry) => `${entry.id}:${entry.version}`)
     .join("|")
-  return <SpecialtyCatalogEditorForm key={key} initialEntries={initialEntries} />
+  return (
+    <SpecialtyCatalogEditorForm key={key} initialEntries={initialEntries} />
+  )
 }
 
 function SpecialtyCatalogEditorForm({
@@ -133,12 +137,30 @@ function SpecialtyCatalogEditorForm({
     <div className="space-y-6">
       <form
         onSubmit={(event) => submit(event, "create")}
-        className="grid gap-3 rounded-2xl bg-muted/40 shadow-sm shadow-foreground/5 p-4 sm:grid-cols-4"
+        className="grid gap-3 rounded-2xl bg-muted/40 p-4 shadow-sm shadow-foreground/5 sm:grid-cols-4"
       >
-        <Input name="name" aria-label="New specialty name" placeholder="Name" required />
-        <Input name="code" aria-label="New specialty code" placeholder="Code" required />
-        <Input name="slug" aria-label="New specialty slug" placeholder="Slug (optional)" />
-        <Button type="submit" disabled={save.isPending}>
+        <Input
+          name="name"
+          aria-label="New specialty name"
+          placeholder="Name"
+          required
+        />
+        <Input
+          name="code"
+          aria-label="New specialty code"
+          placeholder="Code"
+          required
+        />
+        <Input
+          name="slug"
+          aria-label="New specialty slug"
+          placeholder="Slug (optional)"
+        />
+        <Button
+          loading={save.isPending}
+          type="submit"
+          disabled={save.isPending}
+        >
           {save.isPending ? "Saving…" : "Add specialty"}
         </Button>
       </form>
@@ -162,15 +184,41 @@ function SpecialtyCatalogEditorForm({
                       onSubmit={(event) => submit(event, "update")}
                       className="grid gap-3 sm:grid-cols-5"
                     >
-                      <Input name="name" aria-label="Specialty name" defaultValue={entry.name} required />
-                      <Input name="code" aria-label="Specialty code" defaultValue={entry.code} required />
-                      <Input name="slug" aria-label="Specialty slug" defaultValue={entry.slug} />
-                      <NativeSelect name="status" defaultValue={entry.status} aria-label="Specialty status">
-                        <NativeSelectOption value="active">Active</NativeSelectOption>
-                        <NativeSelectOption value="inactive">Inactive</NativeSelectOption>
+                      <Input
+                        name="name"
+                        aria-label="Specialty name"
+                        defaultValue={entry.name}
+                        required
+                      />
+                      <Input
+                        name="code"
+                        aria-label="Specialty code"
+                        defaultValue={entry.code}
+                        required
+                      />
+                      <Input
+                        name="slug"
+                        aria-label="Specialty slug"
+                        defaultValue={entry.slug}
+                      />
+                      <NativeSelect
+                        name="status"
+                        defaultValue={entry.status}
+                        aria-label="Specialty status"
+                      >
+                        <NativeSelectOption value="active">
+                          Active
+                        </NativeSelectOption>
+                        <NativeSelectOption value="inactive">
+                          Inactive
+                        </NativeSelectOption>
                       </NativeSelect>
                       <div className="flex gap-2">
-                        <Button type="submit" size="sm" disabled={save.isPending}>
+                        <Button
+                          type="submit"
+                          size="sm"
+                          disabled={save.isPending}
+                        >
                           Save
                         </Button>
                         <Button
@@ -189,7 +237,11 @@ function SpecialtyCatalogEditorForm({
                     <TableCell className="font-medium">{entry.name}</TableCell>
                     <TableCell>{entry.code}</TableCell>
                     <TableCell>
-                      <Badge variant={entry.status === "active" ? "default" : "secondary"}>
+                      <Badge
+                        variant={
+                          entry.status === "active" ? "default" : "secondary"
+                        }
+                      >
                         {entry.status}
                       </Badge>
                     </TableCell>
@@ -228,7 +280,10 @@ function SpecialtyCatalogEditorForm({
           <p className="text-sm text-muted-foreground">
             Confirm your password to make this catalog change, then retry save.
           </p>
-          <PasswordConfirmForm disabled={confirming} onConfirm={(value) => void unlock(value)} />
+          <PasswordConfirmForm
+            disabled={confirming}
+            onConfirm={(value) => void unlock(value)}
+          />
         </div>
       ) : null}
     </div>

@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Requests detail" }
 export default function ResponseRequestsDetailPage() {
   return (
     <>
-      <PageHeader title={"Requests detail"} description={"One response request with its facts and actions."} />
+      <PageHeader
+        title={"Requests detail"}
+        description={"One response request with its facts and actions."}
+      />
       <ResponseRequestDetailView />
     </>
   )

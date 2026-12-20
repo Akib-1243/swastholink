@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Roles" }
 export default function WorkspaceRolesPage() {
   return (
     <>
-      <PageHeader title={"Roles"} description={"Roles that can be granted in this workspace."} />
+      <PageHeader
+        title={"Roles"}
+        description={"Roles that can be granted in this workspace."}
+      />
       <WorkspaceRolesView />
     </>
   )

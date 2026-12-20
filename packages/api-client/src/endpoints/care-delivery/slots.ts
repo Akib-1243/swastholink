@@ -202,5 +202,145 @@ export function createCareSlotsEndpoints(transport: Transport) {
         { ...options, body: payload }
       )
     },
+
+    // Every provider action below names the workspace it acts for; Laravel checks the caller belongs to it.
+
+    /** One of the provider's own plans, with its rules, exceptions and fees. */
+    getPlan<T = unknown>(workspaceId: string, planId: string): Promise<T> {
+      return transport.get<T>(planPath(planId), { query: { workspaceId } })
+    },
+
+    /** The plan's coming times over `days` (1–14, default 7) from a Dhaka date, with each time's version. */
+    listPlanSlots<T = unknown>(
+      workspaceId: string,
+      planId: string,
+      query: { from?: string; days?: number } = {}
+    ): Promise<T> {
+      return transport.get<T>(`${planPath(planId)}/slots`, {
+        query: { ...query, workspaceId },
+      })
+    },
+
+    /** Changes place, department, slot length, booking mode or fee. Fails with 409 when `version` is stale. */
+    updatePlan<T = unknown>(
+      workspaceId: string,
+      planId: string,
+      body: {
+        readonly version: number
+        readonly facilityId?: string | null
+        readonly departmentId?: string | null
+        readonly slotMinutes?: number
+        readonly bookingMode?: "automatic" | "approval"
+        readonly feeMinor?: number | null
+      }
+    ): Promise<T> {
+      return transport.patch<T>(planPath(planId), {
+        body: { ...body, workspaceId },
+      })
+    },
+
+    /** active → paused: future open slots are blocked; booked visits stand. */
+    pausePlan<T = unknown>(
+      workspaceId: string,
+      planId: string,
+      version: number
+    ): Promise<T> {
+      return transport.post<T>(`${planPath(planId)}/pause`, {
+        body: { workspaceId, version },
+      })
+    },
+
+    /** paused → active: blocked slots reopen unless a closed period covers them. */
+    resumePlan<T = unknown>(
+      workspaceId: string,
+      planId: string,
+      version: number
+    ): Promise<T> {
+      return transport.post<T>(`${planPath(planId)}/resume`, {
+        body: { workspaceId, version },
+      })
+    },
+
+    /** Ends the plan for good; future unbooked slots are cancelled. */
+    endPlan<T = unknown>(
+      workspaceId: string,
+      planId: string,
+      version: number
+    ): Promise<T> {
+      return transport.post<T>(`${planPath(planId)}/end`, {
+        body: { workspaceId, version },
+      })
+    },
+
+    /** Sets the follow-up or report-review fee from a moment on (now when omitted). */
+    setPlanFee<T = unknown>(
+      workspaceId: string,
+      planId: string,
+      body: {
+        readonly version: number
+        readonly visitType: "follow_up" | "report_review"
+        readonly amountMinor: number
+        readonly followUpValidDays?: number | null
+        readonly effectiveFrom?: string
+      }
+    ): Promise<T> {
+      return transport.post<T>(`${planPath(planId)}/fees`, {
+        body: { ...body, workspaceId },
+      })
+    },
+
+    /** Stops a weekly rule from a date (Dhaka, today or later). */
+    endRule<T = unknown>(
+      workspaceId: string,
+      planId: string,
+      ruleId: string,
+      from: string
+    ): Promise<T> {
+      return transport.post<T>(
+        `${planPath(planId)}/rules/${encodeURIComponent(assertIdentifier(ruleId))}/end`,
+        { body: { workspaceId, from } }
+      )
+    },
+
+    /** open → blocked: no new bookings on this time. */
+    blockSlot<T = unknown>(
+      workspaceId: string,
+      slotId: string,
+      version: number
+    ): Promise<T> {
+      return transport.post<T>(`${providerSlotPath(slotId)}/block`, {
+        body: { workspaceId, version },
+      })
+    },
+
+    /** blocked → open. */
+    openSlot<T = unknown>(
+      workspaceId: string,
+      slotId: string,
+      version: number
+    ): Promise<T> {
+      return transport.post<T>(`${providerSlotPath(slotId)}/open`, {
+        body: { workspaceId, version },
+      })
+    },
+
+    /** Cancels a time for good; refused while a booking holds it. */
+    cancelSlot<T = unknown>(
+      workspaceId: string,
+      slotId: string,
+      version: number
+    ): Promise<T> {
+      return transport.post<T>(`${providerSlotPath(slotId)}/cancel`, {
+        body: { workspaceId, version },
+      })
+    },
   }
+}
+
+function planPath(planId: string): string {
+  return `${PLANS_PATH}/${encodeURIComponent(assertIdentifier(planId))}`
+}
+
+function providerSlotPath(slotId: string): string {
+  return `/api/v1/schedule-slots/${encodeURIComponent(assertIdentifier(slotId))}`
 }

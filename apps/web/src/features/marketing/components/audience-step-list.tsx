@@ -1,6 +1,11 @@
 "use client"
 
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@swastholink/ui/components/tabs"
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@swastholink/ui/components/tabs"
 import type { Audience, Step } from "../types/content"
 import { StepList } from "./step-list"
 
@@ -8,7 +13,11 @@ import { StepList } from "./step-list"
 export function AudienceStepList({
   tracks,
 }: {
-  readonly tracks: readonly { readonly audience: Audience; readonly label: string; readonly steps: readonly Step[] }[]
+  readonly tracks: readonly {
+    readonly audience: Audience
+    readonly label: string
+    readonly steps: readonly Step[]
+  }[]
 }) {
   return (
     <Tabs defaultValue={tracks[0]?.audience}>
@@ -20,7 +29,11 @@ export function AudienceStepList({
         ))}
       </TabsList>
       {tracks.map((track) => (
-        <TabsContent key={track.audience} value={track.audience} className="pt-4">
+        <TabsContent
+          key={track.audience}
+          value={track.audience}
+          className="pt-4"
+        >
           <StepList steps={track.steps} />
         </TabsContent>
       ))}

@@ -8,6 +8,7 @@ import {
   NativeSelectOption,
 } from "@swastholink/ui/components/native-select"
 import { routes } from "@/config/routes"
+import Form from "next/form"
 import type { FormEvent } from "react"
 import { SEARCH_SORTS } from "../utils/search-categories"
 
@@ -32,14 +33,17 @@ export function SearchSort({
   }
 
   return (
-    <form
+    <Form
       action={routes.discovery.search}
+      scroll={false}
       aria-label="Sort results"
       onChange={submitOnChoice}
       className="flex items-center gap-2"
     >
       {q ? <Input type="hidden" name="q" value={q} /> : null}
-      {category ? <Input type="hidden" name="category" value={category} /> : null}
+      {category ? (
+        <Input type="hidden" name="category" value={category} />
+      ) : null}
       <label htmlFor="search-sort" className="text-sm text-muted-foreground">
         Sort
       </label>
@@ -57,10 +61,15 @@ export function SearchSort({
         ))}
       </NativeSelect>
       <noscript>
-        <Button type="submit" size="sm" variant="outline" className="rounded-full">
+        <Button
+          type="submit"
+          size="sm"
+          variant="outline"
+          className="rounded-full"
+        >
           Sort
         </Button>
       </noscript>
-    </form>
+    </Form>
   )
 }

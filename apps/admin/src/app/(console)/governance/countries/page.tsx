@@ -9,7 +9,10 @@ export const metadata: Metadata = { title: "Countries" }
 export default function GovernanceCountriesPage() {
   return (
     <Container size="full" padding="none" className="space-y-6">
-      <PageHeader title={"Countries"} description={"Country master data used across the catalogs."} />
+      <PageHeader
+        title={"Countries"}
+        description={"Country master data used across the catalogs."}
+      />
       <QueryProvider>
         <GovernanceCountriesView />
       </QueryProvider>

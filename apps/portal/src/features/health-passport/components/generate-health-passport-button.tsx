@@ -30,6 +30,7 @@ export function GenerateHealthPassportButton({
   return (
     <div className="space-y-2">
       <Button
+        loading={generate.isPending}
         type="button"
         onClick={onClick}
         disabled={generate.isPending}

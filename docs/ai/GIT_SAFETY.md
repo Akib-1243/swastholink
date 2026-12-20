@@ -4,13 +4,13 @@ The rule is in [AGENTS.md](../../AGENTS.md): agents may write to Git, GitHub or 
 
 ## What is enforced
 
-| Agent          | Protection in this repository                                                          | Known limit                                                                                                              |
-| -------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Claude Code    | Repository settings and a hook block Git writes in command tools                 | Human-authenticated credentials and hosted-provider protections remain the final boundary                               |
-| Codex          | Workspace-write sandbox and explicit human-authorized rules                               | Automatic approval review may require the owner to run a Git write                                                         |
-| Antigravity    | Instructions only, from `AGENTS.md`                                                      | Permissions are personal settings                                                                                          |
-| GitHub Copilot | Terminal auto-approval plus `.github/copilot-instructions.md` and `AGENTS.md`            | Terminal approval is a personal setting                                                                                    |
-| ChatGPT        | None needed while it has no write access                                               | Depends on the permission chosen when GitHub is connected                                                                |
+| Agent          | Protection in this repository                                                 | Known limit                                                                               |
+| -------------- | ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Claude Code    | Repository settings and a hook block Git writes in command tools              | Human-authenticated credentials and hosted-provider protections remain the final boundary |
+| Codex          | Workspace-write sandbox and explicit human-authorized rules                   | Automatic approval review may require the owner to run a Git write                        |
+| Antigravity    | Instructions only, from `AGENTS.md`                                           | Permissions are personal settings                                                         |
+| GitHub Copilot | Terminal auto-approval plus `.github/copilot-instructions.md` and `AGENTS.md` | Terminal approval is a personal setting                                                   |
+| ChatGPT        | None needed while it has no write access                                      | Depends on the permission chosen when GitHub is connected                                 |
 
 These controls rely on the human's explicit request and credential/hosted-provider protections. Every local agent runs as your Windows user and can reach the same credentials.
 

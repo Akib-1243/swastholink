@@ -9,7 +9,11 @@ const CONFIG: FacilityBoardConfig = {
   singular: "nursing note",
   statusField: "status",
   statusOptions: ["draft", "submitted", "finalized"],
-  fields: [{ name: "patientId", label: "Patient ID", required: true }, { name: "note", label: "Note", kind: "textarea", required: true }, { name: "recordedAt", label: "Recorded at", kind: "datetime-local" }],
+  fields: [
+    { name: "patientId", label: "Patient ID", required: true },
+    { name: "note", label: "Note", kind: "textarea", required: true },
+    { name: "recordedAt", label: "Recorded at", kind: "datetime-local" },
+  ],
 }
 
 export function NursingView() {

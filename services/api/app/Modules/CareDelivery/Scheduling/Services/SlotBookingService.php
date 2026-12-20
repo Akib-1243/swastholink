@@ -19,6 +19,7 @@ use App\Modules\Privacy\ConsentManagement\Models\Consent;
 use App\Modules\Privacy\ConsentManagement\Requests\GrantConsentRequest;
 use App\Modules\SharedServices\Notifications\Enums\NotificationTemplate;
 use App\Modules\SharedServices\Notifications\Services\NotificationService;
+use App\Modules\SharedServices\Notifications\Services\OutboxService;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Redirector;
@@ -44,6 +45,7 @@ final class SlotBookingService
         private NotificationService $notifications,
         private VerifiedProfessionalQuery $professionals,
         private GrantConsent $grant,
+        private OutboxService $outbox,
     ) {}
 
     /** The booking form's sharing box was not ticked, so no consent was asked for. */
@@ -122,6 +124,7 @@ final class SlotBookingService
             }
 
             $this->audit->record($request, 'clinical.care.write', 'care_operation', $appointmentId, workspaceId: $appointment->workspace_id);
+            $this->outbox->record('appointment.cancelled', 'appointment', $appointmentId, ['appointmentId' => $appointmentId, 'reasonCode' => $reasonCode], workspaceId: $appointment->workspace_id);
             $this->tellProfessional($appointment->professional_id, NotificationTemplate::AppointmentPatientCancelled, $appointmentId);
 
             return $appointmentId;
@@ -208,6 +211,7 @@ final class SlotBookingService
             'rescheduled_from_id' => $old->id,
         ], $status);
         $this->audit->record($request, 'clinical.care.write', 'care_operation', $old->id, workspaceId: $old->workspace_id);
+        $this->outbox->record('appointment.cancelled', 'appointment', (string) $old->id, ['appointmentId' => (string) $old->id, 'reasonCode' => 'rescheduled', 'rescheduledTo' => $id], workspaceId: $old->workspace_id);
 
         return $id;
     }
@@ -294,6 +298,7 @@ final class SlotBookingService
     {
         $id = (string) Str::uuid();
         $automatic = BookingMode::from($plan->booking_mode) === BookingMode::Automatic;
+        $finalStatus = $status ?? ($automatic ? 'confirmed' : 'requested');
 
         DB::table('appointments')->insert([
             ...$fields,
@@ -304,7 +309,7 @@ final class SlotBookingService
             'slot_id' => $slot->id,
             'facility_id' => $plan->facility_id,
             'booked_by' => $request->user()->getKey(),
-            'status' => $status ?? ($automatic ? 'confirmed' : 'requested'),
+            'status' => $finalStatus,
             'visit_mode' => $plan->visit_mode,
             'starts_at' => $slot->starts_at,
             'ends_at' => $slot->ends_at,
@@ -324,6 +329,11 @@ final class SlotBookingService
         ]);
 
         $this->audit->record($request, 'clinical.care.write', 'care_operation', $id, workspaceId: $slot->workspace_id);
+
+        // One reliable event per booked appointment, written inside the booking's own transaction.
+        if (in_array($finalStatus, ['confirmed', 'requested'], true)) {
+            $this->outbox->record("appointment.{$finalStatus}", 'appointment', $id, ['appointmentId' => $id], workspaceId: $slot->workspace_id);
+        }
 
         return $id;
     }

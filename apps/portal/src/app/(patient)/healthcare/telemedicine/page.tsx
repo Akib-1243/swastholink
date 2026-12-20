@@ -15,7 +15,9 @@ interface Props {
   readonly searchParams: Promise<{ page?: string | string[] }>
 }
 
-export default async function HealthcareTelemedicinePage({ searchParams }: Props) {
+export default async function HealthcareTelemedicinePage({
+  searchParams,
+}: Props) {
   await requireAuth(routes.healthcare.telemedicine)
   const page = pageFrom((await searchParams).page)
   return (

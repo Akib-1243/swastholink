@@ -9,7 +9,10 @@ export const metadata: Metadata = { title: "Rejected" }
 export default function ProfessionalsRejectedPage() {
   return (
     <Container size="full" padding="none" className="space-y-6">
-      <PageHeader title={"Rejected"} description={"Professional verification requests that were rejected."} />
+      <PageHeader
+        title={"Rejected"}
+        description={"Professional verification requests that were rejected."}
+      />
       <QueryProvider>
         <ProfessionalRejectedView />
       </QueryProvider>

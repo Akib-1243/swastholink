@@ -42,8 +42,8 @@ export function ReceivableCard({
             </Badge>
           </div>
           <CardDescription>
-            {formatMoney(receivable.amountDueMinor, receivable.currency)} owed of{" "}
-            {formatMoney(receivable.totalMinor, receivable.currency)}
+            {formatMoney(receivable.amountDueMinor, receivable.currency)} owed
+            of {formatMoney(receivable.totalMinor, receivable.currency)}
           </CardDescription>
           <p className="text-sm text-muted-foreground">
             Issued {invoiceDate(receivable.issuedAt)}

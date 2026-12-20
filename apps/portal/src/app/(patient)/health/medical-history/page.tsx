@@ -17,7 +17,9 @@ interface Props {
   }>
 }
 
-export default async function HealthMedicalHistoryPage({ searchParams }: Props) {
+export default async function HealthMedicalHistoryPage({
+  searchParams,
+}: Props) {
   await requireAuth(routes.health.medicalHistory)
   const resolved = await searchParams
   const recordKind = parseRecordKind(resolved.recordKind)

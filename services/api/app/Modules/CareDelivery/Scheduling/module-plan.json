@@ -6,6 +6,7 @@
     "Actions/ReserveTimeSlot.php",
     "Contracts/AvailabilityReader.php",
     "Controllers/AvailabilityController.php",
+    "Controllers/ProviderSlotController.php",
     "Controllers/ScheduleController.php",
     "Controllers/SchedulePlanController.php",
     "Controllers/SlotController.php",

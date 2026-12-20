@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "next": "catalog:",
+    "nextjs-toploader": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "@swastholink/api-client": "workspace:*",

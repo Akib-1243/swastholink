@@ -8,7 +8,13 @@ const CONFIG: OperationsBoardConfig = {
   title: "Diagnostic operations",
   singular: "diagnostic order",
   statusField: "status",
-  statusOptions: ["requested", "collected", "processing", "completed", "cancelled"],
+  statusOptions: [
+    "requested",
+    "collected",
+    "processing",
+    "completed",
+    "cancelled",
+  ],
 }
 
 /** Diagnostics: a register read from the admin API. */

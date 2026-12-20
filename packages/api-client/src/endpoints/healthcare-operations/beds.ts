@@ -15,7 +15,11 @@ export function createBedEndpoints(transport: Transport) {
     ...createResourceReader<Bed>(transport, BASE_PATH),
 
     /** The bed is corrected. */
-    update: (id: string, version: number, changes: { code?: string; status?: string }) =>
+    update: (
+      id: string,
+      version: number,
+      changes: { code?: string; status?: string }
+    ) =>
       transport.patch<Bed>(resourcePath(BASE_PATH, id), {
         body: { version, ...changes },
       }),

@@ -15,7 +15,11 @@ import {
   SidebarMenuItem,
 } from "@swastholink/ui/components/sidebar"
 import { AllToolsDialog } from "@/components/navigation/all-tools-dialog"
-import { navigation, type NavigationItem } from "@/config/navigation"
+import type { NavigationItem } from "@/config/navigation"
+import {
+  adminNavigationFor,
+  type AdminNavigation,
+} from "@/config/navigation-access"
 
 function pickFrom(
   items: readonly NavigationItem[],
@@ -39,37 +43,46 @@ function firstOf(
   return { ...first, title: label, icon }
 }
 
-const clusters: readonly (readonly NavigationItem[])[] = [
-  pickFrom(navigation.main, [
-    "Dashboard",
-    "Analytics",
-    "Reports",
-    "Notifications",
-  ]),
-  [
-    ...pickFrom(navigation.security, ["Users"]),
-    firstOf(navigation.organizations, "Organizations", "building"),
-    firstOf(navigation.professionals, "Professionals", "stethoscope"),
-    firstOf(navigation.providers, "Providers", "hospital"),
-  ].filter((item): item is NavigationItem => item !== undefined),
-  [
-    firstOf(navigation.operations, "Operations", "activity"),
-    firstOf(navigation.finance, "Finance", "wallet"),
-    firstOf(navigation.support, "Support", "help"),
-    firstOf(navigation.content, "Content", "file-text"),
-  ].filter((item): item is NavigationItem => item !== undefined),
-  [
-    firstOf(navigation.governance, "Governance", "shield"),
-    firstOf(navigation.integrations, "Integrations", "plug"),
-    ...pickFrom(navigation.platform, ["Intelligence"]),
-    firstOf(navigation.platform, "Platform", "server"),
-    firstOf(navigation.security, "Security", "lock"),
-    ...pickFrom(navigation.platform, ["Settings"]),
-  ].filter((item): item is NavigationItem => item !== undefined),
-]
+function buildClusters(
+  navigation: AdminNavigation
+): readonly (readonly NavigationItem[])[] {
+  return [
+    pickFrom(navigation.main, [
+      "Dashboard",
+      "Analytics",
+      "Reports",
+      "Notifications",
+    ]),
+    [
+      ...pickFrom(navigation.security, ["Users"]),
+      firstOf(navigation.organizations, "Organizations", "building"),
+      firstOf(navigation.professionals, "Professionals", "stethoscope"),
+      firstOf(navigation.providers, "Providers", "hospital"),
+    ].filter((item): item is NavigationItem => item !== undefined),
+    [
+      firstOf(navigation.operations, "Operations", "activity"),
+      firstOf(navigation.finance, "Finance", "wallet"),
+      firstOf(navigation.support, "Support", "help"),
+      firstOf(navigation.content, "Content", "file-text"),
+    ].filter((item): item is NavigationItem => item !== undefined),
+    [
+      firstOf(navigation.governance, "Governance", "shield"),
+      firstOf(navigation.integrations, "Integrations", "plug"),
+      ...pickFrom(navigation.platform, ["Intelligence"]),
+      firstOf(navigation.platform, "Platform", "server"),
+      firstOf(navigation.security, "Security", "lock"),
+      ...pickFrom(navigation.platform, ["Settings"]),
+    ].filter((item): item is NavigationItem => item !== undefined),
+  ]
+}
 
-export function AdminSidebar() {
+export function AdminSidebar({
+  capabilities,
+}: {
+  capabilities: readonly string[]
+}) {
   const pathname = usePathname()
+  const clusters = buildClusters(adminNavigationFor(capabilities))
 
   return (
     <Sidebar collapsible="icon" mobileTitle="Admin Console">
@@ -109,7 +122,7 @@ export function AdminSidebar() {
       <SidebarFooter className="p-2">
         <SidebarMenu>
           <SidebarMenuItem>
-            <AllToolsDialog />
+            <AllToolsDialog capabilities={capabilities} />
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarFooter>

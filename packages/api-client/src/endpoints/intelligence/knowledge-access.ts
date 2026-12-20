@@ -11,7 +11,9 @@ const BASE_PATH = "/api/v1/intelligence/knowledge-access"
  * when it may no longer be relied on. A retired source is kept, because what
  * was said on the strength of it is part of the record.
  */
-export function createIntelligenceKnowledgeAccessEndpoints(transport: Transport) {
+export function createIntelligenceKnowledgeAccessEndpoints(
+  transport: Transport
+) {
   const step = (id: string, name: "approve" | "retire", version: number) =>
     transport.post<KnowledgeSource>(`${resourcePath(BASE_PATH, id)}/${name}`, {
       body: { version },

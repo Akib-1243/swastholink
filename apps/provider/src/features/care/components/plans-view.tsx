@@ -10,7 +10,11 @@ const CONFIG: CareBoardConfig = {
   statusField: "status",
   statusOptions: ["draft", "active", "completed", "cancelled"],
   detailBase: "/care/plans",
-  fields: [{ name: "patientId", label: "Patient ID", required: true }, { name: "title", label: "Title", required: true }, { name: "summary", label: "Summary", kind: "textarea" }],
+  fields: [
+    { name: "patientId", label: "Patient ID", required: true },
+    { name: "title", label: "Title", required: true },
+    { name: "summary", label: "Summary", kind: "textarea" },
+  ],
 }
 
 export function CarePlansView() {

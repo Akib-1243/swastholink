@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Members detail" }
 export default function WorkspaceMembersDetailPage() {
   return (
     <>
-      <PageHeader title={"Members detail"} description={"One member with their roles and access."} />
+      <PageHeader
+        title={"Members detail"}
+        description={"One member with their roles and access."}
+      />
       <WorkspaceMemberDetailView />
     </>
   )

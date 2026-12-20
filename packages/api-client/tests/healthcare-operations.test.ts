@@ -37,7 +37,11 @@ describe("healthcare operations endpoints", () => {
     })
 
     await client.healthcareOperations.outpatientVisits.start(VISIT_ID, 1)
-    await client.healthcareOperations.outpatientVisits.complete(VISIT_ID, 2, "home")
+    await client.healthcareOperations.outpatientVisits.complete(
+      VISIT_ID,
+      2,
+      "home"
+    )
     await client.healthcareOperations.outpatientVisits.cancel(VISIT_ID, 1)
 
     expect(seen).toEqual([
@@ -54,7 +58,11 @@ describe("healthcare operations endpoints", () => {
       fetcher: async (_url, init) => {
         body = JSON.parse(String(init?.body))
 
-        return Response.json({ id: VISIT_ID, version: 2, status: "in_progress" })
+        return Response.json({
+          id: VISIT_ID,
+          version: 2,
+          status: "in_progress",
+        })
       },
     })
 
@@ -74,7 +82,11 @@ describe("healthcare operations endpoints", () => {
       },
     })
 
-    await client.healthcareOperations.inpatientStays.discharge(STAY_ID, 1, "home")
+    await client.healthcareOperations.inpatientStays.discharge(
+      STAY_ID,
+      1,
+      "home"
+    )
     await client.healthcareOperations.inpatientStays.cancel(STAY_ID, 1)
 
     expect(seen).toEqual([
@@ -92,13 +104,21 @@ describe("healthcare operations endpoints", () => {
         seen.push(String(url))
         bodies.push(JSON.parse(String(init?.body)))
 
-        return Response.json({ id: ADMISSION_ID, version: 2, status: "approved" })
+        return Response.json({
+          id: ADMISSION_ID,
+          version: 2,
+          status: "approved",
+        })
       },
     })
 
     await client.healthcareOperations.admissionRequests.approve(ADMISSION_ID, 1)
     await client.healthcareOperations.admissionRequests.decline(ADMISSION_ID, 1)
-    await client.healthcareOperations.admissionRequests.admit(ADMISSION_ID, 2, STAY_ID)
+    await client.healthcareOperations.admissionRequests.admit(
+      ADMISSION_ID,
+      2,
+      STAY_ID
+    )
     await client.healthcareOperations.admissionRequests.cancel(ADMISSION_ID, 1)
 
     expect(seen).toEqual([
@@ -144,7 +164,11 @@ describe("healthcare operations endpoints", () => {
       fetcher: async (url) => {
         seen.push(String(url))
 
-        return Response.json({ id: TRANSFER_ID, version: 2, status: "accepted" })
+        return Response.json({
+          id: TRANSFER_ID,
+          version: 2,
+          status: "accepted",
+        })
       },
     })
 
@@ -200,7 +224,9 @@ describe("healthcare operations endpoints", () => {
       },
     })
 
-    await client.healthcareOperations.beds.update(BED_ID, 1, { status: "cleaning" })
+    await client.healthcareOperations.beds.update(BED_ID, 1, {
+      status: "cleaning",
+    })
     await client.healthcareOperations.beds.assign(BED_ID, 2, STAY_ID)
     await client.healthcareOperations.beds.release(BED_ID, 3)
 
@@ -223,7 +249,9 @@ describe("healthcare operations endpoints", () => {
       },
     })
 
-    await client.healthcareOperations.wards.update(WARD_ID, 1, { name: "Surgical" })
+    await client.healthcareOperations.wards.update(WARD_ID, 1, {
+      name: "Surgical",
+    })
 
     expect(seen).toEqual([
       `https://example.test/api/v1/healthcare-operations/ward-management/${WARD_ID}`,
@@ -243,7 +271,12 @@ describe("healthcare operations endpoints", () => {
       },
     })
 
-    await client.healthcareOperations.nursingNotes.amend(NOTE_ID, 1, "Corrected dose.", "Typo")
+    await client.healthcareOperations.nursingNotes.amend(
+      NOTE_ID,
+      1,
+      "Corrected dose.",
+      "Typo"
+    )
 
     expect(seen).toEqual([
       `https://example.test/api/v1/healthcare-operations/nursing-management/${NOTE_ID}/amendments`,
@@ -262,7 +295,11 @@ describe("healthcare operations endpoints", () => {
       fetcher: async (url) => {
         seen.push(String(url))
 
-        return Response.json({ id: EMERGENCY_ID, version: 2, status: "in_treatment" })
+        return Response.json({
+          id: EMERGENCY_ID,
+          version: 2,
+          status: "in_treatment",
+        })
       },
     })
 
@@ -300,7 +337,11 @@ describe("healthcare operations endpoints", () => {
       fetcher: async (url) => {
         seen.push(String(url))
 
-        return Response.json({ id: BOOKING_ID, version: 2, status: "confirmed" })
+        return Response.json({
+          id: BOOKING_ID,
+          version: 2,
+          status: "confirmed",
+        })
       },
     })
 
@@ -333,7 +374,9 @@ describe("healthcare operations endpoints", () => {
       code: "OR-1",
       name: "Theatre One",
     })
-    await client.healthcareOperations.operatingRooms.updateRoom(ROOM_ID, 1, { name: "Main" })
+    await client.healthcareOperations.operatingRooms.updateRoom(ROOM_ID, 1, {
+      name: "Main",
+    })
 
     expect(seen).toEqual([
       `POST https://example.test/api/v1/healthcare-operations/operating-room-management/rooms`,
@@ -350,7 +393,11 @@ describe("healthcare operations endpoints", () => {
         seen.push(`${init?.method ?? "GET"} ${String(url)}`)
         body = JSON.parse(String(init?.body))
 
-        return Response.json({ id: BLOOD_REQUEST_ID, version: 2, status: "matched" })
+        return Response.json({
+          id: BLOOD_REQUEST_ID,
+          version: 2,
+          status: "matched",
+        })
       },
     })
 
@@ -365,7 +412,10 @@ describe("healthcare operations endpoints", () => {
       2,
       CROSSMATCH_ID
     )
-    await client.healthcareOperations.bloodServices.complete(BLOOD_REQUEST_ID, 3)
+    await client.healthcareOperations.bloodServices.complete(
+      BLOOD_REQUEST_ID,
+      3
+    )
     await client.healthcareOperations.bloodServices.cancel(BLOOD_REQUEST_ID, 1)
 
     expect(seen).toEqual([
@@ -384,7 +434,11 @@ describe("healthcare operations endpoints", () => {
       fetcher: async (url, init) => {
         seen.push(`${init?.method ?? "GET"} ${String(url)}`)
 
-        return Response.json({ id: BLOOD_UNIT_ID, version: 2, status: "available" })
+        return Response.json({
+          id: BLOOD_UNIT_ID,
+          version: 2,
+          status: "available",
+        })
       },
     })
 
@@ -397,8 +451,14 @@ describe("healthcare operations endpoints", () => {
       collectedAt: "2026-01-01T00:00:00Z",
       expiresAt: "2026-02-01T00:00:00Z",
     })
-    await client.healthcareOperations.bloodServices.releaseUnit(BLOOD_UNIT_ID, 1)
-    await client.healthcareOperations.bloodServices.discardUnit(BLOOD_UNIT_ID, 1)
+    await client.healthcareOperations.bloodServices.releaseUnit(
+      BLOOD_UNIT_ID,
+      1
+    )
+    await client.healthcareOperations.bloodServices.discardUnit(
+      BLOOD_UNIT_ID,
+      1
+    )
 
     expect(seen).toEqual([
       `POST https://example.test/api/v1/healthcare-operations/blood-services/units`,
@@ -414,7 +474,11 @@ describe("healthcare operations endpoints", () => {
       fetcher: async (url) => {
         seen.push(String(url))
 
-        return Response.json({ id: CROSSMATCH_ID, version: 2, status: "transfused" })
+        return Response.json({
+          id: CROSSMATCH_ID,
+          version: 2,
+          status: "transfused",
+        })
       },
     })
 

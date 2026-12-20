@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Modules\ContentManagement\Articles\Requests;
 
-use Illuminate\Validation\Rule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 /** The fields of a article that may be changed. Its workspace never changes. */
 final class UpdateArticleRequest extends FormRequest

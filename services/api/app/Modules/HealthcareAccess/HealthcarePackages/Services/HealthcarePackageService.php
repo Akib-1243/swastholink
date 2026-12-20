@@ -8,6 +8,7 @@ use App\Modules\HealthcareAccess\HealthcarePackages\Models\HealthcarePackage;
 use App\Modules\HealthcareNetwork\HealthcareOrganizations\Queries\ProviderWorkspaceQuery;
 use App\Modules\Platform\Workspaces\Models\Workspace;
 use App\Shared\ValueObjects\Money;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -18,7 +19,15 @@ use Illuminate\Validation\ValidationException;
  *     name?: string,
  *     price?: array{amount: string, currency: string}|null,
  *     items?: list<array{serviceId?: string, testId?: string, quantity?: int}>,
- *     publicationStatus?: string
+ *     publicationStatus?: string,
+ *     compareAt?: array{amount: string, currency: string}|null,
+ *     summary?: string|null,
+ *     description?: string|null,
+ *     genderRule?: string,
+ *     ageMinYears?: int|null,
+ *     ageMaxYears?: int|null,
+ *     validityDays?: int|null,
+ *     homeCollection?: bool
  * }
  */
 final class HealthcarePackageService
@@ -56,10 +65,34 @@ final class HealthcarePackageService
             && ! $this->providers->reviewed()->whereKey($package->workspace_id)->exists(), 409,
             'Packages can be published only after the provider is approved.');
 
-        $package->changeAtVersion($version, $this->attributes($data));
+        abort_if($package->publication_status === 'archived', 409, 'An archived package cannot change.');
+        $attributes = $this->attributes($data);
+        if (($attributes['publication_status'] ?? null) === 'published' && $package->first_published_at === null) {
+            $attributes['first_published_at'] = now();
+        }
+        $package->changeAtVersion($version, $attributes);
         if (isset($data['items'])) {
             $this->replaceItems($package, $data['items']);
         }
+    }
+
+    /** Hides the package for good. It stays for orders, prices and audits. */
+    public function archive(HealthcarePackage $package, int $version): void
+    {
+        abort_if($package->publication_status === 'archived', 409, 'This package is already archived.');
+        $package->changeAtVersion($version, ['publication_status' => 'archived']);
+    }
+
+    /** Deletes a draft that was never public and that nothing points at. */
+    public function deleteDraft(HealthcarePackage $package, int $version): void
+    {
+        abort_if($package->version !== $version, 409, 'Someone changed this package. Reload and try again.');
+        abort_unless($package->publication_status === 'draft' && $package->first_published_at === null, 409,
+            'Only a draft that was never published can be deleted; archive it instead.');
+        $used = DB::table('listings')->where('package_id', $package->id)->exists()
+            || DB::table('service_prices')->where('package_id', $package->id)->exists();
+        abort_if($used, 409, 'This package is in use; archive it instead.');
+        $package->delete();
     }
 
     /**
@@ -78,6 +111,16 @@ final class HealthcarePackageService
         if (array_key_exists('price', $data)) {
             $price = $data['price'] === null ? null : new Money($data['price']['amount'], $data['price']['currency']);
             $attributes += ['price_minor' => $price?->minor(), 'currency' => $price?->currency];
+        }
+        if (array_key_exists('compareAt', $data)) {
+            $attributes['compare_at_minor'] = $data['compareAt'] === null ? null : (new Money($data['compareAt']['amount'], $data['compareAt']['currency']))->minor();
+        }
+        $columns = ['summary' => 'summary', 'description' => 'description', 'genderRule' => 'gender_rule', 'ageMinYears' => 'age_min_years',
+            'ageMaxYears' => 'age_max_years', 'validityDays' => 'validity_days', 'homeCollection' => 'home_collection'];
+        foreach ($columns as $field => $column) {
+            if (array_key_exists($field, $data)) {
+                $attributes[$column] = $data[$field];
+            }
         }
 
         return $attributes;

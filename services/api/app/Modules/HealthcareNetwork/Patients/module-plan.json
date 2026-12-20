@@ -18,7 +18,8 @@
     "Resources/PatientIdentifierResource.php",
     "Resources/PatientResource.php",
     "Services/NormalizePatientPhoto.php",
-    "Services/PatientEnrollmentService.php"
+    "Services/PatientEnrollmentService.php",
+    "Services/PatientIdentifierService.php"
   ],
   "requiredBeforeActivation": [
     "review implementation and migrations",

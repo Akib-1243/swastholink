@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Settlements" }
 export default function FinanceSettlementsPage() {
   return (
     <>
-      <PageHeader title={"Settlements"} description={"Settlement batches and reconciliation."} />
+      <PageHeader
+        title={"Settlements"}
+        description={"Settlement batches and reconciliation."}
+      />
       <FinanceSettlementsView />
     </>
   )

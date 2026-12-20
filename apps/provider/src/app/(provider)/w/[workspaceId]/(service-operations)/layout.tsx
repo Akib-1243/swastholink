@@ -18,6 +18,7 @@ export default async function ServiceOperationsLayout({
       tabs={[
         { label: "Offerings", href: section.offerings.index(workspaceId) },
         { label: "Listings", href: section.listings.index(workspaceId) },
+        { label: "Packages", href: section.packages(workspaceId) },
         { label: "Availability", href: section.availability(workspaceId) },
         { label: "Bookings", href: section.bookings.index(workspaceId) },
         { label: "Reservations", href: section.reservations(workspaceId) },

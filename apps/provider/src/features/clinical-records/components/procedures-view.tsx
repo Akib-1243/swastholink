@@ -9,7 +9,11 @@ const CONFIG: ClinicalBoardConfig = {
   singular: "procedure",
   statusField: "status",
   statusOptions: ["planned", "in_progress", "completed", "cancelled"],
-  fields: [{ name: "patientId", label: "Patient ID", required: true }, { name: "name", label: "Procedure name", required: true }, { name: "performedAt", label: "Performed at", kind: "datetime-local" }],
+  fields: [
+    { name: "patientId", label: "Patient ID", required: true },
+    { name: "name", label: "Procedure name", required: true },
+    { name: "performedAt", label: "Performed at", kind: "datetime-local" },
+  ],
 }
 
 export function ClinicalProceduresView() {

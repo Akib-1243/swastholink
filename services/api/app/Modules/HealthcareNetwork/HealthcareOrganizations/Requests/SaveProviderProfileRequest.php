@@ -35,7 +35,10 @@ final class SaveProviderProfileRequest extends FormRequest
 
         return [
             'organizationId' => $creating ? ['required', 'uuid'] : ['prohibited'],
-            'organizationType' => ['required', 'string', Rule::in(HealthcareOrganization::types())],
+            'organizationType' => [$creating ? 'required' : 'sometimes', 'string', Rule::in(HealthcareOrganization::types())],
+            // What visitors read about the organization; not part of the review.
+            'summary' => ['sometimes', 'nullable', 'string', 'max:500'],
+            'ambulanceAvailable' => ['sometimes', 'boolean'],
             'version' => $creating ? ['prohibited'] : ['required', 'integer', 'min:1'],
         ];
     }

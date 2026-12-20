@@ -9,7 +9,12 @@ const CONFIG: ServiceOpsBoardConfig = {
   singular: "promotion",
   statusField: "status",
   statusOptions: ["draft", "active", "inactive", "archived"],
-  fields: [{ name: "name", label: "Name", required: true }, { name: "discountPercent", label: "Discount percent" }, { name: "startsOn", label: "Starts on", kind: "date" }, { name: "endsOn", label: "Ends on", kind: "date" }],
+  fields: [
+    { name: "name", label: "Name", required: true },
+    { name: "discountPercent", label: "Discount percent" },
+    { name: "startsOn", label: "Starts on", kind: "date" },
+    { name: "endsOn", label: "Ends on", kind: "date" },
+  ],
 }
 
 export function PromotionsView() {

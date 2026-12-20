@@ -11,19 +11,23 @@ import {
 
 export function AppBreadcrumb({
   workspaceId,
+  capabilities,
   children,
 }: {
   readonly workspaceId: string
+  readonly capabilities: readonly string[]
   readonly children: ReactNode
 }) {
   const pathname = usePathname()
-  const nav = buildWorkspaceNavigation(workspaceId)
+  const nav = buildWorkspaceNavigation(workspaceId, capabilities)
   const labels: Record<string, string> = Object.fromEntries(
-    ([
-      ...nav.main,
-      ...nav.operations,
-      ...nav.organization,
-    ] as readonly NavigationItem[]).map((item) => [item.href, item.title])
+    (
+      [
+        ...nav.main,
+        ...nav.operations,
+        ...nav.organization,
+      ] as readonly NavigationItem[]
+    ).map((item) => [item.href, item.title])
   )
 
   return (

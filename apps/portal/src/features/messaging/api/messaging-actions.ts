@@ -1,8 +1,14 @@
 import { apiClient } from "@/lib/api/client"
-import type { Message, MessageThread, StartMessageThreadRequest } from "@swastholink/contracts"
+import type {
+  Message,
+  MessageThread,
+  StartMessageThreadRequest,
+} from "@swastholink/contracts"
 
 /** Starts a new thread with the first message in it. */
-export function createMessageThread(payload: StartMessageThreadRequest): Promise<MessageThread> {
+export function createMessageThread(
+  payload: StartMessageThreadRequest
+): Promise<MessageThread> {
   return apiClient.sharedServices.messaging.start(payload)
 }
 

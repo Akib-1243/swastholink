@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Medical Transfers" }
 export default function ResponseMedicalTransfersPage() {
   return (
     <>
-      <PageHeader title={"Medical Transfers"} description={"Inter-facility medical transfers."} />
+      <PageHeader
+        title={"Medical Transfers"}
+        description={"Inter-facility medical transfers."}
+      />
       <ResponseMedicalTransfersView />
     </>
   )

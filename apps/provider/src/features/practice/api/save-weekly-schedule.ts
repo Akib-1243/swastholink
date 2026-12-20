@@ -13,17 +13,15 @@ export async function saveWeeklySchedule(input: {
 }) {
   const existingWeekdays = new Set(
     (input.plan?.rules ?? [])
-      .filter((rule) => rule.validUntil === null || rule.validUntil >= input.validFrom)
+      .filter(
+        (rule) => rule.validUntil === null || rule.validUntil >= input.validFrom
+      )
       .map((rule) => rule.weekday)
   )
   const rules = weekdays.flatMap((day, index) => {
     const weekday = weekdayNumbers[index]
     const hours = input.hours[day]
-    if (
-      weekday === undefined ||
-      !hours.open ||
-      existingWeekdays.has(weekday)
-    ) {
+    if (weekday === undefined || !hours.open || existingWeekdays.has(weekday)) {
       return []
     }
     return [{ weekday, startsAt: hours.start, endsAt: hours.end }]
@@ -35,7 +33,9 @@ export async function saveWeeklySchedule(input: {
 
   let planId = input.plan?.id
   if (!planId) {
-    const created = await apiClient.careDelivery.slots.createPlan<{ id: string }>(
+    const created = await apiClient.careDelivery.slots.createPlan<{
+      id: string
+    }>(
       {
         visitMode: "in_person",
         slotMinutes: input.slotMinutes,

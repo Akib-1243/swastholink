@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Reconciliation" }
 export default function IntegrationsReconciliationPage() {
   return (
     <>
-      <PageHeader title={"Reconciliation"} description={"Reconciling exchanged records with partners."} />
+      <PageHeader
+        title={"Reconciliation"}
+        description={"Reconciling exchanged records with partners."}
+      />
       <IntegrationReconciliationView />
     </>
   )

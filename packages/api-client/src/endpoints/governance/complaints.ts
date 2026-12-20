@@ -13,7 +13,11 @@ type ComplaintFilters = { workspaceId?: string; status?: string }
  * what was done, and closed when the matter is settled.
  */
 export function createGovernanceComplaintsEndpoints(transport: Transport) {
-  const step = (id: string, name: "review" | "answer" | "close", version: number) =>
+  const step = (
+    id: string,
+    name: "review" | "answer" | "close",
+    version: number
+  ) =>
     transport.post<Complaint>(`${resourcePath(BASE_PATH, id)}/${name}`, {
       body: { version },
     })

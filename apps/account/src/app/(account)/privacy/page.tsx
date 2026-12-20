@@ -1,6 +1,11 @@
 import { Container } from "@swastholink/ui/components/container"
 import { PageHeader } from "@swastholink/ui/components/page-header"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@swastholink/ui/components/tabs"
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@swastholink/ui/components/tabs"
 import type { Metadata } from "next"
 import {
   AccessGrantList,

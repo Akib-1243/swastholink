@@ -41,7 +41,13 @@ export function useSecurityAction(resource: string) {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (input: SecurityMutation) =>
-      securityApi.act(resource, input.id, input.verb, input.method ?? "POST", input.body),
+      securityApi.act(
+        resource,
+        input.id,
+        input.verb,
+        input.method ?? "POST",
+        input.body
+      ),
     onSuccess: () => client.invalidateQueries({ queryKey: KEY }),
   })
 }

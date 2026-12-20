@@ -1,5 +1,8 @@
 import { adminRequests } from "@/lib/api/requests"
-import type { OrganizationsPage, OrganizationsRow } from "../types/organizations-records"
+import type {
+  OrganizationsPage,
+  OrganizationsRow,
+} from "../types/organizations-records"
 
 type Query = Record<string, string | number | undefined>
 type Method = "POST" | "PATCH" | "DELETE"
@@ -20,7 +23,13 @@ export const organizationsApi = {
       { query }
     )
   },
-  act(resource: string, id: string, verb: string, method: Method, body?: Record<string, unknown>) {
+  act(
+    resource: string,
+    id: string,
+    verb: string,
+    method: Method,
+    body?: Record<string, unknown>
+  ) {
     return adminRequests.request(
       method,
       `${ROOT}/${resource}/${encodeURIComponent(id)}/${verb}`,

@@ -3,6 +3,8 @@ import type {
   OffsetPage,
   PagePaginationParams,
   Patient,
+  PatientIdentifier,
+  PatientIdentifierType,
 } from "@swastholink/contracts"
 import type { Transport } from "../../transport/fetch"
 
@@ -67,6 +69,55 @@ export function createNetworkPatientsEndpoints(transport: Transport) {
       }
     ): Promise<Patient> {
       return transport.patch<Patient>(path(id), { body })
+    },
+
+    /** Masked list; the full value is never returned here. */
+    identifiers(id: string): Promise<{ data: PatientIdentifier[] }> {
+      return transport.get<{ data: PatientIdentifier[] }>(
+        path(id) + "/identifiers"
+      )
+    },
+
+    addIdentifier(
+      id: string,
+      body: {
+        type: PatientIdentifierType
+        value: string
+        issuingCountry?: string
+      }
+    ): Promise<PatientIdentifier> {
+      return transport.post<PatientIdentifier>(path(id) + "/identifiers", {
+        body,
+      })
+    },
+
+    revealIdentifier(
+      id: string,
+      identifierId: string
+    ): Promise<{ value: string }> {
+      return transport.get<{ value: string }>(
+        `${path(id)}/identifiers/${assertIdentifier(identifierId)}/reveal`
+      )
+    },
+
+    verifyIdentifier(
+      id: string,
+      identifierId: string,
+      body: { method?: "document_seen" | "dghs" } = {}
+    ): Promise<PatientIdentifier> {
+      return transport.post<PatientIdentifier>(
+        `${path(id)}/identifiers/${assertIdentifier(identifierId)}/verify`,
+        { body }
+      )
+    },
+
+    retireIdentifier(
+      id: string,
+      identifierId: string
+    ): Promise<PatientIdentifier> {
+      return transport.post<PatientIdentifier>(
+        `${path(id)}/identifiers/${assertIdentifier(identifierId)}/retire`
+      )
     },
   }
 }

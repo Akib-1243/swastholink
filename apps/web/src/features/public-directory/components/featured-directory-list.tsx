@@ -35,7 +35,10 @@ export async function FeaturedDirectoryList<T>({
       <Container size="xl" className="space-y-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div className="space-y-1">
-            <h2 id={`featured-${href.slice(1)}`} className="text-2xl font-medium tracking-tight text-foreground">
+            <h2
+              id={`featured-${href.slice(1)}`}
+              className="text-2xl font-medium tracking-tight text-foreground"
+            >
               {title}
             </h2>
             <p className="text-sm text-muted-foreground">{description}</p>
@@ -44,7 +47,14 @@ export async function FeaturedDirectoryList<T>({
             {linkLabel}
           </ButtonLink>
         </div>
-        <MotionList as="ul" className={columns === 4 ? "grid gap-4 sm:grid-cols-2 lg:grid-cols-4" : "grid gap-4 sm:grid-cols-2 lg:grid-cols-3"}>
+        <MotionList
+          as="ul"
+          className={
+            columns === 4
+              ? "grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+              : "grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+          }
+        >
           {items.map((item) => (
             <MotionItem key={itemKey(item)} as="li" className="h-full">
               {renderItem(item)}

@@ -25,13 +25,7 @@ export function MessageThreadCard({
   const unread = typeof unreadCount === "number" && unreadCount > 0
 
   return (
-    <Card
-      className={
-        unread
-          ? "ui-feedback"
-          : "ui-feedback"
-      }
-    >
+    <Card className={unread ? "ui-feedback" : "ui-feedback"}>
       <CardHeader className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-4">
         <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
           <MessageIcon className="size-5" aria-hidden="true" />
@@ -43,7 +37,9 @@ export function MessageThreadCard({
                 {thread.subject}
               </h2>
             </CardTitle>
-            <Badge variant="secondary">{threadStatusLabel(thread.status)}</Badge>
+            <Badge variant="secondary">
+              {threadStatusLabel(thread.status)}
+            </Badge>
             {unread ? <Badge variant="default">{unreadCount} new</Badge> : null}
           </div>
           <CardDescription>

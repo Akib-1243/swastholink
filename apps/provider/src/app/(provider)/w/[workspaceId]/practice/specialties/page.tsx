@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Specialties" }
 export default function PracticeSpecialtiesPage() {
   return (
     <>
-      <PageHeader title={"Specialties"} description={"Specialties linked to your practice."} />
+      <PageHeader
+        title={"Specialties"}
+        description={"Specialties linked to your practice."}
+      />
       <PracticeSpecialtiesView />
     </>
   )

@@ -6,7 +6,8 @@ import {
   RadioGroup,
   RadioGroupItem,
 } from "@swastholink/ui/components/radio-group"
-import { useRouter } from "next/navigation"
+// This router starts the top loading bar on push and replace.
+import { useRouter } from "nextjs-toploader/app"
 import { useState } from "react"
 import { routes } from "@/config/routes"
 import { useRescheduleAppointment } from "../hooks/use-appointment-actions"
@@ -70,6 +71,7 @@ export function RescheduleSlotPicker({
         </RadioGroup>
       </div>
       <Button
+        loading={reschedule.isPending}
         type="button"
         onClick={onMove}
         disabled={chosen === null || reschedule.isPending}

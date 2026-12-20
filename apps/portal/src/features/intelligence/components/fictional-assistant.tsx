@@ -40,7 +40,9 @@ function Examples({ workspace, initialId, initial = "conversation" }: Props) {
     return (
       <Alert variant="destructive">
         <icons.alert aria-hidden="true" />
-        <AlertTitle>The fictional assistant is unavailable for this account.</AlertTitle>
+        <AlertTitle>
+          The fictional assistant is unavailable for this account.
+        </AlertTitle>
         <AlertDescription>
           Access may be restricted or the service may be unavailable.
         </AlertDescription>

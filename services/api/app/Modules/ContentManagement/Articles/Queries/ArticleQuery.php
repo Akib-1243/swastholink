@@ -16,6 +16,7 @@ use App\Shared\Records\RecordQuery;
 final class ArticleQuery extends RecordQuery
 {
     protected const array FILTERS = [
+        'publicationStatus' => 'publication_status',
         'medicalReviewerId' => 'medical_reviewer_id',
         'specialtyId' => 'specialty_id',
         'category' => 'category',

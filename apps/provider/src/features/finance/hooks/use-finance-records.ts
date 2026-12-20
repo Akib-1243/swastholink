@@ -40,7 +40,8 @@ export function useFinanceRecord(resource: string, id: string, query: Query) {
 export function useFinanceCreate(resource: string) {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: (body: Record<string, unknown>) => financeApi.create(resource, body),
+    mutationFn: (body: Record<string, unknown>) =>
+      financeApi.create(resource, body),
     onSuccess: () => client.invalidateQueries({ queryKey: KEY }),
   })
 }
@@ -50,7 +51,13 @@ export function useFinanceAction(resource: string) {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (input: FinanceMutation) =>
-      financeApi.act(resource, input.id, input.verb, input.method ?? "POST", input.body ?? {}),
+      financeApi.act(
+        resource,
+        input.id,
+        input.verb,
+        input.method ?? "POST",
+        input.body ?? {}
+      ),
     onSuccess: () => client.invalidateQueries({ queryKey: KEY }),
   })
 }

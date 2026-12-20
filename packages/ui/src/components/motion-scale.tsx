@@ -89,7 +89,9 @@ function MotionScale({ className, ...props }: React.ComponentProps<"div">) {
       </div>
 
       <div className="flex flex-col gap-2">
-        <div className="text-sm font-semibold text-foreground">Easing curves</div>
+        <div className="text-sm font-semibold text-foreground">
+          Easing curves
+        </div>
         {MOTION_CURVES.map((item) => (
           <div
             key={item.token}

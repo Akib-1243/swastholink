@@ -254,3 +254,35 @@ export interface CreateRefillRequestRequest {
   readonly prescriptionItemId: string
   readonly pharmacyWorkspaceId?: string | null
 }
+
+/** What a pharmacy reads when it verifies a prescription (gap G-17). Free-text instructions are not included. */
+export interface PrescriptionVerification {
+  readonly prescriptionId: string
+  readonly version: number | null
+  readonly validity: "valid" | "expired" | "cancelled" | "entered_in_error"
+  readonly validUntil: string | null
+  readonly issuedAt: string | null
+  readonly patient: {
+    readonly id: string | null
+    readonly displayName: string | null
+  }
+  readonly prescriberWorkspace: {
+    readonly id: string | null
+    readonly name: string | null
+  }
+  readonly items: readonly {
+    readonly id: string
+    readonly medicationName: string | null
+    readonly doseText: string
+    readonly frequencyText: string
+    readonly asNeeded: boolean
+    readonly quantity: number | null
+    readonly quantityUnit: string | null
+    readonly refillsAllowed: number
+    readonly substitutionAllowed: boolean
+  }[]
+  readonly dispenses: {
+    readonly count: number
+    readonly lastDispensedAt: string | null
+  }
+}

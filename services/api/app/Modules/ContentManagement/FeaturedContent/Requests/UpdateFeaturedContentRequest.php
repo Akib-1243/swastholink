@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Modules\ContentManagement\FeaturedContent\Requests;
 
 use App\Shared\Http\Timestamp;
-use Illuminate\Validation\Rule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 /** The fields of a featured content that may be changed. Its workspace never changes. */
 final class UpdateFeaturedContentRequest extends FormRequest

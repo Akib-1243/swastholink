@@ -9,7 +9,10 @@ export const metadata: Metadata = { title: "Platform" }
 export default function PlatformPage() {
   return (
     <Container size="xl" padding="none" className="space-y-6">
-      <PageHeader title="Platform" description="Platform configuration, master data and service health." />
+      <PageHeader
+        title="Platform"
+        description="Platform configuration, master data and service health."
+      />
       <NavList
         label="Platform"
         links={(navigation.platform as readonly NavigationItem[])

@@ -10,3 +10,4 @@ export { IntegrationsPatientMatchingView } from "./components/patient-matching-v
 export { IntegrationsSynchronizationView } from "./components/synchronization-view"
 export { IntegrationsSystemsView } from "./components/systems-view"
 export { IntegrationsTransactionsView } from "./components/transactions-view"
+export { ShrConnectorView } from "./components/shr-connector-view"

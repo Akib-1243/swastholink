@@ -4,7 +4,7 @@ import { Skeleton } from "@swastholink/ui/components/skeleton"
 import type { Metadata } from "next"
 import { Suspense } from "react"
 import { routes } from "@/config/routes"
-import { WorkspaceClinicalRecords } from "@/features/clinical-records"
+import { WorkspaceClinicalRecords } from "@/features/clinical-workspace"
 
 export const metadata: Metadata = { title: "Conditions" }
 

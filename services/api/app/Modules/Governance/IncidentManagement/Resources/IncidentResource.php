@@ -27,6 +27,8 @@ final class IncidentResource extends JsonResource
             'workspaceId' => $incident->workspace_id,
             'incidentNumber' => $incident->incident_number,
             'category' => $incident->category,
+            // A privacy or security incident is a data breach (PDPO s.20).
+            'breach' => in_array($incident->category, Incident::BREACH_CATEGORIES, true),
             'severity' => $incident->severity,
             'title' => $incident->title,
             'details' => $incident->details_encrypted,

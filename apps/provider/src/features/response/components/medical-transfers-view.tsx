@@ -8,7 +8,13 @@ const CONFIG: ResponseBoardConfig = {
   title: "Medical transfers",
   singular: "medical transfer",
   statusField: "status",
-  statusOptions: ["requested", "accepted", "in_transit", "completed", "cancelled"],
+  statusOptions: [
+    "requested",
+    "accepted",
+    "in_transit",
+    "completed",
+    "cancelled",
+  ],
 }
 
 export function ResponseMedicalTransfersView() {

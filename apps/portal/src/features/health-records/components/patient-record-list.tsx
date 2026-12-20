@@ -138,12 +138,7 @@ export async function PatientRecordList({
 
           return (
             <li key={record.id}>
-              <Card
-                className={cn(
-                  "ui-feedback",
-                  isError && ""
-                )}
-              >
+              <Card className={cn("ui-feedback", isError && "")}>
                 <CardHeader className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-4 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
                   <span className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
                     <FileIcon className="size-5" aria-hidden="true" />

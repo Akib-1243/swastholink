@@ -99,12 +99,13 @@ export function HealthPassportSections({
                         </h3>
                       </CardTitle>
                       <CardDescription>
-                        {new Date(
-                          item.record.eventAt
-                        ).toLocaleDateString("en-GB", {
-                          dateStyle: "medium",
-                          timeZone: "Asia/Dhaka",
-                        })}
+                        {new Date(item.record.eventAt).toLocaleDateString(
+                          "en-GB",
+                          {
+                            dateStyle: "medium",
+                            timeZone: "Asia/Dhaka",
+                          }
+                        )}
                       </CardDescription>
                     </CardHeader>
                   </Card>

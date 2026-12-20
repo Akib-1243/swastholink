@@ -30,17 +30,23 @@ export function RangeBar({
         />
         <div
           className={cn(
-            "absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-background shadow-md shadow-primary/30",
+            "absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full shadow-md ring-2 shadow-primary/30 ring-background",
             outside ? "bg-destructive" : "bg-primary"
           )}
           style={{ left: `${at(value)}%` }}
         />
       </div>
       <div className="relative h-4 text-[11px] text-muted-foreground tabular-nums">
-        <span className="absolute -translate-x-1/2" style={{ left: `${at(low)}%` }}>
+        <span
+          className="absolute -translate-x-1/2"
+          style={{ left: `${at(low)}%` }}
+        >
           {low}
         </span>
-        <span className="absolute -translate-x-1/2" style={{ left: `${at(high)}%` }}>
+        <span
+          className="absolute -translate-x-1/2"
+          style={{ left: `${at(high)}%` }}
+        >
           {high}
         </span>
       </div>

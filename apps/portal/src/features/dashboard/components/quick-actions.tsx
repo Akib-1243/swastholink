@@ -17,12 +17,42 @@ const actions: readonly {
   href: string
   icon: IconName
 }[] = [
-  { label: "Book a visit", description: "Doctors and open times", href: routes.appointments.book, icon: "calendar" },
-  { label: "Lab reports", description: "Results and values", href: routes.health.labReports, icon: "flask" },
-  { label: "Prescriptions", description: "Your medicines", href: routes.health.prescriptions, icon: "pill" },
-  { label: "Pay bills", description: "Invoices and receipts", href: routes.billing.index, icon: "wallet" },
-  { label: "Documents", description: "Upload and share", href: routes.documents.index, icon: "file" },
-  { label: "Emergency", description: "Get help fast", href: routes.emergency.index, icon: "emergency" },
+  {
+    label: "Book a visit",
+    description: "Doctors and open times",
+    href: routes.appointments.book,
+    icon: "calendar",
+  },
+  {
+    label: "Lab reports",
+    description: "Results and values",
+    href: routes.health.labReports,
+    icon: "flask",
+  },
+  {
+    label: "Prescriptions",
+    description: "Your medicines",
+    href: routes.health.prescriptions,
+    icon: "pill",
+  },
+  {
+    label: "Pay bills",
+    description: "Invoices and receipts",
+    href: routes.billing.index,
+    icon: "wallet",
+  },
+  {
+    label: "Documents",
+    description: "Upload and share",
+    href: routes.documents.index,
+    icon: "file",
+  },
+  {
+    label: "Emergency",
+    description: "Get help fast",
+    href: routes.emergency.index,
+    icon: "emergency",
+  },
 ]
 
 /** Shortcuts to the things patients do most, as one panel of borderless tiles. */
@@ -43,7 +73,7 @@ export function QuickActions() {
                 <MotionItem key={action.href} className="h-full">
                   <Link
                     href={action.href}
-                    className="ui-feedback group flex h-full flex-col gap-3 rounded-2xl bg-muted/50 p-4 outline-none transition duration-300 motion-reduce:transition-none hover:-translate-y-0.5 hover:bg-primary/5 hover:shadow-lg hover:shadow-primary/10 focus-visible:outline-2 focus-visible:outline-ring"
+                    className="group flex h-full flex-col gap-3 rounded-2xl bg-muted/50 p-4 transition ui-feedback duration-300 outline-none hover:-translate-y-0.5 hover:bg-primary/5 hover:shadow-lg hover:shadow-primary/10 focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none"
                   >
                     <span
                       className={cn(
@@ -56,8 +86,12 @@ export function QuickActions() {
                       <Icon className="size-5" aria-hidden="true" />
                     </span>
                     <span className="min-w-0">
-                      <span className="block text-sm font-semibold">{action.label}</span>
-                      <span className="block text-xs text-muted-foreground">{action.description}</span>
+                      <span className="block text-sm font-semibold">
+                        {action.label}
+                      </span>
+                      <span className="block text-xs text-muted-foreground">
+                        {action.description}
+                      </span>
                     </span>
                   </Link>
                 </MotionItem>

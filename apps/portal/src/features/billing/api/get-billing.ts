@@ -100,12 +100,12 @@ export async function getReceivables(params: {
 }): Promise<ReceivablesResult> {
   try {
     const client = await createServerApiClient()
-    const result = await client.finance.listReceivables<
-      OffsetPage<Receivable>
-    >({
-      page: params.page,
-      perPage: INVOICES_PER_PAGE,
-    })
+    const result = await client.finance.listReceivables<OffsetPage<Receivable>>(
+      {
+        page: params.page,
+        perPage: INVOICES_PER_PAGE,
+      }
+    )
     return { status: "ok", result }
   } catch {
     return { status: "error" }

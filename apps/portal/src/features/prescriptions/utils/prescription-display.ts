@@ -7,9 +7,9 @@ export function prescriptionStatusLabel(cancelled: boolean): string {
 }
 
 /** The clinician who wrote it, or null when the record names nobody. */
-export function prescriptionAuthor(
-  prescription: { readonly record: { readonly author: { readonly name: string } | null } }
-): string | null {
+export function prescriptionAuthor(prescription: {
+  readonly record: { readonly author: { readonly name: string } | null }
+}): string | null {
   return prescription.record.author?.name ?? null
 }
 

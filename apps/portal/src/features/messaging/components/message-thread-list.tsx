@@ -17,11 +17,7 @@ import { routes } from "@/config/routes"
 import { getMessageThreads } from "../api/get-message-threads"
 import { MessageThreadCard } from "./message-thread-card"
 
-export async function MessageThreadList({
-  page,
-}: {
-  readonly page: number
-}) {
+export async function MessageThreadList({ page }: { readonly page: number }) {
   const outcome = await getMessageThreads({ page })
 
   if (outcome.status === "error") {

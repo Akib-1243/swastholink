@@ -8,7 +8,10 @@ import {
 } from "@swastholink/ui/components/card"
 import { EmptyState } from "@swastholink/ui/components/empty-state"
 import { ProgressRing } from "@swastholink/ui/components/progress-ring"
-import { Timeline, type TimelineItem } from "@swastholink/ui/components/timeline"
+import {
+  Timeline,
+  type TimelineItem,
+} from "@swastholink/ui/components/timeline"
 import { dhakaDay, dhakaHour, formatTime } from "@/components/common/format"
 import { getCareRecords } from "../api/get-care-records"
 import { DoseActions } from "./dose-actions"
@@ -29,7 +32,10 @@ const statusTone = {
 } as const
 
 function toneOf(row: CareRecordRow) {
-  return statusTone[(row.status as keyof typeof statusTone) ?? "due"] ?? statusTone.due
+  return (
+    statusTone[(row.status as keyof typeof statusTone) ?? "due"] ??
+    statusTone.due
+  )
 }
 
 /**
@@ -39,7 +45,9 @@ function toneOf(row: CareRecordRow) {
 export async function MedicationToday() {
   const outcome = await getCareRecords("medications", 1, 50)
   if (outcome.status === "error") return null
-  const rows = outcome.result.data.filter((row) => typeof row.dueAt === "string")
+  const rows = outcome.result.data.filter(
+    (row) => typeof row.dueAt === "string"
+  )
   const now = new Date()
   const today = dhakaDay(now)
   const todays = rows
@@ -62,18 +70,29 @@ export async function MedicationToday() {
           <CardDescription>Doses taken out of today's doses</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col items-center gap-5">
-          <ProgressRing value={taken} max={todays.length} size={132} label={`${taken} of ${todays.length} doses taken today`}>
-            <span className="text-3xl font-semibold tabular-nums">{taken}/{todays.length}</span>
+          <ProgressRing
+            value={taken}
+            max={todays.length}
+            size={132}
+            label={`${taken} of ${todays.length} doses taken today`}
+          >
+            <span className="text-3xl font-semibold tabular-nums">
+              {taken}/{todays.length}
+            </span>
             <span className="text-xs text-muted-foreground">taken</span>
           </ProgressRing>
           <dl className="grid w-full grid-cols-2 gap-3 text-center">
-            <div className="rounded-xl bg-muted/30 p-3 bg-muted/40">
+            <div className="rounded-xl bg-muted/30 bg-muted/40 p-3">
               <dt className="text-xs text-muted-foreground">Taken, 7 days</dt>
-              <dd className="text-lg font-semibold tabular-nums">{weekTaken}</dd>
+              <dd className="text-lg font-semibold tabular-nums">
+                {weekTaken}
+              </dd>
             </div>
-            <div className="rounded-xl bg-muted/30 p-3 bg-muted/40">
+            <div className="rounded-xl bg-muted/30 bg-muted/40 p-3">
               <dt className="text-xs text-muted-foreground">Missed, 7 days</dt>
-              <dd className="text-lg font-semibold tabular-nums">{weekMissed}</dd>
+              <dd className="text-lg font-semibold tabular-nums">
+                {weekMissed}
+              </dd>
             </div>
           </dl>
         </CardContent>
@@ -81,11 +100,17 @@ export async function MedicationToday() {
       <Card>
         <CardHeader>
           <CardTitle>Today's schedule</CardTitle>
-          <CardDescription>Mark each dose as taken when you take it, or skip it.</CardDescription>
+          <CardDescription>
+            Mark each dose as taken when you take it, or skip it.
+          </CardDescription>
         </CardHeader>
         <CardContent>
           {todays.length === 0 ? (
-            <EmptyState icon="pill" title="No doses today" description="Doses your care team schedules for today appear here." />
+            <EmptyState
+              icon="pill"
+              title="No doses today"
+              description="Doses your care team schedules for today appear here."
+            />
           ) : (
             <div className="grid gap-6 sm:grid-cols-2">
               {parts.map((part) => {
@@ -100,11 +125,18 @@ export async function MedicationToday() {
                     id: row.id,
                     time: formatTime(row.dueAt as string),
                     title: String(row.medicationName ?? "Medicine"),
-                    description: row.doseText ? String(row.doseText) : undefined,
+                    description: row.doseText
+                      ? String(row.doseText)
+                      : undefined,
                     tone: tone.tone,
                     aside:
-                      row.status === "due" && typeof row.version === "number" ? (
-                        <DoseActions id={row.id} version={row.version} name={String(row.medicationName ?? "this dose")} />
+                      row.status === "due" &&
+                      typeof row.version === "number" ? (
+                        <DoseActions
+                          id={row.id}
+                          version={row.version}
+                          name={String(row.medicationName ?? "this dose")}
+                        />
                       ) : (
                         <Badge variant={tone.variant}>{tone.label}</Badge>
                       ),
@@ -112,7 +144,9 @@ export async function MedicationToday() {
                 })
                 return (
                   <section key={part.label} className="space-y-3">
-                    <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{part.label}</h3>
+                    <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                      {part.label}
+                    </h3>
                     <Timeline label={`${part.label} doses`} items={items} />
                   </section>
                 )

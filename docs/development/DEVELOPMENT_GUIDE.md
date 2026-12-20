@@ -175,13 +175,33 @@ export default async function PatientDirectoryPage({ params }: Props) {
 3. `PageHeader` is the only `h1`. Do not write a header component for each feature. Cards use an `h2` inside `CardTitle`.
 4. `Section` is for public `web` pages, with the `Container` inside it.
 5. `Suspense` goes around an async server component or a component that uses `useSearchParams`, not around a component that uses `useQuery`.
-6. Add `loading.tsx` and `error.tsx` only where the server reads data.
+6. Add `error.tsx` only where the server reads data. For `loading.tsx`, see [Loading states](#loading-states).
 7. Never put a patient's name in a page title, or a name or health data in a URL.
 8. Links between the pages of one section use `RouteTabs` in `provider`. `Tabs` from `packages/ui` is for panels on one page.
 9. Colours come from the theme tokens (`bg-card`, `text-muted-foreground`, `border-border`), and controls come from `packages/ui`. No `slate-200`, `bg-white` or hand-written `<button>`.
 10. A value that was not loaded reads "Not available". Never show it as 0 or "none".
 
 In `provider`, the workspace shell sets the padding of a page; sections and pages add none.
+
+### Loading states
+
+Pick the loader by what the person is waiting for, and show one loader per area.
+
+| Waiting for                              | Use                                                                             |
+| ---------------------------------------- | ------------------------------------------------------------------------------- |
+| Another page                             | The top bar: `RouteProgress` in each app's root layout; nothing to add per page |
+| Data a component loads with React Query  | That component's own skeleton while `isPending`                                 |
+| One slow server part of a page           | `<Suspense>` with a small skeleton around that part                             |
+| Your own action                          | `<Button loading={mutation.isPending}>` with a label such as "Saving..."        |
+| A refresh, more rows, search as you type | A small `Spinner` next to the control, with the old results still shown         |
+| An upload                                | `Progress` with a percentage                                                    |
+
+1. **No `loading.tsx` by default.** The top bar covers the click. Add one only when the owner asks for it on a page that waits on the server, and put it below the shell layout, never at the app root, so the menu and header stay.
+2. **Skeletons look like the real component**: `Card` surface (no border, `rounded-2xl`, soft shadow), `h-9` fields and buttons. Use `LoadingRegion`, `ListSkeleton`, `CardGridSkeleton` or `FormSkeleton` from `@swastholink/ui/components/skeleton-patterns`; do not write `<p>Loading...</p>`.
+3. **Never a full-screen spinner**, and never a skeleton and a spinner on the same area.
+4. **Page changes made in code** import `useRouter` from `nextjs-toploader/app`. Search and filter forms use `next/form` `Form`; sort and filter forms pass `scroll={false}`.
+5. **On clinical screens, never show the previous patient's or filter's rows while new ones load.**
+6. **Every wait ends in data, an `EmptyState` with a next step, or an error with "Try again".**
 
 ### Names
 

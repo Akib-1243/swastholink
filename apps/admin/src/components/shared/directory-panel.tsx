@@ -18,8 +18,12 @@ export function DirectoryPanel<T>({
 
   return (
     <div className="space-y-4">
-      {error ? <StatusBanner tone="error" title={error} className="border-0" /> : null}
-      {notice ? <StatusBanner tone="success" title={notice} className="border-0" /> : null}
+      {error ? (
+        <StatusBanner tone="error" title={error} className="border-0" />
+      ) : null}
+      {notice ? (
+        <StatusBanner tone="success" title={notice} className="border-0" />
+      ) : null}
       {busy ? (
         <p role="status" className="text-sm text-muted-foreground">
           Updating…

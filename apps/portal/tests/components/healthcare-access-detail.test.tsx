@@ -55,9 +55,7 @@ it("shows one booking with the provider it names", async () => {
 
   expect(screen.getByText("Confirmed")).toBeTruthy()
   expect(screen.getByText("Prefer the afternoon")).toBeTruthy()
-  expect(
-    screen.getByText("00000000-0000-4000-8000-0000000000bb")
-  ).toBeTruthy()
+  expect(screen.getByText("00000000-0000-4000-8000-0000000000bb")).toBeTruthy()
 })
 
 it("says a booking could not be loaded when the read fails", async () => {

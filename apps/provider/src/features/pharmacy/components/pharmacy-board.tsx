@@ -81,7 +81,9 @@ function RowFacts({
     <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
       {facts.map(([key, value]) => (
         <div key={key} className="min-w-0">
-          <dt className="truncate text-xs text-muted-foreground">{humanize(key)}</dt>
+          <dt className="truncate text-xs text-muted-foreground">
+            {humanize(key)}
+          </dt>
           <dd className="truncate font-medium" title={formatValue(value)}>
             {formatValue(value)}
           </dd>
@@ -119,7 +121,11 @@ function LoadingGrid() {
  * The pharmacy register: search and status filter, summary cards, staggered
  * record cards with their actions, an optional create form and paging.
  */
-export function PharmacyBoard({ config }: { readonly config: PharmacyBoardConfig }) {
+export function PharmacyBoard({
+  config,
+}: {
+  readonly config: PharmacyBoardConfig
+}) {
   const params = useParams<{ workspaceId?: string; patientId?: string }>()
   const workspaceId = params?.workspaceId
   const patientId = params?.patientId
@@ -162,9 +168,13 @@ export function PharmacyBoard({ config }: { readonly config: PharmacyBoardConfig
       return
     }
     setFormError("")
-    await create.mutateAsync(createPharmacyBody(workspaceId, config, checked.values))
+    await create.mutateAsync(
+      createPharmacyBody(workspaceId, config, checked.values)
+    )
     setCreating(false)
-    setNotice(`${config.singular.charAt(0).toUpperCase()}${config.singular.slice(1)} created.`)
+    setNotice(
+      `${config.singular.charAt(0).toUpperCase()}${config.singular.slice(1)} created.`
+    )
     setPage(1)
     void list.refetch()
   }
@@ -265,7 +275,10 @@ export function PharmacyBoard({ config }: { readonly config: PharmacyBoardConfig
         />
       ) : (
         <>
-          <MotionList as="div" className="grid gap-4 sm:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]">
+          <MotionList
+            as="div"
+            className="grid gap-4 sm:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]"
+          >
             {tiles.map((tile) => (
               <MotionItem key={tile.label} as="div" className="h-full">
                 <StatCard
@@ -290,7 +303,8 @@ export function PharmacyBoard({ config }: { readonly config: PharmacyBoardConfig
               description={
                 filtered
                   ? "Clear the search or pick another status to see more records."
-                  : (config.empty ?? "Records appear here as soon as one is added.")
+                  : (config.empty ??
+                    "Records appear here as soon as one is added.")
               }
               action={
                 filtered ? (
@@ -307,7 +321,11 @@ export function PharmacyBoard({ config }: { readonly config: PharmacyBoardConfig
                     Clear filters
                   </Button>
                 ) : canCreate ? (
-                  <Button size="sm" className={PILL} onClick={() => setCreating(true)}>
+                  <Button
+                    size="sm"
+                    className={PILL}
+                    onClick={() => setCreating(true)}
+                  >
                     Add {config.singular}
                   </Button>
                 ) : undefined
@@ -316,20 +334,29 @@ export function PharmacyBoard({ config }: { readonly config: PharmacyBoardConfig
           ) : (
             <MotionList as="div" className={GRID}>
               {rows.map((row) => {
-                const actions = visiblePharmacyActions(config.actions ?? [], row)
+                const actions = visiblePharmacyActions(
+                  config.actions ?? [],
+                  row
+                )
                 return (
                   <MotionItem key={row.id} as="div" className="h-full">
-                    <Card className="ui-feedback h-full rounded-3xl transition duration-300 motion-reduce:transition-none hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary/10">
+                    <Card className="h-full rounded-3xl transition ui-feedback duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary/10 motion-reduce:transition-none">
                       <CardHeader>
                         <div className="flex items-start justify-between gap-3">
                           <CardTitle className="min-w-0 text-base leading-6 font-semibold tracking-tight break-words">
                             {titleOf(row, config.titleField)}
                           </CardTitle>
-                          <RowStatus row={row} statusField={config.statusField} />
+                          <RowStatus
+                            row={row}
+                            statusField={config.statusField}
+                          />
                         </div>
                       </CardHeader>
                       <CardContent className="flex-1">
-                        <RowFacts row={row} skip={[config.titleField, config.statusField]} />
+                        <RowFacts
+                          row={row}
+                          skip={[config.titleField, config.statusField]}
+                        />
                       </CardContent>
                       <CardFooter className="flex flex-wrap items-center gap-2">
                         {config.detailBase ? (
@@ -347,14 +374,22 @@ export function PharmacyBoard({ config }: { readonly config: PharmacyBoardConfig
                             key={item.label}
                             label={item.label}
                             confirm={item.confirm}
-                            variant={item.tone === "destructive" ? "destructive" : "outline"}
+                            variant={
+                              item.tone === "destructive"
+                                ? "destructive"
+                                : "outline"
+                            }
                             onDone={() => void list.refetch()}
                             action={() =>
                               act.mutateAsync({
                                 id: row.id,
                                 verb: item.verb,
                                 method: item.method,
-                                body: pharmacyActionBody(workspaceId, row, item),
+                                body: pharmacyActionBody(
+                                  workspaceId,
+                                  row,
+                                  item
+                                ),
                               })
                             }
                           />
@@ -373,7 +408,8 @@ export function PharmacyBoard({ config }: { readonly config: PharmacyBoardConfig
               className="flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-muted/40 px-5 py-3 text-sm text-muted-foreground shadow-sm shadow-foreground/5"
             >
               <span>
-                Page {meta.page} of {pages} · {meta.total.toLocaleString("en-GB")} in total
+                Page {meta.page} of {pages} ·{" "}
+                {meta.total.toLocaleString("en-GB")} in total
               </span>
               <span className="flex gap-2">
                 <Button

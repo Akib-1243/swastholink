@@ -133,7 +133,5 @@ it("reports a failed load of one conversation", async () => {
   await show(await MessageThreadDetail({ id: "thread-1" }))
 
   expect(screen.getByRole("alert")).toBeTruthy()
-  expect(
-    screen.getByText("This conversation could not be loaded")
-  ).toBeTruthy()
+  expect(screen.getByText("This conversation could not be loaded")).toBeTruthy()
 })

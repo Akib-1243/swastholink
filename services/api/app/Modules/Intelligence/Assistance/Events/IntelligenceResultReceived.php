@@ -2,4 +2,16 @@
 
 declare(strict_types=1);
 
-// PLANNED: Intelligence/Events/IntelligenceResultReceived. No executable implementation; ownership and schema require review.
+namespace App\Modules\Intelligence\Assistance\Events;
+
+use Illuminate\Foundation\Events\Dispatchable;
+use Illuminate\Queue\SerializesModels;
+
+/** Raised when the private AI service has answered a bounded request. */
+final class IntelligenceResultReceived
+{
+    use Dispatchable;
+    use SerializesModels;
+
+    public function __construct(public readonly string $requestId, public readonly string $outputId) {}
+}

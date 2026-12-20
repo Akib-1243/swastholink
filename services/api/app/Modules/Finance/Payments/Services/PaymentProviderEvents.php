@@ -7,7 +7,9 @@ namespace App\Modules\Finance\Payments\Services;
 use App\Modules\Finance\Invoicing\Models\Invoice;
 use App\Modules\Finance\Payments\Models\Payment;
 use App\Modules\Finance\Payments\Models\PaymentProviderEvent;
+use App\Modules\SharedServices\Notifications\Services\OutboxService;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Records what a payment gateway reports about a payment and applies it once.
@@ -19,6 +21,8 @@ use Illuminate\Support\Carbon;
  */
 final class PaymentProviderEvents
 {
+    public function __construct(private OutboxService $outbox) {}
+
     public const array SUCCEEDED = ['payment.succeeded'];
 
     public const array FAILED = ['payment.failed'];
@@ -82,6 +86,10 @@ final class PaymentProviderEvents
             return 'ignored';
         }
         $payment->forceFill(['status' => 'succeeded', 'paid_at' => now(), 'version' => $payment->version + 1])->save();
+        $this->outbox->record('payment.succeeded', 'payment', (string) $payment->id, [
+            'paymentId' => (string) $payment->id, 'invoiceId' => (string) $invoice->id,
+            'amountMinor' => (int) $payment->amount_minor, 'currency' => (string) $payment->currency,
+        ], workspaceId: $this->workspaceOf((string) $invoice->id));
         $paid = $invoice->amount_paid_minor + $payment->amount_minor;
         $invoice->forceFill([
             'amount_paid_minor' => $paid,
@@ -95,7 +103,22 @@ final class PaymentProviderEvents
     private function fail(Payment $payment): string
     {
         $payment->forceFill(['status' => 'failed', 'version' => $payment->version + 1])->save();
+        $this->outbox->record('payment.failed', 'payment', (string) $payment->id, [
+            'paymentId' => (string) $payment->id, 'invoiceId' => (string) $payment->invoice_id,
+            'amountMinor' => (int) $payment->amount_minor, 'currency' => (string) $payment->currency,
+        ], workspaceId: $this->workspaceOf((string) $payment->invoice_id));
 
         return 'applied';
+    }
+
+    /** The workspace of the invoice's billing account, when the account belongs to one. */
+    private function workspaceOf(string $invoiceId): ?string
+    {
+        $workspaceId = DB::table('invoices')
+            ->join('billing_accounts', 'billing_accounts.id', '=', 'invoices.billing_account_id')
+            ->where('invoices.id', $invoiceId)
+            ->value('billing_accounts.workspace_id');
+
+        return is_string($workspaceId) ? $workspaceId : null;
     }
 }

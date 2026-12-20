@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Modules\ContentManagement\Pages\Requests;
 
-use Illuminate\Validation\Rule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 /** The body that creates a content page. */
 final class StoreContentPageRequest extends FormRequest

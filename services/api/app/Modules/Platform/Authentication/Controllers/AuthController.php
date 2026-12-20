@@ -11,6 +11,7 @@ use App\Modules\Platform\Authentication\Requests\ChangePasswordRequest;
 use App\Modules\Platform\Authentication\Requests\ConfirmPasswordRequest;
 use App\Modules\Platform\Authentication\Requests\LoginRequest;
 use App\Modules\Platform\Authentication\Requests\RegisterRequest;
+use App\Modules\Platform\Authentication\Services\MfaService;
 use App\Modules\Platform\Authentication\Services\SessionService;
 use App\Modules\Platform\Identity\Actions\CreateNewUser;
 use App\Modules\Platform\Identity\Models\User;
@@ -30,6 +31,7 @@ final class AuthController
         private readonly SessionService $sessions,
         private readonly AuditService $audit,
         private readonly UpdateUserPassword $updatePassword,
+        private readonly MfaService $mfa,
     ) {}
 
     public function csrf(Request $request): JsonResponse
@@ -97,26 +99,83 @@ final class AuthController
         if (Hash::needsRehash($user->password)) {
             $user->update(['password' => Hash::make($validated['password'])]);
         }
+
+        // With a confirmed authenticator the password is only the first step (gap G-22).
+        if ($this->mfa->hasConfirmedMethod($user)) {
+            return $this->startChallenge($request, $user);
+        }
+
         $this->audit->record($request, 'auth.login', 'user', (string) $user->id, 'success', $user->id);
 
         return $this->establish($request, $user);
     }
 
-    private function establish(Request $request, User $user): JsonResponse
+    /** The second step of sign-in (gap G-22): a TOTP code or a recovery code completes the session. */
+    public function verifyMfa(Request $request): JsonResponse
+    {
+        $validated = $request->validate(['code' => ['required', 'string', 'max:32']]);
+        $pendingId = $request->session()->get('mfa_pending_user_id');
+        $pendingAt = (int) $request->session()->get('mfa_pending_at', 0);
+        $attempts = (int) $request->session()->get('mfa_attempts', 0);
+        $expired = $pendingAt === 0 || now()->timestamp - $pendingAt > MfaService::CHALLENGE_MINUTES * 60;
+
+        if (! is_string($pendingId) || $expired) {
+            $request->session()->forget(['mfa_pending_user_id', 'mfa_pending_at', 'mfa_attempts']);
+
+            return $this->problem(401, 'Authentication required', 'No sign-in is waiting for a verification code. Sign in again.');
+        }
+
+        if ($attempts >= MfaService::MAX_ATTEMPTS) {
+            $request->session()->forget(['mfa_pending_user_id', 'mfa_pending_at', 'mfa_attempts']);
+
+            return $this->problem(401, 'Authentication required', 'Too many verification attempts. Sign in again.');
+        }
+
+        $user = User::query()->find($pendingId);
+        if (! $user instanceof User || $user->status !== 'active') {
+            $request->session()->forget(['mfa_pending_user_id', 'mfa_pending_at', 'mfa_attempts']);
+
+            return $this->problem(403, 'Access denied', 'Account is not active.');
+        }
+
+        if (! $this->mfa->consume($user, (string) $validated['code'])) {
+            $request->session()->put('mfa_attempts', $attempts + 1);
+            $this->audit->record($request, 'auth.login', 'user', (string) $user->id, 'denied', null, null, 'mfa_failed');
+
+            return $this->problem(401, 'Authentication required', 'The verification code is not correct.');
+        }
+
+        $request->session()->forget(['mfa_pending_user_id', 'mfa_pending_at', 'mfa_attempts']);
+        $this->audit->record($request, 'auth.mfa.verify', 'user', (string) $user->id, 'success', $user->id);
+        $this->audit->record($request, 'auth.login', 'user', (string) $user->id, 'success', $user->id);
+
+        return $this->establish($request, $user);
+    }
+
+    private function startChallenge(Request $request, User $user): JsonResponse
     {
         $request->session()->flush();
-        Auth::guard('web')->login($user);
-        $now = now()->timestamp;
-        // Signing in counts as a recent password confirmation for the `fresh` middleware.
-        // Revoking other sessions still requires POST /auth/confirm-password after acting-as.
         $request->session()->put([
-            'session_epoch' => $user->session_epoch,
-            'authenticated_at' => $now,
-            'last_authenticated_activity' => $now,
-            'auth.password_confirmed_at' => $now,
+            'mfa_pending_user_id' => $user->id,
+            'mfa_pending_at' => now()->timestamp,
+            'mfa_attempts' => 0,
         ]);
 
-        return response()->json($this->sessions->build($request, $user));
+        return response()->json([
+            'status' => 'mfa_required',
+            'methods' => ['totp'],
+            'expiresAt' => now()->addMinutes(MfaService::CHALLENGE_MINUTES)->toIso8601ZuluString(),
+        ], 202);
+    }
+
+    private function problem(int $status, string $title, string $detail): JsonResponse
+    {
+        return response()->json(['type' => 'about:blank', 'title' => $title, 'status' => $status, 'detail' => $detail], $status);
+    }
+
+    private function establish(Request $request, User $user): JsonResponse
+    {
+        return response()->json($this->sessions->signIn($request, $user));
     }
 
     public function session(Request $request): JsonResponse

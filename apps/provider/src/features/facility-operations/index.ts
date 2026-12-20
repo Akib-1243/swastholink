@@ -12,3 +12,18 @@ export { TheatreView } from "./components/theatre-view"
 export { TransfersView } from "./components/transfers-view"
 export { WardsView } from "./components/wards-view"
 export { BloodServicesView } from "./components/blood-services-view"
+export {
+  AdmissionBoard,
+  AdmissionDetail,
+  BedBoard,
+  DischargeBoard,
+  InpatientBoard,
+  TransferBoard,
+  WardBoard,
+  admissionPriorities,
+  bedTypes,
+  dischargeTypes,
+  frontDeskApi,
+  statusWord,
+  wardTypes,
+} from "./components/front-desk"

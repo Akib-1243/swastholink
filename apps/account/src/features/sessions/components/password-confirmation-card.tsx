@@ -45,7 +45,7 @@ export function PasswordConfirmationCard({
               onChange={(e) => setPassword(e.target.value)}
             />
           </div>
-          <Button type="submit" disabled={pending}>
+          <Button loading={pending} type="submit" disabled={pending}>
             {pending ? "Confirming..." : "Confirm password"}
           </Button>
         </CardContent>

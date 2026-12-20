@@ -9,7 +9,9 @@ export const platformManagementFiltersSchema = z.object({
   page: z.coerce.number().int().min(1).catch(1),
 })
 
-export type PlatformManagementFilters = z.infer<typeof platformManagementFiltersSchema>
+export type PlatformManagementFilters = z.infer<
+  typeof platformManagementFiltersSchema
+>
 
 export function parsePlatformManagementFilters(input: {
   search: string

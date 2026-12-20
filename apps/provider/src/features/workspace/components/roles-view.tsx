@@ -99,7 +99,7 @@ export function WorkspaceRolesView() {
           as="div"
           className="h-full"
         >
-          <Card className="ui-feedback h-full rounded-3xl transition duration-300 motion-reduce:transition-none hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary/10">
+          <Card className="h-full rounded-3xl transition ui-feedback duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary/10 motion-reduce:transition-none">
             <CardHeader>
               <div className="flex items-start justify-between gap-3">
                 <CardTitle className="text-base font-semibold tracking-tight">
@@ -110,7 +110,8 @@ export function WorkspaceRolesView() {
                 </Badge>
               </div>
               <CardDescription>
-                {assignment.workspaceId && assignment.workspaceId === workspaceId
+                {assignment.workspaceId &&
+                assignment.workspaceId === workspaceId
                   ? "In this workspace"
                   : (assignment.workspaceName ?? "Platform-wide")}
               </CardDescription>
@@ -119,7 +120,9 @@ export function WorkspaceRolesView() {
               <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
                 <div className="min-w-0">
                   <dt className="text-xs text-muted-foreground">Role code</dt>
-                  <dd className="truncate font-medium">{assignment.roleCode}</dd>
+                  <dd className="truncate font-medium">
+                    {assignment.roleCode}
+                  </dd>
                 </div>
                 <div className="min-w-0">
                   <dt className="text-xs text-muted-foreground">Workspace</dt>

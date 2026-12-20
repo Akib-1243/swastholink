@@ -12,7 +12,8 @@ function Join({ id }: { readonly id: string }) {
   if (join.isSuccess) {
     return (
       <p role="status" className="text-sm text-muted-foreground">
-        You have joined. Stay on this page; your clinician will connect with you.
+        You have joined. Stay on this page; your clinician will connect with
+        you.
       </p>
     )
   }
@@ -21,7 +22,9 @@ function Join({ id }: { readonly id: string }) {
       <Button
         size="lg"
         disabled={join.isPending}
-        onClick={() => join.mutate(undefined, { onSuccess: () => router.refresh() })}
+        onClick={() =>
+          join.mutate(undefined, { onSuccess: () => router.refresh() })
+        }
       >
         <icons.video aria-hidden="true" />
         Join video visit

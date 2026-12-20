@@ -44,7 +44,10 @@ const FILTER = "w-auto rounded-full bg-muted/60 shadow-sm shadow-foreground/5"
 const GRID = "grid gap-4 md:grid-cols-2 xl:grid-cols-3"
 
 function explain(error: unknown) {
-  if (error instanceof ApiError && (error.status === 401 || error.status === 403)) {
+  if (
+    error instanceof ApiError &&
+    (error.status === 401 || error.status === 403)
+  ) {
     return "Confirm your password to refresh access."
   }
   return error instanceof Error
@@ -81,7 +84,9 @@ function RowFacts({
     <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
       {facts.map(([key, value]) => (
         <div key={key} className="min-w-0">
-          <dt className="truncate text-xs text-muted-foreground">{humanize(key)}</dt>
+          <dt className="truncate text-xs text-muted-foreground">
+            {humanize(key)}
+          </dt>
           <dd className="truncate font-medium" title={formatValue(value)}>
             {formatValue(value)}
           </dd>
@@ -240,13 +245,16 @@ export function UsersBoard({ config }: { readonly config: UsersBoardConfig }) {
                 const actions = visibleUsersActions(config.actions ?? [], row)
                 return (
                   <MotionItem key={row.id} as="div" className="h-full">
-                    <Card className="ui-feedback h-full rounded-3xl transition duration-300 motion-reduce:transition-none hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary/10">
+                    <Card className="h-full rounded-3xl transition ui-feedback duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary/10 motion-reduce:transition-none">
                       <CardHeader>
                         <div className="flex items-start justify-between gap-3">
                           <CardTitle className="min-w-0 text-base leading-6 font-semibold tracking-tight break-words">
                             {titleOf(row, config.titleField)}
                           </CardTitle>
-                          <RowStatus row={row} statusField={config.statusField} />
+                          <RowStatus
+                            row={row}
+                            statusField={config.statusField}
+                          />
                         </div>
                       </CardHeader>
                       <CardContent className="flex-1 space-y-4">
@@ -268,7 +276,10 @@ export function UsersBoard({ config }: { readonly config: UsersBoardConfig }) {
                                 className={PILL}
                                 disabled={act.isPending}
                                 onClick={() => {
-                                  if (item.confirm && !window.confirm(item.confirm))
+                                  if (
+                                    item.confirm &&
+                                    !window.confirm(item.confirm)
+                                  )
                                     return
                                   act.mutate({
                                     id: row.id,
@@ -297,7 +308,8 @@ export function UsersBoard({ config }: { readonly config: UsersBoardConfig }) {
               className="flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-muted/40 px-5 py-3 text-sm text-muted-foreground shadow-sm shadow-foreground/5"
             >
               <span>
-                Page {meta.page} of {pages} · {meta.total.toLocaleString("en-GB")} in total
+                Page {meta.page} of {pages} ·{" "}
+                {meta.total.toLocaleString("en-GB")} in total
               </span>
               <span className="flex gap-2">
                 <Button

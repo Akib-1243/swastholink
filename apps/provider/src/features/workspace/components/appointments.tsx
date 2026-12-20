@@ -4,7 +4,9 @@ import { NativeSelect } from "@swastholink/ui/components/native-select"
 import { Button } from "@swastholink/ui/components/button"
 
 import Link from "next/link"
-import { useParams, useRouter } from "next/navigation"
+import { useParams } from "next/navigation"
+// This router starts the top loading bar on push and replace.
+import { useRouter } from "nextjs-toploader/app"
 import { useState } from "react"
 import {
   List,

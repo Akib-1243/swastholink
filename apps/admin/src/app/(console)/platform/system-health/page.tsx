@@ -9,7 +9,10 @@ export const metadata: Metadata = { title: "System Health" }
 export default function PlatformSystemHealthPage() {
   return (
     <Container size="full" padding="none" className="space-y-6">
-      <PageHeader title={"System Health"} description={"Live probes of the API health and readiness endpoints."} />
+      <PageHeader
+        title={"System Health"}
+        description={"Live probes of the API health and readiness endpoints."}
+      />
       <QueryProvider>
         <SystemHealthView />
       </QueryProvider>

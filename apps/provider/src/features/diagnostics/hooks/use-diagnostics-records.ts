@@ -15,7 +15,9 @@ export interface DiagnosticsMutation {
 
 const KEY = ["provider", "diagnostics"] as const
 
-function asPage(result: DiagnosticsPage | readonly DiagnosticsRow[]): DiagnosticsPage {
+function asPage(
+  result: DiagnosticsPage | readonly DiagnosticsRow[]
+): DiagnosticsPage {
   return Array.isArray(result) ? { data: result } : (result as DiagnosticsPage)
 }
 
@@ -28,7 +30,11 @@ export function useDiagnosticsList(resource: string, query: Query) {
 }
 
 /** One diagnostics record by id. */
-export function useDiagnosticsRecord(resource: string, id: string, query: Query) {
+export function useDiagnosticsRecord(
+  resource: string,
+  id: string,
+  query: Query
+) {
   return useQuery({
     queryKey: [...KEY, resource, "record", id, query],
     queryFn: () => diagnosticsApi.get(resource, id, query),
@@ -40,7 +46,8 @@ export function useDiagnosticsRecord(resource: string, id: string, query: Query)
 export function useDiagnosticsCreate(resource: string) {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: (body: Record<string, unknown>) => diagnosticsApi.create(resource, body),
+    mutationFn: (body: Record<string, unknown>) =>
+      diagnosticsApi.create(resource, body),
     onSuccess: () => client.invalidateQueries({ queryKey: KEY }),
   })
 }
@@ -50,7 +57,13 @@ export function useDiagnosticsAction(resource: string) {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (input: DiagnosticsMutation) =>
-      diagnosticsApi.act(resource, input.id, input.verb, input.method ?? "POST", input.body ?? {}),
+      diagnosticsApi.act(
+        resource,
+        input.id,
+        input.verb,
+        input.method ?? "POST",
+        input.body ?? {}
+      ),
     onSuccess: () => client.invalidateQueries({ queryKey: KEY }),
   })
 }

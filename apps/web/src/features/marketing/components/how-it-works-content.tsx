@@ -15,7 +15,12 @@ export function HowItWorksContent() {
   return (
     <>
       <Container size="xl" className="pt-8">
-        <PageIntro title="How SwasthoLink works" description={"Find a provider, book a visit and share your records with consent. Here are the steps for each kind of user."} />
+        <PageIntro
+          title="How SwasthoLink works"
+          description={
+            "Find a provider, book a visit and share your records with consent. Here are the steps for each kind of user."
+          }
+        />
       </Container>
       <MarketingSection id="how-tracks" title="Choose who you are">
         <AudienceStepList tracks={howItWorksTracks} />
@@ -29,9 +34,13 @@ export function HowItWorksContent() {
         }}
         signedIn={{
           title: "You already have an account",
-          description: "Patients continue in the portal; professionals continue in their provider workspace.",
+          description:
+            "Patients continue in the portal; professionals continue in their provider workspace.",
           primary: { label: "Open my portal", href: portalDashboardUrl },
-          secondary: { label: "Open provider workspace", href: providerWorkspacesUrl },
+          secondary: {
+            label: "Open provider workspace",
+            href: providerWorkspacesUrl,
+          },
         }}
       />
     </>

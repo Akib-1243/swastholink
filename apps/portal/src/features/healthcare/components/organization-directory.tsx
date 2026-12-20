@@ -17,11 +17,7 @@ import Link from "next/link"
 import { routes } from "@/config/routes"
 import { getDirectory } from "../api/get-directory"
 
-export async function OrganizationDirectory({
-  q,
-}: {
-  readonly q?: string
-}) {
+export async function OrganizationDirectory({ q }: { readonly q?: string }) {
   const outcome = await getDirectory({ q, page: 1 })
 
   if (outcome.status === "error") {
@@ -77,9 +73,7 @@ export async function OrganizationDirectory({
                     ? organization.facilities
                         .map(
                           (facility) =>
-                            facility.city ??
-                            facility.district ??
-                            facility.name
+                            facility.city ?? facility.district ?? facility.name
                         )
                         .filter(Boolean)
                         .join(", ")

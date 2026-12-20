@@ -6,7 +6,15 @@ import { useRouter } from "next/navigation"
 import { QueryScope } from "@/components/common/query-scope"
 import { useChangeDose } from "../hooks/use-change-dose"
 
-function Actions({ id, version, name }: { readonly id: string; readonly version: number; readonly name: string }) {
+function Actions({
+  id,
+  version,
+  name,
+}: {
+  readonly id: string
+  readonly version: number
+  readonly name: string
+}) {
   const router = useRouter()
   const change = useChangeDose(id, version)
   const done = () => router.refresh()
@@ -33,14 +41,20 @@ function Actions({ id, version, name }: { readonly id: string; readonly version:
         </Button>
       </span>
       {change.isError ? (
-        <span role="alert" className="text-xs text-destructive">Not saved. Try again.</span>
+        <span role="alert" className="text-xs text-destructive">
+          Not saved. Try again.
+        </span>
       ) : null}
     </span>
   )
 }
 
 /** Taken and Skip for a dose that is still due. The server checks it is the patient's own. */
-export function DoseActions(props: { readonly id: string; readonly version: number; readonly name: string }) {
+export function DoseActions(props: {
+  readonly id: string
+  readonly version: number
+  readonly name: string
+}) {
   return (
     <QueryScope>
       <Actions {...props} />

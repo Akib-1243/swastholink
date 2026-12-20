@@ -9,8 +9,19 @@ const CONFIG: BillingBoardConfig = {
   singular: "charge",
   statusField: "status",
   statusOptions: ["pending", "posted", "void"],
-  fields: [{ name: "description", label: "Description", required: true }, { name: "amount", label: "Amount", required: true }, { name: "patientId", label: "Patient ID" }],
-  actions: [{ label: "Void", verb: "void", confirm: "Void this charge?", tone: "destructive" }],
+  fields: [
+    { name: "description", label: "Description", required: true },
+    { name: "amount", label: "Amount", required: true },
+    { name: "patientId", label: "Patient ID" },
+  ],
+  actions: [
+    {
+      label: "Void",
+      verb: "void",
+      confirm: "Void this charge?",
+      tone: "destructive",
+    },
+  ],
 }
 
 export function BillingChargesView() {

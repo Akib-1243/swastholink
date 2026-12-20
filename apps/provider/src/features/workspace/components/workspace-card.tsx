@@ -16,7 +16,7 @@ export function WorkspaceCard({
   readonly membership: WorkspaceMembership
 }) {
   return (
-    <Card className="ui-feedback transition duration-300 motion-reduce:transition-none hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/10 rounded-3xl">
+    <Card className="rounded-3xl transition ui-feedback duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/10 motion-reduce:transition-none">
       <CardHeader>
         <CardTitle>{workspace.name}</CardTitle>
         <CardDescription>

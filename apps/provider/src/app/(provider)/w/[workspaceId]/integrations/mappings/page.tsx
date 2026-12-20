@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Mappings" }
 export default function IntegrationsMappingsPage() {
   return (
     <>
-      <PageHeader title={"Mappings"} description={"Field mappings used by the integration gateway."} />
+      <PageHeader
+        title={"Mappings"}
+        description={"Field mappings used by the integration gateway."}
+      />
       <IntegrationMappingsView />
     </>
   )

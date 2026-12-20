@@ -76,7 +76,12 @@ export function ResubmitVerificationForm({
         </>
       ) : null}
       {error ? <StatusBanner tone="error" title={error} /> : null}
-      <Button type="submit" className="justify-self-start" disabled={pending}>
+      <Button
+        loading={pending}
+        type="submit"
+        className="justify-self-start"
+        disabled={pending}
+      >
         {pending ? "Submitting..." : "Submit for review again"}
       </Button>
     </form>

@@ -10,14 +10,25 @@ type Filters = Record<string, string | undefined>
  * Job openings. The server makes every access decision;
  * each change names the version the caller read.
  */
-export function createContentManagementJobOpeningsEndpoints(transport: Transport) {
+export function createContentManagementJobOpeningsEndpoints(
+  transport: Transport
+) {
   return {
     ...createResourceReader<unknown, Filters>(transport, BASE_PATH),
-    create: <T = unknown>(body: Body) =>
-      transport.post<T>(BASE_PATH, { body }),
+    create: <T = unknown>(body: Body) => transport.post<T>(BASE_PATH, { body }),
     update: <T = unknown>(id: string, version: number, changes: Body = {}) =>
       transport.patch<T>(resourcePath(BASE_PATH, id), {
         body: { ...changes, version },
+      }),
+    /** Shows the opening on the careers page. */
+    publish: <T = unknown>(id: string, version: number, extra: Body = {}) =>
+      transport.post<T>(`${resourcePath(BASE_PATH, id)}/publish`, {
+        body: { ...extra, version },
+      }),
+    /** Takes the opening off the careers page for good. */
+    close: <T = unknown>(id: string, version: number, extra: Body = {}) =>
+      transport.post<T>(`${resourcePath(BASE_PATH, id)}/close`, {
+        body: { ...extra, version },
       }),
   }
 }

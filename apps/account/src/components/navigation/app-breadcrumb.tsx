@@ -8,9 +8,9 @@ import { navigation, type NavigationItem } from "@/config/navigation"
 import { routes } from "@/config/routes"
 
 const labels: Record<string, string> = Object.fromEntries(
-  ([...navigation.main, ...navigation.security] as readonly NavigationItem[]).map(
-    (item) => [item.href, item.title]
-  )
+  (
+    [...navigation.main, ...navigation.security] as readonly NavigationItem[]
+  ).map((item) => [item.href, item.title])
 )
 
 const parentMap: Record<string, string> = {

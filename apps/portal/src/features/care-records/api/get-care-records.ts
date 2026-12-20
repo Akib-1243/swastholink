@@ -17,7 +17,11 @@ type Client = Awaited<ReturnType<typeof createServerApiClient>>
 type Query = { page: number; perPage: number }
 
 /** Which API each kind reads. The server decides what the patient may see. */
-function listOf(client: Client, kind: CareRecordKind, query: Query): Promise<unknown> {
+function listOf(
+  client: Client,
+  kind: CareRecordKind,
+  query: Query
+): Promise<unknown> {
   switch (kind) {
     case "vitals":
       return client.clinical.observations.list(query)
@@ -34,7 +38,11 @@ function listOf(client: Client, kind: CareRecordKind, query: Query): Promise<unk
   }
 }
 
-function oneOf(client: Client, kind: CareRecordKind, id: string): Promise<unknown> {
+function oneOf(
+  client: Client,
+  kind: CareRecordKind,
+  id: string
+): Promise<unknown> {
   switch (kind) {
     case "vitals":
       return client.clinical.observations.getById(id)

@@ -6,6 +6,7 @@ import {
   DirectoryTypeFilters,
   isProfession,
   professionOptions,
+  sortOptions,
   type DirectoryFilterField,
   type SearchParams,
 } from "@/features/public-directory"
@@ -24,13 +25,70 @@ export async function ProfessionalList({
 }) {
   if (profession !== undefined && !isProfession(profession)) notFound()
   const fixed = profession as ProfessionCode | undefined
-  const href = fixed ? slugRoute.professionDirectory(fixed) : routes.discovery.professionals
+  const href = fixed
+    ? slugRoute.professionDirectory(fixed)
+    : routes.discovery.professionals
 
   const specialties = await getSpecialtyOptions().catch(() => [])
   const fields: DirectoryFilterField[] = [
+    {
+      kind: "select",
+      name: "available",
+      label: "Available",
+      anyLabel: "Any time",
+      options: [
+        { value: "today", label: "Today" },
+        { value: "week", label: "This week" },
+      ],
+    },
     ...(specialties.length > 0
-      ? [{ kind: "select" as const, name: "specialty" as const, label: "Specialty", anyLabel: "All specialties", options: specialties }]
+      ? [
+          {
+            kind: "select" as const,
+            name: "specialty" as const,
+            label: "Specialty",
+            anyLabel: "All specialties",
+            options: specialties,
+          },
+        ]
       : []),
+    {
+      kind: "select",
+      name: "visitMode",
+      label: "Visit type",
+      anyLabel: "Any visit",
+      options: [
+        { value: "in_person", label: "In person" },
+        { value: "video", label: "Video visit" },
+        { value: "home", label: "At home" },
+      ],
+    },
+    {
+      kind: "select",
+      name: "gender",
+      label: "Gender",
+      anyLabel: "Any",
+      options: [
+        { value: "female", label: "Female" },
+        { value: "male", label: "Male" },
+      ],
+    },
+    {
+      kind: "select",
+      name: "feeMax",
+      label: "Fee up to",
+      anyLabel: "Any fee",
+      options: [500, 800, 1000, 1500, 2000].map((taka) => ({
+        value: String(taka),
+        label: `৳${taka.toLocaleString("en-IN")}`,
+      })),
+    },
+    {
+      kind: "text",
+      name: "district",
+      label: "Area",
+      placeholder: "For example, Dhaka",
+    },
   ]
 
   return (
@@ -39,6 +97,7 @@ export async function ProfessionalList({
       href={href}
       label="professionals"
       fields={fields}
+      sorts={[{ value: "soonest", label: "Soonest free time" }, ...sortOptions]}
       fixed={{ profession: fixed }}
       intro={
         <DirectoryTypeFilters
@@ -62,10 +121,17 @@ export async function ProfessionalList({
           perPage: PER_PAGE,
           profession: fixed,
           specialty: query.specialty,
+          available: query.available,
+          visitMode: query.visitMode,
+          gender: query.gender,
+          feeMax: query.feeMax ? Number(query.feeMax) : undefined,
+          district: query.district,
         })
       }
       itemKey={(item) => item.id}
-      renderItem={(item, view) => <ProfessionalCard professional={item} view={view} />}
+      renderItem={(item, view) => (
+        <ProfessionalCard professional={item} view={view} />
+      )}
     />
   )
 }

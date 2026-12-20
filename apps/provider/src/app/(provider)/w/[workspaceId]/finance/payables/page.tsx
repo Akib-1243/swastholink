@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Payables" }
 export default function FinancePayablesPage() {
   return (
     <>
-      <PageHeader title={"Payables"} description={"Amounts owed to suppliers."} />
+      <PageHeader
+        title={"Payables"}
+        description={"Amounts owed to suppliers."}
+      />
       <FinancePayablesView />
     </>
   )

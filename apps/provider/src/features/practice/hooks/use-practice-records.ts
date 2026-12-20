@@ -40,7 +40,8 @@ export function usePracticeRecord(resource: string, id: string, query: Query) {
 export function usePracticeCreate(resource: string) {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: (body: Record<string, unknown>) => practiceApi.create(resource, body),
+    mutationFn: (body: Record<string, unknown>) =>
+      practiceApi.create(resource, body),
     onSuccess: () => client.invalidateQueries({ queryKey: KEY }),
   })
 }
@@ -50,7 +51,13 @@ export function usePracticeAction(resource: string) {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (input: PracticeMutation) =>
-      practiceApi.act(resource, input.id, input.verb, input.method ?? "POST", input.body ?? {}),
+      practiceApi.act(
+        resource,
+        input.id,
+        input.verb,
+        input.method ?? "POST",
+        input.body ?? {}
+      ),
     onSuccess: () => client.invalidateQueries({ queryKey: KEY }),
   })
 }

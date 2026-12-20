@@ -22,10 +22,7 @@ export const orderStatusBadge = {
 >
 
 /** Shows an amount in minor units as the currency the order was placed in. */
-export function formatOrderAmount(
-  minor: number,
-  currency: string
-): string {
+export function formatOrderAmount(minor: number, currency: string): string {
   try {
     return new Intl.NumberFormat("en-GB", {
       style: "currency",

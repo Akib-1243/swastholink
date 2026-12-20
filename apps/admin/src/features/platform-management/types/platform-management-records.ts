@@ -4,7 +4,11 @@ export interface PlatformManagementRow extends Record<string, unknown> {
 
 export interface PlatformManagementPage {
   readonly data: readonly PlatformManagementRow[]
-  readonly meta?: { readonly total: number; readonly page: number; readonly perPage: number }
+  readonly meta?: {
+    readonly total: number
+    readonly page: number
+    readonly perPage: number
+  }
 }
 
 /** One action offered on a record: the verb is appended to the record's URL. */

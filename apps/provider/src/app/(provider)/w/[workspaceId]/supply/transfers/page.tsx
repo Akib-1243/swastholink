@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Transfers" }
 export default function SupplyTransfersPage() {
   return (
     <>
-      <PageHeader title={"Transfers"} description={"Stock moved between stores."} />
+      <PageHeader
+        title={"Transfers"}
+        description={"Stock moved between stores."}
+      />
       <SupplyTransfersView />
     </>
   )

@@ -1,10 +1,5 @@
 import type { IconName } from "@swastholink/ui/icons"
-import {
-  formatMoney,
-  humanize,
-  statusTone,
-  type Tone,
-} from "@/lib/format"
+import { formatMoney, humanize, statusTone, type Tone } from "@/lib/format"
 import type {
   FinanceAction,
   FinanceBoardConfig,
@@ -25,7 +20,13 @@ const TONE_ICON: Readonly<Record<Tone, IconName>> = {
   neutral: "shield",
 }
 
-const MONEY_KEYS = ["amount", "totalAmount", "total", "balance", "outstanding"] as const
+const MONEY_KEYS = [
+  "amount",
+  "totalAmount",
+  "total",
+  "balance",
+  "outstanding",
+] as const
 
 /** The summary tiles above a finance register: the total and the busiest states. */
 export function summarizeFinance(
@@ -64,7 +65,11 @@ export function summarizeFinance(
     return sum
   }, 0)
   if (money > 0) {
-    tiles.push({ label: "Value on this page", value: formatMoney(money), icon: "wallet" })
+    tiles.push({
+      label: "Value on this page",
+      value: formatMoney(money),
+      icon: "wallet",
+    })
   }
   return tiles
 }
@@ -75,7 +80,9 @@ export function visibleFinanceActions(
   row: FinanceRow
 ): readonly FinanceAction[] {
   const state = String(row.status ?? "").toLowerCase()
-  return actions.filter((item) => !item.when?.length || item.when.includes(state))
+  return actions.filter(
+    (item) => !item.when?.length || item.when.includes(state)
+  )
 }
 
 /** The JSON body of a record action: the version the caller read, then the action's own values. */

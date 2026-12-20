@@ -1,62 +1,104 @@
 import { routes } from "@/config/routes"
 import { siteConfig } from "@/config/site"
-import type { FeatureItem, LinkCard } from "../types/content"
+import type { FeatureItem, LinkCard, Step } from "../types/content"
 
 export const homeHero = {
-  title: "Find care you can trust, and keep your health records in your hands",
+  eyebrow: "For patients, doctors and clinics in Bangladesh",
+  title: "Your health, connected. Your care, simplified.",
   subtitle:
-    "SwasthoLink connects patients with verified professionals and healthcare organizations, and keeps every record behind your consent.",
+    "Keep your records in one place, find the right doctor or test, and share only what you choose, for as long as you choose.",
 }
 
-export const trustPrinciples: readonly FeatureItem[] = [
-  { icon: "shield-check", title: "Verified providers", description: "Professionals and organizations are checked before they are listed." },
-  { icon: "folder", title: "Records you own", description: "Your health records belong to you and follow you between providers." },
-  { icon: "key", title: "Consent first", description: "A provider sees your records only when you allow it, and you can take that back." },
-  { icon: "lock", title: "Private by default", description: "Nothing about your health is public. Every access is recorded." },
+/** Common searches under the hero; each opens the search page with that text. */
+export const popularSearches: readonly string[] = [
+  "Heart doctor",
+  "Child specialist",
+  "Blood test",
+  "Diabetes check",
+  "Video visit",
 ]
 
-export const directoryCategories: readonly LinkCard[] = [
-  { icon: "stethoscope", title: "Professionals", description: "Doctors, nurses, pharmacists and more.", href: routes.discovery.professionals, linkLabel: "Browse professionals" },
-  { icon: "hospital", title: "Organizations", description: "Hospitals, clinics, labs and pharmacies.", href: routes.discovery.organizations, linkLabel: "Browse organizations" },
-  { icon: "heart", title: "Specialties", description: "Find care by medical specialty.", href: routes.discovery.specialties, linkLabel: "Browse specialties" },
-  { icon: "clipboard-check", title: "Services", description: "Consultations, procedures and care services.", href: routes.discovery.services, linkLabel: "Browse services" },
-  { icon: "test-tube", title: "Tests", description: "Laboratory and diagnostic tests.", href: routes.discovery.tests, linkLabel: "Browse tests" },
-  { icon: "package", title: "Packages", description: "Bundles of services and tests at one price.", href: routes.discovery.packages, linkLabel: "Browse packages" },
-]
-
-export const patientCapabilities: readonly FeatureItem[] = [
-  { icon: "file-text", title: "Health records", description: "See your history, results and documents in one place." },
-  { icon: "calendar", title: "Appointments", description: "Book and manage visits with the providers you choose." },
-  { icon: "pill", title: "Prescriptions", description: "Keep track of medicines your providers prescribe." },
-  { icon: "users", title: "Family health", description: "Help look after family members with their permission." },
-]
-
-export const audienceGateways: readonly LinkCard[] = [
+export const careFeatures: readonly FeatureItem[] = [
   {
-    icon: "user",
-    title: "Patients and families",
-    description: "Create an account, then use the patient portal for your records, bookings and consent.",
-    href: siteConfig.portalUrl,
-    linkLabel: "Open the patient portal",
+    icon: "file-text",
+    title: "Keep records together",
+    description:
+      "Prescriptions, lab reports and scans in one private place, even from paper.",
   },
   {
+    icon: "calendar",
+    title: "Book doctors and tests",
+    description:
+      "See fees and free times, then book a visit, a video call or a home sample.",
+  },
+  {
+    icon: "users",
+    title: "Care for your family",
+    description:
+      "Manage your children's and parents' health with their permission.",
+  },
+  {
+    icon: "heart",
+    title: "Emergency card",
+    description:
+      "Blood group, allergies and contacts ready for responders, without signing in.",
+  },
+]
+
+export const homeSteps: readonly Step[] = [
+  {
+    title: "Create your free account",
+    description: "Sign up with your email or phone.",
+  },
+  {
+    title: "Add or connect records",
+    description: "Upload papers or let your doctor add them with your consent.",
+  },
+  {
+    title: "Find and book care",
+    description: "Compare doctors, clinics and tests in your area.",
+  },
+  {
+    title: "Share safely",
+    description: "Give a doctor a time-limited link. Stop it any time.",
+  },
+]
+
+export const privacyPromises: readonly FeatureItem[] = [
+  {
+    icon: "shield-check",
+    title: "Nothing is shared without you",
+    description:
+      "Doctors and clinics see your records only after you allow it.",
+  },
+  {
+    icon: "clock",
+    title: "Access that ends",
+    description: "Every share has an end date, and you can stop it early.",
+  },
+  {
+    icon: "sparkles",
+    title: "Optional AI, clearly marked",
+    description:
+      "Explanations of your reports are off until you turn them on, and never replace a doctor.",
+  },
+]
+
+export const providerGateways: readonly LinkCard[] = [
+  {
     icon: "stethoscope",
-    title: "Professionals and providers",
-    description: "Run your practice, see patients who gave consent, and keep clinical notes in one workspace.",
+    title: "For doctors",
+    description:
+      "Manage your schedule, see consented records and write prescriptions in one workspace.",
     href: siteConfig.providerUrl,
-    linkLabel: "Open the provider workspace",
+    linkLabel: "Join as a doctor",
   },
   {
     icon: "building",
-    title: "Organizations",
-    description: "Bring your hospital, clinic, lab or pharmacy onto the network.",
+    title: "For hospitals and clinics",
+    description:
+      "List your services and tests, run bookings and manage staff and roles.",
     href: routes.public.partners,
-    linkLabel: "Become a partner",
+    linkLabel: "List your organization",
   },
 ]
-
-export const interoperability = {
-  title: "Records that move with consent",
-  description:
-    "SwasthoLink is built to exchange records between connected providers using common health data standards. A record moves only when the patient allows it, and every exchange is logged.",
-}

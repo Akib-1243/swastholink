@@ -518,7 +518,7 @@ State: in the code today. Countries, marital status, blood groups and other shor
 
 #### `mfa_methods` — Authentication
 
-State: designed, no migration yet. The secret is never returned after setup. `last_used_step` stops one code being used twice.
+State: in the code today (Slice 31). One authenticator enrolment per user (gap G-22). The secret is encrypted and never returned after setup. `last_used_step` stops one code being used twice.
 
 | Column             | Type          | Nullable | Reference / rule              |
 | ------------------ | ------------- | -------- | ----------------------------- |
@@ -535,7 +535,7 @@ State: designed, no migration yet. The secret is never returned after setup. `la
 
 #### `mfa_recovery_codes` — Authentication
 
-State: designed, no migration yet. Each code works once.
+State: in the code today (Slice 31). Recovery codes for an authenticator; only the SHA-256 digest is kept and each code works once (gap G-22).
 
 | Column        | Type          | Nullable | Reference / rule |
 | ------------- | ------------- | -------- | ---------------- |
@@ -1168,6 +1168,22 @@ One private profile image per active patient. Laravel stores only the normalized
 | ------------- | ---- | -------- | ---- |
 | patient_id    | uuid | No       | Primary key and foreign key to patients.id with cascading deletion |
 | jpeg_base64   | text | No       | Base64 of a re-encoded JPEG with a maximum dimension of 320 pixels |
+
+#### `external_identifiers` — PatientMatching
+
+State: in the code today (Slice 22). A partner system's id for one of our records, through one connection; 409 when the value already names another record.
+
+| Column           | Type           | Nullable | Reference / rule                                                 |
+| ---------------- | -------------- | -------- | ---------------------------------------------------------------- |
+| `connection_id`  | `uuid`         | No       | FK → `system_connections.id`                                   |
+| `entity_type`    | `varchar(32)`  | No       | Allowed: `patient`, `encounter`, `practitioner`, `organization` |
+| `entity_id`      | `uuid`         | No       | —                                                                |
+| `external_value` | `varchar(190)` | No       | —                                                                |
+
+**Constraints / indexes:**
+
+- Unique (connection_id, entity_type, external_value)
+- Index: (connection_id, entity_type, entity_id)
 
 #### `patient_identifiers` — Patients
 
@@ -1981,6 +1997,25 @@ State: in the code today, changes designed. Keeps the earlier content when a rec
 
 - Index: (record_id, amended_at)
 - Append only: the database refuses changes and deletion
+
+#### `clinical_record_signatures` — PatientRecords
+
+State: in the code today. One row per signed version of a clinical record: who signed, when, and the SHA-256 of the record as signed. Rows are never changed.
+
+| Column           | Type          | Nullable | Reference / rule                     |
+| ---------------- | ------------- | -------- | ------------------------------------ |
+| `id`             | `uuid`        | No       | PK                                   |
+| `record_id`      | `uuid`        | No       | FK → `patient_records.id`            |
+| `signed_by`      | `uuid`        | No       | FK → `users.id`                      |
+| `record_version` | `int4`        | No       | Record version that was signed       |
+| `content_hash`   | `char(64)`    | No       | SHA-256 of the signed record version |
+| `signed_at`      | `timestamptz` | No       | —                                    |
+| `created_at`     | `timestamptz` | Yes      | —                                    |
+
+**Constraints / indexes:**
+
+- Unique: (record_id, record_version)
+- Index: (signed_by, signed_at)
 
 #### `immunization_recommendations` — Immunizations
 
@@ -7217,6 +7252,7 @@ State: designed, no migration yet. Saved in the same transaction as the change, 
 | `event_type`      | `varchar(120)` | No       | —                |
 | `subject_type`    | `varchar(64)`  | No       | —                |
 | `subject_id`      | `uuid`         | No       | —                |
+| `organization_id` | `uuid`         | Yes      | Index; scope: `organizations.id` |
 | `payload`         | `jsonb`        | No       | —                |
 | `available_at`    | `timestamptz`  | No       | —                |
 | `processed_at`    | `timestamptz`  | Yes      | —                |
@@ -7226,6 +7262,7 @@ State: designed, no migration yet. Saved in the same transaction as the change, 
 **Constraints / indexes:**
 
 - Index: (available_at) when processed_at IS NULL
+- Index: (organization_id)
 
 #### `message_attachments` — Messaging
 
@@ -7391,3 +7428,94 @@ Checked on 2026-12-16 with PostgreSQL 16 in a temporary container and made-up da
 - Every column in this document and the dictionary was generated from that database.
 
 Not done: migrations, models, operations for the new tables, speed tests with large data, and the project's own test suite against this design. SQLite, used by most tests today, does not support the overlap rules, so those tests must run on PostgreSQL.
+
+#### `processing_records` — DataRetention
+
+State: in the code today (Slice 26). A record of processing activity (PDPO s.18–19): what is processed, why, and for how long the record is kept (at least five years).
+
+| Column                 | Type          | Nullable | Reference / rule                                                                                  |
+| ---------------------- | ------------- | -------- | ------------------------------------------------------------------------------------------------- |
+| `workspace_id`         | `uuid`        | Yes      | FK → `workspaces.id`                                                                              |
+| `purpose`              | `varchar(190)` | No       | —                                                                                                 |
+| `data_categories`      | `json`        | No       | —                                                                                                 |
+| `legal_basis`          | `varchar(64)` | No       | Allowed: `consent`, `contract`, `legal_obligation`, `vital_interest`, `public_task`, `legitimate_interest` |
+| `retention_days`       | `integer`     | No       | At least 1825                                                                                     |
+| `cross_border_transfer` | `boolean`    | No       | Default `false`                                                                                   |
+| `recorded_by`          | `uuid`        | No       | FK → `users.id`                                                                                 |
+| `reviewed_at`          | `timestamptz` | Yes      | —                                                                                                 |
+| `version`              | `integer`     | No       | Default `1`                                                                                       |
+
+**Constraints / indexes:**
+
+- Index: (workspace_id)
+
+#### `specimen_events` — SpecimenManagement
+
+State: in the code today (Slice 28). The append-only chain of a specimen's steps (created, collected, received, rejected, discarded), gap G-18.
+
+| Column        | Type          | Nullable | Reference / rule                                                          |
+| ------------- | ------------- | -------- | ------------------------------------------------------------------------- |
+| `specimen_id` | `uuid`        | No       | FK → `specimens.id`                                                     |
+| `actor_id`    | `uuid`        | Yes      | FK → `users.id`                                                         |
+| `event_type`  | `varchar(32)` | No       | Allowed: `created`, `collected`, `received`, `rejected`, `discarded`      |
+| `from_status` | `varchar(16)` | Yes      | —                                                                         |
+| `to_status`   | `varchar(16)` | Yes      | —                                                                         |
+| `note`        | `text`        | Yes      | —                                                                         |
+| `sequence`    | `integer`     | No       | Unique per specimen                                                       |
+| `occurred_at` | `timestamptz` | No       | —                                                                         |
+
+**Constraints / indexes:**
+
+- Unique (specimen_id, sequence)
+- Index: (specimen_id, occurred_at)
+- Append only on PostgreSQL: the database refuses changes and deletion
+
+#### `inbound_messages` — IntegrationGateway
+
+State: in the code today (Slice 29). One row per message a connected external system sent, whatever became of it: the channel-agnostic store beside `exchange_transactions` (gap G-19).
+
+| Column          | Type           | Nullable | Reference / rule                                                                                          |
+| --------------- | -------------- | -------- | --------------------------------------------------------------------------------------------------------- |
+| `connection_id`   | `uuid`           | No       | FK → `system_connections.id`                                                                        |
+| `message_key`     | `varchar(128)`   | No       | The sender's Idempotency-Key, or a generated key when the header was missing                              |
+| `channel`         | `varchar(24)`    | No       | Allowed: `fhir_r4`, `hl7_v2`, `json`                                                             |
+| `message_type`    | `varchar(64)`    | Yes      | e.g. `Bundle`                                                                                          |
+| `payload_digest`  | `char(64)`        | No       | SHA-256 of the raw message                                                                                |
+| `payload`         | `longtext`        | Yes      | Encrypted raw message; cleared once processed, when the import is not retryable, or after 7 days          |
+| `status`          | `varchar(16)`    | No       | Allowed: `received`, `processed`, `failed`                                                     |
+| `error_code`      | `varchar(64)`    | Yes      | `invalid_key`, `too_large`, `invalid_request`, `connection_mismatch`, or the import's error code |
+| `error_detail`    | `text`            | Yes      | Code-only account of the failure; never medical content                                                   |
+| `attempts`        | `integer`         | No       | Import attempts recorded on the message                                                                   |
+| `exchange_id`     | `uuid`            | Yes      | FK → `exchange_transactions.id`                                                                     |
+| `correlation_id`  | `uuid`            | No       | Matches the exchange's correlation id                                                                     |
+| `received_at`     | `timestamptz`     | No       | —                                                                                                         |
+| `processed_at`    | `timestamptz`     | Yes      | —                                                                                                         |
+
+**Constraints / indexes:**
+
+- Unique (connection_id, message_key)
+- Indexes: (connection_id, received_at), (status), (exchange_id)
+- PostgreSQL check constraints on `channel` and `status`
+
+#### `shr_submissions` — IntegrationGateway
+
+State: in the code today (Slice 30). One row per request to send a patient's records to the Shared Health Record; the bundle is never stored (gap G-20).
+
+| Column          | Type           | Nullable | Reference / rule                                                                                          |
+| --------------- | -------------- | -------- | --------------------------------------------------------------------------------------------------------- |
+| `workspace_id`    | `uuid`           | No       | FK → `workspaces.id`                                                                              |
+| `patient_id`      | `uuid`           | No       | FK → `patients.id`                                                                                |
+| `requested_by`    | `uuid`           | Yes      | FK → `users.id`                                                                                   |
+| `status`          | `varchar(16)`    | No       | Allowed: `pending`, `sent`, `failed`                                                     |
+| `bundle_digest`   | `char(64)`        | Yes      | SHA-256 of the FHIR bundle sent                                                                           |
+| `resource_count`  | `integer`         | No       | FHIR resources in the bundle                                                                              |
+| `attempts`        | `integer`         | No       | Send attempts so far                                                                                      |
+| `response_code`   | `smallint`        | Yes      | HTTP status from the SHR endpoint; null when it could not be reached                                     |
+| `error_code`      | `varchar(64)`    | Yes      | `http_error`, `connection_error`                                                                   |
+| `error_detail`    | `text`            | Yes      | Code-only account of the failure; never medical content                                                   |
+| `submitted_at`    | `timestamptz`     | Yes      | —                                                                                                         |
+
+**Constraints / indexes:**
+
+- Indexes: (workspace_id, created_at), (patient_id, created_at)
+- PostgreSQL check constraint on `status`

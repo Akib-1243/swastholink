@@ -9,7 +9,10 @@ export const metadata: Metadata = { title: "Pending" }
 export default function ProvidersPendingPage() {
   return (
     <Container size="full" padding="none" className="space-y-6">
-      <PageHeader title={"Pending"} description={"Providers waiting for verification."} />
+      <PageHeader
+        title={"Pending"}
+        description={"Providers waiting for verification."}
+      />
       <QueryProvider>
         <ProvidersPendingView />
       </QueryProvider>

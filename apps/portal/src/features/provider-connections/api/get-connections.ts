@@ -3,8 +3,7 @@ import type { OffsetPage, PatientConnection } from "@swastholink/contracts"
 import { createServerApiClient } from "@/lib/api/server"
 
 export type Loaded<T> =
-  | { readonly status: "ok"; readonly value: T }
-  | { readonly status: "error" }
+  { readonly status: "ok"; readonly value: T } | { readonly status: "error" }
 
 /** The signed-in patient's connections, one page at a time. */
 export async function getConnections(
@@ -28,7 +27,10 @@ export async function getConnection(
 ): Promise<Loaded<PatientConnection>> {
   try {
     const client = await createServerApiClient()
-    return { status: "ok", value: await client.healthcareNetwork.connections.getById(id) }
+    return {
+      status: "ok",
+      value: await client.healthcareNetwork.connections.getById(id),
+    }
   } catch {
     return { status: "error" }
   }

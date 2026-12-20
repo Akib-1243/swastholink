@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Medication Support" }
 export default function CareMedicationSupportPage() {
   return (
     <>
-      <PageHeader title={"Medication Support"} description={"Support with taking medicines."} />
+      <PageHeader
+        title={"Medication Support"}
+        description={"Support with taking medicines."}
+      />
       <CareMedicationSupportView />
     </>
   )

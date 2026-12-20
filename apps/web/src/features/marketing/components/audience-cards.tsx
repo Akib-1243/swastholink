@@ -1,37 +1,47 @@
 import { ButtonLink } from "@swastholink/ui/components/button"
 import { Card, CardContent, CardFooter } from "@swastholink/ui/components/card"
-import { MotionItem, MotionList } from "@swastholink/ui/components/motion-list"
 import { icons } from "@swastholink/ui/icons"
 import type { LinkCard } from "../types/content"
 
 /** One card per audience, each with a single next step. */
-export function AudienceCards({ items }: { readonly items: readonly LinkCard[] }) {
+export function AudienceCards({
+  items,
+  columns = 3,
+}: {
+  readonly items: readonly LinkCard[]
+  readonly columns?: 2 | 3
+}) {
   return (
-    <MotionList as="ul" className="grid gap-4 md:grid-cols-3">
+    <ul
+      className={
+        columns === 2
+          ? "grid gap-4 md:grid-cols-2"
+          : "grid gap-4 md:grid-cols-3"
+      }
+    >
       {items.map((item) => {
         const Icon = icons[item.icon]
         return (
-          <MotionItem key={item.title} as="li" className="h-full">
-            <Card className="h-full rounded-3xl transition duration-300 motion-reduce:transition-none hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary/10">
+          <li key={item.title} className="min-w-0">
+            <Card className="h-full">
               <CardContent className="flex-1 space-y-3">
-                <span
-                  className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary"
-                  aria-hidden="true"
-                >
-                  <Icon className="size-6" />
-                </span>
-                <h3 className="text-lg font-semibold text-foreground">{item.title}</h3>
-                <p className="text-sm text-muted-foreground">{item.description}</p>
+                <Icon className="size-7 text-primary" aria-hidden="true" />
+                <h3 className="text-lg font-medium text-foreground">
+                  {item.title}
+                </h3>
+                <p className="text-sm text-muted-foreground">
+                  {item.description}
+                </p>
               </CardContent>
               <CardFooter>
-                <ButtonLink variant="outline" className="rounded-full" href={item.href}>
+                <ButtonLink variant="outline" href={item.href}>
                   {item.linkLabel}
                 </ButtonLink>
               </CardFooter>
             </Card>
-          </MotionItem>
+          </li>
         )
       })}
-    </MotionList>
+    </ul>
   )
 }

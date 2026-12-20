@@ -12,7 +12,11 @@ export function NotificationsInbox() {
   const { inbox, markRead } = useNotifications(page)
 
   if (inbox.isPending) {
-    return <div aria-label="Loading notifications" role="status"><Skeleton className="h-28 w-full" /></div>
+    return (
+      <div aria-label="Loading notifications" role="status">
+        <Skeleton className="h-28 w-full" />
+      </div>
+    )
   }
 
   if (inbox.isError) {
@@ -20,7 +24,13 @@ export function NotificationsInbox() {
       <Alert variant="destructive">
         <AlertDescription className="space-y-3">
           <p>Notifications could not be loaded.</p>
-          <Button size="sm" variant="outline" onClick={() => void inbox.refetch()}>Try again</Button>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => void inbox.refetch()}
+          >
+            Try again
+          </Button>
         </AlertDescription>
       </Alert>
     )
@@ -30,13 +40,18 @@ export function NotificationsInbox() {
     <div className="space-y-4">
       {markRead.isError ? (
         <Alert variant="destructive">
-          <AlertDescription>The notification could not be marked as read. Try again.</AlertDescription>
+          <AlertDescription>
+            The notification could not be marked as read. Try again.
+          </AlertDescription>
         </Alert>
       ) : null}
       <MessageInbox
         items={inbox.data.data}
         page={page}
-        totalPages={Math.max(1, Math.ceil(inbox.data.meta.total / inbox.data.meta.perPage))}
+        totalPages={Math.max(
+          1,
+          Math.ceil(inbox.data.meta.total / inbox.data.meta.perPage)
+        )}
         pendingId={markRead.isPending ? markRead.variables : undefined}
         onRead={(id) => markRead.mutate(id)}
         onPage={setPage}

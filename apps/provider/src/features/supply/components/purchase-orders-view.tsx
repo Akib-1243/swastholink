@@ -8,9 +8,26 @@ const CONFIG: SupplyBoardConfig = {
   title: "Purchase orders",
   singular: "purchase order",
   statusField: "status",
-  statusOptions: ["draft", "pending_approval", "approved", "sent", "received", "cancelled"],
+  statusOptions: [
+    "draft",
+    "pending_approval",
+    "approved",
+    "sent",
+    "received",
+    "cancelled",
+  ],
   detailBase: "/supply/purchase-orders",
-  actions: [{ label: "Approve", verb: "approve", when: ["draft", "pending_approval"] }, { label: "Send", verb: "send", when: ["approved"] }, { label: "Cancel", verb: "cancel", confirm: "Cancel this purchase order?", tone: "destructive", when: ["draft", "pending_approval", "approved"] }],
+  actions: [
+    { label: "Approve", verb: "approve", when: ["draft", "pending_approval"] },
+    { label: "Send", verb: "send", when: ["approved"] },
+    {
+      label: "Cancel",
+      verb: "cancel",
+      confirm: "Cancel this purchase order?",
+      tone: "destructive",
+      when: ["draft", "pending_approval", "approved"],
+    },
+  ],
 }
 
 export function SupplyPurchaseOrdersView() {

@@ -47,6 +47,8 @@ Route::middleware(['auth:web', 'account.active', 'throttle:api', 'transactional'
     Route::post('/incident-management', [IncidentController::class, 'store']);
     Route::post('/incident-management/{id}/contain', [IncidentController::class, 'contain']);
     Route::post('/incident-management/{id}/close', [IncidentController::class, 'close']);
+    Route::post('/incident-management/{id}/notify-authority', [IncidentController::class, 'notifyAuthority']);
+    Route::post('/incident-management/{id}/notify-people', [IncidentController::class, 'notifyPeople']);
 
     // The complaints made against a workspace.
     Route::get('/complaints', [ComplaintController::class, 'index']);

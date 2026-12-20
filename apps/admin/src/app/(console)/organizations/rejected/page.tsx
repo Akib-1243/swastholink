@@ -9,7 +9,10 @@ export const metadata: Metadata = { title: "Rejected" }
 export default function OrganizationsRejectedPage() {
   return (
     <Container size="full" padding="none" className="space-y-6">
-      <PageHeader title={"Rejected"} description={"Organization verification requests that were rejected."} />
+      <PageHeader
+        title={"Rejected"}
+        description={"Organization verification requests that were rejected."}
+      />
       <QueryProvider>
         <OrganizationsRejectedView />
       </QueryProvider>

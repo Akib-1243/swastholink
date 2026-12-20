@@ -13,7 +13,10 @@ export const metadata: Metadata = pageMetadata({
 export default function FaqPage() {
   return (
     <Container size="lg" className="space-y-8 py-8">
-      <PageIntro title="Frequently asked questions" description="Answers for patients, professionals and organizations." />
+      <PageIntro
+        title="Frequently asked questions"
+        description="Answers for patients, professionals and organizations."
+      />
       <FaqContent />
     </Container>
   )

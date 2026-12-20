@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Offerings" }
 export default function OfferingsPage() {
   return (
     <>
-      <PageHeader title={"Offerings"} description={"Offerings patients can book."} />
+      <PageHeader
+        title={"Offerings"}
+        description={"Offerings patients can book."}
+      />
       <OfferingsView />
     </>
   )

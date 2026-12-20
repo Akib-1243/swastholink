@@ -20,6 +20,7 @@ Route::middleware(['auth:web', 'account.active', 'throttle:api'])->whereUuid('id
     Route::get('/patient-records/{id}', [PatientRecordController::class, 'show']);
     Route::post('/patient-records', [PatientRecordController::class, 'store'])->middleware('transactional');
     Route::post('/patient-records/{id}/amendments', [PatientRecordController::class, 'amend'])->middleware('transactional');
+    Route::post('/patient-records/{id}/sign', [PatientRecordController::class, 'sign'])->middleware('transactional');
 
     Route::get('/encounters', [EncounterController::class, 'index']);
     Route::get('/encounters/{id}', [EncounterController::class, 'show']);

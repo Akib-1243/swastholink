@@ -41,7 +41,13 @@ export function useFinanceAction(resource: string) {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (input: FinanceMutation) =>
-      financeApi.act(resource, input.id, input.verb, input.method ?? "POST", input.body),
+      financeApi.act(
+        resource,
+        input.id,
+        input.verb,
+        input.method ?? "POST",
+        input.body
+      ),
     onSuccess: () => client.invalidateQueries({ queryKey: KEY }),
   })
 }

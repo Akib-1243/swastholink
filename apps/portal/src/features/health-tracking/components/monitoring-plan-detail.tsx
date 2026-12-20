@@ -11,7 +11,11 @@ import { cn } from "@swastholink/ui/lib/utils"
 import Link from "next/link"
 import { routes } from "@/config/routes"
 import { getMonitoringPlan } from "../api/get-monitoring"
-import { measurementDate, monitoringMetricLabel, monitoringTargetRange } from "../utils/monitoring-display"
+import {
+  measurementDate,
+  monitoringMetricLabel,
+  monitoringTargetRange,
+} from "../utils/monitoring-display"
 import { MeasurementCard } from "./measurement-card"
 
 export async function MonitoringPlanDetail({ id }: { readonly id: string }) {
@@ -44,11 +48,17 @@ export async function MonitoringPlanDetail({ id }: { readonly id: string }) {
     <div className="space-y-6">
       <div className="space-y-2">
         <div className="flex flex-wrap items-center gap-2">
-          <h2 className="break-words text-xl font-semibold">{monitoringMetricLabel(plan.metricCode)}</h2>
+          <h2 className="text-xl font-semibold break-words">
+            {monitoringMetricLabel(plan.metricCode)}
+          </h2>
           <Badge variant="secondary">{plan.frequencyText}</Badge>
         </div>
         <p className="text-sm text-muted-foreground">
-          {monitoringTargetRange(plan.targetLow, plan.targetHigh, plan.unitCode)}
+          {monitoringTargetRange(
+            plan.targetLow,
+            plan.targetHigh,
+            plan.unitCode
+          )}
         </p>
         <p className="text-sm text-muted-foreground">
           Started {measurementDate(plan.startsOn)}
@@ -69,9 +79,7 @@ export async function MonitoringPlanDetail({ id }: { readonly id: string }) {
           <ul className="space-y-3">
             {measurements.map((measurement) => (
               <li key={measurement.id}>
-                <MeasurementCard
-                  measurement={measurement}
-                />
+                <MeasurementCard measurement={measurement} />
               </li>
             ))}
           </ul>

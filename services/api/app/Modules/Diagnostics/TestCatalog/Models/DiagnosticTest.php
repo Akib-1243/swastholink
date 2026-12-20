@@ -18,6 +18,9 @@ use Illuminate\Database\Eloquent\Model;
  * @property string|null $specimen_type
  * @property string $status
  * @property int $version
+ * @property string|null $loinc_code
+ * @property bool|null $is_imaging
+ * @property string|null $preparation_text
  */
 final class DiagnosticTest extends Model
 {

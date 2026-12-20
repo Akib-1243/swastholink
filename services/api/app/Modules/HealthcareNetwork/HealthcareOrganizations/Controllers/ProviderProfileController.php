@@ -57,11 +57,17 @@ final class ProviderProfileController
         $profile = HealthcareOrganization::query()->findOrFail($id);
         // The same row a review request locks, so the type cannot change under a reviewer.
         Organization::query()->whereKey($profile->organization_id)->lockForUpdate()->first();
-        $type = (string) $request->validated('organizationType');
+        $type = (string) ($request->validated('organizationType') ?? $profile->organization_type);
         abort_if($type !== $profile->organization_type && ($profile->refresh()->publication_status !== 'draft'
             || $this->verifications->isAwaitingReview('organization', $profile->organization_id)), 409,
             'Reviewed details cannot be changed while the organization is published or under review.');
-        $profile->changeAtVersion($request->integer('version'), ['organization_type' => $type]);
+        $details = [];
+        foreach (['summary' => 'summary', 'ambulanceAvailable' => 'ambulance_available'] as $field => $column) {
+            if ($request->has($field)) {
+                $details[$column] = $request->validated($field);
+            }
+        }
+        $profile->changeAtVersion($request->integer('version'), ['organization_type' => $type, ...$details]);
         $this->audit->record($request, 'healthcare_organization.update', 'healthcare_organization', $profile->id);
 
         return $this->profile($request, $profile);

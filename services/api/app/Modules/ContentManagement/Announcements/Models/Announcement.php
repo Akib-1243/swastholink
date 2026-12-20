@@ -8,6 +8,7 @@ use App\Modules\ContentManagement\Announcements\Enums\AnnouncementStatus;
 use App\Shared\Concerns\HasSteps;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 
 /**
  * One row of `announcements`.
@@ -18,16 +19,16 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $title
  * @property string $body
  * @property string $created_by
- * @property \Illuminate\Support\Carbon $starts_at
- * @property \Illuminate\Support\Carbon|null $ends_at
+ * @property Carbon $starts_at
+ * @property Carbon|null $ends_at
  * @property AnnouncementStatus $status
  * @property int $version
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
  */
 final class Announcement extends Model
 {
-    use HasUuids, HasSteps;
+    use HasSteps, HasUuids;
 
     protected $table = 'announcements';
 

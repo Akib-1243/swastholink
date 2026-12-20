@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Modules\ContentManagement\Banners\Requests;
 
 use App\Shared\Http\Timestamp;
-use Illuminate\Validation\Rule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 /** The fields of a banner that may be changed. Its workspace never changes. */
 final class UpdateBannerRequest extends FormRequest

@@ -14,10 +14,9 @@ type PolicyFilters = { workspaceId?: string; status?: string }
  */
 export function createGovernancePoliciesEndpoints(transport: Transport) {
   const step = (id: string, name: "approve" | "retire", version: number) =>
-    transport.post<GovernancePolicy>(
-      `${resourcePath(BASE_PATH, id)}/${name}`,
-      { body: { version } }
-    )
+    transport.post<GovernancePolicy>(`${resourcePath(BASE_PATH, id)}/${name}`, {
+      body: { version },
+    })
 
   return {
     ...createResourceReader<GovernancePolicy, PolicyFilters>(

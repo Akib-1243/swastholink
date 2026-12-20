@@ -24,7 +24,13 @@ import { useCreateFamilyMember } from "../hooks/use-create-family-member"
 import { familyMemberCreateSchema } from "../schemas/family-member-create"
 
 /** A field's error line under its control. */
-function FieldError({ id, message }: { readonly id: string; readonly message?: string }) {
+function FieldError({
+  id,
+  message,
+}: {
+  readonly id: string
+  readonly message?: string
+}) {
   if (!message) return null
   return (
     <p
@@ -147,8 +153,12 @@ export function AddFamilyMemberForm() {
                 <NativeSelectOption value="parent">Parent</NativeSelectOption>
                 <NativeSelectOption value="child">Child</NativeSelectOption>
                 <NativeSelectOption value="sibling">Sibling</NativeSelectOption>
-                <NativeSelectOption value="guardian">Guardian</NativeSelectOption>
-                <NativeSelectOption value="caregiver">Caregiver</NativeSelectOption>
+                <NativeSelectOption value="guardian">
+                  Guardian
+                </NativeSelectOption>
+                <NativeSelectOption value="caregiver">
+                  Caregiver
+                </NativeSelectOption>
                 <NativeSelectOption value="other">Other</NativeSelectOption>
               </NativeSelect>
               <FieldError
@@ -214,7 +224,7 @@ export function AddFamilyMemberForm() {
               </p>
             </div>
 
-            <div className="space-y-2 rounded-2xl bg-muted/20 p-1 bg-muted/40">
+            <div className="space-y-2 rounded-2xl bg-muted/20 bg-muted/40 p-1">
               <div className="flex min-h-11 items-center gap-3 px-3 py-1">
                 <Checkbox
                   id="family-emergency-contact"
@@ -253,7 +263,11 @@ export function AddFamilyMemberForm() {
               <StatusBanner tone="success" title="Family member added." />
             )}
 
-            <Button type="submit" className="min-h-11 sm:min-h-9">
+            <Button
+              loading={create.isPending}
+              type="submit"
+              className="min-h-11 sm:min-h-9"
+            >
               {create.isPending ? "Saving..." : "Add family member"}
             </Button>
           </fieldset>

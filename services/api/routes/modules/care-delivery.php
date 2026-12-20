@@ -19,6 +19,7 @@ use App\Modules\CareDelivery\HomeCare\Controllers\HomeCarePlanController;
 use App\Modules\CareDelivery\MedicationSupport\Controllers\MedicationSupportTaskController;
 use App\Modules\CareDelivery\PatientEngagement\Controllers\PatientEngagementEventController;
 use App\Modules\CareDelivery\Rehabilitation\Controllers\RehabilitationSessionController;
+use App\Modules\CareDelivery\Scheduling\Controllers\ProviderSlotController;
 use App\Modules\CareDelivery\Scheduling\Controllers\ScheduleController;
 use App\Modules\CareDelivery\Scheduling\Controllers\SchedulePlanController;
 use App\Modules\CareDelivery\Scheduling\Controllers\SlotController;
@@ -37,6 +38,18 @@ Route::middleware(['auth:web', 'account.active', 'throttle:api', 'transactional'
     Route::post('/schedule-plans/{id}/rules', [SchedulePlanController::class, 'storeRule']);
     Route::post('/schedule-plans/{id}/exceptions', [SchedulePlanController::class, 'storeException']);
     Route::post('/schedule-plans/{id}/generate', [SchedulePlanController::class, 'generate']);
+    Route::get('/schedule-plans/{id}', [SchedulePlanController::class, 'show']);
+    Route::patch('/schedule-plans/{id}', [SchedulePlanController::class, 'update']);
+    Route::post('/schedule-plans/{id}/pause', [SchedulePlanController::class, 'pause']);
+    Route::post('/schedule-plans/{id}/resume', [SchedulePlanController::class, 'resume']);
+    Route::post('/schedule-plans/{id}/end', [SchedulePlanController::class, 'end']);
+    Route::post('/schedule-plans/{id}/fees', [SchedulePlanController::class, 'storeFee']);
+    Route::get('/schedule-plans/{id}/slots', [SchedulePlanController::class, 'slots']);
+    Route::post('/schedule-plans/{id}/rules/{ruleId}/end', [SchedulePlanController::class, 'endRule'])->whereUuid('ruleId');
+    // The provider's own slots: stop or allow bookings on one time, or take it away.
+    Route::post('/schedule-slots/{id}/block', [ProviderSlotController::class, 'block']);
+    Route::post('/schedule-slots/{id}/open', [ProviderSlotController::class, 'open']);
+    Route::post('/schedule-slots/{id}/cancel', [ProviderSlotController::class, 'cancel']);
     Route::get('/appointments', [AppointmentController::class, 'index']);
     Route::get('/appointments/{id}', [AppointmentController::class, 'index']);
     Route::post('/appointments', [AppointmentController::class, 'store']);

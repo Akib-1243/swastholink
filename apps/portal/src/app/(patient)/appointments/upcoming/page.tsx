@@ -22,7 +22,9 @@ function parsePage(raw: string | string[] | undefined): number {
   return Number.isSafeInteger(parsed) && parsed >= 1 ? parsed : 1
 }
 
-export default async function AppointmentsUpcomingPage({ searchParams }: Props) {
+export default async function AppointmentsUpcomingPage({
+  searchParams,
+}: Props) {
   await requireAuth(routes.appointments.upcoming)
   const resolved = await searchParams
   const page = parsePage(resolved.page)

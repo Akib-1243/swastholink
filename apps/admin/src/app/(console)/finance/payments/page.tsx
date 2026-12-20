@@ -9,7 +9,10 @@ export const metadata: Metadata = { title: "Payments" }
 export default function FinancePaymentsPage() {
   return (
     <Container size="full" padding="none" className="space-y-6">
-      <PageHeader title={"Payments"} description={"Incoming and outgoing platform payments."} />
+      <PageHeader
+        title={"Payments"}
+        description={"Incoming and outgoing platform payments."}
+      />
       <QueryProvider>
         <FinancePaymentsView />
       </QueryProvider>

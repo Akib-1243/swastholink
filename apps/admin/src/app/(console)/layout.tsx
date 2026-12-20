@@ -11,6 +11,12 @@ export default async function Layout({
 }: {
   readonly children: ReactNode
 }) {
-  await requireAdminAccess(await getReturnPath(routes.dashboard))
-  return <AdminConsoleShell>{children}</AdminConsoleShell>
+  const session = await requireAdminAccess(
+    await getReturnPath(routes.dashboard)
+  )
+  return (
+    <AdminConsoleShell capabilities={session.capabilities}>
+      {children}
+    </AdminConsoleShell>
+  )
 }

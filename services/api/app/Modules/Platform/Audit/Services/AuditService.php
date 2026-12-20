@@ -62,7 +62,7 @@ final class AuditService implements AuditLogger
 
     public const GOVERNANCE = ['policy_violation', 'security_review', 'user_request', 'resolved', 'cleanup', 'role_change', 'administrative'];
 
-    private const REASONS = [...self::GOVERNANCE, 'invalid_token', 'invalid_signature', 'invalid_credentials', 'account_not_active',
+    private const REASONS = [...self::GOVERNANCE, 'invalid_token', 'invalid_signature', 'invalid_credentials', 'account_not_active', 'mfa_failed',
         'nonexistent_or_inactive', 'verified_synthetic', 'incomplete', 'invalid_document', 'duplicate', 'expired', 'invalid_scope', 'incorrect_target', 'incorrect_outcome', 'emergency_care', 'repeated_failures', 'revoked_device'];
 
     private const DENIALS_PER_MINUTE = 20;

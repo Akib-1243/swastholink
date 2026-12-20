@@ -15,7 +15,10 @@ const monthLabel = new Intl.DateTimeFormat("en-GB", {
  * in Dhaka time. Cancelled and declined appointments are not visits.
  */
 export function visitsByMonth(
-  appointments: readonly { readonly status: string; readonly startsAt: string | null }[],
+  appointments: readonly {
+    readonly status: string
+    readonly startsAt: string | null
+  }[],
   now = new Date(),
   months = 6
 ): TrendPoint[] {
@@ -29,7 +32,8 @@ export function visitsByMonth(
   }
   for (const appointment of appointments) {
     if (!appointment.startsAt) continue
-    if (["cancelled", "declined", "no_show"].includes(appointment.status)) continue
+    if (["cancelled", "declined", "no_show"].includes(appointment.status))
+      continue
     const key = monthKey.format(new Date(appointment.startsAt))
     const count = buckets.get(key)
     if (count !== undefined) buckets.set(key, count + 1)

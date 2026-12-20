@@ -131,7 +131,7 @@ function RouteTabs({
 
       <div
         ref={scrollerRef}
-        className="[scrollbar-width:none] min-w-0 flex-1 overflow-x-auto rounded-full bg-muted/60 p-1"
+        className="min-w-0 flex-1 [scrollbar-width:none] overflow-x-auto rounded-full bg-muted/60 p-1"
       >
         <ul className="flex items-center gap-1">
           {tabs.map((tab) => {
@@ -142,7 +142,7 @@ function RouteTabs({
                   href={tab.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "ui-feedback relative inline-flex h-10 shrink-0 items-center justify-center rounded-full px-4 text-sm leading-5 font-medium whitespace-nowrap outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid",
+                    "relative inline-flex h-10 shrink-0 items-center justify-center rounded-full px-4 text-sm leading-5 font-medium whitespace-nowrap ui-feedback outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid",
                     active
                       ? "text-primary"
                       : "text-muted-foreground hover:bg-card/60 hover:text-foreground"

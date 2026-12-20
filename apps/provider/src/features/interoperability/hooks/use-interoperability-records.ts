@@ -15,7 +15,9 @@ export interface IntegrationMutation {
 
 const KEY = ["provider", "interoperability"] as const
 
-function asPage(result: IntegrationPage | readonly IntegrationRow[]): IntegrationPage {
+function asPage(
+  result: IntegrationPage | readonly IntegrationRow[]
+): IntegrationPage {
   return Array.isArray(result) ? { data: result } : (result as IntegrationPage)
 }
 
@@ -23,12 +25,17 @@ function asPage(result: IntegrationPage | readonly IntegrationRow[]): Integratio
 export function useIntegrationList(resource: string, query: Query) {
   return useQuery({
     queryKey: [...KEY, resource, query],
-    queryFn: async () => asPage(await interoperabilityApi.list(resource, query)),
+    queryFn: async () =>
+      asPage(await interoperabilityApi.list(resource, query)),
   })
 }
 
 /** One integrations record by id. */
-export function useIntegrationRecord(resource: string, id: string, query: Query) {
+export function useIntegrationRecord(
+  resource: string,
+  id: string,
+  query: Query
+) {
   return useQuery({
     queryKey: [...KEY, resource, "record", id, query],
     queryFn: () => interoperabilityApi.get(resource, id, query),
@@ -40,7 +47,8 @@ export function useIntegrationRecord(resource: string, id: string, query: Query)
 export function useIntegrationCreate(resource: string) {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: (body: Record<string, unknown>) => interoperabilityApi.create(resource, body),
+    mutationFn: (body: Record<string, unknown>) =>
+      interoperabilityApi.create(resource, body),
     onSuccess: () => client.invalidateQueries({ queryKey: KEY }),
   })
 }
@@ -50,7 +58,13 @@ export function useIntegrationAction(resource: string) {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (input: IntegrationMutation) =>
-      interoperabilityApi.act(resource, input.id, input.verb, input.method ?? "POST", input.body ?? {}),
+      interoperabilityApi.act(
+        resource,
+        input.id,
+        input.verb,
+        input.method ?? "POST",
+        input.body ?? {}
+      ),
     onSuccess: () => client.invalidateQueries({ queryKey: KEY }),
   })
 }

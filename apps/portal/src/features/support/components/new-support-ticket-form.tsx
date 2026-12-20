@@ -24,7 +24,13 @@ import { useCreateSupportTicket } from "../hooks/use-create-support-ticket"
 import { supportTicketCreateSchema } from "../schemas/support"
 
 /** A field's error line under its control. */
-function FieldError({ id, message }: { readonly id: string; readonly message?: string }) {
+function FieldError({
+  id,
+  message,
+}: {
+  readonly id: string
+  readonly message?: string
+}) {
   if (!message) return null
   return (
     <p
@@ -104,11 +110,7 @@ export function NewSupportTicketForm() {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <form
-          className="space-y-5"
-          onSubmit={submit}
-          aria-label="Ask for help"
-        >
+        <form className="space-y-5" onSubmit={submit} aria-label="Ask for help">
           <fieldset disabled={create.isPending} className="space-y-5">
             <div className="space-y-2">
               <Label htmlFor="support-category">
@@ -195,7 +197,11 @@ export function NewSupportTicketForm() {
               />
             )}
 
-            <Button type="submit" className="min-h-11 sm:min-h-9">
+            <Button
+              loading={create.isPending}
+              type="submit"
+              className="min-h-11 sm:min-h-9"
+            >
               {create.isPending ? "Sending..." : "Send request"}
             </Button>
           </fieldset>

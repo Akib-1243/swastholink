@@ -12,20 +12,28 @@ const ROOM_PATH = `${BASE_PATH}/rooms`
  * requested, confirmed, begun, and then finished or does not go ahead.
  */
 export function createOperatingRoomEndpoints(transport: Transport) {
-  const step = (id: string, name: "confirm" | "start" | "complete" | "cancel", version: number) =>
+  const step = (
+    id: string,
+    name: "confirm" | "start" | "complete" | "cancel",
+    version: number
+  ) =>
     transport.post<OperationBooking>(`${resourcePath(BASE_PATH, id)}/${name}`, {
       body: { version },
     })
 
   return {
     /** The rooms and the bookings made for them. */
-    ...createResourceReader<OperatingRoom, { facilityId?: string; status?: string }>(
-      transport,
-      BASE_PATH
-    ),
+    ...createResourceReader<
+      OperatingRoom,
+      { facilityId?: string; status?: string }
+    >(transport, BASE_PATH),
 
     /** A room is opened for operations. */
-    createRoom(body: { facilityId: string; code: string; name: string }): Promise<OperatingRoom> {
+    createRoom(body: {
+      facilityId: string
+      code: string
+      name: string
+    }): Promise<OperatingRoom> {
       return transport.post<OperatingRoom>(ROOM_PATH, { body })
     },
 
@@ -35,9 +43,12 @@ export function createOperatingRoomEndpoints(transport: Transport) {
       version: number,
       changes: { code?: string; name?: string; status?: string }
     ): Promise<OperatingRoom> {
-      return transport.patch<OperatingRoom>(`${ROOM_PATH}/${encodeURIComponent(roomId)}`, {
-        body: { version, ...changes },
-      })
+      return transport.patch<OperatingRoom>(
+        `${ROOM_PATH}/${encodeURIComponent(roomId)}`,
+        {
+          body: { version, ...changes },
+        }
+      )
     },
 
     /** The room and the team are ready. */

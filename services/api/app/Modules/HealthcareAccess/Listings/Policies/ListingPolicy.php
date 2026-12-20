@@ -16,7 +16,6 @@ use App\Shared\Records\RecordPolicy;
  */
 final class ListingPolicy extends RecordPolicy
 {
-
     /** References a form may only make to rows of the actor's own workspaces. */
     public const array REFERENCES = ['service_offering_id' => 'service_offerings', 'test_offering_id' => 'test_offerings', 'package_id' => 'healthcare_packages'];
 }

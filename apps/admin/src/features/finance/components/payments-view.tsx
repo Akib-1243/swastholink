@@ -8,7 +8,14 @@ const CONFIG: FinanceBoardConfig = {
   title: "Payments",
   singular: "payment",
   statusField: "status",
-  statusOptions: ["pending", "requires_action", "paid", "failed", "cancelled", "refunded"],
+  statusOptions: [
+    "pending",
+    "requires_action",
+    "paid",
+    "failed",
+    "cancelled",
+    "refunded",
+  ],
 }
 
 /** Payments: a register read from the admin API. */

@@ -9,7 +9,10 @@ export const metadata: Metadata = { title: "Identities" }
 export default function UsersIdentitiesPage() {
   return (
     <Container size="full" padding="none" className="space-y-6">
-      <PageHeader title={"Identities"} description={"Accounts registered on the platform."} />
+      <PageHeader
+        title={"Identities"}
+        description={"Accounts registered on the platform."}
+      />
       <QueryProvider>
         <UsersIdentitiesView />
       </QueryProvider>

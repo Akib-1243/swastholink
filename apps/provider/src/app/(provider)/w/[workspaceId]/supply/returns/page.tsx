@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Returns" }
 export default function SupplyReturnsPage() {
   return (
     <>
-      <PageHeader title={"Returns"} description={"Stock returned to suppliers."} />
+      <PageHeader
+        title={"Returns"}
+        description={"Stock returned to suppliers."}
+      />
       <SupplyReturnsView />
     </>
   )

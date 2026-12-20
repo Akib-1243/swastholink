@@ -29,7 +29,12 @@ function graph(overrides: Partial<HealthGraph> = {}): HealthGraph {
         eventAt: "2026-03-09T09:00:00Z",
       },
       { id: "patient", type: "patient", label: "Rahim Uddin", eventAt: null },
-      { id: "workspace-1", type: "workspace", label: "City Clinic", eventAt: null },
+      {
+        id: "workspace-1",
+        type: "workspace",
+        label: "City Clinic",
+        eventAt: null,
+      },
     ],
     edges: [
       { from: "record-1", to: "patient", type: "record_of" },
@@ -91,7 +96,9 @@ it("counts the nodes and links on the page", async () => {
 })
 
 it("says when the health graph is empty", async () => {
-  api.get.mockResolvedValue(graph({ nodes: [], edges: [], meta: { page: 1, perPage: 20, total: 0 } }))
+  api.get.mockResolvedValue(
+    graph({ nodes: [], edges: [], meta: { page: 1, perPage: 20, total: 0 } })
+  )
 
   render(await HealthGraphList({ page: 1 }))
 
@@ -99,7 +106,9 @@ it("says when the health graph is empty", async () => {
 })
 
 it("offers a way back to the first page when a later page is empty", async () => {
-  api.get.mockResolvedValue(graph({ nodes: [], edges: [], meta: { page: 4, perPage: 20, total: 0 } }))
+  api.get.mockResolvedValue(
+    graph({ nodes: [], edges: [], meta: { page: 4, perPage: 20, total: 0 } })
+  )
 
   render(await HealthGraphList({ recordKind: "diagnosis", page: 4 }))
 
@@ -121,7 +130,9 @@ it("reports a failed load of the health graph", async () => {
 })
 
 it("pages through the health graph", async () => {
-  api.get.mockResolvedValue(graph({ meta: { page: 1, perPage: 20, total: 40 } }))
+  api.get.mockResolvedValue(
+    graph({ meta: { page: 1, perPage: 20, total: 40 } })
+  )
 
   render(await HealthGraphList({ recordKind: "diagnosis", page: 1 }))
 
@@ -133,12 +144,16 @@ it("pages through the health graph", async () => {
 })
 
 it("links back to the previous page from a later page", async () => {
-  api.get.mockResolvedValue(graph({ meta: { page: 2, perPage: 20, total: 40 } }))
+  api.get.mockResolvedValue(
+    graph({ meta: { page: 2, perPage: 20, total: 40 } })
+  )
 
   render(await HealthGraphList({ page: 2 }))
 
   expect(
-    screen.getByRole("link", { name: "Go to previous page" }).getAttribute("href")
+    screen
+      .getByRole("link", { name: "Go to previous page" })
+      .getAttribute("href")
   ).toBe("/health/graph")
   expect(screen.queryByRole("link", { name: "Go to next page" })).toBeNull()
 })
@@ -162,7 +177,9 @@ describe("HealthGraphFilters", () => {
     render(<HealthGraphFilters />)
 
     expect(
-      screen.getByRole("link", { name: "Everything" }).getAttribute("aria-current")
+      screen
+        .getByRole("link", { name: "Everything" })
+        .getAttribute("aria-current")
     ).toBe("page")
   })
 })

@@ -155,7 +155,9 @@ it("reports a failed load of the plans", async () => {
   render(await MonitoringPlanList({ page: 1 }))
 
   expect(screen.getByRole("alert")).toBeTruthy()
-  expect(screen.getByText("Your health tracking could not be loaded")).toBeTruthy()
+  expect(
+    screen.getByText("Your health tracking could not be loaded")
+  ).toBeTruthy()
 })
 
 it("lists the readings the patient recorded", async () => {
@@ -174,7 +176,9 @@ it("lists the readings the patient recorded", async () => {
 it("says when a reading is above the target", async () => {
   api.listMeasurements.mockResolvedValue(page([measurement()]))
 
-  render(await MeasurementList({ page: 1, target: 120, targetDirection: "below" }))
+  render(
+    await MeasurementList({ page: 1, target: 120, targetDirection: "below" })
+  )
 
   expect(screen.getByText("Above the target")).toBeTruthy()
 })
@@ -182,7 +186,9 @@ it("says when a reading is above the target", async () => {
 it("says when a reading is on target", async () => {
   api.listMeasurements.mockResolvedValue(page([measurement({ value: 110 })]))
 
-  render(await MeasurementList({ page: 1, target: 120, targetDirection: "below" }))
+  render(
+    await MeasurementList({ page: 1, target: 120, targetDirection: "below" })
+  )
 
   expect(screen.getByText("On target")).toBeTruthy()
 })
@@ -298,7 +304,9 @@ it("lists the patient's own preventive plans", async () => {
 })
 
 it("offers no decline for a preventive plan that is not due", async () => {
-  api.listPreventive.mockResolvedValue(page([preventive({ status: "completed" })]))
+  api.listPreventive.mockResolvedValue(
+    page([preventive({ status: "completed" })])
+  )
 
   await showPreventive(1)
 
@@ -434,7 +442,9 @@ it("reports a failed load of the maternal episodes", async () => {
   render(await MaternalEpisodeList({ page: 1 }))
 
   expect(screen.getByRole("alert")).toBeTruthy()
-  expect(screen.getByText("Your maternal health could not be loaded")).toBeTruthy()
+  expect(
+    screen.getByText("Your maternal health could not be loaded")
+  ).toBeTruthy()
 })
 
 it("reads one maternal health episode with its dates and outcome", async () => {

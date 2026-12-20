@@ -10,7 +10,9 @@ type Filters = Record<string, string | undefined>
  * Patient matching. The server makes every access decision;
  * each change names the version the caller read.
  */
-export function createInteroperabilityPatientMatchingEndpoints(transport: Transport) {
+export function createInteroperabilityPatientMatchingEndpoints(
+  transport: Transport
+) {
   return {
     ...createResourceReader<unknown, Filters>(transport, BASE_PATH),
     candidates: <T = unknown>(body: Body) =>

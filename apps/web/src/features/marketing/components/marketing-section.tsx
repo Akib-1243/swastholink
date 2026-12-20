@@ -20,10 +20,15 @@ export function MarketingSection({
     <Section variant={variant} aria-labelledby={id}>
       <Container size="xl" className="space-y-6">
         <div className="max-w-2xl space-y-2">
-          <h2 id={id} className="text-2xl font-medium tracking-tight text-foreground sm:text-3xl">
+          <h2
+            id={id}
+            className="text-2xl font-medium tracking-tight text-foreground sm:text-3xl"
+          >
             {title}
           </h2>
-          {description ? <p className="text-base text-muted-foreground">{description}</p> : null}
+          {description ? (
+            <p className="text-base text-muted-foreground">{description}</p>
+          ) : null}
         </div>
         {children}
       </Container>

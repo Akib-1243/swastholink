@@ -1,1 +1,1 @@
-"""Planned feature boundary; implementation pending."""
+"""Authorized document analysis. Only local synthetic OCR extraction is enabled."""

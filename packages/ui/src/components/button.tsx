@@ -1,13 +1,15 @@
 import { Button as ButtonPrimitive } from "@base-ui/react/button"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
+import { Loader2Icon } from "lucide-react"
 
 const buttonVariants = cva(
   "group/button inline-flex shrink-0 items-center justify-center rounded-md border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap ui-feedback outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground shadow-sm shadow-primary/25 hover:bg-primary/90",
+        default:
+          "bg-primary text-primary-foreground shadow-sm shadow-primary/25 hover:bg-primary/90",
         outline:
           "bg-card text-foreground shadow-sm shadow-foreground/10 hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:bg-card",
         secondary:
@@ -39,18 +41,50 @@ const buttonVariants = cva(
   }
 )
 
+/**
+ * A button. With `loading`, a small spinner takes the place of its icon (or
+ * stands in front of its label), it cannot be pressed again, and it tells
+ * assistive technology it is busy. The label stays, so the button keeps its
+ * width; change the words yourself when they should say what is happening,
+ * such as "Saving...".
+ */
 function Button({
   className,
   variant = "default",
   size = "default",
+  loading = false,
+  disabled,
+  children,
   ...props
-}: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
+}: ButtonPrimitive.Props &
+  VariantProps<typeof buttonVariants> & {
+    /** True while the action the button started is still running. */
+    readonly loading?: boolean
+  }) {
   return (
     <ButtonPrimitive
       data-slot="button"
-      className={cn(buttonVariants({ variant, size, className }))}
+      data-loading={loading || undefined}
+      aria-busy={loading || undefined}
+      disabled={disabled || loading}
+      className={cn(
+        buttonVariants({ variant, size }),
+        // The spinner stands in for the button's own icon, so the size never changes.
+        loading && "[&>svg:not([data-slot=button-spinner])]:hidden",
+        className
+      )}
       {...props}
-    />
+    >
+      {loading ? (
+        <Loader2Icon
+          aria-hidden="true"
+          data-slot="button-spinner"
+          data-icon="inline-start"
+          className="motion-safe:animate-spin"
+        />
+      ) : null}
+      {children}
+    </ButtonPrimitive>
   )
 }
 

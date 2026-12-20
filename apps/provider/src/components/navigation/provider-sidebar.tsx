@@ -30,9 +30,15 @@ function pickByTitles(
     .filter((item): item is NavigationItem => item !== undefined)
 }
 
-export function ProviderSidebar({ workspaceId }: { workspaceId: string }) {
+export function ProviderSidebar({
+  workspaceId,
+  capabilities,
+}: {
+  workspaceId: string
+  capabilities: readonly string[]
+}) {
   const pathname = usePathname()
-  const navigation = buildWorkspaceNavigation(workspaceId)
+  const navigation = buildWorkspaceNavigation(workspaceId, capabilities)
   const allItems: readonly NavigationItem[] = [
     ...navigation.main,
     ...navigation.operations,
@@ -109,7 +115,7 @@ export function ProviderSidebar({ workspaceId }: { workspaceId: string }) {
       <SidebarFooter className="p-2">
         <SidebarMenu>
           <SidebarMenuItem>
-            <AllToolsDialog workspaceId={workspaceId} />
+            <AllToolsDialog workspaceId={workspaceId} capabilities={capabilities} />
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarFooter>

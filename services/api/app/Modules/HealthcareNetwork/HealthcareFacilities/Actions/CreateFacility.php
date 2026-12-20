@@ -12,7 +12,7 @@ use Illuminate\Validation\ValidationException;
 final class CreateFacility
 {
     /**
-     * @param  array{name: string, city?: string|null, district?: string|null, address?: string|null}  $data
+     * @param  array{name: string, city?: string|null, district?: string|null, address?: string|null, phone?: string|null, opening_hours?: list<array{weekday: int, opens: string, closes: string}>|null, open_24_hours?: bool, latitude?: float|string|null, longitude?: float|string|null}  $data
      */
     public function handle(HealthcareOrganization $organization, array $data): HealthcareFacility
     {
@@ -36,6 +36,11 @@ final class CreateFacility
             'city' => $data['city'] ?? null,
             'district' => $data['district'] ?? null,
             'address' => $data['address'] ?? null,
+            'phone' => $data['phone'] ?? null,
+            'opening_hours' => $data['opening_hours'] ?? null,
+            'open_24_hours' => $data['open_24_hours'] ?? false,
+            'latitude' => $data['latitude'] ?? null,
+            'longitude' => $data['longitude'] ?? null,
         ]);
     }
 }

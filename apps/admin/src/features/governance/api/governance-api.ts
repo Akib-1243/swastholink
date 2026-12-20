@@ -20,7 +20,13 @@ export const governanceApi = {
       { query }
     )
   },
-  act(resource: string, id: string, verb: string, method: Method, body?: Record<string, unknown>) {
+  act(
+    resource: string,
+    id: string,
+    verb: string,
+    method: Method,
+    body?: Record<string, unknown>
+  ) {
     return adminRequests.request(
       method,
       `${ROOT}/${resource}/${encodeURIComponent(id)}/${verb}`,

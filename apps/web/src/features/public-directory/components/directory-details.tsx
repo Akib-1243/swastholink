@@ -43,7 +43,6 @@ export async function DirectoryDetails<T>({
         <ErrorState
           title="This listing could not be loaded"
           description="The directory is not answering right now. Try again in a moment."
-         
         />
         <ButtonLink variant="outline" href={backHref}>
           {backLabel}

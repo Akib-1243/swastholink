@@ -32,10 +32,18 @@ export default async function Layout({
     notFound()
   }
 
+  // Capabilities of the active membership for this workspace drive the menu filter (gap G-23).
+  const membership = session.memberships.find(
+    (entry) =>
+      entry.status === "active" && entry.workspace.workspaceId === workspaceId
+  )
+  const capabilities = membership?.capabilities ?? []
+
   return (
     <ProviderWorkspaceShell
       key={JSON.stringify([session.identity.userId, workspaceId])}
       workspaceId={workspaceId}
+      capabilities={capabilities}
     >
       {children}
     </ProviderWorkspaceShell>

@@ -8,7 +8,10 @@ export function useSystemHealth() {
   return useQuery({
     queryKey: ["admin", "system-health"],
     queryFn: async () => {
-      const [health, ready] = await Promise.allSettled([getHealth(), getReady()])
+      const [health, ready] = await Promise.allSettled([
+        getHealth(),
+        getReady(),
+      ])
       if (health.status === "rejected" && ready.status === "rejected") {
         throw health.reason
       }

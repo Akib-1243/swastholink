@@ -68,53 +68,55 @@ export function InvitationList() {
           {invitations.map((invitation) => (
             <MotionItem key={invitation.id} as="div">
               <Card>
-              <CardHeader className="flex flex-row items-start justify-between gap-2">
-                <div>
-                  <CardTitle className="text-base">
-                    Workspace invitation
-                  </CardTitle>
-                  <CardDescription>
-                    Invited by {invitation.invitedBy ?? "an organization administrator"}
-                  </CardDescription>
-                </div>
-                <Badge
-                  variant={STATUS_VARIANT[invitation.status]}
-                  className="capitalize"
-                >
-                  {invitation.status}
-                </Badge>
-              </CardHeader>
-              <CardContent className="grid gap-3 text-sm sm:grid-cols-2">
-                <div className="min-w-0">
-                  <p className="text-xs text-muted-foreground">Workspace ID</p>
-                  <p className="break-all font-mono text-xs">
-                    {invitation.workspaceId}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">Created</p>
-                  <p>{formatTimestamp(invitation.createdAt)}</p>
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">Expires</p>
-                  <p>{formatTimestamp(invitation.expiresAt)}</p>
-                </div>
-                {invitation.acceptedAt ? (
+                <CardHeader className="flex flex-row items-start justify-between gap-2">
                   <div>
-                    <p className="text-xs text-muted-foreground">Accepted</p>
-                    <p>{formatTimestamp(invitation.acceptedAt)}</p>
+                    <CardTitle className="text-base">
+                      Workspace invitation
+                    </CardTitle>
+                    <CardDescription>
+                      Invited by{" "}
+                      {invitation.invitedBy ?? "an organization administrator"}
+                    </CardDescription>
                   </div>
-                ) : null}
-                {invitation.revokedAt ? (
+                  <Badge
+                    variant={STATUS_VARIANT[invitation.status]}
+                    className="capitalize"
+                  >
+                    {invitation.status}
+                  </Badge>
+                </CardHeader>
+                <CardContent className="grid gap-3 text-sm sm:grid-cols-2">
+                  <div className="min-w-0">
+                    <p className="text-xs text-muted-foreground">
+                      Workspace ID
+                    </p>
+                    <p className="font-mono text-xs break-all">
+                      {invitation.workspaceId}
+                    </p>
+                  </div>
                   <div>
-                    <p className="text-xs text-muted-foreground">Revoked</p>
-                    <p>{formatTimestamp(invitation.revokedAt)}</p>
+                    <p className="text-xs text-muted-foreground">Created</p>
+                    <p>{formatTimestamp(invitation.createdAt)}</p>
                   </div>
-                ) : null}
-              </CardContent>
-            </Card>
+                  <div>
+                    <p className="text-xs text-muted-foreground">Expires</p>
+                    <p>{formatTimestamp(invitation.expiresAt)}</p>
+                  </div>
+                  {invitation.acceptedAt ? (
+                    <div>
+                      <p className="text-xs text-muted-foreground">Accepted</p>
+                      <p>{formatTimestamp(invitation.acceptedAt)}</p>
+                    </div>
+                  ) : null}
+                  {invitation.revokedAt ? (
+                    <div>
+                      <p className="text-xs text-muted-foreground">Revoked</p>
+                      <p>{formatTimestamp(invitation.revokedAt)}</p>
+                    </div>
+                  ) : null}
+                </CardContent>
+              </Card>
             </MotionItem>
-          
           ))}
         </MotionList>
       )}

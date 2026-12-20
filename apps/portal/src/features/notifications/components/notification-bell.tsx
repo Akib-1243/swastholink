@@ -17,7 +17,10 @@ function Bell() {
       href={routes.notifications}
       aria-label={label}
       title={label}
-      className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "relative min-h-11 min-w-11")}
+      className={cn(
+        buttonVariants({ variant: "ghost", size: "icon" }),
+        "relative min-h-11 min-w-11"
+      )}
     >
       <icons.bell aria-hidden="true" />
       {count > 0 ? (

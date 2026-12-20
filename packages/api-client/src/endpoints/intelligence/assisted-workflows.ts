@@ -11,7 +11,9 @@ const BASE_PATH = "/api/v1/intelligence/assisted-workflows"
  * no longer be used. A retired workflow is kept, because the runs it produced
  * are part of the record.
  */
-export function createIntelligenceAssistedWorkflowsEndpoints(transport: Transport) {
+export function createIntelligenceAssistedWorkflowsEndpoints(
+  transport: Transport
+) {
   const step = (id: string, name: "approve" | "retire", version: number) =>
     transport.post<AiWorkflow>(`${resourcePath(BASE_PATH, id)}/${name}`, {
       body: { version },

@@ -9,7 +9,10 @@ export const metadata: Metadata = { title: "Analytics" }
 export default function AnalyticsPage() {
   return (
     <Container size="full" padding="none" className="space-y-6">
-      <PageHeader title={"Analytics"} description={"Business analytics snapshots across the platform."} />
+      <PageHeader
+        title={"Analytics"}
+        description={"Business analytics snapshots across the platform."}
+      />
       <QueryProvider>
         <AnalyticsView />
       </QueryProvider>

@@ -8,12 +8,14 @@ use App\Modules\MedicationManagement\MedicationDispensing\Controllers\Medication
 use App\Modules\MedicationManagement\MedicationReconciliation\Controllers\MedicationReconciliationController;
 use App\Modules\MedicationManagement\MedicationSafety\Controllers\MedicationSafetyReviewController;
 use App\Modules\MedicationManagement\Prescriptions\Controllers\PrescriptionController;
+use App\Modules\MedicationManagement\Prescriptions\Controllers\PrescriptionVerifyController;
 use App\Modules\MedicationManagement\Refills\Controllers\RefillRequestController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth:web', 'account.active', 'throttle:api'])->whereUuid('id')->group(function (): void {
     Route::get('/prescriptions', [PrescriptionController::class, 'index']);
     Route::get('/prescriptions/{id}', [PrescriptionController::class, 'show']);
+    Route::get('/prescriptions/{id}/verify', [PrescriptionVerifyController::class, 'verify']);
     Route::post('/prescriptions', [PrescriptionController::class, 'store'])->middleware('transactional');
     Route::post('/prescriptions/{id}/amendments', [PrescriptionController::class, 'amend'])->middleware('transactional');
     Route::post('/prescriptions/{id}/cancel', [PrescriptionController::class, 'amend'])->middleware('transactional');

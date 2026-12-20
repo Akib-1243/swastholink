@@ -38,8 +38,10 @@ function dhakaDate(offsetDays = 0) {
 
 function hoursFromPlan(plan: SchedulePlan | undefined): WeeklyHours {
   if (!plan) return closedWeek
-  const hours: Record<keyof WeeklyHours, { open: boolean; start: string; end: string }> =
-    { ...closedWeek }
+  const hours: Record<
+    keyof WeeklyHours,
+    { open: boolean; start: string; end: string }
+  > = { ...closedWeek }
   for (const rule of plan.rules) {
     const day = weekdays.find(
       (_weekday, index) => weekdayNumbers[index] === rule.weekday
@@ -82,12 +84,7 @@ export function PracticeScheduleForm() {
     )
   }
 
-  return (
-    <PracticeScheduleEditor
-      workspaceId={workspaceId}
-      plans={plans.data}
-    />
-  )
+  return <PracticeScheduleEditor workspaceId={workspaceId} plans={plans.data} />
 }
 
 function PracticeScheduleEditor({
@@ -111,7 +108,9 @@ function PracticeScheduleEditor({
     () =>
       new Set(
         (plan?.rules ?? [])
-          .filter((rule) => rule.validUntil === null || rule.validUntil >= validFrom)
+          .filter(
+            (rule) => rule.validUntil === null || rule.validUntil >= validFrom
+          )
           .map((rule) =>
             weekdays.find(
               (_weekday, index) => weekdayNumbers[index] === rule.weekday
@@ -135,8 +134,7 @@ function PracticeScheduleEditor({
       return
     }
     const invalidDay = weekdays.find(
-      (day) =>
-        hours[day].open && hours[day].start >= hours[day].end
+      (day) => hours[day].open && hours[day].start >= hours[day].end
     )
     if (invalidDay) {
       setValidationError(
@@ -144,11 +142,7 @@ function PracticeScheduleEditor({
       )
       return
     }
-    if (
-      !weekdays.some(
-        (day) => hours[day].open && !savedWeekdays.has(day)
-      )
-    ) {
+    if (!weekdays.some((day) => hours[day].open && !savedWeekdays.has(day))) {
       setValidationError(
         "Choose at least one open day without a saved weekly rule."
       )
@@ -222,7 +216,12 @@ function PracticeScheduleEditor({
               />
             </FormField>
           </div>
-          <Button type="submit" disabled={save.isPending} className="self-start">
+          <Button
+            loading={save.isPending}
+            type="submit"
+            disabled={save.isPending}
+            className="self-start"
+          >
             {save.isPending ? "Saving…" : "Save weekly hours"}
           </Button>
           {validationError ? (
@@ -269,7 +268,11 @@ function PracticeScheduleEditor({
                 required
               />
             </FormField>
-            <Button type="submit" disabled={generate.isPending}>
+            <Button
+              loading={generate.isPending}
+              type="submit"
+              disabled={generate.isPending}
+            >
               {generate.isPending ? "Generating…" : "Generate bookable slots"}
             </Button>
             {generate.isError ? (

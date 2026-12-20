@@ -17,11 +17,7 @@ import { routes } from "@/config/routes"
 import { getFamilyMembers } from "../api/get-family-members"
 import { FamilyMemberCard } from "./family-member-card"
 
-export async function FamilyMemberList({
-  page,
-}: {
-  readonly page: number
-}) {
+export async function FamilyMemberList({ page }: { readonly page: number }) {
   const outcome = await getFamilyMembers({ page })
 
   if (outcome.status === "error") {

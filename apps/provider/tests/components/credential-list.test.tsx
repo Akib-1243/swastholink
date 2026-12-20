@@ -10,8 +10,20 @@ const mocks = vi.hoisted(() => ({
     error: undefined,
     refetch: vi.fn(),
   },
-  create: { mutate: vi.fn(), isPending: false, isSuccess: false, isError: false, error: undefined },
-  submit: { mutate: vi.fn(), isPending: false, isSuccess: false, isError: false, error: undefined },
+  create: {
+    mutate: vi.fn(),
+    isPending: false,
+    isSuccess: false,
+    isError: false,
+    error: undefined,
+  },
+  submit: {
+    mutate: vi.fn(),
+    isPending: false,
+    isSuccess: false,
+    isError: false,
+    error: undefined,
+  },
 }))
 
 vi.mock("@/features/credentials/hooks/use-professional-credentials", () => ({
@@ -37,7 +49,9 @@ it("creates credential metadata and resets the form after success", () => {
   fireEvent.change(screen.getByLabelText("Identifier"), {
     target: { value: "SYNTH-123" },
   })
-  fireEvent.click(screen.getByRole("button", { name: "Save credential details" }))
+  fireEvent.click(
+    screen.getByRole("button", { name: "Save credential details" })
+  )
 
   expect(mocks.create.mutate).toHaveBeenCalledWith(
     {
@@ -49,7 +63,5 @@ it("creates credential metadata and resets the form after success", () => {
   )
   const [, options] = mocks.create.mutate.mock.calls[0]!
   options.onSuccess()
-  expect(
-    (screen.getByLabelText("Issuer") as HTMLInputElement).value
-  ).toBe("")
+  expect((screen.getByLabelText("Issuer") as HTMLInputElement).value).toBe("")
 })

@@ -1,6 +1,6 @@
 import { Container } from "@swastholink/ui/components/container"
 import type { Metadata } from "next"
-import { PageIntro } from "@/components/common/page-intro"
+import { DiscoveryHero } from "@/components/common/discovery-hero"
 import { TestList } from "@/features/tests"
 import { pageMetadata } from "@/lib/seo/metadata"
 
@@ -16,9 +16,15 @@ export default async function Page({
   readonly searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
   return (
-    <Container size="xl" className="space-y-6 py-8">
-      <PageIntro title={"Diagnostic tests"} description="Lab and imaging tests, with the specimen each one needs." breadcrumb={[{ label: "Tests" }]} />
-      <TestList searchParams={await searchParams} />
-    </Container>
+    <>
+      <DiscoveryHero
+        title="Lab tests"
+        description="Compare labs near you, see how to prepare, and book a visit or a home sample."
+        breadcrumb={[{ label: "Lab tests" }]}
+      />
+      <Container size="xl" className="py-8">
+        <TestList searchParams={await searchParams} />
+      </Container>
+    </>
   )
 }

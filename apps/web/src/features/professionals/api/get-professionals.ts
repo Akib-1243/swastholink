@@ -1,14 +1,19 @@
 import "server-only"
-import type { DiscoveryQuery, ProfessionCode } from "@swastholink/contracts"
+import type { DiscoverySort, ProfessionCode, PublicVisitMode } from "@swastholink/contracts"
 import { createDiscoveryClient } from "@/lib/api/server"
 
 export interface ProfessionalQuery {
   readonly q?: string
-  readonly sort?: DiscoveryQuery["sort"]
+  readonly sort?: DiscoverySort
   readonly page?: number
   readonly perPage?: number
   readonly profession?: ProfessionCode
   readonly specialty?: string
+  readonly available?: "today" | "week"
+  readonly visitMode?: PublicVisitMode
+  readonly gender?: "female" | "male"
+  readonly feeMax?: number
+  readonly district?: string
 }
 
 export async function getProfessionals(query: ProfessionalQuery) {

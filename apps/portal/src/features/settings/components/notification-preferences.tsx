@@ -21,12 +21,42 @@ const categories: readonly {
   description: string
   icon: IconName
 }[] = [
-  { key: "appointments", label: "Appointments", description: "Bookings, changes and reminders", icon: "calendar" },
-  { key: "results", label: "Results", description: "When a report or result is ready", icon: "flask" },
-  { key: "billing", label: "Billing", description: "Invoices, payments and refunds", icon: "wallet" },
-  { key: "care", label: "Care", description: "Care plans, medicines and follow-ups", icon: "heart" },
-  { key: "security", label: "Security", description: "Sign-ins and account changes. Always on.", icon: "shield" },
-  { key: "news", label: "News", description: "Health tips and service updates", icon: "bell" },
+  {
+    key: "appointments",
+    label: "Appointments",
+    description: "Bookings, changes and reminders",
+    icon: "calendar",
+  },
+  {
+    key: "results",
+    label: "Results",
+    description: "When a report or result is ready",
+    icon: "flask",
+  },
+  {
+    key: "billing",
+    label: "Billing",
+    description: "Invoices, payments and refunds",
+    icon: "wallet",
+  },
+  {
+    key: "care",
+    label: "Care",
+    description: "Care plans, medicines and follow-ups",
+    icon: "heart",
+  },
+  {
+    key: "security",
+    label: "Security",
+    description: "Sign-ins and account changes. Always on.",
+    icon: "shield",
+  },
+  {
+    key: "news",
+    label: "News",
+    description: "Health tips and service updates",
+    icon: "bell",
+  },
 ]
 
 const channels: readonly { key: CommunicationChannel; label: string }[] = [
@@ -47,9 +77,15 @@ function Preferences() {
   }
 
   const chosen = new Map(
-    preferences.data.data.map((row) => [`${row.category}:${row.channel}`, row.enabled])
+    preferences.data.data.map((row) => [
+      `${row.category}:${row.channel}`,
+      row.enabled,
+    ])
   )
-  const isOn = (category: NotificationCategory, channel: CommunicationChannel) =>
+  const isOn = (
+    category: NotificationCategory,
+    channel: CommunicationChannel
+  ) =>
     category === "security" ||
     (chosen.get(`${category}:${channel}`) ?? channel === "in_app")
 
@@ -57,12 +93,20 @@ function Preferences() {
     <Card className="py-0">
       <CardContent className="px-0">
         <table className="w-full text-sm">
-          <caption className="sr-only">Where each kind of notification is sent</caption>
+          <caption className="sr-only">
+            Where each kind of notification is sent
+          </caption>
           <thead>
             <tr className="border-b text-left text-muted-foreground">
-              <th scope="col" className="px-4 py-3 font-medium">Notification</th>
+              <th scope="col" className="px-4 py-3 font-medium">
+                Notification
+              </th>
               {channels.map((channel) => (
-                <th key={channel.key} scope="col" className="px-4 py-3 text-center font-medium">
+                <th
+                  key={channel.key}
+                  scope="col"
+                  className="px-4 py-3 text-center font-medium"
+                >
                   {channel.label}
                 </th>
               ))}
@@ -75,10 +119,17 @@ function Preferences() {
                 <tr key={category.key} className="border-b last:border-0">
                   <th scope="row" className="px-4 py-4 text-left font-normal">
                     <span className="flex items-start gap-3">
-                      <Icon className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
+                      <Icon
+                        className="mt-0.5 size-5 shrink-0 text-primary"
+                        aria-hidden="true"
+                      />
                       <span>
-                        <span className="block font-medium">{category.label}</span>
-                        <span className="block text-muted-foreground">{category.description}</span>
+                        <span className="block font-medium">
+                          {category.label}
+                        </span>
+                        <span className="block text-muted-foreground">
+                          {category.description}
+                        </span>
                       </span>
                     </span>
                   </th>

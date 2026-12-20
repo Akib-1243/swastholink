@@ -1,6 +1,8 @@
 <?php
 
 use App\Modules\CareDelivery\Scheduling\Controllers\SlotController;
+use App\Modules\ContentManagement\Articles\Controllers\PublicArticleController;
+use App\Modules\ContentManagement\Pages\Controllers\PublicPageController;
 use App\Modules\HealthcareAccess\Discovery\Controllers\DiscoveryController;
 use App\Modules\HealthcareAccess\Discovery\Controllers\ServiceDiscoveryController;
 use Illuminate\Support\Facades\Route;
@@ -24,4 +26,11 @@ Route::middleware('throttle:discovery')->prefix('discovery')->group(function ():
     // The path is `/slots` rather than `/professionals/{id}/slots` because that shape is
     // already taken by `/professionals/{profession}/{slug}`, which would match it first.
     Route::get('/slots', [SlotController::class, 'index']);
+    // Published content only: news and health articles, help, FAQ, legal and partner pages, open jobs.
+    Route::get('/articles', [PublicArticleController::class, 'index']);
+    Route::get('/articles/{slug}', [PublicArticleController::class, 'show']);
+    Route::get('/pages', [PublicPageController::class, 'index']);
+    Route::get('/pages/{slug}', [PublicPageController::class, 'show']);
+    Route::get('/job-openings', [PublicPageController::class, 'jobs']);
+    Route::get('/job-openings/{slug}', [PublicPageController::class, 'job']);
 });

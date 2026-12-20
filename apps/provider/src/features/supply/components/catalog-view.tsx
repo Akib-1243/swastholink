@@ -9,7 +9,12 @@ const CONFIG: SupplyBoardConfig = {
   singular: "product",
   statusField: "status",
   statusOptions: ["active", "inactive", "archived"],
-  fields: [{ name: "name", label: "Product name", required: true }, { name: "sku", label: "SKU" }, { name: "category", label: "Category" }, { name: "unit", label: "Unit" }],
+  fields: [
+    { name: "name", label: "Product name", required: true },
+    { name: "sku", label: "SKU" },
+    { name: "category", label: "Category" },
+    { name: "unit", label: "Unit" },
+  ],
 }
 
 export function SupplyCatalogView() {

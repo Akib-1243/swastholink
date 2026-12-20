@@ -35,6 +35,11 @@ final class ComplaintQuery
         $workspaceIds = $this->policy->readableWorkspaceIds($user);
         $readsPlatform = $this->policy->readsPlatformComplaints($user);
 
+        // An account with no readable workspace reads no records: an empty where closure would match every row.
+        if ($workspaceIds === [] && ! $readsPlatform) {
+            return Complaint::query()->whereRaw('1 = 0');
+        }
+
         return Complaint::query()->where(function (Builder $query) use ($workspaceIds, $readsPlatform): void {
             if ($workspaceIds !== []) {
                 $query->whereIn('workspace_id', $workspaceIds);

@@ -70,7 +70,12 @@ export function EmailLinkForm({
           title="Could not send the link. Check your password, verified email and access before trying again."
         />
       ) : null}
-      <Button type="submit" className="justify-self-start" disabled={pending}>
+      <Button
+        loading={pending}
+        type="submit"
+        className="justify-self-start"
+        disabled={pending}
+      >
         {pending ? "Working…" : submitLabel}
       </Button>
     </form>

@@ -32,8 +32,11 @@ export function useSaveWeeklySchedule(workspaceId: string) {
 export function useGenerateScheduleSlots(workspaceId: string) {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: (input: { readonly planId: string; readonly from: string; readonly to: string }) =>
-      generateScheduleSlots({ ...input, workspaceId }),
+    mutationFn: (input: {
+      readonly planId: string
+      readonly from: string
+      readonly to: string
+    }) => generateScheduleSlots({ ...input, workspaceId }),
     onSuccess: () =>
       client.invalidateQueries({ queryKey: [...queryKey, workspaceId] }),
   })

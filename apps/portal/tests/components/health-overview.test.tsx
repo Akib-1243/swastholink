@@ -31,7 +31,9 @@ it("reads the active patient's summary and distinguishes limited access from zer
   })
   render(await HealthOverview())
   expect(api.get).toHaveBeenCalledWith("patient")
-  expect(screen.getByRole("heading", { name: "Health at a glance" })).toBeTruthy()
+  expect(
+    screen.getByRole("heading", { name: "Health at a glance" })
+  ).toBeTruthy()
   expect(screen.getByText("1")).toBeTruthy()
   expect(screen.getAllByText("Records on file")).toHaveLength(4)
   expect(screen.getByText("Visible records")).toBeTruthy()
@@ -40,7 +42,9 @@ it("reads the active patient's summary and distinguishes limited access from zer
     screen.getByRole("link", { name: "View lab reports" }).getAttribute("href")
   ).toBe("/health/lab-reports")
   expect(
-    screen.getByRole("link", { name: "View medical records" }).getAttribute("href")
+    screen
+      .getByRole("link", { name: "View medical records" })
+      .getAttribute("href")
   ).toBe("/health/records")
 })
 

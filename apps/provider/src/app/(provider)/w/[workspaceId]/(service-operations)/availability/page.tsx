@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Availability" }
 export default function AvailabilityPage() {
   return (
     <>
-      <PageHeader title={"Availability"} description={"Service availability windows for booking."} />
+      <PageHeader
+        title={"Availability"}
+        description={"Service availability windows for booking."}
+      />
       <AvailabilityView />
     </>
   )

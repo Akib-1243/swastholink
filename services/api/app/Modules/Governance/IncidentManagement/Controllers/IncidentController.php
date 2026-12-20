@@ -32,6 +32,7 @@ final class IncidentController
         $filters = $request->validate([
             'workspaceId' => ['sometimes', 'nullable', 'uuid'],
             'status' => ['sometimes', 'nullable', Rule::enum(IncidentStatus::class)],
+            'category' => ['sometimes', 'nullable', Rule::in(Incident::CATEGORIES)],
         ]);
 
         return Page::response($request, $this->incidents->paginate($this->user($request), $filters, Page::size($request)), IncidentResource::class);
@@ -89,6 +90,34 @@ final class IncidentController
         $this->audit->record($request, 'incident.close', 'incident', $incident->id, workspaceId: $incident->workspace_id);
 
         return $this->respond($request, $incident);
+    }
+
+    /** PDPO s.20: the data protection authority was told about this breach. */
+    public function notifyAuthority(ChangeStatusRequest $request, string $id): JsonResponse
+    {
+        $incident = $this->find($request, $id);
+        abort_unless($this->policy->manage($this->user($request), $incident), 403, 'You may not record that the authority was notified.');
+        abort_unless(in_array($incident->category, Incident::BREACH_CATEGORIES, true), 409, 'Only a privacy or security incident is a data breach.');
+        abort_if($incident->authority_notified_at !== null, 409, 'The authority was already notified.');
+
+        $incident->changeAtVersion($request->integer('version'), ['authority_notified_at' => now()]);
+        $this->audit->record($request, 'incident.notify_authority', 'incident', $incident->id, workspaceId: $incident->workspace_id);
+
+        return $this->respond($request, $incident->refresh());
+    }
+
+    /** PDPO s.20: the people whose data was affected were told about this breach. */
+    public function notifyPeople(ChangeStatusRequest $request, string $id): JsonResponse
+    {
+        $incident = $this->find($request, $id);
+        abort_unless($this->policy->manage($this->user($request), $incident), 403, 'You may not record that the people affected were notified.');
+        abort_unless(in_array($incident->category, Incident::BREACH_CATEGORIES, true), 409, 'Only a privacy or security incident is a data breach.');
+        abort_if($incident->people_notified_at !== null, 409, 'The people affected were already notified.');
+
+        $incident->changeAtVersion($request->integer('version'), ['people_notified_at' => now()]);
+        $this->audit->record($request, 'incident.notify_people', 'incident', $incident->id, workspaceId: $incident->workspace_id);
+
+        return $this->respond($request, $incident->refresh());
     }
 
     private function find(Request $request, string $id): Incident

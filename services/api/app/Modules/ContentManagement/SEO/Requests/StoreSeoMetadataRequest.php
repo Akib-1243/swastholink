@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Modules\ContentManagement\SEO\Requests;
 
-use Illuminate\Validation\Rule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 /** The body that creates a seo metadata. */
 final class StoreSeoMetadataRequest extends FormRequest

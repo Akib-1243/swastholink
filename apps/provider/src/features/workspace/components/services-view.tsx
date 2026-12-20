@@ -9,7 +9,10 @@ const CONFIG: WorkspaceBoardConfig = {
   singular: "service",
   statusField: "status",
   statusOptions: ["draft", "active", "inactive", "archived"],
-  fields: [{ name: "name", label: "Service name", required: true }, { name: "description", label: "Description", kind: "textarea" }],
+  fields: [
+    { name: "name", label: "Service name", required: true },
+    { name: "description", label: "Description", kind: "textarea" },
+  ],
 }
 
 export function WorkspaceServicesView() {

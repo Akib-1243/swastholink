@@ -8,7 +8,13 @@ const CONFIG: TelemedicineBoardConfig = {
   title: "Telemedicine",
   singular: "telehealth consultation",
   statusField: "status",
-  statusOptions: ["scheduled", "waiting", "in_progress", "completed", "cancelled"],
+  statusOptions: [
+    "scheduled",
+    "waiting",
+    "in_progress",
+    "completed",
+    "cancelled",
+  ],
   detailBase: "/telemedicine",
 }
 

@@ -5,7 +5,8 @@ import { pageMetadata } from "@/lib/seo/metadata"
 export const metadata: Metadata = {
   ...pageMetadata({
     title: "Find verified healthcare",
-    description: "Find verified professionals and healthcare organizations, and keep your health records under your consent.",
+    description:
+      "Find verified professionals and healthcare organizations, and keep your health records under your consent.",
     path: "/",
   }),
   title: { absolute: "SwasthoLink | Find verified healthcare" },

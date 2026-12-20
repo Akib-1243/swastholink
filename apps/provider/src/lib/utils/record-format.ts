@@ -4,7 +4,8 @@ export type Scalar = string | number | boolean
 
 export type Tone = "positive" | "attention" | "negative" | "neutral"
 
-const DATE_LIKE = /^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?$/
+const DATE_LIKE =
+  /^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?$/
 
 export function isDateLike(value: string) {
   return DATE_LIKE.test(value)
@@ -46,7 +47,9 @@ export function formatValue(value: unknown): string {
   if (value === null || value === undefined || value === "") return "—"
   if (typeof value === "boolean") return value ? "Yes" : "No"
   if (typeof value === "number") {
-    return Number.isInteger(value) ? value.toLocaleString("en-GB") : String(value)
+    return Number.isInteger(value)
+      ? value.toLocaleString("en-GB")
+      : String(value)
   }
   if (typeof value === "string") {
     if (isDateLike(value)) return formatDate(value)
@@ -80,7 +83,10 @@ const NAME_KEYS = [
 ]
 
 /** The text that names a record: the preferred field, else the first name-like one. */
-export function titleKeyOf(row: Record<string, unknown>, preferred?: string): string | undefined {
+export function titleKeyOf(
+  row: Record<string, unknown>,
+  preferred?: string
+): string | undefined {
   if (preferred && isScalar(row[preferred])) return preferred
   for (const key of NAME_KEYS) {
     const value = row[key]
@@ -89,7 +95,10 @@ export function titleKeyOf(row: Record<string, unknown>, preferred?: string): st
   return Object.keys(row).find((key) => key !== "id" && isScalar(row[key]))
 }
 
-export function titleOf(row: Record<string, unknown> & { readonly id: string }, preferred?: string) {
+export function titleOf(
+  row: Record<string, unknown> & { readonly id: string },
+  preferred?: string
+) {
   const key = titleKeyOf(row, preferred)
   return key ? formatValue(row[key]) : row.id
 }

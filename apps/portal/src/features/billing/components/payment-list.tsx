@@ -22,7 +22,11 @@ import { cn } from "@swastholink/ui/lib/utils"
 import Link from "next/link"
 import { routes } from "@/config/routes"
 import { getPayments } from "../api/get-billing"
-import { formatMoney, invoiceDate, paymentStatusLabel } from "../utils/billing-display"
+import {
+  formatMoney,
+  invoiceDate,
+  paymentStatusLabel,
+} from "../utils/billing-display"
 
 const CreditCardIcon = icons["credit-card"]
 
@@ -112,7 +116,9 @@ export async function PaymentList({ page }: { readonly page: number }) {
                         {paymentStatusLabel(payment.status)}
                       </Badge>
                     </div>
-                    <CardDescription>{invoiceDate(payment.createdAt)}</CardDescription>
+                    <CardDescription>
+                      {invoiceDate(payment.createdAt)}
+                    </CardDescription>
                   </div>
                 </CardHeader>
               </Card>

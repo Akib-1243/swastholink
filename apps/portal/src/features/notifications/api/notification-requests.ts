@@ -10,6 +10,10 @@ export function markNotificationRead(id: string) {
 
 /** How many notifications are unread: the total of one page of unread ones. */
 export async function countUnreadNotifications(): Promise<number> {
-  const page = await apiClient.sharedServices.notifications.list({ status: "unread", page: 1, perPage: 1 })
+  const page = await apiClient.sharedServices.notifications.list({
+    status: "unread",
+    page: 1,
+    perPage: 1,
+  })
   return page.meta.total
 }

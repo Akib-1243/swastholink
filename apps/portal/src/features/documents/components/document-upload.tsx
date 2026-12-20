@@ -16,7 +16,10 @@ import {
 } from "@swastholink/ui/components/card"
 import { Input } from "@swastholink/ui/components/input"
 import { Label } from "@swastholink/ui/components/label"
-import { StatusBanner, type StatusBannerTone } from "@swastholink/ui/components/status-banner"
+import {
+  StatusBanner,
+  type StatusBannerTone,
+} from "@swastholink/ui/components/status-banner"
 import { icons } from "@swastholink/ui/icons"
 import { useDocumentUpload } from "../hooks/use-document-upload"
 import { documentUploadSchema } from "../schemas/document-upload"
@@ -112,6 +115,7 @@ function DocumentUploadForm() {
               </p>
             </div>
             <Button
+              loading={upload.isPending}
               type="submit"
               disabled={upload.isSuccess}
               className="min-h-11 w-full sm:w-auto"
@@ -123,7 +127,7 @@ function DocumentUploadForm() {
           {upload.isPending && (
             <p
               role="status"
-              className="rounded-xl bg-muted/30 p-4 text-sm bg-muted/40"
+              className="rounded-xl bg-muted/30 bg-muted/40 p-4 text-sm"
             >
               Uploading your document. Keep this page open.
             </p>
@@ -137,7 +141,11 @@ function DocumentUploadForm() {
           )}
           {upload.data && (
             <StatusBanner
-              tone={receiptTone[upload.data.scan_status as keyof typeof receiptTone] ?? "info"}
+              tone={
+                receiptTone[
+                  upload.data.scan_status as keyof typeof receiptTone
+                ] ?? "info"
+              }
               title={receiptMessages[upload.data.scan_status]}
             />
           )}

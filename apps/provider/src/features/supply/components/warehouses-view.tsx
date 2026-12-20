@@ -9,7 +9,11 @@ const CONFIG: SupplyBoardConfig = {
   singular: "warehouse",
   statusField: "status",
   statusOptions: ["active", "inactive", "closed"],
-  fields: [{ name: "name", label: "Warehouse name", required: true }, { name: "code", label: "Code" }, { name: "locationId", label: "Location ID" }],
+  fields: [
+    { name: "name", label: "Warehouse name", required: true },
+    { name: "code", label: "Code" },
+    { name: "locationId", label: "Location ID" },
+  ],
 }
 
 export function SupplyWarehousesView() {

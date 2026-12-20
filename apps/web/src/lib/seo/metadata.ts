@@ -30,13 +30,20 @@ export function pageMetadata({
  * failing item gets a plain title; the page itself shows not-found or the error.
  */
 export async function itemMetadata(
-  load: () => Promise<{ readonly name: string; readonly description?: string | null }>,
+  load: () => Promise<{
+    readonly name: string
+    readonly description?: string | null
+  }>,
   path: string,
   fallback: string
 ): Promise<Metadata> {
   try {
     const item = await load()
-    return pageMetadata({ title: item.name, description: item.description ?? fallback, path })
+    return pageMetadata({
+      title: item.name,
+      description: item.description ?? fallback,
+      path,
+    })
   } catch {
     return { title: "Not found" }
   }

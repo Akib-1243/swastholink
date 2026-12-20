@@ -18,9 +18,15 @@ import { routes, slugRoute } from "@/config/routes"
 import {
   DirectoryDetails,
   directoryHref,
+  experienceLabel,
+  formatMoney,
   isProfession,
+  languageLabel,
+  OfferingList,
+  placeLabel,
   professionHeading,
   professionLabel,
+  visitModeLabel,
 } from "@/features/public-directory"
 import { professionalData } from "@/lib/seo/structured-data"
 import { getProfessional, getProfessionals } from "../api/get-professionals"
@@ -33,10 +39,10 @@ import { portalBookingHref, ProfessionalCard } from "./professional-card"
 import { SlotPicker } from "./slot-picker"
 
 /**
- * A professional's public profile: who they are, their specialties, their
- * next free times and others in the same specialty. Booking itself happens
- * in the patient portal after sign-in. Bio, photo, fee and practice places
- * are not public data yet, so they are not shown.
+ * A professional's public profile: who they are, where they practise and for
+ * what fee, their next free times and others in the same specialty. Booking
+ * itself happens in the patient portal after sign-in. Optional profile fields
+ * the professional has not filled in are left out.
  */
 export async function ProfessionalDetails({
   profession,
@@ -76,6 +82,31 @@ export async function ProfessionalDetails({
       render={({ item, related, firstSpecialty }) => {
         const days = groupFreeTimes(item.availableTimes ?? [])
         const nextFreeTime = item.availableTimes?.[0]
+        const facts = [
+          {
+            label: "Experience",
+            value: experienceLabel(item.practiceSinceYear),
+          },
+          { label: "Qualifications", value: item.qualificationsSummary },
+          {
+            label: "Languages",
+            value: (item.languages ?? []).map(languageLabel).join(", ") || null,
+          },
+          {
+            label: "Gender",
+            value: item.publicGender
+              ? item.publicGender[0]!.toUpperCase() + item.publicGender.slice(1)
+              : null,
+          },
+          {
+            label: "Fee",
+            value: formatMoney(item.feeFrom)
+              ? `From ${formatMoney(item.feeFrom)}`
+              : null,
+          },
+        ].filter((fact): fact is { label: string; value: string } =>
+          Boolean(fact.value)
+        )
         return {
           title: item.name,
           description: [
@@ -83,9 +114,19 @@ export async function ProfessionalDetails({
             ...item.specialties.map(({ name }) => name),
           ].join(" · "),
           eyebrow: (
-            <Badge variant="secondary">
-              {professionLabel(item.professionCode)}
-            </Badge>
+            <span className="flex flex-wrap gap-1.5">
+              <Badge variant="secondary">
+                {professionLabel(item.professionCode)}
+              </Badge>
+              {item.verified ? (
+                <Badge variant="outline">Registration verified</Badge>
+              ) : null}
+              {(item.visitModes ?? []).map((mode) => (
+                <Badge key={mode} variant="outline">
+                  {visitModeLabel(mode)}
+                </Badge>
+              ))}
+            </span>
           ),
           actions: nextFreeTime ? (
             <ButtonLink size="lg" href={portalBookingHref(item.id)}>
@@ -181,7 +222,78 @@ export async function ProfessionalDetails({
                   </CardContent>
                 </Card>
               </div>
-              <section aria-labelledby="live-availability" className="space-y-4">
+              {item.bio || facts.length > 0 ? (
+                <section
+                  aria-labelledby="about-professional"
+                  className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]"
+                >
+                  <div className="space-y-3">
+                    <h2
+                      id="about-professional"
+                      className="text-xl font-medium text-foreground"
+                    >
+                      About
+                    </h2>
+                    {item.bio ? (
+                      <p className="whitespace-pre-line text-muted-foreground">
+                        {item.bio}
+                      </p>
+                    ) : (
+                      <p className="text-sm text-muted-foreground">
+                        This professional has not added a profile yet.
+                      </p>
+                    )}
+                  </div>
+                  {facts.length > 0 ? (
+                    <dl className="grid h-fit gap-3 rounded-3xl bg-card p-5 shadow-sm shadow-foreground/5">
+                      {facts.map((fact) => (
+                        <div key={fact.label}>
+                          <dt className="text-xs text-muted-foreground">
+                            {fact.label}
+                          </dt>
+                          <dd className="font-medium text-foreground">
+                            {fact.value}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                  ) : null}
+                </section>
+              ) : null}
+              <section aria-labelledby="practice-places" className="space-y-4">
+                <h2
+                  id="practice-places"
+                  className="text-xl font-medium text-foreground"
+                >
+                  Where to see them
+                </h2>
+                <OfferingList
+                  empty="No practice places are published yet."
+                  rows={(item.practices ?? []).map((practice, index) => ({
+                    key: `${practice.place?.name ?? "online"}-${practice.visitMode}-${index}`,
+                    provider:
+                      practice.place?.name ??
+                      (practice.visitMode === "video"
+                        ? "Online video visit"
+                        : "Home visit"),
+                    place:
+                      [practice.place?.address, placeLabel(practice.place)]
+                        .filter(Boolean)
+                        .join(", ") || null,
+                    price: formatMoney(practice.fee),
+                    notes: [
+                      visitModeLabel(practice.visitMode),
+                      formatMoney(practice.followUpFee)
+                        ? `Follow-up ${formatMoney(practice.followUpFee)}`
+                        : null,
+                    ],
+                  }))}
+                />
+              </section>
+              <section
+                aria-labelledby="live-availability"
+                className="space-y-4"
+              >
                 <div className="space-y-1">
                   <h2
                     id="live-availability"
@@ -218,7 +330,10 @@ export async function ProfessionalDetails({
                       See all
                     </ButtonLink>
                   </div>
-                  <MotionList as="ul" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  <MotionList
+                    as="ul"
+                    className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+                  >
                     {related.map((other) => (
                       <MotionItem key={other.id} as="li" className="h-full">
                         <ProfessionalCard professional={other} />

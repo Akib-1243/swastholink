@@ -4,7 +4,10 @@ import { PageHeader } from "@swastholink/ui/components/page-header"
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { routes } from "@/config/routes"
-import { OrganizationDetails } from "@/features/organizations"
+import {
+  OrganizationDetails,
+  OrganizationLifecycle,
+} from "@/features/organizations"
 import { requireAdminAccess } from "@/lib/auth/require-auth"
 
 export const metadata: Metadata = { title: "Organization details" }
@@ -25,6 +28,8 @@ export default async function OrganizationDetailPage({
         title="Organization details"
         description="Standing and workspaces only. Members and patient data are not shown."
       />
+      <OrganizationLifecycle organizationId={organizationId} />
+
       <OrganizationDetails
         key={`${session.identity.userId}:${organizationId}`}
         organizationId={organizationId}

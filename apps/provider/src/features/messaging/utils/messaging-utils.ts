@@ -1,10 +1,6 @@
 import type { IconName } from "@swastholink/ui/icons"
 import type { FormValues } from "@/components/shared/entry-form"
-import {
-  humanize,
-  statusTone,
-  type Tone,
-} from "@/lib/utils/record-format"
+import { humanize, statusTone, type Tone } from "@/lib/utils/record-format"
 import type {
   MessagingAction,
   MessagingBoardConfig,
@@ -63,7 +59,9 @@ export function visibleMessagingActions(
   row: MessagingRow
 ): readonly MessagingAction[] {
   const state = String(row.status ?? "").toLowerCase()
-  return actions.filter((item) => !item.when?.length || item.when.includes(state))
+  return actions.filter(
+    (item) => !item.when?.length || item.when.includes(state)
+  )
 }
 
 /** The JSON body of a create request: the workspace, the board's fixed values, then the form. */

@@ -11,6 +11,7 @@ use App\Modules\Privacy\ConsentManagement\Services\ConsentHistoryService;
 use App\Modules\Privacy\ConsentManagement\Services\ConsentService;
 use App\Modules\SharedServices\Notifications\Enums\NotificationTemplate;
 use App\Modules\SharedServices\Notifications\Services\NotificationService;
+use App\Modules\SharedServices\Notifications\Services\OutboxService;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -25,6 +26,7 @@ final class GrantConsent
         private ConsentService $consents,
         private ConsentHistoryService $history,
         private NotificationService $notifications,
+        private OutboxService $outbox,
     ) {}
 
     public function handle(GrantConsentRequest $request): Consent
@@ -51,6 +53,7 @@ final class GrantConsent
         }
         $consent->scopes()->createMany($request->scopes());
         $this->history->record($consent, $actor, ConsentStatus::Active);
+        $this->outbox->record('consent.granted', 'consent', $consent->id, ['consentId' => $consent->id, 'patientId' => $patient->id], workspaceId: $consent->recipient_workspace_id);
         if ($requestId !== null) {
             $this->notifications->toUser($consent->requested_by, NotificationTemplate::ConsentGranted, 'consent', $consent->id);
         }

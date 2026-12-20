@@ -7,6 +7,30 @@
 Public discovery and ecosystem gateway; no private records.
 Use approved Premium Homepage Concept B styling as visual direction, not proof of implemented UI. Search concept is pending approval. Responsive layout: desktop navigation, mobile drawer or compact navigation, visible focus, readable labels, keyboard access. Every page has loading, empty, denied, error and success states where applicable. Clinical data must not be cached publicly. All write actions require API validation and permission; no fake success. The following are page-level design requirements, not approved final field inventories. Exact page-specific DTOs and actions need review against [API contracts](../api/API_CONTRACTS.md) and [schema](../database/DATABASE_SCHEMA.md).
 
+## Approved content and listing plan (2026-12-20)
+
+The owner approved this plan on 2026-12-20, after a comparison with Zocdoc, Practo, Apollo 24|7 and DocTime. Where a listed field is not in the Discovery API yet, the page leaves it out until Laravel publishes it. Search boxes appear only on `/search`; other pages link to it.
+
+| Listing       | Card shows                                                                                                        | Filters (visible chips)                                       | Default order         |
+| ------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- | --------------------- |
+| Professionals | Photo, name, specialty, verified registration, workplace and area, video or in person, fee, next three free times | Today or this week, specialty, video, gender, fee range, area | Soonest free time     |
+| Organizations | Name, type, area, open now or 24 hours, emergency badge, main departments                                         | Type, area, emergency, open now                               | Nearest, then name    |
+| Tests         | Name, plain-language purpose, fasting, result time, price from                                                    | Category, home sample                                         | Popular               |
+| Packages      | Name, test count, who it is for, main tests, price                                                                | Diabetes, heart, women, seniors, yearly check                 | Popular               |
+| Specialties   | Name and common problems in plain words                                                                           | None                                                          | Common problems first |
+| Services      | Service, what is included, duration, price                                                                        | At home or at a facility                                      | Fixed order           |
+
+Detail pages:
+
+- Professional: about, qualifications, experience, languages; places of practice with fee and times; conditions treated; booking box (day, time, sign in to confirm); reviews when that feature exists.
+- Organization: address, map, phone, emergency information first, departments, its professionals, tests and opening hours.
+- Test: what it checks, preparation, result time, labs with prices.
+- Package: included tests, who it is for, preparation, where to book.
+
+Other pages: Home keeps the hero with popular links (no search box), specialties, how it works, privacy promises and provider gateways. `/search` holds the only search box, with results grouped by category. About, How it works, FAQ, Contact and Partners are short copy ending in one clear action. Help groups topics by audience. News and Careers show card lists with an empty state. Privacy, Terms and Cookies are plain text with a table of contents.
+
+Available from the API today: names, specialties, verified status, next free time, available times, facility addresses, test specimen type, and the `available=today|week` filter. Needs new Laravel fields first: fee, experience, qualifications, photo, video visits, gender, opening hours, emergency, departments, test price, preparation, result time, and area or distance search.
+
 ## Full application page requirements (30 routes)
 
 ### `/`

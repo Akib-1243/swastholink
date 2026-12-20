@@ -27,6 +27,9 @@ final class DiagnosticTestResource extends JsonResource
             'name' => $test->name,
             'slug' => $test->slug,
             'specimenType' => $test->specimen_type,
+            'loincCode' => $test->loinc_code,
+            'isImaging' => (bool) $test->is_imaging,
+            'preparation' => $test->preparation_text,
             'status' => $test->status,
             'version' => $test->version,
         ];

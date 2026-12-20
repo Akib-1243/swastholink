@@ -7,10 +7,7 @@ import {
   AlertDescription,
   AlertTitle,
 } from "@swastholink/ui/components/alert"
-import {
-  Button,
-  buttonVariants,
-} from "@swastholink/ui/components/button"
+import { Button, buttonVariants } from "@swastholink/ui/components/button"
 import {
   Card,
   CardContent,
@@ -42,10 +39,8 @@ function Detail({ id }: { id: string }) {
       </Alert>
     )
   return (
-    <div className="space-y-3 rounded-2xl bg-muted/20 p-4 bg-muted/40">
-      <p className="text-sm font-medium">
-        Approved · {task.data.model_key}
-      </p>
+    <div className="space-y-3 rounded-2xl bg-muted/20 bg-muted/40 p-4">
+      <p className="text-sm font-medium">Approved · {task.data.model_key}</p>
       <p className="text-sm break-words text-muted-foreground">
         Available until {task.data.expires_at} (UTC)
       </p>

@@ -7,9 +7,9 @@ import { RouteBackProvider } from "@swastholink/ui/components/route-breadcrumb"
 import { navigation, type NavigationItem } from "@/config/navigation"
 
 const labels: Record<string, string> = Object.fromEntries(
-  ([...navigation.main, ...navigation.account] as readonly NavigationItem[]).map(
-    (item) => [item.href, item.title]
-  )
+  (
+    [...navigation.main, ...navigation.account] as readonly NavigationItem[]
+  ).map((item) => [item.href, item.title])
 )
 
 export function AppBreadcrumb({ children }: { readonly children: ReactNode }) {

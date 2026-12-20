@@ -9,7 +9,10 @@ export const metadata: Metadata = { title: "Failed Jobs" }
 export default function IntegrationsFailedJobsPage() {
   return (
     <Container size="full" padding="none" className="space-y-6">
-      <PageHeader title={"Failed Jobs"} description={"Exchanges that failed and may need a retry."} />
+      <PageHeader
+        title={"Failed Jobs"}
+        description={"Exchanges that failed and may need a retry."}
+      />
       <QueryProvider>
         <IntegrationsFailedJobsView />
       </QueryProvider>

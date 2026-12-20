@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Compensation" }
 export default function FinanceCompensationPage() {
   return (
     <>
-      <PageHeader title={"Compensation"} description={"Staff and professional compensation."} />
+      <PageHeader
+        title={"Compensation"}
+        description={"Staff and professional compensation."}
+      />
       <FinanceCompensationView />
     </>
   )

@@ -13,7 +13,9 @@ export default async function NotificationsPage() {
   return (
     <Container size="lg" padding="none" className="space-y-6">
       <PageHeader title="Notifications" />
-      <QueryProvider><NotificationsInbox /></QueryProvider>
+      <QueryProvider>
+        <NotificationsInbox />
+      </QueryProvider>
     </Container>
   )
 }

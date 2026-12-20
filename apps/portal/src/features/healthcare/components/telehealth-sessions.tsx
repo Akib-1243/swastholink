@@ -9,7 +9,8 @@ import { getTelehealthSessions } from "../api/get-catalog"
 /** The patient's own video sessions. Joining happens from the consultation. */
 export async function TelehealthSessions({ page }: { readonly page: number }) {
   const outcome = await getTelehealthSessions(page)
-  if (outcome.status === "error") return <LoadError what="Your video sessions" />
+  if (outcome.status === "error")
+    return <LoadError what="Your video sessions" />
   return (
     <div className="space-y-4">
       <RecordTable
@@ -17,18 +18,31 @@ export async function TelehealthSessions({ page }: { readonly page: number }) {
         rows={outcome.result.data}
         href={(row) => routes.consultations.session(row.consultationId)}
         columns={[
-          { header: "Session", cell: (row) => formatDateTime(row.startsAt) ?? "Time not set" },
-          { header: "Status", cell: (row) => <StatusBadge status={row.status} /> },
+          {
+            header: "Session",
+            cell: (row) => formatDateTime(row.startsAt) ?? "Time not set",
+          },
+          {
+            header: "Status",
+            cell: (row) => <StatusBadge status={row.status} />,
+          },
           { header: "Ends", cell: (row) => formatDateTime(row.endsAt) ?? "—" },
-          { header: "Recording", cell: (row) => (row.recordingAllowed ? "Allowed" : "Off") },
+          {
+            header: "Recording",
+            cell: (row) => (row.recordingAllowed ? "Allowed" : "Off"),
+          },
         ]}
         empty={{
           icon: "video",
           title: "No video sessions yet",
-          description: "Book a video consultation and the session will appear here.",
+          description:
+            "Book a video consultation and the session will appear here.",
         }}
       />
-      <PagePager basePath={routes.healthcare.telemedicine} meta={outcome.result.meta} />
+      <PagePager
+        basePath={routes.healthcare.telemedicine}
+        meta={outcome.result.meta}
+      />
     </div>
   )
 }

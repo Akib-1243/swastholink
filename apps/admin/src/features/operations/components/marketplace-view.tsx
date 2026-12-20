@@ -8,7 +8,13 @@ const CONFIG: OperationsBoardConfig = {
   title: "Marketplace orders",
   singular: "order",
   statusField: "status",
-  statusOptions: ["pending", "confirmed", "processing", "fulfilled", "cancelled"],
+  statusOptions: [
+    "pending",
+    "confirmed",
+    "processing",
+    "fulfilled",
+    "cancelled",
+  ],
 }
 
 /** Marketplace: a register read from the admin API. */

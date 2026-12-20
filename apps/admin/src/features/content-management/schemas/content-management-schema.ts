@@ -9,7 +9,9 @@ export const contentManagementFiltersSchema = z.object({
   page: z.coerce.number().int().min(1).catch(1),
 })
 
-export type ContentManagementFilters = z.infer<typeof contentManagementFiltersSchema>
+export type ContentManagementFilters = z.infer<
+  typeof contentManagementFiltersSchema
+>
 
 export function parseContentManagementFilters(input: {
   search: string

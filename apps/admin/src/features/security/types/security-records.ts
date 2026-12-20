@@ -4,7 +4,11 @@ export interface SecurityRow extends Record<string, unknown> {
 
 export interface SecurityPage {
   readonly data: readonly SecurityRow[]
-  readonly meta?: { readonly total: number; readonly page: number; readonly perPage: number }
+  readonly meta?: {
+    readonly total: number
+    readonly page: number
+    readonly perPage: number
+  }
 }
 
 /** One action offered on a record: the verb is appended to the record's URL. */

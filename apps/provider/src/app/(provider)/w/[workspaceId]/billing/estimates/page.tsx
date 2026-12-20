@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Estimates" }
 export default function BillingEstimatesPage() {
   return (
     <>
-      <PageHeader title={"Estimates"} description={"Cost estimates shared before care."} />
+      <PageHeader
+        title={"Estimates"}
+        description={"Cost estimates shared before care."}
+      />
       <BillingEstimatesView />
     </>
   )

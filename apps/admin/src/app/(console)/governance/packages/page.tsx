@@ -9,7 +9,10 @@ export const metadata: Metadata = { title: "Packages" }
 export default function GovernancePackagesPage() {
   return (
     <Container size="full" padding="none" className="space-y-6">
-      <PageHeader title={"Packages"} description={"Care packages offered on the platform."} />
+      <PageHeader
+        title={"Packages"}
+        description={"Care packages offered on the platform."}
+      />
       <QueryProvider>
         <GovernancePackagesView />
       </QueryProvider>

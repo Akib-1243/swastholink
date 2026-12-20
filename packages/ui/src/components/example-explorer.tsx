@@ -108,7 +108,7 @@ export function ExampleExplorer<
           className="space-y-4 rounded-2xl border border-border/70 bg-card/90 p-5 shadow-sm sm:p-6"
           aria-live="polite"
         >
-          <h2 className="break-words text-lg font-semibold">{entry.label}</h2>
+          <h2 className="text-lg font-semibold break-words">{entry.label}</h2>
           <p className="inline-flex rounded-lg bg-primary/10 px-3 py-2 text-sm font-medium text-primary">
             {result.status.replaceAll("_", " ")} · Human review required
           </p>
@@ -119,11 +119,11 @@ export function ExampleExplorer<
                 : "Source check via OpenRouter / " + result.model}
             </p>
           )}
-          <p className="break-words whitespace-pre-wrap rounded-xl bg-muted/40 p-4 leading-relaxed">
+          <p className="rounded-xl bg-muted/40 p-4 leading-relaxed break-words whitespace-pre-wrap">
             {result.output}
           </p>
           {result.sources.length > 0 && (
-            <p className="break-words rounded-xl border border-border/70 p-4 text-sm text-muted-foreground">
+            <p className="rounded-xl border border-border/70 p-4 text-sm break-words text-muted-foreground">
               Sources · {result.sources.join(", ")}
             </p>
           )}
@@ -161,10 +161,7 @@ export function ExampleExplorer<
       )}
       <section className="space-y-3" aria-labelledby="example-activity-heading">
         <div>
-          <h2
-            id="example-activity-heading"
-            className="text-lg font-semibold"
-          >
+          <h2 id="example-activity-heading" className="text-lg font-semibold">
             Recent activity ({entries.length})
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -181,7 +178,7 @@ export function ExampleExplorer<
             {entries.map((item) => (
               <li key={item.id}>
                 <button
-                  className="w-full min-h-11 px-4 py-3 text-left text-sm outline-none transition-colors hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:cursor-not-allowed disabled:opacity-60"
+                  className="min-h-11 w-full px-4 py-3 text-left text-sm transition-colors outline-none hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:cursor-not-allowed disabled:opacity-60"
                   disabled={busy}
                   onClick={() => onOpen(item.id)}
                 >

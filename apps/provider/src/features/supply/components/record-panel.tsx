@@ -17,15 +17,9 @@ import { ErrorState } from "@swastholink/ui/components/error-state"
 import { MotionItem, MotionList } from "@swastholink/ui/components/motion-list"
 import { Skeleton } from "@swastholink/ui/components/skeleton"
 import { cn } from "@swastholink/ui/lib/utils"
-import {
-  useSupplyAction,
-  useSupplyRecord,
-} from "../hooks/use-supply-records"
+import { useSupplyAction, useSupplyRecord } from "../hooks/use-supply-records"
 import type { SupplyAction, SupplyRow } from "../types/records"
-import {
-  supplyActionBody,
-  visibleSupplyActions,
-} from "../utils/supply-utils"
+import { supplyActionBody, visibleSupplyActions } from "../utils/supply-utils"
 
 const PILL = "rounded-full"
 
@@ -63,9 +57,14 @@ export function SupplyRecordPanel({
 }) {
   const params = useParams<Record<string, string>>()
   const workspaceId = params?.workspaceId
-  const idParam = Object.keys(params ?? {}).find((key) => key !== "workspaceId") ?? "id"
+  const idParam =
+    Object.keys(params ?? {}).find((key) => key !== "workspaceId") ?? "id"
   const id = params?.[idParam] ?? ""
-  const record = useSupplyRecord(resource, id, workspaceId ? { workspaceId } : {})
+  const record = useSupplyRecord(
+    resource,
+    id,
+    workspaceId ? { workspaceId } : {}
+  )
   const act = useSupplyAction(resource)
 
   const row = record.data
@@ -118,11 +117,17 @@ export function SupplyRecordPanel({
       ) : row ? (
         <div className="space-y-6">
           {typeof state === "string" && state ? (
-            <Badge variant={badgeVariant(statusTone(state))} className="px-3 py-1">
+            <Badge
+              variant={badgeVariant(statusTone(state))}
+              className="px-3 py-1"
+            >
               {humanize(state)}
             </Badge>
           ) : null}
-          <MotionList as="div" className="rounded-3xl bg-muted/40 p-5 shadow-sm shadow-foreground/5">
+          <MotionList
+            as="div"
+            className="rounded-3xl bg-muted/40 p-5 shadow-sm shadow-foreground/5"
+          >
             <MotionItem as="div">
               <DetailList
                 items={facts.map(([key, value]) => ({
@@ -139,7 +144,9 @@ export function SupplyRecordPanel({
                   key={item.label}
                   label={item.label}
                   confirm={item.confirm}
-                  variant={item.tone === "destructive" ? "destructive" : "outline"}
+                  variant={
+                    item.tone === "destructive" ? "destructive" : "outline"
+                  }
                   onDone={() => void record.refetch()}
                   action={() =>
                     act.mutateAsync({

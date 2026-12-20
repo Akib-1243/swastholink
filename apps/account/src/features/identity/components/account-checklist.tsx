@@ -20,14 +20,28 @@ import { useSignedInSessions } from "../hooks/use-signed-in-sessions"
  * do one click away, and how many places it is signed in. Borderless surfaces:
  * done steps glow green, to-do steps are tonal.
  */
-export function AccountChecklist({ session }: { readonly session: AccountSessionResponse }) {
+export function AccountChecklist({
+  session,
+}: {
+  readonly session: AccountSessionResponse
+}) {
   const signedIn = useSignedInSessions()
   const checks = [
-    { label: "Email verified", done: session.identity.emailVerified, href: routes.auth.verifyEmail },
-    { label: "Role added", done: session.participations.length > 0, href: routes.onboarding.accountType },
+    {
+      label: "Email verified",
+      done: session.identity.emailVerified,
+      href: routes.auth.verifyEmail,
+    },
+    {
+      label: "Role added",
+      done: session.participations.length > 0,
+      href: routes.onboarding.accountType,
+    },
     {
       label: "Role verified",
-      done: session.participations.some((p) => p.status === "verified" || p.status === "active"),
+      done: session.participations.some(
+        (p) => p.status === "verified" || p.status === "active"
+      ),
       href: routes.account.verification,
     },
     {
@@ -44,11 +58,22 @@ export function AccountChecklist({ session }: { readonly session: AccountSession
       <Card className="rounded-3xl">
         <CardHeader>
           <CardTitle>Account setup</CardTitle>
-          <CardDescription>{done === checks.length ? "Everything is set up." : "Finish these to use every part of SwasthoLink."}</CardDescription>
+          <CardDescription>
+            {done === checks.length
+              ? "Everything is set up."
+              : "Finish these to use every part of SwasthoLink."}
+          </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-6 sm:flex-row sm:items-center">
-          <ProgressRing value={done} max={checks.length} size={112} label={`${done} of ${checks.length} setup steps done`}>
-            <span className="text-2xl font-semibold tabular-nums">{done}/{checks.length}</span>
+          <ProgressRing
+            value={done}
+            max={checks.length}
+            size={112}
+            label={`${done} of ${checks.length} setup steps done`}
+          >
+            <span className="text-2xl font-semibold tabular-nums">
+              {done}/{checks.length}
+            </span>
           </ProgressRing>
           <ul className="grid flex-1 gap-2 sm:grid-cols-2">
             {checks.map((check) => {
@@ -58,7 +83,7 @@ export function AccountChecklist({ session }: { readonly session: AccountSession
                   <Link
                     href={check.href}
                     className={cn(
-                      "ui-feedback flex items-center gap-2.5 rounded-2xl px-3.5 py-2.5 text-sm font-medium outline-none transition duration-300 motion-reduce:transition-none hover:-translate-y-0.5 hover:shadow-md motion-safe:transition-all focus-visible:outline-2 focus-visible:outline-ring",
+                      "flex items-center gap-2.5 rounded-2xl px-3.5 py-2.5 text-sm font-medium transition ui-feedback duration-300 outline-none hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-ring motion-safe:transition-all motion-reduce:transition-none",
                       check.done
                         ? "bg-success/10 text-foreground shadow-sm shadow-success/10 hover:shadow-success/20"
                         : "bg-muted/50 text-muted-foreground hover:bg-primary/5 hover:text-foreground"
@@ -67,14 +92,18 @@ export function AccountChecklist({ session }: { readonly session: AccountSession
                     <span
                       className={cn(
                         "flex size-7 shrink-0 items-center justify-center rounded-full",
-                        check.done ? "bg-success/15 text-success" : "bg-card text-muted-foreground shadow-sm shadow-foreground/10"
+                        check.done
+                          ? "bg-success/15 text-success"
+                          : "bg-card text-muted-foreground shadow-sm shadow-foreground/10"
                       )}
                       aria-hidden="true"
                     >
                       <Icon className="size-4 shrink-0" />
                     </span>
                     {check.label}
-                    <span className="sr-only">{check.done ? " (done)" : " (to do)"}</span>
+                    <span className="sr-only">
+                      {check.done ? " (done)" : " (to do)"}
+                    </span>
                   </Link>
                 </li>
               )
@@ -84,7 +113,7 @@ export function AccountChecklist({ session }: { readonly session: AccountSession
       </Card>
       <Link
         href={routes.security.sessions}
-        className="ui-feedback flex flex-col justify-between rounded-3xl bg-gradient-to-br from-primary/10 via-card to-card p-5 shadow-sm shadow-foreground/5 outline-none transition duration-300 motion-reduce:transition-none hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary/15 focus-visible:outline-2 focus-visible:outline-ring"
+        className="flex flex-col justify-between rounded-3xl bg-gradient-to-br from-primary/10 via-card to-card p-5 shadow-sm shadow-foreground/5 transition ui-feedback duration-300 outline-none hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary/15 focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none"
       >
         <span className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
           <span className="flex size-9 items-center justify-center rounded-2xl bg-primary/10 text-primary">
@@ -92,9 +121,13 @@ export function AccountChecklist({ session }: { readonly session: AccountSession
           </span>
           Signed in on
         </span>
-        <span className="text-4xl font-semibold tabular-nums">{devices ?? "—"}</span>
+        <span className="text-4xl font-semibold tabular-nums">
+          {devices ?? "—"}
+        </span>
         <span className="text-sm text-muted-foreground">
-          {devices === undefined ? "Loading your devices" : `device${devices === 1 ? "" : "s"} · review and sign out`}
+          {devices === undefined
+            ? "Loading your devices"
+            : `device${devices === 1 ? "" : "s"} · review and sign out`}
         </span>
       </Link>
     </div>

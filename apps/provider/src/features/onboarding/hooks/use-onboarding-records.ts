@@ -15,7 +15,9 @@ export interface OnboardingMutation {
 
 const KEY = ["provider", "onboarding"] as const
 
-function asPage(result: OnboardingPage | readonly OnboardingRow[]): OnboardingPage {
+function asPage(
+  result: OnboardingPage | readonly OnboardingRow[]
+): OnboardingPage {
   return Array.isArray(result) ? { data: result } : (result as OnboardingPage)
 }
 
@@ -28,7 +30,11 @@ export function useOnboardingList(resource: string, query: Query) {
 }
 
 /** One invitations record by id. */
-export function useOnboardingRecord(resource: string, id: string, query: Query) {
+export function useOnboardingRecord(
+  resource: string,
+  id: string,
+  query: Query
+) {
   return useQuery({
     queryKey: [...KEY, resource, "record", id, query],
     queryFn: () => onboardingApi.get(resource, id, query),
@@ -40,7 +46,8 @@ export function useOnboardingRecord(resource: string, id: string, query: Query) 
 export function useOnboardingCreate(resource: string) {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: (body: Record<string, unknown>) => onboardingApi.create(resource, body),
+    mutationFn: (body: Record<string, unknown>) =>
+      onboardingApi.create(resource, body),
     onSuccess: () => client.invalidateQueries({ queryKey: KEY }),
   })
 }
@@ -50,7 +57,13 @@ export function useOnboardingAction(resource: string) {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (input: OnboardingMutation) =>
-      onboardingApi.act(resource, input.id, input.verb, input.method ?? "POST", input.body ?? {}),
+      onboardingApi.act(
+        resource,
+        input.id,
+        input.verb,
+        input.method ?? "POST",
+        input.body ?? {}
+      ),
     onSuccess: () => client.invalidateQueries({ queryKey: KEY }),
   })
 }

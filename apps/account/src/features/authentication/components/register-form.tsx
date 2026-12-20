@@ -39,7 +39,12 @@ export function RegisterForm() {
       onSubmit={handleSubmit}
       footer={
         <>
-          <Button type="submit" className="w-full" disabled={pending}>
+          <Button
+            loading={pending}
+            type="submit"
+            className="w-full"
+            disabled={pending}
+          >
             {pending ? "Creating account..." : "Create account"}
           </Button>
           <p className="text-center text-sm text-muted-foreground">

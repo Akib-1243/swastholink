@@ -9,7 +9,7 @@ const CONFIG: GovernanceBoardConfig = {
   singular: "master data entry",
   statusField: "status",
   statusOptions: ["active", "inactive"],
-  query: {"category": "country"},
+  query: { category: "country" },
 }
 
 /** Countries: a register read from the admin API. */

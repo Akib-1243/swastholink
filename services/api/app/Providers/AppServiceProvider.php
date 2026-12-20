@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Modules\Clinical\PatientRecords\Events\ClinicalRecordSigned;
+use App\Modules\Clinical\PatientRecords\Listeners\RecordClinicalProvenance;
 use App\Modules\HealthcareNetwork\ProfessionalCredentials\Listeners\SyncVerificationDecision;
 use App\Modules\HealthcareNetwork\ProfessionalCredentials\Services\CredentialStatusService;
 use App\Modules\Platform\Authentication\Services\DatabaseSessionHandler;
@@ -50,6 +52,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(VerificationRequest::class, VerificationPolicy::class);
 
         Event::listen(VerificationDecided::class, SyncVerificationDecision::class);
+        Event::listen(ClinicalRecordSigned::class, RecordClinicalProvenance::class);
         DB::listen(static function (QueryExecuted $query): void {
             if ($query->time >= 250) {
                 Log::warning('database.slow_query', ['duration_ms' => (int) $query->time]);

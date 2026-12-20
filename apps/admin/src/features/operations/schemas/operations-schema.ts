@@ -1,6 +1,27 @@
 import { z } from "zod"
 
-const STATUSES = ["active", "cancelled", "closed", "collected", "completed", "confirmed", "dispatched", "en_route", "fulfilled", "in_progress", "investigating", "on_scene", "open", "pending", "processing", "requested", "resolved", "scheduled", "transporting", "waiting"] as const
+const STATUSES = [
+  "active",
+  "cancelled",
+  "closed",
+  "collected",
+  "completed",
+  "confirmed",
+  "dispatched",
+  "en_route",
+  "fulfilled",
+  "in_progress",
+  "investigating",
+  "on_scene",
+  "open",
+  "pending",
+  "processing",
+  "requested",
+  "resolved",
+  "scheduled",
+  "transporting",
+  "waiting",
+] as const
 
 /** Filters of the operations register; bad values fall back to their defaults. */
 export const operationsFiltersSchema = z.object({

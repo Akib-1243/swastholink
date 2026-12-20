@@ -72,7 +72,10 @@ type Notice = {
   readonly description?: string
 }
 
-function preferenceKey(category: NotificationCategory, channel: CommunicationChannel) {
+function preferenceKey(
+  category: NotificationCategory,
+  channel: CommunicationChannel
+) {
   return `${category}:${channel}`
 }
 
@@ -121,8 +124,7 @@ export function CommunicationPreferences() {
       setNotice({
         tone: "error",
         title: `Could not save your ${channelLabel(channel)} choice for ${categoryLabel(category)}.`,
-        description:
-          error instanceof ApiError ? error.message : "Try again.",
+        description: error instanceof ApiError ? error.message : "Try again.",
       })
     }
   }
@@ -161,8 +163,7 @@ export function CommunicationPreferences() {
                 const preference = saved.get(key)
                 const defaultEnabled = channel.key === "in_app"
                 const enabled =
-                  category.key === "security" &&
-                  channel.key === "in_app"
+                  category.key === "security" && channel.key === "in_app"
                     ? true
                     : (preference?.enabled ?? defaultEnabled)
                 const lockedOn =

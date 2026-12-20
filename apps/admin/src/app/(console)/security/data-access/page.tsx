@@ -9,7 +9,10 @@ export const metadata: Metadata = { title: "Data Access" }
 export default function SecurityDataAccessPage() {
   return (
     <Container size="full" padding="none" className="space-y-6">
-      <PageHeader title={"Data Access"} description={"Access grants that allow records to be shared."} />
+      <PageHeader
+        title={"Data Access"}
+        description={"Access grants that allow records to be shared."}
+      />
       <QueryProvider>
         <SecurityDataAccessView />
       </QueryProvider>

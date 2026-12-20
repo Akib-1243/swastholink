@@ -10,7 +10,11 @@ const BASE_PATH = "/api/v1/healthcare-operations/queue-management"
  * A ticket waits, is called, is seen, and then is done, skipped or cancelled.
  */
 export function createQueueTicketEndpoints(transport: Transport) {
-  const step = (id: string, name: "call" | "start" | "complete" | "skip" | "cancel", version: number) =>
+  const step = (
+    id: string,
+    name: "call" | "start" | "complete" | "skip" | "cancel",
+    version: number
+  ) =>
     transport.post<QueueTicket>(`${resourcePath(BASE_PATH, id)}/${name}`, {
       body: { version },
     })

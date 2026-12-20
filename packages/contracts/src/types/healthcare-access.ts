@@ -16,11 +16,51 @@ export interface CatalogEntry {
 
 export interface HealthcareService extends CatalogEntry {
   readonly description: string | null
+  readonly iconKey: string | null
+}
+
+export interface HealthcareServiceDetailsInput {
+  description?: string | null
+  iconKey?: string | null
 }
 
 export interface DiagnosticTest extends CatalogEntry {
   readonly specimenType: string | null
+  /** LOINC code such as "2345-7". */
+  readonly loincCode: string | null
+  readonly isImaging: boolean
+  /** What the patient must do before the test, in plain words. */
+  readonly preparation: string | null
 }
+
+export interface DiagnosticTestDetailsInput {
+  specimenType?: string | null
+  loincCode?: string | null
+  isImaging?: boolean
+  preparation?: string | null
+}
+
+/** A catalog test as one provider offers it. Its price is the one in force now. */
+export interface TestOffering {
+  readonly id: string
+  readonly workspaceId: string
+  readonly test: {
+    readonly id: string
+    readonly name: string | null
+    readonly slug: string | null
+  }
+  readonly facilityId: string | null
+  readonly turnaroundHours: number | null
+  readonly preparation: string | null
+  readonly homeCollection: boolean
+  readonly price: Money | null
+  readonly publicationStatus: "draft" | "published" | "suspended"
+  /** Set by platform reviewers; hidden from the public while true. */
+  readonly platformSuspended: boolean
+  readonly version: number
+}
+
+export type PackageGenderRule = "any" | "female" | "male"
 
 export interface HealthcarePackage {
   readonly id: string
@@ -28,6 +68,15 @@ export interface HealthcarePackage {
   readonly name: string
   readonly slug: string
   readonly price: Money | null
+  /** The usual price, shown struck through beside a lower `price`. */
+  readonly compareAt: Money | null
+  readonly summary: string | null
+  readonly description: string | null
+  readonly genderRule: PackageGenderRule
+  readonly ageMinYears: number | null
+  readonly ageMaxYears: number | null
+  readonly validityDays: number | null
+  readonly homeCollection: boolean
   readonly provider: {
     readonly kind: "organization" | "professional"
     readonly name: string | null
@@ -40,7 +89,10 @@ export interface HealthcarePackage {
     readonly name: string
     readonly quantity: number
   }[]
-  readonly publicationStatus: "draft" | "published"
+  /** Archived packages are hidden for good; set by the archive action, never by `update`. */
+  readonly publicationStatus: "draft" | "published" | "archived"
+  /** Set by platform reviewers; hidden from the public while true. */
+  readonly platformSuspended: boolean
   readonly version: number
 }
 

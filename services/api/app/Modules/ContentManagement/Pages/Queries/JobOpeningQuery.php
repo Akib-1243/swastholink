@@ -16,6 +16,7 @@ use App\Shared\Records\RecordQuery;
 final class JobOpeningQuery extends RecordQuery
 {
     protected const array FILTERS = [
+        'publicationStatus' => 'publication_status',
     ];
 
     protected const ?string SEARCH = 'title';

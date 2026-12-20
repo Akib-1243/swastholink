@@ -45,6 +45,7 @@ export function AppointmentActions({
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-sm">Cancel this appointment?</span>
           <Button
+            loading={cancel.isPending}
             type="button"
             variant="destructive"
             onClick={onConfirm}

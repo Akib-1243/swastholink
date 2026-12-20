@@ -18,9 +18,19 @@ vi.mock("@/lib/clinical/patient-context", () => ({
 
 const graph: HealthGraph = {
   nodes: [
-    { id: "record-1", type: "diagnosis", label: "Type 2 diabetes", eventAt: null },
+    {
+      id: "record-1",
+      type: "diagnosis",
+      label: "Type 2 diabetes",
+      eventAt: null,
+    },
     { id: "patient", type: "patient", label: "Rahim Uddin", eventAt: null },
-    { id: "workspace-1", type: "workspace", label: "City Clinic", eventAt: null },
+    {
+      id: "workspace-1",
+      type: "workspace",
+      label: "City Clinic",
+      eventAt: null,
+    },
     { id: "record-2", type: "observation", label: null, eventAt: null },
   ],
   edges: [

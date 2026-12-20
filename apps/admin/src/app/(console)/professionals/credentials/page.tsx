@@ -9,7 +9,10 @@ export const metadata: Metadata = { title: "Credentials" }
 export default function ProfessionalsCredentialsPage() {
   return (
     <Container size="full" padding="none" className="space-y-6">
-      <PageHeader title={"Credentials"} description={"Professional credentials and their verification."} />
+      <PageHeader
+        title={"Credentials"}
+        description={"Professional credentials and their verification."}
+      />
       <QueryProvider>
         <ProfessionalCredentialsView />
       </QueryProvider>

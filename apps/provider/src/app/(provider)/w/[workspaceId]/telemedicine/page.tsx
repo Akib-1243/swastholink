@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Telemedicine" }
 export default function TelemedicinePage() {
   return (
     <>
-      <PageHeader title={"Telemedicine"} description={"Telehealth consultations in this workspace."} />
+      <PageHeader
+        title={"Telemedicine"}
+        description={"Telehealth consultations in this workspace."}
+      />
       <TelemedicineView />
     </>
   )

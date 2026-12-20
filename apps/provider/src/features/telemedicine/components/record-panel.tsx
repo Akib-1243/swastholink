@@ -63,9 +63,14 @@ export function TelemedicineRecordPanel({
 }) {
   const params = useParams<Record<string, string>>()
   const workspaceId = params?.workspaceId
-  const idParam = Object.keys(params ?? {}).find((key) => key !== "workspaceId") ?? "id"
+  const idParam =
+    Object.keys(params ?? {}).find((key) => key !== "workspaceId") ?? "id"
   const id = params?.[idParam] ?? ""
-  const record = useTelemedicineRecord(resource, id, workspaceId ? { workspaceId } : {})
+  const record = useTelemedicineRecord(
+    resource,
+    id,
+    workspaceId ? { workspaceId } : {}
+  )
   const act = useTelemedicineAction(resource)
 
   const row = record.data
@@ -118,11 +123,17 @@ export function TelemedicineRecordPanel({
       ) : row ? (
         <div className="space-y-6">
           {typeof state === "string" && state ? (
-            <Badge variant={badgeVariant(statusTone(state))} className="px-3 py-1">
+            <Badge
+              variant={badgeVariant(statusTone(state))}
+              className="px-3 py-1"
+            >
               {humanize(state)}
             </Badge>
           ) : null}
-          <MotionList as="div" className="rounded-3xl bg-muted/40 p-5 shadow-sm shadow-foreground/5">
+          <MotionList
+            as="div"
+            className="rounded-3xl bg-muted/40 p-5 shadow-sm shadow-foreground/5"
+          >
             <MotionItem as="div">
               <DetailList
                 items={facts.map(([key, value]) => ({
@@ -139,7 +150,9 @@ export function TelemedicineRecordPanel({
                   key={item.label}
                   label={item.label}
                   confirm={item.confirm}
-                  variant={item.tone === "destructive" ? "destructive" : "outline"}
+                  variant={
+                    item.tone === "destructive" ? "destructive" : "outline"
+                  }
                   onDone={() => void record.refetch()}
                   action={() =>
                     act.mutateAsync({
