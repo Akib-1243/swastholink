@@ -1,8 +1,9 @@
-# Local backend development stack for teammates (PostgreSQL, Mailpit, Laravel API, optional FastAPI AI).
-# Frontend applications continue running natively on the host via `pnpm dev`.
+# Backend development stack (Laravel API connected to Neon PostgreSQL via services/api/.env, optional FastAPI AI).
+# Local PostgreSQL and Mailpit remain opt-in under `--profile local-infra`; frontend apps run natively via `pnpm dev`.
 
 services:
   postgres:
+    profiles: ["local-infra"]
     image: pgvector/pgvector:pg17
     ports:
       - "127.0.0.1:5432:5432"
@@ -20,6 +21,7 @@ services:
       retries: 10
 
   mailpit:
+    profiles: ["local-infra"]
     image: axllent/mailpit:v1.24
     ports:
       - "127.0.0.1:1025:1025"
@@ -37,21 +39,8 @@ services:
     environment:
       PORT: "8000"
       DB_CONNECTION: pgsql
-      DB_HOST: postgres
-      DB_PORT: "5432"
-      DB_DATABASE: ${DB_DATABASE:-swastholink}
-      DB_USERNAME: ${DB_USERNAME:-swastholink}
-      DB_PASSWORD: ${DB_PASSWORD:-swastholink_local_dev}
-      DB_SSLMODE: disable
-      MAIL_MAILER: smtp
-      MAIL_HOST: mailpit
-      MAIL_PORT: "1025"
+      DB_SSLROOTCERT: /etc/ssl/certs/ca-certificates.crt
       AI_SERVICE_URL: http://ai:8001
-    depends_on:
-      postgres:
-        condition: service_healthy
-      mailpit:
-        condition: service_started
 
   ai:
     profiles: ["ai"]

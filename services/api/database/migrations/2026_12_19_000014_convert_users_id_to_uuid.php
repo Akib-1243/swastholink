@@ -53,7 +53,9 @@ return new class extends Migration
     public function down(): void
     {
         // The numeric ids cannot be recovered for rows created after the change,
-        // so this is intentionally one-way.
+        // so users.id stays uuid, while the lookup table created here is removed
+        // so earlier migrations can drop `users` cleanly during rollback.
+        Schema::dropIfExists('legacy_user_ids');
     }
 
     /** True only on Postgres, and only while users.id is still bigint. */

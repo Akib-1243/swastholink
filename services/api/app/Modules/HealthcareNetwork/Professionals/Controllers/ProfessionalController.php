@@ -13,6 +13,7 @@ use App\Modules\HealthcareNetwork\Professionals\Queries\VerifiedProfessionalQuer
 use App\Modules\HealthcareNetwork\Professionals\Requests\StoreProfessionalProfileRequest;
 use App\Modules\HealthcareNetwork\Professionals\Requests\UpdateProfessionalProfileRequest;
 use App\Modules\HealthcareNetwork\Professionals\Resources\ProfessionalResource;
+use App\Modules\Platform\Audit\Enums\AuditAction;
 use App\Modules\Platform\Audit\Services\AuditService;
 use App\Modules\Platform\Authorization\Services\CapabilityResolver;
 use App\Shared\Http\Page;
@@ -84,7 +85,10 @@ final class ProfessionalController
             $professional->changeAtVersion($data['version'], ['publication_status' => ProfessionalStatus::Draft->value]);
             $status->handle($professional->refresh());
         }
-        $this->audit->record($request, $suspending ? 'professional.suspend' : 'professional.restore', 'professional', $id, reasonCode: $data['reasonCode']);
+        $action = $suspending
+            ? AuditAction::ProfessionalSuspend->value
+            : AuditAction::ProfessionalRestore->value;
+        $this->audit->record($request, $action, 'professional', $id, reasonCode: $data['reasonCode']);
 
         return $this->profile($request, $id);
     }

@@ -54,7 +54,7 @@ final class WebhookDeliveryAdminTest extends TestCase
         $connectionId = (string) Str::uuid();
         DB::table('system_connections')->insert([
             'id' => $connectionId, 'external_system_id' => $systemId, 'workspace_id' => $this->workspace,
-            'credential_hash' => null, 'status' => 'active', 'allowed_direction' => 'outbound',
+            'credential_hash' => hash('sha256', 'synthetic-partner-credential'), 'status' => 'active', 'allowed_direction' => 'inbound',
             'activated_at' => now(), 'created_at' => now(), 'updated_at' => now(),
         ]);
 

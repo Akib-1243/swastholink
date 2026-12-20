@@ -103,8 +103,12 @@ return new class extends Migration
         DB::statement('DROP INDEX IF EXISTS professional_specialties_one_primary_unique');
 
         // SQLite rebuilds the table when a column is dropped and fails while a unique
-        // index still names that column, so the index goes first.
-        DB::statement('DROP INDEX IF EXISTS encounters_appointment_id_unique');
+        // index still names that column, so the constraint/index goes first.
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement('ALTER TABLE encounters DROP CONSTRAINT IF EXISTS encounters_appointment_id_unique');
+        } else {
+            DB::statement('DROP INDEX IF EXISTS encounters_appointment_id_unique');
+        }
         Schema::table('encounters', fn (Blueprint $table) => $table->dropConstrainedForeignId('appointment_id'));
 
         Schema::table('service_offerings', fn (Blueprint $table) => $table->dropColumn(['price_minor', 'currency']));

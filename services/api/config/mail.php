@@ -1,5 +1,12 @@
 <?php
 
+$mailEnv = (string) env('APP_ENV', 'production');
+$mailDriver = (string) env('MAIL_MAILER', 'log');
+$hasSecret = static fn (string $key): bool => ($value = env($key)) !== null
+    && trim((string) $value) !== ''
+    && strtolower(trim((string) $value)) !== 'null';
+$smtpHost = trim((string) env('MAIL_HOST', '127.0.0.1'));
+
 return [
 
     /*
@@ -14,9 +21,23 @@ return [
     |
     */
 
-    'default' => env('MAIL_MAILER', 'log'),
-    'delivery_enabled' => in_array(env('MAIL_MAILER'), ['smtp', 'ses', 'postmark', 'resend', 'sendmail'], true)
-        || (env('APP_ENV') === 'testing' && env('MAIL_MAILER') === 'array'),
+    'default' => $mailDriver,
+    'delivery_enabled' => match ($mailDriver) {
+        'resend' => $hasSecret('RESEND_API_KEY'),
+        'postmark' => $hasSecret('POSTMARK_API_KEY'),
+        'ses' => $hasSecret('AWS_ACCESS_KEY_ID') && $hasSecret('AWS_SECRET_ACCESS_KEY'),
+        'smtp' => $mailEnv === 'production'
+            ? ($hasSecret('MAIL_URL') || (
+                $smtpHost !== ''
+                && ! in_array(strtolower($smtpHost), ['127.0.0.1', 'localhost', '::1'], true)
+                && $hasSecret('MAIL_USERNAME')
+                && $hasSecret('MAIL_PASSWORD')
+            ))
+            : $smtpHost !== '',
+        'sendmail' => true,
+        'array' => $mailEnv === 'testing',
+        default => false,
+    },
 
     /*
     |--------------------------------------------------------------------------
