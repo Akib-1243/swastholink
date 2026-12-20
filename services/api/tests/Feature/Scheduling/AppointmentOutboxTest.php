@@ -9,13 +9,14 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Tests\Feature\Support\AssertsOutboxPayload;
 use Tests\Feature\Support\CareScenario;
 use Tests\TestCase;
 
 /** Outbox producers for appointments (Slice 6): booking, confirmation, cancellation and reschedule each write one event. */
 final class AppointmentOutboxTest extends TestCase
 {
-    use CareScenario, RefreshDatabase;
+    use AssertsOutboxPayload, CareScenario, RefreshDatabase;
 
     private const PATH = '/api/v1';
 
@@ -44,7 +45,7 @@ final class AppointmentOutboxTest extends TestCase
         $event = $confirmed->first();
         $this->assertSame('appointment', $event->subject_type);
         $this->assertSame($id, $event->subject_id);
-        $this->assertSame(['appointmentId' => $id], $event->payload);
+        $this->assertSamePayload(['appointmentId' => $id], $event->payload);
         $this->assertNull($event->processed_at);
         $this->assertSame(0, $event->attempts);
 
@@ -53,7 +54,7 @@ final class AppointmentOutboxTest extends TestCase
         $cancelled = $this->events('appointment.cancelled');
         $this->assertCount(1, $cancelled);
         $this->assertSame($id, $cancelled->first()->subject_id);
-        $this->assertSame(['appointmentId' => $id, 'reasonCode' => 'changed_mind'], $cancelled->first()->payload);
+        $this->assertSamePayload(['appointmentId' => $id, 'reasonCode' => 'changed_mind'], $cancelled->first()->payload);
     }
 
     public function test_an_approval_booking_writes_requested_and_the_provider_confirm_writes_confirmed(): void
@@ -73,7 +74,7 @@ final class AppointmentOutboxTest extends TestCase
         $confirmed = $this->events('appointment.confirmed');
         $this->assertCount(1, $confirmed);
         $this->assertSame($id, $confirmed->first()->subject_id);
-        $this->assertSame(['appointmentId' => $id], $confirmed->first()->payload);
+        $this->assertSamePayload(['appointmentId' => $id], $confirmed->first()->payload);
         $this->assertCount(1, $this->events('appointment.requested'));
     }
 
@@ -94,7 +95,7 @@ final class AppointmentOutboxTest extends TestCase
         $cancelled = $this->events('appointment.cancelled');
         $this->assertCount(1, $cancelled);
         $this->assertSame($id, $cancelled->first()->subject_id);
-        $this->assertSame(['appointmentId' => $id, 'reasonCode' => 'rescheduled', 'rescheduledTo' => $newId], $cancelled->first()->payload);
+        $this->assertSamePayload(['appointmentId' => $id, 'reasonCode' => 'rescheduled', 'rescheduledTo' => $newId], $cancelled->first()->payload);
     }
 
     /**

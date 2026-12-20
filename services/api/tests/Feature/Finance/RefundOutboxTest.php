@@ -11,13 +11,14 @@ use App\Modules\Finance\Refunds\Enums\RefundStatus;
 use App\Modules\Finance\Refunds\Models\Refund;
 use App\Modules\SharedServices\Notifications\Models\OutboxEvent;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Feature\Support\AssertsOutboxPayload;
 use Tests\Feature\Support\CareScenario;
 use Tests\TestCase;
 
 /** Outbox producer for refunds (Slice 17): completing a refund writes one payment.refunded event. */
 final class RefundOutboxTest extends TestCase
 {
-    use CareScenario, RefreshDatabase;
+    use AssertsOutboxPayload, CareScenario, RefreshDatabase;
 
     private Payment $payment;
 
@@ -59,7 +60,7 @@ final class RefundOutboxTest extends TestCase
         $event = $events->first();
         $this->assertSame('refund', $event->subject_type);
         $this->assertSame($this->refund->id, $event->subject_id);
-        $this->assertSame([
+        $this->assertSamePayload([
             'refundId' => $this->refund->id,
             'paymentId' => $this->payment->id,
             'amountMinor' => 200000,

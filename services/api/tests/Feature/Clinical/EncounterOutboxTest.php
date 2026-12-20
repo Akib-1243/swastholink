@@ -6,13 +6,14 @@ namespace Tests\Feature\Clinical;
 
 use App\Modules\SharedServices\Notifications\Models\OutboxEvent;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Feature\Support\AssertsOutboxPayload;
 use Tests\Feature\Support\ClinicalScenario;
 use Tests\TestCase;
 
 /** Outbox producer for encounter completion (Slice 15): ending a visit writes one encounter.completed event. */
 final class EncounterOutboxTest extends TestCase
 {
-    use ClinicalScenario, RefreshDatabase;
+    use AssertsOutboxPayload, ClinicalScenario, RefreshDatabase;
 
     protected function setUp(): void
     {
@@ -38,7 +39,7 @@ final class EncounterOutboxTest extends TestCase
         $event = $events->first();
         $this->assertSame('encounter', $event->subject_type);
         $this->assertSame($id, $event->subject_id);
-        $this->assertSame(['encounterId' => $id, 'patientId' => $this->patient], $event->payload);
+        $this->assertSamePayload(['encounterId' => $id, 'patientId' => $this->patient], $event->payload);
         $this->assertNull($event->processed_at);
         $this->assertSame(0, $event->attempts);
     }

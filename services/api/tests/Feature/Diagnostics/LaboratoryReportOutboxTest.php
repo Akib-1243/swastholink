@@ -6,13 +6,14 @@ namespace Tests\Feature\Diagnostics;
 
 use App\Modules\SharedServices\Notifications\Models\OutboxEvent;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Feature\Support\AssertsOutboxPayload;
 use Tests\Feature\Support\CareScenario;
 use Tests\TestCase;
 
 /** Outbox producer for laboratory reports (Slice 7): a final report that answers an order publishes one event; a preliminary draft does not. */
 final class LaboratoryReportOutboxTest extends TestCase
 {
-    use CareScenario, RefreshDatabase;
+    use AssertsOutboxPayload, CareScenario, RefreshDatabase;
 
     protected function setUp(): void
     {
@@ -53,7 +54,7 @@ final class LaboratoryReportOutboxTest extends TestCase
         $event = $events->first();
         $this->assertSame('diagnostic_report', $event->subject_type);
         $this->assertSame($id, $event->subject_id);
-        $this->assertSame(['reportId' => $id, 'orderId' => $order], $event->payload);
+        $this->assertSamePayload(['reportId' => $id, 'orderId' => $order], $event->payload);
         $this->assertNull($event->processed_at);
     }
 

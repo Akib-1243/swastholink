@@ -305,7 +305,7 @@ return new class extends Migration
 
         if (DB::getDriverName() === 'pgsql') {
             DB::statement("ALTER TABLE service_prices ADD CONSTRAINT service_prices_check_1 CHECK (num_nonnulls(service_offering_id,test_offering_id,package_id) = 1)");
-            DB::statement("ALTER TABLE service_prices ADD CONSTRAINT service_prices_check_2 CHECK (effective_until > effective_from)");
+            DB::statement("ALTER TABLE service_prices ADD CONSTRAINT service_prices_check_2 CHECK (effective_until >= effective_from)");
             DB::statement("ALTER TABLE service_prices ADD CONSTRAINT service_prices_check_3 CHECK (num_nonnulls(service_offering_id, test_offering_id, package_id, product_id) = 1)");
             // No overlapping times (effective_from, effective_until) for the same COALESCE(service_offering_id, test_offering_id, package_id)
             DB::statement("ALTER TABLE service_prices ADD CONSTRAINT service_prices_no_overlap EXCLUDE USING gist ((COALESCE(service_offering_id::text, test_offering_id::text, package_id::text)) WITH =, tstzrange(effective_from, effective_until) WITH &&)");

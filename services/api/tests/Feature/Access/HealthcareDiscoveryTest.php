@@ -171,7 +171,7 @@ final class HealthcareDiscoveryTest extends TestCase
 
         $this->travelTo(Carbon::parse('2026-12-20 18:00:00', 'Asia/Dhaka'));
         $this->getJson(self::PATH.'/organizations?openNow=1')->assertOk()->assertJsonPath('meta.total', 0);
-        DB::table('healthcare_facilities')->where('id', $main)->update(['open_24_hours' => true]);
+        DB::table('healthcare_facilities')->where('id', $main)->update(['open_24_hours' => true, 'opening_hours' => null]);
         DB::table('institutional_profiles')->insert(['id' => (string) Str::uuid(), 'organization_id' => $organization->organization_id, 'institution_code' => 'SYNTH-1',
             'ownership' => 'private', 'emergency_available' => true, 'status' => 'active', 'created_at' => now(), 'updated_at' => now()]);
         $this->getJson(self::PATH.'/organizations?openNow=1&emergency=1')->assertOk()->assertJsonPath('meta.total', 1)
