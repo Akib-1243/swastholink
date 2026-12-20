@@ -69,18 +69,21 @@ No Worker, Wrangler or custom domain is needed. Only Laravel talks to R2.
    | `DB_PASSWORD`           | the `swastholink_api` password from Step 1.4                   |
    | `R2_ACCESS_KEY_ID`      | from Step 2.3                                                  |
    | `R2_SECRET_ACCESS_KEY`  | from Step 2.3                                                  |
-   | `R2_BUCKET`             | `swastholink-private`                                          |
-   | `R2_ENDPOINT`           | `https://<account-id>.r2.cloudflarestorage.com`                |
-   | `AI_SERVICE_URL`        | the AI service URL from Step 5; leave blank until then         |
-   | `AI_SERVICE_TOKEN`      | a random string of 32+ characters, the same one used in Step 5 |
-   | `AI_HEALTH_PROBE_TOKEN` | a different random string of 32+ characters                    |
+   | `R2_BUCKET`                | `swastholink-private`                                                             |
+   | `R2_ENDPOINT`              | `https://<account-id>.r2.cloudflarestorage.com`                                   |
+   | `RESEND_API_KEY`           | Resend `re_…` API key (leave blank only if keeping email disabled -> returns 503) |
+   | `MAIL_FROM_ADDRESS`        | Verified sender address (e.g. `noreply@yourdomain.com` or `onboarding@resend.dev`) |
+   | `PAYMENT_WEBHOOK_SECRET`   | Random 32+ char HMAC secret for payment callbacks (leave blank until needed)      |
+   | `AI_SERVICE_URL`           | the AI service URL from Step 5; leave blank until then                            |
+   | `AI_SERVICE_TOKEN`         | a random string of 32+ characters, the same one used in Step 5                    |
+   | `AI_HEALTH_PROBE_TOKEN`    | a different random string of 32+ characters                                       |
 
    Everything else is already set by the Blueprint. Don't add `DB_URL` or `SESSION_DOMAIN`, and don't change `DB_DATABASE=neondb`, `DB_USERNAME=swastholink_api`, `DB_SSLMODE=verify-full` or `AI_ENABLED=false`.
 
 4. Deploy. When the deploy finishes, copy the service URL, for example `https://swastholink-api.onrender.com`. This is the **API origin** used in Steps 6 and 7.
 5. Open `https://<api-origin>/api/health/live` and check that it answers. `/api/health/ready` passes only after Step 4.
 
-**Email:** the Blueprint uses `MAIL_MAILER=array`, which sends nothing, so sign-up verification and password recovery return 503. To make email work, add a real mail provider (for example SMTP: `MAIL_MAILER=smtp`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS`) as Render secrets.
+**Email:** the Blueprint defaults to `MAIL_MAILER=resend` over HTTPS (port 443), which works on Render Free and Paid plans once `RESEND_API_KEY` and `MAIL_FROM_ADDRESS` are set (leaving `RESEND_API_KEY` blank safely returns 503 on verification and recovery). If deploying on a Paid Render plan or host with outbound port 587 open, you can alternatively use Google SMTP by setting `MAIL_MAILER=smtp`, `MAIL_SCHEME=smtp`, `MAIL_HOST=smtp.gmail.com`, `MAIL_PORT=587`, `MAIL_USERNAME`, `MAIL_PASSWORD` (16-character Google App Password), and `MAIL_FROM_ADDRESS`.
 
 ## Step 4 — Create the tables (once, from your computer)
 
@@ -224,7 +227,8 @@ The full release gate (CSRF, spoofed headers, revoked sessions, rate limits, pri
 | `AI_SERVICE_URL`                                                                   |           ✓            |           |           |            |      no      |
 | `AI_SERVICE_TOKEN`                                                                 |           ✓            | ✓ (same)  |           |            |     yes      |
 | `AI_HEALTH_PROBE_TOKEN`                                                            |           ✓            |           |           |            |     yes      |
-| `MAIL_*`                                                                           | ✓ when email is wanted |           |           |            | password yes |
+| `RESEND_API_KEY`, `MAIL_FROM_ADDRESS` (or Google `MAIL_*` on port 587 hosts)       |           ✓            |           |           |            | api key yes  |
+| `PAYMENT_WEBHOOK_SECRET`                                                           |   ✓ when gateway used  |           |           |            |     yes      |
 | `APP_URL`, `ACCOUNT_APP_URL`, `CORS_ALLOWED_ORIGINS`                               |       Blueprint        |           |           |            |      no      |
 | `NEXT_PUBLIC_APP_URL`                                                              |                        |           |     ✓     |     ✓      |      no      |
 | `API_INTERNAL_URL`, `SESSION_COOKIE`                                               |                        |           |     ✓     |     ✓      |      no      |
@@ -238,7 +242,7 @@ The full release gate (CSRF, spoofed headers, revoked sessions, rate limits, pri
 | `SSL` or certificate error from Laravel             | `DB_SSLMODE`/`DB_SSLROOTCERT` changed, or a `DB_URL` was added                                                               |
 | Signed in, but the next page is signed out          | `SESSION_COOKIE` differs between Render and Vercel, or `SESSION_DOMAIN` is set                                               |
 | `/account` or `/admin` shows 404 on the public site | That `*_ORIGIN` is blank or wrong on web, or web was not redeployed                                                          |
-| Registration or recovery returns 503                | No real mail provider (`MAIL_MAILER=array`)                                                                                  |
+| Registration or recovery returns 503                | `RESEND_API_KEY` is blank (or `MAIL_MAILER=smtp` lacks host/credentials)                                                     |
 | CORS error in the browser                           | The site is not on `https://swastholink.vercel.app`; change `CORS_ALLOWED_ORIGINS`, `APP_URL` and `ACCOUNT_APP_URL` together |
 | First request takes ~30 seconds                     | Free Render and Neon services sleep when idle; this is expected                                                              |
 

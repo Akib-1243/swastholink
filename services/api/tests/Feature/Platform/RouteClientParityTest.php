@@ -1248,7 +1248,7 @@ final class RouteClientParityTest extends TestCase
     #[DataProvider('clientCalls')]
     public function test_every_client_call_resolves_to_a_live_route(string $method, string $path): void
     {
-        $route = Route::getRoutes()->match(Request::create(str_replace(['{id}', '{patientId}', '{countId}', '{messageId}', '{reportId}', '{actionId}', '{roomId}', '{unitId}', '{crossmatchId}', '{stepId}', '{identifierId}'], self::SAMPLE_ID, $path), $method));
+        $route = Route::getRoutes()->match(Request::create(str_replace(['{id}', '{patientId}', '{countId}', '{messageId}', '{reportId}', '{actionId}', '{roomId}', '{unitId}', '{crossmatchId}', '{stepId}', '{identifierId}', '{ruleId}'], self::SAMPLE_ID, $path), $method));
 
         $this->assertContains(
             $method,

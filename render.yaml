@@ -15,8 +15,16 @@ services:
         value: SwasthoLink
       - key: SESSION_COOKIE
         value: swastholink-session
+      # Resend over HTTPS (port 443) works on Render Free and Paid plans; fails closed (503) if RESEND_API_KEY is unset.
+      # For Google SMTP on a host with port 587 open (e.g. Paid Render), set MAIL_MAILER=smtp, MAIL_SCHEME=smtp, MAIL_HOST=smtp.gmail.com, MAIL_PORT=587, MAIL_USERNAME and MAIL_PASSWORD.
       - key: MAIL_MAILER
-        value: array
+        value: resend
+      - key: RESEND_API_KEY
+        sync: false
+      - key: MAIL_FROM_ADDRESS
+        sync: false
+      - key: MAIL_FROM_NAME
+        value: SwasthoLink
       - key: DOCUMENT_DISK
         value: r2
       - key: R2_ACCESS_KEY_ID
@@ -73,6 +81,8 @@ services:
       - key: CORS_ALLOWED_ORIGINS
         value: https://swastholink.vercel.app
       # TRUSTED_PROXY_IPS is deliberately unset until ingress addresses are verified.
+      - key: PAYMENT_WEBHOOK_SECRET
+        sync: false
       - key: AI_SERVICE_URL
         sync: false
       - key: AI_SERVICE_TOKEN
