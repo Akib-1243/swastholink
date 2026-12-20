@@ -45,4 +45,11 @@ foreach (['*', 'https://*.example.test', 'http://localhost:3000', 'https://examp
     check(rejects('cors', array_replace($prod, ['CORS_ALLOWED_ORIGINS' => $value])), 'reject invalid hosted origin '.$value);
 }
 check(in_array('http://localhost:3000', loadConfig('cors', ['APP_ENV' => 'local'])['allowed_origins'], true), 'local development origin retained');
+check(loadConfig('mail', ['APP_ENV' => 'production', 'MAIL_MAILER' => 'array'])['delivery_enabled'] === false, 'array mailer disabled in production');
+check(loadConfig('mail', ['APP_ENV' => 'testing', 'MAIL_MAILER' => 'array'])['delivery_enabled'] === true, 'array mailer allowed in testing');
+check(loadConfig('mail', ['APP_ENV' => 'production', 'MAIL_MAILER' => 'resend'])['delivery_enabled'] === false, 'resend mailer fails closed without RESEND_API_KEY');
+check(loadConfig('mail', ['APP_ENV' => 'production', 'MAIL_MAILER' => 'resend', 'RESEND_API_KEY' => 're_live_token'])['delivery_enabled'] === true, 'resend mailer enabled when RESEND_API_KEY is set');
+check(loadConfig('mail', ['APP_ENV' => 'production', 'MAIL_MAILER' => 'smtp'])['delivery_enabled'] === false, 'production smtp fails closed on default loopback host');
+check(loadConfig('mail', ['APP_ENV' => 'production', 'MAIL_MAILER' => 'smtp', 'MAIL_HOST' => 'smtp.gmail.com', 'MAIL_USERNAME' => 'ops@example.com', 'MAIL_PASSWORD' => 'app-password'])['delivery_enabled'] === true, 'production Google SMTP enabled when host and credentials are set');
+check(loadConfig('mail', ['APP_ENV' => 'local', 'MAIL_MAILER' => 'smtp', 'MAIL_HOST' => '127.0.0.1'])['delivery_enabled'] === true, 'local Mailpit smtp retained without credentials');
 echo "$passed checks passed\n";

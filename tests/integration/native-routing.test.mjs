@@ -181,6 +181,12 @@ test("native candidate has fixed app mounts and no legacy deployment files", asy
   const rootCompose = read("compose.yaml")
   assert.match(rootCompose, /dockerfile:\s*services\/api\/Dockerfile/)
   assert.match(rootCompose, /dockerfile:\s*services\/ai\/Dockerfile/)
+  assert.match(
+    rootCompose,
+    /DB_SSLROOTCERT:\s*\/etc\/ssl\/certs\/ca-certificates\.crt/
+  )
+  assert.doesNotMatch(rootCompose, /DB_HOST:\s*postgres/)
+  assert.doesNotMatch(rootCompose, /DB_SSLMODE:\s*disable/)
   assert.doesNotMatch(rootCompose, /\bapps\//)
   const portLines = [
     ...rootCompose.matchAll(/^\s*-\s*["']?([^"'\r\n]+)["']?/gm),
@@ -331,6 +337,11 @@ test("native hosted session settings share one browser origin and explicit proxy
     )
   }
   assert.doesNotMatch(blueprint, /key: SESSION_DOMAIN|key: TRUSTED_PROXY_IPS/)
+  assert.match(blueprint, /key: MAIL_MAILER\s+value: resend/)
+  assert.match(blueprint, /key: RESEND_API_KEY\s+sync: false/)
+  assert.match(blueprint, /key: MAIL_FROM_ADDRESS\s+sync: false/)
+  assert.match(blueprint, /key: MAIL_FROM_NAME\s+value: SwasthoLink/)
+  assert.match(blueprint, /key: PAYMENT_WEBHOOK_SECRET\s+sync: false/)
   assert.match(
     read("services/api/bootstrap/app.php"),
     /trustProxies\(headers: Request::HEADER_X_FORWARDED_FOR \| Request::HEADER_X_FORWARDED_PROTO\)/

@@ -9,6 +9,7 @@ use App\Modules\Platform\Identity\Models\User;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Notifications\ChannelManager;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
@@ -157,5 +158,13 @@ final class AuthenticationTest extends TestCase
                 'password' => 'WrongPassword999!',
             ])
             ->assertStatus(401);
+    }
+
+    public function test_resend_and_smtp_mail_transports_resolve_cleanly(): void
+    {
+        config(['services.resend.key' => 're_synthetic_test_key']);
+
+        $this->assertSame('resend', (string) Mail::mailer('resend')->getSymfonyTransport());
+        $this->assertNotEmpty((string) Mail::mailer('smtp')->getSymfonyTransport());
     }
 }
