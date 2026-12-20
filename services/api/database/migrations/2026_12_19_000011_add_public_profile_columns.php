@@ -89,7 +89,7 @@ return new class extends Migration
             DB::statement("ALTER TABLE professionals ADD CONSTRAINT professionals_public_gender_check CHECK (public_gender IS NULL OR public_gender IN ('female', 'male', 'other'))");
             DB::statement('ALTER TABLE professionals ADD CONSTRAINT professionals_practice_year_check CHECK (practice_since_year IS NULL OR practice_since_year BETWEEN 1900 AND 2100)');
             DB::statement('ALTER TABLE specialties ADD CONSTRAINT specialties_parent_check CHECK (parent_id IS NULL OR parent_id <> id)');
-            DB::statement('ALTER TABLE healthcare_facilities ADD CONSTRAINT healthcare_facilities_phone_check CHECK (phone IS NULL OR phone ~ \'^\\+[1-9][0-9]{7,14}$\')');
+            DB::statement('ALTER TABLE healthcare_facilities ADD CONSTRAINT healthcare_facilities_phone_check CHECK (phone IS NULL OR phone ~ \'^\\+?[0-9][0-9 ()-]{4,31}$\')');
             DB::statement("ALTER TABLE healthcare_facilities ADD CONSTRAINT healthcare_facilities_website_check CHECK (website_url IS NULL OR website_url ~ '^https://')");
             DB::statement('ALTER TABLE healthcare_facilities ADD CONSTRAINT healthcare_facilities_hours_check CHECK (open_24_hours = false OR opening_hours IS NULL)');
             DB::statement('ALTER TABLE service_offerings ADD CONSTRAINT service_offerings_price_check CHECK (price_minor IS NULL OR price_minor >= 0)');

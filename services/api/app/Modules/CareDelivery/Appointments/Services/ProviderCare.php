@@ -13,6 +13,7 @@ use App\Shared\Http\Page;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -122,7 +123,7 @@ final class ProviderCare
         return array_filter([
             'id' => $row->id, 'version' => $row->version, 'patientId' => $row->patient_id ?? null,
             'status' => $row->status ?? null,
-            'startsAt' => $startsAt !== null ? str_replace(' ', 'T', $startsAt).'Z' : null,
+            'startsAt' => $startsAt !== null ? Carbon::parse($startsAt)->utc()->toIso8601ZuluString() : null,
             'available' => isset($row->available) ? (bool) $row->available : null,
             'booked' => isset($row->booked) ? (bool) $row->booked : null,
             // Slot-booked appointments: what the provider needs to move them to another slot.

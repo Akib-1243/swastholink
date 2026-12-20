@@ -10,13 +10,14 @@ use App\Modules\Finance\Payments\Models\Payment;
 use App\Modules\SharedServices\Notifications\Models\OutboxEvent;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
+use Tests\Feature\Support\AssertsOutboxPayload;
 use Tests\Feature\Support\CareScenario;
 use Tests\TestCase;
 
 /** Outbox producers for payments (Slice 10): a payment that succeeds or fails, by webhook or by the patient's own intent, writes one event. */
 final class PaymentOutboxTest extends TestCase
 {
-    use CareScenario, RefreshDatabase;
+    use AssertsOutboxPayload, CareScenario, RefreshDatabase;
 
     private const string SECRET = 'synthetic-webhook-secret';
 
@@ -85,7 +86,7 @@ final class PaymentOutboxTest extends TestCase
         $event = $events->first();
         $this->assertSame('payment', $event->subject_type);
         $this->assertSame($this->paymentId, $event->subject_id);
-        $this->assertSame(['paymentId' => $this->paymentId, 'invoiceId' => $this->invoiceId, 'amountMinor' => 500000, 'currency' => 'BDT'], $event->payload);
+        $this->assertSamePayload(['paymentId' => $this->paymentId, 'invoiceId' => $this->invoiceId, 'amountMinor' => 500000, 'currency' => 'BDT'], $event->payload);
         $this->assertNull($event->processed_at);
     }
 
@@ -97,7 +98,7 @@ final class PaymentOutboxTest extends TestCase
         $events = OutboxEvent::query()->where('event_type', 'payment.failed')->get();
         $this->assertCount(1, $events);
         $this->assertSame($this->paymentId, $events->first()->subject_id);
-        $this->assertSame(['paymentId' => $this->paymentId, 'invoiceId' => $this->invoiceId, 'amountMinor' => 500000, 'currency' => 'BDT'], $events->first()->payload);
+        $this->assertSamePayload(['paymentId' => $this->paymentId, 'invoiceId' => $this->invoiceId, 'amountMinor' => 500000, 'currency' => 'BDT'], $events->first()->payload);
         $this->assertSame(0, OutboxEvent::query()->where('event_type', 'payment.succeeded')->count());
     }
 
@@ -119,6 +120,6 @@ final class PaymentOutboxTest extends TestCase
         $events = OutboxEvent::query()->where('event_type', 'payment.succeeded')->get();
         $this->assertCount(1, $events);
         $this->assertSame($first, $events->first()->subject_id);
-        $this->assertSame(['paymentId' => $first, 'invoiceId' => $this->invoiceId, 'amountMinor' => 100000, 'currency' => 'BDT'], $events->first()->payload);
+        $this->assertSamePayload(['paymentId' => $first, 'invoiceId' => $this->invoiceId, 'amountMinor' => 100000, 'currency' => 'BDT'], $events->first()->payload);
     }
 }

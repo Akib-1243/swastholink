@@ -546,7 +546,7 @@ final class SlotBookingTest extends TestCase
         }
         $id = (string) Str::uuid();
         DB::table('healthcare_facilities')->insert(['id' => $id, 'healthcare_organization_id' => $healthcare, 'name' => 'Chamber '.substr($id, 0, 4),
-            'city' => 'Dhaka', 'created_at' => now(), 'updated_at' => now()]);
+            'slug' => 'chamber-'.substr($id, 0, 8), 'city' => 'Dhaka', 'created_at' => now(), 'updated_at' => now()]);
 
         return $id;
     }

@@ -36,6 +36,18 @@ final class MediaAssetTest extends TestCase
         Storage::fake('local');
     }
 
+    protected function tearDown(): void
+    {
+        // Workspace-owned media documents have no patient, and the media migration
+        // rollback refuses to restore patient_id NOT NULL while they exist.
+        DB::table('professionals')->update(['photo_media_id' => null]);
+        DB::table('healthcare_organizations')->update(['logo_media_id' => null, 'cover_media_id' => null]);
+        DB::table('media_assets')->delete();
+        DB::table('documents')->whereNull('patient_id')->delete();
+
+        parent::tearDown();
+    }
+
     public function test_a_picture_becomes_public_only_after_it_is_published(): void
     {
         $this->createCareScenario();
