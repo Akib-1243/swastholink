@@ -150,6 +150,12 @@ uv run --locked uvicorn app.main:app --env-file .env --host 127.0.0.1 --port 800
 
 See the [development guide](docs/development/DEVELOPMENT_GUIDE.md) and [configuration](docs/development/CONFIGURATION.md) for testing and environment setup.
 
+The native Laravel server serves [Swagger UI](http://localhost:8000/docs) and its [OpenAPI inventory](http://localhost:8000/openapi.json) with `APP_ENV=local`. The UI browses the existing inventory with request execution disabled. It loads version-pinned Swagger UI assets from jsDelivr.
+
+FastAPI serves [Swagger UI](http://127.0.0.1:8001/docs) and its [OpenAPI schema](http://127.0.0.1:8001/openapi.json) with `AI_ENV=local`. The AI schema reflects the routes registered in the current mode. The local `/docs` and `/openapi.json` paths return `404` on both hosted services.
+
+The hosted Laravel API serves public Swagger UI at `/api/docs` and its [public OpenAPI specification](services/api/resources/public.openapi.json) at `/api/openapi.json`. This specification covers the four public health routes. It is shipped with Laravel and the Web app forwards it through the existing `/api/*` rewrite.
+
 ### Optional: run backend services in Docker
 
 If teammates want identical PHP 8.5, Python 3.14, PostgreSQL (`pgvector`), and Mailpit versions without installing them locally, run the backend services with Docker while keeping the frontend apps (`pnpm dev`) native:
