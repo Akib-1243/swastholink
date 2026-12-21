@@ -5,6 +5,16 @@ use App\Modules\ContentManagement\Media\Controllers\MediaAssetController;
 use App\Modules\Finance\Payments\Controllers\PaymentProviderEventController;
 use App\Modules\Intelligence\Assistance\Contracts\IntelligenceGateway;
 use Illuminate\Support\Facades\Route;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+
+Route::view('/docs', 'swagger', [
+    'specRoute' => 'docs.public.openapi',
+    'allowRequests' => true,
+]);
+
+Route::get('/openapi.json', static function (): BinaryFileResponse {
+    return response()->file(resource_path('public.openapi.json'), ['Content-Type' => 'application/json']);
+})->name('docs.public.openapi');
 
 Route::get('/health', [HealthCheckController::class, 'health']);
 Route::get('/health/live', [HealthCheckController::class, 'live']);

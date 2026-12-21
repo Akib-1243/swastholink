@@ -14,8 +14,10 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -25,6 +27,24 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
         then: static function (): void {
             Route::get('/ready', [HealthCheckController::class, 'ready']);
+
+            Route::get('/docs', static function (): Response {
+                abort_unless(app()->environment('local'), 404);
+
+                return response()->view('swagger', [
+                    'specRoute' => 'docs.openapi',
+                    'allowRequests' => false,
+                ]);
+            })->name('docs.swagger');
+
+            Route::get('/openapi.json', static function (): BinaryFileResponse {
+                abort_unless(app()->environment('local'), 404);
+
+                $spec = dirname(base_path(), 2).'/docs/api/openapi/business.inventory.openapi.json';
+                abort_unless(is_readable($spec), 404);
+
+                return response()->file($spec, ['Content-Type' => 'application/json']);
+            })->name('docs.openapi');
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {

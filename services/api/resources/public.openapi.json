@@ -1,0 +1,97 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "SwasthoLink public API",
+    "description": "Public status endpoints for the SwasthoLink API.",
+    "version": "1.0.0"
+  },
+  "servers": [{ "url": "/" }],
+  "paths": {
+    "/api/health": {
+      "get": {
+        "operationId": "getHealth",
+        "summary": "Get API status",
+        "responses": {
+          "200": { "$ref": "#/components/responses/HealthStatus" }
+        }
+      }
+    },
+    "/api/v1/health": {
+      "get": {
+        "operationId": "getVersionedHealth",
+        "summary": "Get v1 API status",
+        "responses": {
+          "200": { "$ref": "#/components/responses/HealthStatus" }
+        }
+      }
+    },
+    "/api/health/live": {
+      "get": {
+        "operationId": "getLiveness",
+        "summary": "Check if the API process is running",
+        "responses": {
+          "200": {
+            "description": "The API process is running.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["status"],
+                  "properties": { "status": { "const": "live" } }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/health/ready": {
+      "get": {
+        "operationId": "getReadiness",
+        "summary": "Check if the API can serve requests",
+        "responses": {
+          "200": {
+            "description": "The API is ready to serve requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["status"],
+                  "properties": { "status": { "const": "ready" } }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The API failed a readiness check.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["status"],
+                  "properties": { "status": { "const": "unavailable" } }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "responses": {
+      "HealthStatus": {
+        "description": "The API responded successfully.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": ["status"],
+              "properties": { "status": { "const": "ok" } }
+            }
+          }
+        }
+      }
+    }
+  }
+}
